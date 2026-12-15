@@ -20,3 +20,5 @@ assets/plates/*.png
 .impeccable/work/
 .impeccable/build/work/**/*.png
 .impeccable/build/work/*.png
+
+.vercel
