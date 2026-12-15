@@ -4,10 +4,11 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { Board } from '@/components/Board';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
+import { ChangeList } from '@/components/ChangeList';
 import { JsonLd } from '@/components/JsonLd';
 import { CatalogError, fullMenu, vendor, vendorPriceChanges, type Product, type VendorDetail } from '@/lib/catalog';
-import { attempt, saneChanges } from '@/lib/data';
-import { cityName, count, percent, price, seen, thumbnail, weekdays } from '@/lib/format';
+import { attempt, comparableChanges } from '@/lib/data';
+import { cityName, count, price, seen, thumbnail, weekdays } from '@/lib/format';
 import { absolute } from '@/lib/site';
 import { normalize } from '@/lib/text';
 
@@ -74,9 +75,9 @@ export default async function VendorPage({ params }: { params: Params }) {
   const detail = await loadVendor((await params).id);
   if (!detail) notFound();
 
-  const [menu, changes] = await Promise.all([attempt(() => fullMenu(detail.id)), attempt(() => vendorPriceChanges(detail.id, { kind: 'price', limit: 50 }))]);
+  const [menu, changes] = await Promise.all([attempt(() => fullMenu(detail.id)), attempt(() => vendorPriceChanges(detail.id, { kind: 'price', limit: 100 }))]);
   const sections = menu.ok ? bySection(menu.value.items.filter((item) => item.price != null)) : [];
-  const recentChanges = changes.ok ? saneChanges(changes.value.items).slice(0, 12) : [];
+  const priceMoves = changes.ok ? comparableChanges(changes.value.items).slice(0, 12) : [];
   const name = detail.name ?? 'Local sin nombre';
   const hours = detail.openingHours.filter((slot) => slot.opens && slot.closes);
   const address = place(detail);
@@ -211,21 +212,11 @@ export default async function VendorPage({ params }: { params: Params }) {
           )}
         </section>
 
-        {recentChanges.length > 0 ? (
+        {priceMoves.length > 0 ? (
           <section className="sheet" aria-labelledby="cambios">
             <h2 id="cambios">Cambios de precio</h2>
-            <p>Lo que cambió desde la lectura anterior de esta carta.</p>
-            <ul className="enamel-list">
-              {recentChanges.map((change) => (
-                <li key={`${change.product.id}-${change.at}`}>
-                  <span>{change.product.name}</span>
-                  <span className={`figure tabular ${(change.changePct ?? 0) > 0 ? 'up' : 'down'}`}>{percent(change.changePct)}</span>
-                  <span className="meta tabular">
-                    {price(change.previousPrice)} → {price(change.price)} · {seen(change.at).replace('visto', 'cambió')}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <p>Precio de hoy contra la lectura anterior de esta carta, con la fecha de cada una.</p>
+            <ChangeList items={priceMoves} label="Cambios de precio de este local" showVendor={false} />
           </section>
         ) : null}
       </div>

@@ -41,13 +41,25 @@ export const dishByCity = cache(async (dish: Dish): Promise<Result<PriceGroup[]>
 );
 
 /**
- * Price changes worth showing. The first menu we saw of a place can be
- * compared against a years-old price, which reads as +600 %: those rows,
- * changes without a previous observation and tiny items are left out.
+ * Price changes worth showing. A change needs a dated previous reading (many
+ * first readings are compared with a price of unknown date), a product worth
+ * at least $150 before, and a jump between -60 % and +300 %: beyond that it is
+ * almost always a different portion or product under the same name.
+ * Repeated rows (same product, place and time) are dropped.
  */
-export function saneChanges(items: PriceChange[], maxPct = 80): PriceChange[] {
-  return items.filter(
-    (change) =>
-      change.kind === 'price' && change.previousObservedAt != null && change.changePct != null && Math.abs(change.changePct) <= maxPct && (change.previousPrice ?? 0) >= 150,
-  );
+export function comparableChanges(items: PriceChange[]): PriceChange[] {
+  const seenKeys = new Set<string>();
+  return items.filter((change) => {
+    const key = `${change.vendor.id}|${change.product.id}|${change.at}`;
+    if (seenKeys.has(key)) return false;
+    seenKeys.add(key);
+    return (
+      change.kind === 'price' &&
+      change.previousObservedAt != null &&
+      change.changePct != null &&
+      change.changePct >= -60 &&
+      change.changePct <= 300 &&
+      (change.previousPrice ?? 0) >= 150
+    );
+  });
 }

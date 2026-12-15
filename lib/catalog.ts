@@ -231,6 +231,7 @@ export function priceChanges(params: {
   minChangePct?: number;
   sort?: 'newest' | 'increase' | 'decrease';
   limit?: number;
+  page?: number;
 }): Promise<Page<PriceChange>> {
   return get('/v1/price-changes', {
     city: params.city,
@@ -238,6 +239,7 @@ export function priceChanges(params: {
     min_change_pct: params.minChangePct,
     sort: params.sort,
     limit: params.limit,
+    page: params.page,
   });
 }
 
