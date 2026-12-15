@@ -1,0 +1,92 @@
+const money = new Intl.NumberFormat('es-UY', { maximumFractionDigits: 0 });
+const integer = new Intl.NumberFormat('es-UY');
+const decimal = new Intl.NumberFormat('es-UY', { maximumFractionDigits: 1 });
+
+/** "$1.290" (UYU, no decimals). */
+export function price(value: number | null | undefined): string {
+  return value == null ? '—' : `$${money.format(Math.round(value))}`;
+}
+
+export function count(value: number): string {
+  return integer.format(value);
+}
+
+/** "130 m", "1,2 km". */
+export function distance(meters: number | null | undefined): string | null {
+  if (meters == null) return null;
+  if (meters < 1000) return `${Math.max(10, Math.round(meters / 10) * 10)} m`;
+  return `${decimal.format(meters / 1000)} km`;
+}
+
+export function percent(value: number | null | undefined): string {
+  return value == null ? '—' : `${value > 0 ? '+' : ''}${decimal.format(value)} %`;
+}
+
+const DAY = 24 * 60 * 60 * 1000;
+const UY_OFFSET = 3 * 60 * 60 * 1000; // UTC-3, no daylight saving
+
+function uyDay(ms: number): number {
+  return Math.floor((ms - UY_OFFSET) / DAY);
+}
+
+/** "visto hoy", "visto ayer", "visto hace 5 días", "visto el 3 nov". */
+export function seen(iso: string | null | undefined, now = Date.now()): string {
+  if (!iso) return 'sin fecha';
+  const at = new Date(iso);
+  const days = uyDay(now) - uyDay(at.getTime());
+  if (days <= 0) return 'visto hoy';
+  if (days === 1) return 'visto ayer';
+  if (days < 14) return `visto hace ${days} días`;
+  return `visto el ${at.toLocaleDateString('es-UY', { day: 'numeric', month: 'short', timeZone: 'America/Montevideo' })}`;
+}
+
+const CITY_NAMES: Record<string, string> = {
+  montevideo: 'Montevideo',
+  'ciudad-de-la-costa': 'Ciudad de la Costa',
+  'punta-del-este': 'Punta del Este',
+  maldonado: 'Maldonado',
+  'las-piedras': 'Las Piedras',
+  paysandu: 'Paysandú',
+  tacuarembo: 'Tacuarembó',
+  'san-jose-de-mayo': 'San José de Mayo',
+  'treinta-y-tres': 'Treinta y Tres',
+  piriapolis: 'Piriápolis',
+  'colonia-del-sacramento': 'Colonia del Sacramento',
+};
+
+/** Display name for a city slug, falling back to a title-cased slug. */
+export function cityName(slug: string | null | undefined): string {
+  if (!slug) return '';
+  if (CITY_NAMES[slug]) return CITY_NAMES[slug];
+  return slug
+    .split('-')
+    .map((word, i) => (i > 0 && ['de', 'del', 'la', 'las', 'los', 'y'].includes(word) ? word : word[0].toUpperCase() + word.slice(1)))
+    .join(' ');
+}
+
+const WEEKDAYS: Record<string, string> = {
+  Monday: 'lun',
+  Tuesday: 'mar',
+  Wednesday: 'mié',
+  Thursday: 'jue',
+  Friday: 'vie',
+  Saturday: 'sáb',
+  Sunday: 'dom',
+};
+
+export function weekdays(days: string[]): string {
+  if (days.length === 7) return 'Todos los días';
+  return days.map((day) => WEEKDAYS[day] ?? day).join(', ');
+}
+
+/** Ask the menus' image CDN for a thumbnail at the size it is shown (2x for sharp screens). */
+export function thumbnail(url: string, cssPixels: number): string {
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname !== 'pedidosya.dhmedia.io' || parsed.search) return url;
+    parsed.search = `?width=${cssPixels * 2}&quality=75`;
+    return parsed.toString();
+  } catch {
+    return url;
+  }
+}

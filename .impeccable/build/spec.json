@@ -1,0 +1,2472 @@
+{
+  "tool": "comp-spec",
+  "version": 1,
+  "createdAt": "2026-12-15T11:55:09.265Z",
+  "comp": ".impeccable/mocks/comp-2.png",
+  "warnings": [
+    "region hall-backdrop: \"bleed\": true set in the regions file (the clipped-artwork refusal is overridden: the page crops it there)",
+    "region nav-beam: \"bleed\": true set in the regions file (the clipped-artwork refusal is overridden: the page crops it there)",
+    "region board-frame: \"bleed\": true set in the regions file (the clipped-artwork refusal is overridden: the page crops it there)",
+    "region dish-banner: \"bleed\": true set in the regions file (the clipped-artwork refusal is overridden: the page crops it there)",
+    "region dish-hero: \"bleed\": true set in the regions file (the clipped-artwork refusal is overridden: the page crops it there)",
+    "region board-chivito: \"bleed\": true set in the regions file (the clipped-artwork refusal is overridden: the page crops it there)",
+    "region board-pizza: \"bleed\": true set in the regions file (the clipped-artwork refusal is overridden: the page crops it there)",
+    "region board-hamburguesa: \"bleed\": true set in the regions file (the clipped-artwork refusal is overridden: the page crops it there)",
+    "region board-empanadas: \"bleed\": true set in the regions file (the clipped-artwork refusal is overridden: the page crops it there)",
+    "region img-chivito: \"bleed\": true set in the regions file (the clipped-artwork refusal is overridden: the page crops it there)",
+    "region img-pizza: \"bleed\": true set in the regions file (the clipped-artwork refusal is overridden: the page crops it there)",
+    "region img-hamburguesa: \"bleed\": true set in the regions file (the clipped-artwork refusal is overridden: the page crops it there)",
+    "region img-empanadas: \"bleed\": true set in the regions file (the clipped-artwork refusal is overridden: the page crops it there)"
+  ],
+  "uncoveredInkCells": [],
+  "compSize": {
+    "width": 1536,
+    "height": 1024
+  },
+  "aspect": 1.5,
+  "orientation": "landscape",
+  "palette": [
+    {
+      "hex": "#e6c79b",
+      "coverage": 0.4454
+    },
+    {
+      "hex": "#181a1a",
+      "coverage": 0.281
+    },
+    {
+      "hex": "#1f2c1d",
+      "coverage": 0.1685
+    },
+    {
+      "hex": "#3e291b",
+      "coverage": 0.059
+    },
+    {
+      "hex": "#e6a63e",
+      "coverage": 0.0462
+    }
+  ],
+  "bands": [
+    {
+      "y": 0.0235,
+      "strength": 0.3744
+    },
+    {
+      "y": 0.0471,
+      "strength": 0.217
+    },
+    {
+      "y": 0.0706,
+      "strength": 0.4051
+    },
+    {
+      "y": 0.0941,
+      "strength": 0.948
+    },
+    {
+      "y": 0.1176,
+      "strength": 0.4071
+    },
+    {
+      "y": 0.1647,
+      "strength": 0.3307
+    },
+    {
+      "y": 0.1882,
+      "strength": 0.2989
+    },
+    {
+      "y": 0.2118,
+      "strength": 0.3312
+    },
+    {
+      "y": 0.2588,
+      "strength": 1
+    },
+    {
+      "y": 0.2824,
+      "strength": 0.4192
+    },
+    {
+      "y": 0.3176,
+      "strength": 0.2377
+    },
+    {
+      "y": 0.3647,
+      "strength": 0.7212
+    },
+    {
+      "y": 0.5059,
+      "strength": 0.2107
+    },
+    {
+      "y": 0.5765,
+      "strength": 0.2961
+    },
+    {
+      "y": 0.6353,
+      "strength": 0.2672
+    },
+    {
+      "y": 0.6588,
+      "strength": 0.2317
+    },
+    {
+      "y": 0.6824,
+      "strength": 0.3192
+    },
+    {
+      "y": 0.7294,
+      "strength": 1
+    },
+    {
+      "y": 0.7647,
+      "strength": 0.8441
+    },
+    {
+      "y": 0.7882,
+      "strength": 1
+    },
+    {
+      "y": 0.8118,
+      "strength": 0.3757
+    },
+    {
+      "y": 0.9059,
+      "strength": 0.2144
+    },
+    {
+      "y": 0.9765,
+      "strength": 1
+    }
+  ],
+  "regions": [
+    {
+      "id": "hall-backdrop",
+      "kind": "image",
+      "note": "market hall interior photo: cast-iron roof, grill cook at left, hanging Mercado del Puerto sign, diners at right; center hidden behind the board",
+      "grid": null,
+      "bleed": true,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 0.7715
+      },
+      "px": {
+        "x": 0,
+        "y": 0,
+        "w": 1536,
+        "h": 790
+      },
+      "aspect": 1.9443,
+      "palette": [
+        {
+          "hex": "#e8caa0",
+          "coverage": 0.4099
+        },
+        {
+          "hex": "#181b1a",
+          "coverage": 0.2937
+        },
+        {
+          "hex": "#202d1f",
+          "coverage": 0.164
+        },
+        {
+          "hex": "#3e2b20",
+          "coverage": 0.0731
+        },
+        {
+          "hex": "#d7ac70",
+          "coverage": 0.0594
+        }
+      ],
+      "detail": {
+        "energy": 70.0911
+      },
+      "medium": "raster",
+      "plate": "assets/plates/hall-backdrop.png",
+      "text": null
+    },
+    {
+      "id": "nav-beam",
+      "kind": "plate",
+      "note": "dark green painted wooden beam with thin gilt edge across the top, no text",
+      "grid": null,
+      "bleed": true,
+      "box": {
+        "x": 0.0716,
+        "y": 0,
+        "w": 0.8919,
+        "h": 0.0762
+      },
+      "px": {
+        "x": 110,
+        "y": 0,
+        "w": 1370,
+        "h": 78
+      },
+      "aspect": 17.5641,
+      "palette": [
+        {
+          "hex": "#1b2621",
+          "coverage": 0.8346
+        },
+        {
+          "hex": "#ead0ac",
+          "coverage": 0.0637
+        },
+        {
+          "hex": "#3a493d",
+          "coverage": 0.0468
+        },
+        {
+          "hex": "#2f1e18",
+          "coverage": 0.0309
+        },
+        {
+          "hex": "#513e24",
+          "coverage": 0.024
+        }
+      ],
+      "detail": {
+        "energy": 51.1916
+      },
+      "medium": "raster",
+      "plate": "assets/plates/nav-beam.png",
+      "text": null
+    },
+    {
+      "id": "board-frame",
+      "kind": "plate",
+      "note": "huge enamel-cream hand-painted signboard in a dark green iron frame with side columns and blue/red/gilt scroll ornaments in the corners, empty of text",
+      "grid": null,
+      "bleed": true,
+      "box": {
+        "x": 0.0684,
+        "y": 0.0781,
+        "w": 0.8984,
+        "h": 0.6738
+      },
+      "px": {
+        "x": 105,
+        "y": 80,
+        "w": 1380,
+        "h": 690
+      },
+      "aspect": 2,
+      "palette": [
+        {
+          "hex": "#e8caa0",
+          "coverage": 0.5063
+        },
+        {
+          "hex": "#1e2b1f",
+          "coverage": 0.2008
+        },
+        {
+          "hex": "#171615",
+          "coverage": 0.1558
+        },
+        {
+          "hex": "#d7aa6e",
+          "coverage": 0.0832
+        },
+        {
+          "hex": "#eab041",
+          "coverage": 0.054
+        }
+      ],
+      "detail": {
+        "energy": 71.5123
+      },
+      "medium": "raster",
+      "plate": "assets/plates/board-frame.png",
+      "text": null
+    },
+    {
+      "id": "dish-banner",
+      "kind": "plate",
+      "note": "dark green painted ribbon banner with gilt outline and scroll ends, empty",
+      "grid": null,
+      "bleed": true,
+      "box": {
+        "x": 0.125,
+        "y": 0.2422,
+        "w": 0.7891,
+        "h": 0.1328
+      },
+      "px": {
+        "x": 192,
+        "y": 248,
+        "w": 1212,
+        "h": 136
+      },
+      "aspect": 8.9118,
+      "palette": [
+        {
+          "hex": "#1c2b1c",
+          "coverage": 0.4802
+        },
+        {
+          "hex": "#eacda3",
+          "coverage": 0.2166
+        },
+        {
+          "hex": "#e4a42d",
+          "coverage": 0.1496
+        },
+        {
+          "hex": "#1b1a19",
+          "coverage": 0.1007
+        },
+        {
+          "hex": "#dab076",
+          "coverage": 0.0529
+        }
+      ],
+      "detail": {
+        "energy": 80.592
+      },
+      "medium": "raster",
+      "plate": "assets/plates/dish-banner.png",
+      "text": null
+    },
+    {
+      "id": "dish-hero",
+      "kind": "plate",
+      "note": "sign-painter style painted milanesa napolitana on a white plate with fries, lettuce and tomato slices",
+      "grid": null,
+      "bleed": true,
+      "box": {
+        "x": 0.1042,
+        "y": 0.3662,
+        "w": 0.3125,
+        "h": 0.3633
+      },
+      "px": {
+        "x": 160,
+        "y": 375,
+        "w": 480,
+        "h": 372
+      },
+      "aspect": 1.2903,
+      "palette": [
+        {
+          "hex": "#e2be8e",
+          "coverage": 0.3607
+        },
+        {
+          "hex": "#c37315",
+          "coverage": 0.2131
+        },
+        {
+          "hex": "#dda454",
+          "coverage": 0.1545
+        },
+        {
+          "hex": "#c8ab94",
+          "coverage": 0.1453
+        },
+        {
+          "hex": "#994a12",
+          "coverage": 0.1264
+        }
+      ],
+      "detail": {
+        "energy": 49.289
+      },
+      "medium": "raster",
+      "plate": "assets/plates/dish-hero.png",
+      "text": null
+    },
+    {
+      "id": "counter",
+      "kind": "texture",
+      "note": "dark green painted wood counter surface",
+      "grid": null,
+      "box": {
+        "x": 0.013,
+        "y": 0.7568,
+        "w": 0.1302,
+        "h": 0.0293
+      },
+      "px": {
+        "x": 20,
+        "y": 775,
+        "w": 200,
+        "h": 30
+      },
+      "aspect": 6.6667,
+      "palette": [
+        {
+          "hex": "#1a1815",
+          "coverage": 0.7944
+        },
+        {
+          "hex": "#413227",
+          "coverage": 0.1308
+        },
+        {
+          "hex": "#634029",
+          "coverage": 0.0327
+        },
+        {
+          "hex": "#f0d0aa",
+          "coverage": 0.0218
+        },
+        {
+          "hex": "#99633f",
+          "coverage": 0.0202
+        }
+      ],
+      "detail": {
+        "energy": 16.3186
+      },
+      "medium": "raster",
+      "plate": "assets/plates/counter.png",
+      "text": null
+    },
+    {
+      "id": "board-chivito",
+      "kind": "plate",
+      "note": "small cream stall signboard with green frame and blue scroll corners, empty",
+      "grid": null,
+      "bleed": true,
+      "box": {
+        "x": 0.0182,
+        "y": 0.7861,
+        "w": 0.2422,
+        "h": 0.2002
+      },
+      "px": {
+        "x": 28,
+        "y": 805,
+        "w": 372,
+        "h": 205
+      },
+      "aspect": 1.8146,
+      "palette": [
+        {
+          "hex": "#e5c08c",
+          "coverage": 0.6439
+        },
+        {
+          "hex": "#181714",
+          "coverage": 0.1212
+        },
+        {
+          "hex": "#875e3c",
+          "coverage": 0.0836
+        },
+        {
+          "hex": "#e7af57",
+          "coverage": 0.08
+        },
+        {
+          "hex": "#cd801e",
+          "coverage": 0.0713
+        }
+      ],
+      "detail": {
+        "energy": 63.525
+      },
+      "medium": "raster",
+      "plate": "assets/plates/board-chivito.png",
+      "text": null
+    },
+    {
+      "id": "board-pizza",
+      "kind": "plate",
+      "note": "small cream stall signboard with green frame and blue scroll corners, empty",
+      "grid": null,
+      "bleed": true,
+      "box": {
+        "x": 0.2604,
+        "y": 0.7861,
+        "w": 0.2376,
+        "h": 0.2002
+      },
+      "px": {
+        "x": 400,
+        "y": 805,
+        "w": 365,
+        "h": 205
+      },
+      "aspect": 1.7805,
+      "palette": [
+        {
+          "hex": "#ebca99",
+          "coverage": 0.6346
+        },
+        {
+          "hex": "#171918",
+          "coverage": 0.0998
+        },
+        {
+          "hex": "#ebb55e",
+          "coverage": 0.0984
+        },
+        {
+          "hex": "#d68f3a",
+          "coverage": 0.0841
+        },
+        {
+          "hex": "#731009",
+          "coverage": 0.0831
+        }
+      ],
+      "detail": {
+        "energy": 70.4069
+      },
+      "medium": "raster",
+      "plate": "assets/plates/board-pizza.png",
+      "text": null
+    },
+    {
+      "id": "board-hamburguesa",
+      "kind": "plate",
+      "note": "small cream stall signboard with green frame and blue scroll corners, empty",
+      "grid": null,
+      "bleed": true,
+      "box": {
+        "x": 0.5013,
+        "y": 0.7861,
+        "w": 0.2376,
+        "h": 0.2002
+      },
+      "px": {
+        "x": 770,
+        "y": 805,
+        "w": 365,
+        "h": 205
+      },
+      "aspect": 1.7805,
+      "palette": [
+        {
+          "hex": "#eacca0",
+          "coverage": 0.6493
+        },
+        {
+          "hex": "#161a19",
+          "coverage": 0.1093
+        },
+        {
+          "hex": "#deaf71",
+          "coverage": 0.0947
+        },
+        {
+          "hex": "#761209",
+          "coverage": 0.0746
+        },
+        {
+          "hex": "#dd9a47",
+          "coverage": 0.0721
+        }
+      ],
+      "detail": {
+        "energy": 68.9206
+      },
+      "medium": "raster",
+      "plate": "assets/plates/board-hamburguesa.png",
+      "text": null
+    },
+    {
+      "id": "board-empanadas",
+      "kind": "plate",
+      "note": "small cream stall signboard with green frame and blue scroll corners, empty",
+      "grid": null,
+      "bleed": true,
+      "box": {
+        "x": 0.7422,
+        "y": 0.7861,
+        "w": 0.2396,
+        "h": 0.2002
+      },
+      "px": {
+        "x": 1140,
+        "y": 805,
+        "w": 368,
+        "h": 205
+      },
+      "aspect": 1.7951,
+      "palette": [
+        {
+          "hex": "#e9ca9e",
+          "coverage": 0.641
+        },
+        {
+          "hex": "#1a1e1e",
+          "coverage": 0.1163
+        },
+        {
+          "hex": "#dd983c",
+          "coverage": 0.0892
+        },
+        {
+          "hex": "#e3b271",
+          "coverage": 0.0788
+        },
+        {
+          "hex": "#a4510d",
+          "coverage": 0.0747
+        }
+      ],
+      "detail": {
+        "energy": 64.4861
+      },
+      "medium": "raster",
+      "plate": "assets/plates/board-empanadas.png",
+      "text": null
+    },
+    {
+      "id": "img-chivito",
+      "kind": "plate",
+      "note": "painted chivito sandwich with egg, ham and fries",
+      "grid": null,
+      "bleed": true,
+      "box": {
+        "x": 0.1211,
+        "y": 0.8018,
+        "w": 0.1432,
+        "h": 0.1787
+      },
+      "px": {
+        "x": 186,
+        "y": 821,
+        "w": 220,
+        "h": 183
+      },
+      "aspect": 1.2022,
+      "palette": [
+        {
+          "hex": "#e7c597",
+          "coverage": 0.5221
+        },
+        {
+          "hex": "#1d1c14",
+          "coverage": 0.1424
+        },
+        {
+          "hex": "#e5af5d",
+          "coverage": 0.1347
+        },
+        {
+          "hex": "#ca7e1e",
+          "coverage": 0.1118
+        },
+        {
+          "hex": "#4b1e0f",
+          "coverage": 0.0889
+        }
+      ],
+      "detail": {
+        "energy": 40.6007
+      },
+      "medium": "raster",
+      "plate": "assets/plates/img-chivito.png",
+      "text": null
+    },
+    {
+      "id": "img-pizza",
+      "kind": "plate",
+      "note": "painted pizza muzzarella with a cheese-pulling slice",
+      "grid": null,
+      "bleed": true,
+      "box": {
+        "x": 0.3555,
+        "y": 0.8164,
+        "w": 0.1471,
+        "h": 0.1689
+      },
+      "px": {
+        "x": 546,
+        "y": 836,
+        "w": 226,
+        "h": 173
+      },
+      "aspect": 1.3064,
+      "palette": [
+        {
+          "hex": "#eccea0",
+          "coverage": 0.4635
+        },
+        {
+          "hex": "#ecb660",
+          "coverage": 0.1838
+        },
+        {
+          "hex": "#191814",
+          "coverage": 0.1362
+        },
+        {
+          "hex": "#e29234",
+          "coverage": 0.1121
+        },
+        {
+          "hex": "#693718",
+          "coverage": 0.1044
+        }
+      ],
+      "detail": {
+        "energy": 48.1095
+      },
+      "medium": "raster",
+      "plate": "assets/plates/img-pizza.png",
+      "text": null
+    },
+    {
+      "id": "img-hamburguesa",
+      "kind": "plate",
+      "note": "painted hamburger with cheese and tomato",
+      "grid": null,
+      "bleed": true,
+      "box": {
+        "x": 0.6029,
+        "y": 0.8047,
+        "w": 0.1432,
+        "h": 0.1787
+      },
+      "px": {
+        "x": 926,
+        "y": 824,
+        "w": 220,
+        "h": 183
+      },
+      "aspect": 1.2022,
+      "palette": [
+        {
+          "hex": "#ebcda3",
+          "coverage": 0.4512
+        },
+        {
+          "hex": "#1a221b",
+          "coverage": 0.1997
+        },
+        {
+          "hex": "#de8820",
+          "coverage": 0.1298
+        },
+        {
+          "hex": "#dcb17d",
+          "coverage": 0.1139
+        },
+        {
+          "hex": "#3a200e",
+          "coverage": 0.1053
+        }
+      ],
+      "detail": {
+        "energy": 45.8886
+      },
+      "medium": "raster",
+      "plate": "assets/plates/img-hamburguesa.png",
+      "text": null
+    },
+    {
+      "id": "img-empanadas",
+      "kind": "plate",
+      "note": "painted two golden empanadas, one cut open",
+      "grid": null,
+      "bleed": true,
+      "box": {
+        "x": 0.8372,
+        "y": 0.793,
+        "w": 0.1517,
+        "h": 0.1885
+      },
+      "px": {
+        "x": 1286,
+        "y": 812,
+        "w": 233,
+        "h": 193
+      },
+      "aspect": 1.2073,
+      "palette": [
+        {
+          "hex": "#e6c89f",
+          "coverage": 0.512
+        },
+        {
+          "hex": "#97490c",
+          "coverage": 0.1312
+        },
+        {
+          "hex": "#181d1d",
+          "coverage": 0.1262
+        },
+        {
+          "hex": "#df993f",
+          "coverage": 0.1258
+        },
+        {
+          "hex": "#c56a13",
+          "coverage": 0.1049
+        }
+      ],
+      "detail": {
+        "energy": 42.8544
+      },
+      "medium": "raster",
+      "plate": "assets/plates/img-empanadas.png",
+      "text": null
+    },
+    {
+      "id": "logo",
+      "kind": "text",
+      "note": "wordmark Antojo in cream script with red underline swash",
+      "grid": null,
+      "box": {
+        "x": 0.1419,
+        "y": 0.0039,
+        "w": 0.1432,
+        "h": 0.0664
+      },
+      "px": {
+        "x": 218,
+        "y": 4,
+        "w": 220,
+        "h": 68
+      },
+      "aspect": 3.2353,
+      "palette": [
+        {
+          "hex": "#191d1b",
+          "coverage": 0.3233
+        },
+        {
+          "hex": "#1a2818",
+          "coverage": 0.309
+        },
+        {
+          "hex": "#e6c9a2",
+          "coverage": 0.283
+        },
+        {
+          "hex": "#b12909",
+          "coverage": 0.0519
+        },
+        {
+          "hex": "#463824",
+          "coverage": 0.0328
+        }
+      ],
+      "detail": {
+        "energy": 42.5139
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      },
+      "type": {
+        "comp": null,
+        "measuredAt": "2026-12-15T11:51:50.054Z",
+        "note": "no separable lettering in the crop; size by the region box"
+      }
+    },
+    {
+      "id": "nav-platos",
+      "kind": "control",
+      "note": "nav link Platos",
+      "grid": null,
+      "box": {
+        "x": 0.3333,
+        "y": 0.0117,
+        "w": 0.0651,
+        "h": 0.041
+      },
+      "px": {
+        "x": 512,
+        "y": 12,
+        "w": 100,
+        "h": 42
+      },
+      "aspect": 2.381,
+      "palette": [
+        {
+          "hex": "#181a1a",
+          "coverage": 0.4212
+        },
+        {
+          "hex": "#192919",
+          "coverage": 0.4104
+        },
+        {
+          "hex": "#edd8b6",
+          "coverage": 0.0886
+        },
+        {
+          "hex": "#7f755f",
+          "coverage": 0.0518
+        },
+        {
+          "hex": "#bda892",
+          "coverage": 0.0281
+        }
+      ],
+      "detail": {
+        "energy": 21.8715
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      }
+    },
+    {
+      "id": "nav-barrios",
+      "kind": "control",
+      "note": "nav link Barrios",
+      "grid": null,
+      "box": {
+        "x": 0.4219,
+        "y": 0.0117,
+        "w": 0.0677,
+        "h": 0.041
+      },
+      "px": {
+        "x": 648,
+        "y": 12,
+        "w": 104,
+        "h": 42
+      },
+      "aspect": 2.4762,
+      "palette": [
+        {
+          "hex": "#1c2520",
+          "coverage": 0.8085
+        },
+        {
+          "hex": "#eed9b8",
+          "coverage": 0.0936
+        },
+        {
+          "hex": "#978c77",
+          "coverage": 0.0404
+        },
+        {
+          "hex": "#c8b5a3",
+          "coverage": 0.0319
+        },
+        {
+          "hex": "#55453b",
+          "coverage": 0.0255
+        }
+      ],
+      "detail": {
+        "energy": 26.0303
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      }
+    },
+    {
+      "id": "nav-subas",
+      "kind": "control",
+      "note": "nav link Subas de precio",
+      "grid": null,
+      "box": {
+        "x": 0.5208,
+        "y": 0.0117,
+        "w": 0.1237,
+        "h": 0.041
+      },
+      "px": {
+        "x": 800,
+        "y": 12,
+        "w": 190,
+        "h": 42
+      },
+      "aspect": 4.5238,
+      "palette": [
+        {
+          "hex": "#1b2822",
+          "coverage": 0.7611
+        },
+        {
+          "hex": "#eddabc",
+          "coverage": 0.1115
+        },
+        {
+          "hex": "#5f5d4c",
+          "coverage": 0.0489
+        },
+        {
+          "hex": "#a59781",
+          "coverage": 0.0421
+        },
+        {
+          "hex": "#080c0c",
+          "coverage": 0.0364
+        }
+      ],
+      "detail": {
+        "energy": 46.3288
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      }
+    },
+    {
+      "id": "nav-negocios",
+      "kind": "control",
+      "note": "nav link Para negocios",
+      "grid": null,
+      "box": {
+        "x": 0.6732,
+        "y": 0.0117,
+        "w": 0.112,
+        "h": 0.041
+      },
+      "px": {
+        "x": 1034,
+        "y": 12,
+        "w": 172,
+        "h": 42
+      },
+      "aspect": 4.0952,
+      "palette": [
+        {
+          "hex": "#1b2a2a",
+          "coverage": 0.7081
+        },
+        {
+          "hex": "#0f1212",
+          "coverage": 0.1165
+        },
+        {
+          "hex": "#f2e0c5",
+          "coverage": 0.1073
+        },
+        {
+          "hex": "#b5a995",
+          "coverage": 0.0366
+        },
+        {
+          "hex": "#827b6c",
+          "coverage": 0.0314
+        }
+      ],
+      "detail": {
+        "energy": 42.0302
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      }
+    },
+    {
+      "id": "city-select",
+      "kind": "control",
+      "note": "city selector Montevideo with pin and chevron, cream outline",
+      "grid": null,
+      "box": {
+        "x": 0.8086,
+        "y": 0.0098,
+        "w": 0.1146,
+        "h": 0.0449
+      },
+      "px": {
+        "x": 1242,
+        "y": 10,
+        "w": 176,
+        "h": 46
+      },
+      "aspect": 3.8261,
+      "palette": [
+        {
+          "hex": "#182525",
+          "coverage": 0.7741
+        },
+        {
+          "hex": "#f4edd8",
+          "coverage": 0.1601
+        },
+        {
+          "hex": "#cec1a9",
+          "coverage": 0.0285
+        },
+        {
+          "hex": "#a09481",
+          "coverage": 0.0186
+        },
+        {
+          "hex": "#40433c",
+          "coverage": 0.0186
+        }
+      ],
+      "detail": {
+        "energy": 53.9044
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      }
+    },
+    {
+      "id": "headline",
+      "kind": "text",
+      "note": "headline ¿Qué tenés ganas de comer? in dark red shaded sign lettering",
+      "grid": null,
+      "box": {
+        "x": 0.207,
+        "y": 0.0977,
+        "w": 0.6348,
+        "h": 0.0898
+      },
+      "px": {
+        "x": 318,
+        "y": 100,
+        "w": 975,
+        "h": 92
+      },
+      "aspect": 10.5978,
+      "palette": [
+        {
+          "hex": "#e6c597",
+          "coverage": 0.6716
+        },
+        {
+          "hex": "#6b130a",
+          "coverage": 0.2056
+        },
+        {
+          "hex": "#3b0c09",
+          "coverage": 0.0584
+        },
+        {
+          "hex": "#d5a45b",
+          "coverage": 0.0363
+        },
+        {
+          "hex": "#a6815b",
+          "coverage": 0.0282
+        }
+      ],
+      "detail": {
+        "energy": 87.7921
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 11,
+          "capHeightPx": 62.5,
+          "inkIsDark": true,
+          "allCaps": true,
+          "advance": 0.576,
+          "advTall": 0.576,
+          "advX": null,
+          "gap": 0.088,
+          "xRatio": null,
+          "stemW": 0.2034,
+          "contrast": 3.8443,
+          "serif": 1.0652,
+          "densTall": 0.4669,
+          "densX": null,
+          "weight": 0.4669
+        },
+        "widthClass": "condensed",
+        "weightClass": "regular",
+        "chosen": {
+          "family": "Berkshire Swash",
+          "weight": 400,
+          "fontSizePx": 86,
+          "source": "index",
+          "fp": {
+            "lines": 1,
+            "glyphs": 21,
+            "capHeightPx": 62.5,
+            "inkIsDark": true,
+            "allCaps": false,
+            "advance": 0.592,
+            "advTall": 0.592,
+            "advX": 0.592,
+            "gap": 0.072,
+            "xRatio": 0.672,
+            "stemW": 0.2071,
+            "contrast": 2.3346,
+            "serif": 1.054,
+            "densTall": 0.3955,
+            "densX": 0.5504,
+            "weight": 0.3955
+          },
+          "stamp": "61c239a36f88"
+        }
+      }
+    },
+    {
+      "id": "search-dish",
+      "kind": "control",
+      "note": "dish search field with magnifier, value milanesa napolitana",
+      "grid": null,
+      "box": {
+        "x": 0.1784,
+        "y": 0.1875,
+        "w": 0.3294,
+        "h": 0.0566
+      },
+      "px": {
+        "x": 274,
+        "y": 192,
+        "w": 506,
+        "h": 58
+      },
+      "aspect": 8.7241,
+      "palette": [
+        {
+          "hex": "#e8cfad",
+          "coverage": 0.7555
+        },
+        {
+          "hex": "#171e1e",
+          "coverage": 0.1316
+        },
+        {
+          "hex": "#cea87c",
+          "coverage": 0.0469
+        },
+        {
+          "hex": "#44473f",
+          "coverage": 0.0406
+        },
+        {
+          "hex": "#6b6d62",
+          "coverage": 0.0254
+        }
+      ],
+      "detail": {
+        "energy": 72.4737
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      }
+    },
+    {
+      "id": "search-loc",
+      "kind": "control",
+      "note": "location chip Pocitos, Montevideo with pin and chevron",
+      "grid": null,
+      "box": {
+        "x": 0.5117,
+        "y": 0.1875,
+        "w": 0.2161,
+        "h": 0.0566
+      },
+      "px": {
+        "x": 786,
+        "y": 192,
+        "w": 332,
+        "h": 58
+      },
+      "aspect": 5.7241,
+      "palette": [
+        {
+          "hex": "#e8d3b2",
+          "coverage": 0.7744
+        },
+        {
+          "hex": "#131516",
+          "coverage": 0.1172
+        },
+        {
+          "hex": "#b6a68f",
+          "coverage": 0.0476
+        },
+        {
+          "hex": "#192313",
+          "coverage": 0.0394
+        },
+        {
+          "hex": "#f2f2d7",
+          "coverage": 0.0214
+        }
+      ],
+      "detail": {
+        "energy": 73.2179
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      }
+    },
+    {
+      "id": "search-btn",
+      "kind": "control",
+      "note": "red button Buscar with gilt border",
+      "grid": null,
+      "box": {
+        "x": 0.7324,
+        "y": 0.1855,
+        "w": 0.1341,
+        "h": 0.0605
+      },
+      "px": {
+        "x": 1125,
+        "y": 190,
+        "w": 206,
+        "h": 62
+      },
+      "aspect": 3.3226,
+      "palette": [
+        {
+          "hex": "#831c0d",
+          "coverage": 0.4923
+        },
+        {
+          "hex": "#ead1ad",
+          "coverage": 0.2429
+        },
+        {
+          "hex": "#611812",
+          "coverage": 0.1438
+        },
+        {
+          "hex": "#f5c948",
+          "coverage": 0.0646
+        },
+        {
+          "hex": "#1a2b2e",
+          "coverage": 0.0564
+        }
+      ],
+      "detail": {
+        "energy": 54.6154
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      }
+    },
+    {
+      "id": "dish-name",
+      "kind": "text",
+      "note": "dish name Milanesa napolitana in gilt shaded sign lettering on the banner",
+      "grid": null,
+      "box": {
+        "x": 0.166,
+        "y": 0.2559,
+        "w": 0.4701,
+        "h": 0.0879
+      },
+      "px": {
+        "x": 255,
+        "y": 262,
+        "w": 722,
+        "h": 90
+      },
+      "aspect": 8.0222,
+      "palette": [
+        {
+          "hex": "#1c281b",
+          "coverage": 0.5044
+        },
+        {
+          "hex": "#e5a52c",
+          "coverage": 0.2617
+        },
+        {
+          "hex": "#4c1b0d",
+          "coverage": 0.0858
+        },
+        {
+          "hex": "#782109",
+          "coverage": 0.0784
+        },
+        {
+          "hex": "#2a1510",
+          "coverage": 0.0698
+        }
+      ],
+      "detail": {
+        "energy": 81.734
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 5,
+          "capHeightPx": 88,
+          "inkIsDark": false,
+          "allCaps": true,
+          "advance": 1.2159,
+          "advTall": 1.2159,
+          "advX": null,
+          "gap": 0.0114,
+          "xRatio": null,
+          "stemW": 0.1322,
+          "contrast": 1.8082,
+          "serif": 1.0341,
+          "densTall": 0.4118,
+          "densX": null,
+          "weight": 0.4118
+        },
+        "widthClass": "wide",
+        "weightClass": "regular",
+        "chosen": {
+          "family": "Henny Penny",
+          "weight": 400,
+          "fontSizePx": 113,
+          "source": "index",
+          "fp": {
+            "lines": 1,
+            "glyphs": 14,
+            "capHeightPx": 88.5,
+            "inkIsDark": true,
+            "allCaps": false,
+            "advance": 0.7118,
+            "advTall": 0.8022,
+            "advX": null,
+            "gap": 0.0452,
+            "xRatio": 0.6892,
+            "stemW": 0.1279,
+            "contrast": 1.8128,
+            "serif": 1.0989,
+            "densTall": 0.3559,
+            "densX": null,
+            "weight": 0.3559
+          },
+          "stamp": "21f25e5c1cdf"
+        }
+      }
+    },
+    {
+      "id": "dish-stats-a",
+      "kind": "text",
+      "note": "84 lugares a 3 km in cream italic",
+      "grid": null,
+      "box": {
+        "x": 0.6458,
+        "y": 0.2715,
+        "w": 0.2422,
+        "h": 0.043
+      },
+      "px": {
+        "x": 992,
+        "y": 278,
+        "w": 372,
+        "h": 44
+      },
+      "aspect": 8.4545,
+      "palette": [
+        {
+          "hex": "#1a2d1e",
+          "coverage": 0.7043
+        },
+        {
+          "hex": "#f2e2c1",
+          "coverage": 0.1282
+        },
+        {
+          "hex": "#181917",
+          "coverage": 0.1088
+        },
+        {
+          "hex": "#4a4e41",
+          "coverage": 0.037
+        },
+        {
+          "hex": "#cebfa2",
+          "coverage": 0.0217
+        }
+      ],
+      "detail": {
+        "energy": 66.7126
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 11,
+          "capHeightPx": 25.6,
+          "inkIsDark": false,
+          "allCaps": false,
+          "advance": 0.7045,
+          "advTall": 0.7045,
+          "advX": 0.861,
+          "gap": 0.4109,
+          "xRatio": 0.7045,
+          "stemW": 0.1693,
+          "contrast": 1.3149,
+          "serif": 0.7664,
+          "densTall": 0.4531,
+          "densX": 0.5416,
+          "weight": 0.4531
+        },
+        "widthClass": "wide",
+        "weightClass": "regular"
+      }
+    },
+    {
+      "id": "dish-stats-b",
+      "kind": "text",
+      "note": "desde $370 — mediana $890 — visto hoy in cream italic",
+      "grid": null,
+      "box": {
+        "x": 0.4896,
+        "y": 0.3145,
+        "w": 0.3568,
+        "h": 0.043
+      },
+      "px": {
+        "x": 752,
+        "y": 322,
+        "w": 548,
+        "h": 44
+      },
+      "aspect": 12.4545,
+      "palette": [
+        {
+          "hex": "#1a2b1c",
+          "coverage": 0.7463
+        },
+        {
+          "hex": "#f0e1c2",
+          "coverage": 0.11
+        },
+        {
+          "hex": "#121311",
+          "coverage": 0.0947
+        },
+        {
+          "hex": "#aea28a",
+          "coverage": 0.0301
+        },
+        {
+          "hex": "#4e4c3b",
+          "coverage": 0.0189
+        }
+      ],
+      "detail": {
+        "energy": 76.555
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 26,
+          "capHeightPx": 24.6,
+          "inkIsDark": false,
+          "allCaps": true,
+          "advance": 0.6898,
+          "advTall": 0.7304,
+          "advX": null,
+          "gap": 0.0812,
+          "xRatio": null,
+          "stemW": 0.142,
+          "contrast": 1.1926,
+          "serif": 0.9022,
+          "densTall": 0.4697,
+          "densX": null,
+          "weight": 0.4697
+        },
+        "widthClass": "normal",
+        "weightClass": "regular"
+      }
+    },
+    {
+      "id": "rung-1",
+      "kind": "control",
+      "note": "first ladder rung lit in gold glow: red medal 1º, El Fogón, pin 2,1 km, $370 big in ember red",
+      "grid": null,
+      "box": {
+        "x": 0.3776,
+        "y": 0.375,
+        "w": 0.5286,
+        "h": 0.0605
+      },
+      "px": {
+        "x": 580,
+        "y": 384,
+        "w": 812,
+        "h": 62
+      },
+      "aspect": 13.0968,
+      "palette": [
+        {
+          "hex": "#f8d970",
+          "coverage": 0.5276
+        },
+        {
+          "hex": "#8e1b09",
+          "coverage": 0.1511
+        },
+        {
+          "hex": "#f7e396",
+          "coverage": 0.1464
+        },
+        {
+          "hex": "#f7c03b",
+          "coverage": 0.1094
+        },
+        {
+          "hex": "#1f2b18",
+          "coverage": 0.0655
+        }
+      ],
+      "detail": {
+        "energy": 73.1087
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      }
+    },
+    {
+      "id": "rung-2",
+      "kind": "control",
+      "note": "ladder rung 2º Orígenes Minutas, 334 m, $520",
+      "grid": null,
+      "box": {
+        "x": 0.3984,
+        "y": 0.4375,
+        "w": 0.5091,
+        "h": 0.0508
+      },
+      "px": {
+        "x": 612,
+        "y": 448,
+        "w": 782,
+        "h": 52
+      },
+      "aspect": 15.0385,
+      "palette": [
+        {
+          "hex": "#eacca0",
+          "coverage": 0.737
+        },
+        {
+          "hex": "#1c2b1d",
+          "coverage": 0.1051
+        },
+        {
+          "hex": "#cfa570",
+          "coverage": 0.062
+        },
+        {
+          "hex": "#141513",
+          "coverage": 0.0581
+        },
+        {
+          "hex": "#946835",
+          "coverage": 0.0379
+        }
+      ],
+      "detail": {
+        "energy": 81.0928
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 18,
+          "capHeightPx": 29.5,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.7458,
+          "advTall": 1.0508,
+          "advX": 0.6441,
+          "gap": 0.0678,
+          "xRatio": 0.7119,
+          "stemW": 0.2036,
+          "contrast": 1.3844,
+          "serif": 0.9225,
+          "densTall": 0.5027,
+          "densX": 0.5703,
+          "weight": 0.5027
+        },
+        "widthClass": "normal",
+        "weightClass": "medium"
+      }
+    },
+    {
+      "id": "rung-3",
+      "kind": "control",
+      "note": "ladder rung 3º Bar Tinkal, 1,6 km, $590",
+      "grid": null,
+      "box": {
+        "x": 0.3984,
+        "y": 0.4893,
+        "w": 0.5091,
+        "h": 0.0508
+      },
+      "px": {
+        "x": 612,
+        "y": 501,
+        "w": 782,
+        "h": 52
+      },
+      "aspect": 15.0385,
+      "palette": [
+        {
+          "hex": "#ecd0a6",
+          "coverage": 0.7858
+        },
+        {
+          "hex": "#1d2b1d",
+          "coverage": 0.0864
+        },
+        {
+          "hex": "#131413",
+          "coverage": 0.0498
+        },
+        {
+          "hex": "#8e7455",
+          "coverage": 0.0429
+        },
+        {
+          "hex": "#bca686",
+          "coverage": 0.035
+        }
+      ],
+      "detail": {
+        "energy": 72.6394
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      }
+    },
+    {
+      "id": "rung-4",
+      "kind": "control",
+      "note": "ladder rung 4º La Pasiva, 1,2 km, $640",
+      "grid": null,
+      "box": {
+        "x": 0.3984,
+        "y": 0.541,
+        "w": 0.5091,
+        "h": 0.0508
+      },
+      "px": {
+        "x": 612,
+        "y": 554,
+        "w": 782,
+        "h": 52
+      },
+      "aspect": 15.0385,
+      "palette": [
+        {
+          "hex": "#eacea5",
+          "coverage": 0.7537
+        },
+        {
+          "hex": "#1c2a1c",
+          "coverage": 0.0816
+        },
+        {
+          "hex": "#876c4a",
+          "coverage": 0.0633
+        },
+        {
+          "hex": "#c1a181",
+          "coverage": 0.0546
+        },
+        {
+          "hex": "#121412",
+          "coverage": 0.0468
+        }
+      ],
+      "detail": {
+        "energy": 69.6457
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      }
+    },
+    {
+      "id": "rung-5",
+      "kind": "control",
+      "note": "ladder rung 5º Valerio, 133 m, $775",
+      "grid": null,
+      "box": {
+        "x": 0.3984,
+        "y": 0.5928,
+        "w": 0.5091,
+        "h": 0.0508
+      },
+      "px": {
+        "x": 612,
+        "y": 607,
+        "w": 782,
+        "h": 52
+      },
+      "aspect": 15.0385,
+      "palette": [
+        {
+          "hex": "#e7c9a1",
+          "coverage": 0.7664
+        },
+        {
+          "hex": "#937656",
+          "coverage": 0.091
+        },
+        {
+          "hex": "#1c2a1c",
+          "coverage": 0.072
+        },
+        {
+          "hex": "#121412",
+          "coverage": 0.0417
+        },
+        {
+          "hex": "#a89981",
+          "coverage": 0.0288
+        }
+      ],
+      "detail": {
+        "energy": 64.6454
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      }
+    },
+    {
+      "id": "rung-6",
+      "kind": "control",
+      "note": "ladder rung 6º Expreso Pocitos, 383 m, $890",
+      "grid": null,
+      "box": {
+        "x": 0.3984,
+        "y": 0.6445,
+        "w": 0.5091,
+        "h": 0.0508
+      },
+      "px": {
+        "x": 612,
+        "y": 660,
+        "w": 782,
+        "h": 52
+      },
+      "aspect": 15.0385,
+      "palette": [
+        {
+          "hex": "#e6c79d",
+          "coverage": 0.7556
+        },
+        {
+          "hex": "#1a291b",
+          "coverage": 0.1093
+        },
+        {
+          "hex": "#131513",
+          "coverage": 0.0589
+        },
+        {
+          "hex": "#b67327",
+          "coverage": 0.0487
+        },
+        {
+          "hex": "#ab9572",
+          "coverage": 0.0274
+        }
+      ],
+      "detail": {
+        "energy": 82.0948
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      }
+    },
+    {
+      "id": "title-chivito",
+      "kind": "text",
+      "note": "Chivito in red sign lettering",
+      "grid": null,
+      "box": {
+        "x": 0.0456,
+        "y": 0.7988,
+        "w": 0.1237,
+        "h": 0.0703
+      },
+      "px": {
+        "x": 70,
+        "y": 818,
+        "w": 190,
+        "h": 72
+      },
+      "aspect": 2.6389,
+      "palette": [
+        {
+          "hex": "#e6c18b",
+          "coverage": 0.5878
+        },
+        {
+          "hex": "#6d0d09",
+          "coverage": 0.2573
+        },
+        {
+          "hex": "#430b0a",
+          "coverage": 0.0701
+        },
+        {
+          "hex": "#dea654",
+          "coverage": 0.0555
+        },
+        {
+          "hex": "#bd966c",
+          "coverage": 0.0293
+        }
+      ],
+      "detail": {
+        "energy": 40.9103
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      },
+      "type": {
+        "comp": null,
+        "measuredAt": "2026-12-15T11:55:42.782Z",
+        "note": "no separable lettering in the crop; size by the region box"
+      }
+    },
+    {
+      "id": "stats-chivito",
+      "kind": "text",
+      "note": "127 lugares / mediana $750",
+      "grid": null,
+      "box": {
+        "x": 0.0378,
+        "y": 0.8984,
+        "w": 0.1042,
+        "h": 0.0684
+      },
+      "px": {
+        "x": 58,
+        "y": 920,
+        "w": 160,
+        "h": 70
+      },
+      "aspect": 2.2857,
+      "palette": [
+        {
+          "hex": "#e5c28e",
+          "coverage": 0.7815
+        },
+        {
+          "hex": "#0b0f0a",
+          "coverage": 0.1084
+        },
+        {
+          "hex": "#242d1f",
+          "coverage": 0.0454
+        },
+        {
+          "hex": "#5d593c",
+          "coverage": 0.0345
+        },
+        {
+          "hex": "#908363",
+          "coverage": 0.0303
+        }
+      ],
+      "detail": {
+        "energy": 42.2763
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 2,
+          "glyphs": 19,
+          "capHeightPx": 20.1,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.4927,
+          "advTall": 0.4878,
+          "advX": 0.61,
+          "gap": 0.0865,
+          "xRatio": 0.5913,
+          "stemW": 0.1639,
+          "contrast": 1.0905,
+          "serif": 1.3076,
+          "densTall": 0.5068,
+          "densX": 0.6112,
+          "weight": 0.5068
+        },
+        "widthClass": "normal",
+        "weightClass": "medium"
+      }
+    },
+    {
+      "id": "title-pizza",
+      "kind": "text",
+      "note": "Pizza muzzarella in red sign lettering",
+      "grid": null,
+      "box": {
+        "x": 0.2799,
+        "y": 0.7959,
+        "w": 0.14,
+        "h": 0.0879
+      },
+      "px": {
+        "x": 430,
+        "y": 815,
+        "w": 215,
+        "h": 90
+      },
+      "aspect": 2.3889,
+      "palette": [
+        {
+          "hex": "#edce9f",
+          "coverage": 0.5773
+        },
+        {
+          "hex": "#771009",
+          "coverage": 0.1879
+        },
+        {
+          "hex": "#4d0e0b",
+          "coverage": 0.1288
+        },
+        {
+          "hex": "#e8bc76",
+          "coverage": 0.0626
+        },
+        {
+          "hex": "#916544",
+          "coverage": 0.0433
+        }
+      ],
+      "detail": {
+        "energy": 53.3913
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      },
+      "type": {
+        "comp": null,
+        "measuredAt": "2026-12-15T11:55:40.803Z",
+        "note": "no separable lettering in the crop; size by the region box"
+      }
+    },
+    {
+      "id": "stats-pizza",
+      "kind": "text",
+      "note": "81 lugares / mediana $416",
+      "grid": null,
+      "box": {
+        "x": 0.2813,
+        "y": 0.8984,
+        "w": 0.0964,
+        "h": 0.0684
+      },
+      "px": {
+        "x": 432,
+        "y": 920,
+        "w": 148,
+        "h": 70
+      },
+      "aspect": 2.1143,
+      "palette": [
+        {
+          "hex": "#eacc9e",
+          "coverage": 0.7927
+        },
+        {
+          "hex": "#0d100a",
+          "coverage": 0.0962
+        },
+        {
+          "hex": "#1f2b1d",
+          "coverage": 0.0486
+        },
+        {
+          "hex": "#53523d",
+          "coverage": 0.0327
+        },
+        {
+          "hex": "#b5a787",
+          "coverage": 0.0299
+        }
+      ],
+      "detail": {
+        "energy": 42.3621
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 2,
+          "glyphs": 15,
+          "capHeightPx": 23.1,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.4875,
+          "advTall": null,
+          "advX": 0.7079,
+          "gap": 0.0585,
+          "xRatio": 0.5047,
+          "stemW": 0.1358,
+          "contrast": 1.1039,
+          "serif": 1.3884,
+          "densTall": null,
+          "densX": 0.6124,
+          "weight": 0.6124
+        },
+        "widthClass": "normal",
+        "weightClass": "bold"
+      }
+    },
+    {
+      "id": "title-hamburguesa",
+      "kind": "text",
+      "note": "Hamburguesa in red sign lettering",
+      "grid": null,
+      "box": {
+        "x": 0.5111,
+        "y": 0.7959,
+        "w": 0.1628,
+        "h": 0.0732
+      },
+      "px": {
+        "x": 785,
+        "y": 815,
+        "w": 250,
+        "h": 75
+      },
+      "aspect": 3.3333,
+      "palette": [
+        {
+          "hex": "#ebcea1",
+          "coverage": 0.5701
+        },
+        {
+          "hex": "#77120a",
+          "coverage": 0.2069
+        },
+        {
+          "hex": "#4e0c0a",
+          "coverage": 0.1125
+        },
+        {
+          "hex": "#e3b576",
+          "coverage": 0.0713
+        },
+        {
+          "hex": "#583521",
+          "coverage": 0.0392
+        }
+      ],
+      "detail": {
+        "energy": 59.1563
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      },
+      "type": {
+        "comp": null,
+        "measuredAt": "2026-12-15T11:55:41.418Z",
+        "note": "no separable lettering in the crop; size by the region box"
+      }
+    },
+    {
+      "id": "stats-hamburguesa",
+      "kind": "text",
+      "note": "121 lugares / mediana $520",
+      "grid": null,
+      "box": {
+        "x": 0.5208,
+        "y": 0.8984,
+        "w": 0.1042,
+        "h": 0.0684
+      },
+      "px": {
+        "x": 800,
+        "y": 920,
+        "w": 160,
+        "h": 70
+      },
+      "aspect": 2.2857,
+      "palette": [
+        {
+          "hex": "#ebcea2",
+          "coverage": 0.792
+        },
+        {
+          "hex": "#0c130e",
+          "coverage": 0.1085
+        },
+        {
+          "hex": "#24301f",
+          "coverage": 0.0381
+        },
+        {
+          "hex": "#52523e",
+          "coverage": 0.0315
+        },
+        {
+          "hex": "#827e65",
+          "coverage": 0.0298
+        }
+      ],
+      "detail": {
+        "energy": 44.2405
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 2,
+          "glyphs": 19,
+          "capHeightPx": 22.9,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.4686,
+          "advTall": null,
+          "advX": 0.4932,
+          "gap": 0.074,
+          "xRatio": 0.5291,
+          "stemW": 0.1392,
+          "contrast": 1.0193,
+          "serif": 1.5331,
+          "densTall": null,
+          "densX": 0.6201,
+          "weight": 0.6201
+        },
+        "widthClass": "condensed",
+        "weightClass": "bold"
+      }
+    },
+    {
+      "id": "title-empanadas",
+      "kind": "text",
+      "note": "Empanadas in red sign lettering",
+      "grid": null,
+      "box": {
+        "x": 0.7552,
+        "y": 0.7959,
+        "w": 0.1563,
+        "h": 0.0732
+      },
+      "px": {
+        "x": 1160,
+        "y": 815,
+        "w": 240,
+        "h": 75
+      },
+      "aspect": 3.2,
+      "palette": [
+        {
+          "hex": "#e8ca9d",
+          "coverage": 0.621
+        },
+        {
+          "hex": "#70100a",
+          "coverage": 0.2005
+        },
+        {
+          "hex": "#e0b373",
+          "coverage": 0.0761
+        },
+        {
+          "hex": "#68402b",
+          "coverage": 0.0522
+        },
+        {
+          "hex": "#410b09",
+          "coverage": 0.0503
+        }
+      ],
+      "detail": {
+        "energy": 49.89
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      },
+      "type": {
+        "comp": null,
+        "measuredAt": "2026-12-15T11:55:42.132Z",
+        "note": "no separable lettering in the crop; size by the region box"
+      }
+    },
+    {
+      "id": "stats-empanadas",
+      "kind": "text",
+      "note": "65 lugares / mediana $135",
+      "grid": null,
+      "box": {
+        "x": 0.763,
+        "y": 0.8984,
+        "w": 0.0846,
+        "h": 0.0684
+      },
+      "px": {
+        "x": 1172,
+        "y": 920,
+        "w": 130,
+        "h": 70
+      },
+      "aspect": 1.8571,
+      "palette": [
+        {
+          "hex": "#ebcea2",
+          "coverage": 0.7856
+        },
+        {
+          "hex": "#0c0f0c",
+          "coverage": 0.1236
+        },
+        {
+          "hex": "#182a1b",
+          "coverage": 0.0349
+        },
+        {
+          "hex": "#a19a7e",
+          "coverage": 0.0309
+        },
+        {
+          "hex": "#4a4c39",
+          "coverage": 0.0249
+        }
+      ],
+      "detail": {
+        "energy": 38.2339
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 2,
+          "glyphs": 16,
+          "capHeightPx": 19.3,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.5855,
+          "advTall": 0.6618,
+          "advX": 0.7637,
+          "gap": 0.0529,
+          "xRatio": 0.6041,
+          "stemW": 0.1647,
+          "contrast": 1.1461,
+          "serif": 1.8568,
+          "densTall": 0.5466,
+          "densX": 0.6132,
+          "weight": 0.5466
+        },
+        "widthClass": "wide",
+        "weightClass": "medium"
+      }
+    }
+  ],
+  "compSha256": "1e045876a1d31b34e7e139994fe70e409a5d3111685ec99af8f338b9d31b5457",
+  "regionsSource": {
+    "path": ".impeccable/build/regions.json",
+    "sha256": "0b78fe897743d1e3ebea64fab64042bef8722541630506502dae9c64f233a164"
+  }
+}

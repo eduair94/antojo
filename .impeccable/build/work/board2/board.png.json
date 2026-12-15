@@ -1,0 +1,36 @@
+{
+  "saved": [
+    ".impeccable/build/work/board2/board.png"
+  ],
+  "command": "edit",
+  "model": "gpt-image-2.6-sunburst",
+  "size": "1296x720",
+  "quality": "high",
+  "background": "transparent",
+  "format": "png",
+  "inputs": [
+    ".impeccable/build/crops/board-chivito.png"
+  ],
+  "mask": null,
+  "markup": null,
+  "inputFidelity": null,
+  "prompt": "Use the provided crop as the approved visual reference and recreate it as a clean production asset at the target aspect ratio. This is a designed illustration plate. Output the same drawing, same style, same line weight and shading. Preserve silhouette, composition, perspective, palette (#e6c79b, #181a1a, #1f2c1d), lighting, material, and texture exactly. Remove every piece of UI text, label, caption, button, and interface chrome that is not part of the artwork itself. Remove interface borders, card corners, and layout backgrounds; retain only shadows that belong to the referenced object itself. Do not add objects, change the concept, or restyle. Preserve the reference's placement, scale, and clear margins exactly; do not enlarge the subject to fill the frame. Remove the page ground and interior gaps to genuine transparent alpha. Keep white paint and other solid foreground colors opaque, preserve fine edges, and retain partial alpha only for genuinely translucent material or soft shadows in the reference. No chroma background, baked-in checkerboard, or matte. Output a transparent PNG cutout. Region: small cream stall signboard with green frame and blue scroll corners, empty.\n\nProduction notes: the board must be completely EMPTY: no food, no sandwich, no fries, no lettering, no numbers. Keep the small aged enamel-cream hand-painted stall signboard with its thin dark green frame, dark corner bolts, the blue and gilt scroll ornaments in the top-right corner and along the left edge as in the reference, filling the frame with a small transparent margin. Flat-on, rectangular, no perspective. Everything outside the board is transparent.",
+  "revisedPrompt": null,
+  "usage": {
+    "input_tokens": 664,
+    "input_tokens_details": {
+      "image_tokens": 312,
+      "text_tokens": 352
+    },
+    "output_tokens": 951,
+    "output_tokens_details": {
+      "image_tokens": 951,
+      "text_tokens": 0
+    },
+    "total_tokens": 1615
+  },
+  "estimatedCostUsd": 0.0328,
+  "seconds": 31.6,
+  "requestId": "req_cbd211faae8f41a8825e73ecd677cf63",
+  "createdAt": "2026-12-15T12:03:48.951Z"
+}

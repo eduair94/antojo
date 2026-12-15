@@ -1,0 +1,36 @@
+{
+  "saved": [
+    "assets/dishes/alfajor.png"
+  ],
+  "command": "edit",
+  "model": "gpt-image-2.6-sunburst",
+  "size": "1280x992",
+  "quality": "medium",
+  "background": "transparent",
+  "format": "png",
+  "inputs": [
+    "assets/plates/dish-hero.png"
+  ],
+  "mask": null,
+  "markup": null,
+  "inputFidelity": null,
+  "prompt": "Paint a new illustration in exactly the same sign-painter style as the reference image: same brushwork, palette warmth, lighting, outline weight, white plate and viewing angle. Subject: Alfajor — Alfajor de dulce de leche, de maicena o bañado. Show it as it is served in Uruguay, appetizing and realistic in proportions, on a plate, board, bowl or paper as fits the dish. Centered with clear transparent margins on all sides, nothing cropped. Transparent background, a true cutout: no table, no backdrop, no text, no labels, no logos, no hands, no people. Do not copy the milanesa from the reference; only its style. Dish details: An alfajor de maicena: two crumbly cornstarch cookies sandwiching a thick visible layer of dulce de leche, edges rolled in grated coconut; one cut in half to show the dulce de leche.",
+  "revisedPrompt": null,
+  "usage": {
+    "input_tokens": 1444,
+    "input_tokens_details": {
+      "image_tokens": 1240,
+      "text_tokens": 204
+    },
+    "output_tokens": 1231,
+    "output_tokens_details": {
+      "image_tokens": 1231,
+      "text_tokens": 0
+    },
+    "total_tokens": 2675
+  },
+  "estimatedCostUsd": 0.0479,
+  "seconds": 21.5,
+  "requestId": "req_66370b0efaa24614b29fa35b344e1717",
+  "createdAt": "2026-12-15T15:20:37.165Z"
+}

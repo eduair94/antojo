@@ -1,0 +1,36 @@
+{
+  "saved": [
+    "assets/dishes/noquis.png"
+  ],
+  "command": "edit",
+  "model": "gpt-image-2.6-sunburst",
+  "size": "1280x992",
+  "quality": "medium",
+  "background": "transparent",
+  "format": "png",
+  "inputs": [
+    "assets/plates/dish-hero.png"
+  ],
+  "mask": null,
+  "markup": null,
+  "inputFidelity": null,
+  "prompt": "Paint a new illustration in exactly the same sign-painter style as the reference image: same brushwork, palette warmth, lighting, outline weight, white plate and viewing angle. Subject: Ñoquis — Ñoquis de papa con salsa a elección. Show it as it is served in Uruguay, appetizing and realistic in proportions, on a plate, board, bowl or paper as fits the dish. Centered with clear transparent margins on all sides, nothing cropped. Transparent background, a true cutout: no table, no backdrop, no text, no labels, no logos, no hands, no people. Do not copy the milanesa from the reference; only its style.",
+  "revisedPrompt": null,
+  "usage": {
+    "input_tokens": 1394,
+    "input_tokens_details": {
+      "image_tokens": 1240,
+      "text_tokens": 154
+    },
+    "output_tokens": 1231,
+    "output_tokens_details": {
+      "image_tokens": 1231,
+      "text_tokens": 0
+    },
+    "total_tokens": 2625
+  },
+  "estimatedCostUsd": 0.0476,
+  "seconds": 22.2,
+  "requestId": "req_0f6ae27015cb44c3b54ba8c1fe0d3e39",
+  "createdAt": "2026-12-15T15:18:25.235Z"
+}

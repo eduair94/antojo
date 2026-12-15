@@ -1,0 +1,22 @@
+node_modules/
+.next/
+out/
+.env
+.env.local
+*.tsbuildinfo
+next-env.d.ts
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/review/
+.impeccable/build/map-inspections/
+
+# Large generated sources: the site serves the webp derivatives in public/.
+# Prompts stay in git (assets/dishes/*.png.json, .impeccable/build/prompts).
+assets/dishes/*.png
+assets/plates/*.png
+.impeccable/build/crops/
+.impeccable/build/shots/
+.impeccable/build/*.png
+.impeccable/work/
+.impeccable/build/work/**/*.png
+.impeccable/build/work/*.png

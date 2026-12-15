@@ -1,0 +1,10 @@
+board-shared-1 exit 1
+nav-beam-1 exit 0
+dish-banner-1 exit 0
+board-frame-1 exit 0
+img-chivito-1 exit 0
+img-pizza-1 exit 0
+dish-hero-1 exit 0
+img-empanadas-1 exit 0
+hall-backdrop-1 exit 0
+img-hamburguesa-1 exit 0

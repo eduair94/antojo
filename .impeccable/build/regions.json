@@ -1,0 +1,468 @@
+{
+ "regions": [
+  {
+   "id": "hall-backdrop",
+   "kind": "image",
+   "pixelBox": {
+    "x": 0,
+    "y": 0,
+    "w": 1536,
+    "h": 790
+   },
+   "note": "market hall interior photo: cast-iron roof, grill cook at left, hanging Mercado del Puerto sign, diners at right; center hidden behind the board",
+   "bleed": true
+  },
+  {
+   "id": "nav-beam",
+   "kind": "plate",
+   "pixelBox": {
+    "x": 110,
+    "y": 0,
+    "w": 1370,
+    "h": 78
+   },
+   "note": "dark green painted wooden beam with thin gilt edge across the top, no text",
+   "bleed": true
+  },
+  {
+   "id": "board-frame",
+   "kind": "plate",
+   "pixelBox": {
+    "x": 105,
+    "y": 80,
+    "w": 1380,
+    "h": 690
+   },
+   "note": "huge enamel-cream hand-painted signboard in a dark green iron frame with side columns and blue/red/gilt scroll ornaments in the corners, empty of text",
+   "bleed": true
+  },
+  {
+   "id": "dish-banner",
+   "kind": "plate",
+   "pixelBox": {
+    "x": 192,
+    "y": 248,
+    "w": 1212,
+    "h": 136
+   },
+   "note": "dark green painted ribbon banner with gilt outline and scroll ends, empty",
+   "bleed": true
+  },
+  {
+   "id": "dish-hero",
+   "kind": "plate",
+   "pixelBox": {
+    "x": 160,
+    "y": 375,
+    "w": 480,
+    "h": 372
+   },
+   "note": "sign-painter style painted milanesa napolitana on a white plate with fries, lettuce and tomato slices",
+   "bleed": true
+  },
+  {
+   "id": "counter",
+   "kind": "texture",
+   "pixelBox": {
+    "x": 20,
+    "y": 775,
+    "w": 200,
+    "h": 30
+   },
+   "note": "dark green painted wood counter surface"
+  },
+  {
+   "id": "board-chivito",
+   "kind": "plate",
+   "pixelBox": {
+    "x": 28,
+    "y": 805,
+    "w": 372,
+    "h": 205
+   },
+   "note": "small cream stall signboard with green frame and blue scroll corners, empty",
+   "bleed": true
+  },
+  {
+   "id": "board-pizza",
+   "kind": "plate",
+   "pixelBox": {
+    "x": 400,
+    "y": 805,
+    "w": 365,
+    "h": 205
+   },
+   "note": "small cream stall signboard with green frame and blue scroll corners, empty",
+   "bleed": true
+  },
+  {
+   "id": "board-hamburguesa",
+   "kind": "plate",
+   "pixelBox": {
+    "x": 770,
+    "y": 805,
+    "w": 365,
+    "h": 205
+   },
+   "note": "small cream stall signboard with green frame and blue scroll corners, empty",
+   "bleed": true
+  },
+  {
+   "id": "board-empanadas",
+   "kind": "plate",
+   "pixelBox": {
+    "x": 1140,
+    "y": 805,
+    "w": 368,
+    "h": 205
+   },
+   "note": "small cream stall signboard with green frame and blue scroll corners, empty",
+   "bleed": true
+  },
+  {
+   "id": "img-chivito",
+   "kind": "plate",
+   "pixelBox": {
+    "x": 186,
+    "y": 821,
+    "w": 220,
+    "h": 183
+   },
+   "note": "painted chivito sandwich with egg, ham and fries",
+   "bleed": true
+  },
+  {
+   "id": "img-pizza",
+   "kind": "plate",
+   "pixelBox": {
+    "x": 546,
+    "y": 836,
+    "w": 226,
+    "h": 173
+   },
+   "note": "painted pizza muzzarella with a cheese-pulling slice",
+   "bleed": true
+  },
+  {
+   "id": "img-hamburguesa",
+   "kind": "plate",
+   "pixelBox": {
+    "x": 926,
+    "y": 824,
+    "w": 220,
+    "h": 183
+   },
+   "note": "painted hamburger with cheese and tomato",
+   "bleed": true
+  },
+  {
+   "id": "img-empanadas",
+   "kind": "plate",
+   "pixelBox": {
+    "x": 1286,
+    "y": 812,
+    "w": 233,
+    "h": 193
+   },
+   "note": "painted two golden empanadas, one cut open",
+   "bleed": true
+  },
+  {
+   "id": "logo",
+   "kind": "text",
+   "pixelBox": {
+    "x": 218,
+    "y": 4,
+    "w": 220,
+    "h": 68
+   },
+   "note": "wordmark Antojo in cream script with red underline swash"
+  },
+  {
+   "id": "nav-platos",
+   "kind": "control",
+   "pixelBox": {
+    "x": 512,
+    "y": 12,
+    "w": 100,
+    "h": 42
+   },
+   "note": "nav link Platos"
+  },
+  {
+   "id": "nav-barrios",
+   "kind": "control",
+   "pixelBox": {
+    "x": 648,
+    "y": 12,
+    "w": 104,
+    "h": 42
+   },
+   "note": "nav link Barrios"
+  },
+  {
+   "id": "nav-subas",
+   "kind": "control",
+   "pixelBox": {
+    "x": 800,
+    "y": 12,
+    "w": 190,
+    "h": 42
+   },
+   "note": "nav link Subas de precio"
+  },
+  {
+   "id": "nav-negocios",
+   "kind": "control",
+   "pixelBox": {
+    "x": 1034,
+    "y": 12,
+    "w": 172,
+    "h": 42
+   },
+   "note": "nav link Para negocios"
+  },
+  {
+   "id": "city-select",
+   "kind": "control",
+   "pixelBox": {
+    "x": 1242,
+    "y": 10,
+    "w": 176,
+    "h": 46
+   },
+   "note": "city selector Montevideo with pin and chevron, cream outline"
+  },
+  {
+   "id": "headline",
+   "kind": "text",
+   "pixelBox": {
+    "x": 318,
+    "y": 100,
+    "w": 975,
+    "h": 92
+   },
+   "note": "headline ¿Qué tenés ganas de comer? in dark red shaded sign lettering"
+  },
+  {
+   "id": "search-dish",
+   "kind": "control",
+   "pixelBox": {
+    "x": 274,
+    "y": 192,
+    "w": 506,
+    "h": 58
+   },
+   "note": "dish search field with magnifier, value milanesa napolitana"
+  },
+  {
+   "id": "search-loc",
+   "kind": "control",
+   "pixelBox": {
+    "x": 786,
+    "y": 192,
+    "w": 332,
+    "h": 58
+   },
+   "note": "location chip Pocitos, Montevideo with pin and chevron"
+  },
+  {
+   "id": "search-btn",
+   "kind": "control",
+   "pixelBox": {
+    "x": 1125,
+    "y": 190,
+    "w": 206,
+    "h": 62
+   },
+   "note": "red button Buscar with gilt border"
+  },
+  {
+   "id": "dish-name",
+   "kind": "text",
+   "pixelBox": {
+    "x": 255,
+    "y": 262,
+    "w": 722,
+    "h": 90
+   },
+   "note": "dish name Milanesa napolitana in gilt shaded sign lettering on the banner"
+  },
+  {
+   "id": "dish-stats-a",
+   "kind": "text",
+   "pixelBox": {
+    "x": 992,
+    "y": 278,
+    "w": 372,
+    "h": 44
+   },
+   "note": "84 lugares a 3 km in cream italic"
+  },
+  {
+   "id": "dish-stats-b",
+   "kind": "text",
+   "pixelBox": {
+    "x": 752,
+    "y": 322,
+    "w": 548,
+    "h": 44
+   },
+   "note": "desde $370 — mediana $890 — visto hoy in cream italic"
+  },
+  {
+   "id": "rung-1",
+   "kind": "control",
+   "pixelBox": {
+    "x": 580,
+    "y": 384,
+    "w": 812,
+    "h": 62
+   },
+   "note": "first ladder rung lit in gold glow: red medal 1º, El Fogón, pin 2,1 km, $370 big in ember red"
+  },
+  {
+   "id": "rung-2",
+   "kind": "control",
+   "pixelBox": {
+    "x": 612,
+    "y": 448,
+    "w": 782,
+    "h": 52
+   },
+   "note": "ladder rung 2º Orígenes Minutas, 334 m, $520"
+  },
+  {
+   "id": "rung-3",
+   "kind": "control",
+   "pixelBox": {
+    "x": 612,
+    "y": 501,
+    "w": 782,
+    "h": 52
+   },
+   "note": "ladder rung 3º Bar Tinkal, 1,6 km, $590"
+  },
+  {
+   "id": "rung-4",
+   "kind": "control",
+   "pixelBox": {
+    "x": 612,
+    "y": 554,
+    "w": 782,
+    "h": 52
+   },
+   "note": "ladder rung 4º La Pasiva, 1,2 km, $640"
+  },
+  {
+   "id": "rung-5",
+   "kind": "control",
+   "pixelBox": {
+    "x": 612,
+    "y": 607,
+    "w": 782,
+    "h": 52
+   },
+   "note": "ladder rung 5º Valerio, 133 m, $775"
+  },
+  {
+   "id": "rung-6",
+   "kind": "control",
+   "pixelBox": {
+    "x": 612,
+    "y": 660,
+    "w": 782,
+    "h": 52
+   },
+   "note": "ladder rung 6º Expreso Pocitos, 383 m, $890"
+  },
+  {
+   "id": "title-chivito",
+   "kind": "text",
+   "pixelBox": {
+    "x": 70,
+    "y": 818,
+    "w": 190,
+    "h": 72
+   },
+   "note": "Chivito in red sign lettering"
+  },
+  {
+   "id": "stats-chivito",
+   "kind": "text",
+   "pixelBox": {
+    "x": 58,
+    "y": 920,
+    "w": 160,
+    "h": 70
+   },
+   "note": "127 lugares / mediana $750"
+  },
+  {
+   "id": "title-pizza",
+   "kind": "text",
+   "pixelBox": {
+    "x": 430,
+    "y": 815,
+    "w": 215,
+    "h": 90
+   },
+   "note": "Pizza muzzarella in red sign lettering"
+  },
+  {
+   "id": "stats-pizza",
+   "kind": "text",
+   "pixelBox": {
+    "x": 432,
+    "y": 920,
+    "w": 148,
+    "h": 70
+   },
+   "note": "81 lugares / mediana $416"
+  },
+  {
+   "id": "title-hamburguesa",
+   "kind": "text",
+   "pixelBox": {
+    "x": 785,
+    "y": 815,
+    "w": 250,
+    "h": 75
+   },
+   "note": "Hamburguesa in red sign lettering"
+  },
+  {
+   "id": "stats-hamburguesa",
+   "kind": "text",
+   "pixelBox": {
+    "x": 800,
+    "y": 920,
+    "w": 160,
+    "h": 70
+   },
+   "note": "121 lugares / mediana $520"
+  },
+  {
+   "id": "title-empanadas",
+   "kind": "text",
+   "pixelBox": {
+    "x": 1160,
+    "y": 815,
+    "w": 240,
+    "h": 75
+   },
+   "note": "Empanadas in red sign lettering"
+  },
+  {
+   "id": "stats-empanadas",
+   "kind": "text",
+   "pixelBox": {
+    "x": 1172,
+    "y": 920,
+    "w": 130,
+    "h": 70
+   },
+   "note": "65 lugares / mediana $135"
+  }
+ ]
+}

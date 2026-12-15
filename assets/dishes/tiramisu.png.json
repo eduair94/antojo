@@ -1,0 +1,36 @@
+{
+  "saved": [
+    "assets/dishes/tiramisu.png"
+  ],
+  "command": "edit",
+  "model": "gpt-image-2.6-sunburst",
+  "size": "1280x992",
+  "quality": "medium",
+  "background": "transparent",
+  "format": "png",
+  "inputs": [
+    "assets/plates/dish-hero.png"
+  ],
+  "mask": null,
+  "markup": null,
+  "inputFidelity": null,
+  "prompt": "Paint a new illustration in exactly the same sign-painter style as the reference image: same brushwork, palette warmth, lighting, outline weight, white plate and viewing angle. Subject: Tiramisú — Postre de café, bizcochos y crema de mascarpone. Show it as it is served in Uruguay, appetizing and realistic in proportions, on a plate, board, bowl or paper as fits the dish. Centered with clear transparent margins on all sides, nothing cropped. Transparent background, a true cutout: no table, no backdrop, no text, no labels, no logos, no hands, no people. Do not copy the milanesa from the reference; only its style. Hard clean cutout edge: no glow, no halo, no drop shadow and no soft white haze around the plate.",
+  "revisedPrompt": null,
+  "usage": {
+    "input_tokens": 1422,
+    "input_tokens_details": {
+      "image_tokens": 1240,
+      "text_tokens": 182
+    },
+    "output_tokens": 1231,
+    "output_tokens_details": {
+      "image_tokens": 1231,
+      "text_tokens": 0
+    },
+    "total_tokens": 2653
+  },
+  "estimatedCostUsd": 0.0478,
+  "seconds": 21.7,
+  "requestId": "req_a415d243cf644906943468109fe56ef9",
+  "createdAt": "2026-12-15T15:24:31.198Z"
+}

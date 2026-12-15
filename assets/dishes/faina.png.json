@@ -1,0 +1,36 @@
+{
+  "saved": [
+    "assets/dishes/faina.png"
+  ],
+  "command": "edit",
+  "model": "gpt-image-2.6-sunburst",
+  "size": "1280x992",
+  "quality": "medium",
+  "background": "transparent",
+  "format": "png",
+  "inputs": [
+    "assets/plates/dish-hero.png"
+  ],
+  "mask": null,
+  "markup": null,
+  "inputFidelity": null,
+  "prompt": "Paint a new illustration in exactly the same sign-painter style as the reference image: same brushwork, palette warmth, lighting, outline weight, white plate and viewing angle. Subject: Fainá — Masa horneada de harina de garbanzo, sola o sobre la pizza. Show it as it is served in Uruguay, appetizing and realistic in proportions, on a plate, board, bowl or paper as fits the dish. Centered with clear transparent margins on all sides, nothing cropped. Transparent background, a true cutout: no table, no backdrop, no text, no labels, no logos, no hands, no people. Do not copy the milanesa from the reference; only its style. Dish details: A slice of fainá: thin golden chickpea-flour flatbread, cut in a wedge or rectangle, with cracked black pepper, no toppings.",
+  "revisedPrompt": null,
+  "usage": {
+    "input_tokens": 1435,
+    "input_tokens_details": {
+      "image_tokens": 1240,
+      "text_tokens": 195
+    },
+    "output_tokens": 1231,
+    "output_tokens_details": {
+      "image_tokens": 1231,
+      "text_tokens": 0
+    },
+    "total_tokens": 2666
+  },
+  "estimatedCostUsd": 0.0478,
+  "seconds": 22.3,
+  "requestId": "req_eda269e30db4493c9c43cd6749cd7fe1",
+  "createdAt": "2026-12-15T15:17:58.744Z"
+}

@@ -1,0 +1,292 @@
+import 'server-only';
+
+/**
+ * Server-side client for the Uruguay food catalog API.
+ * The key never reaches the browser: this module is server-only and the
+ * variables have no NEXT_PUBLIC_ prefix.
+ */
+
+export interface Product {
+  id: string;
+  name: string;
+  description: string | null;
+  section: string | null;
+  price: number | null;
+  originalPrice: number | null;
+  discountPct: number | null;
+  currency: string;
+  available: boolean | null;
+  hasOptions: boolean | null;
+  mostOrdered: boolean | null;
+  image: string | null;
+  observedAt: string;
+}
+
+export interface Address {
+  street?: string | null;
+  locality?: string | null;
+}
+
+export interface Vendor {
+  id: string;
+  name: string | null;
+  city: string | null;
+  url: string | null;
+  address: Address | null;
+  lat: number | null;
+  lng: number | null;
+  distanceMeters: number | null;
+  rating: number | null;
+  ratingCount: number | null;
+  deliveryMethods: string[];
+  logo: string | null;
+  menuObservedAt: string | null;
+  menuProducts: number;
+}
+
+export interface OpeningHours {
+  days: string[];
+  opens: string | null;
+  closes: string | null;
+}
+
+export interface VendorDetail extends Vendor {
+  cuisines: string[];
+  openingHours: OpeningHours[];
+  reviews: { text: string; date: string | null }[];
+}
+
+export interface ProductHit {
+  product: Product;
+  vendor: Vendor;
+}
+
+export interface PriceSummary {
+  products: number;
+  vendors: number;
+  min: number | null;
+  max: number | null;
+  avg: number | null;
+  median: number | null;
+}
+
+export interface PriceGroup extends PriceSummary {
+  city?: string;
+  vendor?: { id: string; name: string | null; city: string | null };
+}
+
+export interface PriceChange {
+  kind: 'price' | 'added' | 'removed';
+  at: string;
+  previousObservedAt: string | null;
+  product: { id: string; name: string };
+  price: number | null;
+  previousPrice: number | null;
+  changePct: number | null;
+  vendor: { id: string; name: string | null; city: string | null };
+}
+
+export interface City {
+  city: string;
+  vendors: number;
+  vendorsWithMenu: number;
+  products: number;
+}
+
+export interface Zone {
+  id: string;
+  name: string;
+  kind: string;
+  city: string;
+  lat: number;
+  lng: number;
+}
+
+export interface Page<T> {
+  items: T[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export interface ProductSearch extends Page<ProductHit> {
+  stats?: PriceSummary;
+}
+
+export interface Location {
+  city?: string;
+  zone?: string;
+  lat?: number;
+  lng?: number;
+  radiusKm?: number;
+}
+
+export interface ProductQuery extends Location {
+  q?: string;
+  match?: 'smart' | 'name' | 'all' | 'menu';
+  minPrice?: number;
+  maxPrice?: number;
+  onSale?: boolean;
+  vendorId?: string;
+  perVendor?: number;
+  sort?: 'price_asc' | 'price_desc' | 'distance' | 'discount' | 'newest';
+  page?: number;
+  limit?: number;
+}
+
+export class CatalogError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'CatalogError';
+  }
+}
+
+/** Seconds a catalog answer may be served from Next's data cache. Menus refresh weekly. */
+const REVALIDATE_SECONDS = 60 * 30;
+
+function config(): { base: string; key: string } {
+  const base = process.env.CATALOG_API_URL ?? 'https://menuapi.digitalshopuy.com';
+  const key = process.env.CATALOG_API_KEY;
+  if (!key) throw new CatalogError(500, 'CATALOG_API_KEY is not set');
+  return { base: base.replace(/\/+$/, ''), key };
+}
+
+type Params = Record<string, string | number | boolean | undefined>;
+
+function locationParams(loc: Location): Params {
+  return { city: loc.city, zone: loc.zone, lat: loc.lat, lng: loc.lng, radius_km: loc.radiusKm };
+}
+
+/** During `next build` every page fetches at once; waiting out a rate limit beats baking an error into a page. */
+const BUILDING = process.env.NEXT_PHASE === 'phase-production-build';
+const RETRIES = BUILDING ? 4 : 1;
+const MAX_WAIT_SECONDS = BUILDING ? 60 : 2;
+
+function retryable(status: number): boolean {
+  return status === 429 || status === 502 || status === 503 || status === 504;
+}
+
+async function get<T>(path: string, params: Params = {}): Promise<T> {
+  const { base, key } = config();
+  const url = new URL(base + path);
+  for (const [name, value] of Object.entries(params)) {
+    if (value !== undefined && value !== '') url.searchParams.set(name, String(value));
+  }
+  for (let attempt = 0; ; attempt++) {
+    const response = await fetch(url, {
+      headers: { 'X-API-Key': key, Accept: 'application/json' },
+      next: { revalidate: REVALIDATE_SECONDS, tags: ['catalog'] },
+    });
+    if (response.ok) return (await response.json()) as T;
+    if (retryable(response.status) && attempt < RETRIES) {
+      const advised = Number(response.headers.get('retry-after'));
+      const seconds = Math.min(Number.isFinite(advised) && advised > 0 ? advised : 2 ** attempt, MAX_WAIT_SECONDS);
+      await new Promise((resolve) => setTimeout(resolve, seconds * 1000 + Math.random() * 500));
+      continue;
+    }
+    const body = (await response.json().catch(() => null)) as { error?: string | { code?: string; message?: string } } | null;
+    const detail = typeof body?.error === 'string' ? body.error : (body?.error?.message ?? body?.error?.code);
+    throw new CatalogError(response.status, `Catalog API ${response.status} on ${path}${detail ? `: ${detail}` : ''}`);
+  }
+}
+
+export function searchProducts(query: ProductQuery): Promise<ProductSearch> {
+  return get('/v1/products', {
+    ...locationParams(query),
+    q: query.q,
+    match: query.match,
+    min_price: query.minPrice,
+    max_price: query.maxPrice,
+    on_sale: query.onSale,
+    vendor_id: query.vendorId,
+    per_vendor: query.perVendor,
+    sort: query.sort,
+    page: query.page,
+    limit: query.limit,
+  });
+}
+
+export function priceStats(query: ProductQuery, groupBy: 'none' | 'city' | 'vendor' = 'none'): Promise<{ overall: PriceSummary; groups: PriceGroup[] }> {
+  return get('/v1/products/stats', {
+    ...locationParams(query),
+    q: query.q,
+    match: query.match,
+    min_price: query.minPrice,
+    max_price: query.maxPrice,
+    on_sale: query.onSale,
+    group_by: groupBy,
+  });
+}
+
+export function vendor(id: string): Promise<VendorDetail> {
+  return get(`/v1/vendors/${encodeURIComponent(id)}`);
+}
+
+export function priceChanges(params: {
+  city?: string;
+  kind?: PriceChange['kind'];
+  minChangePct?: number;
+  sort?: 'newest' | 'increase' | 'decrease';
+  limit?: number;
+}): Promise<Page<PriceChange>> {
+  return get('/v1/price-changes', {
+    city: params.city,
+    kind: params.kind,
+    min_change_pct: params.minChangePct,
+    sort: params.sort,
+    limit: params.limit,
+  });
+}
+
+export function cities(): Promise<{ items: City[] }> {
+  return get('/v1/cities');
+}
+
+export function zones(city?: string): Promise<{ items: Zone[] }> {
+  return get('/v1/zones', { city });
+}
+
+/** A menu page has no total: the API reports page and limit only. */
+export interface MenuPage {
+  items: Product[];
+  page: number;
+  limit: number;
+  observedAt: string | null;
+}
+
+export function vendorMenu(id: string, params: { q?: string; limit?: number; page?: number } = {}): Promise<MenuPage> {
+  return get(`/v1/vendors/${encodeURIComponent(id)}/menu`, { q: params.q, limit: params.limit, page: params.page });
+}
+
+export function vendorPriceChanges(id: string, params: { kind?: PriceChange['kind']; limit?: number } = {}): Promise<Page<PriceChange>> {
+  return get(`/v1/vendors/${encodeURIComponent(id)}/price-changes`, { kind: params.kind, limit: params.limit });
+}
+
+export interface Overview {
+  vendors: number;
+  vendorsWithMenu: number;
+  products: number;
+  priceChanges: number;
+  lastMenuObservedAt: string | null;
+}
+
+export function overview(): Promise<Overview> {
+  return get('/v1/stats');
+}
+
+/** A whole menu, page by page (the API serves at most 200 items a page). Stops at `maxItems`. */
+export async function fullMenu(id: string, maxItems = 800): Promise<MenuPage> {
+  const PAGE = 200;
+  const first = await vendorMenu(id, { limit: PAGE, page: 1 });
+  const items = [...first.items];
+  let last = first.items.length;
+  for (let page = 2; last === PAGE && items.length < maxItems; page++) {
+    const next = await vendorMenu(id, { limit: PAGE, page });
+    last = next.items.length;
+    items.push(...next.items);
+  }
+  return { ...first, items };
+}

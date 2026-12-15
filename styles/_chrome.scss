@@ -1,0 +1,266 @@
+@use 'tokens' as *;
+
+// The painted beam across the top of the hall: wordmark, links, city.
+.beam {
+  position: relative;
+  z-index: 20;
+  padding-inline: clamp(0.5rem, 3vw, 6.8rem);
+
+  &__inner {
+    max-width: 86rem;
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 3vw, 2.5rem);
+    min-height: 4.6rem;
+    padding: 0.4rem clamp(1rem, 4vw, 6.5rem);
+    background:
+      url('/img/beam.webp') center / 100% 100% no-repeat,
+      var(--iron-deep);
+    box-shadow: 0 0.6rem 1.2rem rgb(0 0 0 / 0.45);
+  }
+
+  &__nav {
+    flex: 1;
+
+    ul {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    li + li {
+      border-left: 1px solid rgb(236 197 106 / 0.55);
+    }
+
+    a {
+      display: block;
+      padding: 0.35rem clamp(0.8rem, 2vw, 2.2rem);
+      font-family: var(--font-serif), serif;
+      font-weight: 500;
+      font-size: 1.35rem;
+      color: var(--enamel);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color 0.2s var(--ease-out);
+
+      &:hover {
+        color: var(--gilt-light);
+      }
+    }
+
+    @include down(lg) {
+      a {
+        font-size: 1.1rem;
+        padding-inline: 0.8rem;
+      }
+    }
+
+    .beam__short {
+      display: none;
+    }
+
+    @include down(sm) {
+      .beam__long {
+        display: none;
+      }
+
+      .beam__short {
+        display: inline;
+      }
+
+      a {
+        font-size: 1.05rem;
+        padding-inline: 0.7rem;
+      }
+    }
+
+    @include down(md) {
+      order: 3;
+      flex-basis: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+
+      ul {
+        justify-content: flex-start;
+      }
+    }
+  }
+
+  @include down(md) {
+    padding-inline: 0;
+
+    &__inner {
+      flex-wrap: wrap;
+      gap: 0.25rem 1rem;
+      padding: 0.6rem 1rem 0.4rem;
+      background-size: cover;
+    }
+  }
+}
+
+.wordmark {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 0.35rem;
+  text-decoration: none;
+  color: var(--enamel-light);
+
+  &__text {
+    font-family: var(--font-display), serif;
+    font-size: clamp(2rem, 3vw, 2.85rem);
+    line-height: 1;
+    text-shadow: 0.06em 0.06em 0 rgb(0 0 0 / 0.55);
+  }
+
+  &__swash {
+    position: absolute;
+    left: 8%;
+    right: -4%;
+    bottom: -0.05rem;
+    width: 96%;
+    height: 0.6rem;
+  }
+}
+
+.city-menu {
+  position: relative;
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.9rem;
+    border: 1.5px solid rgb(238 223 191 / 0.85);
+    border-radius: 0.6rem;
+    font-weight: 500;
+    color: var(--enamel);
+    cursor: pointer;
+    list-style: none;
+    white-space: nowrap;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:hover {
+      border-color: var(--gilt-light);
+    }
+  }
+
+  ul {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.5rem);
+    min-width: 15rem;
+    margin: 0;
+    padding: 0.5rem;
+    list-style: none;
+    background: var(--enamel-light);
+    border: 2px solid var(--gilt);
+    border-radius: 0.6rem;
+    box-shadow: var(--shadow-lift);
+  }
+
+  a {
+    display: block;
+    padding: 0.45rem 0.7rem;
+    color: var(--ink);
+    text-decoration: none;
+    border-radius: 0.35rem;
+
+    &:hover {
+      background: var(--enamel-shade);
+    }
+  }
+
+  @include down(md) {
+    margin-left: auto;
+  }
+}
+
+.crumbs {
+  max-width: 86rem;
+  margin: var(--space-5) auto 0;
+  padding-inline: clamp(1rem, 4vw, 2rem);
+  font-size: 0.95rem;
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li + li::before {
+    content: '/';
+    margin-right: 0.3rem;
+    color: var(--gilt);
+  }
+
+  a {
+    color: var(--enamel);
+  }
+
+  [aria-current] {
+    color: var(--gilt-light);
+  }
+}
+
+.footer {
+  margin-top: var(--space-9);
+  background: var(--iron-deep);
+  border-top: 3px solid var(--gilt);
+  color: var(--enamel);
+
+  &__inner {
+    max-width: 86rem;
+    margin-inline: auto;
+    padding: var(--space-8) clamp(1rem, 4vw, 2rem) var(--space-7);
+    display: grid;
+    gap: var(--space-6);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+
+    @include down(md) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__about p {
+    max-width: 60ch;
+    color: rgb(238 223 191 / 0.82);
+  }
+
+  &__name {
+    margin: 0 0 var(--space-3);
+    font-family: var(--font-display), serif;
+    font-size: 2rem;
+    color: var(--enamel-light) !important;
+  }
+
+  &__title {
+    margin: 0 0 var(--space-3);
+    font-family: var(--font-serif), serif;
+    font-weight: 700;
+    color: var(--gilt-light);
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li + li {
+    margin-top: 0.4rem;
+  }
+
+  a {
+    color: var(--enamel);
+  }
+}

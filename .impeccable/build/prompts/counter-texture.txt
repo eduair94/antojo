@@ -1,0 +1,1 @@
+Texture plate per the comp-led build texture rule: a clean patch of the comp's counter region (dark green painted wood counter surface with gilt top edge, 200x30 at x=20,y=775 of comp-2.png) mirror-tiled 2x2 (original | horizontal mirror, then that row over its vertical mirror) to 400x60, same aspect 6.67:1. No generation, no resampling, no text.
