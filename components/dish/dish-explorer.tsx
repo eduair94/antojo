@@ -1,0 +1,290 @@
+'use client';
+
+import { SlidersHorizontal, X } from 'lucide-react';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { ChipList } from '@/components/layout/chip-list';
+import { EASE_OUT } from '@/components/motion/reveal';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
+import {
+  EMPTY_FILTERS,
+  EXPLORER_RARITIES,
+  EXPLORER_SORTS,
+  activeExplorerCount,
+  advancedExplorerCount,
+  explorerQuery,
+  facetValues,
+  filterDishes,
+  parseExplorer,
+  type ExplorerDish,
+  type ExplorerFilters,
+  type ExplorerRarity,
+  type ExplorerSort,
+} from '@/lib/dish-filter';
+import { count } from '@/lib/format';
+import { CATEGORIES, CUISINES, DIETS, DIET_SLUGS, NON_DISH_CATEGORIES } from '@/lib/taxonomy/schema';
+import { cn } from '@/lib/utils';
+import { DishCard } from './dish-card';
+
+const PAGE = 24;
+const MAX_CUISINE_PILLS = 12;
+
+type Facet = 'cocina' | 'cat' | 'rareza';
+
+function Pill({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={cn(
+        'inline-flex h-10 shrink-0 snap-start items-center gap-1.5 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
+        active ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card hover:border-primary/40 hover:bg-muted',
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+/**
+ * A long dish list with filters, for pages that already hold every dish
+ * (exotic, a category, a cuisine). Cuisine, rarity and order are always in
+ * view; type of food, diet, price and photo wait behind "Filtros avanzados".
+ * The server renders the unfiltered list (indexable, works without
+ * JavaScript); filters run in the browser and mirror into the URL query.
+ */
+export function DishExplorer({
+  dishes,
+  fallbackSort,
+  hide = [],
+  priorityCount = 4,
+  headingLevel = 'h3',
+}: {
+  dishes: ExplorerDish[];
+  fallbackSort: ExplorerSort;
+  /** Facets that make no sense on this page (the cuisine page hides cuisine). */
+  hide?: Facet[];
+  priorityCount?: number;
+  headingLevel?: 'h2' | 'h3';
+}) {
+  const [filters, setFilters] = useState<ExplorerFilters>(EMPTY_FILTERS);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [shown, setShown] = useState(PAGE);
+  const loaded = useRef(false);
+  const panelId = useId();
+
+  // Filters from a shared link apply once the page is interactive; the first render matches the server's.
+  useEffect(() => {
+    const initial = parseExplorer(new URLSearchParams(window.location.search));
+    setFilters(initial);
+    if (advancedExplorerCount(initial) > 0) setAdvancedOpen(true);
+    loaded.current = true;
+  }, []);
+
+  useEffect(() => {
+    if (!loaded.current) return;
+    const query = explorerQuery(filters);
+    window.history.replaceState(window.history.state, '', query ? `?${query}` : window.location.pathname);
+  }, [filters]);
+
+  const results = useMemo(() => filterDishes(dishes, filters, fallbackSort), [dishes, filters, fallbackSort]);
+  const cuisines = useMemo(() => facetValues(dishes, 'cuisine').slice(0, MAX_CUISINE_PILLS), [dishes]);
+  const categories = useMemo(() => facetValues(dishes, 'category').filter(({ value }) => !NON_DISH_CATEGORIES.has(value)), [dishes]);
+  const rarities = useMemo(() => (Object.keys(EXPLORER_RARITIES) as ExplorerRarity[]).filter((value) => dishes.some((dish) => dish.rarity === Number(value))), [dishes]);
+
+  const update = (patch: Partial<ExplorerFilters>) => {
+    setFilters((current) => ({ ...current, ...patch }));
+    setShown(PAGE);
+  };
+  const advanced = advancedExplorerCount(filters);
+  const active = activeExplorerCount(filters);
+  const cards = results.slice(0, shown);
+  const rest = results.slice(shown);
+  const HeadingTag = headingLevel;
+
+  return (
+    <div>
+      <div role="search" aria-label="Filtrar platos" className="mb-6 space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant={advancedOpen ? 'secondary' : 'outline'} aria-expanded={advancedOpen} aria-controls={panelId} onClick={() => setAdvancedOpen((open) => !open)}>
+            <SlidersHorizontal aria-hidden="true" />
+            Filtros avanzados
+            {advanced > 0 ? <span className="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">{advanced}</span> : null}
+          </Button>
+          <label className="sr-only" htmlFor={`${panelId}-orden`}>
+            Orden
+          </label>
+          <NativeSelect
+            id={`${panelId}-orden`}
+            className="w-auto"
+            value={filters.orden ?? fallbackSort}
+            onChange={(event) => update({ orden: event.target.value as ExplorerSort })}
+          >
+            {(Object.keys(EXPLORER_SORTS) as ExplorerSort[]).map((key) => (
+              <option key={key} value={key}>
+                {EXPLORER_SORTS[key]}
+              </option>
+            ))}
+          </NativeSelect>
+          {active > 0 ? (
+            <Button variant="ghost" onClick={() => update({ ...EMPTY_FILTERS, orden: filters.orden })}>
+              <X aria-hidden="true" />
+              Quitar filtros
+            </Button>
+          ) : null}
+        </div>
+
+        {!hide.includes('rareza') && rarities.length > 1 ? (
+          <div role="group" aria-label="Rareza" className="pill-row">
+            <Pill active={!filters.rareza} onClick={() => update({ rareza: undefined })}>
+              Todos
+            </Pill>
+            {rarities.map((value) => (
+              <Pill key={value} active={filters.rareza === value} onClick={() => update({ rareza: filters.rareza === value ? undefined : value })}>
+                {EXPLORER_RARITIES[value]}
+              </Pill>
+            ))}
+          </div>
+        ) : null}
+
+        {!hide.includes('cocina') && cuisines.length > 1 ? (
+          <div role="group" aria-label="Cocina" className="pill-row">
+            <Pill active={!filters.cocina} onClick={() => update({ cocina: undefined })}>
+              Todas las cocinas
+            </Pill>
+            {cuisines.map(({ value, count: total }) => (
+              <Pill key={value} active={filters.cocina === value} onClick={() => update({ cocina: filters.cocina === value ? undefined : value })}>
+                {CUISINES[value]}
+                <span className={cn('tabular text-xs', filters.cocina === value ? 'text-primary-foreground/80' : 'text-muted-foreground')}>{total}</span>
+              </Pill>
+            ))}
+          </div>
+        ) : null}
+
+        <AnimatePresence initial={false}>
+          {advancedOpen ? (
+            <m.div
+              id={panelId}
+              key="advanced"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.25, ease: EASE_OUT }}
+              className="overflow-hidden"
+            >
+              <div className="grid gap-4 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4">
+                {!hide.includes('cat') && categories.length > 1 ? (
+                  <div className="space-y-1.5">
+                    <label htmlFor={`${panelId}-cat`} className="text-sm font-medium">
+                      Tipo de comida
+                    </label>
+                    <NativeSelect
+                      id={`${panelId}-cat`}
+                      value={filters.cat ?? ''}
+                      onChange={(event) => update({ cat: (event.target.value || undefined) as ExplorerFilters['cat'] })}
+                    >
+                      <option value="">Todos</option>
+                      {categories.map(({ value, count: total }) => (
+                        <option key={value} value={value}>
+                          {CATEGORIES[value]} ({total})
+                        </option>
+                      ))}
+                    </NativeSelect>
+                  </div>
+                ) : null}
+                <div className="space-y-1.5">
+                  <label htmlFor={`${panelId}-dieta`} className="text-sm font-medium">
+                    Dieta
+                  </label>
+                  <NativeSelect
+                    id={`${panelId}-dieta`}
+                    value={filters.dieta ?? ''}
+                    onChange={(event) => update({ dieta: (event.target.value || undefined) as ExplorerFilters['dieta'] })}
+                  >
+                    <option value="">Cualquiera</option>
+                    {DIET_SLUGS.map((slug) => (
+                      <option key={slug} value={slug}>
+                        {DIETS[slug]}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                  <p className="text-xs text-muted-foreground">Solo cuando la carta lo dice.</p>
+                </div>
+                <div className="space-y-1.5">
+                  <label htmlFor={`${panelId}-max`} className="text-sm font-medium">
+                    Precio de mercado hasta
+                  </label>
+                  <Input
+                    id={`${panelId}-max`}
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    step={50}
+                    placeholder="$ sin límite"
+                    value={filters.max ?? ''}
+                    onChange={(event) => update({ max: Number(event.target.value) > 0 ? Math.round(Number(event.target.value)) : undefined })}
+                  />
+                  <p className="text-xs text-muted-foreground">La mediana de todos los lugares.</p>
+                </div>
+                <label htmlFor={`${panelId}-foto`} className="flex min-h-10 cursor-pointer items-center gap-3 self-center text-sm">
+                  <input
+                    id={`${panelId}-foto`}
+                    type="checkbox"
+                    checked={filters.foto}
+                    onChange={(event) => update({ foto: event.target.checked })}
+                    className="size-4 accent-primary"
+                  />
+                  Solo con foto
+                </label>
+              </div>
+            </m.div>
+          ) : null}
+        </AnimatePresence>
+
+        <p className="tabular text-sm text-muted-foreground" aria-live="polite">
+          {results.length === dishes.length ? `${count(dishes.length)} platos` : `${count(results.length)} de ${count(dishes.length)} platos`}
+        </p>
+      </div>
+
+      {results.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-border bg-muted/50 px-4 py-8 text-center text-muted-foreground">
+          <p>Ningún plato cumple todos esos filtros.</p>
+          <Button variant="outline" className="mt-3" onClick={() => update({ ...EMPTY_FILTERS, orden: filters.orden })}>
+            Quitar filtros
+          </Button>
+        </div>
+      ) : (
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+          <AnimatePresence initial={false} mode="popLayout">
+            {cards.map((dish, index) => (
+              <m.li
+                key={dish.slug}
+                layout="position"
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.22, ease: EASE_OUT }}
+              >
+                <DishCard dish={dish} headingLevel={headingLevel} priority={index < priorityCount} />
+              </m.li>
+            ))}
+          </AnimatePresence>
+        </ul>
+      )}
+
+      {rest.length > 0 ? (
+        <div className="mt-8 space-y-3">
+          <Button variant="outline" onClick={() => setShown((value) => value + PAGE)}>
+            Mostrar {count(Math.min(PAGE, rest.length))} más
+          </Button>
+          <HeadingTag className="text-lg font-bold">Más platos</HeadingTag>
+          <ChipList items={rest.map((dish) => ({ href: `/plato/${dish.slug}`, label: dish.name, meta: dish.vendors > 0 ? count(dish.vendors) : undefined }))} />
+        </div>
+      ) : null}
+    </div>
+  );
+}

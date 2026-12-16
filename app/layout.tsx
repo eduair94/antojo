@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import { Alegreya, Alegreya_Sans, Berkshire_Swash } from 'next/font/google';
 import { Analytics } from '@/components/analytics/analytics';
+import { BottomNav } from '@/components/layout/bottom-nav';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
+import { MotionProvider } from '@/components/motion/motion-provider';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { SITE } from '@/lib/site';
 import './globals.css';
@@ -30,20 +32,23 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es-UY" className={`${display.variable} ${serif.variable} ${sans.variable}`}>
-      <body className="min-h-dvh">
+      <body className="min-h-dvh pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
         <a
           href="#contenido"
           className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
         >
           Saltar al contenido
         </a>
-        <TooltipProvider>
-          <SiteHeader />
-          <main id="contenido" className="mx-auto max-w-6xl px-4 pt-6 pb-8 sm:pt-8">
-            {children}
-          </main>
-          <SiteFooter />
-        </TooltipProvider>
+        <MotionProvider>
+          <TooltipProvider>
+            <SiteHeader />
+            <main id="contenido" className="mx-auto max-w-6xl px-4 pt-6 pb-8 sm:pt-8">
+              {children}
+            </main>
+            <SiteFooter />
+            <BottomNav />
+          </TooltipProvider>
+        </MotionProvider>
         <Analytics />
       </body>
     </html>

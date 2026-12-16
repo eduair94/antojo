@@ -1,4 +1,5 @@
 import 'server-only';
+import type { ExplorerDish } from './dish-filter';
 import { CURATED, curatedDish, dishImage, type CuratedDish } from './dishes';
 import { dishRedirect, isDishProduct, taxonomyDish, taxonomyDishes } from './taxonomy';
 import { hasPage, type CategorySlug, type CuisineSlug, type DietSlug, type DishEntry, type Rarity } from './taxonomy/schema';
@@ -151,6 +152,22 @@ export function dishShareImage(dish: Dish): { url: string; alt: string } | null 
 }
 
 /** Dish pages of a category or cuisine, most places first (curated ones break ties). */
+/** The plain fields a filtered list needs in the browser (a Dish holds a Set, which cannot cross to the client). */
+export function toExplorer(dish: Dish): ExplorerDish {
+  return {
+    slug: dish.slug,
+    name: dish.name,
+    category: dish.category,
+    cuisine: dish.cuisine,
+    rarity: dish.rarity,
+    diets: dish.diets,
+    vendors: dish.vendors,
+    median: dish.median,
+    illustration: dish.illustration,
+    photos: dish.photos.slice(0, 1),
+  };
+}
+
 export function dishesWhere(test: (dish: Dish) => boolean): Dish[] {
   return allDishPages()
     .filter(test)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activeFilters, effectiveSort, hasDishFilters, parseSearch, searchHref } from '@/lib/search';
+import { activeFilters, advancedCount, effectiveSort, hasDishFilters, parseSearch, searchHref } from '@/lib/search';
 
 describe('parseSearch', () => {
   it('keeps known values and drops the rest', () => {
@@ -40,5 +40,12 @@ describe('activeFilters', () => {
     expect(filters.map((filter) => filter.label)).toEqual(['Cocina japonesa', 'Con descuento']);
     expect(filters[0].removeHref).toBe('/buscar?q=sushi&oferta=1');
     expect(hasDishFilters(state)).toBe(true);
+  });
+});
+
+describe('advancedCount', () => {
+  it('counts only the filters folded behind "Filtros avanzados"', () => {
+    expect(advancedCount(parseSearch({ q: 'sushi', oferta: '1', foto: '1', max: '500' }))).toBe(0);
+    expect(advancedCount(parseSearch({ q: 'sushi', radio: '2', cocina: 'japonesa', min: '100' }))).toBe(3);
   });
 });

@@ -5,7 +5,9 @@ import { DishCollection } from '@/components/dish/dish-collection';
 import { DishGrid } from '@/components/dish/dish-card';
 import { OfferList } from '@/components/dish/offer-list';
 import { Notice, SectionHeading } from '@/components/layout/page-header';
+import { RevealItem } from '@/components/motion/reveal';
 import { FilterSheet } from '@/components/search/filter-sheet';
+import { QuickFilters } from '@/components/search/quick-filters';
 import { SearchBox } from '@/components/search/search-box';
 import { SearchFilters } from '@/components/search/search-filters';
 import { Button } from '@/components/ui/button';
@@ -14,7 +16,7 @@ import { attempt, onlyPriced } from '@/lib/data';
 import { hasPage, showcaseRare, toDishes } from '@/lib/dish';
 import { count, price } from '@/lib/format';
 import { placeFromParams, zoneOptions } from '@/lib/location';
-import { activeFilters, effectiveSort, hasDishFilters, parseSearch, searchHref, UNITS, type Params, type SearchState } from '@/lib/search';
+import { activeFilters, effectiveSort, hasDishFilters, parseSearch, QUICK_MAX_PRICES, searchHref, UNITS, type Params, type SearchState } from '@/lib/search';
 import { dishOfProduct, findDishes } from '@/lib/taxonomy';
 import { statedDiets } from '@/lib/taxonomy/diets';
 import type { Rarity } from '@/lib/taxonomy/schema';
@@ -83,6 +85,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const stats = result?.ok ? result.value.stats : undefined;
   const pages = postFilter ? 1 : Math.min(50, Math.ceil(total / PAGE_SIZE));
   const filters = activeFilters(state, place.zoneId ? place.label : undefined);
+  // The quick pills already show (and toggle) these; the chips list the rest.
+  const chips = filters.filter(
+    (filter) => !['oferta', 'foto', 'rareza'].includes(filter.key) && !(filter.key === 'max' && (QUICK_MAX_PRICES as readonly number[]).includes(state.max ?? -1)),
+  );
   const formProps = { state, sort, hasPoint: place.hasPoint, zoneValue: state.zona ?? (state.lat ? undefined : 'montevideo'), zoneGroups };
   const title = state.q ? `${state.q[0].toUpperCase()}${state.q.slice(1)}` : 'Buscar un plato';
 
@@ -117,26 +123,32 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               orden: state.orden,
             }}
           />
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2">
             <FilterSheet active={filters.length}>
               <SearchFilters {...formProps} idPrefix="m-" />
             </FilterSheet>
+            <div className="min-w-0 flex-1">
+              <QuickFilters state={state} />
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
             <p className="text-sm text-muted-foreground">
               En <strong className="text-foreground">{place.label}</strong>
             </p>
-            {filters.length > 0 ? (
+            {chips.length > 0 ? (
               <ul className="flex flex-wrap gap-2" aria-label="Filtros aplicados">
-                {filters.map((filter) => (
-                  <li key={filter.key}>
+                {chips.map((filter, index) => (
+                  <RevealItem key={filter.key} index={index}>
                     <Link
                       href={filter.removeHref}
+                      scroll={false}
                       className="inline-flex h-8 items-center gap-1 rounded-full bg-secondary px-3 text-sm font-medium text-secondary-foreground hover:bg-secondary/80 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                     >
                       {filter.label}
                       <X className="size-3.5" aria-hidden="true" />
                       <span className="sr-only">(quitar filtro)</span>
                     </Link>
-                  </li>
+                  </RevealItem>
                 ))}
               </ul>
             ) : null}

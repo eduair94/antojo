@@ -118,6 +118,37 @@
   }
 }
 
+/* Sideways rails (quick filters, dish rows): scroll by touch or trackpad, no bar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* A row of pills that runs edge to edge on phones and wraps from sm up. The scroll padding keeps the
+   first pill on the page margin: without it, snapping pulls the first item flush to the screen edge. */
+@utility pill-row {
+  @apply no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto scroll-px-4 px-4 sm:mx-0 sm:flex-wrap sm:scroll-px-0 sm:px-0;
+}
+
+/* Folded sections (advanced filters) open with a short height transition where the browser can animate to auto. */
+@supports (interpolate-size: allow-keywords) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+  details::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition:
+      block-size 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      content-visibility 0.25s allow-discrete;
+  }
+  details[open]::details-content {
+    block-size: auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

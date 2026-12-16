@@ -75,14 +75,14 @@ export default async function Home() {
         <SearchBox size="lg" className="mt-6 max-w-2xl" />
         <div className="mt-5">
           <p className="mb-2 text-sm text-primary-foreground/70">Lo más buscado</p>
-          <ul className="flex flex-wrap gap-2">
+          <ul className="pill-row">
             {POPULAR.map((slug) => curated.find((dish) => dish.slug === slug))
               .filter((dish) => dish !== undefined)
               .map((dish) => (
-                <li key={dish.slug}>
+                <li key={dish.slug} className="shrink-0 snap-start">
                   <Link
                     href={`/plato/${dish.slug}`}
-                    className="inline-flex h-10 items-center rounded-full border border-primary-foreground/25 px-4 text-sm font-medium transition-colors hover:bg-primary-foreground/10 focus-visible:ring-3 focus-visible:ring-primary-foreground/50 focus-visible:outline-none"
+                    className="inline-flex h-10 items-center rounded-full border whitespace-nowrap border-primary-foreground/25 px-4 text-sm font-medium transition-colors hover:bg-primary-foreground/10 focus-visible:ring-3 focus-visible:ring-primary-foreground/50 focus-visible:outline-none"
                   >
                     {dish.name}
                   </Link>
@@ -111,7 +111,7 @@ export default async function Home() {
               </Button>
             }
           />
-          <DishGrid dishes={exotic} priorityCount={4} />
+          <DishGrid dishes={exotic} priorityCount={2} layout="rail" />
         </section>
       ) : null}
 
@@ -147,7 +147,7 @@ export default async function Home() {
             </Button>
           }
         />
-        <DishGrid dishes={classics} />
+        <DishGrid dishes={classics} layout="rail" />
       </section>
 
       {categories.length > 0 ? (

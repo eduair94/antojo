@@ -16,6 +16,7 @@ Curated dish pictures are AI-generated reference illustrations and are labelled 
 
 - [Next.js](https://nextjs.org) 16 (App Router, server components, ISR every 30 min), TypeScript, React 19.
 - [Tailwind CSS](https://tailwindcss.com) v4 and [shadcn/ui](https://ui.shadcn.com) (Radix) components in `components/ui`. Theme tokens (oklch) in `app/globals.css`.
+- [Motion](https://motion.dev) for animations (lazy `domAnimation` bundle, reduced motion respected).
 - Gallery: shadcn Carousel (Embla) inside a Dialog; search suggestions: cmdk.
 - Analytics: Vercel Web Analytics, plus Google Analytics 4 when `NEXT_PUBLIC_GA_ID` is set. Coordinates are stripped from every reported URL.
 - Dish taxonomy: Claude Haiku 5.5 with structured outputs (`scripts/taxonomy`), output committed as JSON in `data/taxonomy`.
@@ -56,14 +57,15 @@ app/                 routes: /, /buscar, /platos, /exoticos, /categoria/[slug], 
                      /plato/[slug], /plato/[slug]/[zona], /local/[id], /barrios, /barrio/[slug],
                      /ciudad/[slug], /subas, /negocios, /sugerencias.json
 components/ui        shadcn primitives (generated; edit only to change the design system)
-components/layout    header, footer, breadcrumbs, page headers, chip lists, JSON-LD
-components/dish      dish cards, offer list, dish and zone views, photo strip, price changes
+components/layout    header, nav (desktop, mobile sheet, bottom tab bar), footer, breadcrumbs, page headers, chip lists, JSON-LD
+components/motion    motion provider and reveal-on-scroll helpers
+components/dish      dish cards, dish explorer (in-page filters), offer list, dish and zone views, photo strip, price changes
 components/gallery   photo lightbox (one photo at a time, swipe/arrows/keys)
-components/search    search box with suggestions, filters form, filter sheet, locate button
+components/search    search box with suggestions, filters form (basic + advanced), quick filter pills, filter sheet, locate button
 components/vendor    menu browser (sections, filter, photos)
 components/analytics analytics loader, page views, tracked links
-lib/                 catalog client (server-only), dish model, search URL model, data helpers,
-                     taxonomy reader, formatting, locations, analytics events
+lib/                 catalog client (server-only), dish model, search URL model, dish list filters,
+                     data helpers, taxonomy reader, formatting, locations, analytics events
 scripts/taxonomy     catalog dump → classify → consolidate → review → index → describe
 data/taxonomy        names.json (refined label per product name), dishes.json (index), summaries.json,
                      aliases.json (merged dish names), reviews.json (Haiku review), redirects.json

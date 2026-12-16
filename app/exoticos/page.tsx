@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
-import { DishCollection } from '@/components/dish/dish-collection';
+import { DishExplorer } from '@/components/dish/dish-explorer';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { ChipList } from '@/components/layout/chip-list';
 import { Notice, PageHeader, SectionHeading } from '@/components/layout/page-header';
-import { dishesWhere } from '@/lib/dish';
+import { dishesWhere, toExplorer } from '@/lib/dish';
 import { count } from '@/lib/format';
 import { CUISINES } from '@/lib/taxonomy/schema';
 
@@ -16,10 +16,9 @@ export const metadata: Metadata = {
 };
 
 export default function ExoticPage() {
-  const exotic = dishesWhere((dish) => dish.rarity === 3);
-  const uncommon = dishesWhere((dish) => dish.rarity === 2);
+  const rare = dishesWhere((dish) => dish.rarity >= 2);
   const cuisines = new Map<string, number>();
-  for (const dish of [...exotic, ...uncommon]) if (dish.cuisine !== 'internacional') cuisines.set(dish.cuisine, (cuisines.get(dish.cuisine) ?? 0) + 1);
+  for (const dish of rare) if (dish.cuisine !== 'internacional') cuisines.set(dish.cuisine, (cuisines.get(dish.cuisine) ?? 0) + 1);
 
   return (
     <>
@@ -32,30 +31,24 @@ export default function ExoticPage() {
       <PageHeader
         title="Exóticos y poco comunes"
         lede="Leímos miles de cartas y clasificamos cada plato. Estos son los que casi nadie vende en Uruguay: buenos para salir de la milanesa."
-      >
-        {cuisines.size > 0 ? (
+      />
+
+      {rare.length === 0 ? (
+        <Notice>Todavía estamos clasificando las cartas. Volvé en un rato.</Notice>
+      ) : (
+        <section aria-label="Platos exóticos y poco comunes">
+          <DishExplorer dishes={rare.map(toExplorer)} fallbackSort="rareza" headingLevel="h2" />
+        </section>
+      )}
+
+      {cuisines.size > 0 ? (
+        <section aria-labelledby="cocinas" className="mt-12">
+          <SectionHeading id="cocinas" title="Todas sus cocinas" lede="Cada cocina con todos sus platos, también los habituales." />
           <ChipList
-            label="Cocinas con platos raros"
             items={[...cuisines]
               .sort((a, b) => b[1] - a[1])
               .map(([slug, total]) => ({ href: `/cocina/${slug}`, label: CUISINES[slug as keyof typeof CUISINES], meta: count(total) }))}
           />
-        ) : null}
-      </PageHeader>
-
-      {exotic.length + uncommon.length === 0 ? <Notice>Todavía estamos clasificando las cartas. Volvé en un rato.</Notice> : null}
-
-      {exotic.length > 0 ? (
-        <section aria-labelledby="exoticos" className="mb-12">
-          <SectionHeading id="exoticos" title="Exóticos" lede="Platos que en Uruguay venden muy pocos lugares." />
-          <DishCollection dishes={exotic} priorityCount={4} />
-        </section>
-      ) : null}
-
-      {uncommon.length > 0 ? (
-        <section aria-labelledby="poco-comunes" className="mb-12">
-          <SectionHeading id="poco-comunes" title="Poco comunes" lede="Se consiguen, pero hay que saber dónde." />
-          <DishCollection dishes={uncommon} />
         </section>
       ) : null}
     </>

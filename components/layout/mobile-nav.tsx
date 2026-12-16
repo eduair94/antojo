@@ -1,0 +1,58 @@
+'use client';
+
+import { Menu } from 'lucide-react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { SITE } from '@/lib/site';
+import { cn } from '@/lib/utils';
+import { NAV, isCurrent } from './nav';
+
+/**
+ * Phone menu. The header lives in the layout and survives navigation, so the
+ * sheet is controlled: a tapped link closes it, and so does any route change
+ * (back button, a link elsewhere on the page).
+ */
+export function MobileNav() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  useEffect(() => setOpen(false), [pathname]);
+
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
+        <Button variant="ghost" size="icon" aria-label="Abrir menú">
+          <Menu className="size-5" />
+        </Button>
+      </SheetTrigger>
+      <SheetContent side="right" className="w-72">
+        <SheetHeader>
+          <SheetTitle className="font-display text-2xl text-primary">{SITE.name}</SheetTitle>
+          <SheetDescription>{SITE.tagline}</SheetDescription>
+        </SheetHeader>
+        <nav aria-label="Principal" className="px-4">
+          <ul className="flex flex-col">
+            {NAV.map((item) => {
+              const current = isCurrent(pathname, item.href);
+              return (
+                <li key={item.href}>
+                  <SheetClose asChild>
+                    <Link
+                      href={item.href}
+                      aria-current={current ? 'page' : undefined}
+                      className={cn('block rounded-md px-3 py-3 text-base font-medium hover:bg-muted', current && 'bg-muted text-primary')}
+                    >
+                      {item.label}
+                    </Link>
+                  </SheetClose>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </SheetContent>
+    </Sheet>
+  );
+}

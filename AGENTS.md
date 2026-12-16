@@ -7,9 +7,11 @@ Read `README.md` for what the site is and how it runs. This file is the short li
 - **Pages** (`app/**/page.tsx`) only load data and compose components. No styling systems, no data shaping beyond a few lines. Every page exports `revalidate = 1800` unless it is per-request (`/buscar`).
 - **Data access** lives in `lib/`. `lib/catalog.ts` is the only module that calls the catalog API (server-only). `lib/data.ts` turns catalog answers into what pages show (`dishOffers`, `dishByCity`, `comparableChanges`), always through `attempt()` so a catalog outage renders a notice instead of an error page.
 - **The dish model** is `lib/dish.ts`: `getDish(slug)` merges a curated dish (`lib/dishes.ts`, hand-written query and illustration) with the AI taxonomy (`lib/taxonomy`). Use `Dish` everywhere; never read `data/taxonomy/*.json` from a component.
-- **Search URLs** are modelled in `lib/search.ts` (pure, tested). Add a filter there first (parse, href, active chip), then to `components/search/search-filters.tsx`, then to the query in `app/buscar/page.tsx`.
-- **Components**: `components/ui` holds shadcn primitives. Add new ones with `npx shadcn@latest add <name>` and fix the generated import to `@/lib/utils` if needed. Product components go in the folder of their domain (`dish`, `search`, `vendor`, `layout`, `gallery`, `analytics`). Reuse before writing: `PageHeader`, `SectionHeading`, `Notice`, `Stat`, `ChipList`, `DishGrid`, `DishCollection`, `OfferList`, `PhotoStrip`.
-- **Client components** only when the browser is needed (gallery, search box, filters sheet, menu filter, analytics). Keep them small and pass serializable props; never pass functions from server components.
+- **Search URLs** are modelled in `lib/search.ts` (pure, tested). Add a filter there first (parse, href, active chip), then to `components/search/search-filters.tsx` (basic group, or the folded "Filtros avanzados" group when it is listed in `ADVANCED_FILTERS`), then to the query in `app/buscar/page.tsx`. Frequent one-tap filters are pills in `components/search/quick-filters.tsx`.
+- **Dish lists with filters** (exotic dishes, a category, a cuisine) use `DishExplorer`: it filters the dishes the page already loaded in the browser, with the pure rules in `lib/dish-filter.ts` (tested), and keeps the URL in step with `history.replaceState`. Pass `dishes.map(toExplorer)` so only what a card shows reaches the client.
+- **Components**: `components/ui` holds shadcn primitives. Add new ones with `npx shadcn@latest add <name>` and fix the generated import to `@/lib/utils` if needed. Product components go in the folder of their domain (`dish`, `search`, `vendor`, `layout`, `gallery`, `analytics`). Reuse before writing: `PageHeader`, `SectionHeading`, `Notice`, `Stat`, `ChipList`, `DishGrid` (`layout="rail"` for one sideways row on phones), `DishCollection`, `DishExplorer`, `OfferList`, `PhotoStrip`.
+- **Navigation**: the links live once in `components/layout/nav.ts` and feed the desktop nav, the mobile sheet (closes on every navigation) and the bottom tab bar on phones.
+- **Client components** only when the browser is needed (gallery, search box, filters sheet, menu filter, dish explorer, navigation state, analytics). Keep them small and pass serializable props; never pass functions from server components.
 
 ## Styling
 
@@ -17,13 +19,14 @@ Read `README.md` for what the site is and how it runs. This file is the short li
 - Touch targets at least 40 px (`h-10`) for anything tappable. Text never below 12 px.
 - Contrast: body text uses `text-foreground` or `text-muted-foreground` at full opacity. Links inside text are underlined.
 - Use `cn()` from `@/lib/utils` to merge classes.
+- Rows of pills that scroll sideways on phones use the `pill-row` utility (`globals.css`), which keeps the first pill on the page margin.
 
 ## Accessibility and UX
 
 - One `h1` per page; headings do not skip levels (`DishGrid`/`DishCollection` take `headingLevel`).
 - Forms are plain GET forms that work without JavaScript; filters are URL parameters.
 - Every image has an `alt` (empty when decorative and the text says the same). Restaurant photos load with `loading="lazy"` through `thumbnail()`.
-- Animations respect `prefers-reduced-motion` (global rule in `globals.css`).
+- Animations use [Motion](https://motion.dev) through `components/motion`: `MotionProvider` (in the root layout) loads the `domAnimation` features lazily and sets `reducedMotion="user"`, so import `m` from `motion/react-m`, never `motion`. `RevealItem` fades list items in as they scroll into view; pass `still` for items above the fold. Keep motion short (≤ 0.3 s) and only on transform and opacity. CSS transitions also respect `prefers-reduced-motion` (global rule in `globals.css`).
 
 ## Analytics
 

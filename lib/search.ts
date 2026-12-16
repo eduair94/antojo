@@ -33,6 +33,20 @@ export type RarityFilter = keyof typeof RARITIES;
 
 export const RADII = [1, 2, 3, 5, 10] as const;
 
+/** Price ceilings offered as one-tap pills above the results. */
+export const QUICK_MAX_PRICES = [300, 500, 800] as const;
+
+/**
+ * Filters kept behind "Filtros avanzados": most searches only need place,
+ * price, discount and photo, so the rest stays folded until the visitor asks.
+ */
+export const ADVANCED_FILTERS = ['radio', 'min', 'unidades', 'cat', 'cocina', 'rareza', 'dieta'] as const satisfies readonly (keyof SearchState)[];
+
+/** How many advanced filters are applied: the folded section opens when there is any. */
+export function advancedCount(state: SearchState): number {
+  return ADVANCED_FILTERS.filter((key) => state[key] !== undefined).length;
+}
+
 export interface SearchState {
   q?: string;
   zona?: string;

@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { DishCollection } from '@/components/dish/dish-collection';
+import { DishExplorer } from '@/components/dish/dish-explorer';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { Notice, PageHeader } from '@/components/layout/page-header';
-import { dishesWhere } from '@/lib/dish';
+import { dishesWhere, toExplorer } from '@/lib/dish';
 import { count } from '@/lib/format';
 import { CATEGORIES, CATEGORY_SLUGS, NON_DISH_CATEGORIES, type CategorySlug } from '@/lib/taxonomy/schema';
 
@@ -47,7 +47,11 @@ export default async function CategoryPage({ params }: { params: Params }) {
         ]}
       />
       <PageHeader title={CATEGORIES[slug]} lede={`${count(dishes.length)} ${dishes.length === 1 ? 'plato' : 'platos'}, del que más lugares venden al más raro.`} />
-      {dishes.length > 0 ? <DishCollection dishes={dishes} priorityCount={4} headingLevel="h2" /> : <Notice>Todavía no clasificamos platos de este tipo.</Notice>}
+      {dishes.length > 0 ? (
+        <DishExplorer dishes={dishes.map(toExplorer)} fallbackSort={'lugares'} hide={['cat']} headingLevel="h2" />
+      ) : (
+        <Notice>Todavía no clasificamos platos de este tipo.</Notice>
+      )}
     </>
   );
 }

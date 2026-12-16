@@ -3,16 +3,21 @@ import Link from 'next/link';
 import type { Dish } from '@/lib/dish';
 import { count, price, thumbnail } from '@/lib/format';
 import { CUISINES } from '@/lib/taxonomy/schema';
+import { RevealItem } from '@/components/motion/reveal';
+import { cn } from '@/lib/utils';
 import { RarityBadge } from './dish-badges';
+
+/** What a card shows; a plain object, so client components (filtered lists) can render cards too. */
+export type DishCardData = Pick<Dish, 'slug' | 'name' | 'cuisine' | 'rarity' | 'vendors' | 'median' | 'illustration' | 'photos'>;
 
 /**
  * A dish in a grid: its painted illustration or the first real photo, name,
  * cuisine and nationwide numbers from the last catalog read.
  */
-export function DishCard({ dish, href, headingLevel: Heading = 'h3', priority = false }: { dish: Dish; href?: string; headingLevel?: 'h2' | 'h3'; priority?: boolean }) {
+export function DishCard({ dish, href, headingLevel: Heading = 'h3', priority = false }: { dish: DishCardData; href?: string; headingLevel?: 'h2' | 'h3'; priority?: boolean }) {
   const photo = dish.photos[0];
   return (
-    <article className="group/card relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-shadow hover:shadow-md focus-within:ring-3 focus-within:ring-ring/50">
+    <article className="group/card relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-[box-shadow,translate] duration-200 hover:-translate-y-0.5 hover:shadow-md focus-within:ring-3 focus-within:ring-ring/50 active:translate-y-0">
       <div className="relative aspect-[4/3] overflow-hidden bg-muted">
         {dish.illustration ? (
           <Image
@@ -67,13 +72,41 @@ export function DishCard({ dish, href, headingLevel: Heading = 'h3', priority = 
   );
 }
 
-export function DishGrid({ dishes, headingLevel, priorityCount = 0 }: { dishes: Dish[]; headingLevel?: 'h2' | 'h3'; priorityCount?: number }) {
+/**
+ * Dishes as cards. `grid` wraps; `rail` is one row that scrolls sideways on
+ * phones and tablets (like the delivery apps' shelves) and becomes a grid on
+ * large screens. Cards rise in as they scroll into view, except the first
+ * `priorityCount`, which load eagerly and render in place.
+ */
+export function DishGrid({
+  dishes,
+  headingLevel,
+  priorityCount = 0,
+  layout = 'grid',
+}: {
+  dishes: DishCardData[];
+  headingLevel?: 'h2' | 'h3';
+  priorityCount?: number;
+  layout?: 'grid' | 'rail';
+}) {
+  const rail = layout === 'rail';
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+    <ul
+      className={cn(
+        rail
+          ? 'no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 sm:mx-0 sm:scroll-px-0 sm:px-0 lg:grid lg:grid-cols-4 lg:gap-4 lg:overflow-visible lg:pb-0'
+          : 'grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4',
+      )}
+    >
       {dishes.map((dish, index) => (
-        <li key={dish.slug}>
+        <RevealItem
+          key={dish.slug}
+          index={index}
+          still={index < priorityCount}
+          className={rail ? 'w-[44vw] max-w-60 shrink-0 snap-start sm:w-56 lg:w-auto lg:max-w-none' : undefined}
+        >
           <DishCard dish={dish} headingLevel={headingLevel} priority={index < priorityCount} />
-        </li>
+        </RevealItem>
       ))}
     </ul>
   );

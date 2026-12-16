@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { DishCollection } from '@/components/dish/dish-collection';
+import { DishExplorer } from '@/components/dish/dish-explorer';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { Notice, PageHeader } from '@/components/layout/page-header';
-import { dishesWhere } from '@/lib/dish';
+import { dishesWhere, toExplorer } from '@/lib/dish';
 import { count } from '@/lib/format';
 import { CUISINES, CUISINE_SLUGS, type CuisineSlug } from '@/lib/taxonomy/schema';
 
@@ -50,7 +50,11 @@ export default async function CuisinePage({ params }: { params: Params }) {
         title={`Cocina ${CUISINES[slug].toLowerCase()}`}
         lede={`${count(dishes.length)} ${dishes.length === 1 ? 'plato' : 'platos'}, del que más lugares venden al más raro.`}
       />
-      {dishes.length > 0 ? <DishCollection dishes={dishes} priorityCount={4} headingLevel="h2" /> : <Notice>Todavía no encontramos platos de esta cocina.</Notice>}
+      {dishes.length > 0 ? (
+        <DishExplorer dishes={dishes.map(toExplorer)} fallbackSort={'lugares'} hide={['cocina']} headingLevel="h2" />
+      ) : (
+        <Notice>Todavía no encontramos platos de esta cocina.</Notice>
+      )}
     </>
   );
 }
