@@ -1,7 +1,8 @@
-import { MapPin } from 'lucide-react';
+import { MapPin, Phone } from 'lucide-react';
 import Link from 'next/link';
 import { GalleryRoot, GalleryThumb, type GalleryPhoto } from '@/components/gallery/photo-gallery';
 import type { ProductHit } from '@/lib/catalog';
+import { acceptsDirectOrders } from '@/lib/contacts';
 import { distance, perUnit, price, seen, thumbnail } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -24,6 +25,7 @@ function where(hit: ProductHit): string | null {
 /**
  * Places for a dish, ranked as the query ranked them. Every product photo
  * opens the gallery, which then pages through all the photos of the list.
+ * Places with a phone or WhatsApp to order from say "Pedido directo".
  */
 export function OfferList({ hits, caption, startRank = 1, highlightFirst = true, context }: Props) {
   if (hits.length === 0) return null;
@@ -49,6 +51,7 @@ export function OfferList({ hits, caption, startRank = 1, highlightFirst = true,
           const key = `${hit.vendor.id}-${hit.product.id}`;
           const photo = photoIndex.get(key);
           const place = where(hit);
+          const direct = acceptsDirectOrders(hit.vendor);
           const unit = perUnit(hit.product);
           const discounted = hit.product.originalPrice != null && hit.product.originalPrice > (hit.product.price ?? 0);
           return (
@@ -78,10 +81,20 @@ export function OfferList({ hits, caption, startRank = 1, highlightFirst = true,
                   {hit.product.name}
                   <span className="text-muted-foreground"> · {seen(hit.product.observedAt)}</span>
                 </p>
-                {place ? (
-                  <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted-foreground">
-                    <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
-                    <span className="truncate">{place}</span>
+                {place || direct ? (
+                  <p className="mt-0.5 flex items-center gap-3 truncate text-xs text-muted-foreground">
+                    {place ? (
+                      <span className="flex min-w-0 items-center gap-1">
+                        <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+                        <span className="truncate">{place}</span>
+                      </span>
+                    ) : null}
+                    {direct ? (
+                      <span className="flex shrink-0 items-center gap-1 font-medium text-primary">
+                        <Phone className="size-3.5" aria-hidden="true" />
+                        Pedido directo
+                      </span>
+                    ) : null}
                   </p>
                 ) : null}
               </div>

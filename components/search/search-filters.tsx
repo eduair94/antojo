@@ -97,6 +97,7 @@ export function SearchFilters({ state, sort, hasPoint, zoneValue, zoneGroups, id
         </Field>
         <Check id={id('oferta')} name="oferta" label="Solo con descuento" checked={state.oferta} />
         <Check id={id('foto')} name="foto" label="Solo con foto" checked={state.foto} />
+        <Check id={id('directo')} name="directo" label="Se puede pedir directo al local" checked={state.directo} />
       </Group>
 
       <Field id={id('orden')} label="Orden">
@@ -197,7 +198,7 @@ export function SearchFilters({ state, sort, hasPoint, zoneValue, zoneGroups, id
           Aplicar
         </Button>
         <Button variant="ghost" asChild>
-          <Link href={searchHref({ q: state.q, envio: false, foto: false, oferta: false, pagina: 1 })}>Limpiar</Link>
+          <Link href={searchHref({ q: state.q, envio: false, foto: false, oferta: false, directo: false, pagina: 1 })}>Limpiar</Link>
         </Button>
       </div>
     </TrackedFilterForm>

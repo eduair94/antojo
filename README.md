@@ -12,6 +12,8 @@ Prices come from the public online menus of restaurants in Uruguay, read periodi
 
 Delivery addresses stay in the visitor's browser, and in their account when they sign in with Google (Firebase Auth and Firestore, rules in `firestore.rules`). Street search uses [OpenStreetMap](https://www.openstreetmap.org/copyright) through Nominatim, via the site's own cached route `/api/direcciones`. A delivery search shows places within 3 km of the address: the catalog has no delivery zones, so the restaurant confirms delivery when ordering.
 
+Restaurant phone numbers, WhatsApp, websites and Instagram come from [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), matched to a branch by name and a distance under 150 m, so a visitor can order directly. Brands that take delivery orders only through apps are listed by hand in `data/app-only.json`. Wrong contacts are fixed on OpenStreetMap; the page links there.
+
 Curated dish pictures are AI-generated reference illustrations and are labelled as such. Photos inside listings and galleries belong to each restaurant. Dish descriptions written by the classifier say so on the page.
 
 ## Stack
@@ -52,6 +54,7 @@ Without a catalog key the site still builds: pages render a "no pudimos leer los
 | `npm run taxonomy:review -- --redo`             | Review every dish again (after a change to the review prompt).                                                                                                                                                                                                                              |
 | `npm run taxonomy:review -- --recheck-rare`     | Judge again only the dishes rated rare or exotic (after a change to the rarity rules).                                                                                                                                                                                                      |
 | `npm run taxonomy:classify -- --redo "<regex>"` | Re-label known names after a prompt fix.                                                                                                                                                                                                                                                    |
+| `npm run contacts`                              | Rebuild `data/contacts.json` from OpenStreetMap (one Overpass query, cached a day in `.cache/contacts`). Commit the result.                                                                                                                                                                 |
 
 ## Layout
 
@@ -67,7 +70,7 @@ components/auth      Google sign-in (Firebase, loaded on demand) and the account
 components/dish      dish cards, dish explorer (in-page filters), offer list, dish and zone views, photo strip, price changes
 components/gallery   photo lightbox (one photo at a time, swipe/arrows/keys)
 components/search    search box with suggestions, filters form (basic + advanced), quick filter pills, filter sheet, locate button
-components/vendor    menu browser (sections, filter, photos)
+components/vendor    menu browser (sections, filter, photos), direct-order contacts
 components/analytics analytics loader, page views, tracked links
 lib/                 catalog client (server-only), dish model, search URL model, dish list filters, addresses, geocoding,
                      data helpers, taxonomy reader, formatting, locations, analytics events

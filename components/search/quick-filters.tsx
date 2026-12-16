@@ -19,6 +19,7 @@ export function QuickFilters({ state }: { state: SearchState }) {
   const pills: Pill[] = [
     { label: 'Con descuento', href: searchHref(state, { oferta: !state.oferta }), active: state.oferta },
     { label: 'Con foto', href: searchHref(state, { foto: !state.foto }), active: state.foto },
+    { label: 'Pedido directo', href: searchHref(state, { directo: !state.directo }), active: state.directo },
     ...QUICK_MAX_PRICES.map((max) => ({ label: `Hasta $${max}`, href: searchHref(state, { max: state.max === max ? undefined : max }), active: state.max === max })),
     { label: 'Exóticos', href: searchHref(state, { rareza: state.rareza ? undefined : '2' }), active: Boolean(state.rareza) },
   ];

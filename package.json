@@ -16,7 +16,8 @@
     "taxonomy:index": "tsx scripts/taxonomy/build-index.ts",
     "taxonomy:describe": "tsx scripts/taxonomy/describe.ts",
     "taxonomy": "npm run taxonomy:dump && npm run taxonomy:classify && npm run taxonomy:consolidate && npm run taxonomy:review && npm run taxonomy:index && npm run taxonomy:describe",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "contacts": "tsx scripts/contacts/osm-contacts.ts"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

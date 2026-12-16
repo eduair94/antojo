@@ -65,6 +65,8 @@ export interface SearchState {
   dieta?: DietSlug;
   foto: boolean;
   oferta: boolean;
+  /** Only places with a phone or WhatsApp to order from directly. */
+  directo: boolean;
   pagina: number;
 }
 
@@ -106,6 +108,7 @@ export function parseSearch(params: Params): SearchState {
     dieta: oneOf(one(params, 'dieta'), DIETS),
     foto: one(params, 'foto') === '1',
     oferta: one(params, 'oferta') === '1',
+    directo: one(params, 'directo') === '1',
     pagina: Math.max(1, Math.min(50, Number(one(params, 'pagina')) || 1)),
   };
 }
@@ -113,6 +116,11 @@ export function parseSearch(params: Params): SearchState {
 /** Filters the catalog cannot apply: they are read from the dish index after the search. */
 export function hasDishFilters(state: SearchState): boolean {
   return Boolean(state.cat || state.cocina || state.rareza || state.dieta);
+}
+
+/** Filters applied to the rows after the search (dish index, direct-order contacts): results are not paged then. */
+export function hasPostFilters(state: SearchState): boolean {
+  return hasDishFilters(state) || state.directo;
 }
 
 /** The order actually used: distance needs a point; unit price falls back when the visitor did not ask. */
@@ -139,6 +147,7 @@ export function searchHref(state: SearchState, overrides: Partial<Record<keyof S
     dieta: state.dieta,
     foto: state.foto,
     oferta: state.oferta,
+    directo: state.directo,
     orden: state.orden,
     ...overrides,
   };
@@ -176,5 +185,6 @@ export function activeFilters(state: SearchState, placeLabel: string | undefined
   if (state.dieta) add('dieta', DIETS[state.dieta]);
   if (state.foto) add('foto', 'Con foto');
   if (state.oferta) add('oferta', 'Con descuento');
+  if (state.directo) add('directo', 'Pedido directo');
   return items;
 }

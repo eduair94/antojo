@@ -1,0 +1,11 @@
+{
+  "brands": [
+    {
+      "brand": "Starbucks",
+      "match": [
+        "starbucks"
+      ],
+      "note": "Sus pedidos a domicilio se hacen solo por apps de delivery."
+    }
+  ]
+}

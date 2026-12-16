@@ -10,8 +10,10 @@ import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { JsonLd } from '@/components/layout/json-ld';
 import { Notice, SectionHeading } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
+import { DirectOrder } from '@/components/vendor/direct-order';
 import { MenuBrowser, type MenuSection } from '@/components/vendor/menu-browser';
 import { CatalogError, fullMenu, vendor, vendorPriceChanges, type Product, type VendorDetail } from '@/lib/catalog';
+import { directOrder } from '@/lib/contacts';
 import { attempt, comparableChanges } from '@/lib/data';
 import { cityName, count, price, seen, thumbnail, weekdays } from '@/lib/format';
 import { absolute } from '@/lib/site';
@@ -110,6 +112,8 @@ export default async function VendorPage({ params }: { params: Params }) {
   const hours = detail.openingHours.filter((slot) => slot.opens && slot.closes);
   const address = place(detail);
   const path = `/local/${detail.id}`;
+  const order = directOrder(detail);
+  const telephone = order?.kind === 'direct' ? order.contact.phone : undefined;
 
   return (
     <>
@@ -121,6 +125,7 @@ export default async function VendorPage({ params }: { params: Params }) {
           name,
           url: absolute(path),
           ...(detail.logo ? { image: detail.logo } : {}),
+          ...(telephone ? { telephone } : {}),
           ...(detail.cuisines.length ? { servesCuisine: detail.cuisines } : {}),
           ...(address
             ? { address: { '@type': 'PostalAddress', streetAddress: detail.address?.street ?? undefined, addressLocality: cityName(detail.city), addressCountry: 'UY' } }
@@ -189,6 +194,7 @@ export default async function VendorPage({ params }: { params: Params }) {
             </TrackLink>
           </Button>
         ) : null}
+        <DirectOrder vendorId={detail.id} order={order} />
       </header>
 
       {photos.length > 1 ? (

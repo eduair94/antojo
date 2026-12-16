@@ -12,11 +12,12 @@ import { SearchBox } from '@/components/search/search-box';
 import { SearchFilters } from '@/components/search/search-filters';
 import { Button } from '@/components/ui/button';
 import { searchProducts, type ProductHit } from '@/lib/catalog';
+import { acceptsDirectOrders } from '@/lib/contacts';
 import { attempt, onlyPriced } from '@/lib/data';
 import { hasPage, showcaseRare, toDishes } from '@/lib/dish';
 import { count, price } from '@/lib/format';
 import { placeFromParams, zoneOptions } from '@/lib/location';
-import { activeFilters, effectiveSort, hasDishFilters, parseSearch, QUICK_MAX_PRICES, searchHref, UNITS, type Params, type SearchState } from '@/lib/search';
+import { activeFilters, effectiveSort, hasDishFilters, hasPostFilters, parseSearch, QUICK_MAX_PRICES, searchHref, UNITS, type Params, type SearchState } from '@/lib/search';
 import { dishOfProduct, findDishes } from '@/lib/taxonomy';
 import { statedDiets } from '@/lib/taxonomy/diets';
 import type { Rarity } from '@/lib/taxonomy/schema';
@@ -34,8 +35,9 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   };
 }
 
-/** Dish filters checked on each row: type, cuisine and rarity from the index; diet from the menu's own words. */
-function matchesDishFilters(hit: ProductHit, state: SearchState): boolean {
+/** Filters checked on each row: direct-order contact; type, cuisine and rarity from the index; diet from the menu's own words. */
+function matchesPostFilters(hit: ProductHit, state: SearchState): boolean {
+  if (state.directo && !acceptsDirectOrders(hit.vendor)) return false;
   if (state.dieta && !statedDiets([hit.product.name, hit.product.section, hit.product.description].filter(Boolean).join(' ')).includes(state.dieta)) return false;
   if (!state.cat && !state.cocina && !state.rareza) return true;
   const dish = dishOfProduct(hit.product.name);
@@ -48,7 +50,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const state = parseSearch(params);
   const [place, zoneGroups] = await Promise.all([placeFromParams(params), zoneOptions()]);
   const sort = effectiveSort(state, place.hasPoint);
-  const postFilter = hasDishFilters(state);
+  const postFilter = hasPostFilters(state);
   const page = postFilter ? 1 : state.pagina;
   const units = state.unidades ? UNITS[state.unidades] : undefined;
 
@@ -80,7 +82,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         }),
       )
     : null;
-  const hits = result?.ok ? onlyPriced(result.value.items).filter((hit) => matchesDishFilters(hit, state)) : [];
+  const hits = result?.ok ? onlyPriced(result.value.items).filter((hit) => matchesPostFilters(hit, state)) : [];
   const total = result?.ok ? result.value.total : 0;
   const stats = result?.ok ? result.value.stats : undefined;
   const pages = postFilter ? 1 : Math.min(50, Math.ceil(total / PAGE_SIZE));
@@ -88,7 +90,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   // The quick pills already show (and toggle) these; the chips list the rest.
   const chips = filters.filter(
     (filter) =>
-      !['oferta', 'foto', 'rareza'].includes(filter.key) &&
+      !['oferta', 'foto', 'directo', 'rareza'].includes(filter.key) &&
       !(filter.key === 'lat' && state.envio) &&
       !(filter.key === 'max' && (QUICK_MAX_PRICES as readonly number[]).includes(state.max ?? -1)),
   );
@@ -125,6 +127,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               dieta: state.dieta,
               foto: state.foto ? '1' : undefined,
               oferta: state.oferta ? '1' : undefined,
+              directo: state.directo ? '1' : undefined,
               orden: state.orden,
             }}
           />
@@ -192,7 +195,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
         {state.q ? (
           <section aria-labelledby="resultados">
-            <SectionHeading id="resultados" title="En las cartas" lede={postFilter ? `Los primeros ${FILTER_POOL} resultados que cumplen los filtros de plato.` : undefined} />
+            <SectionHeading id="resultados" title="En las cartas" lede={postFilter ? `De los primeros ${FILTER_POOL} resultados, los que cumplen estos filtros.` : undefined} />
             {result && !result.ok ? (
               <Notice>{result.error}</Notice>
             ) : hits.length === 0 ? (
@@ -234,7 +237,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               </nav>
             ) : null}
           </section>
-        ) : postFilter ? (
+        ) : hasDishFilters(state) ? (
           <section aria-labelledby="resultados">
             <SectionHeading
               id="resultados"

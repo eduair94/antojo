@@ -20,6 +20,7 @@ export type AnalyticsEvent =
   | { name: 'gallery_open'; params: { context: string; index: number; total: number } }
   | { name: 'gallery_navigate'; params: { context: string; index: number } }
   | { name: 'outbound_menu'; params: { vendor_id: string } }
+  | { name: 'direct_contact'; params: { vendor_id: string; channel: 'phone' | 'whatsapp' | 'website' | 'instagram' } }
   | { name: 'menu_filter'; params: { vendor_id: string } };
 
 declare global {

@@ -1,0 +1,478 @@
+{
+  "generatedAt": "2026-12-16T21:09:50.043Z",
+  "source": "OpenStreetMap",
+  "maxMeters": 150,
+  "vendors": {
+    "12": {
+      "branch": "Empanadas La Barca Malvín",
+      "osm": "node/1645708885",
+      "osmName": "Empanadas La Barca",
+      "website": "https://www.empanadaslabarca.com"
+    },
+    "86": {
+      "branch": "Subway - 8 De Octubre Y Avelino Miranda",
+      "osm": "node/1945944725",
+      "osmName": "Subway",
+      "website": "https://www.subway.com"
+    },
+    "118": {
+      "branch": "Namasté Veggie Restó & Chillout Bar",
+      "osm": "node/1371274441",
+      "osmName": "Namaste",
+      "website": "https://namaste.com.uy"
+    },
+    "180": {
+      "branch": "Dublin Resto Bar",
+      "osm": "node/5304746989",
+      "osmName": "Bar Dublin",
+      "phone": "+59824875254"
+    },
+    "652": {
+      "branch": "Pizzería Cervantes Jacinto Vera",
+      "osm": "node/1693970557",
+      "osmName": "Cervantes",
+      "phone": "+59822095030"
+    },
+    "3277": {
+      "branch": "Hoy Te Quiero",
+      "osm": "node/4369979293",
+      "osmName": "Hoy Te Quiero",
+      "phone": "+59827123356",
+      "website": "https://hoytequiero.com.uy"
+    },
+    "3596": {
+      "branch": "Sushi True By Danny Sadi",
+      "osm": "node/12423629887",
+      "osmName": "Sushi True",
+      "phone": "+59827091388",
+      "website": "https://www.sushitrue.com"
+    },
+    "3801": {
+      "branch": "Francis",
+      "osm": "node/2747375987",
+      "osmName": "Francis",
+      "phone": "+59827118603",
+      "whatsapp": "+59897043191",
+      "website": "https://francis.com.uy"
+    },
+    "4898": {
+      "branch": "Naru Sushi",
+      "osm": "node/5474217621",
+      "osmName": "Naru Sushi Bar",
+      "phone": "+59827167836"
+    },
+    "7197": {
+      "branch": "Pizzería Braga",
+      "osm": "node/4545655087",
+      "osmName": "Pizzería Braga",
+      "phone": "+59824864868"
+    },
+    "8057": {
+      "branch": "La Granola Tienda Natural",
+      "osm": "node/5108574562",
+      "osmName": "Tienda Natural La Granola",
+      "phone": "+59829087477",
+      "website": "https://www.lagranola.com.uy"
+    },
+    "16992": {
+      "branch": "Heladería La Chicharra",
+      "osm": "node/3890720672",
+      "osmName": "La Chicharra",
+      "website": "https://www.heladerialachicharra.uy"
+    },
+    "16999": {
+      "branch": "Heladeria Del Abuelo - Malvin",
+      "osm": "node/10058727331",
+      "osmName": "Del Abuelo",
+      "phone": "+59826194431",
+      "website": "https://heladeriadelabuelo.com.uy"
+    },
+    "17616": {
+      "branch": "Pizza Piedra Pocitos",
+      "osm": "node/13071661388",
+      "osmName": "Pizza Piedra",
+      "phone": "+59827071010",
+      "website": "https://www.pizzapiedra.com.uy"
+    },
+    "17626": {
+      "branch": "Erevan",
+      "osm": "node/4543555866",
+      "osmName": "Erevan",
+      "phone": "+59827008768",
+      "website": "https://www.erevan.com.uy"
+    },
+    "17665": {
+      "branch": "Fans",
+      "osm": "node/5724647154",
+      "osmName": "Fans! Café",
+      "phone": "+59824032867",
+      "website": "https://www.fans.com.uy"
+    },
+    "18199": {
+      "branch": "La Marañada",
+      "osm": "node/2420120624",
+      "osmName": "La Marañada",
+      "phone": "+59824092517"
+    },
+    "18213": {
+      "branch": "La Pasiva Tres Cruces",
+      "osm": "node/5281795517",
+      "osmName": "La Pasiva",
+      "phone": "+59824019904",
+      "website": "https://www.lapasiva.com.uy"
+    },
+    "18231": {
+      "branch": "El Emporio De Los Sandwiches - Centro",
+      "osm": "node/14292043601",
+      "osmName": "Emporio de los Sándwiches",
+      "phone": "+59829021480",
+      "website": "https://www.emporio.com.uy"
+    },
+    "20674": {
+      "branch": "Confitería Palermo",
+      "osm": "node/4782785421",
+      "osmName": "Confitería Palermo",
+      "phone": "+59823096545",
+      "website": "https://confiteriapalermo.com.uy/"
+    },
+    "21184": {
+      "branch": "La Pasiva 18 Y Yí",
+      "osm": "node/953062277",
+      "osmName": "La Pasiva",
+      "phone": "+59829034444"
+    },
+    "29311": {
+      "branch": "Pizzapi",
+      "osm": "node/4565076891",
+      "osmName": "PizzaPi",
+      "phone": "+59826133314",
+      "website": "https://www.pizzapi.com.uy"
+    },
+    "30718": {
+      "branch": "Pizzabrossa",
+      "osm": "node/12185590816",
+      "osmName": "Pizzabrossa",
+      "phone": "+59826242803"
+    },
+    "31389": {
+      "branch": "Carbonada",
+      "osm": "node/11266764469",
+      "osmName": "Carbonada",
+      "phone": "+59899652984",
+      "website": "https://www.carbonada.com.uy"
+    },
+    "31590": {
+      "branch": "Nagasaki Sushi & Food",
+      "osm": "node/13950971001",
+      "osmName": "Nagasaki Sushi",
+      "phone": "+59827107853",
+      "website": "https://nagasaki.com.uy",
+      "instagram": "nagasakisushiuy"
+    },
+    "31714": {
+      "branch": "La Cibeles",
+      "osm": "node/11159058167",
+      "osmName": "La Cibeles",
+      "phone": "+59829012679"
+    },
+    "32346": {
+      "branch": "Artico - Fast Sea Food",
+      "osm": "node/4243712289",
+      "osmName": "Ártico",
+      "phone": "+59827110474",
+      "website": "https://artico.uy/montevideo"
+    },
+    "33293": {
+      "branch": "Pizzería Belgrano",
+      "osm": "node/4291069400",
+      "osmName": "Pizzería Belgrano",
+      "phone": "+59824813859"
+    },
+    "34525": {
+      "branch": "Bar Madison",
+      "osm": "node/4534465008",
+      "osmName": "Bar Madison",
+      "phone": "+59829004074"
+    },
+    "38193": {
+      "branch": "Alberto´s",
+      "osm": "node/962187872",
+      "osmName": "Alberto's",
+      "phone": "+59826289433",
+      "website": "https://albertos.com.uy"
+    },
+    "42429": {
+      "branch": "Fellini Pocitos",
+      "osm": "node/3878770572",
+      "osmName": "Fellini",
+      "phone": "+59827069252"
+    },
+    "42714": {
+      "branch": "Subway - Plaza Independencia",
+      "osm": "node/4534494004",
+      "osmName": "Subway",
+      "phone": "+59829010099",
+      "website": "https://www.subway.com"
+    },
+    "42807": {
+      "branch": "Panini's",
+      "osm": "node/2624797669",
+      "osmName": "Panini's",
+      "phone": "+59826221232"
+    },
+    "44400": {
+      "branch": "El Berretín",
+      "osm": "node/4563765197",
+      "osmName": "El Berretin",
+      "phone": "+59891453131"
+    },
+    "45465": {
+      "branch": "Burger King - Ejido",
+      "osm": "way/455177576",
+      "osmName": "Burger King",
+      "phone": "+59829005054",
+      "website": "https://www.burgerking.com.uy"
+    },
+    "50186": {
+      "branch": "Sirocco",
+      "osm": "node/3072549832",
+      "osmName": "Sirocco",
+      "phone": "+59824801708"
+    },
+    "52717": {
+      "branch": "Al Dente Pastas Artesanales 2",
+      "osm": "node/5668848322",
+      "osmName": "Al Dente Pastas",
+      "phone": "+59822034862"
+    },
+    "54531": {
+      "branch": "Negroni",
+      "osm": "node/5487456492",
+      "osmName": "Negroni",
+      "phone": "+59827167903"
+    },
+    "59360": {
+      "branch": "El Horno De Juan - Carrasco",
+      "osm": "node/4200940589",
+      "osmName": "El Horno de Juan",
+      "phone": "+59826049429"
+    },
+    "59516": {
+      "branch": "Biga - Pizza & Pasta",
+      "osm": "way/1303298182",
+      "osmName": "Biga",
+      "phone": "+59827057925",
+      "website": "https://www.biga.com.uy",
+      "instagram": "biga_uruguay"
+    },
+    "60759": {
+      "branch": "Pide House",
+      "osm": "node/3201719182",
+      "osmName": "Pide House",
+      "phone": "+59824098412"
+    },
+    "109088": {
+      "branch": "La Corte Restaurant",
+      "osm": "node/2749653288",
+      "osmName": "La Corte",
+      "phone": "+59829160435",
+      "website": "https://www.lacorte.com.uy"
+    },
+    "113321": {
+      "branch": "Facal - Café",
+      "osm": "node/953062279",
+      "osmName": "Bar Facal",
+      "phone": "+59829087741",
+      "website": "https://www.facal.com.uy"
+    },
+    "114839": {
+      "branch": "Bar La Cruz",
+      "osm": "node/4508220289",
+      "osmName": "La Cruz",
+      "phone": "+59825257939"
+    },
+    "116774": {
+      "branch": "Confitería Y Panaderia Nuevo Pocitos",
+      "osm": "node/4543473744",
+      "osmName": "Nuevo Pocitos",
+      "phone": "+59826220638"
+    },
+    "118356": {
+      "branch": "Ramona Café Wtc - Gluten Free",
+      "osm": "node/11159125969",
+      "osmName": "Ramona Cafe",
+      "phone": "+59826236228"
+    },
+    "142193": {
+      "branch": "La Peatonal",
+      "osm": "node/13979095502",
+      "osmName": "La Peatonal",
+      "instagram": "la.peatonal"
+    },
+    "152185": {
+      "branch": "Starbucks Arocena",
+      "osm": "way/458113562",
+      "osmName": "Starbucks",
+      "website": "https://www.starbucks.com.uy"
+    },
+    "152186": {
+      "branch": "Starbucks La Española",
+      "osm": "node/6471377685",
+      "osmName": "Starbucks",
+      "website": "https://www.starbucks.com.uy"
+    },
+    "152603": {
+      "branch": "Starbucks Montevideo Shopping",
+      "osm": "node/5605828589",
+      "osmName": "Starbucks",
+      "website": "https://starbucks.com.uy"
+    },
+    "152751": {
+      "branch": "La Chingada",
+      "osm": "node/10258150776",
+      "osmName": "La Chingada",
+      "phone": "+59897477434",
+      "whatsapp": "+59897477434",
+      "website": "https://lachingada.com.uy"
+    },
+    "153780": {
+      "branch": "La Madriguera.",
+      "osm": "node/7258991062",
+      "osmName": "La madriguera",
+      "website": "https://lamadrigueracafe.tumblr.com"
+    },
+    "160438": {
+      "branch": "Malú Rotiseria",
+      "osm": "node/5917265082",
+      "osmName": "Malú",
+      "phone": "+59829002984",
+      "whatsapp": "+59891375256",
+      "website": "https://www.confiteriamalu.com"
+    },
+    "160604": {
+      "branch": "Malú Panaderia",
+      "osm": "node/5917265082",
+      "osmName": "Malú",
+      "phone": "+59829002984",
+      "whatsapp": "+59891375256",
+      "website": "https://www.confiteriamalu.com"
+    },
+    "160886": {
+      "branch": "Hoy Te Quiero - Cafe",
+      "osm": "node/4369979293",
+      "osmName": "Hoy Te Quiero",
+      "phone": "+59827123356",
+      "website": "https://hoytequiero.com.uy"
+    },
+    "178054": {
+      "branch": "La Fabrica Empanadas - Centro",
+      "osm": "node/10975507556",
+      "osmName": "La Fábrica Empanadas",
+      "phone": "+59829088610",
+      "website": "https://www.lafabricaempanadas.com.uy"
+    },
+    "181360": {
+      "branch": "El Decano",
+      "osm": "node/1685272190",
+      "osmName": "Decano",
+      "phone": "+59826141170"
+    },
+    "183848": {
+      "branch": "Pancho Va !",
+      "osm": "node/4533068600",
+      "osmName": "Pancho Va!",
+      "phone": "+59824137878"
+    },
+    "186329": {
+      "branch": "Porto Vanila Punta Gorda",
+      "osm": "node/1705299455",
+      "osmName": "Porto Vanila",
+      "phone": "+59826016365"
+    },
+    "187417": {
+      "branch": "Dos Orientales Pizza Bar",
+      "osm": "node/13120702874",
+      "osmName": "Dos Orientales",
+      "phone": "+59897120767",
+      "website": "https://www.dosorientales.com"
+    },
+    "194844": {
+      "branch": "Restaurante Danubio Azul",
+      "osm": "node/4534493999",
+      "osmName": "Danubio Azul",
+      "phone": "+59829010354"
+    },
+    "220011": {
+      "branch": "Almazara Cafe",
+      "osm": "node/10573008471",
+      "osmName": "Almazara",
+      "phone": "+59829152197"
+    },
+    "228595": {
+      "branch": "Dale Gaucho Bar Y Rotiseria",
+      "osm": "node/14278303901",
+      "osmName": "Dale Gaucho",
+      "phone": "+59823089681"
+    },
+    "241978": {
+      "branch": "Bosque Bambú",
+      "osm": "node/5108574555",
+      "osmName": "Bosque Bambu",
+      "phone": "+59829027720"
+    },
+    "252203": {
+      "branch": "Telizzia",
+      "osm": "node/12599302646",
+      "osmName": "Telizzia Cat Cafe",
+      "phone": "+59899648104",
+      "instagram": "telizzia"
+    },
+    "297218": {
+      "branch": "Panadería La Greña - Cordón",
+      "osm": "node/13520657402",
+      "osmName": "La Greña",
+      "phone": "+59892261260"
+    },
+    "302188": {
+      "branch": "Patrimonio Café",
+      "osm": "node/13285161062",
+      "osmName": "Patrimonio",
+      "phone": "+59824008901",
+      "instagram": "patrimoniocafe"
+    },
+    "302949": {
+      "branch": "Patrimonio Café.",
+      "osm": "node/13285161062",
+      "osmName": "Patrimonio",
+      "phone": "+59824008901",
+      "instagram": "patrimoniocafe"
+    },
+    "305538": {
+      "branch": "La Croissantería - Punta Carretas",
+      "osm": "node/12513086318",
+      "osmName": "La Croissantería",
+      "phone": "+59827120777",
+      "website": "https://www.lacroissanteria.com.uy"
+    },
+    "314799": {
+      "branch": "El Club De La Papa Frita - Fast Good",
+      "osm": "node/4526979701",
+      "osmName": "El Club de la Papa Frita",
+      "phone": "+59894549909",
+      "website": "https://elclubdelapapafrita.com.uy"
+    },
+    "319402": {
+      "branch": "La Farmacia Cocina",
+      "osm": "node/5766520753",
+      "osmName": "Farmacia Café",
+      "instagram": "cafelafarmacia"
+    },
+    "342818": {
+      "branch": "La Nonna Panadería",
+      "osm": "node/3890597059",
+      "osmName": "Nonna",
+      "phone": "+59827053486",
+      "website": "https://www.la-nonna.uy"
+    }
+  }
+}
