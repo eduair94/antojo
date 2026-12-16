@@ -187,8 +187,26 @@ export const CURATED: CuratedDish[] = [
   { slug: 'helado', name: 'Helado', query: 'helado', category: 'helados', cuisine: 'internacional', summary: 'Helado por kilo, pote o cucurucho.', exclude: ['cafe'] },
   { slug: 'chaja', name: 'Chajá', query: 'chaja', category: 'postres', cuisine: 'uruguaya', summary: 'Postre uruguayo de bizcochuelo, merengue, crema y durazno.' },
   { slug: 'tiramisu', name: 'Tiramisú', query: 'tiramisu', category: 'postres', cuisine: 'italiana', summary: 'Postre de café, bizcochos y crema de mascarpone.' },
-  { slug: 'alfajor', name: 'Alfajor', query: 'alfajor', category: 'panaderia', cuisine: 'uruguaya', summary: 'Alfajor de dulce de leche, de maicena o bañado.', byUnit: true },
-  { slug: 'medialunas', name: 'Medialunas', query: 'medialuna', category: 'panaderia', cuisine: 'uruguaya', summary: 'Medialunas de manteca o de grasa.', byUnit: true },
+  {
+    slug: 'alfajor',
+    name: 'Alfajor',
+    query: 'alfajor',
+    category: 'panaderia',
+    cuisine: 'uruguaya',
+    summary: 'Alfajor de dulce de leche, de maicena o bañado.',
+    byUnit: true,
+    exclude: ['porc', 'porcion', 'torta'],
+  },
+  {
+    slug: 'medialunas',
+    name: 'Medialunas',
+    query: 'medialuna',
+    category: 'panaderia',
+    cuisine: 'uruguaya',
+    summary: 'Medialunas de manteca o de grasa.',
+    byUnit: true,
+    exclude: ['cafe', 'capuccino', 'cappuccino', 'expresso', 'cortado', 'desayuno', 'merienda', 'jugo'],
+  },
 ];
 
 const bySlug = new Map(CURATED.map((dish) => [dish.slug, dish]));
