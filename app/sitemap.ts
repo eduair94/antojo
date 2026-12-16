@@ -1,21 +1,41 @@
 import type { MetadataRoute } from 'next';
-import { cities } from '@/lib/catalog';
+import { cities, placeFacets, searchPlaces, type Place } from '@/lib/catalog';
 import { attempt } from '@/lib/data';
 import { allDishPages, countPagesBy, curatedDishes } from '@/lib/dish';
 import { allZones, montevideoBarrios, zoneSlug } from '@/lib/location';
+import { placePath } from '@/lib/places';
 import { absolute } from '@/lib/site';
 import { NON_DISH_CATEGORIES } from '@/lib/taxonomy/schema';
 
 export const revalidate = 86400;
 
+/** Every open place to eat, 100 per catalog call; the catalog caps a listing at 200 pages. */
+async function allPlaces(): Promise<Place[]> {
+  const places: Place[] = [];
+  for (let page = 1; page <= 200; page++) {
+    const batch = await searchPlaces({ sort: 'name', page, limit: 100 });
+    places.push(...batch.items);
+    if (batch.items.length < 100) break;
+  }
+  return places;
+}
+
 /**
- * Hubs, every dish page, every category and cuisine, every place, and each
+ * Hubs, every dish page, every category and cuisine, every restaurant city
+ * and every place to eat from Google Maps, every place, and each
  * curated dish in each city with menus. Dish-in-barrio pages are reached
  * through links; they index themselves only when they have enough places
  * (see /plato/[slug]/[zona]).
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [cityList, zones, barrios] = await Promise.all([attempt(() => cities()), allZones(), montevideoBarrios()]);
+  const [cityList, zones, barrios, placeTotals, places] = await Promise.all([
+    attempt(() => cities()),
+    allZones(),
+    montevideoBarrios(),
+    attempt(() => placeFacets()),
+    attempt(() => allPlaces()),
+  ]);
+  const placeCities = placeTotals.ok ? placeTotals.value.cities.filter((city) => city.places >= 10).map((city) => city.city) : [];
   const known = new Set(zones.filter((zone) => zone.kind === 'city').map((zone) => zone.city));
   const cityIds = cityList.ok ? cityList.value.items.filter((city) => city.vendorsWithMenu >= 5 && known.has(city.city)).map((city) => city.city) : [];
 
@@ -28,6 +48,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry('/barrios', 0.8),
     entry('/subas', 0.7),
     entry('/negocios', 0.5, 'weekly'),
+    entry('/restaurantes', 0.8),
+    ...placeCities.map((city) => entry(`/restaurantes/${city}`, 0.7, 'weekly')),
+    ...(places.ok ? places.value.map((place) => entry(placePath(place), 0.5, 'weekly')) : []),
     ...countPagesBy('category')
       .filter(([slug]) => !NON_DISH_CATEGORIES.has(slug))
       .map(([slug]) => entry(`/categoria/${slug}`, 0.8, 'weekly')),

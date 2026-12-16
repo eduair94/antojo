@@ -1,0 +1,114 @@
+import type { Metadata } from 'next';
+import { ChipList } from '@/components/layout/chip-list';
+import { Breadcrumbs } from '@/components/layout/breadcrumbs';
+import { Notice, PageHeader, SectionHeading } from '@/components/layout/page-header';
+import { Pager } from '@/components/layout/pager';
+import { PlaceFilters } from '@/components/place/place-filters';
+import { PlaceList } from '@/components/place/place-list';
+import { placeFacets, searchPlaces } from '@/lib/catalog';
+import { attempt } from '@/lib/data';
+import { cityName, count } from '@/lib/format';
+import { directoryHref, directoryQuery, kindInfo, parseDirectorySearch, type DirectorySearch } from '@/lib/places';
+
+const PAGE_SIZE = 30;
+
+type Params = Record<string, string | string[] | undefined>;
+
+function title(search: DirectorySearch): string {
+  const what = search.kind?.label ?? 'Restaurantes y lugares para comer';
+  const where = search.city ? ` en ${cityName(search.city)}` : ' de Uruguay';
+  return `${what}${where}`;
+}
+
+function filtered(search: DirectorySearch): boolean {
+  return Boolean(search.q || search.city || search.kind || search.offApp || search.sort !== 'score' || search.page > 1);
+}
+
+export async function generateMetadata({ searchParams }: { searchParams: Promise<Params> }): Promise<Metadata> {
+  const search = parseDirectorySearch(await searchParams);
+  return {
+    title: filtered(search) ? title(search) : 'Restaurantes de Uruguay, estén o no en apps de delivery',
+    description:
+      'Todos los restaurantes, parrillas, pizzerías, cafeterías, bares y heladerías de Uruguay que figuran en Google Maps, también los que no están en apps de delivery: teléfono, horario, dirección y puntaje.',
+    alternates: { canonical: '/restaurantes' },
+    // Filtered lists are endless combinations; the city pages are the indexable version.
+    robots: filtered(search) ? { index: false, follow: true } : undefined,
+  };
+}
+
+export default async function PlacesPage({ searchParams }: { searchParams: Promise<Params> }) {
+  const search = parseDirectorySearch(await searchParams);
+  const onApp = search.offApp ? false : undefined;
+  const [results, facets, country] = await Promise.all([
+    attempt(() => searchPlaces(directoryQuery(search, PAGE_SIZE))),
+    attempt(() => placeFacets({ city: search.city, onApp })),
+    // The city picker lists every city, also while one is chosen.
+    search.city ? attempt(() => placeFacets({ onApp })) : null,
+  ]);
+  const totals = facets.ok ? facets.value : null;
+  const cityList = country ?? facets;
+  const cityOptions = cityList.ok ? cityList.value.cities : [];
+  const pages = results.ok ? Math.min(200, Math.ceil(results.value.total / PAGE_SIZE)) : 0;
+
+  return (
+    <>
+      <Breadcrumbs
+        items={[
+          { name: 'Inicio', href: '/' },
+          { name: 'Restaurantes', href: '/restaurantes' },
+        ]}
+      />
+      <PageHeader
+        title={title(search)}
+        lede={
+          totals && !search.city && !search.offApp
+            ? `${count(totals.total)} lugares para comer en todo el país, según Google Maps. ${count(totals.total - totals.onPedidosYa)} no están en apps de delivery: acá ves cómo pedirles directo. Los que sí están muestran su carta con precios.`
+            : 'Lugares para comer según Google Maps, con teléfono, horario y dirección. Los que están en apps de delivery muestran su carta con precios.'
+        }
+      />
+
+      <div className="mb-6">
+        <PlaceFilters search={search} cities={cityOptions} />
+      </div>
+
+      {totals && totals.kinds.length > 1 && !search.kind ? (
+        <ChipList
+          className="mb-8"
+          label="Filtrar por tipo"
+          items={totals.kinds.map((row) => ({ href: directoryHref({ ...search, kind: kindInfo(row.kind), page: 1 }), label: kindInfo(row.kind).label, meta: count(row.places) }))}
+        />
+      ) : null}
+
+      <section aria-labelledby="lugares">
+        <SectionHeading
+          id="lugares"
+          title={results.ok ? `${count(results.value.total)} lugares` : 'Lugares'}
+          lede={results.ok && results.value.total > 0 ? 'Puntaje y opiniones de Google Maps. El orden pesa el puntaje por la cantidad de opiniones.' : undefined}
+        />
+        {!results.ok ? (
+          <Notice>No pudimos leer los lugares en este momento. Probá de nuevo en un rato.</Notice>
+        ) : results.value.items.length === 0 ? (
+          <Notice>No encontramos lugares con esos filtros. Probá con otra ciudad o sin filtrar por tipo.</Notice>
+        ) : (
+          <>
+            <PlaceList places={results.value.items} caption={title(search)} />
+            <Pager page={search.page} pages={pages} prevHref={directoryHref({ ...search, page: search.page - 1 })} nextHref={directoryHref({ ...search, page: search.page + 1 })} />
+          </>
+        )}
+      </section>
+
+      {totals && !search.city && totals.cities.length > 0 ? (
+        <section aria-labelledby="ciudades" className="mt-12">
+          <SectionHeading id="ciudades" title="Por ciudad" />
+          <ChipList
+            label="Ciudades"
+            items={totals.cities
+              .filter((city) => city.places >= 10)
+              .slice(0, 60)
+              .map((city) => ({ href: `/restaurantes/${city.city}`, label: city.name, meta: count(city.places) }))}
+          />
+        </section>
+      ) : null}
+    </>
+  );
+}

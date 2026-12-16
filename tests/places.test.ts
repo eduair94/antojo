@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+import { directoryHref, directoryQuery, hoursRows, kindBySlug, parseDirectorySearch, placeIdFromSlug, placePath, ratingText } from '@/lib/places';
+
+describe('place URLs', () => {
+  it('puts a readable name before the Google id and reads the id back', () => {
+    const path = placePath({ id: '16917331157756737555', name: 'Tsubo Café y Bar Asiático' });
+    expect(path).toBe('/restaurante/tsubo-cafe-y-bar-asiatico-16917331157756737555');
+    expect(placeIdFromSlug(path.split('/').pop()!)).toBe('16917331157756737555');
+    expect(placeIdFromSlug('16917331157756737555')).toBe('16917331157756737555');
+    expect(placeIdFromSlug('tsubo')).toBeNull();
+    expect(placePath({ id: '1', name: '¡¡!!' })).toBe('/restaurante/lugar-1');
+  });
+});
+
+describe('hoursRows', () => {
+  it('starts on Monday and folds days with the same hours', () => {
+    const same = ['12–3 p. m.', '8 p. m.–12 a. m.'];
+    expect(hoursRows({ domingo: ['12–4 p. m.'], lunes: [], martes: same, miércoles: same, jueves: same, viernes: same, sábado: ['8 p. m.–1 a. m.'] })).toEqual([
+      { days: 'Lunes', times: 'Cerrado' },
+      { days: 'Martes a viernes', times: '12–3 p. m., 8 p. m.–12 a. m.' },
+      { days: 'Sábado', times: '8 p. m.–1 a. m.' },
+      { days: 'Domingo', times: '12–4 p. m.' },
+    ]);
+  });
+
+  it('says "y" for two days and returns nothing without hours', () => {
+    expect(hoursRows({ lunes: ['9–5'], martes: ['9–5'], miércoles: ['10–2'], jueves: ['10–2'], viernes: ['10–2'], sábado: ['10–2'], domingo: ['10–2'] })[0]).toEqual({
+      days: 'Lunes y martes',
+      times: '9–5',
+    });
+    expect(hoursRows(null)).toEqual([]);
+    expect(hoursRows({})).toEqual([]);
+  });
+});
+
+describe('directory search', () => {
+  it('parses Spanish parameters and ignores bad ones', () => {
+    const search = parseDirectorySearch({ q: 'sushi', ciudad: 'montevideo', tipo: 'pizzerias', fuera: '1', orden: 'populares', pagina: '3' });
+    expect(search).toMatchObject({ q: 'sushi', city: 'montevideo', offApp: true, sort: 'reviews', page: 3 });
+    expect(search.kind?.kind).toBe('pizzeria');
+    expect(parseDirectorySearch({ q: 'a', ciudad: 'Mont evideo', tipo: 'nope', orden: 'x', pagina: '-1' })).toEqual({
+      q: undefined,
+      city: undefined,
+      kind: undefined,
+      offApp: false,
+      sort: 'score',
+      page: 1,
+    });
+  });
+
+  it('round-trips through the URL and maps to the catalog query', () => {
+    const search = parseDirectorySearch({ ciudad: 'salto', tipo: 'bares', fuera: '1', orden: 'nombre', pagina: '2' });
+    expect(directoryHref(search)).toBe('/restaurantes?ciudad=salto&tipo=bares&fuera=1&orden=nombre&pagina=2');
+    expect(parseDirectorySearch(Object.fromEntries(new URL(`https://x${directoryHref(search)}`).searchParams))).toEqual(search);
+    expect(directoryHref({})).toBe('/restaurantes');
+    expect(directoryQuery(search, 24)).toEqual({ q: undefined, city: 'salto', kinds: ['bar'], onApp: false, sort: 'name', page: 2, limit: 24 });
+    expect(kindBySlug('heladerias')?.label).toBe('Heladerías');
+  });
+});
+
+describe('ratingText', () => {
+  it('writes the rating with one decimal and the count', () => {
+    expect(ratingText(4.6, 1835)).toBe('4,6 (1.835)');
+    expect(ratingText(4, null)).toBe('4,0');
+    expect(ratingText(null, 10)).toBeNull();
+  });
+});

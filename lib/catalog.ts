@@ -58,6 +58,80 @@ export interface VendorDetail extends Vendor {
   cuisines: string[];
   openingHours: OpeningHours[];
   reviews: { text: string; date: string | null }[];
+  /** The same branch on Google Maps, when the catalog matched it (name and distance). */
+  googlePlace?: PlaceDetail | null;
+}
+
+export type PlaceKind = 'restaurant' | 'pizzeria' | 'burger' | 'sushi' | 'parrilla' | 'fast_food' | 'takeaway' | 'cafe' | 'bakery' | 'ice_cream' | 'bar';
+
+/** A place to eat as Google Maps lists it, with or without a delivery-app branch. */
+export interface Place {
+  /** Google cid. */
+  id: string;
+  name: string;
+  kind: PlaceKind;
+  category: string | null;
+  address: string | null;
+  street: string | null;
+  /** City slug. */
+  city: string | null;
+  cityName: string | null;
+  department: string | null;
+  lat: number;
+  lng: number;
+  distanceMeters: number | null;
+  rating: number | null;
+  ratingCount: number | null;
+  priceRange: string | null;
+  phone: string | null;
+  website: string | null;
+  instagram: string | null;
+  /** Catalog branches (with menus) that are this place. */
+  vendorIds: string[];
+  closed: 'permanent' | 'temporary' | null;
+}
+
+export interface PlaceLink {
+  url: string;
+  source: string;
+}
+
+export interface PlaceDetail extends Place {
+  placeId: string | null;
+  facebook: string | null;
+  postalCode: string | null;
+  reservations: PlaceLink[];
+  orderOnline: PlaceLink[];
+  menuUrl: string | null;
+  /** Spanish day name → time ranges as Google writes them. */
+  openingHours: Record<string, string[]> | null;
+  description: string | null;
+  services: string[];
+  mapsUrl: string;
+  firstSeenAt: string;
+  lastSeenAt: string;
+}
+
+export interface PlaceFacets {
+  total: number;
+  onPedidosYa: number;
+  kinds: { kind: PlaceKind; places: number }[];
+  cities: { city: string; name: string; department: string | null; places: number }[];
+}
+
+export type PlaceSort = 'score' | 'rating' | 'reviews' | 'name' | 'distance';
+
+export interface PlaceQuery extends Location {
+  q?: string;
+  department?: string;
+  kinds?: PlaceKind[];
+  /** false: only places without a delivery-app branch. */
+  onApp?: boolean;
+  minRating?: number;
+  hasPhone?: boolean;
+  sort?: PlaceSort;
+  page?: number;
+  limit?: number;
 }
 
 export interface ProductHit {
@@ -296,6 +370,29 @@ export interface Overview {
 
 export function overview(): Promise<Overview> {
   return get('/v1/stats');
+}
+
+export function searchPlaces(query: PlaceQuery): Promise<Page<Place>> {
+  return get('/v1/places', {
+    ...locationParams(query),
+    q: query.q,
+    department: query.department,
+    kind: query.kinds?.length ? query.kinds.join(',') : undefined,
+    on_pedidosya: query.onApp,
+    min_rating: query.minRating,
+    has_phone: query.hasPhone,
+    sort: query.sort,
+    page: query.page,
+    limit: query.limit,
+  });
+}
+
+export function place(id: string): Promise<PlaceDetail> {
+  return get(`/v1/places/${encodeURIComponent(id)}`);
+}
+
+export function placeFacets(params: { city?: string; department?: string; onApp?: boolean } = {}): Promise<PlaceFacets> {
+  return get('/v1/places/facets', { city: params.city, department: params.department, on_pedidosya: params.onApp });
 }
 
 /** A whole menu, page by page (the API serves at most 200 items a page). Stops at `maxItems`. */

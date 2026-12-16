@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { ExternalLink, Star } from 'lucide-react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache, type ReactNode } from 'react';
 import { TrackLink } from '@/components/analytics/track-link';
@@ -16,6 +17,7 @@ import { CatalogError, fullMenu, vendor, vendorPriceChanges, type Product, type 
 import { directOrder } from '@/lib/contacts';
 import { attempt, comparableChanges } from '@/lib/data';
 import { cityName, count, price, seen, thumbnail, weekdays } from '@/lib/format';
+import { hoursRows, placePath } from '@/lib/places';
 import { absolute } from '@/lib/site';
 import { normalize } from '@/lib/text';
 
@@ -113,6 +115,9 @@ export default async function VendorPage({ params }: { params: Params }) {
   const address = place(detail);
   const path = `/local/${detail.id}`;
   const order = directOrder(detail);
+  const google = detail.googlePlace ?? null;
+  // Google's hours only when the delivery app publishes none.
+  const googleHours = hours.length ? [] : hoursRows(google?.openingHours);
   const telephone = order?.kind === 'direct' ? order.contact.phone : undefined;
 
   return (
@@ -161,6 +166,18 @@ export default async function VendorPage({ params }: { params: Params }) {
                 <span className="text-muted-foreground">en la app de delivery</span>
               </p>
             ) : null}
+            {google?.rating != null ? (
+              <p className="tabular flex items-center gap-1 text-sm">
+                <Star className="size-4 fill-gilt text-gilt" aria-hidden="true" />
+                <span>
+                  {google.rating.toLocaleString('es-UY', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} / 5
+                  {google.ratingCount ? ` · ${count(google.ratingCount)} opiniones` : ''}
+                </span>
+                <Link href={placePath(google)} className="text-muted-foreground underline underline-offset-2">
+                  en Google Maps
+                </Link>
+              </p>
+            ) : null}
           </div>
         </div>
 
@@ -176,6 +193,15 @@ export default async function VendorPage({ params }: { params: Params }) {
               {hours.map((slot, index) => (
                 <span key={index} className="tabular block">
                   {weekdays(slot.days)}: {slot.opens} a {slot.closes}
+                </span>
+              ))}
+            </Fact>
+          ) : null}
+          {googleHours.length ? (
+            <Fact label="Horario (Google Maps)">
+              {googleHours.map((row) => (
+                <span key={row.days} className="tabular block">
+                  {row.days}: {row.times}
                 </span>
               ))}
             </Fact>

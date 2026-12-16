@@ -25,7 +25,7 @@ function ContactLink({ vendorId, channel, href, icon, children }: { vendorId: st
 
 /**
  * How to order without a delivery app: the phone, WhatsApp, website or
- * Instagram mapped on OpenStreetMap, or the note that the brand sells only
+ * Instagram mapped on OpenStreetMap or listed on Google Maps, or the note that the brand sells only
  * through apps. Says where the data comes from and what to confirm.
  */
 export function DirectOrder({ vendorId, order }: { vendorId: string; order: DirectOrderInfo }) {
@@ -83,13 +83,23 @@ export function DirectOrder({ vendorId, order }: { vendorId: string; order: Dire
           </ContactLink>
         ) : null}
       </div>
-      <p className="mt-3 text-xs text-muted-foreground">
-        Datos de{' '}
-        <a href={`https://www.openstreetmap.org/${contact.osm}`} rel="nofollow noopener" target="_blank" className="underline underline-offset-2">
-          OpenStreetMap
-        </a>{' '}
-        (© colaboradores de OpenStreetMap), donde figura como «{contact.osmName}». ¿Están mal? Se corrigen ahí.
-      </p>
+      {contact.source === 'google' ? (
+        <p className="mt-3 text-xs text-muted-foreground">
+          Datos de{' '}
+          <a href={contact.mapsUrl} rel="nofollow noopener" target="_blank" className="underline underline-offset-2">
+            Google Maps
+          </a>
+          , donde figura como «{contact.osmName}». ¿Están mal? El local los corrige en su perfil de Google.
+        </p>
+      ) : (
+        <p className="mt-3 text-xs text-muted-foreground">
+          Datos de{' '}
+          <a href={`https://www.openstreetmap.org/${contact.osm}`} rel="nofollow noopener" target="_blank" className="underline underline-offset-2">
+            OpenStreetMap
+          </a>{' '}
+          (© colaboradores de OpenStreetMap), donde figura como «{contact.osmName}». ¿Están mal? Se corrigen ahí.
+        </p>
+      )}
     </section>
   );
 }

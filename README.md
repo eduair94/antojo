@@ -12,6 +12,8 @@ Prices come from the public online menus of restaurants in Uruguay, read periodi
 
 Delivery addresses stay in the visitor's browser, and in their account when they sign in with Google (Firebase Auth and Firestore, rules in `firestore.rules`). Street search uses [OpenStreetMap](https://www.openstreetmap.org/copyright) through Nominatim, via the site's own cached route `/api/direcciones`. A delivery search shows places within 3 km of the address: the catalog has no delivery zones, so the restaurant confirms delivery when ordering.
 
+The restaurant directory (`/restaurantes`) lists every place to eat in Uruguay that Google Maps shows (restaurants, parrillas, pizzerías, cafés, bars, bakeries, ice-cream shops), including the ones that are not on any delivery app, with phone, hours, address and Google rating. The catalog API harvests them (`/v1/places`) and links each one to its delivery-app branch when the name matches and they are close on the map; those link to their menu with prices. Contacts on a branch page fall back to Google Maps when OpenStreetMap has no phone.
+
 Restaurant phone numbers, WhatsApp, websites and Instagram come from [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), matched to a branch by name and a distance under 150 m, so a visitor can order directly. Brands that take delivery orders only through apps are listed by hand in `data/app-only.json`. Wrong contacts are fixed on OpenStreetMap; the page links there.
 
 Curated dish pictures are AI-generated reference illustrations and are labelled as such. Photos inside listings and galleries belong to each restaurant. Dish descriptions written by the classifier say so on the page.
@@ -61,7 +63,8 @@ Without a catalog key the site still builds: pages render a "no pudimos leer los
 ```
 app/                 routes: /, /buscar, /platos, /exoticos, /categoria/[slug], /cocina/[slug],
                      /plato/[slug], /plato/[slug]/[zona], /local/[id], /barrios, /barrio/[slug],
-                     /ciudad/[slug], /subas, /negocios, /sugerencias.json, /api/direcciones
+                     /ciudad/[slug], /restaurantes, /restaurantes/[ciudad], /restaurante/[slug],
+                     /subas, /negocios, /sugerencias.json, /api/direcciones
 components/ui        shadcn primitives (generated; edit only to change the design system)
 components/layout    header, nav (desktop, mobile sheet, bottom tab bar), footer, breadcrumbs, page headers, chip lists, JSON-LD
 components/motion    motion provider and reveal-on-scroll helpers
@@ -71,6 +74,7 @@ components/dish      dish cards, dish explorer (in-page filters), offer list, di
 components/gallery   photo lightbox (one photo at a time, swipe/arrows/keys)
 components/search    search box with suggestions, filters form (basic + advanced), quick filter pills, filter sheet, locate button
 components/vendor    menu browser (sections, filter, photos), direct-order contacts
+components/place     places to eat from Google Maps: list rows and the directory's filter form
 components/analytics analytics loader, page views, tracked links
 lib/                 catalog client (server-only), dish model, search URL model, dish list filters, addresses, geocoding,
                      data helpers, taxonomy reader, formatting, locations, analytics events

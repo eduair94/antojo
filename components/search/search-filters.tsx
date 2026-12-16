@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { RADII, RARITIES, SORTS, UNITS, advancedCount, searchHref, type SearchState, type Sort } from '@/lib/search';
 import { CATEGORIES, CUISINES, DIETS, NON_DISH_CATEGORIES, CATEGORY_SLUGS, CUISINE_SLUGS, DIET_SLUGS } from '@/lib/taxonomy/schema';
+import { Check, Field } from './form-fields';
 import { LocateButton } from './locate-button';
 import { TrackedFilterForm } from './tracked-form';
 
@@ -19,27 +20,6 @@ interface Props {
   zoneGroups: { label: string; options: { value: string; label: string }[] }[];
   /** Makes ids unique when the form is rendered twice (sidebar and phone sheet). */
   idPrefix: string;
-}
-
-function Field({ id, label, children, hint }: { id: string; label: string; children: ReactNode; hint?: string }) {
-  return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="text-sm font-medium">
-        {label}
-      </label>
-      {children}
-      {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
-    </div>
-  );
-}
-
-function Check({ id, name, label, checked }: { id: string; name: string; label: string; checked: boolean }) {
-  return (
-    <label htmlFor={id} className="flex min-h-10 cursor-pointer items-center gap-3 text-sm">
-      <input id={id} type="checkbox" name={name} value="1" defaultChecked={checked} className="size-4 accent-primary" />
-      {label}
-    </label>
-  );
 }
 
 /** A titled group of fields inside the form. */

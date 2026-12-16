@@ -5,12 +5,12 @@ import { DishCollection } from '@/components/dish/dish-collection';
 import { DishGrid } from '@/components/dish/dish-card';
 import { OfferList } from '@/components/dish/offer-list';
 import { Notice, SectionHeading } from '@/components/layout/page-header';
+import { Pager } from '@/components/layout/pager';
 import { RevealItem } from '@/components/motion/reveal';
 import { FilterSheet } from '@/components/search/filter-sheet';
 import { QuickFilters } from '@/components/search/quick-filters';
 import { SearchBox } from '@/components/search/search-box';
 import { SearchFilters } from '@/components/search/search-filters';
-import { Button } from '@/components/ui/button';
 import { searchProducts, type ProductHit } from '@/lib/catalog';
 import { acceptsDirectOrders } from '@/lib/contacts';
 import { attempt, onlyPriced } from '@/lib/data';
@@ -211,31 +211,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                 context="search"
               />
             )}
-            {pages > 1 && hits.length > 0 ? (
-              <nav className="mt-6 flex items-center justify-between gap-4" aria-label="Páginas">
-                {page > 1 ? (
-                  <Button variant="outline" asChild>
-                    <Link href={searchHref(state, { pagina: page - 1 })} rel="prev">
-                      Anteriores
-                    </Link>
-                  </Button>
-                ) : (
-                  <span />
-                )}
-                <span className="tabular text-sm text-muted-foreground">
-                  Página {page} de {pages}
-                </span>
-                {page < pages ? (
-                  <Button variant="outline" asChild>
-                    <Link href={searchHref(state, { pagina: page + 1 })} rel="next">
-                      Siguientes
-                    </Link>
-                  </Button>
-                ) : (
-                  <span />
-                )}
-              </nav>
-            ) : null}
+            {hits.length > 0 ? <Pager page={page} pages={pages} prevHref={searchHref(state, { pagina: page - 1 })} nextHref={searchHref(state, { pagina: page + 1 })} /> : null}
           </section>
         ) : hasDishFilters(state) ? (
           <section aria-labelledby="resultados">

@@ -1,0 +1,71 @@
+import { MapPin, Phone, Star, UtensilsCrossed } from 'lucide-react';
+import Link from 'next/link';
+import type { Place } from '@/lib/catalog';
+import { cityName, distance } from '@/lib/format';
+import { kindInfo, placePath, ratingText } from '@/lib/places';
+
+function where(place: Place): string | null {
+  const near = distance(place.distanceMeters);
+  const street = place.street ?? place.address?.split(',')[0] ?? null;
+  const city = place.cityName ?? cityName(place.city);
+  return [near, street, city].filter(Boolean).join(' · ') || null;
+}
+
+/**
+ * Places to eat as Google Maps lists them, each linking to its own page.
+ * Says when the place also has a menu with prices here and when it has a
+ * phone to order from.
+ */
+export function PlaceList({ places, caption }: { places: Place[]; caption: string }) {
+  if (places.length === 0) return null;
+  return (
+    <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card" aria-label={caption}>
+      {places.map((place) => {
+        const rating = ratingText(place.rating, place.ratingCount);
+        const location = where(place);
+        return (
+          <li key={place.id}>
+            <Link
+              href={placePath(place)}
+              className="flex items-start justify-between gap-4 px-4 py-3.5 transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none sm:px-5"
+            >
+              <div className="min-w-0 space-y-1">
+                <p className="leading-snug font-bold break-words">{place.name}</p>
+                <p className="text-sm text-muted-foreground">{place.category ?? kindInfo(place.kind).one}</p>
+                {location ? (
+                  <p className="flex items-center gap-1 text-sm text-muted-foreground">
+                    <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{location}</span>
+                  </p>
+                ) : null}
+                {place.vendorIds.length > 0 || place.phone ? (
+                  <p className="flex flex-wrap gap-x-3 gap-y-1 pt-0.5 text-xs font-medium">
+                    {place.vendorIds.length > 0 ? (
+                      <span className="inline-flex items-center gap-1 text-primary">
+                        <UtensilsCrossed className="size-3.5" aria-hidden="true" />
+                        Carta con precios
+                      </span>
+                    ) : null}
+                    {place.phone ? (
+                      <span className="inline-flex items-center gap-1 text-foreground">
+                        <Phone className="size-3.5" aria-hidden="true" />
+                        Pedido por teléfono
+                      </span>
+                    ) : null}
+                  </p>
+                ) : null}
+              </div>
+              {rating ? (
+                <span className="tabular inline-flex shrink-0 items-center gap-1 text-sm">
+                  <Star className="size-4 fill-gilt text-gilt" aria-hidden="true" />
+                  <span className="sr-only">Puntaje en Google:</span>
+                  {rating}
+                </span>
+              ) : null}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
