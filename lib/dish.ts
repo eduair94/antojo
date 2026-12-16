@@ -1,7 +1,7 @@
 import 'server-only';
 import { CURATED, curatedDish, dishImage, type CuratedDish } from './dishes';
-import { isDishProduct, taxonomyDish, taxonomyDishes } from './taxonomy';
-import type { CategorySlug, CuisineSlug, DietSlug, DishEntry, Rarity } from './taxonomy/schema';
+import { dishRedirect, isDishProduct, taxonomyDish, taxonomyDishes } from './taxonomy';
+import { hasPage, type CategorySlug, type CuisineSlug, type DietSlug, type DishEntry, type Rarity } from './taxonomy/schema';
 import { productKey } from './text';
 
 /**
@@ -41,9 +41,7 @@ export interface Dish {
  * is rare: a dish only one place in the country makes is the most
  * interesting thing the directory can show.
  */
-export function hasPage(entry: Pick<DishEntry, 'vendors' | 'rarity'>): boolean {
-  return entry.vendors >= 2 || (entry.rarity >= 2 && entry.vendors >= 1);
-}
+export { hasPage };
 
 function fromCurated(curated: CuratedDish, entry: DishEntry | undefined): Dish {
   return {
@@ -94,6 +92,13 @@ export function getDish(slug: string): Dish | undefined {
   if (curated) return fromCurated(curated, taxonomyDish(slug));
   const entry = taxonomyDish(slug);
   return entry && hasPage(entry) ? fromEntry(entry) : undefined;
+}
+
+/** Where an old dish page now lives (answer with a 301), if it moved: another dish page (keeping the zone), or its category. */
+export function movedDishPath(slug: string, zone?: string): string | undefined {
+  const { dish, category } = dishRedirect(slug);
+  if (dish && getDish(dish)) return zone ? `/plato/${dish}/${zone}` : `/plato/${dish}`;
+  return category ? `/categoria/${category}` : undefined;
 }
 
 /** Converts index entries (search, category and exotic listings) into dishes. */

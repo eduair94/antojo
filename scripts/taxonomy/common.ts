@@ -12,6 +12,12 @@ export const SUMMARIES_FILE = join(ROOT, 'data', 'taxonomy', 'summaries.json');
 export const DISHES_FILE = join(ROOT, 'data', 'taxonomy', 'dishes.json');
 /** Hand fixes to the classifier, applied on every build (see Overrides in build-index.ts). */
 export const OVERRIDES_FILE = join(ROOT, 'data', 'taxonomy', 'overrides.json');
+/** Committed: dish name → the name it merges into (consolidate.ts). */
+export const ALIASES_FILE = join(ROOT, 'data', 'taxonomy', 'aliases.json');
+/** Committed: Claude's second look at each dish and at misgrouped product names (review.ts). */
+export const REVIEWS_FILE = join(ROOT, 'data', 'taxonomy', 'reviews.json');
+/** Committed, read by the site: slug of a merged dish → slug of the dish it joined (301). */
+export const REDIRECTS_FILE = join(ROOT, 'data', 'taxonomy', 'redirects.json');
 
 export interface DumpedProduct {
   id: string;

@@ -1,0 +1,196 @@
+/**
+ * Step 4: a second look, by Claude Haiku, at every dish of the index. The
+ * classifier labelled each product name alone; here the model sees the whole
+ * dish at once (its label, how many places in Uruguay sell it, real menu
+ * lines) and returns:
+ * - the dish's category, cuisine and rarity, judged with the number of places
+ *   as evidence (this is what finds the exotic dishes the per-name labels
+ *   called common);
+ * - the menu lines filed under the wrong dish ("Roll de canela" under sushi
+ *   rolls, a combo under its main dish), each with its right label.
+ *
+ * Results go to data/taxonomy/reviews.json; build-index.ts applies them below
+ * the hand fixes of overrides.json. Only dishes without a verdict and names
+ * not yet reviewed are sent, so weekly runs only look at what is new.
+ *
+ *   npx tsx scripts/taxonomy/review.ts [--redo | --recheck-rare] [--limit 500]
+ *
+ * --recheck-rare judges again only the dishes the last review called rare or
+ * exotic (after a change to the rarity rules).
+ */
+import { writeFile } from 'node:fs/promises';
+import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
+import { z } from 'zod';
+import { CATEGORY_SLUGS, CUISINE_SLUGS, type Classification, type DishEntry } from '../../lib/taxonomy/schema';
+import { productKey } from '../../lib/text';
+import { buildIndex } from './build-index';
+import { MODEL, mapLimit, withClaude } from './claude';
+import { ALIASES_FILE, NAMES_FILE, OVERRIDES_FILE, PRODUCTS_FILE, REVIEWS_FILE, SUMMARIES_FILE, readJson, type DumpedProduct } from './common';
+import { CATEGORY_GUIDE, CUISINE_GUIDE, GLOSSARY, RARITY_GUIDE } from './guide';
+import { emptyReviews, refineNames, type Aliases, type Reviews } from './refine';
+
+/** Menu lines shown per item; a dish with more names is sent in several items. */
+const LINES = 12;
+const ITEMS_PER_CALL = 30;
+const CONCURRENCY = 6;
+
+const category = z.enum(CATEGORY_SLUGS as [string, ...string[]]);
+const cuisine = z.enum(CUISINE_SLUGS as [string, ...string[]]);
+const Answer = z.object({
+  items: z.array(
+    z.object({
+      i: z.number().int(),
+      category,
+      cuisine,
+      rarity: z.number().int(),
+      outliers: z.array(z.object({ m: z.number().int(), dish: z.string().nullable(), category, cuisine, rarity: z.number().int() })),
+    }),
+  ),
+});
+
+const SYSTEM = `Revisás el índice de platos de un directorio de comida de Uruguay, armado por una clasificación automática de los productos de las cartas de delivery.
+
+Para cada plato te paso: su nombre, la etiqueta actual (categoría, cocina, rareza), cuántos locales de Uruguay lo venden (de unos 6.000 del catálogo) y líneas reales de las cartas agrupadas bajo ese plato, numeradas (nombre [sección]).
+
+Devolvé la etiqueta correcta del plato:
+${CATEGORY_GUIDE}
+${CUISINE_GUIDE}
+${RARITY_GUIDE}
+  La rareza es la del plato base, no la de la variante: "Brownie de limón" es un brownie (0), "Lehmeyún bacon" es un lehmeyún (1), "Bretzel de queso" es un bretzel (1), "Pizzeta armenia" es una pizzeta. Un relleno, una salsa o un nombre de fantasía no vuelven raro un plato común.
+  Usá la cantidad de locales como evidencia sobre el plato base: si el plato base es de una cocina con poca presencia acá y lo venden 1 o 2 locales en todo el país, es 3 aunque en su país sea común (pho, laksa, injera, mole, pupusas, banh mi, khachapuri, pierogi, goulash); uno que venden 30 o más no pasa de 1. Un plato uruguayo o de todos los días sigue siendo 0 o 1 aunque esta variante la venda un solo local. Carnes o pescados poco usuales acá (conejo, pato, ciervo, jabalí, pulpo como plato principal) cuentan para 2 o 3.
+${GLOSSARY}
+
+Y en outliers, las líneas (por su número m) que no son ese plato: pertenecen a otro plato ("Roll de canela" no es un roll de sushi; "Masa para empanadas" no es una empanada; "Combo hamburguesa + papas + refresco" no es "Hamburguesa"; "Salsa de la casa" no es el plato al que acompaña) o no son un plato. Para cada una dá su plato correcto (dish con las mismas reglas: nombre genérico, sin marca, tamaño ni cantidad; null si no es un plato), category, cuisine y rarity. Las líneas que sí son ese plato no van, aunque tengan otro tamaño, otro relleno menor o un nombre de fantasía del local. Lista vacía si todas están bien.
+
+Respondé un item por plato, con el mismo número i.`;
+
+interface Line {
+  key: string;
+  product: DumpedProduct;
+}
+
+interface Item {
+  dish: DishEntry;
+  lines: Line[];
+  /** True when the dish's own label is being reviewed (its first item without a verdict). */
+  judgeLabel: boolean;
+}
+
+function describe(item: Item, index: number): string {
+  const { dish } = item;
+  const lines = item.lines.map((line, m) => `   ${m}) ${line.product.name}${line.product.section ? ` [${line.product.section}]` : ''}`).join('\n');
+  return `${index}. ${dish.name} · categoría ${dish.category} · cocina ${dish.cuisine} · rareza ${dish.rarity} · ${dish.vendors} ${dish.vendors === 1 ? 'local' : 'locales'}\n${lines}`;
+}
+
+async function reviewBatch(batch: Item[], reviews: Reviews): Promise<void> {
+  const response = await withClaude((client) =>
+    client.messages.parse({
+      model: MODEL,
+      max_tokens: 16000,
+      system: SYSTEM,
+      output_config: { effort: 'medium', format: zodOutputFormat(Answer) },
+      messages: [{ role: 'user', content: `Platos:\n${batch.map(describe).join('\n')}` }],
+    }),
+  );
+  const clamp = (rarity: number) => Math.max(0, Math.min(3, rarity)) as Classification['rarity'];
+  for (const answer of response.parsed_output?.items ?? []) {
+    const item = batch[answer.i];
+    if (!item) continue;
+    if (item.judgeLabel) {
+      reviews.dishes[item.dish.slug] = {
+        category: answer.category as Classification['category'],
+        cuisine: answer.cuisine as Classification['cuisine'],
+        rarity: clamp(answer.rarity),
+      };
+    }
+    for (const outlier of answer.outliers) {
+      const line = item.lines[outlier.m];
+      if (!line) continue;
+      reviews.names[line.key] = {
+        dish: outlier.dish?.trim() || null,
+        category: outlier.category as Classification['category'],
+        cuisine: outlier.cuisine as Classification['cuisine'],
+        rarity: clamp(outlier.rarity),
+      };
+    }
+    for (const line of item.lines) reviews.checked.push(line.key);
+  }
+}
+
+async function main() {
+  const redo = process.argv.includes('--redo');
+  const limitFlag = process.argv.indexOf('--limit');
+  const limit = limitFlag > 0 ? Number(process.argv[limitFlag + 1]) : Infinity;
+
+  const products = readJson<DumpedProduct[]>(PRODUCTS_FILE, []);
+  if (products.length === 0) throw new Error(`No products in ${PRODUCTS_FILE}: run catalog-dump first`);
+  const reviews = redo ? emptyReviews() : readJson<Reviews>(REVIEWS_FILE, emptyReviews());
+  if (process.argv.includes('--recheck-rare')) {
+    const rare = Object.keys(reviews.dishes).filter((slug) => reviews.dishes[slug].rarity >= 2);
+    for (const slug of rare) delete reviews.dishes[slug];
+    console.log(`--recheck-rare: ${rare.length} dishes judged again`);
+  }
+  const names = refineNames(readJson(NAMES_FILE, {}), readJson<Aliases>(ALIASES_FILE, {}), reviews);
+  // The model judges the index as the site would show it, overrides included.
+  const dishes = buildIndex(products, names, readJson(SUMMARIES_FILE, {}), readJson(OVERRIDES_FILE, {}), reviews.dishes);
+
+  // One example product per name: the one with most context.
+  const example = new Map<string, DumpedProduct>();
+  for (const product of products) {
+    const key = productKey(product.name);
+    const known = example.get(key);
+    if (!known || (!known.section && product.section)) example.set(key, product);
+  }
+
+  const checked = new Set(reviews.checked);
+  const items: Item[] = [];
+  for (const dish of dishes) {
+    const needsLabel = !reviews.dishes[dish.slug];
+    const keys = needsLabel ? dish.names : dish.names.filter((key) => !checked.has(key));
+    const lines = keys.flatMap((key) => (example.has(key) ? [{ key, product: example.get(key)! }] : []));
+    for (let start = 0; start < lines.length; start += LINES) items.push({ dish, lines: lines.slice(start, start + LINES), judgeLabel: needsLabel && start === 0 });
+  }
+  const pending = items.slice(0, limit);
+  console.log(`${dishes.length} dishes, ${Object.keys(reviews.dishes).length} already reviewed; ${items.length} items to send, sending ${pending.length}`);
+
+  const batches: Item[][] = [];
+  for (let start = 0; start < pending.length; start += ITEMS_PER_CALL) batches.push(pending.slice(start, start + ITEMS_PER_CALL));
+  let done = 0;
+  let failed = 0;
+  await mapLimit(batches, CONCURRENCY, async (batch) => {
+    try {
+      await reviewBatch(batch, reviews);
+    } catch (error) {
+      failed++;
+      console.warn(`[review] request failed: ${(error as Error).message.slice(0, 160)}`);
+    }
+    if (++done % 10 === 0 || done === batches.length) {
+      console.log(`${done}/${batches.length}`);
+      await save(reviews);
+    }
+  });
+  await save(reviews);
+  console.log(`${Object.keys(reviews.dishes).length} dishes reviewed, ${Object.keys(reviews.names).length} names relabelled; ${failed} requests failed (run again to retry them)`);
+}
+
+/** Writes one at a time: workers reach a checkpoint concurrently. */
+let saving: Promise<void> = Promise.resolve();
+function save(reviews: Reviews): Promise<void> {
+  saving = saving.then(() =>
+    writeFile(REVIEWS_FILE, JSON.stringify({ dishes: sortKeys(reviews.dishes), names: sortKeys(reviews.names), checked: [...new Set(reviews.checked)].sort() }, null, 1) + '\n'),
+  );
+  return saving;
+}
+
+function sortKeys<T>(record: Record<string, T>): Record<string, T> {
+  return Object.fromEntries(
+    Object.keys(record)
+      .sort()
+      .map((key) => [key, record[key]]),
+  );
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

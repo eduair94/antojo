@@ -11,9 +11,11 @@
     "format": "prettier --write .",
     "taxonomy:dump": "tsx scripts/taxonomy/catalog-dump.ts",
     "taxonomy:classify": "tsx scripts/taxonomy/classify.ts",
+    "taxonomy:consolidate": "tsx scripts/taxonomy/consolidate.ts",
+    "taxonomy:review": "tsx scripts/taxonomy/review.ts",
     "taxonomy:index": "tsx scripts/taxonomy/build-index.ts",
     "taxonomy:describe": "tsx scripts/taxonomy/describe.ts",
-    "taxonomy": "npm run taxonomy:dump && npm run taxonomy:classify && npm run taxonomy:index && npm run taxonomy:describe",
+    "taxonomy": "npm run taxonomy:dump && npm run taxonomy:classify && npm run taxonomy:consolidate && npm run taxonomy:review && npm run taxonomy:index && npm run taxonomy:describe",
     "format:check": "prettier --check ."
   },
   "dependencies": {

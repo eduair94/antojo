@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { DishView, dishSearchHref } from '@/components/dish/dish-view';
 import { ChipList } from '@/components/layout/chip-list';
 import { SectionHeading } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { dishOffers } from '@/lib/data';
-import { dishShareImage, getDish } from '@/lib/dish';
+import { dishShareImage, getDish, movedDishPath } from '@/lib/dish';
 import { count, price } from '@/lib/format';
 import { montevideoBarrios, zoneBySlug, zoneLabel, zoneLocation, zonePath, zoneSlug } from '@/lib/location';
 
@@ -52,7 +52,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function DishInZonePage({ params }: { params: Params }) {
   const found = await resolve(params);
-  if (!found) notFound();
+  if (!found) {
+    const { slug, zona } = await params;
+    const moved = movedDishPath(slug, zona);
+    if (moved) permanentRedirect(moved);
+    notFound();
+  }
   const { dish, zone, offers } = found;
   const path = `/plato/${dish.slug}/${zoneSlug(zone)}`;
   const isBarrio = zone.kind !== 'city';

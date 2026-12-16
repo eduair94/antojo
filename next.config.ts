@@ -7,7 +7,7 @@ const config: NextConfig = {
   // Pages wait out the catalog's rate limit during the build instead of failing.
   staticPageGenerationTimeout: 300,
   // The dish index is read from disk at request time (lib/taxonomy/index.ts).
-  outputFileTracingIncludes: { '/**': ['./data/taxonomy/dishes.json', './data/taxonomy/names.json'] },
+  outputFileTracingIncludes: { '/**': ['./data/taxonomy/dishes.json', './data/taxonomy/names.json', './data/taxonomy/redirects.json'] },
   // The site moved from digitalshopuy.com; old links keep working.
   async redirects() {
     return [

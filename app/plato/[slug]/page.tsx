@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { DishView, dishSearchHref } from '@/components/dish/dish-view';
 import { ChipList } from '@/components/layout/chip-list';
 import { SectionHeading } from '@/components/layout/page-header';
 import { dishByCity, dishOffers } from '@/lib/data';
-import { curatedDishes, dishShareImage, getDish } from '@/lib/dish';
+import { curatedDishes, dishShareImage, getDish, movedDishPath } from '@/lib/dish';
 import { cityName, count, price } from '@/lib/format';
 import { montevideoBarrios, zoneSlug } from '@/lib/location';
 
@@ -35,8 +35,13 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 export default async function DishPage({ params }: { params: Params }) {
-  const dish = getDish((await params).slug);
-  if (!dish) notFound();
+  const { slug } = await params;
+  const dish = getDish(slug);
+  if (!dish) {
+    const moved = movedDishPath(slug);
+    if (moved) permanentRedirect(moved);
+    notFound();
+  }
 
   // Curated dishes are everyday food: Montevideo is the useful default. Rare
   // dishes are sold in a handful of places, so the whole country is shown.

@@ -32,8 +32,12 @@ Read `README.md` for what the site is and how it runs. This file is the short li
 ## Taxonomy
 
 - `npm run taxonomy` refreshes everything; only new product names are sent to Claude Haiku. Keys and credits: `.env.taxonomy` (git-ignored).
+- Steps: dump → classify (one label per product name) → consolidate (Haiku merges dish names that are the same dish written differently, then verifies each merge: `aliases.json`) → review (Haiku looks at each whole dish: category, cuisine, rarity judged with how many places sell it, and menu lines filed under the wrong dish: `reviews.json`) → index → describe.
+- Precedence: classifier label < review < merges (aliases) for names; for a dish, per-name labels < review verdict < `overrides.json`. `build-index` writes the refined labels back to `names.json` (what the site reads) and `redirects.json` (`dishes`: an old page → the dish page that took its place, a merge or a dish holding more than half of its names; `categories`: an old page with no honest substitute → its category page; kept across runs; the dish pages answer 301). `hasPage` lives in `lib/taxonomy/schema.ts` so the build and the site agree on what is a page. Never hand-edit `aliases.json`, `reviews.json` or `redirects.json`; fix with `overrides.json` or the prompts.
+- Rarity is the base dish's, not the variant's ("Brownie de limón" is a brownie). After a change to the rarity rules, `npm run taxonomy:review -- --recheck-rare` judges only the dishes rated 2 or 3 again.
+- A merge keeps a curated dish's name, else the best spelled name, so URLs can move: the redirect covers them.
 - Wrong label for one dish: add it to `data/taxonomy/overrides.json` and run `npm run taxonomy:index`.
-- Wrong labels for a family of names (a regional word the model misreads): fix the glossary in `scripts/taxonomy/classify.ts`, then `npm run taxonomy:classify -- --redo "<regex>"` and `npm run taxonomy:index`.
+- Wrong labels for a family of names (a regional word the model misreads): fix the glossary in `scripts/taxonomy/guide.ts` (shared by every prompt), then `npm run taxonomy:classify -- --redo "<regex>"` and `npm run taxonomy:index`.
 - `.cache/` (the raw catalog dump) never goes into git.
 
 ## Before shipping

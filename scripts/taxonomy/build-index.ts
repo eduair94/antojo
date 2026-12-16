@@ -6,9 +6,22 @@
  */
 import { writeFile } from 'node:fs/promises';
 import { statedDiets } from '../../lib/taxonomy/diets';
-import { NON_DISH_CATEGORIES, type Classification, type DishEntry, type Rarity } from '../../lib/taxonomy/schema';
+import { NON_DISH_CATEGORIES, hasPage, type Classification, type DishEntry, type DishRedirects, type Rarity } from '../../lib/taxonomy/schema';
 import { normalize, productKey, slugify } from '../../lib/text';
-import { DISHES_FILE, NAMES_FILE, OVERRIDES_FILE, PRODUCTS_FILE, SUMMARIES_FILE, readJson, type DumpedProduct } from './common';
+import {
+  ALIASES_FILE,
+  DISHES_FILE,
+  NAMES_FILE,
+  OVERRIDES_FILE,
+  PRODUCTS_FILE,
+  REDIRECTS_FILE,
+  REVIEWS_FILE,
+  SUMMARIES_FILE,
+  readJson,
+  stableJson,
+  type DumpedProduct,
+} from './common';
+import { emptyReviews, redirectsFor, redirectsForMoves, refineNames, type Aliases, type DishVerdict, type Reviews } from './refine';
 
 /** Prices under this are placeholders ("$1, elegí gustos"), not prices. */
 const MIN_REAL_PRICE = 40;
@@ -74,7 +87,17 @@ export function bestQuery(name: string, keys: Map<string, number>): string {
 /** Hand fixes for what the classifier got wrong, keyed by dish slug (data/taxonomy/overrides.json). */
 export type Overrides = Record<string, Partial<Pick<DishEntry, 'name' | 'category' | 'cuisine' | 'rarity' | 'query' | 'summary'>>>;
 
-export function buildIndex(products: DumpedProduct[], names: Record<string, Classification>, summaries: Record<string, string>, overrides: Overrides = {}): DishEntry[] {
+/**
+ * Groups products into dishes. `names` are the refined labels (see refine.ts);
+ * `verdicts` are the review's label per dish slug, and `overrides` (hand fixes) win over everything.
+ */
+export function buildIndex(
+  products: DumpedProduct[],
+  names: Record<string, Classification>,
+  summaries: Record<string, string>,
+  overrides: Overrides = {},
+  verdicts: Record<string, DishVerdict> = {},
+): DishEntry[] {
   type Group = { products: DumpedProduct[]; labels: Classification[]; keys: Map<string, number> };
   const groups = new Map<string, Group>();
   for (const product of products) {
@@ -106,6 +129,7 @@ export function buildIndex(products: DumpedProduct[], names: Record<string, Clas
     }
     const keys = [...group.keys.entries()].sort((a, b) => b[1] - a[1]).map(([key]) => key);
     const fix = overrides[slug] ?? {};
+    const verdict = verdicts[slug];
     const name = mode(group.labels.map((label) => label.dish!));
     const dietVotes = new Map<string, number>();
     for (const product of group.products) {
@@ -115,12 +139,9 @@ export function buildIndex(products: DumpedProduct[], names: Record<string, Clas
     dishes.push({
       slug,
       name,
-      category: mode(group.labels.map((label) => label.category)),
-      cuisine: mode(group.labels.map((label) => label.cuisine)),
-      rarity: rarityFor(
-        group.labels.map((label) => label.rarity),
-        vendors.size,
-      ),
+      category: verdict?.category ?? mode(group.labels.map((label) => label.category)),
+      cuisine: verdict?.cuisine ?? mode(group.labels.map((label) => label.cuisine)),
+      rarity: rarityFor(verdict ? [verdict.rarity] : group.labels.map((label) => label.rarity), vendors.size),
       diets: [...dietVotes.entries()].filter(([, votes]) => votes * 2 >= group.products.length).map(([diet]) => diet) as DishEntry['diets'],
       query: bestQuery(name, group.keys),
       summary: summaries[slug] ?? '',
@@ -140,8 +161,23 @@ export function buildIndex(products: DumpedProduct[], names: Record<string, Clas
 export async function writeIndex(): Promise<DishEntry[]> {
   const products = readJson<DumpedProduct[]>(PRODUCTS_FILE, []);
   if (products.length === 0) throw new Error(`No products in ${PRODUCTS_FILE}: run catalog-dump first`);
-  const dishes = buildIndex(products, readJson(NAMES_FILE, {}), readJson(SUMMARIES_FILE, {}), readJson(OVERRIDES_FILE, {}));
+  const aliases = readJson<Aliases>(ALIASES_FILE, {});
+  const reviews = readJson<Reviews>(REVIEWS_FILE, emptyReviews());
+  // names.json keeps the best current label of every name, so the site reads the same labels the index was built from.
+  const names = refineNames(readJson(NAMES_FILE, {}), aliases, reviews);
+  const dishes = buildIndex(products, names, readJson(SUMMARIES_FILE, {}), readJson(OVERRIDES_FILE, {}), reviews.dishes);
+  // Pages that left the index answer 301 (see redirectsForMoves); a merge recorded in aliases.json wins over the vote.
+  const previous = readJson<DishEntry[]>(DISHES_FILE, []);
+  await writeFile(NAMES_FILE, stableJson(names));
   await writeFile(DISHES_FILE, JSON.stringify(dishes) + '\n');
+  const redirects = redirectsForMoves(previous, dishes, readJson<Partial<DishRedirects>>(REDIRECTS_FILE, {}));
+  for (const [from, to] of Object.entries(redirectsFor(aliases, new Set(dishes.filter(hasPage).map((dish) => dish.slug))))) {
+    if (!(from in redirects.dishes) && !(from in redirects.categories)) continue;
+    redirects.dishes[from] = to;
+    delete redirects.categories[from];
+  }
+  const sorted = (map: Record<string, string>) => Object.fromEntries(Object.entries(map).sort(([a], [b]) => a.localeCompare(b)));
+  await writeFile(REDIRECTS_FILE, stableJson({ dishes: sorted(redirects.dishes), categories: sorted(redirects.categories) }));
   return dishes;
 }
 

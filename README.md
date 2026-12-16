@@ -39,13 +39,15 @@ npm run dev
 
 Without a catalog key the site still builds: pages render a "no pudimos leer los precios" notice and revalidate later.
 
-| Script                                          | What it does                                                                                                                                                                                                       |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `npm run typecheck`                             | Route types + `tsc --noEmit`.                                                                                                                                                                                      |
-| `npm test`                                      | Vitest unit tests.                                                                                                                                                                                                 |
-| `npm run format` / `format:check`               | Prettier.                                                                                                                                                                                                          |
-| `npm run taxonomy`                              | Full taxonomy refresh: dump the catalog, classify new product names, rebuild the index, describe new dishes. Only new names cost money (a first run over ~17k names is estimated at under US$1 from token counts). |
-| `npm run taxonomy:classify -- --redo "<regex>"` | Re-label known names after a prompt fix.                                                                                                                                                                           |
+| Script                                          | What it does                                                                                                                                                                                                                                                                                |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run typecheck`                             | Route types + `tsc --noEmit`.                                                                                                                                                                                                                                                               |
+| `npm test`                                      | Vitest unit tests.                                                                                                                                                                                                                                                                          |
+| `npm run format` / `format:check`               | Prettier.                                                                                                                                                                                                                                                                                   |
+| `npm run taxonomy`                              | Full taxonomy refresh: dump the catalog, classify new product names, merge dish names that are the same dish, review each dish (labels, rarity, misfiled names), rebuild the index, describe new dishes. Only new names and unreviewed dishes cost money (Claude Haiku 5.5: cents per run). |
+| `npm run taxonomy:review -- --redo`             | Review every dish again (after a change to the review prompt).                                                                                                                                                                                                                              |
+| `npm run taxonomy:review -- --recheck-rare`     | Judge again only the dishes rated rare or exotic (after a change to the rarity rules).                                                                                                                                                                                                      |
+| `npm run taxonomy:classify -- --redo "<regex>"` | Re-label known names after a prompt fix.                                                                                                                                                                                                                                                    |
 
 ## Layout
 
@@ -62,9 +64,10 @@ components/vendor    menu browser (sections, filter, photos)
 components/analytics analytics loader, page views, tracked links
 lib/                 catalog client (server-only), dish model, search URL model, data helpers,
                      taxonomy reader, formatting, locations, analytics events
-scripts/taxonomy     catalog dump → classify → index → describe
-data/taxonomy        names.json (label per product name), dishes.json (index), summaries.json,
-                     overrides.json (hand fixes)
+scripts/taxonomy     catalog dump → classify → consolidate → review → index → describe
+data/taxonomy        names.json (refined label per product name), dishes.json (index), summaries.json,
+                     aliases.json (merged dish names), reviews.json (Haiku review), redirects.json
+                     (merged dish slugs, 301), overrides.json (hand fixes, win over everything)
 tests/               Vitest unit tests
 ```
 

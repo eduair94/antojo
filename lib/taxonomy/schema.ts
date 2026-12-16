@@ -126,3 +126,15 @@ export interface DishEntry {
   /** Normalized product names that classify as this dish (for matching live results). */
   names: string[];
 }
+
+/** A dish gets its own page when two places sell it, or one sells it and it is rare. */
+export function hasPage(entry: { vendors: number; rarity: number }): boolean {
+  return entry.vendors >= 2 || (entry.rarity >= 2 && entry.vendors >= 1);
+}
+
+/**
+ * Where an old dish URL goes (data/taxonomy/redirects.json): to the dish that
+ * took its place, or to its category when it was folded into nothing (a
+ * combo, a misfiled name) or no longer earns a page.
+ */
+export type DishRedirects = { dishes: Record<string, string>; categories: Record<string, string> };

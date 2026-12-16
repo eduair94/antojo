@@ -2,7 +2,7 @@ import 'server-only';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { normalize, productKey } from '../text';
-import { NON_DISH_CATEGORIES, type CategorySlug, type Classification, type CuisineSlug, type DietSlug, type DishEntry, type Rarity } from './schema';
+import { NON_DISH_CATEGORIES, type CategorySlug, type Classification, type CuisineSlug, type DietSlug, type DishEntry, type DishRedirects, type Rarity } from './schema';
 
 /**
  * The dish taxonomy built by scripts/taxonomy (Claude Haiku labels every
@@ -38,6 +38,14 @@ function names(): Record<string, Classification> {
 export function taxonomyDish(slug: string): DishEntry | undefined {
   bySlugCache ??= new Map(taxonomyDishes().map((dish) => [dish.slug, dish]));
   return bySlugCache.get(slug);
+}
+
+let redirectsCache: DishRedirects | null = null;
+
+/** Where an old dish slug went (data/taxonomy/redirects.json, written by scripts/taxonomy/build-index.ts). */
+export function dishRedirect(slug: string): { dish?: string; category?: string } {
+  redirectsCache ??= load<DishRedirects>('redirects.json', { dishes: {}, categories: {} });
+  return { dish: redirectsCache.dishes?.[slug], category: redirectsCache.categories?.[slug] };
 }
 
 /** Classification of a product name, if the classifier has seen it. */
