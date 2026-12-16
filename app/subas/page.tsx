@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import { Board } from '@/components/Board';
-import { Breadcrumbs } from '@/components/Breadcrumbs';
-import { ChangeList } from '@/components/ChangeList';
+import { ChangeList } from '@/components/dish/change-list';
+import { Breadcrumbs } from '@/components/layout/breadcrumbs';
+import { Notice, PageHeader, SectionHeading } from '@/components/layout/page-header';
 import { priceChanges } from '@/lib/catalog';
 import { attempt, comparableChanges } from '@/lib/data';
 
@@ -39,25 +39,18 @@ export default async function PriceChangesPage() {
           { name: 'Subas de precio', href: '/subas' },
         ]}
       />
-      <div className="page">
-        <Board aria-labelledby="titulo">
-          <h1 id="titulo" className="board-title">
-            Subas y bajas de precio
-          </h1>
-          <p className="board-intro">
-            Comparamos el precio de hoy de cada producto con la lectura anterior de la misma carta, y mostramos la fecha de las dos. Dejamos afuera los productos de menos de $150 y
-            los saltos de más de 300 %, que casi siempre son otra porción u otro producto con el mismo nombre.
-          </p>
-        </Board>
-
-        <section className="sheet" aria-labelledby="suben">
-          <h2 id="suben">Los que más subieron</h2>
-          {ups.length > 0 ? <ChangeList items={ups} label="Subas de precio" /> : <p className="notice">{nothing ?? 'Todavía no hay subas comparables para mostrar.'}</p>}
+      <PageHeader
+        title="Subas y bajas de precio"
+        lede="Comparamos el precio de hoy de cada producto con la lectura anterior de la misma carta, con la fecha de las dos. Dejamos afuera los productos de menos de $150 y los saltos de más de 300 %, que casi siempre son otra porción u otro producto con el mismo nombre."
+      />
+      <div className="grid gap-10 lg:grid-cols-2">
+        <section aria-labelledby="suben">
+          <SectionHeading id="suben" title="Los que más subieron" />
+          {ups.length > 0 ? <ChangeList items={ups} label="Subas de precio" /> : <Notice>{nothing ?? 'Todavía no hay subas comparables para mostrar.'}</Notice>}
         </section>
-
-        <section className="sheet" aria-labelledby="bajan">
-          <h2 id="bajan">Los que más bajaron</h2>
-          {downs.length > 0 ? <ChangeList items={downs} label="Bajas de precio" /> : <p className="notice">{nothing ?? 'Todavía no hay bajas comparables para mostrar.'}</p>}
+        <section aria-labelledby="bajan">
+          <SectionHeading id="bajan" title="Los que más bajaron" />
+          {downs.length > 0 ? <ChangeList items={downs} label="Bajas de precio" /> : <Notice>{nothing ?? 'Todavía no hay bajas comparables para mostrar.'}</Notice>}
         </section>
       </div>
     </>

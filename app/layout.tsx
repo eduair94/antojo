@@ -1,13 +1,15 @@
 import type { Metadata, Viewport } from 'next';
 import { Alegreya, Alegreya_Sans, Berkshire_Swash } from 'next/font/google';
-import { SiteFooter } from '@/components/SiteFooter';
-import { SiteHeader } from '@/components/SiteHeader';
+import { Analytics } from '@/components/analytics/analytics';
+import { SiteFooter } from '@/components/layout/site-footer';
+import { SiteHeader } from '@/components/layout/site-header';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { SITE } from '@/lib/site';
-import '@/styles/globals.scss';
+import './globals.css';
 
-// Sign-painter display, a calligraphic serif for names and prices, its sans for interface text.
+// Sign-painter display for the wordmark only; a calligraphic serif for headings; its sans for reading.
 const display = Berkshire_Swash({ weight: '400', subsets: ['latin'], variable: '--font-display', display: 'swap' });
-const serif = Alegreya({ weight: ['500', '700', '800'], style: ['normal', 'italic'], subsets: ['latin'], variable: '--font-serif', display: 'swap' });
+const serif = Alegreya({ weight: ['700', '800'], subsets: ['latin'], variable: '--font-serif', display: 'swap' });
 const sans = Alegreya_Sans({ weight: ['400', '500', '700'], subsets: ['latin'], variable: '--font-sans', display: 'swap' });
 
 export const metadata: Metadata = {
@@ -21,20 +23,28 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#12241b',
-  colorScheme: 'dark',
+  themeColor: '#fbf6ec',
+  colorScheme: 'light',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es-UY" className={`${display.variable} ${serif.variable} ${sans.variable}`}>
-      <body>
-        <a className="skip-link" href="#contenido">
+      <body className="min-h-dvh">
+        <a
+          href="#contenido"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+        >
           Saltar al contenido
         </a>
-        <SiteHeader />
-        <main id="contenido">{children}</main>
-        <SiteFooter />
+        <TooltipProvider>
+          <SiteHeader />
+          <main id="contenido" className="mx-auto max-w-6xl px-4 pt-6 pb-8 sm:pt-8">
+            {children}
+          </main>
+          <SiteFooter />
+        </TooltipProvider>
+        <Analytics />
       </body>
     </html>
   );

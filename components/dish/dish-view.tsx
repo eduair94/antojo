@@ -1,0 +1,187 @@
+import { SlidersHorizontal } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { Breadcrumbs } from '@/components/layout/breadcrumbs';
+import { JsonLd } from '@/components/layout/json-ld';
+import { Notice, SectionHeading, Stat } from '@/components/layout/page-header';
+import { Button } from '@/components/ui/button';
+import type { GalleryPhoto } from '@/components/gallery/photo-gallery';
+import type { PriceSummary, ProductHit } from '@/lib/catalog';
+import type { DishOffers, Result } from '@/lib/data';
+import { relatedDishes, type Dish } from '@/lib/dish';
+import { count, price, seen } from '@/lib/format';
+import { absolute } from '@/lib/site';
+import { CATEGORIES } from '@/lib/taxonomy/schema';
+import { DishBadges } from './dish-badges';
+import { DishGrid } from './dish-card';
+import { OfferList } from './offer-list';
+import { PhotoStrip } from './photo-strip';
+
+interface Props {
+  dish: Dish;
+  /** Place in the heading ("Pocitos, Montevideo"); omitted on the dish's main page. */
+  place?: string;
+  /** Scope phrase: "en Montevideo", "a 2 km de Pocitos". */
+  scope: string;
+  path: string;
+  crumbs: { name: string; href: string }[];
+  offers: Result<DishOffers>;
+  /** Opens the same search on /buscar with filters. */
+  searchHref: string;
+  /** Rows shown in the ranking. */
+  shown?: number;
+  children?: ReactNode;
+}
+
+/** Photos for the gallery: live rows first (they carry place and price), then the index's photos. */
+function galleryPhotos(dish: Dish, hits: ProductHit[]): GalleryPhoto[] {
+  const photos: GalleryPhoto[] = hits
+    .filter((hit) => hit.product.image)
+    .map((hit) => ({
+      src: hit.product.image!,
+      alt: `${hit.product.name}, foto publicada por ${hit.vendor.name ?? 'el local'}`,
+      title: hit.product.name,
+      detail: [hit.vendor.name, price(hit.product.price), seen(hit.product.observedAt)].filter(Boolean).join(' · '),
+    }));
+  if (photos.length === 0) {
+    dish.photos.forEach((src, index) => photos.push({ src, alt: `${dish.name}, foto de un local (${index + 1})`, title: dish.name }));
+  }
+  return photos.slice(0, 24);
+}
+
+/** A dish in one place: what it is, its numbers, real photos, and the places ranked by price. */
+export function DishView({ dish, place, scope, path, crumbs, offers, searchHref, shown = 12, children }: Props) {
+  const hits = offers.ok ? offers.value.hits.slice(0, shown) : [];
+  const summary: PriceSummary | null = offers.ok ? offers.value.summary : null;
+  const photos = galleryPhotos(dish, offers.ok ? offers.value.hits : []);
+  const related = relatedDishes(dish, 8);
+  const caption = `Dónde comer ${dish.name.toLowerCase()} ${scope}, del más barato al más caro`;
+  const hero = dish.illustration ?? photos[0]?.src ?? null;
+
+  return (
+    <>
+      <Breadcrumbs items={crumbs} />
+      {hits.length > 0 ? (
+        <JsonLd
+          data={{
+            '@context': 'https://schema.org',
+            '@type': 'ItemList',
+            name: caption,
+            url: absolute(path),
+            itemListElement: hits.map((hit, index) => ({
+              '@type': 'ListItem',
+              position: index + 1,
+              item: {
+                '@type': 'Restaurant',
+                name: hit.vendor.name ?? 'Local',
+                url: absolute(`/local/${hit.vendor.id}`),
+                ...(hit.vendor.address?.street ? { address: { '@type': 'PostalAddress', streetAddress: hit.vendor.address.street, addressCountry: 'UY' } } : {}),
+              },
+            })),
+          }}
+        />
+      ) : null}
+
+      <header className="mb-8 grid gap-6 md:grid-cols-[1fr_minmax(0,20rem)] md:items-start">
+        <div className="space-y-4">
+          <h1 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">
+            {dish.name}
+            {place ? <span className="block text-xl font-bold text-muted-foreground sm:text-2xl">en {place}</span> : null}
+          </h1>
+          <DishBadges category={dish.category} cuisine={dish.cuisine} rarity={dish.rarity} diets={dish.diets} />
+          {dish.summary ? (
+            <div className="max-w-2xl space-y-1">
+              <p className="text-lg text-muted-foreground">{dish.summary}</p>
+              {!dish.curated ? (
+                <p className="text-xs text-muted-foreground">Descripción escrita con IA a partir de las cartas; puede no coincidir con la receta de cada local.</p>
+              ) : null}
+            </div>
+          ) : null}
+          {summary && summary.vendors > 0 ? (
+            <dl className="grid max-w-xl grid-cols-3 gap-2 sm:gap-3">
+              <Stat label={summary.vendors === 1 ? 'Lugar' : 'Lugares'} value={count(summary.vendors)} />
+              <Stat label="Desde" value={price(summary.min)} accent />
+              <Stat label="Mediana" value={price(summary.median)} />
+            </dl>
+          ) : null}
+        </div>
+        {hero ? (
+          <figure className="overflow-hidden rounded-2xl border border-border bg-muted">
+            {dish.illustration ? (
+              <Image
+                src={dish.illustration}
+                alt={`${dish.name}, imagen ilustrativa`}
+                width={800}
+                height={620}
+                sizes="(min-width: 768px) 20rem, 100vw"
+                priority
+                className="h-auto w-full"
+              />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={hero} alt={photos[0]?.alt ?? dish.name} className="aspect-[4/3] w-full object-cover" />
+            )}
+            <figcaption className="px-3 py-2 text-xs text-muted-foreground">{dish.illustration ? 'Imagen ilustrativa' : 'Foto publicada por un local'}</figcaption>
+          </figure>
+        ) : null}
+      </header>
+
+      <section aria-labelledby="lugares" className="mb-10">
+        <SectionHeading
+          id="lugares"
+          title={`Dónde comer ${scope}`}
+          lede={
+            dish.byUnit
+              ? 'Ordenado por precio por unidad. Precios de las cartas online; pueden cambiar.'
+              : 'Del más barato al más caro. Precios de las cartas online; pueden cambiar.'
+          }
+          action={
+            <Button variant="outline" asChild>
+              <Link href={searchHref}>
+                <SlidersHorizontal />
+                Filtrar y ver más
+              </Link>
+            </Button>
+          }
+        />
+        {hits.length > 0 ? (
+          <OfferList hits={hits} caption={caption} context={`dish:${dish.slug}`} />
+        ) : (
+          <Notice>{offers.ok ? `Todavía no vimos ${dish.name.toLowerCase()} con precio ${scope}.` : offers.error}</Notice>
+        )}
+      </section>
+
+      {photos.length > 1 ? (
+        <section aria-labelledby="fotos" className="mb-10">
+          <SectionHeading id="fotos" title="Fotos de los locales" lede="Las fotos que publica cada local en su carta. Tocá una para verlas una por una." />
+          <PhotoStrip photos={photos} label={`Fotos de ${dish.name}`} context={`dish-strip:${dish.slug}`} />
+        </section>
+      ) : null}
+
+      {children}
+
+      {related.length > 0 ? (
+        <section aria-labelledby="parecidos" className="mb-10">
+          <SectionHeading
+            id="parecidos"
+            title="Platos parecidos"
+            action={
+              <Link href={`/categoria/${dish.category}`} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+                Todo {CATEGORIES[dish.category].toLowerCase()}
+              </Link>
+            }
+          />
+          <DishGrid dishes={related} />
+        </section>
+      ) : null}
+    </>
+  );
+}
+
+/** /buscar link for a dish, optionally inside a zone. */
+export function dishSearchHref(dish: Dish, zona?: string): string {
+  const params = new URLSearchParams({ q: dish.query });
+  if (zona) params.set('zona', zona);
+  return `/buscar?${params.toString()}`;
+}

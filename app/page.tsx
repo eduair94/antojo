@@ -1,40 +1,57 @@
+import { ArrowRight, Sparkles } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Board, DishBanner, DishBoard, DishPicture } from '@/components/Board';
-import { JsonLd } from '@/components/JsonLd';
-import { PriceLadder } from '@/components/PriceLadder';
-import { SearchForm } from '@/components/SearchForm';
+import { DishGrid } from '@/components/dish/dish-card';
+import { OfferList } from '@/components/dish/offer-list';
+import { ChipList } from '@/components/layout/chip-list';
+import { JsonLd } from '@/components/layout/json-ld';
+import { Notice, SectionHeading } from '@/components/layout/page-header';
+import { SearchBox } from '@/components/search/search-box';
+import { Button } from '@/components/ui/button';
 import { overview } from '@/lib/catalog';
-import { attempt, dishLadder, dishSummary, onlyPriced } from '@/lib/data';
-import { DISHES, dishBySlug } from '@/lib/dishes';
+import { attempt, dishOffers } from '@/lib/data';
+import { countPagesBy, curatedDishes, getDish, showcaseRare } from '@/lib/dish';
 import { count } from '@/lib/format';
 import { SITE, absolute } from '@/lib/site';
+import { CATEGORIES, CUISINES, NON_DISH_CATEGORIES } from '@/lib/taxonomy/schema';
 
 export const revalidate = 1800;
 
 export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 const FEATURED = 'milanesa-napolitana';
-const COUNTER = ['chivito-al-pan', 'pizza-muzzarella', 'hamburguesa', 'empanadas'];
-const MORE = ['chivito-al-plato', 'milanesa-al-pan', 'ravioles', 'rolls-de-sushi', 'asado', 'faina', 'flan', 'chaja'];
+const POPULAR = ['milanesa-napolitana', 'chivito-al-pan', 'pizza-muzzarella', 'hamburguesa', 'empanadas', 'rolls-de-sushi', 'ravioles', 'asado'];
+const CLASSICS = ['chivito-al-pan', 'pizza-muzzarella', 'hamburguesa', 'empanadas', 'milanesa-al-pan', 'ravioles', 'faina', 'chaja'];
+
+const MORE = [
+  {
+    href: '/barrios',
+    title: 'Por barrio',
+    text: 'Elegí un barrio de Montevideo o una ciudad y mirá qué cuesta cada plato ahí, con la distancia a cada lugar.',
+    cta: 'Barrios y ciudades',
+  },
+  { href: '/subas', title: 'Subas de precio', text: 'Cada vez que una carta cambia, lo anotamos. Mirá qué platos subieron y dónde.', cta: 'Ver las subas' },
+  {
+    href: '/negocios',
+    title: 'Para negocios',
+    text: 'Precio de mercado de cada plato por barrio, competencia alrededor de tu local y cambios de precio, también por API.',
+    cta: 'Datos para tu negocio',
+  },
+];
 
 export default async function Home() {
-  const dish = dishBySlug(FEATURED)!;
-  const where = { city: 'montevideo' };
-  const counterDishes = COUNTER.map((slug) => dishBySlug(slug)!);
-  const moreDishes = MORE.map((slug) => dishBySlug(slug)!);
+  const featured = getDish(FEATURED)!;
+  const curated = curatedDishes();
+  const classics = CLASSICS.map((slug) => curated.find((dish) => dish.slug === slug)).filter((dish) => dish !== undefined);
+  const exotic = showcaseRare(8);
+  const categories = countPagesBy('category').filter(([slug]) => !NON_DISH_CATEGORIES.has(slug));
+  const cuisines = countPagesBy('cuisine').filter(([slug]) => slug !== 'internacional');
 
-  const [summary, ladder, counterSummaries, moreSummaries, totals] = await Promise.all([
-    dishSummary(dish, where),
-    dishLadder(dish, where, 6),
-    Promise.all(counterDishes.map((item) => dishSummary(item))),
-    Promise.all(moreDishes.map((item) => dishSummary(item))),
-    attempt(() => overview()),
-  ]);
-  const hits = ladder.ok ? onlyPriced(ladder.value.items) : [];
+  const [offers, totals] = await Promise.all([dishOffers(featured, { city: 'montevideo' }), attempt(() => overview())]);
+  const hits = offers.ok ? offers.value.hits.slice(0, 6) : [];
 
   return (
-    <div className="page">
+    <>
       <JsonLd
         data={{
           '@context': 'https://schema.org',
@@ -45,88 +62,119 @@ export default async function Home() {
           potentialAction: { '@type': 'SearchAction', target: `${absolute('/buscar')}?q={q}`, 'query-input': 'required name=q' },
         }}
       />
-      <Board aria-labelledby="pregunta">
-        <h1 id="pregunta" className="board-title">
+
+      <section aria-labelledby="pregunta" className="-mx-4 -mt-6 mb-12 bg-primary px-4 py-10 text-primary-foreground sm:mx-0 sm:mt-0 sm:rounded-3xl sm:px-10 sm:py-14">
+        <h1 id="pregunta" className="max-w-3xl text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl">
           ¿Qué tenés ganas de comer?
         </h1>
-        <SearchForm />
-        <DishBanner name={dish.name} summary={summary} scope="en Montevideo" />
-        <div className="board-grid">
-          <DishPicture dish={dish} priority />
-          <div>
-            {hits.length > 0 ? (
-              <PriceLadder hits={hits} caption={`Los lugares más baratos para ${dish.name} en Montevideo`} photos />
-            ) : (
-              <p className="notice">{ladder.ok ? 'Todavía no hay precios recientes para este plato.' : ladder.error}</p>
-            )}
-            <div className="board-foot">
-              <span>Ordenado del más barato al más caro. Elegí tu barrio en el buscador para ver distancias.</span>
-              <Link href={`/plato/${dish.slug}`}>Ver todos los lugares</Link>
-            </div>
-          </div>
-        </div>
-      </Board>
-
-      <section className="counter" aria-labelledby="mostrador">
-        <h2 id="mostrador" className="visually-hidden">
-          Otros platos
-        </h2>
-        <ul className="stalls">
-          {counterDishes.map((item, index) => (
-            <li key={item.slug}>
-              <DishBoard dish={item} summary={counterSummaries[index]} />
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="hall-section" aria-labelledby="pasillo">
-        <h2 id="pasillo" className="hall-heading">
-          Recorré el mercado
-        </h2>
-        <p className="hall-lede">
+        <p className="mt-3 max-w-2xl text-lg text-primary-foreground/80">
           {totals.ok
-            ? `${count(totals.value.products)} productos con precio en ${count(totals.value.vendorsWithMenu)} cartas de restaurantes de todo Uruguay, ordenados por plato.`
-            : 'Precios de las cartas de restaurantes de todo Uruguay, ordenados por plato.'}
+            ? `Buscá un plato y mirá quién lo vende y a qué precio: ${count(totals.value.products)} productos de ${count(totals.value.vendorsWithMenu)} cartas de todo Uruguay.`
+            : 'Buscá un plato y mirá quién lo vende y a qué precio, en las cartas de restaurantes de todo Uruguay.'}
         </p>
-        <ul className="stalls">
-          {moreDishes.map((item, index) => (
-            <li key={item.slug}>
-              <DishBoard dish={item} summary={moreSummaries[index]} />
-            </li>
-          ))}
-        </ul>
-        <p className="board-foot board-foot--hall">
-          <span>{DISHES.length} platos en el directorio.</span>
-          <Link href="/platos" className="button-iron">
-            Ver todos los platos
-          </Link>
-        </p>
+        <SearchBox size="lg" className="mt-6 max-w-2xl" />
+        <div className="mt-5">
+          <p className="mb-2 text-sm text-primary-foreground/70">Lo más buscado</p>
+          <ul className="flex flex-wrap gap-2">
+            {POPULAR.map((slug) => curated.find((dish) => dish.slug === slug))
+              .filter((dish) => dish !== undefined)
+              .map((dish) => (
+                <li key={dish.slug}>
+                  <Link
+                    href={`/plato/${dish.slug}`}
+                    className="inline-flex h-10 items-center rounded-full border border-primary-foreground/25 px-4 text-sm font-medium transition-colors hover:bg-primary-foreground/10 focus-visible:ring-3 focus-visible:ring-primary-foreground/50 focus-visible:outline-none"
+                  >
+                    {dish.name}
+                  </Link>
+                </li>
+              ))}
+          </ul>
+        </div>
       </section>
 
-      <section className="hall-section columns" aria-label="Más formas de buscar">
-        <div>
-          <h2 className="hall-heading">Por barrio</h2>
-          <p className="hall-lede">Elegí un barrio de Montevideo o una ciudad y mirá qué cuesta cada plato ahí, con la distancia a cada lugar.</p>
-          <Link href="/barrios" className="button-iron">
-            Barrios y ciudades
-          </Link>
-        </div>
-        <div>
-          <h2 className="hall-heading">Subas de precio</h2>
-          <p className="hall-lede">Cada vez que una carta cambia, lo anotamos. Mirá qué platos subieron y dónde.</p>
-          <Link href="/subas" className="button-iron">
-            Ver las subas
-          </Link>
-        </div>
-        <div>
-          <h2 className="hall-heading">Para negocios</h2>
-          <p className="hall-lede">Precio de mercado de cada plato por barrio, competencia alrededor de tu local y cambios de precio, también por API.</p>
-          <Link href="/negocios" className="button-iron">
-            Datos para tu negocio
-          </Link>
-        </div>
+      {exotic.length > 0 ? (
+        <section aria-labelledby="exoticos" className="mb-12">
+          <SectionHeading
+            id="exoticos"
+            title={
+              <span className="inline-flex items-center gap-2">
+                <Sparkles className="size-6 text-ember" aria-hidden="true" />
+                Exóticos y poco comunes
+              </span>
+            }
+            lede="Platos que casi nadie vende en Uruguay, encontrados leyendo miles de cartas."
+            action={
+              <Button variant="outline" asChild>
+                <Link href="/exoticos">
+                  Ver todos <ArrowRight />
+                </Link>
+              </Button>
+            }
+          />
+          <DishGrid dishes={exotic} priorityCount={4} />
+        </section>
+      ) : null}
+
+      <section aria-labelledby="destacado" className="mb-12">
+        <SectionHeading
+          id="destacado"
+          title={`${featured.name} más barata en Montevideo`}
+          lede="Del más barato al más caro. Elegí tu barrio en el buscador para ver distancias."
+          action={
+            <Button variant="outline" asChild>
+              <Link href={`/plato/${featured.slug}`}>
+                Ver todos los lugares <ArrowRight />
+              </Link>
+            </Button>
+          }
+        />
+        {hits.length > 0 ? (
+          <OfferList hits={hits} caption={`Los lugares más baratos para ${featured.name.toLowerCase()} en Montevideo`} context="home-featured" />
+        ) : (
+          <Notice>{offers.ok ? 'Todavía no hay precios recientes para este plato.' : offers.error}</Notice>
+        )}
       </section>
-    </div>
+
+      <section aria-labelledby="clasicos" className="mb-12">
+        <SectionHeading
+          id="clasicos"
+          title="Los clásicos"
+          action={
+            <Button variant="outline" asChild>
+              <Link href="/platos">
+                Todos los platos <ArrowRight />
+              </Link>
+            </Button>
+          }
+        />
+        <DishGrid dishes={classics} />
+      </section>
+
+      {categories.length > 0 ? (
+        <section aria-labelledby="categorias" className="mb-12">
+          <SectionHeading id="categorias" title="Por tipo de comida" />
+          <ChipList items={categories.map(([slug, total]) => ({ href: `/categoria/${slug}`, label: CATEGORIES[slug], meta: count(total) }))} />
+        </section>
+      ) : null}
+
+      {cuisines.length > 0 ? (
+        <section aria-labelledby="cocinas" className="mb-12">
+          <SectionHeading id="cocinas" title="Por cocina del mundo" />
+          <ChipList items={cuisines.map(([slug, total]) => ({ href: `/cocina/${slug}`, label: CUISINES[slug], meta: count(total) }))} />
+        </section>
+      ) : null}
+
+      <section aria-label="Más formas de buscar" className="mb-4 grid gap-4 md:grid-cols-3">
+        {MORE.map((item) => (
+          <div key={item.href} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-6">
+            <h2 className="text-xl font-bold">{item.title}</h2>
+            <p className="text-muted-foreground">{item.text}</p>
+            <Button variant="outline" className="mt-auto self-start" asChild>
+              <Link href={item.href}>{item.cta}</Link>
+            </Button>
+          </div>
+        ))}
+      </section>
+    </>
   );
 }

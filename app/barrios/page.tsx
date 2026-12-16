@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Board } from '@/components/Board';
-import { Breadcrumbs } from '@/components/Breadcrumbs';
+import { Breadcrumbs } from '@/components/layout/breadcrumbs';
+import { ChipList } from '@/components/layout/chip-list';
+import { Notice, PageHeader, SectionHeading } from '@/components/layout/page-header';
 import { cities } from '@/lib/catalog';
 import { attempt } from '@/lib/data';
 import { cityName, count } from '@/lib/format';
@@ -28,44 +29,39 @@ export default async function PlacesPage() {
           { name: 'Barrios y ciudades', href: '/barrios' },
         ]}
       />
-      <div className="page">
-        <Board aria-labelledby="titulo">
-          <h1 id="titulo" className="board-title">
-            Barrios y ciudades
-          </h1>
-          <p className="board-intro">Elegí dónde estás y mirá cuánto cuesta cada plato ahí, con los lugares ordenados por precio y la distancia a cada uno.</p>
+      <PageHeader title="Barrios y ciudades" lede="Elegí dónde estás y mirá cuánto cuesta cada plato ahí, con los lugares ordenados por precio y la distancia a cada uno." />
 
-          <section className="board-section" aria-labelledby="montevideo">
-            <h2 id="montevideo">Barrios de Montevideo</h2>
-            <ul className="chip-list chip-list--ink">
-              {barrios.map((zone) => (
-                <li key={zone.id}>
-                  <Link href={`/barrio/${zoneSlug(zone)}`}>{zone.name}</Link>
-                </li>
-              ))}
-            </ul>
-          </section>
+      <section aria-labelledby="montevideo" className="mb-12">
+        <SectionHeading id="montevideo" title="Barrios de Montevideo" />
+        {barrios.length > 0 ? (
+          <ChipList items={barrios.map((zone) => ({ href: `/barrio/${zoneSlug(zone)}`, label: zone.name }))} />
+        ) : (
+          <Notice>No pudimos leer los barrios en este momento.</Notice>
+        )}
+      </section>
 
-          <section className="board-section" aria-labelledby="ciudades">
-            <h2 id="ciudades">Ciudades</h2>
-            {!cityList.ok ? (
-              <p className="notice">{cityList.error}</p>
-            ) : (
-              <ul className="enamel-list">
-                {withMenus.map((city) => (
-                  <li key={city.city}>
-                    <Link href={`/ciudad/${city.city}`}>{cityName(city.city)}</Link>
-                    <span className="figure tabular">{count(city.products)}</span>
-                    <span className="meta tabular">
-                      {count(city.vendorsWithMenu)} cartas leídas de {count(city.vendors)} locales · {count(city.products)} productos con precio
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        </Board>
-      </div>
+      <section aria-labelledby="ciudades" className="mb-12">
+        <SectionHeading id="ciudades" title="Ciudades" lede="Ordenadas por cantidad de productos con precio." />
+        {!cityList.ok ? (
+          <Notice>{cityList.error}</Notice>
+        ) : (
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {withMenus.map((city) => (
+              <li key={city.city}>
+                <Link
+                  href={`/ciudad/${city.city}`}
+                  className="flex h-full flex-col gap-1 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                >
+                  <span className="text-lg font-bold">{cityName(city.city)}</span>
+                  <span className="tabular text-sm text-muted-foreground">
+                    {count(city.vendorsWithMenu)} cartas de {count(city.vendors)} locales · {count(city.products)} productos
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </>
   );
 }

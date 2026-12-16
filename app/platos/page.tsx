@@ -1,22 +1,32 @@
+import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
-import { Board, DishBoard } from '@/components/Board';
-import { Breadcrumbs } from '@/components/Breadcrumbs';
-import { JsonLd } from '@/components/JsonLd';
-import { dishSummary } from '@/lib/data';
-import { CATEGORIES, DISHES } from '@/lib/dishes';
-import { absolute } from '@/lib/site';
+import Link from 'next/link';
+import { DishGrid } from '@/components/dish/dish-card';
+import { Breadcrumbs } from '@/components/layout/breadcrumbs';
+import { PageHeader, SectionHeading } from '@/components/layout/page-header';
+import { Button } from '@/components/ui/button';
+import { allDishPages, type Dish } from '@/lib/dish';
+import { count } from '@/lib/format';
+import { CATEGORIES, CATEGORY_SLUGS, NON_DISH_CATEGORIES } from '@/lib/taxonomy/schema';
 
 export const revalidate = 1800;
 
-export const metadata: Metadata = {
-  title: 'Todos los platos',
-  description: `Los ${DISHES.length} platos del directorio, de la milanesa al chajá: cuántos lugares los venden en Uruguay y su precio de mercado.`,
-  alternates: { canonical: '/platos' },
-};
+const PER_CATEGORY = 8;
 
-export default async function DishesPage() {
-  const summaries = await Promise.all(DISHES.map((dish) => dishSummary(dish)));
-  const bySlug = new Map(DISHES.map((dish, index) => [dish.slug, summaries[index]]));
+export function generateMetadata(): Metadata {
+  return {
+    title: 'Todos los platos',
+    description: `Los ${count(allDishPages().length)} platos del directorio, de la milanesa al ramen: cuántos lugares los venden en Uruguay y su precio de mercado.`,
+    alternates: { canonical: '/platos' },
+  };
+}
+
+export default function DishesPage() {
+  const dishes = allDishPages();
+  const groups = CATEGORY_SLUGS.filter((slug) => !NON_DISH_CATEGORIES.has(slug))
+    .map((slug) => ({ slug, dishes: dishes.filter((dish) => dish.category === slug).sort(byPlaces) }))
+    .filter((group) => group.dishes.length > 0)
+    .sort((a, b) => b.dishes.length - a.dishes.length);
 
   return (
     <>
@@ -26,40 +36,40 @@ export default async function DishesPage() {
           { name: 'Platos', href: '/platos' },
         ]}
       />
-      <JsonLd
-        data={{
-          '@context': 'https://schema.org',
-          '@type': 'ItemList',
-          name: 'Platos del directorio',
-          itemListElement: DISHES.map((dish, index) => ({ '@type': 'ListItem', position: index + 1, name: dish.name, url: absolute(`/plato/${dish.slug}`) })),
-        }}
-      />
-      <div className="page">
-        <Board aria-labelledby="titulo">
-          <h1 id="titulo" className="board-title">
-            Todos los platos
-          </h1>
-          <p className="board-intro">Cada cartel lleva a los lugares que venden ese plato, ordenados por precio. Los números son de todo Uruguay.</p>
-        </Board>
-        {CATEGORIES.map((category) => {
-          const dishes = DISHES.filter((dish) => dish.category === category.slug);
-          if (dishes.length === 0) return null;
-          return (
-            <section key={category.slug} id={category.slug} className="hall-section" aria-labelledby={`cat-${category.slug}`}>
-              <h2 id={`cat-${category.slug}`} className="hall-heading">
-                {category.name}
-              </h2>
-              <ul className="stalls">
-                {dishes.map((dish) => (
-                  <li key={dish.slug}>
-                    <DishBoard dish={dish} summary={bySlug.get(dish.slug) ?? null} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          );
-        })}
-      </div>
+      <PageHeader title="Todos los platos" lede={`${count(dishes.length)} platos, cada uno con los lugares que lo venden ordenados por precio. Los números son de todo Uruguay.`} />
+      <nav aria-label="Tipos de comida" className="mb-10">
+        <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+          {groups.map((group) => (
+            <li key={group.slug}>
+              <a href={`#${group.slug}`} className="font-medium text-primary underline-offset-4 hover:underline">
+                {CATEGORIES[group.slug]}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      {groups.map((group) => (
+        <section key={group.slug} id={group.slug} aria-labelledby={`cat-${group.slug}`} className="mb-12 scroll-mt-24">
+          <SectionHeading
+            id={`cat-${group.slug}`}
+            title={CATEGORIES[group.slug]}
+            action={
+              group.dishes.length > PER_CATEGORY ? (
+                <Button variant="outline" asChild>
+                  <Link href={`/categoria/${group.slug}`}>
+                    Los {count(group.dishes.length)} platos <ArrowRight />
+                  </Link>
+                </Button>
+              ) : undefined
+            }
+          />
+          <DishGrid dishes={group.dishes.slice(0, PER_CATEGORY)} />
+        </section>
+      ))}
     </>
   );
+}
+
+function byPlaces(a: Dish, b: Dish) {
+  return Number(b.curated) - Number(a.curated) || b.vendors - a.vendors;
 }

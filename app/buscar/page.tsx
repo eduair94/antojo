@@ -1,28 +1,30 @@
+import { X } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Board } from '@/components/Board';
-import { PriceLadder } from '@/components/PriceLadder';
-import { SearchForm } from '@/components/SearchForm';
-import { searchProducts, type ProductQuery } from '@/lib/catalog';
+import { DishCollection } from '@/components/dish/dish-collection';
+import { DishGrid } from '@/components/dish/dish-card';
+import { OfferList } from '@/components/dish/offer-list';
+import { Notice, SectionHeading } from '@/components/layout/page-header';
+import { FilterSheet } from '@/components/search/filter-sheet';
+import { SearchBox } from '@/components/search/search-box';
+import { SearchFilters } from '@/components/search/search-filters';
+import { Button } from '@/components/ui/button';
+import { searchProducts, type ProductHit } from '@/lib/catalog';
 import { attempt, onlyPriced } from '@/lib/data';
-import { DISHES } from '@/lib/dishes';
+import { hasPage, showcaseRare, toDishes } from '@/lib/dish';
 import { count, price } from '@/lib/format';
-import { placeFromParams } from '@/lib/location';
-import { normalize } from '@/lib/text';
-
-type Params = Record<string, string | string[] | undefined>;
+import { placeFromParams, zoneOptions } from '@/lib/location';
+import { activeFilters, effectiveSort, hasDishFilters, parseSearch, searchHref, UNITS, type Params, type SearchState } from '@/lib/search';
+import { dishOfProduct, findDishes } from '@/lib/taxonomy';
+import { statedDiets } from '@/lib/taxonomy/diets';
+import type { Rarity } from '@/lib/taxonomy/schema';
 
 const PAGE_SIZE = 20;
-const SORTS = { price_asc: 'Más barato primero', price_desc: 'Más caro primero', distance: 'Más cerca primero', discount: 'Mayor descuento' } as const;
-type Sort = keyof typeof SORTS;
-
-function one(params: Params, key: string): string | undefined {
-  const value = params[key];
-  return (Array.isArray(value) ? value[0] : value)?.trim() || undefined;
-}
+/** Rows read when the dish filters run after the search (they cannot be paged by the catalog). */
+const FILTER_POOL = 100;
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Params> }): Promise<Metadata> {
-  const q = one(await searchParams, 'q');
+  const { q } = parseSearch(await searchParams);
   return {
     title: q ? `Dónde comer ${q}` : 'Buscar un plato',
     // Result pages are endless combinations; the dish pages are the indexable version.
@@ -30,146 +32,200 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   };
 }
 
+/** Dish filters checked on each row: type, cuisine and rarity from the index; diet from the menu's own words. */
+function matchesDishFilters(hit: ProductHit, state: SearchState): boolean {
+  if (state.dieta && !statedDiets([hit.product.name, hit.product.section, hit.product.description].filter(Boolean).join(' ')).includes(state.dieta)) return false;
+  if (!state.cat && !state.cocina && !state.rareza) return true;
+  const dish = dishOfProduct(hit.product.name);
+  if (!dish) return false;
+  return (!state.cat || dish.category === state.cat) && (!state.cocina || dish.cuisine === state.cocina) && (!state.rareza || dish.rarity >= Number(state.rareza));
+}
+
 export default async function SearchPage({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams;
-  const q = one(params, 'q')?.slice(0, 80);
-  const place = await placeFromParams(params);
-  const maxPrice = Number(one(params, 'max')) || undefined;
-  const onSale = one(params, 'oferta') === '1';
-  const requested = one(params, 'orden') as Sort | undefined;
-  const sort: Sort = requested && requested in SORTS && (requested !== 'distance' || place.hasPoint) ? requested : place.hasPoint ? 'distance' : 'price_asc';
-  const pageNumber = Math.max(1, Math.min(50, Number(one(params, 'pagina')) || 1));
-  const zone = one(params, 'zona');
-  const radius = one(params, 'radio');
+  const state = parseSearch(params);
+  const [place, zoneGroups] = await Promise.all([placeFromParams(params), zoneOptions()]);
+  const sort = effectiveSort(state, place.hasPoint);
+  const postFilter = hasDishFilters(state);
+  const page = postFilter ? 1 : state.pagina;
+  const units = state.unidades ? UNITS[state.unidades] : undefined;
 
-  // A query that names one of our dishes gets a link to its page.
-  const known = q ? DISHES.find((dish) => normalize(dish.name) === normalize(q) || normalize(dish.query) === normalize(q)) : undefined;
+  const dishes = toDishes(
+    findDishes(
+      { q: state.q, category: state.cat, cuisine: state.cocina, minRarity: state.rareza ? (Number(state.rareza) as Rarity) : undefined, diet: state.dieta, minVendors: 1 },
+      400,
+    )
+      .filter(hasPage)
+      .slice(0, state.q ? 8 : 96),
+  );
 
-  const query: ProductQuery = {
-    q,
-    match: 'name',
-    ...place.location,
-    maxPrice,
-    onSale: onSale || undefined,
-    perVendor: 2,
-    sort,
-    page: pageNumber,
-    limit: PAGE_SIZE,
-  };
-  const result = q ? await attempt(() => searchProducts(query)) : null;
-  const hits = result?.ok ? onlyPriced(result.value.items) : [];
+  const result = state.q
+    ? await attempt(() =>
+        searchProducts({
+          q: state.q,
+          match: 'name',
+          ...place.location,
+          minPrice: state.min,
+          maxPrice: state.max,
+          minUnits: units?.min,
+          maxUnits: units?.max,
+          onSale: state.oferta || undefined,
+          withImage: state.foto || undefined,
+          perVendor: 2,
+          sort,
+          page,
+          limit: postFilter ? FILTER_POOL : PAGE_SIZE,
+        }),
+      )
+    : null;
+  const hits = result?.ok ? onlyPriced(result.value.items).filter((hit) => matchesDishFilters(hit, state)) : [];
   const total = result?.ok ? result.value.total : 0;
   const stats = result?.ok ? result.value.stats : undefined;
-  const pages = Math.ceil(total / PAGE_SIZE);
-
-  const link = (overrides: Record<string, string | undefined>) => {
-    const next = new URLSearchParams();
-    const base: Record<string, string | undefined> = {
-      q,
-      zona: zone,
-      radio: radius,
-      lat: one(params, 'lat'),
-      lng: one(params, 'lng'),
-      max: one(params, 'max'),
-      oferta: onSale ? '1' : undefined,
-      orden: requested,
-    };
-    for (const [key, value] of Object.entries({ ...base, ...overrides })) if (value) next.set(key, value);
-    return `/buscar?${next.toString()}`;
-  };
+  const pages = postFilter ? 1 : Math.min(50, Math.ceil(total / PAGE_SIZE));
+  const filters = activeFilters(state, place.zoneId ? place.label : undefined);
+  const formProps = { state, sort, hasPoint: place.hasPoint, zoneValue: state.zona ?? (state.lat ? undefined : 'montevideo'), zoneGroups };
+  const title = state.q ? `${state.q[0].toUpperCase()}${state.q.slice(1)}` : 'Buscar un plato';
 
   return (
-    <div className="page">
-      <Board aria-labelledby="resultado">
-        <h1 id="resultado" className="board-title">
-          {q ? `${q[0].toUpperCase()}${q.slice(1)}` : '¿Qué tenés ganas de comer?'}
-        </h1>
-        {q && stats && stats.products > 0 ? (
-          <p className="board-lede tabular">
-            {count(stats.vendors)} {stats.vendors === 1 ? 'lugar' : 'lugares'} en {place.label} · desde {price(stats.min)} · mediana {price(stats.median)}
-          </p>
-        ) : null}
-        <SearchForm query={q} zone={zone ?? place.zoneId} hidden={{ radio: radius, max: one(params, 'max'), oferta: onSale ? '1' : undefined, orden: requested }} autoFocus={!q} />
-
-        {q ? (
-          <form className="filters" action="/buscar" method="get" aria-label="Filtros">
-            <input type="hidden" name="q" value={q} />
-            {zone ? <input type="hidden" name="zona" value={zone} /> : null}
-            {one(params, 'lat') ? <input type="hidden" name="lat" value={one(params, 'lat')} /> : null}
-            {one(params, 'lng') ? <input type="hidden" name="lng" value={one(params, 'lng')} /> : null}
-            <label>
-              Radio
-              <select name="radio" defaultValue={radius ?? ''}>
-                <option value="">{place.hasPoint ? 'Automático' : 'Toda la ciudad'}</option>
-                {[1, 2, 3, 5, 10].map((km) => (
-                  <option key={km} value={km}>
-                    {km} km
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Precio máximo
-              <input type="number" name="max" min={0} step={10} inputMode="numeric" placeholder="$" defaultValue={one(params, 'max')} />
-            </label>
-            <label>
-              Orden
-              <select name="orden" defaultValue={sort}>
-                {(Object.keys(SORTS) as Sort[])
-                  .filter((key) => key !== 'distance' || place.hasPoint)
-                  .map((key) => (
-                    <option key={key} value={key}>
-                      {SORTS[key]}
-                    </option>
-                  ))}
-              </select>
-            </label>
-            <label className="check">
-              <input type="checkbox" name="oferta" value="1" defaultChecked={onSale} />
-              Solo con descuento
-            </label>
-            <button type="submit">Aplicar</button>
-          </form>
-        ) : null}
-
-        <div className="board-body">
-          {!q ? (
-            <p className="board-lede">Escribí un plato: milanesa, chivito, pizza, sushi, empanadas…</p>
-          ) : result && !result.ok ? (
-            <p className="notice">{result.error}</p>
-          ) : hits.length === 0 ? (
-            <p className="notice">
-              No encontramos «{q}» en {place.label}
-              {maxPrice ? ` por menos de ${price(maxPrice)}` : ''}. Probá con otro nombre, otro barrio o un radio mayor.
-            </p>
-          ) : (
-            <PriceLadder
-              hits={hits}
-              startRank={(pageNumber - 1) * PAGE_SIZE + 1}
-              lightFirst={sort === 'price_asc' && !maxPrice}
-              photos
-              caption={`Resultados para ${q} en ${place.label}`}
-            />
-          )}
+    <div className="lg:grid lg:grid-cols-[17rem_1fr] lg:gap-10">
+      <aside className="hidden lg:block" aria-label="Filtros">
+        <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto pr-1 pb-6">
+          <SearchFilters {...formProps} idPrefix="f-" />
         </div>
+      </aside>
 
-        {pages > 1 ? (
-          <nav className="pager" aria-label="Páginas">
-            {pageNumber > 1 ? <Link href={link({ pagina: String(pageNumber - 1) })}>← Anteriores</Link> : <span />}
-            <span className="tabular">
-              Página {pageNumber} de {Math.min(pages, 50)}
-            </span>
-            {pageNumber < Math.min(pages, 50) ? <Link href={link({ pagina: String(pageNumber + 1) })}>Siguientes →</Link> : <span />}
-          </nav>
-        ) : null}
-
-        {known ? (
-          <div className="board-foot">
-            <span>Precios de mercado, barrios y ciudades de este plato:</span>
-            <Link href={`/plato/${known.slug}`}>Ver la página de {known.name}</Link>
+      <div className="min-w-0">
+        <header className="mb-6 space-y-4">
+          <h1 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">{title}</h1>
+          <SearchBox
+            defaultValue={state.q}
+            autoFocus={!state.q}
+            hidden={{
+              zona: state.zona,
+              lat: state.lat,
+              lng: state.lng,
+              radio: state.radio,
+              min: state.min?.toString(),
+              max: state.max?.toString(),
+              unidades: state.unidades,
+              cat: state.cat,
+              cocina: state.cocina,
+              rareza: state.rareza,
+              dieta: state.dieta,
+              foto: state.foto ? '1' : undefined,
+              oferta: state.oferta ? '1' : undefined,
+              orden: state.orden,
+            }}
+          />
+          <div className="flex flex-wrap items-center gap-2">
+            <FilterSheet active={filters.length}>
+              <SearchFilters {...formProps} idPrefix="m-" />
+            </FilterSheet>
+            <p className="text-sm text-muted-foreground">
+              En <strong className="text-foreground">{place.label}</strong>
+            </p>
+            {filters.length > 0 ? (
+              <ul className="flex flex-wrap gap-2" aria-label="Filtros aplicados">
+                {filters.map((filter) => (
+                  <li key={filter.key}>
+                    <Link
+                      href={filter.removeHref}
+                      className="inline-flex h-8 items-center gap-1 rounded-full bg-secondary px-3 text-sm font-medium text-secondary-foreground hover:bg-secondary/80 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                    >
+                      {filter.label}
+                      <X className="size-3.5" aria-hidden="true" />
+                      <span className="sr-only">(quitar filtro)</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
+          {state.q && stats && stats.products > 0 && !postFilter ? (
+            <p className="tabular text-muted-foreground" role="status">
+              {count(stats.vendors)} {stats.vendors === 1 ? 'lugar' : 'lugares'} · desde {price(stats.min)} · mediana {price(stats.median)}
+            </p>
+          ) : null}
+        </header>
+
+        {state.q && dishes.length > 0 ? (
+          <section aria-labelledby="platos" className="mb-10">
+            <SectionHeading id="platos" title="Platos" lede="Cada uno con todos los lugares que lo venden, sus fotos y precios por barrio." />
+            <DishGrid dishes={dishes.slice(0, 4)} />
+            {dishes.length > 4 ? (
+              <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                {dishes.slice(4).map((dish) => (
+                  <li key={dish.slug}>
+                    <Link href={`/plato/${dish.slug}`} className="font-medium text-primary underline-offset-4 hover:underline">
+                      {dish.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </section>
         ) : null}
-      </Board>
+
+        {state.q ? (
+          <section aria-labelledby="resultados">
+            <SectionHeading id="resultados" title="En las cartas" lede={postFilter ? `Los primeros ${FILTER_POOL} resultados que cumplen los filtros de plato.` : undefined} />
+            {result && !result.ok ? (
+              <Notice>{result.error}</Notice>
+            ) : hits.length === 0 ? (
+              <Notice>
+                No encontramos «{state.q}» en {place.label} con esos filtros. Probá con otro nombre, otro barrio, un radio mayor o quitando filtros.
+              </Notice>
+            ) : (
+              <OfferList
+                hits={hits}
+                startRank={(page - 1) * PAGE_SIZE + 1}
+                highlightFirst={sort === 'price_asc' && !state.max && !state.min}
+                caption={`Resultados para ${state.q} en ${place.label}`}
+                context="search"
+              />
+            )}
+            {pages > 1 && hits.length > 0 ? (
+              <nav className="mt-6 flex items-center justify-between gap-4" aria-label="Páginas">
+                {page > 1 ? (
+                  <Button variant="outline" asChild>
+                    <Link href={searchHref(state, { pagina: page - 1 })} rel="prev">
+                      Anteriores
+                    </Link>
+                  </Button>
+                ) : (
+                  <span />
+                )}
+                <span className="tabular text-sm text-muted-foreground">
+                  Página {page} de {pages}
+                </span>
+                {page < pages ? (
+                  <Button variant="outline" asChild>
+                    <Link href={searchHref(state, { pagina: page + 1 })} rel="next">
+                      Siguientes
+                    </Link>
+                  </Button>
+                ) : (
+                  <span />
+                )}
+              </nav>
+            ) : null}
+          </section>
+        ) : postFilter ? (
+          <section aria-labelledby="resultados">
+            <SectionHeading
+              id="resultados"
+              title={`${count(dishes.length)}${dishes.length >= 96 ? '+' : ''} platos`}
+              lede="Escribí un plato arriba para ver precios en las cartas."
+            />
+            {dishes.length > 0 ? <DishCollection dishes={dishes} /> : <Notice>No hay platos con esos filtros todavía.</Notice>}
+          </section>
+        ) : (
+          <section aria-labelledby="ideas">
+            <SectionHeading id="ideas" title="¿Algo distinto?" lede="Escribí un plato arriba o elegí un tipo de comida en los filtros. Mientras tanto, algunos raros:" />
+            <DishGrid dishes={showcaseRare(8)} />
+          </section>
+        )}
+      </div>
     </div>
   );
 }

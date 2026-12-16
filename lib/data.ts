@@ -1,7 +1,8 @@
 import 'server-only';
 import { cache } from 'react';
-import { priceStats, searchProducts, type Location, type PriceChange, type PriceGroup, type PriceSummary, type ProductHit, type ProductSearch } from './catalog';
-import type { Dish } from './dishes';
+import { priceStats, searchProducts, type Location, type PriceChange, type PriceGroup, type PriceSummary, type ProductHit } from './catalog';
+import { productIsDish, type Dish } from './dish';
+import { isDishProduct } from './taxonomy';
 
 /** Menus older than this are not shown as current prices. */
 export const FRESH_DAYS = 30;
@@ -17,25 +18,64 @@ export async function attempt<T>(work: () => Promise<T>): Promise<Result<T>> {
   }
 }
 
-/** Price summary of a dish in a place; null when the catalog cannot answer. */
-export const dishSummary = cache(async (dish: Dish, location: Location = {}): Promise<PriceSummary | null> => {
-  const answer = await attempt(() => priceStats({ q: dish.query, match: 'name', ...location }));
-  return answer.ok ? answer.value.overall : null;
-});
+/** Rows with a real price that are a dish, not an add-on ("Agregá huevo frito", $45). */
+export function onlyPriced(hits: ProductHit[]): ProductHit[] {
+  return hits.filter((hit) => hit.product.price != null && hit.product.price > 0 && isDishProduct(hit.product.name));
+}
 
-/** Cheapest places for a dish, one product per place. */
-export const dishLadder = cache(async (dish: Dish, location: Location, limit = 6, sort: 'price_asc' | 'distance' = 'price_asc'): Promise<Result<ProductSearch>> =>
-  attempt(() => searchProducts({ q: dish.query, match: 'name', perVendor: 1, sort, limit, ...location })),
+function median(values: number[]): number | null {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle] : Math.round((sorted[middle - 1] + sorted[middle]) / 2);
+}
+
+function summarize(hits: ProductHit[]): PriceSummary {
+  const prices = hits.map((hit) => hit.product.price!).filter((price) => price > 0);
+  return {
+    products: hits.length,
+    vendors: new Set(hits.map((hit) => hit.vendor.id)).size,
+    min: prices.length ? Math.min(...prices) : null,
+    max: prices.length ? Math.max(...prices) : null,
+    avg: prices.length ? Math.round(prices.reduce((sum, price) => sum + price, 0) / prices.length) : null,
+    median: median(prices),
+  };
+}
+
+export interface DishOffers {
+  /** Places selling the dish, one row each, ordered as asked. */
+  hits: ProductHit[];
+  summary: PriceSummary;
+}
+
+/** How many rows a dish query reads: enough to rank every place of a city after filtering. */
+const OFFER_POOL = 100;
+
+/**
+ * Places that sell a dish in a location. Curated dishes keep the catalog's
+ * own price statistics; classifier dishes count only the rows that classify
+ * as that dish, so the numbers and the list always agree.
+ */
+export const dishOffers = cache(async (dish: Dish, location: Location, sort: 'price_asc' | 'distance' = 'price_asc'): Promise<Result<DishOffers>> =>
+  attempt(async () => {
+    const filters = { q: dish.query, match: 'name' as const, exclude: dish.exclude, ...location };
+    const order = sort === 'price_asc' && dish.byUnit ? 'unit_price_asc' : sort;
+    const [search, stats] = await Promise.all([searchProducts({ ...filters, perVendor: 1, sort: order, limit: OFFER_POOL }), dish.curated ? priceStats(filters) : null]);
+    const hits = onlyPriced(search.items).filter((hit) => productIsDish(dish, hit.product.name));
+    return { hits, summary: stats ? stats.overall : summarize(hits) };
+  }),
 );
 
-export function onlyPriced(hits: ProductHit[]): ProductHit[] {
-  return hits.filter((hit) => hit.product.price != null && hit.product.price > 0);
-}
+/** Price summary of a dish in a place; null when the catalog cannot answer. */
+export const dishSummary = cache(async (dish: Dish, location: Location = {}): Promise<PriceSummary | null> => {
+  const answer = await dishOffers(dish, location);
+  return answer.ok ? answer.value.summary : null;
+});
 
 /** Price summary of a dish in every city that sells it, most places first. */
 export const dishByCity = cache(async (dish: Dish): Promise<Result<PriceGroup[]>> =>
   attempt(async () => {
-    const { groups } = await priceStats({ q: dish.query, match: 'name' }, 'city');
+    const { groups } = await priceStats({ q: dish.query, match: 'name', exclude: dish.exclude }, 'city');
     return groups.filter((group) => group.city && group.vendors > 0).sort((a, b) => b.vendors - a.vendors);
   }),
 );

@@ -1,0 +1,11 @@
+{
+  "arepa-vegana": { "category": "arepas-y-latinas" },
+  "gyozas-de-cerdo": { "category": "wok-y-salteados" },
+  "gyozas-de-vegetales": { "category": "wok-y-salteados" },
+  "lahmacun": { "category": "kebab-y-arabe" },
+  "lahmajun": { "category": "kebab-y-arabe" },
+  "lehmeyun-napolitano": { "category": "kebab-y-arabe" },
+  "lehmeyun-vegano": { "category": "kebab-y-arabe" },
+  "pulpa": { "rarity": 0, "cuisine": "uruguaya" },
+  "tequenos": { "category": "arepas-y-latinas" }
+}

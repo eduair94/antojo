@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Pinned by the owner: Next.js (SSR/SSG, SEO first), a custom SCSS framework of our own (no Tailwind/Bootstrap look), a JS animation library where motion earns it. Mobile responsive. Data comes server-side from the catalog API (`https://menuapi.digitalshopuy.com`, key `web`, never exposed to the browser). Hosting: Vercel (Git integration from the public GitHub repo), on a digitalshopuy.com subdomain.
+Pinned by the owner (2026-12-16): Next.js (SSR/ISR, SEO first) with Tailwind CSS v4 and shadcn/ui (Radix) themed with the Antojo palette, chosen so the code stays scalable and easy for AI agents to edit. Mobile responsive. Data comes server-side from the catalog API (`https://menuapi.digitalshopuy.com`, never exposed to the browser). A low-cost AI pass (Claude Haiku) labels every menu product with dish, type, cuisine and rarity. Hosting: Vercel (Git integration from the public GitHub repo) at `antojo.cambio-uruguay.com`.
 
 ## Users
 
@@ -27,14 +27,15 @@ Organised by dish, not by restaurant: every dish has its own page with every pla
 
 - Data: ~1,700 vendors, ~25k current products (growing to the whole country, ~5,800 branches, refreshed weekly), prices in UYU, geolocated vendors, opening hours, ratings, delivery methods, price history.
 - Diners on phones, often deciding lunch/dinner now; businesses on desktop.
-- Search by text, filter by city/barrio/radius, price range, discount, availability; sort by price, distance, discount, newest.
+- Search by text, filter by city/barrio/radius, price range, pieces per line, discount, photo, type of food, cuisine, rarity and stated diet; sort by price, price per unit, distance, discount.
+- Exotic and uncommon dishes (rarity 2-3) are the most interesting content: they get their own page even when one place sells them.
 
 ## Capabilities and Constraints
 
 - Source of data is restaurants' published delivery menus (collected from PedidosYa pages). The site is independent: no PedidosYa name, logo or look as its own brand; outbound links to the restaurant's page are fine.
 - Images: one AI-generated reference image per dish type (OpenAI image generation), labelled illustrative; inside a listing, the restaurant's own published product photo may appear as the real photo.
 - Prices change; every price shows when it was seen. Never claim delivery to an address or availability the data does not show.
-- Product name: provisional, delegated to design; domain a digitalshopuy.com subdomain until the owner picks one.
+- Product name: Antojo. Domain `antojo.cambio-uruguay.com`; the old `antojo.digitalshopuy.com` redirects with a 301.
 
 ## Brand Commitments
 

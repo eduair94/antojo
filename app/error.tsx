@@ -1,24 +1,21 @@
 'use client';
 
 import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 
 export default function ErrorPage({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
-    <div className="page">
-      <section className="board" aria-labelledby="titulo">
-        <div className="board__panel">
-          <h1 id="titulo" className="board-title">
-            Se nos cayó la bandeja
-          </h1>
-          <p className="board-intro">No pudimos cargar los precios en este momento. Probá de nuevo en unos segundos.</p>
-          <p className="board-foot">
-            <button type="button" className="button-ember" onClick={reset}>
-              Probar de nuevo
-            </button>
-            <Link href="/">Volver al inicio</Link>
-          </p>
-        </div>
-      </section>
+    <div className="mx-auto max-w-2xl space-y-4 py-10">
+      <h1 className="text-3xl font-extrabold tracking-tight">No pudimos cargar esta página</h1>
+      <p className="text-lg text-muted-foreground">Los precios no respondieron a tiempo. Probá de nuevo en unos segundos.</p>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="ember" onClick={reset}>
+          Probar de nuevo
+        </Button>
+        <Button variant="ghost" asChild>
+          <Link href="/">Volver al inicio</Link>
+        </Button>
+      </div>
     </div>
   );
 }

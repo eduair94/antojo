@@ -23,10 +23,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run format:check
       - run: npm run typecheck
+      - run: npm test
       # No API key here on purpose: the build must succeed even when the
       # catalog is unreachable (pages render a notice and revalidate later).
       - run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: '1'
-          SITE_URL: https://antojo.digitalshopuy.com
+          SITE_URL: https://antojo.cambio-uruguay.com

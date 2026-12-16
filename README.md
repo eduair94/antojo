@@ -2,23 +2,24 @@
 
 **Dónde comer cada plato en Uruguay, y a qué precio.**
 
-Antojo is a dish-first food directory for Uruguay. You search for a dish (a milanesa, a chivito, a pizza) and get the places that sell it, ranked by price, near a barrio, a city or your own location. Every dish also has a market price per city and barrio, and every place has its menu with prices and price changes.
+Antojo is a dish-first food directory for Uruguay. You search for a dish (a milanesa, a chivito, a ramen, a basterma) and get the places that sell it, ranked by price, near a barrio, a city or your own location. Every dish has a page with real photos from the menus, its market price per city and barrio, and similar dishes. Every place has its menu with photos, prices and price changes. A low-cost AI pass labels every product of every menu, which powers the detailed search (type of food, cuisine, rarity, diet, pieces per line) and the list of exotic and uncommon dishes.
 
-Live site: https://antojo.digitalshopuy.com
+Live site: https://antojo.cambio-uruguay.com (the old `antojo.digitalshopuy.com` redirects there).
 
 ## Data
 
 Prices come from the public online menus of restaurants in Uruguay, read periodically and served by a separate catalog API ([OpenAPI docs](https://menuapi.digitalshopuy.com/docs)). Antojo has no affiliation with any delivery app or restaurant. Prices can be out of date: every row shows when it was seen.
 
-Dish pictures are AI-generated reference illustrations and are labelled as such. Photos inside listings belong to each restaurant.
+Curated dish pictures are AI-generated reference illustrations and are labelled as such. Photos inside listings and galleries belong to each restaurant. Dish descriptions written by the classifier say so on the page.
 
 ## Stack
 
 - [Next.js](https://nextjs.org) 16 (App Router, server components, ISR every 30 min), TypeScript, React 19.
-- Styles: a small SCSS system written for this site (`styles/`), no UI framework. Tokens in `styles/_tokens.scss`.
-- Motion: [Motion](https://motion.dev) for the price ladder; it respects `prefers-reduced-motion`.
-- Fonts: Berkshire Swash, Alegreya and Alegreya Sans via `next/font`.
-- SEO: per-page metadata and canonicals, JSON-LD (`WebSite`, `ItemList`, `Restaurant`, `BreadcrumbList`), `sitemap.xml`, `robots.txt`.
+- [Tailwind CSS](https://tailwindcss.com) v4 and [shadcn/ui](https://ui.shadcn.com) (Radix) components in `components/ui`. Theme tokens (oklch) in `app/globals.css`.
+- Gallery: shadcn Carousel (Embla) inside a Dialog; search suggestions: cmdk.
+- Analytics: Vercel Web Analytics, plus Google Analytics 4 when `NEXT_PUBLIC_GA_ID` is set. Coordinates are stripped from every reported URL.
+- Dish taxonomy: Claude Haiku 5.5 with structured outputs (`scripts/taxonomy`), output committed as JSON in `data/taxonomy`.
+- Tests: Vitest (`tests/`), unit tests for the pure modules.
 
 ## Running it
 
@@ -28,29 +29,50 @@ npm ci
 npm run dev
 ```
 
-| Variable | Purpose |
-| --- | --- |
-| `CATALOG_API_URL` | Base URL of the catalog API. |
-| `CATALOG_API_KEY` | API key, sent as `X-API-Key`. Server-side only: it never reaches the browser. |
-| `SITE_URL` | Public URL, used for canonicals, the sitemap and Open Graph. |
+| Variable             | Purpose                                                                                                                      |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `CATALOG_API_URL`    | Base URL of the catalog API.                                                                                                 |
+| `CATALOG_API_KEY`    | API key, sent as `X-API-Key`. Server-side only: it never reaches the browser.                                                |
+| `SITE_URL`           | Public URL, used for canonicals, the sitemap and Open Graph.                                                                 |
+| `NEXT_PUBLIC_GA_ID`  | Optional GA4 measurement id (`G-…`).                                                                                         |
+| `CLAUDE_CREDIT_KEYS` | Only for the taxonomy scripts: `label=key,label=key` (or `ANTHROPIC_API_KEY`). Put it in `.env.taxonomy`, which git ignores. |
 
-Without a key the site still builds: pages render a "no pudimos leer los precios" notice and revalidate later.
+Without a catalog key the site still builds: pages render a "no pudimos leer los precios" notice and revalidate later.
+
+| Script                                          | What it does                                                                                                                                                                                                       |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm run typecheck`                             | Route types + `tsc --noEmit`.                                                                                                                                                                                      |
+| `npm test`                                      | Vitest unit tests.                                                                                                                                                                                                 |
+| `npm run format` / `format:check`               | Prettier.                                                                                                                                                                                                          |
+| `npm run taxonomy`                              | Full taxonomy refresh: dump the catalog, classify new product names, rebuild the index, describe new dishes. Only new names cost money (a first run over ~17k names is estimated at under US$1 from token counts). |
+| `npm run taxonomy:classify -- --redo "<regex>"` | Re-label known names after a prompt fix.                                                                                                                                                                           |
 
 ## Layout
 
 ```
-app/          routes: /, /buscar, /platos, /plato/[slug], /plato/[slug]/[zona],
-              /local/[id], /barrios, /barrio/[slug], /ciudad/[slug], /subas, /negocios
-components/   board, ladder, search form, header and footer
-lib/          catalog client (server-only), dish list, formatting, locations
-styles/       SCSS tokens and partials
-assets/       image prompts (sidecar .json) and fonts used to build the Open Graph image
-.impeccable/  design brief, region map and plate prompts the visual world was built from
+app/                 routes: /, /buscar, /platos, /exoticos, /categoria/[slug], /cocina/[slug],
+                     /plato/[slug], /plato/[slug]/[zona], /local/[id], /barrios, /barrio/[slug],
+                     /ciudad/[slug], /subas, /negocios, /sugerencias.json
+components/ui        shadcn primitives (generated; edit only to change the design system)
+components/layout    header, footer, breadcrumbs, page headers, chip lists, JSON-LD
+components/dish      dish cards, offer list, dish and zone views, photo strip, price changes
+components/gallery   photo lightbox (one photo at a time, swipe/arrows/keys)
+components/search    search box with suggestions, filters form, filter sheet, locate button
+components/vendor    menu browser (sections, filter, photos)
+components/analytics analytics loader, page views, tracked links
+lib/                 catalog client (server-only), dish model, search URL model, data helpers,
+                     taxonomy reader, formatting, locations, analytics events
+scripts/taxonomy     catalog dump → classify → index → describe
+data/taxonomy        names.json (label per product name), dishes.json (index), summaries.json,
+                     overrides.json (hand fixes)
+tests/               Vitest unit tests
 ```
+
+See `AGENTS.md` for the conventions to follow when editing.
 
 ## Deploy
 
-Pushes to `main` run CI (typecheck + build) on GitHub Actions and deploy to Vercel through its Git integration.
+Pushes to `main` run CI (format check, typecheck, tests, build) on GitHub Actions and deploy to Vercel through its Git integration.
 
 ## License
 

@@ -1,0 +1,181 @@
+import 'server-only';
+import { CURATED, curatedDish, dishImage, type CuratedDish } from './dishes';
+import { isDishProduct, taxonomyDish, taxonomyDishes } from './taxonomy';
+import type { CategorySlug, CuisineSlug, DietSlug, DishEntry, Rarity } from './taxonomy/schema';
+import { productKey } from './text';
+
+/**
+ * One dish page, whichever source it comes from: a curated dish (hand-written
+ * query, painted illustration) enriched with its taxonomy entry when there is
+ * one, or a dish found by the classifier.
+ */
+export interface Dish {
+  slug: string;
+  name: string;
+  /** Name search sent to the catalog. */
+  query: string;
+  summary: string;
+  category: CategorySlug;
+  cuisine: CuisineSlug;
+  rarity: Rarity;
+  diets: DietSlug[];
+  /** AI-painted reference image (curated dishes only). */
+  illustration: string | null;
+  /** Real photos published by places that sell it. */
+  photos: string[];
+  /** Nationwide numbers from the last taxonomy build; live numbers come from the catalog. */
+  vendors: number;
+  min: number | null;
+  median: number | null;
+  curated: boolean;
+  /** Product keys of this dish; null keeps every real dish the name search returns. */
+  keys: ReadonlySet<string> | null;
+  /** Words that drop look-alikes from the name search. */
+  exclude: string[];
+  /** Ranked by price per piece (empanadas, medialunas, alfajores). */
+  byUnit: boolean;
+}
+
+/**
+ * A classifier dish gets a page when at least two places sell it, or when it
+ * is rare: a dish only one place in the country makes is the most
+ * interesting thing the directory can show.
+ */
+export function hasPage(entry: Pick<DishEntry, 'vendors' | 'rarity'>): boolean {
+  return entry.vendors >= 2 || (entry.rarity >= 2 && entry.vendors >= 1);
+}
+
+function fromCurated(curated: CuratedDish, entry: DishEntry | undefined): Dish {
+  return {
+    slug: curated.slug,
+    name: curated.name,
+    query: curated.query,
+    summary: curated.summary,
+    category: curated.category,
+    cuisine: curated.cuisine,
+    rarity: entry?.rarity ?? 0,
+    diets: entry?.diets ?? [],
+    illustration: dishImage(curated.slug),
+    photos: entry?.photos ?? [],
+    vendors: entry?.vendors ?? 0,
+    min: entry?.min ?? null,
+    median: entry?.median ?? null,
+    curated: true,
+    keys: null,
+    exclude: curated.exclude ?? [],
+    byUnit: curated.byUnit ?? false,
+  };
+}
+
+function fromEntry(entry: DishEntry): Dish {
+  return {
+    slug: entry.slug,
+    name: entry.name,
+    query: entry.query,
+    summary: entry.summary,
+    category: entry.category,
+    cuisine: entry.cuisine,
+    rarity: entry.rarity,
+    diets: entry.diets,
+    illustration: null,
+    photos: entry.photos,
+    vendors: entry.vendors,
+    min: entry.min,
+    median: entry.median,
+    curated: false,
+    keys: new Set(entry.names),
+    exclude: [],
+    byUnit: false,
+  };
+}
+
+export function getDish(slug: string): Dish | undefined {
+  const curated = curatedDish(slug);
+  if (curated) return fromCurated(curated, taxonomyDish(slug));
+  const entry = taxonomyDish(slug);
+  return entry && hasPage(entry) ? fromEntry(entry) : undefined;
+}
+
+/** Converts index entries (search, category and exotic listings) into dishes. */
+export function toDishes(entries: DishEntry[]): Dish[] {
+  return entries.map((entry) => {
+    const curated = curatedDish(entry.slug);
+    return curated ? fromCurated(curated, entry) : fromEntry(entry);
+  });
+}
+
+export function curatedDishes(): Dish[] {
+  return CURATED.map((curated) => fromCurated(curated, taxonomyDish(curated.slug)));
+}
+
+/** Every dish with a page: the curated ones, then the classifier's with enough places. */
+let pagesCache: Dish[] | null = null;
+export function allDishPages(): Dish[] {
+  if (!pagesCache) {
+    const curatedSlugs = new Set(CURATED.map((dish) => dish.slug));
+    pagesCache = [
+      ...curatedDishes(),
+      ...taxonomyDishes()
+        .filter((entry) => !curatedSlugs.has(entry.slug) && hasPage(entry))
+        .map(fromEntry),
+    ];
+  }
+  return pagesCache;
+}
+
+/** True when a catalog product is this dish (taxonomy dishes) or at least a real dish (curated ones). */
+export function productIsDish(dish: Dish, productName: string): boolean {
+  if (!dish.keys) return isDishProduct(productName);
+  return dish.keys.has(productKey(productName));
+}
+
+/** Same category first, then same cuisine; most places first. */
+export function relatedDishes(dish: Dish, limit = 8): Dish[] {
+  const pool = allDishPages().filter((other) => other.slug !== dish.slug);
+  const score = (other: Dish) => (other.category === dish.category ? 2 : 0) + (other.cuisine === dish.cuisine && dish.cuisine !== 'internacional' ? 1 : 0);
+  return pool
+    .filter((other) => score(other) > 0)
+    .sort((a, b) => score(b) - score(a) || b.vendors - a.vendors)
+    .slice(0, limit);
+}
+
+/** Image for social cards: the illustration, else the first real photo. */
+export function dishShareImage(dish: Dish): { url: string; alt: string } | null {
+  if (dish.illustration) return { url: dish.illustration, alt: `${dish.name}, imagen ilustrativa` };
+  return dish.photos[0] ? { url: dish.photos[0], alt: `${dish.name}, foto de un local` } : null;
+}
+
+/** Dish pages of a category or cuisine, most places first (curated ones break ties). */
+export function dishesWhere(test: (dish: Dish) => boolean): Dish[] {
+  return allDishPages()
+    .filter(test)
+    .sort((a, b) => b.vendors - a.vendors || Number(b.curated) - Number(a.curated));
+}
+
+/**
+ * Rare dishes for a showcase: rarest first, with photos, at most one per
+ * main word, so eight cards are not eight ways of cooking octopus.
+ */
+export function showcaseRare(limit = 8): Dish[] {
+  const used = new Set<string>();
+  const picked: Dish[] = [];
+  const pool = allDishPages()
+    .filter((dish) => dish.rarity >= 2)
+    .sort((a, b) => b.rarity - a.rarity || Number(b.photos.length > 0) - Number(a.photos.length > 0) || b.vendors - a.vendors);
+  for (const dish of pool) {
+    // "Sashimi de pulpo" after "Pulpo" repeats the ingredient: one card per main word.
+    const words = dish.slug.split('-').filter((word) => word.length >= 4);
+    if (words.some((word) => used.has(word))) continue;
+    for (const word of words) used.add(word);
+    picked.push(dish);
+    if (picked.length >= limit) break;
+  }
+  return picked;
+}
+
+/** How many dish pages each category or cuisine has, most first. */
+export function countPagesBy<K extends 'category' | 'cuisine'>(field: K): [Dish[K], number][] {
+  const counts = new Map<Dish[K], number>();
+  for (const dish of allDishPages()) counts.set(dish[field], (counts.get(dish[field]) ?? 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1]);
+}

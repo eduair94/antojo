@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { DishView, dishLocationQuery } from '@/components/DishView';
-import { dishLadder, dishSummary } from '@/lib/data';
-import { dishBySlug, dishImage } from '@/lib/dishes';
+import { DishView, dishSearchHref } from '@/components/dish/dish-view';
+import { ChipList } from '@/components/layout/chip-list';
+import { SectionHeading } from '@/components/layout/page-header';
+import { Button } from '@/components/ui/button';
+import { dishOffers } from '@/lib/data';
+import { dishShareImage, getDish } from '@/lib/dish';
 import { count, price } from '@/lib/format';
 import { montevideoBarrios, zoneBySlug, zoneLabel, zoneLocation, zonePath, zoneSlug } from '@/lib/location';
 
@@ -21,19 +24,20 @@ const MIN_PLACES = 3;
 
 async function resolve(params: Params) {
   const { slug, zona } = await params;
-  const dish = dishBySlug(slug);
+  const dish = getDish(slug);
   const zone = dish ? await zoneBySlug(zona) : undefined;
   if (!dish || !zone) return null;
-  const location = zoneLocation(zone);
-  const [summary, ladder] = await Promise.all([dishSummary(dish, location), dishLadder(dish, location, 12)]);
-  return { dish, zone, summary, ladder };
+  const offers = await dishOffers(dish, zoneLocation(zone));
+  return { dish, zone, offers };
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const found = await resolve(params);
   if (!found) return {};
-  const { dish, zone, summary } = found;
+  const { dish, zone, offers } = found;
+  const summary = offers.ok ? offers.value.summary : null;
   const places = summary?.vendors ?? 0;
+  const image = dishShareImage(dish);
   return {
     title: `${dish.name} en ${zone.name}: dónde comer y precios`,
     description:
@@ -42,14 +46,14 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
         : `Dónde comer ${dish.name.toLowerCase()} en ${zoneLabel(zone)}.`,
     alternates: { canonical: `/plato/${dish.slug}/${zoneSlug(zone)}` },
     robots: places >= MIN_PLACES ? undefined : { index: false, follow: true },
-    openGraph: { images: [{ url: dishImage(dish.slug), width: 800, height: 620, alt: `${dish.name}, imagen ilustrativa` }] },
+    openGraph: image ? { images: [{ url: image.url, alt: image.alt }] } : undefined,
   };
 }
 
 export default async function DishInZonePage({ params }: { params: Params }) {
   const found = await resolve(params);
   if (!found) notFound();
-  const { dish, zone, summary, ladder } = found;
+  const { dish, zone, offers } = found;
   const path = `/plato/${dish.slug}/${zoneSlug(zone)}`;
   const isBarrio = zone.kind !== 'city';
   const scope = isBarrio ? `a 2 km de ${zone.name}` : `en ${zone.name}`;
@@ -73,30 +77,21 @@ export default async function DishInZonePage({ params }: { params: Params }) {
         { name: dish.name, href: `/plato/${dish.slug}` },
         { name: zone.name, href: path },
       ]}
-      summary={summary}
-      ladder={ladder}
-      ladderCaption={`Dónde comer ${dish.name.toLowerCase()} ${scope}, del más barato al más caro`}
-      searchHref={dishLocationQuery(dish, { zona: zoneSlug(zone) })}
+      offers={offers}
+      searchHref={dishSearchHref(dish, zoneSlug(zone))}
     >
-      <section className="hall-section columns" aria-label="Seguir buscando">
+      <section aria-label="Seguir buscando" className="mb-10 grid gap-8 md:grid-cols-2">
         {neighbours.length > 0 ? (
           <div>
-            <h2 className="hall-heading">Barrios cerca</h2>
-            <ul className="chip-list">
-              {neighbours.map((other) => (
-                <li key={other.id}>
-                  <Link href={`/plato/${dish.slug}/${zoneSlug(other)}`}>{other.name}</Link>
-                </li>
-              ))}
-            </ul>
+            <SectionHeading id="cerca" title="Barrios cerca" />
+            <ChipList items={neighbours.map((other) => ({ href: `/plato/${dish.slug}/${zoneSlug(other)}`, label: other.name }))} />
           </div>
         ) : null}
         <div>
-          <h2 className="hall-heading">Todo {isBarrio ? 'el barrio' : 'en la ciudad'}</h2>
-          <p className="hall-lede">Los demás platos {scope}, con su precio de mercado.</p>
-          <Link href={zonePath(zone)} className="button-iron">
-            Ver {zone.name}
-          </Link>
+          <SectionHeading id="zona" title={`Todo ${isBarrio ? 'el barrio' : 'en la ciudad'}`} lede={`Los demás platos ${scope}, con su precio.`} />
+          <Button asChild>
+            <Link href={zonePath(zone)}>Ver {zone.name}</Link>
+          </Button>
         </div>
       </section>
     </DishView>

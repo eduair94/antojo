@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import { bestQuery, buildIndex } from '../scripts/taxonomy/build-index';
+import type { DumpedProduct } from '../scripts/taxonomy/common';
+import type { Classification } from '@/lib/taxonomy/schema';
+
+const product = (vendorId: string, name: string, price: number, extra: Partial<DumpedProduct> = {}): DumpedProduct =>
+  ({ vendorId, name, price, image: null, city: 'montevideo', section: null, description: null, ...extra }) as DumpedProduct;
+
+describe('bestQuery', () => {
+  it('uses the dish-name words most member names share', () => {
+    const keys = new Map([
+      ['pulpo a la gallega', 3],
+      ['pulpo gallego con papas', 1],
+    ]);
+    expect(bestQuery('Pulpo a la gallega', keys)).toBe('pulpo gallega');
+  });
+
+  it('falls back to a word close to the dish name, never to a garnish', () => {
+    expect(bestQuery('Pulpo a la parrilla', new Map([['pulpon con guarnicion', 2]]))).toBe('pulpon');
+  });
+});
+
+describe('buildIndex', () => {
+  const names: Record<string, Classification> = {
+    'basterma casera': { dish: 'Basterma', category: 'carnes-y-parrilla', cuisine: 'armenia', rarity: 3 },
+    basterma: { dish: 'Basterma', category: 'carnes-y-parrilla', cuisine: 'armenia', rarity: 3 },
+    'agrega huevo frito': { dish: null, category: 'salsas-y-extras', cuisine: 'internacional', rarity: 0 },
+    'coca cola': { dish: 'Coca-Cola', category: 'bebidas', cuisine: 'internacional', rarity: 0 },
+  };
+  const products = [
+    product('v1', 'Basterma casera', 520, { image: 'https://img/1.jpg' }),
+    product('v2', 'Basterma (100 g)', 480, { image: 'https://img/2.jpg', description: 'Apto celíacos' }),
+    product('v2', 'Agrega huevo frito', 45),
+    product('v3', 'Coca-Cola 600 ml', 120),
+  ];
+
+  it('groups products into dishes and skips add-ons and drinks', () => {
+    const dishes = buildIndex(products, names, { basterma: 'Carne curada armenia.' });
+    expect(dishes.map((dish) => dish.slug)).toEqual(['basterma']);
+    expect(dishes[0]).toMatchObject({ vendors: 2, min: 480, rarity: 3, cuisine: 'armenia', summary: 'Carne curada armenia.', photos: ['https://img/1.jpg', 'https://img/2.jpg'] });
+  });
+
+  it('applies hand overrides', () => {
+    const [dish] = buildIndex(products, names, {}, { basterma: { rarity: 2, category: 'pollo' } });
+    expect(dish).toMatchObject({ rarity: 2, category: 'pollo' });
+  });
+});

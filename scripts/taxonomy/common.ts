@@ -1,0 +1,58 @@
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+export const ROOT = process.cwd();
+export const CACHE_DIR = join(ROOT, '.cache', 'taxonomy');
+export const PRODUCTS_FILE = join(CACHE_DIR, 'products.json');
+/** Committed: product key → classification. Grows; only new names are sent to the model. */
+export const NAMES_FILE = join(ROOT, 'data', 'taxonomy', 'names.json');
+/** Committed: canonical dish slug → one-sentence description. */
+export const SUMMARIES_FILE = join(ROOT, 'data', 'taxonomy', 'summaries.json');
+/** Committed: the dish index the site reads. */
+export const DISHES_FILE = join(ROOT, 'data', 'taxonomy', 'dishes.json');
+/** Hand fixes to the classifier, applied on every build (see Overrides in build-index.ts). */
+export const OVERRIDES_FILE = join(ROOT, 'data', 'taxonomy', 'overrides.json');
+
+export interface DumpedProduct {
+  id: string;
+  vendorId: string;
+  city: string | null;
+  name: string;
+  description: string | null;
+  section: string | null;
+  price: number | null;
+  image: string | null;
+}
+
+/** Loads KEY=VALUE lines from .env.local and .env.taxonomy (git-ignored) without overriding the environment. */
+function loadEnvFiles() {
+  for (const file of ['.env.local', '.env.taxonomy']) {
+    const path = join(ROOT, file);
+    if (!existsSync(path)) continue;
+    for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
+      const match = /^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/.exec(line);
+      if (match && process.env[match[1]] === undefined) process.env[match[1]] = match[2].replace(/^(['"])(.*)\1$/, '$2');
+    }
+  }
+}
+loadEnvFiles();
+
+export function env(name: string, fallback?: string): string {
+  const value = process.env[name] ?? fallback;
+  if (!value) throw new Error(`${name} is not set`);
+  return value;
+}
+
+export function readJson<T>(path: string, fallback: T): T {
+  return existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as T) : fallback;
+}
+
+/** Stable JSON: sorted keys, so regenerated files diff cleanly. */
+export function stableJson(value: Record<string, unknown>): string {
+  const sorted = Object.fromEntries(
+    Object.keys(value)
+      .sort()
+      .map((key) => [key, value[key]]),
+  );
+  return JSON.stringify(sorted, null, 1) + '\n';
+}

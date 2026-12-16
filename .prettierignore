@@ -1,0 +1,8 @@
+.next
+node_modules
+data
+.cache
+package-lock.json
+components/ui
+.impeccable
+assets

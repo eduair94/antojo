@@ -20,6 +20,10 @@ export interface Product {
   mostOrdered: boolean | null;
   image: string | null;
   observedAt: string;
+  /** Pieces the line sells ("x6", "docena" → 6); null when the name does not say. */
+  units?: number | null;
+  /** price / (units ?? 1). */
+  unitPrice?: number | null;
 }
 
 export interface Address {
@@ -121,15 +125,24 @@ export interface Location {
   radiusKm?: number;
 }
 
+export type ProductSort = 'price_asc' | 'price_desc' | 'unit_price_asc' | 'unit_price_desc' | 'distance' | 'discount' | 'newest';
+
 export interface ProductQuery extends Location {
   q?: string;
   match?: 'smart' | 'name' | 'all' | 'menu';
   minPrice?: number;
   maxPrice?: number;
   onSale?: boolean;
+  /** Pieces per line (1-100); a line that does not say counts as 1. */
+  minUnits?: number;
+  maxUnits?: number;
+  /** Words that drop a product when its name contains them ("canela" for sushi rolls). */
+  exclude?: string[];
+  /** Only lines with a photo. */
+  withImage?: boolean;
   vendorId?: string;
   perVendor?: number;
-  sort?: 'price_asc' | 'price_desc' | 'distance' | 'discount' | 'newest';
+  sort?: ProductSort;
   page?: number;
   limit?: number;
 }
@@ -193,14 +206,25 @@ async function get<T>(path: string, params: Params = {}): Promise<T> {
   }
 }
 
-export function searchProducts(query: ProductQuery): Promise<ProductSearch> {
-  return get('/v1/products', {
+/** Filters shared by the product search and its statistics, so both count the same rows. */
+function productFilters(query: ProductQuery): Params {
+  return {
     ...locationParams(query),
     q: query.q,
     match: query.match,
     min_price: query.minPrice,
     max_price: query.maxPrice,
     on_sale: query.onSale,
+    min_units: query.minUnits,
+    max_units: query.maxUnits,
+    exclude: query.exclude?.length ? query.exclude.slice(0, 20).join(',') : undefined,
+    with_image: query.withImage,
+  };
+}
+
+export function searchProducts(query: ProductQuery): Promise<ProductSearch> {
+  return get('/v1/products', {
+    ...productFilters(query),
     vendor_id: query.vendorId,
     per_vendor: query.perVendor,
     sort: query.sort,
@@ -211,12 +235,7 @@ export function searchProducts(query: ProductQuery): Promise<ProductSearch> {
 
 export function priceStats(query: ProductQuery, groupBy: 'none' | 'city' | 'vendor' = 'none'): Promise<{ overall: PriceSummary; groups: PriceGroup[] }> {
   return get('/v1/products/stats', {
-    ...locationParams(query),
-    q: query.q,
-    match: query.match,
-    min_price: query.minPrice,
-    max_price: query.maxPrice,
-    on_sale: query.onSale,
+    ...productFilters(query),
     group_by: groupBy,
   });
 }

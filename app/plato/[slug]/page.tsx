@@ -1,88 +1,81 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { DishView, dishLocationQuery } from '@/components/DishView';
-import { dishByCity, dishLadder, dishSummary } from '@/lib/data';
-import { DISHES, dishBySlug, dishImage } from '@/lib/dishes';
-import { count, cityName, price } from '@/lib/format';
+import { DishView, dishSearchHref } from '@/components/dish/dish-view';
+import { ChipList } from '@/components/layout/chip-list';
+import { SectionHeading } from '@/components/layout/page-header';
+import { dishByCity, dishOffers } from '@/lib/data';
+import { curatedDishes, dishShareImage, getDish } from '@/lib/dish';
+import { cityName, count, price } from '@/lib/format';
 import { montevideoBarrios, zoneSlug } from '@/lib/location';
 
 export const revalidate = 1800;
 
 const MONTEVIDEO = { city: 'montevideo' };
 
+/** Curated dishes are built ahead; classifier dishes render on first visit. */
 export function generateStaticParams() {
-  return DISHES.map((dish) => ({ slug: dish.slug }));
+  return curatedDishes().map((dish) => ({ slug: dish.slug }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const dish = dishBySlug((await params).slug);
+type Params = Promise<{ slug: string }>;
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const dish = getDish((await params).slug);
   if (!dish) return {};
-  const summary = await dishSummary(dish);
+  const offers = await dishOffers(dish, {});
+  const summary = offers.ok ? offers.value.summary : null;
   const numbers = summary && summary.vendors > 0 ? ` ${count(summary.vendors)} lugares en Uruguay, desde ${price(summary.min)}.` : '';
+  const image = dishShareImage(dish);
   return {
     title: `${dish.name}: dónde comer y a qué precio`,
-    description: `Dónde comer ${dish.name.toLowerCase()} en Montevideo y Uruguay, ordenado por precio.${numbers}`,
+    description: `Dónde comer ${dish.name.toLowerCase()} en Uruguay, ordenado por precio.${numbers}`,
     alternates: { canonical: `/plato/${dish.slug}` },
-    openGraph: { images: [{ url: dishImage(dish.slug), width: 800, height: 620, alt: `${dish.name}, imagen ilustrativa` }] },
+    openGraph: image ? { images: [{ url: image.url, alt: image.alt }] } : undefined,
   };
 }
 
-export default async function DishPage({ params }: { params: Promise<{ slug: string }> }) {
-  const dish = dishBySlug((await params).slug);
+export default async function DishPage({ params }: { params: Params }) {
+  const dish = getDish((await params).slug);
   if (!dish) notFound();
 
-  const [summary, ladder, byCity, barrios] = await Promise.all([dishSummary(dish, MONTEVIDEO), dishLadder(dish, MONTEVIDEO, 10), dishByCity(dish), montevideoBarrios()]);
+  // Curated dishes are everyday food: Montevideo is the useful default. Rare
+  // dishes are sold in a handful of places, so the whole country is shown.
+  const local = dish.curated && dish.rarity < 2;
+  const scope = local ? 'en Montevideo' : 'en Uruguay';
+  const [offers, byCity, barrios] = await Promise.all([dishOffers(dish, local ? MONTEVIDEO : {}), dishByCity(dish), local ? montevideoBarrios() : []]);
   const path = `/plato/${dish.slug}`;
+  const cities = byCity.ok ? byCity.value : [];
 
   return (
     <DishView
       dish={dish}
-      scope="en Montevideo"
+      scope={scope}
       path={path}
       crumbs={[
         { name: 'Inicio', href: '/' },
         { name: 'Platos', href: '/platos' },
         { name: dish.name, href: path },
       ]}
-      summary={summary}
-      ladder={ladder}
-      ladderCaption={`Dónde comer ${dish.name.toLowerCase()} en Montevideo, del más barato al más caro`}
-      searchHref={dishLocationQuery(dish, { zona: 'montevideo' })}
+      offers={offers}
+      searchHref={dishSearchHref(dish, local ? 'montevideo' : undefined)}
     >
-      {byCity.ok && byCity.value.length > 1 ? (
-        <section className="hall-section" aria-labelledby="ciudades">
-          <h2 id="ciudades" className="hall-heading">
-            En cada ciudad
-          </h2>
-          <p className="hall-lede">Cuántos lugares venden {dish.name.toLowerCase()} y cuánto cuesta en cada ciudad del país.</p>
-          <ul className="enamel-list">
-            {byCity.value.map((group) => (
-              <li key={group.city}>
-                <Link href={`${path}/${group.city}`}>{cityName(group.city)}</Link>
-                <span className="figure tabular">{price(group.median)}</span>
-                <span className="meta tabular">
-                  {count(group.vendors)} {group.vendors === 1 ? 'lugar' : 'lugares'} · desde {price(group.min)} · mediana {price(group.median)}
-                </span>
-              </li>
-            ))}
-          </ul>
+      {cities.length > 1 ? (
+        <section aria-labelledby="ciudades" className="mb-10">
+          <SectionHeading id="ciudades" title="En cada ciudad" lede={`Cuántos lugares venden ${dish.name.toLowerCase()} y su precio mediano en cada ciudad.`} />
+          <ChipList
+            items={cities.map((group) => ({
+              href: `${path}/${group.city}`,
+              label: cityName(group.city!),
+              meta: `${count(group.vendors)} · ${price(group.median)}`,
+            }))}
+          />
         </section>
       ) : null}
 
       {barrios.length > 0 ? (
-        <section className="hall-section" aria-labelledby="barrios">
-          <h2 id="barrios" className="hall-heading">
-            Por barrio de Montevideo
-          </h2>
-          <p className="hall-lede">Los lugares a menos de 2 km de cada barrio, con la distancia.</p>
-          <ul className="chip-list">
-            {barrios.map((zone) => (
-              <li key={zone.id}>
-                <Link href={`${path}/${zoneSlug(zone)}`}>{zone.name}</Link>
-              </li>
-            ))}
-          </ul>
+        <section aria-labelledby="barrios" className="mb-10">
+          <SectionHeading id="barrios" title="Por barrio de Montevideo" lede="Los lugares a menos de 2 km de cada barrio, con la distancia." />
+          <ChipList items={barrios.map((zone) => ({ href: `${path}/${zoneSlug(zone)}`, label: zone.name }))} />
         </section>
       ) : null}
     </DishView>

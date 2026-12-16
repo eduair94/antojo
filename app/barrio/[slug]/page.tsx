@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ZoneView } from '@/components/ZoneView';
+import { ZoneView } from '@/components/dish/zone-view';
 import { cityName } from '@/lib/format';
 import { zoneBySlug, zoneSlug } from '@/lib/location';
 
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!zone) return {};
   return {
     title: `Dónde comer en ${zone.name} y a qué precio`,
-    description: `Precio de mercado de la milanesa, el chivito, la pizza y más platos a menos de 2 km de ${zone.name}, ${cityName(zone.city)}.`,
+    description: `Precio de la milanesa, el chivito, la pizza y más platos a menos de 2 km de ${zone.name}, ${cityName(zone.city)}.`,
     alternates: { canonical: `/barrio/${zoneSlug(zone)}` },
   };
 }

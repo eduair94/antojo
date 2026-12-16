@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Board } from '@/components/Board';
-import { Breadcrumbs } from '@/components/Breadcrumbs';
+import { Breadcrumbs } from '@/components/layout/breadcrumbs';
+import { PageHeader, SectionHeading } from '@/components/layout/page-header';
+import { Button } from '@/components/ui/button';
 import { overview } from '@/lib/catalog';
 import { attempt, dishSummary } from '@/lib/data';
-import { dishBySlug } from '@/lib/dishes';
+import { getDish } from '@/lib/dish';
 import { count, price, seen } from '@/lib/format';
 import { SITE } from '@/lib/site';
 
@@ -20,7 +21,7 @@ const SAMPLE = ['milanesa-napolitana', 'chivito-al-pan', 'pizza-muzzarella', 'ha
 const MONTEVIDEO = { city: 'montevideo' };
 
 export default async function BusinessPage() {
-  const dishes = SAMPLE.map((slug) => dishBySlug(slug)!);
+  const dishes = SAMPLE.map((slug) => getDish(slug)!);
   const [totals, summaries] = await Promise.all([attempt(() => overview()), Promise.all(dishes.map((dish) => dishSummary(dish, MONTEVIDEO)))]);
 
   return (
@@ -31,67 +32,80 @@ export default async function BusinessPage() {
           { name: 'Para negocios', href: '/negocios' },
         ]}
       />
-      <div className="page">
-        <Board aria-labelledby="titulo">
-          <h1 id="titulo" className="board-title">
-            ¿A cuánto lo vende tu competencia?
-          </h1>
-          <p className="board-intro">
-            Antes de cambiar un precio, mirá cuánto cobran los demás por el mismo plato en tu barrio.
-            {totals.ok
-              ? ` Hoy tenemos ${count(totals.value.products)} productos con precio de ${count(totals.value.vendorsWithMenu)} cartas, y ${count(totals.value.priceChanges)} cambios de precio anotados. Última carta leída: ${seen(totals.value.lastMenuObservedAt).replace('visto ', '')}.`
-              : ''}
-          </p>
+      <PageHeader
+        title="¿A cuánto lo vende tu competencia?"
+        lede={`Antes de cambiar un precio, mirá cuánto cobran los demás por el mismo plato en tu barrio.${
+          totals.ok
+            ? ` Hoy tenemos ${count(totals.value.products)} productos con precio de ${count(totals.value.vendorsWithMenu)} cartas, y ${count(totals.value.priceChanges)} cambios de precio anotados. Última carta leída: ${seen(totals.value.lastMenuObservedAt).replace('visto ', '')}.`
+            : ''
+        }`}
+      />
 
-          <section className="board-section" aria-labelledby="mercado">
-            <h2 id="mercado">Precio de mercado en Montevideo</h2>
-            <p>La mediana es el precio del medio: la mitad de los lugares cobra menos y la otra mitad, más.</p>
-            <ul className="enamel-list">
-              {dishes.map((dish, index) => {
-                const summary = summaries[index];
-                return (
-                  <li key={dish.slug}>
-                    <Link href={`/plato/${dish.slug}/montevideo`}>{dish.name}</Link>
-                    <span className="figure tabular">{price(summary?.median)}</span>
-                    <span className="meta tabular">
-                      {summary && summary.vendors > 0 ? `${count(summary.vendors)} lugares · de ${price(summary.min)} a ${price(summary.max)}` : 'Sin precios recientes'}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
+      <section aria-labelledby="mercado" className="mb-12">
+        <SectionHeading id="mercado" title="Precio de mercado en Montevideo" lede="La mediana es el precio del medio: la mitad de los lugares cobra menos y la otra mitad, más." />
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {dishes.map((dish, index) => {
+            const summary = summaries[index];
+            return (
+              <li key={dish.slug}>
+                <Link
+                  href={`/plato/${dish.slug}/montevideo`}
+                  className="flex h-full flex-col gap-1 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                >
+                  <span className="font-bold">{dish.name}</span>
+                  <span className="tabular text-2xl font-bold text-primary">{price(summary?.median)}</span>
+                  <span className="tabular text-sm text-muted-foreground">
+                    {summary && summary.vendors > 0 ? `${count(summary.vendors)} lugares · de ${price(summary.min)} a ${price(summary.max)}` : 'Sin precios recientes'}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
 
-          <section className="board-section" aria-labelledby="usos">
-            <h2 id="usos">Qué podés mirar</h2>
-            <div className="prose">
-              <p>
-                <strong>Tu plato en tu barrio.</strong> Cada plato tiene una página por barrio de Montevideo y por ciudad, con los lugares a menos de 2 km ordenados por precio.
-                Empezá por <Link href="/barrios">tu barrio</Link>.
-              </p>
-              <p>
-                <strong>Cómo se mueven los precios.</strong> Volvemos a leer las cartas seguido y anotamos cada cambio. En <Link href="/subas">subas y bajas</Link> ves quién subió
-                qué y cuánto.
-              </p>
-              <p>
-                <strong>La carta de cada local.</strong> Cada local tiene su página con la carta completa, sus precios y sus cambios de precio.
-              </p>
-            </div>
-          </section>
-
-          <section className="board-section" aria-labelledby="api">
-            <h2 id="api">Los mismos datos, por API</h2>
-            <p>
-              Búsqueda de productos con filtros por ubicación, precio y descuento, estadísticas por ciudad o por local, cartas completas y cambios de precio, en JSON. La
-              documentación es pública (OpenAPI).
+      <section aria-labelledby="usos" className="mb-12">
+        <SectionHeading id="usos" title="Qué podés mirar" />
+        <div className="grid gap-4 md:grid-cols-3">
+          <div className="rounded-xl border border-border bg-card p-5">
+            <h3 className="mb-1 font-bold">Tu plato en tu barrio</h3>
+            <p className="text-muted-foreground">
+              Cada plato tiene una página por barrio de Montevideo y por ciudad, con los lugares a menos de 2 km ordenados por precio. Empezá por{' '}
+              <Link href="/barrios" className="text-primary underline underline-offset-4">
+                tu barrio
+              </Link>
+              .
             </p>
-            <p className="board-foot">
-              <span>Especificación OpenAPI en menuapi.digitalshopuy.com/openapi.json.</span>
-              <a href={SITE.apiDocs}>Ver la documentación de la API</a>
+          </div>
+          <div className="rounded-xl border border-border bg-card p-5">
+            <h3 className="mb-1 font-bold">Cómo se mueven los precios</h3>
+            <p className="text-muted-foreground">
+              Volvemos a leer las cartas seguido y anotamos cada cambio. En{' '}
+              <Link href="/subas" className="text-primary underline underline-offset-4">
+                subas y bajas
+              </Link>{' '}
+              ves quién subió qué y cuánto.
             </p>
-          </section>
-        </Board>
-      </div>
+          </div>
+          <div className="rounded-xl border border-border bg-card p-5">
+            <h3 className="mb-1 font-bold">La carta de cada local</h3>
+            <p className="text-muted-foreground">Cada local tiene su página con la carta completa, sus fotos, sus precios y sus cambios de precio.</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="api" className="mb-4 rounded-2xl bg-primary p-6 text-primary-foreground sm:p-8">
+        <h2 id="api" className="text-2xl font-bold">
+          Los mismos datos, por API
+        </h2>
+        <p className="mt-2 max-w-2xl text-primary-foreground/85">
+          Búsqueda de productos con filtros por ubicación, precio, unidades y descuento, estadísticas por ciudad o por local, cartas completas y cambios de precio, en JSON. La
+          documentación es pública (OpenAPI).
+        </p>
+        <Button variant="secondary" className="mt-4" asChild>
+          <a href={SITE.apiDocs}>Ver la documentación de la API</a>
+        </Button>
+      </section>
     </>
   );
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ZoneView } from '@/components/ZoneView';
+import { ZoneView } from '@/components/dish/zone-view';
 import { allZones, zoneBySlug } from '@/lib/location';
 
 export const revalidate = 1800;

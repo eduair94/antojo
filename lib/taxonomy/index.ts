@@ -1,0 +1,92 @@
+import 'server-only';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { normalize, productKey } from '../text';
+import { NON_DISH_CATEGORIES, type CategorySlug, type Classification, type CuisineSlug, type DietSlug, type DishEntry, type Rarity } from './schema';
+
+/**
+ * The dish taxonomy built by scripts/taxonomy (Claude Haiku labels every
+ * product name of the catalog). Read once per server instance from
+ * data/taxonomy/*.json, which next.config.ts ships with every route.
+ */
+
+const DIR = join(process.cwd(), 'data', 'taxonomy');
+
+function load<T>(file: string, fallback: T): T {
+  try {
+    return JSON.parse(readFileSync(join(DIR, file), 'utf8')) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+let dishesCache: DishEntry[] | null = null;
+let namesCache: Record<string, Classification> | null = null;
+let bySlugCache: Map<string, DishEntry> | null = null;
+let byKeyCache: Map<string, DishEntry> | null = null;
+
+export function taxonomyDishes(): DishEntry[] {
+  dishesCache ??= load<DishEntry[]>('dishes.json', []);
+  return dishesCache;
+}
+
+function names(): Record<string, Classification> {
+  namesCache ??= load<Record<string, Classification>>('names.json', {});
+  return namesCache;
+}
+
+export function taxonomyDish(slug: string): DishEntry | undefined {
+  bySlugCache ??= new Map(taxonomyDishes().map((dish) => [dish.slug, dish]));
+  return bySlugCache.get(slug);
+}
+
+/** Classification of a product name, if the classifier has seen it. */
+export function classify(productName: string): Classification | undefined {
+  return names()[productKey(productName)];
+}
+
+/** The canonical dish a product name belongs to. */
+export function dishOfProduct(productName: string): DishEntry | undefined {
+  if (!byKeyCache) {
+    byKeyCache = new Map();
+    for (const dish of taxonomyDishes()) for (const key of dish.names) byKeyCache.set(key, dish);
+  }
+  return byKeyCache.get(productKey(productName));
+}
+
+/** False for add-ons, drinks, groceries and non-food rows ("Agregá huevo frito", "Bolsa"). Unknown names pass. */
+export function isDishProduct(productName: string): boolean {
+  const label = classify(productName);
+  return !label || (label.dish !== null && !NON_DISH_CATEGORIES.has(label.category));
+}
+
+export interface DishFilter {
+  q?: string;
+  category?: CategorySlug;
+  cuisine?: CuisineSlug;
+  minRarity?: Rarity;
+  diet?: DietSlug;
+  minVendors?: number;
+}
+
+/** Dishes of the index matching a filter, most places first (rarest first when asking for rare ones). */
+export function findDishes(filter: DishFilter, limit = 48): DishEntry[] {
+  const needle = filter.q ? normalize(filter.q) : null;
+  const matches = taxonomyDishes().filter(
+    (dish) =>
+      (!filter.category || dish.category === filter.category) &&
+      (!filter.cuisine || dish.cuisine === filter.cuisine) &&
+      (filter.minRarity == null || dish.rarity >= filter.minRarity) &&
+      (!filter.diet || dish.diets.includes(filter.diet)) &&
+      dish.vendors >= (filter.minVendors ?? 1) &&
+      (!needle || normalize(dish.name).includes(needle) || dish.names.some((key) => key.includes(needle))),
+  );
+  if (needle) {
+    // Names that start with the query first ("ramen" before "ensalada con fideos de ramen").
+    const starts = (dish: DishEntry) => (normalize(dish.name).startsWith(needle) ? 0 : 1);
+    matches.sort((a, b) => starts(a) - starts(b) || b.vendors - a.vendors);
+  } else if (filter.minRarity != null && filter.minRarity >= 2) {
+    matches.sort((a, b) => b.rarity - a.rarity || b.vendors - a.vendors);
+  }
+  return matches.slice(0, limit);
+}

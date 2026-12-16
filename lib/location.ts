@@ -52,12 +52,7 @@ export async function placeFromParams(params: Record<string, string | string[] |
   const radius = Number(one('radio'));
   const radiusKm = RADII.has(radius) ? radius : undefined;
 
-  const lat = Number(one('lat'));
-  const lng = Number(one('lng'));
-  if (Number.isFinite(lat) && Number.isFinite(lng) && lat < -30 && lat > -35.2 && lng < -53 && lng > -58.6) {
-    return { location: { lat, lng, radiusKm: radiusKm ?? 3 }, label: 'cerca tuyo', hasPoint: true };
-  }
-
+  // A chosen zone beats a point: the search form keeps lat/lng and adds zona only when one is picked.
   const zoneParam = one('zona');
   if (zoneParam) {
     const zone = await zoneBySlug(zoneParam);
@@ -66,6 +61,12 @@ export async function placeFromParams(params: Record<string, string | string[] |
       return { location: { zone: zone.id, radiusKm: radiusKm ?? 2 }, label: zoneLabel(zone), hasPoint: true, zoneId: zone.id };
     }
   }
+  const lat = Number(one('lat'));
+  const lng = Number(one('lng'));
+  if (Number.isFinite(lat) && Number.isFinite(lng) && lat < -30 && lat > -35.2 && lng < -53 && lng > -58.6) {
+    return { location: { lat, lng, radiusKm: radiusKm ?? 3 }, label: 'cerca tuyo', hasPoint: true };
+  }
+
   return { location: { city: 'montevideo' }, label: 'Montevideo', hasPoint: false, zoneId: 'montevideo' };
 }
 

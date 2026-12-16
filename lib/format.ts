@@ -83,10 +83,18 @@ export function weekdays(days: string[]): string {
 export function thumbnail(url: string, cssPixels: number): string {
   try {
     const parsed = new URL(url);
-    if (parsed.hostname !== 'pedidosya.dhmedia.io' || parsed.search) return url;
-    parsed.search = `?width=${cssPixels * 2}&quality=75`;
+    if (parsed.hostname !== 'pedidosya.dhmedia.io') return url;
+    parsed.searchParams.set('width', String(cssPixels * 2));
+    parsed.searchParams.set('quality', '75');
     return parsed.toString();
   } catch {
     return url;
   }
+}
+
+/** "x6 · $100 c/u" when the line sells several pieces; null for a single item or when the menu does not say. */
+export function perUnit(product: { units?: number | null; unitPrice?: number | null; price: number | null }): string | null {
+  if (!product.units || product.units <= 1) return null;
+  const each = product.unitPrice ?? (product.price != null ? product.price / product.units : null);
+  return `x${product.units} · ${price(each)} c/u`;
 }

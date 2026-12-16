@@ -1,0 +1,69 @@
+import Anthropic from '@anthropic-ai/sdk';
+import { env } from './common';
+
+/**
+ * Claude Haiku: the cheapest model, enough for labelling menu items.
+ * Keys come from a pool ("label=key,label=key" in CLAUDE_CREDIT_KEYS, or a
+ * single ANTHROPIC_API_KEY); a key out of credits or rejected is skipped.
+ */
+export const MODEL = 'claude-haiku-5-5';
+
+interface PooledKey {
+  label: string;
+  client: Anthropic;
+}
+
+function pool(): PooledKey[] {
+  const raw = process.env.CLAUDE_CREDIT_KEYS;
+  if (raw) {
+    return raw
+      .split(',')
+      .map((entry) => entry.trim())
+      .filter(Boolean)
+      .map((entry, index) => {
+        const [label, key] = entry.includes('=') ? [entry.slice(0, entry.indexOf('=')), entry.slice(entry.indexOf('=') + 1)] : [`key${index}`, entry];
+        return { label, client: new Anthropic({ apiKey: key, maxRetries: 4 }) };
+      });
+  }
+  return [{ label: 'default', client: new Anthropic({ apiKey: env('ANTHROPIC_API_KEY'), maxRetries: 4 }) }];
+}
+
+const keys = pool();
+const dead = new Set<string>();
+
+/** True when the key itself cannot be used (no credits, revoked): try the next one. */
+function keyIsDead(error: unknown): boolean {
+  if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError) return true;
+  if (error instanceof Anthropic.APIError && (error.status === 402 || (error.status === 400 && /credit balance/i.test(error.message)))) return true;
+  return false;
+}
+
+/** Runs a request with the current key; on a dead key moves to the next one. */
+export async function withClaude<T>(work: (client: Anthropic) => Promise<T>): Promise<T> {
+  for (const key of keys) {
+    if (dead.has(key.label)) continue;
+    try {
+      return await work(key.client);
+    } catch (error) {
+      if (!keyIsDead(error)) throw error;
+      if (!dead.has(key.label)) console.warn(`[claude] key "${key.label}" unusable (${(error as Error).message.slice(0, 80)}), skipping it`);
+      dead.add(key.label);
+    }
+  }
+  throw new Error('No Claude key in the pool can answer');
+}
+
+/** Runs `work` over `items` with at most `limit` in flight. */
+export async function mapLimit<T, R>(items: T[], limit: number, work: (item: T, index: number) => Promise<R>): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(limit, items.length) }, async () => {
+      while (next < items.length) {
+        const index = next++;
+        results[index] = await work(items[index], index);
+      }
+    }),
+  );
+  return results;
+}

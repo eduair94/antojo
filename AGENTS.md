@@ -1,0 +1,45 @@
+# Working on Antojo
+
+Read `README.md` for what the site is and how it runs. This file is the short list of rules for editing it, written for coding agents and people alike.
+
+## Where things go
+
+- **Pages** (`app/**/page.tsx`) only load data and compose components. No styling systems, no data shaping beyond a few lines. Every page exports `revalidate = 1800` unless it is per-request (`/buscar`).
+- **Data access** lives in `lib/`. `lib/catalog.ts` is the only module that calls the catalog API (server-only). `lib/data.ts` turns catalog answers into what pages show (`dishOffers`, `dishByCity`, `comparableChanges`), always through `attempt()` so a catalog outage renders a notice instead of an error page.
+- **The dish model** is `lib/dish.ts`: `getDish(slug)` merges a curated dish (`lib/dishes.ts`, hand-written query and illustration) with the AI taxonomy (`lib/taxonomy`). Use `Dish` everywhere; never read `data/taxonomy/*.json` from a component.
+- **Search URLs** are modelled in `lib/search.ts` (pure, tested). Add a filter there first (parse, href, active chip), then to `components/search/search-filters.tsx`, then to the query in `app/buscar/page.tsx`.
+- **Components**: `components/ui` holds shadcn primitives. Add new ones with `npx shadcn@latest add <name>` and fix the generated import to `@/lib/utils` if needed. Product components go in the folder of their domain (`dish`, `search`, `vendor`, `layout`, `gallery`, `analytics`). Reuse before writing: `PageHeader`, `SectionHeading`, `Notice`, `Stat`, `ChipList`, `DishGrid`, `DishCollection`, `OfferList`, `PhotoStrip`.
+- **Client components** only when the browser is needed (gallery, search box, filters sheet, menu filter, analytics). Keep them small and pass serializable props; never pass functions from server components.
+
+## Styling
+
+- Tailwind utilities with the theme tokens in `app/globals.css` (`bg-primary`, `text-muted-foreground`, `text-ember`, `bg-gilt`, `font-display`, `font-heading`). No hex colors in components, no new CSS files.
+- Touch targets at least 40 px (`h-10`) for anything tappable. Text never below 12 px.
+- Contrast: body text uses `text-foreground` or `text-muted-foreground` at full opacity. Links inside text are underlined.
+- Use `cn()` from `@/lib/utils` to merge classes.
+
+## Accessibility and UX
+
+- One `h1` per page; headings do not skip levels (`DishGrid`/`DishCollection` take `headingLevel`).
+- Forms are plain GET forms that work without JavaScript; filters are URL parameters.
+- Every image has an `alt` (empty when decorative and the text says the same). Restaurant photos load with `loading="lazy"` through `thumbnail()`.
+- Animations respect `prefers-reduced-motion` (global rule in `globals.css`).
+
+## Analytics
+
+- Events are typed in `lib/analytics.ts`; add a new one there before using it. Never send coordinates, free text other than the search term, or personal data.
+
+## Taxonomy
+
+- `npm run taxonomy` refreshes everything; only new product names are sent to Claude Haiku. Keys and credits: `.env.taxonomy` (git-ignored).
+- Wrong label for one dish: add it to `data/taxonomy/overrides.json` and run `npm run taxonomy:index`.
+- Wrong labels for a family of names (a regional word the model misreads): fix the glossary in `scripts/taxonomy/classify.ts`, then `npm run taxonomy:classify -- --redo "<regex>"` and `npm run taxonomy:index`.
+- `.cache/` (the raw catalog dump) never goes into git.
+
+## Before shipping
+
+```bash
+npm run format:check && npm run typecheck && npm test && npm run build
+```
+
+The build must pass without `CATALOG_API_KEY` (CI has none). Update `README.md` and this file when you add a route, a folder or a convention.
