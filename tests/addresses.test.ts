@@ -7,6 +7,8 @@ import {
   MAX_ADDRESSES,
   mergeBooks,
   parseBook,
+  resolveSync,
+  toStored,
   removeAddress,
   saveAddress,
   selectAddress,
@@ -56,6 +58,15 @@ describe('address book', () => {
     ]);
     expect(merged.selectedId).toBe('a');
     expect(mergeBooks(local, EMPTY_BOOK).selectedId).toBe('b');
+  });
+
+  it('merges on the first sync of a device and follows the account afterwards', () => {
+    const local = { items: [trabajo], selectedId: 'b' };
+    const remote = { items: [casa], selectedId: 'a' };
+    expect(resolveSync(local, remote, true).items.map((item) => item.id)).toEqual(['b', 'a']);
+    expect(resolveSync(local, remote, false)).toEqual(remote);
+    expect(resolveSync(local, null, false)).toEqual(local);
+    expect(toStored({ items: [{ ...trabajo, area: undefined }], selectedId: null }).items[0]).not.toHaveProperty('area');
   });
 
   it('turns an address into search parameters and recognizes its point', () => {

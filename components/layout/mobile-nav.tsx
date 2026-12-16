@@ -4,6 +4,7 @@ import { Menu } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { AccountPanel } from '@/components/auth/account';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { SITE } from '@/lib/site';
@@ -52,6 +53,9 @@ export function MobileNav() {
             })}
           </ul>
         </nav>
+        <section aria-label="Tu cuenta" className="mt-auto border-t border-border p-4">
+          <AccountPanel />
+        </section>
       </SheetContent>
     </Sheet>
   );

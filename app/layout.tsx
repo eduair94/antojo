@@ -6,6 +6,7 @@ import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { MotionProvider } from '@/components/motion/motion-provider';
 import { AddressProvider } from '@/components/address/address-provider';
+import { AuthBoot } from '@/components/auth/account';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { SITE } from '@/lib/site';
 import './globals.css';
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </main>
               <SiteFooter />
               <BottomNav />
+              <AuthBoot />
             </TooltipProvider>
           </AddressProvider>
         </MotionProvider>

@@ -10,7 +10,7 @@ Live site: https://antojo.cambio-uruguay.com (the old `antojo.digitalshopuy.com`
 
 Prices come from the public online menus of restaurants in Uruguay, read periodically and served by a separate catalog API ([OpenAPI docs](https://menuapi.digitalshopuy.com/docs)). Antojo has no affiliation with any delivery app or restaurant. Prices can be out of date: every row shows when it was seen.
 
-Delivery addresses stay in the visitor's browser. Street search uses [OpenStreetMap](https://www.openstreetmap.org/copyright) through Nominatim, via the site's own cached route `/api/direcciones`. A delivery search shows places within 3 km of the address: the catalog has no delivery zones, so the restaurant confirms delivery when ordering.
+Delivery addresses stay in the visitor's browser, and in their account when they sign in with Google (Firebase Auth and Firestore, rules in `firestore.rules`). Street search uses [OpenStreetMap](https://www.openstreetmap.org/copyright) through Nominatim, via the site's own cached route `/api/direcciones`. A delivery search shows places within 3 km of the address: the catalog has no delivery zones, so the restaurant confirms delivery when ordering.
 
 Curated dish pictures are AI-generated reference illustrations and are labelled as such. Photos inside listings and galleries belong to each restaurant. Dish descriptions written by the classifier say so on the page.
 
@@ -20,6 +20,7 @@ Curated dish pictures are AI-generated reference illustrations and are labelled 
 - [Tailwind CSS](https://tailwindcss.com) v4 and [shadcn/ui](https://ui.shadcn.com) (Radix) components in `components/ui`. Theme tokens (oklch) in `app/globals.css`.
 - [Motion](https://motion.dev) for animations (lazy `domAnimation` bundle, reduced motion respected).
 - Gallery: shadcn Carousel (Embla) inside a Dialog; search suggestions: cmdk.
+- [Firebase](https://firebase.google.com) Auth (Google sign-in) and Firestore lite, imported only when a visitor signs in.
 - Analytics: Vercel Web Analytics, plus Google Analytics 4 when `NEXT_PUBLIC_GA_ID` is set. Coordinates are stripped from every reported URL.
 - Dish taxonomy: Claude Haiku 5.5 with structured outputs (`scripts/taxonomy`), output committed as JSON in `data/taxonomy`.
 - Tests: Vitest (`tests/`), unit tests for the pure modules.
@@ -62,6 +63,7 @@ components/ui        shadcn primitives (generated; edit only to change the desig
 components/layout    header, nav (desktop, mobile sheet, bottom tab bar), footer, breadcrumbs, page headers, chip lists, JSON-LD
 components/motion    motion provider and reveal-on-scroll helpers
 components/address   delivery addresses: browser store, address dialog, header button, delivery pill
+components/auth      Google sign-in (Firebase, loaded on demand) and the account copy of the addresses
 components/dish      dish cards, dish explorer (in-page filters), offer list, dish and zone views, photo strip, price changes
 components/gallery   photo lightbox (one photo at a time, swipe/arrows/keys)
 components/search    search box with suggestions, filters form (basic + advanced), quick filter pills, filter sheet, locate button

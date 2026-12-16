@@ -1,6 +1,7 @@
 import { Search } from 'lucide-react';
 import Link from 'next/link';
 import { AddressButton } from '@/components/address/address-button';
+import { AccountMenu } from '@/components/auth/account';
 import { SearchBox } from '@/components/search/search-box';
 import { Button } from '@/components/ui/button';
 import { SITE } from '@/lib/site';
@@ -16,8 +17,8 @@ export function Wordmark() {
 }
 
 /**
- * Sticky header: wordmark, search (desktop), delivery address, main navigation.
- * On phones a sheet holds the navigation and the address gets its own row.
+ * Sticky header: wordmark, search (desktop), delivery address, main navigation, account.
+ * On phones a sheet holds the navigation and the account, and the address gets its own row.
  */
 export function SiteHeader() {
   return (
@@ -29,6 +30,7 @@ export function SiteHeader() {
         <nav aria-label="Principal" className="ml-auto hidden lg:block">
           <NavLinks />
         </nav>
+        <AccountMenu className="hidden md:inline-flex" />
         <div className="ml-auto flex items-center gap-1 lg:hidden">
           <Button variant="ghost" size="icon" asChild className="md:hidden">
             <Link href="/buscar" aria-label="Buscar un plato">

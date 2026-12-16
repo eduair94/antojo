@@ -1,0 +1,23 @@
+rules_version = '2';
+
+// Firestore rules of the Firebase project cambiouruguay-d69e9, shared with
+// Cambio Uruguay (which uses its Auth only, not Firestore, as of 2026-12-16).
+// These are the project's whole ruleset: deploying them replaces any other
+// rules, so merge first if another app starts using Firestore there.
+// Deploy: scripts/deploy-firestore-rules.sh
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Antojo: each signed-in visitor reads and writes only their own address book.
+    match /antojo_users/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['items', 'selectedId', 'updatedAt'])
+        && request.resource.data.items is list
+        && request.resource.data.items.size() <= 8
+        && (request.resource.data.selectedId == null || request.resource.data.selectedId is string)
+        && request.resource.data.updatedAt is timestamp;
+    }
+    // Everything else stays closed.
+  }
+}

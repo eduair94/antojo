@@ -113,6 +113,22 @@ export function mergeBooks(local: AddressBook, remote: AddressBook): AddressBook
 }
 
 /**
+ * The book to keep after reading the account's. The first time an account
+ * syncs on this device, both lists merge (addresses saved before signing in
+ * are kept). After that the account is the truth, so an address deleted on
+ * another device does not come back from this one's older copy.
+ */
+export function resolveSync(local: AddressBook, remote: AddressBook | null, firstSyncHere: boolean): AddressBook {
+  if (!remote) return local;
+  return firstSyncHere ? mergeBooks(local, remote) : remote;
+}
+
+/** What the account stores: plain values only (Firestore refuses undefined fields). */
+export function toStored(book: AddressBook): { items: Address[]; selectedId: string | null } {
+  return { items: book.items.map((item) => JSON.parse(JSON.stringify(item)) as Address), selectedId: book.selectedId };
+}
+
+/**
  * Search parameters for "deliver to this address": the point (4 decimals,
  * about 10 m, enough for a 3 km circle) and the delivery flag.
  */

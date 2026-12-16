@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { track } from '@/lib/analytics';
 import { ADDRESS_LABELS, addressKind, DELIVERY_RADIUS_KM, newAddressId, type Address } from '@/lib/addresses';
 import { cn } from '@/lib/utils';
+import { AccountPanel } from '@/components/auth/account';
 import { useAddressBook } from './address-store';
 
 interface Place {
@@ -60,9 +61,7 @@ export function AddressDialog({
       <DialogContent showCloseButton={false} className="max-h-[90dvh] gap-5 overflow-y-auto p-5 sm:max-w-md">
         <DialogHeader className="pr-10">
           <DialogTitle className="font-heading text-xl">{adding || empty ? 'Agregar dirección' : '¿A dónde te lo envían?'}</DialogTitle>
-          <DialogDescription>
-            Mostramos los locales a menos de {DELIVERY_RADIUS_KM} km, la distancia a la que suelen enviar. Tus direcciones se guardan en este dispositivo.
-          </DialogDescription>
+          <DialogDescription>Mostramos los locales a menos de {DELIVERY_RADIUS_KM} km, la distancia a la que suelen enviar.</DialogDescription>
         </DialogHeader>
         <DialogClose asChild>
           <Button variant="ghost" size="icon" className="absolute top-3 right-3" aria-label="Cerrar">
@@ -136,6 +135,9 @@ export function AddressDialog({
             </div>
           </>
         )}
+        <div className="border-t border-border pt-4">
+          <AccountPanel />
+        </div>
       </DialogContent>
     </Dialog>
   );
