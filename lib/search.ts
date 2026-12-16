@@ -52,6 +52,8 @@ export interface SearchState {
   zona?: string;
   lat?: string;
   lng?: string;
+  /** The point is the visitor's delivery address: only places within delivery distance. */
+  envio: boolean;
   radio?: string;
   min?: number;
   max?: number;
@@ -85,11 +87,14 @@ export function parseSearch(params: Params): SearchState {
   // A chosen zone beats a remembered point: the form keeps lat/lng hidden
   // and only sends zona when the visitor picks one.
   const zona = one(params, 'zona');
+  const lat = zona ? undefined : one(params, 'lat');
+  const lng = zona ? undefined : one(params, 'lng');
   return {
     q: one(params, 'q')?.slice(0, 80),
     zona,
-    lat: zona ? undefined : one(params, 'lat'),
-    lng: zona ? undefined : one(params, 'lng'),
+    lat,
+    lng,
+    envio: Boolean(lat && lng) && one(params, 'envio') === '1',
     radio: radius && (RADII as readonly number[]).includes(Number(radius)) ? radius : undefined,
     min: money(one(params, 'min')),
     max: money(one(params, 'max')),
@@ -123,6 +128,7 @@ export function searchHref(state: SearchState, overrides: Partial<Record<keyof S
     zona: state.zona,
     lat: state.lat,
     lng: state.lng,
+    envio: state.envio,
     radio: state.radio,
     min: state.min,
     max: state.max,
@@ -158,7 +164,7 @@ export function activeFilters(state: SearchState, placeLabel: string | undefined
   const items: ActiveFilter[] = [];
   const add = (key: keyof SearchState, label: string, overrides: Parameters<typeof searchHref>[1] = { [key]: undefined }) =>
     items.push({ key, label, removeHref: searchHref(state, overrides) });
-  if (state.lat && state.lng) add('lat', 'Cerca tuyo', { lat: undefined, lng: undefined });
+  if (state.lat && state.lng) add('lat', state.envio ? 'Envío a tu dirección' : 'Cerca tuyo', { lat: undefined, lng: undefined, envio: undefined });
   else if (state.zona && placeLabel) add('zona', placeLabel);
   if (state.radio) add('radio', `${state.radio} km`);
   if (state.min) add('min', `Desde $${state.min}`);

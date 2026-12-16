@@ -87,7 +87,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const filters = activeFilters(state, place.zoneId ? place.label : undefined);
   // The quick pills already show (and toggle) these; the chips list the rest.
   const chips = filters.filter(
-    (filter) => !['oferta', 'foto', 'rareza'].includes(filter.key) && !(filter.key === 'max' && (QUICK_MAX_PRICES as readonly number[]).includes(state.max ?? -1)),
+    (filter) =>
+      !['oferta', 'foto', 'rareza'].includes(filter.key) &&
+      !(filter.key === 'lat' && state.envio) &&
+      !(filter.key === 'max' && (QUICK_MAX_PRICES as readonly number[]).includes(state.max ?? -1)),
   );
   const formProps = { state, sort, hasPoint: place.hasPoint, zoneValue: state.zona ?? (state.lat ? undefined : 'montevideo'), zoneGroups };
   const title = state.q ? `${state.q[0].toUpperCase()}${state.q.slice(1)}` : 'Buscar un plato';
@@ -106,10 +109,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           <SearchBox
             defaultValue={state.q}
             autoFocus={!state.q}
+            deliverToAddress={false}
             hidden={{
               zona: state.zona,
               lat: state.lat,
               lng: state.lng,
+              envio: state.envio ? '1' : undefined,
               radio: state.radio,
               min: state.min?.toString(),
               max: state.max?.toString(),
@@ -132,9 +137,16 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-sm text-muted-foreground">
-              En <strong className="text-foreground">{place.label}</strong>
-            </p>
+            {place.delivery ? (
+              <p className="text-sm text-muted-foreground">
+                A menos de <strong className="text-foreground">{place.location.radiusKm} km de tu dirección</strong>, la distancia a la que suelen enviar. Cada local confirma el
+                envío al pedir.
+              </p>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                En <strong className="text-foreground">{place.label}</strong>
+              </p>
+            )}
             {chips.length > 0 ? (
               <ul className="flex flex-wrap gap-2" aria-label="Filtros aplicados">
                 {chips.map((filter, index) => (

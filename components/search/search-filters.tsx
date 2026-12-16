@@ -69,13 +69,14 @@ export function SearchFilters({ state, sort, hasPoint, zoneValue, zoneGroups, id
         <>
           <input type="hidden" name="lat" value={state.lat} />
           <input type="hidden" name="lng" value={state.lng} />
+          {state.envio ? <input type="hidden" name="envio" value="1" /> : null}
         </>
       ) : null}
 
       <Group title="Dónde">
         <Field id={id('zona')} label="Barrio o ciudad">
           <NativeSelect id={id('zona')} name="zona" defaultValue={state.lat ? '' : (zoneValue ?? '')}>
-            {state.lat ? <option value="">Cerca tuyo</option> : null}
+            {state.lat ? <option value="">{state.envio ? 'Tu dirección' : 'Cerca tuyo'}</option> : null}
             {zoneGroups.map((group) => (
               <optgroup key={group.label} label={group.label}>
                 {group.options.map((option) => (
@@ -196,7 +197,7 @@ export function SearchFilters({ state, sort, hasPoint, zoneValue, zoneGroups, id
           Aplicar
         </Button>
         <Button variant="ghost" asChild>
-          <Link href={searchHref({ q: state.q, foto: false, oferta: false, pagina: 1 })}>Limpiar</Link>
+          <Link href={searchHref({ q: state.q, envio: false, foto: false, oferta: false, pagina: 1 })}>Limpiar</Link>
         </Button>
       </div>
     </TrackedFilterForm>

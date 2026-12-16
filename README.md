@@ -10,6 +10,8 @@ Live site: https://antojo.cambio-uruguay.com (the old `antojo.digitalshopuy.com`
 
 Prices come from the public online menus of restaurants in Uruguay, read periodically and served by a separate catalog API ([OpenAPI docs](https://menuapi.digitalshopuy.com/docs)). Antojo has no affiliation with any delivery app or restaurant. Prices can be out of date: every row shows when it was seen.
 
+Delivery addresses stay in the visitor's browser. Street search uses [OpenStreetMap](https://www.openstreetmap.org/copyright) through Nominatim, via the site's own cached route `/api/direcciones`. A delivery search shows places within 3 km of the address: the catalog has no delivery zones, so the restaurant confirms delivery when ordering.
+
 Curated dish pictures are AI-generated reference illustrations and are labelled as such. Photos inside listings and galleries belong to each restaurant. Dish descriptions written by the classifier say so on the page.
 
 ## Stack
@@ -55,16 +57,17 @@ Without a catalog key the site still builds: pages render a "no pudimos leer los
 ```
 app/                 routes: /, /buscar, /platos, /exoticos, /categoria/[slug], /cocina/[slug],
                      /plato/[slug], /plato/[slug]/[zona], /local/[id], /barrios, /barrio/[slug],
-                     /ciudad/[slug], /subas, /negocios, /sugerencias.json
+                     /ciudad/[slug], /subas, /negocios, /sugerencias.json, /api/direcciones
 components/ui        shadcn primitives (generated; edit only to change the design system)
 components/layout    header, nav (desktop, mobile sheet, bottom tab bar), footer, breadcrumbs, page headers, chip lists, JSON-LD
 components/motion    motion provider and reveal-on-scroll helpers
+components/address   delivery addresses: browser store, address dialog, header button, delivery pill
 components/dish      dish cards, dish explorer (in-page filters), offer list, dish and zone views, photo strip, price changes
 components/gallery   photo lightbox (one photo at a time, swipe/arrows/keys)
 components/search    search box with suggestions, filters form (basic + advanced), quick filter pills, filter sheet, locate button
 components/vendor    menu browser (sections, filter, photos)
 components/analytics analytics loader, page views, tracked links
-lib/                 catalog client (server-only), dish model, search URL model, dish list filters,
+lib/                 catalog client (server-only), dish model, search URL model, dish list filters, addresses, geocoding,
                      data helpers, taxonomy reader, formatting, locations, analytics events
 scripts/taxonomy     catalog dump → classify → consolidate → review → index → describe
 data/taxonomy        names.json (refined label per product name), dishes.json (index), summaries.json,

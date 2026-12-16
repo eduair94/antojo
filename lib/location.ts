@@ -1,6 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import { zones, type Location, type Zone } from './catalog';
+import { DELIVERY_RADIUS_KM } from './addresses';
 import { cityName } from './format';
 
 /** Every zone the catalog knows (cities and Montevideo barrios), fetched once per request. */
@@ -39,11 +40,13 @@ export interface Place {
   /** True when distances are meaningful (a point or a barrio). */
   hasPoint: boolean;
   zoneId?: string;
+  /** The point is the visitor's delivery address (?envio=1). */
+  delivery?: boolean;
 }
 
 const RADII = new Set([1, 2, 3, 5, 10]);
 
-/** Reads ?zona=, ?lat=&lng= and ?radio= into a catalog location. Unknown values fall back to Montevideo. */
+/** Reads ?zona=, ?lat=&lng= (?envio=1 when it is a delivery address) and ?radio= into a catalog location. Unknown values fall back to Montevideo. */
 export async function placeFromParams(params: Record<string, string | string[] | undefined>): Promise<Place> {
   const one = (key: string) => {
     const value = params[key];
@@ -64,7 +67,8 @@ export async function placeFromParams(params: Record<string, string | string[] |
   const lat = Number(one('lat'));
   const lng = Number(one('lng'));
   if (Number.isFinite(lat) && Number.isFinite(lng) && lat < -30 && lat > -35.2 && lng < -53 && lng > -58.6) {
-    return { location: { lat, lng, radiusKm: radiusKm ?? 3 }, label: 'cerca tuyo', hasPoint: true };
+    const delivery = one('envio') === '1';
+    return { location: { lat, lng, radiusKm: radiusKm ?? DELIVERY_RADIUS_KM }, label: delivery ? 'tu dirección' : 'cerca tuyo', hasPoint: true, delivery };
   }
 
   return { location: { city: 'montevideo' }, label: 'Montevideo', hasPoint: false, zoneId: 'montevideo' };

@@ -43,6 +43,9 @@ export function LocateButton({ className }: { className?: string }) {
           input.value = value;
           if (!input.isConnected) form.append(input);
         }
+        // The device's position is not a saved delivery address.
+        const delivery = form.elements.namedItem('envio');
+        if (delivery instanceof HTMLInputElement) delivery.remove();
         const zone = form.elements.namedItem('zona');
         if (zone instanceof HTMLSelectElement) zone.disabled = true;
         form.requestSubmit();

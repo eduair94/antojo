@@ -1,7 +1,8 @@
 import { Check } from 'lucide-react';
 import Link from 'next/link';
+import { DeliveryPill } from '@/components/address/delivery-pill';
 import { QUICK_MAX_PRICES, searchHref, type SearchState } from '@/lib/search';
-import { cn } from '@/lib/utils';
+import { pillClass } from './pill';
 
 interface Pill {
   label: string;
@@ -24,17 +25,12 @@ export function QuickFilters({ state }: { state: SearchState }) {
   // Not `pill-row`: this row starts after the Filtros button, so it only bleeds to the right edge.
   return (
     <ul aria-label="Filtros rápidos" className="no-scrollbar -mr-4 flex snap-x gap-2 overflow-x-auto pr-4 pb-1 sm:mr-0 sm:flex-wrap sm:pr-0">
+      <li className="shrink-0 snap-start">
+        <DeliveryPill state={state} />
+      </li>
       {pills.map((pill) => (
         <li key={pill.label} className="shrink-0 snap-start">
-          <Link
-            href={pill.href}
-            aria-pressed={pill.active}
-            scroll={false}
-            className={cn(
-              'inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
-              pill.active ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card hover:border-primary/40 hover:bg-muted',
-            )}
-          >
+          <Link href={pill.href} aria-pressed={pill.active} scroll={false} className={pillClass(pill.active)}>
             {pill.active ? <Check className="size-4" aria-hidden="true" /> : null}
             {pill.label}
           </Link>

@@ -3,8 +3,10 @@
 import { Search, Sparkles } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useAddressBook } from '@/components/address/address-store';
 import { Command, CommandGroup, CommandItem, CommandList } from '@/components/ui/command';
 import { Command as CommandPrimitive } from 'cmdk';
+import { deliveryParams } from '@/lib/addresses';
 import { track } from '@/lib/analytics';
 import { normalize } from '@/lib/text';
 import { cn } from '@/lib/utils';
@@ -24,13 +26,15 @@ const MAX_SHOWN = 7;
 /**
  * Dish search with suggestions. It is a plain GET form to /buscar, so it
  * works without JavaScript; with it, typing suggests dish pages and Enter
- * on the first row runs the full search.
+ * on the first row runs the full search. A chosen delivery address travels
+ * with the search as its point (?lat&lng&envio=1).
  */
 export function SearchBox({
   defaultValue = '',
   hidden = {},
   size = 'default',
   autoFocus = false,
+  deliverToAddress = true,
   className,
 }: {
   defaultValue?: string;
@@ -38,6 +42,8 @@ export function SearchBox({
   hidden?: Record<string, string | undefined>;
   size?: 'default' | 'lg';
   autoFocus?: boolean;
+  /** Start the search at the visitor's chosen delivery address. Off where the page already carries a place (/buscar). */
+  deliverToAddress?: boolean;
   className?: string;
 }) {
   const router = useRouter();
@@ -63,12 +69,14 @@ export function SearchBox({
   }, [value, suggestions]);
 
   const showList = open && value.trim().length >= 2;
-  const params = Object.entries(hidden).filter(([, v]) => v);
+  const { selected } = useAddressBook();
+  const address: Record<string, string> = deliverToAddress && selected && !hidden.zona && !hidden.lat ? deliveryParams(selected) : {};
+  const params = Object.entries({ ...hidden, ...address }).filter((entry): entry is [string, string] => Boolean(entry[1]));
   const submit = () => {
     const q = value.trim();
     if (q.length < 2) return;
     track({ name: 'search', params: { search_term: q.slice(0, 80), zone: hidden.zona, filters: params.map(([key]) => key).join(',') } });
-    const query = new URLSearchParams([['q', q], ...(params as [string, string][])]);
+    const query = new URLSearchParams([['q', q], ...params]);
     setOpen(false);
     router.push(`/buscar?${query.toString()}`);
   };
