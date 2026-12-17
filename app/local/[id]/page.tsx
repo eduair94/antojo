@@ -12,14 +12,14 @@ import { JsonLd } from '@/components/layout/json-ld';
 import { Notice, SectionHeading } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { DirectOrder } from '@/components/vendor/direct-order';
-import { MenuBrowser, type MenuSection } from '@/components/vendor/menu-browser';
-import { CatalogError, fullMenu, vendor, vendorPriceChanges, type Product, type VendorDetail } from '@/lib/catalog';
+import { MenuBrowser } from '@/components/vendor/menu-browser';
+import { CatalogError, fullMenu, vendor, vendorPriceChanges, type VendorDetail } from '@/lib/catalog';
 import { directOrder } from '@/lib/contacts';
 import { attempt, comparableChanges } from '@/lib/data';
 import { cityName, count, price, seen, thumbnail, weekdays } from '@/lib/format';
+import { bySection } from '@/lib/menu';
 import { hoursRows, placePath } from '@/lib/places';
 import { absolute } from '@/lib/site';
-import { normalize } from '@/lib/text';
 
 export const revalidate = 1800;
 
@@ -61,34 +61,6 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 function reviewDate(value: string | null): string | null {
   if (!value || !/^\d{4}-\d{2}-\d{2}/.test(value)) return null;
   return new Date(value).toLocaleDateString('es-UY', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Montevideo' });
-}
-
-/** A description worth printing: not empty and not the name repeated. */
-function addsToName(item: Product): boolean {
-  if (!item.description) return false;
-  const clean = (text: string) => normalize(text).replace(/[.\s]+$/, '');
-  return !clean(item.name).startsWith(clean(item.description)) && !clean(item.description).startsWith(clean(item.name));
-}
-
-/** Menu grouped by its own sections, in the order the place lists them, trimmed to what the page shows. */
-function bySection(items: Product[]): MenuSection[] {
-  const groups = new Map<string, MenuSection[1]>();
-  for (const item of items) {
-    const section = item.section?.trim() || 'Otros';
-    const list = groups.get(section) ?? [];
-    list.push({
-      id: item.id,
-      name: item.name,
-      description: addsToName(item) ? item.description : null,
-      price: item.price,
-      originalPrice: item.originalPrice,
-      image: item.image,
-      units: item.units,
-      unitPrice: item.unitPrice,
-    });
-    groups.set(section, list);
-  }
-  return [...groups.entries()];
 }
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {

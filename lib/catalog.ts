@@ -89,6 +89,51 @@ export interface Place {
   /** Catalog branches (with menus) that are this place. */
   vendorIds: string[];
   closed: 'permanent' | 'temporary' | null;
+  /** Priced items read from the place's own website (0 when none). */
+  menuItems?: number;
+}
+
+/** An item on a restaurant's own menu (its website or PDF), usually the dine-in price. */
+export interface PlaceProduct {
+  id: string;
+  section: string | null;
+  name: string;
+  description: string | null;
+  price: number;
+  currency: 'UYU' | 'USD';
+  units: number | null;
+  unitPrice: number | null;
+  /** The price was found written on the source page (false only for scanned PDFs). */
+  verified: boolean;
+  sourceUrl: string;
+  seenAt: string;
+  firstSeenAt: string;
+  previousPrice: number | null;
+}
+
+export interface PlaceMenu {
+  url: string | null;
+  checkedAt: string | null;
+  items: PlaceProduct[];
+}
+
+export interface PlaceProductHit {
+  product: PlaceProduct;
+  place: Place | null;
+  /** Places sharing this menu (a chain's site). */
+  branches: number;
+}
+
+export interface PlaceProductQuery extends Location {
+  q?: string;
+  match?: 'name' | 'menu' | 'full';
+  exclude?: string[];
+  placeIds?: string[];
+  minPrice?: number;
+  maxPrice?: number;
+  sort?: 'price_asc' | 'price_desc' | 'unit_price_asc' | 'unit_price_desc' | 'distance';
+  page?: number;
+  limit?: number;
 }
 
 export interface PlaceLink {
@@ -110,6 +155,8 @@ export interface PlaceDetail extends Place {
   mapsUrl: string;
   firstSeenAt: string;
   lastSeenAt: string;
+  /** Menu read from its own website, in the order it lists it; null when it publishes none. */
+  menu?: PlaceMenu | null;
 }
 
 export interface PlaceFacets {
@@ -129,6 +176,8 @@ export interface PlaceQuery extends Location {
   onApp?: boolean;
   minRating?: number;
   hasPhone?: boolean;
+  /** Only places whose own website publishes a menu with prices. */
+  hasMenu?: boolean;
   sort?: PlaceSort;
   page?: number;
   limit?: number;
@@ -381,6 +430,23 @@ export function searchPlaces(query: PlaceQuery): Promise<Page<Place>> {
     on_pedidosya: query.onApp,
     min_rating: query.minRating,
     has_phone: query.hasPhone,
+    has_menu: query.hasMenu,
+    sort: query.sort,
+    page: query.page,
+    limit: query.limit,
+  });
+}
+
+/** Dishes on restaurants' own menus (places mostly off the delivery apps). */
+export function searchPlaceProducts(query: PlaceProductQuery): Promise<Page<PlaceProductHit>> {
+  return get('/v1/place-products', {
+    ...locationParams(query),
+    q: query.q,
+    match: query.match,
+    exclude: query.exclude?.length ? query.exclude.slice(0, 20).join(',') : undefined,
+    place_id: query.placeIds?.length ? query.placeIds.join(',') : undefined,
+    min_price: query.minPrice,
+    max_price: query.maxPrice,
     sort: query.sort,
     page: query.page,
     limit: query.limit,

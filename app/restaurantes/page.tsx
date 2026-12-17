@@ -21,7 +21,7 @@ function title(search: DirectorySearch): string {
 }
 
 function filtered(search: DirectorySearch): boolean {
-  return Boolean(search.q || search.city || search.kind || search.offApp || search.sort !== 'score' || search.page > 1);
+  return Boolean(search.q || search.city || search.kind || search.offApp || search.withMenu || search.sort !== 'score' || search.page > 1);
 }
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Params> }): Promise<Metadata> {

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { DishCollection } from '@/components/dish/dish-collection';
 import { DishGrid } from '@/components/dish/dish-card';
 import { OfferList } from '@/components/dish/offer-list';
+import { PlaceProductList } from '@/components/place/place-product-list';
 import { Notice, SectionHeading } from '@/components/layout/page-header';
 import { Pager } from '@/components/layout/pager';
 import { RevealItem } from '@/components/motion/reveal';
@@ -11,7 +12,7 @@ import { FilterSheet } from '@/components/search/filter-sheet';
 import { QuickFilters } from '@/components/search/quick-filters';
 import { SearchBox } from '@/components/search/search-box';
 import { SearchFilters } from '@/components/search/search-filters';
-import { searchProducts, type ProductHit } from '@/lib/catalog';
+import { searchPlaceProducts, searchProducts, type ProductHit } from '@/lib/catalog';
 import { acceptsDirectOrders } from '@/lib/contacts';
 import { attempt, onlyPriced } from '@/lib/data';
 import { hasPage, showcaseRare, toDishes } from '@/lib/dish';
@@ -25,6 +26,8 @@ import type { Rarity } from '@/lib/taxonomy/schema';
 const PAGE_SIZE = 20;
 /** Rows read when the dish filters run after the search (they cannot be paged by the catalog). */
 const FILTER_POOL = 100;
+/** Dishes from restaurants' own menus shown under the delivery results. */
+const PLACE_PRODUCTS = 8;
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Params> }): Promise<Metadata> {
   const { q } = parseSearch(await searchParams);
@@ -63,6 +66,21 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       .slice(0, state.q ? 8 : 96),
   );
 
+  // Dine-in menus read from the places' own sites. Only the price range applies:
+  // the other filters describe delivery rows (offers, photos, units, contacts).
+  const placeSearch = state.q
+    ? attempt(() =>
+        searchPlaceProducts({
+          q: state.q,
+          match: 'name',
+          ...place.location,
+          minPrice: state.min,
+          maxPrice: state.max,
+          sort: place.hasPoint ? 'distance' : 'price_asc',
+          limit: PLACE_PRODUCTS,
+        }),
+      )
+    : null;
   const result = state.q
     ? await attempt(() =>
         searchProducts({
@@ -82,6 +100,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         }),
       )
     : null;
+  const placeResult = await placeSearch;
+  const placeHits = placeResult?.ok ? placeResult.value.items : [];
   const hits = result?.ok ? onlyPriced(result.value.items).filter((hit) => matchesPostFilters(hit, state)) : [];
   const total = result?.ok ? result.value.total : 0;
   const stats = result?.ok ? result.value.stats : undefined;
@@ -213,7 +233,20 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             )}
             {hits.length > 0 ? <Pager page={page} pages={pages} prevHref={searchHref(state, { pagina: page - 1 })} nextHref={searchHref(state, { pagina: page + 1 })} /> : null}
           </section>
-        ) : hasDishFilters(state) ? (
+        ) : null}
+
+        {state.q && page === 1 && placeHits.length > 0 ? (
+          <section aria-labelledby="locales" className="mt-10">
+            <SectionHeading
+              id="locales"
+              title="En la carta de otros locales"
+              lede="Restaurantes que no están en PedidosYa, con la carta de su propio sitio. Son precios para comer ahí."
+            />
+            <PlaceProductList hits={placeHits} caption={`${state.q} en cartas de restaurantes`} />
+          </section>
+        ) : null}
+
+        {state.q ? null : hasDishFilters(state) ? (
           <section aria-labelledby="resultados">
             <SectionHeading
               id="resultados"

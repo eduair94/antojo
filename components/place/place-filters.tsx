@@ -55,6 +55,7 @@ export function PlaceFilters({ search, cities: all }: { search: DirectorySearch;
       </Field>
       <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2 lg:col-span-4">
         <Check id="lugar-fuera" name="fuera" label="Solo los que no están en apps de delivery" checked={search.offApp} />
+        <Check id="lugar-carta" name="carta" label="Solo los que publican su carta con precios" checked={search.withMenu} />
         <Button type="submit" className="h-10">
           <Search aria-hidden="true" />
           Buscar lugares

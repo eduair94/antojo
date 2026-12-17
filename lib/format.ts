@@ -7,6 +7,11 @@ export function price(value: number | null | undefined): string {
   return value == null ? '—' : `$${money.format(Math.round(value))}`;
 }
 
+/** A price in its own currency: "$1.290" for pesos, "US$ 12" for dollars. */
+export function amount(value: number | null | undefined, currency: 'UYU' | 'USD' = 'UYU'): string {
+  return currency === 'USD' && value != null ? `US$ ${decimal.format(value)}` : price(value);
+}
+
 export function count(value: number): string {
   return integer.format(value);
 }

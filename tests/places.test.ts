@@ -35,25 +35,26 @@ describe('hoursRows', () => {
 
 describe('directory search', () => {
   it('parses Spanish parameters and ignores bad ones', () => {
-    const search = parseDirectorySearch({ q: 'sushi', ciudad: 'montevideo', tipo: 'pizzerias', fuera: '1', orden: 'populares', pagina: '3' });
-    expect(search).toMatchObject({ q: 'sushi', city: 'montevideo', offApp: true, sort: 'reviews', page: 3 });
+    const search = parseDirectorySearch({ q: 'sushi', ciudad: 'montevideo', tipo: 'pizzerias', fuera: '1', carta: '1', orden: 'populares', pagina: '3' });
+    expect(search).toMatchObject({ q: 'sushi', city: 'montevideo', offApp: true, withMenu: true, sort: 'reviews', page: 3 });
     expect(search.kind?.kind).toBe('pizzeria');
     expect(parseDirectorySearch({ q: 'a', ciudad: 'Mont evideo', tipo: 'nope', orden: 'x', pagina: '-1' })).toEqual({
       q: undefined,
       city: undefined,
       kind: undefined,
       offApp: false,
+      withMenu: false,
       sort: 'score',
       page: 1,
     });
   });
 
   it('round-trips through the URL and maps to the catalog query', () => {
-    const search = parseDirectorySearch({ ciudad: 'salto', tipo: 'bares', fuera: '1', orden: 'nombre', pagina: '2' });
-    expect(directoryHref(search)).toBe('/restaurantes?ciudad=salto&tipo=bares&fuera=1&orden=nombre&pagina=2');
+    const search = parseDirectorySearch({ ciudad: 'salto', tipo: 'bares', fuera: '1', carta: '1', orden: 'nombre', pagina: '2' });
+    expect(directoryHref(search)).toBe('/restaurantes?ciudad=salto&tipo=bares&fuera=1&carta=1&orden=nombre&pagina=2');
     expect(parseDirectorySearch(Object.fromEntries(new URL(`https://x${directoryHref(search)}`).searchParams))).toEqual(search);
     expect(directoryHref({})).toBe('/restaurantes');
-    expect(directoryQuery(search, 24)).toEqual({ q: undefined, city: 'salto', kinds: ['bar'], onApp: false, sort: 'name', page: 2, limit: 24 });
+    expect(directoryQuery(search, 24)).toEqual({ q: undefined, city: 'salto', kinds: ['bar'], onApp: false, hasMenu: true, sort: 'name', page: 2, limit: 24 });
     expect(kindBySlug('heladerias')?.label).toBe('Heladerías');
   });
 });

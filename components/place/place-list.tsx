@@ -38,9 +38,9 @@ export function PlaceList({ places, caption }: { places: Place[]; caption: strin
                     <span className="truncate">{location}</span>
                   </p>
                 ) : null}
-                {place.vendorIds.length > 0 || place.phone ? (
+                {place.vendorIds.length > 0 || place.menuItems || place.phone ? (
                   <p className="flex flex-wrap gap-x-3 gap-y-1 pt-0.5 text-xs font-medium">
-                    {place.vendorIds.length > 0 ? (
+                    {place.vendorIds.length > 0 || place.menuItems ? (
                       <span className="inline-flex items-center gap-1 text-primary">
                         <UtensilsCrossed className="size-3.5" aria-hidden="true" />
                         Carta con precios

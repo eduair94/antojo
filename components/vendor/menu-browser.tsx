@@ -5,7 +5,7 @@ import { useMemo, useRef, useState } from 'react';
 import { GalleryRoot, GalleryThumb, type GalleryPhoto } from '@/components/gallery/photo-gallery';
 import { Input } from '@/components/ui/input';
 import { track } from '@/lib/analytics';
-import { perUnit, price, thumbnail } from '@/lib/format';
+import { amount, perUnit, price, thumbnail } from '@/lib/format';
 import { normalize, slugify } from '@/lib/text';
 
 export interface MenuItem {
@@ -18,6 +18,8 @@ export interface MenuItem {
   image: string | null;
   units?: number | null;
   unitPrice?: number | null;
+  /** Restaurants' own menus can price in dollars; the apps always use pesos. */
+  currency?: 'UYU' | 'USD';
 }
 
 export type MenuSection = [name: string, items: MenuItem[]];
@@ -99,7 +101,8 @@ export function MenuBrowser({ vendorId, vendorName, sections }: { vendorId: stri
           <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
             {items.map((item) => {
               const photo = photoIndex.get(item.id);
-              const unit = perUnit(item);
+              // Per-piece prices are in pesos only.
+              const unit = item.currency === 'USD' ? null : perUnit(item);
               return (
                 <li key={item.id} className="flex items-start gap-3 px-3 py-3 sm:px-4">
                   {photo !== undefined ? (
@@ -116,7 +119,7 @@ export function MenuBrowser({ vendorId, vendorName, sections }: { vendorId: stri
                     {item.originalPrice && item.originalPrice > (item.price ?? 0) ? (
                       <s className="tabular block text-xs text-muted-foreground">{price(item.originalPrice)}</s>
                     ) : null}
-                    <span className="tabular font-bold">{price(item.price)}</span>
+                    <span className="tabular font-bold">{amount(item.price, item.currency)}</span>
                     {unit ? <span className="tabular block text-xs text-muted-foreground">{unit}</span> : null}
                   </div>
                 </li>

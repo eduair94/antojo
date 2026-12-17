@@ -10,10 +10,12 @@ import { Notice, SectionHeading } from '@/components/layout/page-header';
 import { PlaceList } from '@/components/place/place-list';
 import { Button } from '@/components/ui/button';
 import { DirectOrder } from '@/components/vendor/direct-order';
+import { MenuBrowser } from '@/components/vendor/menu-browser';
 import { CatalogError, place as getPlace, searchPlaces, type PlaceDetail, type PlaceKind } from '@/lib/catalog';
 import { placeDirectOrder } from '@/lib/contacts';
 import { attempt } from '@/lib/data';
 import { cityName, count, seen } from '@/lib/format';
+import { bySection } from '@/lib/menu';
 import { hoursRows, kindInfo, placeIdFromSlug, placePath } from '@/lib/places';
 import { absolute } from '@/lib/site';
 
@@ -61,9 +63,10 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!detail) return {};
   const city = cityLabel(detail);
   const what = detail.category ?? kindInfo(detail.kind).one;
+  const ownMenu = detail.menu?.items.length ?? 0;
   return {
-    title: `${detail.name}${city ? ` (${city})` : ''}: teléfono, horario y cómo pedir`,
-    description: `${what} en ${detail.address ?? city}. ${detail.phone ? 'Teléfono para pedir, ' : ''}horario, ubicación y puntaje en Google Maps${detail.vendorIds.length ? ', y su carta con precios' : ''}.`,
+    title: `${detail.name}${city ? ` (${city})` : ''}: ${ownMenu ? 'carta con precios, teléfono y horario' : 'teléfono, horario y cómo pedir'}`,
+    description: `${what} en ${detail.address ?? city}. ${ownMenu ? `Carta con ${count(ownMenu)} precios, ` : ''}${detail.phone ? 'teléfono para pedir, ' : ''}horario, ubicación y puntaje en Google Maps${!ownMenu && detail.vendorIds.length ? ', y su carta con precios' : ''}.`,
     alternates: { canonical: placePath(detail) },
     robots: detail.closed === 'permanent' ? { index: false, follow: true } : undefined,
   };
@@ -118,6 +121,8 @@ export default async function PlacePage({ params }: { params: Params }) {
   const hours = hoursRows(detail.openingHours);
   const order = placeDirectOrder(detail);
   const kind = kindInfo(detail.kind);
+  const menu = detail.menu ?? null;
+  const sections = menu ? bySection(menu.items) : [];
 
   return (
     <>
@@ -147,6 +152,7 @@ export default async function PlacePage({ params }: { params: Params }) {
           geo: { '@type': 'GeoCoordinates', latitude: detail.lat, longitude: detail.lng },
           hasMap: detail.mapsUrl,
           ...(detail.priceRange ? { priceRange: detail.priceRange } : {}),
+          ...(menu?.url ? { hasMenu: menu.url } : {}),
           sameAs: [detail.website, detail.instagram ? `https://www.instagram.com/${detail.instagram}/` : null, detail.facebook].filter(Boolean),
         }}
       />
@@ -238,6 +244,32 @@ export default async function PlacePage({ params }: { params: Params }) {
           Datos de Google Maps, {seen(detail.lastSeenAt)}. Confirmá horario y envío con el local.
         </p>
       </header>
+
+      {menu && sections.length > 0 ? (
+        <section aria-labelledby="carta" className="mb-10">
+          <SectionHeading
+            id="carta"
+            title="Carta y precios"
+            lede={`Del sitio del propio local, ${seen(menu.checkedAt).replace('visto', 'leída')}. Son los precios que el local publica (en el salón suelen ser menores que en las apps); pueden haber cambiado.`}
+          />
+          <MenuBrowser vendorId={`g${detail.id}`} vendorName={detail.name} sections={sections} />
+          {menu.url ? (
+            <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
+              <ExternalLink className="size-3.5" aria-hidden="true" />
+              <TrackLink
+                href={menu.url}
+                rel="nofollow noopener"
+                target="_blank"
+                className="underline underline-offset-2"
+                event={{ name: 'outbound_place', params: { place_id: detail.id, target: 'menu' } }}
+              >
+                Carta original en {host(menu.url)}
+                <span className="sr-only"> (se abre en otra pestaña)</span>
+              </TrackLink>
+            </p>
+          ) : null}
+        </section>
+      ) : null}
 
       {neighbours.length > 0 ? (
         <section aria-labelledby="cerca" className="mb-10">

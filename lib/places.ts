@@ -95,6 +95,8 @@ export interface DirectorySearch {
   kind?: KindInfo;
   /** Only places without a delivery-app branch. */
   offApp: boolean;
+  /** Only places whose own website publishes a priced menu. */
+  withMenu: boolean;
   sort: Extract<PlaceSort, 'score' | 'reviews' | 'name'>;
   page: number;
 }
@@ -116,6 +118,7 @@ export function parseDirectorySearch(params: Params): DirectorySearch {
     city: city && /^[a-z0-9-]{2,60}$/.test(city) ? city : undefined,
     kind: kindBySlug(first(params.tipo)),
     offApp: first(params.fuera) === '1',
+    withMenu: first(params.carta) === '1',
     sort: sort && sort in SORTS ? SORTS[sort] : 'score',
     page: Number.isInteger(page) && page >= 1 && page <= 200 ? page : 1,
   };
@@ -127,6 +130,7 @@ export function directoryHref(search: Partial<DirectorySearch>): string {
   if (search.city) params.set('ciudad', search.city);
   if (search.kind) params.set('tipo', search.kind.slug);
   if (search.offApp) params.set('fuera', '1');
+  if (search.withMenu) params.set('carta', '1');
   if (search.sort && search.sort !== 'score') params.set('orden', SORT_WORDS[search.sort]);
   if (search.page && search.page > 1) params.set('pagina', String(search.page));
   const query = params.toString();
@@ -139,6 +143,7 @@ export function directoryQuery(search: DirectorySearch, limit: number): PlaceQue
     city: search.city,
     kinds: search.kind ? [search.kind.kind] : undefined,
     onApp: search.offApp ? false : undefined,
+    hasMenu: search.withMenu || undefined,
     sort: search.sort,
     page: search.page,
     limit,
