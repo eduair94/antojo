@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Alegreya, Alegreya_Sans, Berkshire_Swash } from 'next/font/google';
+import { AdSense } from '@/components/ads/adsense';
 import { Analytics } from '@/components/analytics/analytics';
 import { BottomNav } from '@/components/layout/bottom-nav';
 import { SiteFooter } from '@/components/layout/site-footer';
@@ -24,6 +25,7 @@ export const metadata: Metadata = {
   openGraph: { type: 'website', locale: SITE.locale, siteName: SITE.name, images: [{ url: '/og.jpg', width: 1200, height: 630, alt: SITE.tagline }] },
   twitter: { card: 'summary_large_image' },
   robots: { index: true, follow: true },
+  other: { 'google-adsense-account': SITE.adsenseClient },
 };
 
 export const viewport: Viewport = {
@@ -55,6 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </AddressProvider>
         </MotionProvider>
         <Analytics />
+        <AdSense />
       </body>
     </html>
   );

@@ -48,6 +48,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry('/barrios', 0.8),
     entry('/subas', 0.7),
     entry('/negocios', 0.5, 'weekly'),
+    entry('/privacidad', 0.1, 'weekly'),
     entry('/restaurantes', 0.8),
     ...placeCities.map((city) => entry(`/restaurantes/${city}`, 0.7, 'weekly')),
     ...(places.ok ? places.value.map((place) => entry(placePath(place), 0.5, 'weekly')) : []),

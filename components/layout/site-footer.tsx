@@ -38,6 +38,7 @@ export function SiteFooter() {
               { href: '/negocios', label: 'Para negocios' },
               { href: SITE.apiDocs, label: 'API de datos' },
               { href: SITE.repo, label: 'Código abierto' },
+              { href: '/privacidad', label: 'Privacidad y anuncios' },
             ].map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className="text-primary-foreground/85 underline-offset-4 hover:text-primary-foreground hover:underline">

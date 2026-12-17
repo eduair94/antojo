@@ -1,0 +1,92 @@
+import type { Metadata } from 'next';
+import { Breadcrumbs } from '@/components/layout/breadcrumbs';
+import { PageHeader, SectionHeading } from '@/components/layout/page-header';
+import { SITE } from '@/lib/site';
+
+export const metadata: Metadata = {
+  title: 'Privacidad y anuncios',
+  description: `Qué datos guarda ${SITE.name}, qué miden las estadísticas y cómo funcionan los anuncios de Google en el sitio.`,
+  alternates: { canonical: '/privacidad' },
+};
+
+const LINK = 'font-medium text-primary underline underline-offset-4 hover:text-primary/80';
+
+export default function PrivacyPage() {
+  return (
+    <>
+      <Breadcrumbs
+        items={[
+          { name: 'Inicio', href: '/' },
+          { name: 'Privacidad y anuncios', href: '/privacidad' },
+        ]}
+      />
+      <PageHeader title="Privacidad y anuncios" lede={`${SITE.name} se puede usar sin cuenta. Esto es lo que guarda, lo que mide y lo que muestra.`} />
+
+      <div className="max-w-3xl space-y-10 text-base leading-relaxed">
+        <section aria-labelledby="datos" className="space-y-3">
+          <SectionHeading id="datos" title="Lo que queda en tu navegador" />
+          <p>
+            Las direcciones de entrega que agregás y tus búsquedas recientes se guardan en este navegador (almacenamiento local). No salen de tu equipo salvo que inicies sesión. Si
+            usás «usar mi ubicación», las coordenadas se usan para ordenar los locales por distancia y se borran de toda dirección que se mide.
+          </p>
+        </section>
+
+        <section aria-labelledby="cuenta" className="space-y-3">
+          <SectionHeading id="cuenta" title="Si iniciás sesión con Google" />
+          <p>
+            Guardamos tu libreta de direcciones en tu cuenta (Google Firebase), para verla en otros dispositivos. Sólo vos podés leerla. Para borrarla, cerrá sesión y escribinos
+            desde el repositorio del proyecto.
+          </p>
+        </section>
+
+        <section aria-labelledby="medicion" className="space-y-3">
+          <SectionHeading id="medicion" title="Estadísticas de uso" />
+          <p>
+            Contamos visitas y búsquedas con Vercel Web Analytics, que no usa cookies, y en algunos casos con Google Analytics. Sirven para saber qué platos se buscan y qué páginas
+            mejorar.
+          </p>
+        </section>
+
+        <section aria-labelledby="anuncios" className="space-y-3">
+          <SectionHeading id="anuncios" title="Anuncios" />
+          <p>
+            {SITE.name} muestra anuncios de Google AdSense para cubrir sus costos. Google y sus socios usan cookies para mostrar anuncios según tus visitas a este y a otros sitios.
+            Los anuncios nunca cambian el orden de los platos ni de los precios: ese orden sale de las cartas.
+          </p>
+          <ul className="list-disc space-y-1 pl-6">
+            <li>
+              <a href="https://policies.google.com/technologies/partner-sites?hl=es" className={LINK} rel="noopener noreferrer" target="_blank">
+                Cómo usa Google la información de los sitios que usan sus servicios
+              </a>
+            </li>
+            <li>
+              <a href="https://adssettings.google.com/" className={LINK} rel="noopener noreferrer" target="_blank">
+                Desactivar los anuncios personalizados en la configuración de anuncios de Google
+              </a>
+            </li>
+            <li>
+              <a href="https://www.aboutads.info/choices/" className={LINK} rel="noopener noreferrer" target="_blank">
+                Desactivar las cookies de otros proveedores en aboutads.info
+              </a>
+            </li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="contacto" className="space-y-3">
+          <SectionHeading id="contacto" title="Contacto" />
+          <p>
+            {SITE.name} es un proyecto de código abierto de{' '}
+            <a href="https://cambio-uruguay.com" className={LINK}>
+              Cambio Uruguay
+            </a>
+            . Para cualquier consulta sobre tus datos, abrí un pedido en{' '}
+            <a href={SITE.repo} className={LINK} rel="noopener noreferrer" target="_blank">
+              el repositorio
+            </a>
+            .
+          </p>
+        </section>
+      </div>
+    </>
+  );
+}

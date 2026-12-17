@@ -7,6 +7,12 @@ export const SITE = {
   locale: 'es_UY',
   apiDocs: 'https://menuapi.digitalshopuy.com/docs',
   repo: 'https://github.com/eduair94/antojo',
+  /**
+   * Google AdSense publisher of cambio-uruguay.com. Antojo is its subdomain, so
+   * the approved site and its ads.txt already cover it (public/ads.txt repeats
+   * the line). Auto ads follow that site's settings in the AdSense console.
+   */
+  adsenseClient: 'ca-pub-7038674901615097',
 } as const;
 
 export function absolute(path: string): string {
