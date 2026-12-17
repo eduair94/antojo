@@ -76,7 +76,7 @@ export function MenuBrowser({ vendorId, vendorName, sections }: { vendorId: stri
           />
         </div>
         {!needle && sections.length > 1 ? (
-          <nav aria-label="Secciones de la carta" className="-mx-4 overflow-x-auto px-4">
+          <nav aria-label="Secciones de la carta" className="-mx-4 overflow-x-auto overflow-y-hidden overscroll-x-contain px-4">
             <ul className="flex gap-2 pb-1">
               {sections.map(([name]) => (
                 <li key={name} className="shrink-0">

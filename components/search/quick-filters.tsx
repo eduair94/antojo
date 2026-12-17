@@ -26,7 +26,7 @@ export function QuickFilters({ state }: { state: SearchState }) {
   ];
   // Not `pill-row`: this row starts after the Filtros button, so it only bleeds to the right edge.
   return (
-    <ul aria-label="Filtros rápidos" className="no-scrollbar -mr-4 flex snap-x gap-2 overflow-x-auto pr-4 pb-1 sm:mr-0 sm:flex-wrap sm:pr-0">
+    <ul aria-label="Filtros rápidos" className="no-scrollbar -mr-4 flex snap-x gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain pr-4 pb-1 sm:mr-0 sm:flex-wrap sm:pr-0">
       <li className="shrink-0 snap-start">
         <DeliveryPill state={state} />
       </li>
