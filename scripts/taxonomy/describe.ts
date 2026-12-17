@@ -18,7 +18,7 @@ const CONCURRENCY = 4;
 
 const Answer = z.object({ items: z.array(z.object({ i: z.number().int(), summary: z.string() })) });
 
-const SYSTEM = `Escribís, para un directorio de comida de Uruguay, una sola oración en español rioplatense que diga qué es cada plato: ingredientes principales y, si es de otra cocina, de dónde viene. Máximo 25 palabras. Sin opiniones ("delicioso"), sin hablar de precios, locales ni de Uruguay, sin inventar: si el nombre es ambiguo, describí la versión más común. Respondé un item por plato con el mismo número i.`;
+const SYSTEM = `Escribís, para un directorio de comida de Uruguay, una sola oración en español rioplatense que diga qué es cada plato o bebida: ingredientes principales (para una bebida de marca, qué tipo de bebida es) y, si es de otra cocina, de dónde viene. Máximo 25 palabras. Sin opiniones ("delicioso"), sin hablar de precios, locales ni de Uruguay, sin inventar: si el nombre es ambiguo, describí la versión más común. Respondé un item por plato con el mismo número i.`;
 
 export function needsSummary(dish: DishEntry): boolean {
   return dish.vendors >= 2 || dish.rarity >= 2;
@@ -28,7 +28,7 @@ async function main() {
   const dishes = readJson<DishEntry[]>(DISHES_FILE, []);
   const summaries = readJson<Record<string, string>>(SUMMARIES_FILE, {});
   const todo = dishes.filter((dish) => needsSummary(dish) && !summaries[dish.slug]);
-  console.log(`${todo.length} dishes to describe`);
+  console.log(`${todo.length} dishes and drinks to describe`);
 
   const batches: DishEntry[][] = [];
   for (let start = 0; start < todo.length; start += BATCH) batches.push(todo.slice(start, start + BATCH));

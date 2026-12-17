@@ -155,7 +155,7 @@ export function buildIndex(
       median: median(prices),
       photos,
       names: keys,
-      ...(isDrinkCategory(category) ? { drinkType: drinkTypeOfEntry(fix.name ?? name, category, keys) } : {}),
+      ...(isDrinkCategory(category) ? { drinkType: verdict?.drinkType ?? drinkTypeOfEntry(fix.name ?? name, category, keys) } : {}),
       ...fix,
     });
   }

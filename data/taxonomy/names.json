@@ -228,7 +228,7 @@
   "rarity": 0
  },
  "1 5 lsalus frutte naranja cero": {
-  "dish": "Refresco de naranja",
+  "dish": "Salus Frutté naranja cero",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -252,7 +252,7 @@
   "rarity": 0
  },
  "1 5 pepsi light": {
-  "dish": "Refresco de cola light",
+  "dish": "Pepsi light",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -1188,7 +1188,7 @@
   "rarity": 0
  },
  "7up": {
-  "dish": "Refresco de lima limón",
+  "dish": "Refresco de lima-limón",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -1206,7 +1206,7 @@
   "rarity": 0
  },
  "7up cero azucar": {
-  "dish": "Refresco de lima-limón cero",
+  "dish": "Refresco de lima-limón zero",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -1560,7 +1560,7 @@
   "rarity": 0
  },
  "agua con gas salus": {
-  "dish": "Agua mineral con gas",
+  "dish": "Agua con gas",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -1620,7 +1620,7 @@
   "rarity": 0
  },
  "agua mineral con gas": {
-  "dish": "Agua mineral con gas",
+  "dish": "Agua con gas",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -1662,7 +1662,7 @@
   "rarity": 0
  },
  "agua mineral salus con gas": {
-  "dish": "Agua mineral con gas",
+  "dish": "Agua con gas",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -1710,13 +1710,13 @@
   "rarity": 0
  },
  "agua mineralizada dasani sin gas": {
-  "dish": "Agua mineral sin gas",
+  "dish": "Agua sin gas",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
  },
  "agua naranja aquarius": {
-  "dish": "Agua saborizada",
+  "dish": "Aquarius naranja",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -1920,7 +1920,7 @@
   "rarity": 0
  },
  "agua salus frutte naranja": {
-  "dish": "Agua saborizada naranja",
+  "dish": "Agua saborizada de naranja",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -2010,7 +2010,7 @@
   "rarity": 0
  },
  "agua vitale c gas": {
-  "dish": "Agua mineral con gas",
+  "dish": "Agua con gas",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -2160,7 +2160,7 @@
   "rarity": 0
  },
  "alamos malbec botella 750": {
-  "dish": "Vino Malbec",
+  "dish": "Vino malbec",
   "category": "bebidas-alcoholicas",
   "cuisine": "argentina",
   "rarity": 0
@@ -3882,7 +3882,7 @@
   "rarity": 1
  },
  "aquarius": {
-  "dish": "Agua saborizada",
+  "dish": "Aquarius",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -6786,13 +6786,13 @@
   "rarity": 0
  },
  "bebida 1 ligth linea coca cola": {
-  "dish": "Coca Cola light",
+  "dish": "Coca-Cola light",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
  },
  "bebida 1 linea coca cola": {
-  "dish": "Coca Cola",
+  "dish": "Coca-Cola",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -6852,15 +6852,15 @@
   "rarity": 0
  },
  "bebida energizante monster": {
-  "dish": "Bebida energizante",
+  "dish": "Bebida energética",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
  },
  "bebida guarana antartica zero azucar lata": {
-  "dish": "Guaraná",
+  "dish": "Guaraná Antarctica Zero Azúcar",
   "category": "bebidas",
-  "cuisine": "internacional",
+  "cuisine": "brasilera",
   "rarity": 0
  },
  "bebida isotonica frutos tropicales": {
@@ -6876,7 +6876,7 @@
   "rarity": 0
  },
  "bebida lata regular pepsi": {
-  "dish": "Gaseosa cola",
+  "dish": "Gaseosa de cola",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -6888,7 +6888,7 @@
   "rarity": 0
  },
  "bebida linea coca cola mini": {
-  "dish": "Gaseosa cola",
+  "dish": "Gaseosa de cola",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -8910,7 +8910,7 @@
   "rarity": 0
  },
  "botella": {
-  "dish": "Agua mineral con gas",
+  "dish": "Agua con gas",
   "category": "bebidas",
   "cuisine": "italiana",
   "rarity": 1
@@ -9252,7 +9252,7 @@
   "rarity": 0
  },
  "brama lata 500": {
-  "dish": "Cerveza Brama",
+  "dish": "Cerveza Brahma",
   "category": "bebidas-alcoholicas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -11862,13 +11862,13 @@
   "rarity": 0
  },
  "cafe capuccino": {
-  "dish": "Cappuccino",
+  "dish": "Capuchino",
   "category": "bebidas",
   "cuisine": "italiana",
   "rarity": 0
  },
  "cafe capuchino": {
-  "dish": "Cappuccino",
+  "dish": "Capuchino",
   "category": "bebidas",
   "cuisine": "italiana",
   "rarity": 0
@@ -11976,7 +11976,7 @@
   "rarity": 0
  },
  "cafe espresso": {
-  "dish": "Café espresso",
+  "dish": "Café expreso",
   "category": "bebidas",
   "cuisine": "italiana",
   "rarity": 0
@@ -12138,7 +12138,7 @@
   "rarity": 0
  },
  "cafe moka": {
-  "dish": "Café moka",
+  "dish": "Café mocha",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -12240,8 +12240,8 @@
   "rarity": 0
  },
  "cafe verona": {
-  "dish": "Café",
-  "category": "bebidas",
+  "dish": "Café en grano Verona",
+  "category": "almacen",
   "cuisine": "internacional",
   "rarity": 0
  },
@@ -14442,7 +14442,7 @@
   "rarity": 1
  },
  "cappuccino": {
-  "dish": "Cappuccino",
+  "dish": "Capuchino",
   "category": "bebidas",
   "cuisine": "italiana",
   "rarity": 0
@@ -14490,7 +14490,7 @@
   "rarity": 0
  },
  "cappuccino frappe moka": {
-  "dish": "Cappuccino frappé moka",
+  "dish": "Cappuccino frappé moca",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -14508,25 +14508,25 @@
   "rarity": 0
  },
  "cappuccino grande": {
-  "dish": "Cappuccino",
+  "dish": "Capuchino",
   "category": "bebidas",
   "cuisine": "italiana",
   "rarity": 0
  },
  "cappuccino iced": {
-  "dish": "Cappuccino helado",
+  "dish": "Capuchino helado",
   "category": "bebidas",
   "cuisine": "italiana",
   "rarity": 0
  },
  "cappuccino marley": {
-  "dish": "Cappuccino",
+  "dish": "Capuchino",
   "category": "bebidas",
   "cuisine": "italiana",
   "rarity": 0
  },
  "cappuccino mediano": {
-  "dish": "Cappuccino",
+  "dish": "Capuchino",
   "category": "bebidas",
   "cuisine": "italiana",
   "rarity": 0
@@ -14550,7 +14550,7 @@
   "rarity": 0
  },
  "cappuccino mocca mediano": {
-  "dish": "Cappuccino mocca",
+  "dish": "Cappuccino mocha",
   "category": "bebidas",
   "cuisine": "italiana",
   "rarity": 0
@@ -14586,13 +14586,13 @@
   "rarity": 0
  },
  "cappuccino vaso 8oz": {
-  "dish": "Cappuccino",
+  "dish": "Capuchino",
   "category": "bebidas",
   "cuisine": "italiana",
   "rarity": 0
  },
  "cappuccino vaso de 12 oz": {
-  "dish": "Cappuccino",
+  "dish": "Capuchino",
   "category": "bebidas",
   "cuisine": "italiana",
   "rarity": 0
@@ -14724,7 +14724,7 @@
   "rarity": 0
  },
  "capuccino": {
-  "dish": "Capuccino",
+  "dish": "Capuchino",
   "category": "bebidas",
   "cuisine": "italiana",
   "rarity": 0
@@ -14772,13 +14772,13 @@
   "rarity": 0
  },
  "capuccino con leche de avena": {
-  "dish": "Cappuccino",
+  "dish": "Capuchino",
   "category": "bebidas",
   "cuisine": "italiana",
   "rarity": 0
  },
  "capuccino con leche vegetal": {
-  "dish": "Cappuccino",
+  "dish": "Capuchino",
   "category": "bebidas",
   "cuisine": "italiana",
   "rarity": 0
@@ -14814,13 +14814,13 @@
   "rarity": 1
  },
  "capuccino helado": {
-  "dish": "Capuccino helado",
+  "dish": "Capuchino helado",
   "category": "bebidas",
   "cuisine": "italiana",
   "rarity": 0
  },
  "capuccino leche de avena": {
-  "dish": "Cappuccino",
+  "dish": "Capuchino",
   "category": "bebidas",
   "cuisine": "italiana",
   "rarity": 0
@@ -14850,7 +14850,7 @@
   "rarity": 0
  },
  "capuccino mocca": {
-  "dish": "Capuccino mocca",
+  "dish": "Cappuccino mocha",
   "category": "bebidas",
   "cuisine": "italiana",
   "rarity": 0
@@ -14862,7 +14862,7 @@
   "rarity": 0
  },
  "capuccino vainilla": {
-  "dish": "Capuccino de vainilla",
+  "dish": "Cappuccino de vainilla",
   "category": "bebidas",
   "cuisine": "italiana",
   "rarity": 0
@@ -15018,8 +15018,8 @@
   "rarity": 0
  },
  "caramel macchiato helado lemon pound cake": {
-  "dish": "Caramel macchiato helado",
-  "category": "bebidas",
+  "dish": "Caramel Macchiato Helado + Lemon Pound Cake",
+  "category": "combos",
   "cuisine": "internacional",
   "rarity": 0
  },
@@ -16002,7 +16002,7 @@
   "rarity": 0
  },
  "cerveza estrella galicia sin g": {
-  "dish": "Cerveza sin alcohol",
+  "dish": "Cerveza Estrella Galicia sin gluten",
   "category": "bebidas-alcoholicas",
   "cuisine": "internacional",
   "rarity": 0
@@ -16056,7 +16056,7 @@
   "rarity": 0
  },
  "cerveza malafama hue pilsner": {
-  "dish": "Cerveza pilsner",
+  "dish": "Cerveza Malafama Hué Pilsner",
   "category": "bebidas-alcoholicas",
   "cuisine": "internacional",
   "rarity": 1
@@ -16086,7 +16086,7 @@
   "rarity": 1
  },
  "cerveza mbc honey growler": {
-  "dish": "Cerveza honey",
+  "dish": "MBC Honey",
   "category": "bebidas-alcoholicas",
   "cuisine": "internacional",
   "rarity": 1
@@ -16224,7 +16224,7 @@
   "rarity": 0
  },
  "cerveza pilsen lager": {
-  "dish": "Cerveza Pilsen",
+  "dish": "Cerveza pilsen",
   "category": "bebidas-alcoholicas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -16290,7 +16290,7 @@
   "rarity": 0
  },
  "cerveza stella artois botella": {
-  "dish": "Cerveza stella artois",
+  "dish": "Cerveza Stella Artois",
   "category": "bebidas-alcoholicas",
   "cuisine": "internacional",
   "rarity": 0
@@ -17682,7 +17682,7 @@
   "rarity": 1
  },
  "chiripa apa": {
-  "dish": "Cerveza APA",
+  "dish": "Cerveza American pale ale",
   "category": "bebidas-alcoholicas",
   "cuisine": "estadounidense",
   "rarity": 1
@@ -21378,7 +21378,7 @@
   "rarity": 0
  },
  "coca cola": {
-  "dish": "Coca Cola",
+  "dish": "Coca-Cola",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -21432,19 +21432,19 @@
   "rarity": 0
  },
  "coca cola comun": {
-  "dish": "Gaseosa cola",
+  "dish": "Gaseosa de cola",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
  },
  "coca cola de 1 5": {
-  "dish": "Coca cola",
+  "dish": "Coca-Cola",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
  },
  "coca cola de 600 comun": {
-  "dish": "Coca cola",
+  "dish": "Coca-Cola",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -21468,7 +21468,7 @@
   "rarity": 0
  },
  "coca cola light": {
-  "dish": "Coca Cola light",
+  "dish": "Coca-Cola light",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -21492,13 +21492,13 @@
   "rarity": 0
  },
  "coca cola light 600": {
-  "dish": "Coca-Cola Light",
+  "dish": "Coca-Cola light",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
  },
  "coca cola light de 600": {
-  "dish": "Coca cola light",
+  "dish": "Coca-Cola light",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -21516,7 +21516,7 @@
   "rarity": 0
  },
  "coca cola light pet": {
-  "dish": "Coca-Cola Light",
+  "dish": "Coca-Cola light",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -21540,13 +21540,13 @@
   "rarity": 0
  },
  "coca cola no ret": {
-  "dish": "Coca Cola",
+  "dish": "Coca-Cola",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
  },
  "coca cola original": {
-  "dish": "Coca-cola",
+  "dish": "Coca-Cola",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -21570,25 +21570,25 @@
   "rarity": 0
  },
  "coca cola pet sin azucar": {
-  "dish": "Coca-Cola sin azúcar",
+  "dish": "Coca-Cola Zero",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
  },
  "coca cola sin az 1": {
-  "dish": "Coca-Cola sin azúcar",
+  "dish": "Coca-Cola Zero",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
  },
  "coca cola sin azucar": {
-  "dish": "Coca Cola sin azúcar",
+  "dish": "Coca-Cola Zero",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
  },
  "coca cola sin azucar 1": {
-  "dish": "Coca-Cola sin azúcar",
+  "dish": "Coca-Cola Zero",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -21600,7 +21600,7 @@
   "rarity": 0
  },
  "coca cola sin azucar mediana": {
-  "dish": "Coca-Cola sin azúcar",
+  "dish": "Coca-Cola Zero",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -21630,19 +21630,19 @@
   "rarity": 0
  },
  "coca cola zero azucares": {
-  "dish": "Coca-Cola zero",
+  "dish": "Coca-Cola Zero",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
  },
  "coca cola zero no ret": {
-  "dish": "Coca Cola Zero",
+  "dish": "Coca-Cola Zero",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
  },
  "coca comun": {
-  "dish": "Coca-cola",
+  "dish": "Coca-Cola",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -21660,7 +21660,7 @@
   "rarity": 0
  },
  "coca light": {
-  "dish": "Coca-cola light",
+  "dish": "Coca-Cola light",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -21672,9 +21672,9 @@
   "rarity": 0
  },
  "coca o pepsi": {
-  "dish": "Gaseosa coca cola",
+  "dish": "Gaseosa de cola",
   "category": "bebidas",
-  "cuisine": "estadounidense",
+  "cuisine": "internacional",
   "rarity": 0
  },
  "coca original": {
@@ -21684,7 +21684,7 @@
   "rarity": 0
  },
  "coca zero": {
-  "dish": "Coca-cola zero",
+  "dish": "Coca-Cola Zero",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -21774,10 +21774,10 @@
   "rarity": 0
  },
  "cold brew con leche": {
-  "dish": "Café frío",
+  "dish": "Cold brew con leche",
   "category": "bebidas",
   "cuisine": "internacional",
-  "rarity": 0
+  "rarity": 1
  },
  "cold brew idoneo": {
   "dish": "Cold brew",
@@ -21828,9 +21828,9 @@
   "rarity": 0
  },
  "colet light": {
-  "dish": "Bebida láctea",
+  "dish": "Colet light",
   "category": "bebidas",
-  "cuisine": "uruguaya",
+  "cuisine": "internacional",
   "rarity": 0
  },
  "colet ligth": {
@@ -21840,9 +21840,9 @@
   "rarity": 0
  },
  "colet sin lactosa": {
-  "dish": "Bebida láctea",
+  "dish": "Colet sin lactosa",
   "category": "bebidas",
-  "cuisine": "uruguaya",
+  "cuisine": "internacional",
   "rarity": 0
  },
  "coliflor": {
@@ -21888,8 +21888,8 @@
   "rarity": 1
  },
  "colombia": {
-  "dish": "Café",
-  "category": "bebidas",
+  "dish": "Café en grano Colombia",
+  "category": "almacen",
   "cuisine": "internacional",
   "rarity": 0
  },
@@ -24702,7 +24702,7 @@
   "rarity": 0
  },
  "corona 710": {
-  "dish": "Corona",
+  "dish": "Cerveza Corona",
   "category": "bebidas-alcoholicas",
   "cuisine": "mexicana",
   "rarity": 0
@@ -24726,7 +24726,7 @@
   "rarity": 0
  },
  "cortado": {
-  "dish": "Café con leche",
+  "dish": "Cortado",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -24744,10 +24744,10 @@
   "rarity": 0
  },
  "cortado flat white": {
-  "dish": "Cortado",
+  "dish": "Flat white",
   "category": "bebidas",
-  "cuisine": "espanola",
-  "rarity": 0
+  "cuisine": "internacional",
+  "rarity": 1
  },
  "cortado grande": {
   "dish": "Cortado",
@@ -28152,8 +28152,8 @@
   "rarity": 0
  },
  "dr lemon": {
-  "dish": "Gin tonic",
-  "category": "bebidas-alcoholicas",
+  "dish": "Dr Lemon",
+  "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
  },
@@ -28326,7 +28326,7 @@
   "rarity": 1
  },
  "duraznilla": {
-  "dish": "Jugo de durazno y frutilla",
+  "dish": "Jugo de durazno",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -31254,8 +31254,8 @@
   "rarity": 1
  },
  "en cafe frio": {
-  "dish": "Café frío",
-  "category": "bebidas",
+  "dish": null,
+  "category": "no-comida",
   "cuisine": "internacional",
   "rarity": 0
  },
@@ -31314,7 +31314,7 @@
   "rarity": 2
  },
  "energizante": {
-  "dish": "Bebida energizante",
+  "dish": "Bebida energética",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -34008,7 +34008,7 @@
   "rarity": 0
  },
  "expresso doble": {
-  "dish": "Café expresso",
+  "dish": "Café expreso",
   "category": "bebidas",
   "cuisine": "italiana",
   "rarity": 0
@@ -36666,7 +36666,7 @@
   "rarity": 1
  },
  "frutilla acai refresher": {
-  "dish": "Refresher de frutilla açaí",
+  "dish": "Refresher de frutilla y açaí",
   "category": "bebidas",
   "cuisine": "brasilera",
   "rarity": 1
@@ -37740,7 +37740,7 @@
   "rarity": 0
  },
  "gaseosa 7up": {
-  "dish": "Gaseosa 7up",
+  "dish": "Gaseosa 7 Up",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -37782,7 +37782,7 @@
   "rarity": 0
  },
  "gaseosa coca cola sin azucar": {
-  "dish": "Gaseosa Coca-Cola sin azúcar",
+  "dish": "Coca-Cola Zero",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -37806,7 +37806,7 @@
   "rarity": 0
  },
  "gaseosa fanta": {
-  "dish": "Gaseosa fanta",
+  "dish": "Fanta",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -37818,7 +37818,7 @@
   "rarity": 0
  },
  "gaseosa lidea coca cola 1 5 litros": {
-  "dish": "Coca cola",
+  "dish": "Coca-Cola",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -42456,7 +42456,7 @@
   "rarity": 0
  },
  "heineken": {
-  "dish": "Heineken",
+  "dish": "Cerveza Heineken",
   "category": "bebidas-alcoholicas",
   "cuisine": "internacional",
   "rarity": 0
@@ -44310,7 +44310,7 @@
   "rarity": 0
  },
  "infusion te verde frio": {
-  "dish": "Té verde frío",
+  "dish": "Té verde helado",
   "category": "bebidas",
   "cuisine": "japonesa",
   "rarity": 1
@@ -44664,7 +44664,7 @@
   "rarity": 0
  },
  "jugo al mango": {
-  "dish": "Jugo de mango y frutilla",
+  "dish": "Jugo de mango",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -44706,7 +44706,7 @@
   "rarity": 2
  },
  "jugo carioca": {
-  "dish": "Jugo de mango, banana y naranja",
+  "dish": "Jugo de mango, naranja y banana",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -44868,7 +44868,7 @@
   "rarity": 0
  },
  "jugo dairyco 1 litro": {
-  "dish": "Jugo de fruta",
+  "dish": "Jugo de frutas",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -45078,13 +45078,13 @@
   "rarity": 0
  },
  "jugo de zanahoria naranja manzana y jengibre": {
-  "dish": "Jugo de zanahoria, naranja y jengibre",
+  "dish": "Jugo de naranja, zanahoria y jengibre",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 1
  },
  "jugo de zanahoria y naranja": {
-  "dish": "Jugo de zanahoria y naranja",
+  "dish": "Jugo de naranja y zanahoria",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -45138,7 +45138,7 @@
   "rarity": 0
  },
  "jugo grande": {
-  "dish": "Jugo de fruta",
+  "dish": "Jugo de frutas",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -45246,8 +45246,8 @@
   "rarity": 0
  },
  "jugo natural de tostado j y q": {
-  "dish": "Jugo natural",
-  "category": "bebidas",
+  "dish": "Jugo natural + tostado jamón y queso",
+  "category": "combos",
   "cuisine": "internacional",
   "rarity": 0
  },
@@ -45354,7 +45354,7 @@
   "rarity": 0
  },
  "jugos conaprole": {
-  "dish": "Jugo de fruta",
+  "dish": "Jugo de frutas",
   "category": "bebidas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -45918,10 +45918,10 @@
   "rarity": 1
  },
  "lagrima mediana": {
-  "dish": "Café con leche",
+  "dish": "Lágrima",
   "category": "bebidas",
   "cuisine": "internacional",
-  "rarity": 0
+  "rarity": 1
  },
  "lambo doble con papas fritas": {
   "dish": "Hamburguesa doble",
@@ -46506,7 +46506,7 @@
   "rarity": 0
  },
  "lata coca cola": {
-  "dish": "Coca cola",
+  "dish": "Coca-Cola",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -46518,7 +46518,7 @@
   "rarity": 0
  },
  "lata coca cola zero": {
-  "dish": "Coca cola zero",
+  "dish": "Coca-Cola Zero",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -46560,7 +46560,7 @@
   "rarity": 0
  },
  "late": {
-  "dish": "Late",
+  "dish": "Latte",
   "category": "bebidas",
   "cuisine": "italiana",
   "rarity": 0
@@ -46578,7 +46578,7 @@
   "rarity": 0
  },
  "latte caramel": {
-  "dish": "Latte caramel",
+  "dish": "Caramel latte",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -47538,13 +47538,13 @@
   "rarity": 0
  },
  "licuado ban frut naranja": {
-  "dish": "Licuado de banana, frutilla y naranja",
+  "dish": "Licuado de frutilla, naranja y banana",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
  },
  "licuado banana frutilla y naranja": {
-  "dish": "Licuado de banana, frutilla y naranja",
+  "dish": "Licuado de frutilla, naranja y banana",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -47616,7 +47616,7 @@
   "rarity": 0
  },
  "licuado de frutillas banana y naranja": {
-  "dish": "Licuado de frutillas, banana y naranja",
+  "dish": "Licuado de frutilla, naranja y banana",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -47664,7 +47664,7 @@
   "rarity": 0
  },
  "licuado de naranja y frutilla": {
-  "dish": "Licuado de naranja y frutilla",
+  "dish": "Licuado de frutilla y naranja",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -47778,13 +47778,13 @@
   "rarity": 0
  },
  "licuado multifrutas": {
-  "dish": "Licuado multifrutas",
+  "dish": "Licuado de multifrutas",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
  },
  "licuado naranja y frutilla": {
-  "dish": "Licuado de naranja y frutilla",
+  "dish": "Licuado de frutilla y naranja",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -47886,22 +47886,22 @@
   "rarity": 1
  },
  "limonada con menta": {
-  "dish": "Limonada",
+  "dish": "Limonada con menta",
   "category": "bebidas",
   "cuisine": "internacional",
-  "rarity": 0
+  "rarity": 1
  },
  "limonada con menta y jengibre": {
-  "dish": "Limonada",
+  "dish": "Limonada con menta y jengibre",
   "category": "bebidas",
   "cuisine": "internacional",
-  "rarity": 0
+  "rarity": 1
  },
  "limonada de frutos rojos": {
-  "dish": "Limonada",
+  "dish": "Limonada de frutos rojos",
   "category": "bebidas",
   "cuisine": "internacional",
-  "rarity": 0
+  "rarity": 1
  },
  "limonada de hibisco": {
   "dish": "Limonada de hibisco",
@@ -48480,7 +48480,7 @@
   "rarity": 0
  },
  "lungo": {
-  "dish": "Café lungo",
+  "dish": "Café largo",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -49296,7 +49296,7 @@
   "rarity": 1
  },
  "marselan": {
-  "dish": "Vino Marselan",
+  "dish": "Vino marselan",
   "category": "bebidas-alcoholicas",
   "cuisine": "internacional",
   "rarity": 0
@@ -59988,7 +59988,7 @@
   "rarity": 1
  },
  "moca": {
-  "dish": "Moca",
+  "dish": "Mocha",
   "category": "bebidas",
   "cuisine": "italiana",
   "rarity": 0
@@ -60006,7 +60006,7 @@
   "rarity": 0
  },
  "moccha": {
-  "dish": "Mocca",
+  "dish": "Mocha",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -60066,7 +60066,7 @@
   "rarity": 0
  },
  "mocha ice": {
-  "dish": "Mocha ice",
+  "dish": "Mocha helado",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 1
@@ -60090,13 +60090,13 @@
   "rarity": 1
  },
  "moka": {
-  "dish": "Café moka",
+  "dish": "Café mocha",
   "category": "bebidas",
   "cuisine": "italiana",
   "rarity": 0
  },
  "moka doble vaso 12 oz": {
-  "dish": "Café moka",
+  "dish": "Café mocha",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -68718,7 +68718,7 @@
   "rarity": 0
  },
  "paso de los toros sin azucar": {
-  "dish": "Paso de los Toros",
+  "dish": "Paso de los Toros sin azúcar",
   "category": "bebidas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -69768,13 +69768,13 @@
   "rarity": 0
  },
  "pepsi black": {
-  "dish": "Pepsi black",
+  "dish": "Pepsi Black",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
  },
  "pepsi black 1 5": {
-  "dish": "Pepsi black",
+  "dish": "Pepsi Black",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -69840,7 +69840,7 @@
   "rarity": 0
  },
  "pepsi lata black": {
-  "dish": "Pepsi black",
+  "dish": "Pepsi Black",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -70344,9 +70344,9 @@
   "rarity": 0
  },
  "petits grains varela zarranz": {
-  "dish": "Vino",
+  "dish": "Petits Grains Varela Zarranz",
   "category": "bebidas-alcoholicas",
-  "cuisine": "uruguaya",
+  "cuisine": "internacional",
   "rarity": 1
  },
  "phila furay roll": {
@@ -71094,7 +71094,7 @@
   "rarity": 0
  },
  "pilsen envase incluido": {
-  "dish": "Pilsen",
+  "dish": "Cerveza pilsen",
   "category": "bebidas-alcoholicas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -71280,7 +71280,7 @@
   "rarity": 1
  },
  "pinot noir reserva pizzorno": {
-  "dish": "Vino Pinot Noir",
+  "dish": "Vino pinot noir",
   "category": "bebidas-alcoholicas",
   "cuisine": "internacional",
   "rarity": 0
@@ -80850,7 +80850,7 @@
   "rarity": 1
  },
  "pomelo light paso de los toros": {
-  "dish": "Gaseosa de pomelo",
+  "dish": "Pomelo light Paso de los Toros",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -80868,9 +80868,9 @@
   "rarity": 0
  },
  "pomelo p de los toros light": {
-  "dish": "Pomelo",
-  "category": "bebidas-alcoholicas",
-  "cuisine": "uruguaya",
+  "dish": "Pomelo Paso de los Toros light",
+  "category": "bebidas",
+  "cuisine": "internacional",
   "rarity": 0
  },
  "pomelo paso d los torros": {
@@ -80880,9 +80880,9 @@
   "rarity": 0
  },
  "pomelo paso de los toros": {
-  "dish": "Jugo de pomelo",
+  "dish": "Pomelo Paso de los Toros",
   "category": "bebidas",
-  "cuisine": "uruguaya",
+  "cuisine": "internacional",
   "rarity": 0
  },
  "pomelo paso de los toros 1 5": {
@@ -80898,13 +80898,13 @@
   "rarity": 0
  },
  "pomelo paso toros light": {
-  "dish": "Pomelo",
+  "dish": "Pomelo Paso de los Toros light",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
  },
  "pomelo pso los toros": {
-  "dish": "Gaseosa pomelo",
+  "dish": "Gaseosa de pomelo",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -80916,7 +80916,7 @@
   "rarity": 0
  },
  "pomelo schweppes sin azucar": {
-  "dish": "Refresco de pomelo sin azúcar",
+  "dish": "Refresco de pomelo zero",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -80928,7 +80928,7 @@
   "rarity": 0
  },
  "pomelo scweppes zero": {
-  "dish": "Pomelo",
+  "dish": "Pomelo Schweppes Zero",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -83898,8 +83898,8 @@
   "rarity": 0
  },
  "promo 1 cafe americano ciabatta a eleccion": {
-  "dish": "Café americano",
-  "category": "bebidas",
+  "dish": "Café americano con ciabatta",
+  "category": "combos",
   "cuisine": "internacional",
   "rarity": 0
  },
@@ -84984,9 +84984,9 @@
   "rarity": 1
  },
  "promo 4 capuchino ciabatta": {
-  "dish": "Capuchino",
-  "category": "bebidas",
-  "cuisine": "italiana",
+  "dish": "Capuchino con ciabatta",
+  "category": "combos",
+  "cuisine": "internacional",
   "rarity": 0
  },
  "promo 4 con muzza conaprole": {
@@ -90840,7 +90840,7 @@
   "rarity": 1
  },
  "re piola": {
-  "dish": "Jugo de naranja, piña y banana",
+  "dish": "Jugo de naranja, ananá y banana",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 1
@@ -91110,7 +91110,7 @@
   "rarity": 0
  },
  "refresco coca cola sin azucar": {
-  "dish": "Coca-Cola sin azúcar 250 ml",
+  "dish": "Coca-Cola zero 250 ml",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -91152,7 +91152,7 @@
   "rarity": 0
  },
  "refresco de 1": {
-  "dish": "Coca Cola",
+  "dish": "Coca-Cola",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -91176,7 +91176,7 @@
   "rarity": 0
  },
  "refresco fanta": {
-  "dish": "Gaseosa fanta",
+  "dish": "Fanta",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -91206,7 +91206,7 @@
   "rarity": 0
  },
  "refresco fanta sin azucar 1 5": {
-  "dish": "Refresco de naranja",
+  "dish": "Fanta sin azúcar",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -91350,7 +91350,7 @@
   "rarity": 0
  },
  "refresco paso pomelo light500": {
-  "dish": "Refresco pomelo",
+  "dish": "Refresco de pomelo",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -91386,7 +91386,7 @@
   "rarity": 0
  },
  "refresco pepsi black lata": {
-  "dish": "Pepsi black",
+  "dish": "Pepsi Black",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -91434,7 +91434,7 @@
   "rarity": 0
  },
  "refresco schweppes": {
-  "dish": "Gaseosa schweppes pomelo",
+  "dish": "Gaseosa Schweppes pomelo",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -91452,7 +91452,7 @@
   "rarity": 0
  },
  "refresco schweppes citrus zero": {
-  "dish": "Refresco citrus",
+  "dish": "Refresco de citrus",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -91554,7 +91554,7 @@
   "rarity": 0
  },
  "refrescopepsi black 1 5 litros": {
-  "dish": "Pepsi black",
+  "dish": "Pepsi Black",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -93648,13 +93648,13 @@
   "rarity": 0
  },
  "salus frutte de naranja cero": {
-  "dish": "Jugo de naranja",
+  "dish": "Agua saborizada Salus Frutté naranja cero",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
  },
  "salus frutte limonada sin azucares": {
-  "dish": "Limonada",
+  "dish": "Limonada sin azúcar Salus",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -93678,13 +93678,13 @@
   "rarity": 0
  },
  "salus frutte naranja con azucar": {
-  "dish": "Jugo de naranja",
+  "dish": "Agua saborizada Salus Frutté naranja",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
  },
  "salus frutte naranja sin azucar": {
-  "dish": "Refresco de naranja",
+  "dish": "Salus Frutté naranja sin azúcar",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -93702,7 +93702,7 @@
   "rarity": 0
  },
  "salus frutte pomelo cero": {
-  "dish": "Refresco de pomelo cero",
+  "dish": "Refresco Salus Frutté pomelo cero",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -93714,13 +93714,13 @@
   "rarity": 0
  },
  "salus frutte pomelo sin azucar": {
-  "dish": "Jugo de pomelo",
+  "dish": "Salus Frutté pomelo sin azúcar",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
  },
  "salus frutte sin azucares manzana verde": {
-  "dish": "Agua saborizada manzana",
+  "dish": "Agua saborizada de manzana",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -93738,13 +93738,13 @@
   "rarity": 0
  },
  "salus manzana 600": {
-  "dish": "Agua saborizada manzana",
+  "dish": "Agua saborizada de manzana",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
  },
  "salus nar": {
-  "dish": "Agua saborizada naranja",
+  "dish": "Agua saborizada de naranja",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -93834,7 +93834,7 @@
   "rarity": 1
  },
  "san pelegrino": {
-  "dish": "Agua saborizada",
+  "dish": "San Pellegrino",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -96642,10 +96642,10 @@
   "rarity": 0
  },
  "santero marcelan": {
-  "dish": "Vino tinto malbec",
+  "dish": "Vino Santero Marselan",
   "category": "bebidas-alcoholicas",
-  "cuisine": "argentina",
-  "rarity": 0
+  "cuisine": "internacional",
+  "rarity": 1
  },
  "santero tannat": {
   "dish": "Vino tinto tannat",
@@ -96864,7 +96864,7 @@
   "rarity": 0
  },
  "sauvignon blanc pizzorno": {
-  "dish": "Sauvignon blanc",
+  "dish": "Vino sauvignon blanc",
   "category": "bebidas-alcoholicas",
   "cuisine": "uruguaya",
   "rarity": 1
@@ -96882,7 +96882,7 @@
   "rarity": 1
  },
  "scheweppes citrus sin azucar": {
-  "dish": "Agua tónica",
+  "dish": "Tónica citrus",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -96966,7 +96966,7 @@
   "rarity": 0
  },
  "schweppes pomelo": {
-  "dish": "Agua saborizada",
+  "dish": "Schweppes pomelo",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -96996,7 +96996,7 @@
   "rarity": 0
  },
  "schweppes pomelo sin azucar": {
-  "dish": "Agua tónica",
+  "dish": "Tónica de pomelo",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -98160,9 +98160,9 @@
   "rarity": 0
  },
  "sobre cappuccino": {
-  "dish": "Cappuccino",
-  "category": "bebidas",
-  "cuisine": "italiana",
+  "dish": "Cappuccino en sobre",
+  "category": "almacen",
+  "cuisine": "internacional",
   "rarity": 0
  },
  "soi roll": {
@@ -99486,7 +99486,7 @@
   "rarity": 0
  },
  "sprite 600": {
-  "dish": "Refresco de lima limón",
+  "dish": "Refresco de lima-limón",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -99504,7 +99504,7 @@
   "rarity": 0
  },
  "sprite lima limon": {
-  "dish": "Gaseosa lima limón",
+  "dish": "Gaseosa de lima limón",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -99516,13 +99516,13 @@
   "rarity": 0
  },
  "sprite sin azucar": {
-  "dish": "Sprite sin azúcar",
+  "dish": "Sprite Zero",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
  },
  "sprite sin azucar 1 5": {
-  "dish": "Sprite sin azúcar",
+  "dish": "Sprite Zero",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -99534,7 +99534,7 @@
   "rarity": 0
  },
  "sprite sin azucar mediana": {
-  "dish": "Sprite sin azúcar",
+  "dish": "Sprite Zero",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -99558,13 +99558,13 @@
   "rarity": 0
  },
  "sprite zero": {
-  "dish": "Sprite zero",
+  "dish": "Sprite Zero",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
  },
  "sprite zero 1": {
-  "dish": "Sprite zero",
+  "dish": "Sprite Zero",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -99582,7 +99582,7 @@
   "rarity": 0
  },
  "sprite zero 600": {
-  "dish": "Sprite zero",
+  "dish": "Sprite Zero",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -99594,13 +99594,13 @@
   "rarity": 0
  },
  "sprtite sin az": {
-  "dish": "Sprite sin azúcar",
+  "dish": "Sprite Zero",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
  },
  "sprtite sin az 1": {
-  "dish": "Sprite sin azúcar",
+  "dish": "Sprite Zero",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -99678,7 +99678,7 @@
   "rarity": 0
  },
  "stella": {
-  "dish": "Stella Artois",
+  "dish": "Cerveza Stella Artois",
   "category": "bebidas-alcoholicas",
   "cuisine": "internacional",
   "rarity": 0
@@ -99690,7 +99690,7 @@
   "rarity": 0
  },
  "stella artois": {
-  "dish": "Cerveza stella artois",
+  "dish": "Cerveza Stella Artois",
   "category": "bebidas-alcoholicas",
   "cuisine": "internacional",
   "rarity": 0
@@ -102612,7 +102612,7 @@
   "rarity": 1
  },
  "tanat cuadro 90 varela zarranz": {
-  "dish": "Vino Tannat",
+  "dish": "Vino tannat",
   "category": "bebidas-alcoholicas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -104568,8 +104568,8 @@
   "rarity": 0
  },
  "te negro president x10u": {
-  "dish": "Té negro",
-  "category": "bebidas",
+  "dish": "Té negro President en saquitos x10",
+  "category": "almacen",
   "cuisine": "internacional",
   "rarity": 0
  },
@@ -105738,7 +105738,7 @@
   "rarity": 0
  },
  "tonica de pomelo san pellegrino": {
-  "dish": "Agua tónica",
+  "dish": "Tónica de pomelo",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -105762,7 +105762,7 @@
   "rarity": 0
  },
  "tonica pomelo": {
-  "dish": "Agua tónica",
+  "dish": "Tónica de pomelo",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -108912,7 +108912,7 @@
   "rarity": 0
  },
  "up botella": {
-  "dish": "7 Up",
+  "dish": "7Up",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -109044,13 +109044,13 @@
   "rarity": 0
  },
  "vanilla grande": {
-  "dish": "Capuchino con vainilla",
+  "dish": "Latte de vainilla",
   "category": "bebidas",
-  "cuisine": "italiana",
-  "rarity": 0
+  "cuisine": "internacional",
+  "rarity": 1
  },
  "vanilla latte": {
-  "dish": "Vanilla latte",
+  "dish": "Vainilla latte",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -109608,7 +109608,7 @@
   "rarity": 0
  },
  "vino don pascual cabernet sauvignon": {
-  "dish": "Vino Cabernet Sauvignon",
+  "dish": "Vino cabernet sauvignon",
   "category": "bebidas-alcoholicas",
   "cuisine": "argentina",
   "rarity": 0
@@ -109656,7 +109656,7 @@
   "rarity": 0
  },
  "vino garzon albarino": {
-  "dish": "Vino Albariño",
+  "dish": "Vino albariño",
   "category": "bebidas-alcoholicas",
   "cuisine": "espanola",
   "rarity": 1
@@ -109800,7 +109800,7 @@
   "rarity": 0
  },
  "vitale saborizado": {
-  "dish": "Agua saborizada manzana",
+  "dish": "Agua saborizada de manzana",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -111300,7 +111300,7 @@
   "rarity": 1
  },
  "zup 1 5": {
-  "dish": "Refresco de lima limón",
+  "dish": "Refresco de lima-limón",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0

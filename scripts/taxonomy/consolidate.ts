@@ -18,7 +18,7 @@ import { writeFile } from 'node:fs/promises';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod';
 import { CURATED } from '../../lib/dishes';
-import { CATEGORIES, NON_DISH_CATEGORIES, type CategorySlug, type Classification } from '../../lib/taxonomy/schema';
+import { CATEGORIES, UNINDEXED_CATEGORIES, isDrinkCategory, type CategorySlug, type Classification } from '../../lib/taxonomy/schema';
 import { normalize, productKey, slugify } from '../../lib/text';
 import { MODEL, mapLimit, withClaude } from './claude';
 import { ALIASES_FILE, NAMES_FILE, PRODUCTS_FILE, REVIEWS_FILE, readJson, stableJson, type DumpedProduct } from './common';
@@ -44,9 +44,13 @@ No juntes platos distintos aunque se parezcan, porque los precios dejarían de s
 - otro tamaño, porción o cantidad ("para 2", "familiar", "XL", "mini", "doble", "3 quesos" ≠ "con queso");
 - otra preparación o forma de servirlo ("al plato" ≠ "al pan", "Milanesa napolitana con papas fritas" ≠ "Napolitana en pan con fritas", "frita" ≠ "al horno", "Milanesa napolitana" ≠ "Milanesa");
 - un plato y una versión con marca o nombre propio del local.
-Si dudás, no juntes.`;
+Si dudás, no juntes.
 
-const SYSTEM = `Unificás el índice de platos de un directorio de comida de Uruguay, armado por una clasificación automática que a veces le puso nombres distintos al mismo plato.
+Para bebidas (marcas incluidas):
+- son la misma la misma marca y variedad escrita distinto ("Coca cola" = "Coca-Cola" = "Gaseosa Coca-Cola"; "Cappuccino" = "Capuccino" = "Capuchino"; "Espresso" = "Café expreso" = "Café espresso"), y las versiones sin azúcar de una marca entre sí ("Coca-Cola zero" = "Coca-Cola sin azúcar");
+- no son la misma: otra marca ("Coca-Cola" ≠ "Pepsi"), una marca y el genérico ("Coca-Cola" ≠ "Refresco de cola"; "Paso de los Toros" ≠ "Refresco de pomelo"), la común y la sin azúcar, light o sin alcohol ("Pepsi" ≠ "Pepsi black"; "Cerveza" ≠ "Cerveza sin alcohol"), otro sabor o cepa ("Vino tannat" ≠ "Vino merlot"), otro tamaño ("Coca-Cola 600 ml" ≠ "Coca-Cola 1,5 L"), frío y caliente ("Latte" ≠ "Latte helado").`;
+
+const SYSTEM = `Unificás el índice de platos y bebidas de un directorio de comida de Uruguay, armado por una clasificación automática que a veces le puso nombres distintos al mismo plato o bebida.
 
 Te paso grupos numerados de nombres de platos, cada uno con cuántos productos de las cartas lo usan. En cada grupo, encontrá los conjuntos de nombres que son exactamente el mismo plato escrito distinto:
 ${MERGE_RULES}
@@ -82,7 +86,7 @@ async function judge(batch: Candidate[], usage: ReadonlyMap<string, number>): Pr
   return sets;
 }
 
-const VERIFY_SYSTEM = `Revisás fusiones propuestas para el índice de platos de un directorio de comida de Uruguay. Cada grupo numerado trae nombres de platos que una primera pasada juntó como si fueran el mismo plato, con cuántos productos usan cada nombre. Puede haberse equivocado.
+const VERIFY_SYSTEM = `Revisás fusiones propuestas para el índice de platos y bebidas de un directorio de comida de Uruguay. Cada grupo numerado trae nombres de platos que una primera pasada juntó como si fueran el mismo plato, con cuántos productos usan cada nombre. Puede haberse equivocado.
 
 Partí cada grupo en partes: cada parte, los nombres que de verdad son el mismo plato. Las reglas:
 ${MERGE_RULES}
@@ -128,6 +132,8 @@ function mode<T>(values: T[]): T {
 }
 
 async function main() {
+  // --only-drinks: judge only drink names (the dish names were consolidated before; their aliases stay).
+  const onlyDrinks = process.argv.includes('--only-drinks');
   const products = readJson<DumpedProduct[]>(PRODUCTS_FILE, []);
   if (products.length === 0) throw new Error(`No products in ${PRODUCTS_FILE}: run catalog-dump first`);
   const previous = readJson<Aliases>(ALIASES_FILE, {});
@@ -138,7 +144,8 @@ async function main() {
   const categories = new Map<string, CategorySlug[]>();
   for (const product of products) {
     const label = names[productKey(product.name)];
-    if (!label?.dish || NON_DISH_CATEGORIES.has(label.category)) continue;
+    if (!label?.dish || UNINDEXED_CATEGORIES.has(label.category)) continue;
+    if (onlyDrinks && !isDrinkCategory(label.category)) continue;
     usage.set(label.dish, (usage.get(label.dish) ?? 0) + 1);
     categories.set(label.dish, [...(categories.get(label.dish) ?? []), label.category]);
   }
@@ -168,7 +175,12 @@ async function main() {
   for (const candidate of candidates) if (candidate.names.length > 20) batches.push([candidate]);
   console.log(`${dishes.length} dish names, ${candidates.length} candidate groups, ${batches.length} requests`);
 
-  const sets: string[][] = Object.entries(previous).map(([from, to]) => [to, from]);
+  // With --only-drinks the earlier merges of dish names are kept as they are, not judged again.
+  const judged = (from: string, to: string) => !onlyDrinks || usage.has(from) || usage.has(to);
+  const kept = Object.fromEntries(Object.entries(previous).filter(([from, to]) => !judged(from, to)));
+  const sets: string[][] = Object.entries(previous)
+    .filter(([from, to]) => judged(from, to))
+    .map(([from, to]) => [to, from]);
   let failed = 0;
   let done = 0;
   await mapLimit(batches, CONCURRENCY, async (batch) => {
@@ -211,7 +223,7 @@ async function main() {
   });
 
   const curated = new Set(dishes.filter((dish) => CURATED.some((entry) => entry.slug === slugify(dish))));
-  const aliases = aliasesFromGroups(groups, usage, curated, best);
+  const aliases = { ...kept, ...aliasesFromGroups(groups, usage, curated, best) };
   await writeFile(ALIASES_FILE, stableJson(aliases));
   const merged = Object.keys(aliases).length - Object.keys(previous).length;
   console.log(`${Object.keys(aliases).length} aliases (${merged >= 0 ? '+' : ''}${merged}); ${failed} requests failed (run again to retry them)`);

@@ -1,5 +1,17 @@
 {
  "dishes": {
+  "7up": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "7up-sin-azucar": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
   "abadejo-a-la-mostaza": {
    "category": "pescados-y-mariscos",
    "cuisine": "internacional",
@@ -14,6 +26,18 @@
    "category": "pescados-y-mariscos",
    "cuisine": "internacional",
    "rarity": 1
+  },
+  "acai-con-banana": {
+   "category": "bebidas",
+   "cuisine": "brasilera",
+   "rarity": 2,
+   "drinkType": "licuados"
+  },
+  "acai-con-frutilla-y-arandanos": {
+   "category": "bebidas",
+   "cuisine": "brasilera",
+   "rarity": 2,
+   "drinkType": "licuados"
   },
   "acelga-al-gratin": {
    "category": "guarniciones",
@@ -74,6 +98,120 @@
    "category": "wok-y-salteados",
    "cuisine": "china",
    "rarity": 1
+  },
+  "agua": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "aguas"
+  },
+  "agua-con-gas": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "aguas"
+  },
+  "agua-con-gas-saborizada": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "aguas"
+  },
+  "agua-de-coco": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "agua-de-jamaica": {
+   "category": "bebidas",
+   "cuisine": "mexicana",
+   "rarity": 2,
+   "drinkType": "jugos"
+  },
+  "agua-detox": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "aguas"
+  },
+  "agua-mineral": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "aguas"
+  },
+  "agua-mineral-de-600-ml": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "aguas"
+  },
+  "agua-saborizada": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "aguas"
+  },
+  "agua-saborizada-de-manzana": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "aguas"
+  },
+  "agua-saborizada-de-naranja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "aguas"
+  },
+  "agua-saborizada-naranja-cero": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "aguas"
+  },
+  "agua-saborizada-pomelo": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "aguas"
+  },
+  "agua-saborizada-pomelo-cero": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "aguas"
+  },
+  "agua-saborizada-spa": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "aguas"
+  },
+  "agua-sin-gas": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "aguas"
+  },
+  "agua-tonica": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "agua-tonica-pomelo": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "agua-tonica-zero": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
   },
   "aji-de-gallina": {
    "category": "pollo",
@@ -505,6 +643,12 @@
    "cuisine": "argentina",
    "rarity": 0
   },
+  "americano-helado": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
   "anana-con-crema": {
    "category": "postres",
    "cuisine": "uruguaya",
@@ -545,6 +689,18 @@
    "cuisine": "internacional",
    "rarity": 2
   },
+  "aperol": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "italiana",
+   "rarity": 1,
+   "drinkType": "destilados"
+  },
+  "aperol-spritz": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "italiana",
+   "rarity": 1,
+   "drinkType": "tragos"
+  },
   "apfelstrudel": {
    "category": "postres",
    "cuisine": "alemana",
@@ -564,6 +720,12 @@
    "category": "sandwiches",
    "cuisine": "uruguaya",
    "rarity": 1
+  },
+  "aquarius": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "energizantes"
   },
   "arancini-de-risotto-de-calabaza": {
    "category": "minutas",
@@ -985,6 +1147,12 @@
    "cuisine": "internacional",
    "rarity": 1
   },
+  "avellana-latte": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
   "avocado-toast": {
    "category": "desayunos-y-meriendas",
    "cuisine": "internacional",
@@ -1355,6 +1523,30 @@
    "cuisine": "internacional",
    "rarity": 0
   },
+  "batido-de-banana": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "batido-de-mango-frozen": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "licuados"
+  },
+  "batido-detox": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "licuados"
+  },
+  "batido-frutal": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
   "baumila": {
    "category": "milanesas",
    "cuisine": "uruguaya",
@@ -1389,6 +1581,48 @@
    "category": "sandwiches",
    "cuisine": "uruguaya",
    "rarity": 1
+  },
+  "bebida": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "bebida-de-pomelo": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "bebida-de-soja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "bebida-energetica": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "energizantes"
+  },
+  "bebida-isotonica": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "energizantes"
+  },
+  "bebida-lactea": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "otras"
+  },
+  "bebida-saborizada-con-vodka": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "tragos"
   },
   "begel-de-tomate-mozzarella-y-albahaca": {
    "category": "sandwiches",
@@ -1654,6 +1888,12 @@
    "category": "postres",
    "cuisine": "estadounidense",
    "rarity": 1
+  },
+  "blue-lagoon": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "licuados"
   },
   "bocadillo-de-carne": {
    "category": "sandwiches",
@@ -2950,6 +3190,42 @@
    "cuisine": "venezolana",
    "rarity": 2
   },
+  "cafe": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "cafe-americano": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "cafe-americano-doble": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "cafe-americano-frio": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "cafe-caramel": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "cafe-cold-brew": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
   "cafe-con-bizcochos": {
    "category": "desayunos-y-meriendas",
    "cuisine": "uruguaya",
@@ -2959,6 +3235,12 @@
    "category": "combos",
    "cuisine": "estadounidense",
    "rarity": 0
+  },
+  "cafe-con-leche": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
   },
   "cafe-con-leche-y-tostado-de-jamon-y-queso": {
    "category": "desayunos-y-meriendas",
@@ -3004,6 +3286,233 @@
    "category": "desayunos-y-meriendas",
    "cuisine": "uruguaya",
    "rarity": 0
+  },
+  "cafe-cortado": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "cafe-cortado-descafeinado": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "cafe-doble": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "cafe-espresso-doble": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "cafe-expreso": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "cafe-expreso-descafeinado": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "cafe-expresso-doble": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "cafe-flat-white": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "cafe-frio": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "cafe-frio-caramelo": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "cafe-helado": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "cafe-helado-caramelo": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "cafe-helado-con-dulce-de-leche": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "cafe-helado-de-avellana": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "cafe-helado-de-chocolate": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "cafe-helado-mocha": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "cafe-instantaneo": {
+   "category": "almacen",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
+  "cafe-irlandes": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "cafe-lagrima": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "cafe-largo": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "cafe-latte": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "cafe-latte-caramelo": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "cafe-latte-de-vainilla": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "cafe-latte-frio": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "cafe-latte-macchiato-helado": {
+   "category": "bebidas",
+   "cuisine": "italiana",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "cafe-latte-manjar": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "cafe-long-black": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "cafe-macchiato": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "cafe-mocha": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "cafe-panna": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "cafe-ristretto": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "cafe-submarino": {
+   "category": "bebidas",
+   "cuisine": "uruguaya",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "cafe-tonic": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "cafe-vietnamita": {
+   "category": "bebidas",
+   "cuisine": "vietnamita",
+   "rarity": 3,
+   "drinkType": "cafe"
+  },
+  "caipirina": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "brasilera",
+   "rarity": 1,
+   "drinkType": "tragos"
+  },
+  "caipirina-de-tres-citricos": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "brasilera",
+   "rarity": 1,
+   "drinkType": "tragos"
+  },
+  "caipirosca-de-frutos-rojos": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "brasilera",
+   "rarity": 1,
+   "drinkType": "tragos"
+  },
+  "caipiroska": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "brasilera",
+   "rarity": 1,
+   "drinkType": "tragos"
   },
   "cake-pop": {
    "category": "postres",
@@ -3239,6 +3748,12 @@
    "category": "sushi",
    "cuisine": "japonesa",
    "rarity": 1
+  },
+  "campari": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "italiana",
+   "rarity": 0,
+   "drinkType": "destilados"
   },
   "canadiense": {
    "category": "sandwiches",
@@ -3510,10 +4025,112 @@
    "cuisine": "internacional",
    "rarity": 0
   },
+  "cappuccino-de-vainilla": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "cappuccino-dulce-de-leche": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "cappuccino-frappe": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "cappuccino-frappe-caramelo": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "cappuccino-frappe-dulce-de-leche": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "cappuccino-frappe-moca": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "cappuccino-frappe-oreo": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "cappuccino-frappe-vainilla": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "cappuccino-mocha": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "cappuccino-mokaccino": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
   "capri-roll": {
    "category": "sushi",
    "cuisine": "japonesa",
    "rarity": 1
+  },
+  "capuccino-caramelo": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "capuccino-de-chocolate": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "capuccino-de-nutella": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "capuccino-doble": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "capuccino-frio": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "capuccino-vegano": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "capuchino": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
   },
   "capuchino-con-medialuna": {
    "category": "desayunos-y-meriendas",
@@ -3525,10 +4142,52 @@
    "cuisine": "internacional",
    "rarity": 0
   },
+  "capuchino-descafeinado": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "capuchino-helado": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
   "cara-sucia": {
    "category": "panaderia",
    "cuisine": "uruguaya",
    "rarity": 1
+  },
+  "caramel": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "otras"
+  },
+  "caramel-helado": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "caramel-latte": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "caramel-macchiato": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "caramel-macchiato-helado": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
   },
   "caramel-slice": {
    "category": "postres",
@@ -3750,6 +4409,366 @@
    "cuisine": "china",
    "rarity": 1
   },
+  "cerveza": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cervezas"
+  },
+  "cerveza-amber-lager": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-american-ipa": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-american-pale-ale": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "estadounidense",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-amstel-lager": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cervezas"
+  },
+  "cerveza-apa-revolution": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-artesanal": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-belgian-blonde": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-brahma": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cervezas"
+  },
+  "cerveza-cabesas-blonde-ale": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-cabesas-ipa-atomica": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-chiripa-amber-ale": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-chiripa-blonde": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-chiripa-doble-ipa": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-chiripa-honey-lager": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-chiripa-ipa": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-chiripa-stout": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-corona": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cervezas"
+  },
+  "cerveza-doble-ipa": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-estella-galicia-250-ml": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cervezas"
+  },
+  "cerveza-heineken": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cervezas"
+  },
+  "cerveza-honey": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-imperial-apa": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-imperial-cream-stout": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-imperial-extra-lager": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cervezas"
+  },
+  "cerveza-imperial-ipa": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-imperial-stout": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-ipa": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-ipa-en-lata": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-ipa-mango": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-irish-red": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-irish-stout": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-lager": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cervezas"
+  },
+  "cerveza-mahou": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cervezas"
+  },
+  "cerveza-mbc-honey": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-mbc-red": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-mbc-session-ipa": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-new-england-ipa": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-nortena": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cervezas"
+  },
+  "cerveza-paso-de-los-toros-black": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-patagonia-24-7": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-patagonia-amber-lager": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-patria": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "uruguaya",
+   "rarity": 0,
+   "drinkType": "cervezas"
+  },
+  "cerveza-patricia": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "uruguaya",
+   "rarity": 0,
+   "drinkType": "cervezas"
+  },
+  "cerveza-patricia-rubia": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "uruguaya",
+   "rarity": 0,
+   "drinkType": "cervezas"
+  },
+  "cerveza-patricia-weisse": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-pilsen": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cervezas"
+  },
+  "cerveza-pilsen-litro": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "uruguaya",
+   "rarity": 0,
+   "drinkType": "cervezas"
+  },
+  "cerveza-roja": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-rubia": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cervezas"
+  },
+  "cerveza-schneider": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "alemana",
+   "rarity": 2,
+   "drinkType": "cervezas"
+  },
+  "cerveza-schneider-litro": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 2,
+   "drinkType": "cervezas"
+  },
+  "cerveza-sin-alcohol": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cervezas"
+  },
+  "cerveza-sin-alcohol-estrella-galicia-0-0": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cervezas"
+  },
+  "cerveza-sour": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-stella-artois": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cervezas"
+  },
+  "cerveza-stout": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-west-coast-ipa": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cervezas"
+  },
+  "cerveza-zillertal": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 2,
+   "drinkType": "cervezas"
+  },
+  "cerveza-zillertal-1-litro": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cervezas"
+  },
   "cestines": {
    "category": "pastas",
    "cuisine": "italiana",
@@ -3775,6 +4794,12 @@
    "cuisine": "peruana",
    "rarity": 2
   },
+  "chai-latte": {
+   "category": "bebidas",
+   "cuisine": "india",
+   "rarity": 2,
+   "drinkType": "te"
+  },
   "chaja": {
    "category": "postres",
    "cuisine": "uruguaya",
@@ -3784,6 +4809,12 @@
    "category": "postres",
    "cuisine": "uruguaya",
    "rarity": 0
+  },
+  "champagne-brut": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "francesa",
+   "rarity": 1,
+   "drinkType": "vinos"
   },
   "chao-fan-vegetariano": {
    "category": "wok-y-salteados",
@@ -4400,10 +5431,28 @@
    "cuisine": "mexicana",
    "rarity": 1
   },
+  "chocolatada": {
+   "category": "bebidas",
+   "cuisine": "uruguaya",
+   "rarity": 0,
+   "drinkType": "chocolate"
+  },
+  "chocolate": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "chocolate"
+  },
   "chocolate-a-morir": {
    "category": "postres",
    "cuisine": "internacional",
    "rarity": 0
+  },
+  "chocolate-blanco-caliente": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "chocolate"
   },
   "chocolate-blanco-con-caramelo-y-avellanas": {
    "category": "almacen",
@@ -4415,10 +5464,33 @@
    "cuisine": "internacional",
    "rarity": 1
   },
+  "chocolate-blanco-helado": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "chocolate"
+  },
+  "chocolate-caliente": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "chocolate"
+  },
+  "chocolate-caliente-con-alfajor": {
+   "category": "combos",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
   "chocolate-caliente-con-medialuna": {
    "category": "combos",
    "cuisine": "internacional",
    "rarity": 0
+  },
+  "chocolate-con-leche": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "chocolate"
   },
   "chocolate-con-leche-y-almendras": {
    "category": "almacen",
@@ -4435,15 +5507,33 @@
    "cuisine": "internacional",
    "rarity": 1
   },
+  "chocolate-helado": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "chocolate"
+  },
   "chocolate-relleno": {
    "category": "almacen",
    "cuisine": "internacional",
    "rarity": 1
   },
+  "chocolate-submarino": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "chocolate"
+  },
   "chocolatosas": {
    "category": "panaderia",
    "cuisine": "internacional",
    "rarity": 1
+  },
+  "chocomalteada": {
+   "category": "bebidas",
+   "cuisine": "uruguaya",
+   "rarity": 0,
+   "drinkType": "chocolate"
   },
   "chocopoi": {
    "category": "postres",
@@ -4835,6 +5925,66 @@
    "cuisine": "estadounidense",
    "rarity": 0
   },
+  "coca-cola": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "coca-cola-1-5-l": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "coca-cola-2-25-litros": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "coca-cola-600-ml": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "coca-cola-light": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "coca-cola-light-600-ml": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "coca-cola-original-250-ml": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "coca-cola-zero": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "coca-cola-zero-250-ml": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "coca-cola-zero-600-ml": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
   "coco": {
    "category": "postres",
    "cuisine": "argentina",
@@ -4845,15 +5995,45 @@
    "cuisine": "uruguaya",
    "rarity": 1
   },
+  "cocoa": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "chocolate"
+  },
   "codillo-de-cerdo": {
    "category": "carnes-y-parrilla",
    "cuisine": "alemana",
    "rarity": 2
   },
+  "cold-brew": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "cold-brew-con-crema-de-vainilla": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
   "coleslaw": {
    "category": "ensaladas-y-bowls",
    "cuisine": "estadounidense",
    "rarity": 1
+  },
+  "colet-de-chocolate": {
+   "category": "bebidas",
+   "cuisine": "uruguaya",
+   "rarity": 0,
+   "drinkType": "chocolate"
+  },
+  "colet-de-dulce-de-leche": {
+   "category": "bebidas",
+   "cuisine": "uruguaya",
+   "rarity": 0,
+   "drinkType": "otras"
   },
   "colita-de-cuadril": {
    "category": "carnes-y-parrilla",
@@ -5235,10 +6415,28 @@
    "cuisine": "internacional",
    "rarity": 1
   },
+  "cortado": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
   "cortado-con-sandwich-caliente": {
    "category": "combos",
    "cuisine": "uruguaya",
    "rarity": 0
+  },
+  "cortado-doble": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "cortado-vegano": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
   },
   "corvina-a-la-provenzal": {
    "category": "pescados-y-mariscos",
@@ -6215,6 +7413,24 @@
    "cuisine": "fusion",
    "rarity": 1
   },
+  "cynar-julep": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "italiana",
+   "rarity": 2,
+   "drinkType": "tragos"
+  },
+  "daiquiri": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "tragos"
+  },
+  "daiquiri-de-durazno": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "tragos"
+  },
   "degustacion-de-bruschetta": {
    "category": "panaderia",
    "cuisine": "italiana",
@@ -6425,6 +7641,12 @@
    "cuisine": "estadounidense",
    "rarity": 1
   },
+  "doppio-macchiato": {
+   "category": "bebidas",
+   "cuisine": "italiana",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
   "dorayaki": {
    "category": "postres",
    "cuisine": "japonesa",
@@ -6449,6 +7671,18 @@
    "category": "postres",
    "cuisine": "argentina",
    "rarity": 0
+  },
+  "dulce-de-leche-latte": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "dulce-de-leche-latte-helado": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
   },
   "dumpling-al-vapor": {
    "category": "wok-y-salteados",
@@ -7850,6 +9084,12 @@
    "cuisine": "internacional",
    "rarity": 2
   },
+  "energizante": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "energizantes"
+  },
   "ensalada": {
    "category": "ensaladas-y-bowls",
    "cuisine": "internacional",
@@ -9150,10 +10390,40 @@
    "cuisine": "argentina",
    "rarity": 1
   },
+  "espresso": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "espresso-doble": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "espresso-macchiato": {
+   "category": "bebidas",
+   "cuisine": "italiana",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "espresso-tonic": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
   "espuma-de-mar": {
    "category": "postres",
    "cuisine": "uruguaya",
    "rarity": 2
+  },
+  "espumante-brut-blanc-de-blancs": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "vinos"
   },
   "estofado-de-seitan": {
    "category": "minutas",
@@ -9169,6 +10439,12 @@
    "category": "carnes-y-parrilla",
    "cuisine": "internacional",
    "rarity": 0
+  },
+  "exprimido-de-naranja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
   },
   "factura-de-manteca": {
    "category": "desayunos-y-meriendas",
@@ -9365,6 +10641,36 @@
    "cuisine": "uruguaya",
    "rarity": 0
   },
+  "fanta": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "fanta-600-ml": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "fanta-naranja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "fanta-naranja-2-l": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "fanta-naranja-zero": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
   "fatayer-de-acelga": {
    "category": "empanadas",
    "cuisine": "arabe-y-medio-oriente",
@@ -9389,6 +10695,18 @@
    "category": "panaderia",
    "cuisine": "uruguaya",
    "rarity": 1
+  },
+  "fernandito": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "argentina",
+   "rarity": 1,
+   "drinkType": "tragos"
+  },
+  "fernet": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "italiana",
+   "rarity": 0,
+   "drinkType": "destilados"
   },
   "fettuccine": {
    "category": "pastas",
@@ -9660,6 +10978,18 @@
    "cuisine": "argentina",
    "rarity": 0
   },
+  "flat-white": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "flat-white-frio": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
   "flauta": {
    "category": "panaderia",
    "cuisine": "uruguaya",
@@ -9860,6 +11190,102 @@
    "cuisine": "argentina",
    "rarity": 1
   },
+  "frappe-de-frutilla": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "licuados"
+  },
+  "frappuccino-de-cafe": {
+   "category": "bebidas",
+   "cuisine": "estadounidense",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "frappuccino-de-caramelo": {
+   "category": "bebidas",
+   "cuisine": "estadounidense",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "frappuccino-de-caramelo-brulee": {
+   "category": "bebidas",
+   "cuisine": "estadounidense",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "frappuccino-de-caramelo-brulee-con-crema": {
+   "category": "bebidas",
+   "cuisine": "estadounidense",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "frappuccino-de-chocolate": {
+   "category": "bebidas",
+   "cuisine": "estadounidense",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "frappuccino-de-chocolate-blanco": {
+   "category": "bebidas",
+   "cuisine": "estadounidense",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "frappuccino-de-chocolate-y-chips": {
+   "category": "bebidas",
+   "cuisine": "estadounidense",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "frappuccino-de-chocolate-y-cookies": {
+   "category": "bebidas",
+   "cuisine": "estadounidense",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "frappuccino-de-dulce-de-leche": {
+   "category": "bebidas",
+   "cuisine": "estadounidense",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "frappuccino-de-frutilla": {
+   "category": "bebidas",
+   "cuisine": "estadounidense",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "frappuccino-de-moka-con-proteina": {
+   "category": "bebidas",
+   "cuisine": "estadounidense",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "frappuccino-de-te-chai": {
+   "category": "bebidas",
+   "cuisine": "india",
+   "rarity": 2,
+   "drinkType": "cafe"
+  },
+  "frappuccino-de-te-matcha": {
+   "category": "bebidas",
+   "cuisine": "japonesa",
+   "rarity": 2,
+   "drinkType": "te"
+  },
+  "frappuccino-de-vainilla": {
+   "category": "bebidas",
+   "cuisine": "estadounidense",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "freddo-cappuccino": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
   "fresh-fusion-roll": {
    "category": "sushi",
    "cuisine": "japonesa",
@@ -9894,6 +11320,12 @@
    "category": "postres",
    "cuisine": "argentina",
    "rarity": 1
+  },
+  "frutilla-naranja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
   },
   "frutilla-natural": {
    "category": "postres",
@@ -10190,6 +11622,108 @@
    "cuisine": "francesa",
    "rarity": 1
   },
+  "gaseosa": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "gaseosa-7-up": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "gaseosa-citrus": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "gaseosa-coca-cola": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "gaseosa-cola-sin-azucar": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "gaseosa-de-cola": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "gaseosa-de-cola-light": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "gaseosa-de-lima-limon": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "gaseosa-de-naranja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "gaseosa-de-pomelo": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "gaseosa-patricia": {
+   "category": "bebidas",
+   "cuisine": "uruguaya",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "gaseosa-pepsi-1-5-l": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "gaseosa-pomelo-light": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "gaseosa-schweppes-citrus": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "gaseosa-schweppes-pomelo": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "gaseosa-schweppes-pomelo-zero": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "gaseosa-sprite": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
   "gateau-de-chocolate": {
    "category": "postres",
    "cuisine": "francesa",
@@ -10274,6 +11808,18 @@
    "category": "sandwiches",
    "cuisine": "uruguaya",
    "rarity": 0
+  },
+  "gin": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "destilados"
+  },
+  "gin-tonic": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "tragos"
   },
   "ginger-roll": {
    "category": "sushi",
@@ -10429,6 +11975,12 @@
    "category": "panaderia",
    "cuisine": "italiana",
    "rarity": 0
+  },
+  "guarana": {
+   "category": "bebidas",
+   "cuisine": "brasilera",
+   "rarity": 0,
+   "drinkType": "gaseosas"
   },
   "guarnicion-de-verduras-al-wok": {
    "category": "guarniciones",
@@ -12745,10 +14297,40 @@
    "cuisine": "uruguaya",
    "rarity": 0
   },
+  "ice-coffee": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
   "ice-pop": {
    "category": "helados",
    "cuisine": "internacional",
    "rarity": 1
+  },
+  "iced-coffee-dulce-de-leche": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "iced-latte-de-avellana": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "iced-moka": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "iced-vainilla": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
   },
   "insalata-di-pasta": {
    "category": "ensaladas-y-bowls",
@@ -12764,6 +14346,12 @@
    "category": "postres",
    "cuisine": "francesa",
    "rarity": 1
+  },
+  "jagermeister": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "alemana",
+   "rarity": 0,
+   "drinkType": "destilados"
   },
   "jalanesa": {
    "category": "sandwiches",
@@ -12805,6 +14393,462 @@
    "cuisine": "uruguaya",
    "rarity": 0
   },
+  "jugo": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-apolo": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "jugo-atlantico": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-barrel": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "jugo-basil-peach": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "jugo-chau-doc": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "jugo-citrico": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-acai": {
+   "category": "bebidas",
+   "cuisine": "brasilera",
+   "rarity": 2,
+   "drinkType": "jugos"
+  },
+  "jugo-de-acai-y-naranja": {
+   "category": "bebidas",
+   "cuisine": "brasilera",
+   "rarity": 2,
+   "drinkType": "jugos"
+  },
+  "jugo-de-anana-y-menta": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-anana-y-naranja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-banana-frutilla-y-naranja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "jugo-de-banana-y-frutilla": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "jugo-de-banana-y-mango": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "licuados"
+  },
+  "jugo-de-durazno": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-durazno-frutilla-y-naranja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-durazno-y-frutilla": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-frutas": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-frutas-tutti-frutti": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-frutilla": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-frutilla-banana-y-pina": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "jugo-de-frutilla-y-naranja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-frutos-rojos": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-frutos-rojos-y-banana": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "jugo-de-guayaba": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "jugo-de-kiwi-manzana-y-naranja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-limon-anana-y-menta": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "jugo-de-limon-menta-y-jengibre": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "jugo-de-limon-naranja-y-anana": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-mango": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-mango-naranja-y-banana": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "jugo-de-mango-y-frutilla": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-mango-y-naranja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "jugo-de-manzana": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-manzana-frutilla-kiwi-y-naranja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-manzana-naranja-y-zanahoria": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "jugo-de-manzana-verde-jengibre-y-naranja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-manzana-verde-y-naranja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-maracuya": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "jugo-de-mora": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-naranja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-naranja-anana-y-banana": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-naranja-light": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-naranja-natural": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-naranja-o-manzana": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-naranja-y-banana": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-naranja-y-remolacha": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-naranja-y-zanahoria": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-naranja-y-zanahoria-light": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-naranja-zanahoria-y-jengibre": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "jugo-de-naranja-zanahoria-y-remolacha": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "jugo-de-pera": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-pomelo": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-de-pomelo-con-albahaca": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "jugo-de-vainilla": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-detox": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "jugo-detox-de-apio-manzana-limon-y-zanahoria": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "jugo-detox-de-apio-manzana-y-limon": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "jugo-detox-de-manzana-limon-menta-y-jengibre": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "jugo-detox-verde": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "jugo-exotic-de-manzana-naranja-y-zanahoria": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-mantra": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "jugo-multifruta": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-naranja-sin-azucar": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-natural": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-pacifico": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-poseidon": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "jugo-prana": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "jugo-pura-vida": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "jugo-rojo": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "jugo-saborizado": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "jugo-verde": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "jugo-verde-prensado-en-frio": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "jugo-vital": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "jugo-zen": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "jugo-zeus": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
   "kadaif": {
    "category": "postres",
    "cuisine": "arabe-y-medio-oriente",
@@ -12824,6 +14868,12 @@
    "category": "curry-e-india",
    "cuisine": "japonesa",
    "rarity": 2
+  },
+  "kefir": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "otras"
   },
   "keofte": {
    "category": "carnes-y-parrilla",
@@ -12864,6 +14914,12 @@
    "category": "panaderia",
    "cuisine": "internacional",
    "rarity": 3
+  },
+  "kombucha": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 2,
+   "drinkType": "te"
   },
   "korokke-de-salmon": {
    "category": "guarniciones",
@@ -13055,15 +15111,81 @@
    "cuisine": "italiana",
    "rarity": 1
   },
+  "latte": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
   "latte-con-mezzaluna-rellena": {
    "category": "combos",
    "cuisine": "italiana",
    "rarity": 1
   },
+  "latte-de-caramelo-brulee": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "latte-de-caramelo-brulee-frio": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "latte-de-vainilla-con-proteina": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "latte-de-vainilla-con-proteina-frio": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "latte-helado": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "latte-macchiato": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "latte-manjar-helado": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
   "lebkuchen": {
    "category": "postres",
    "cuisine": "alemana",
    "rarity": 2
+  },
+  "leche": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "otras"
+  },
+  "leche-chocolatada": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "chocolate"
+  },
+  "leche-chocolatada-light": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "chocolate"
   },
   "leche-de-tigre": {
    "category": "pescados-y-mariscos",
@@ -13300,6 +15422,270 @@
    "cuisine": "internacional",
    "rarity": 0
   },
+  "licor-de-tannat": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "uruguaya",
+   "rarity": 1,
+   "drinkType": "destilados"
+  },
+  "licuado": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "licuado-de-acai": {
+   "category": "bebidas",
+   "cuisine": "brasilera",
+   "rarity": 2,
+   "drinkType": "licuados"
+  },
+  "licuado-de-acai-y-banana": {
+   "category": "bebidas",
+   "cuisine": "brasilera",
+   "rarity": 2,
+   "drinkType": "licuados"
+  },
+  "licuado-de-anana-manzana-y-naranja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "licuado-de-anana-menta-y-limon": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "licuados"
+  },
+  "licuado-de-banana": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "licuado-de-banana-mango-y-leche-de-almendras": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "licuados"
+  },
+  "licuado-de-dos-frutas": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "licuado-de-durazno-banana-y-naranja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "licuado-de-durazno-frutilla-y-naranja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "licuado-de-durazno-mango-y-naranja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "licuado-de-durazno-maracuya-y-naranja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "licuado-de-frambuesa-anana-y-naranja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "licuado-de-frutas": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "licuado-de-frutilla": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "licuado-de-frutilla-arandanos-y-banana": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "licuado-de-frutilla-naranja-y-banana": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "licuado-de-frutilla-y-naranja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "licuado-de-frutos-rojos": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "licuado-de-frutos-rojos-y-naranja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "licuado-de-kiwi-anana-y-naranja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "licuado-de-leche-y-frutas": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "licuado-de-maracuya-y-mango": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "licuado-de-maracuya-y-naranja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "licuados"
+  },
+  "licuado-de-multifruta-y-naranja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "licuado-de-multifrutas": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "licuado-de-tres-frutas": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "licuado-detox": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "licuados"
+  },
+  "licuado-proteico": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "licuados"
+  },
+  "lima-limon": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "limonada": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "limonada-con-frutilla": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "limonada-con-jengibre": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "limonada-con-menta": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "limonada-con-menta-y-jengibre": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "limonada-de-frambuesa": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "limonada-de-frutilla-con-chia": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "limonada-de-hibisco": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "limonada-de-hibisco-helada": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "limonada-de-maracuya": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "limonada-gasificada": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "gaseosas"
+  },
+  "limonada-natural": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "limonada-suiza": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
   "lingote": {
    "category": "postres",
    "cuisine": "internacional",
@@ -13459,6 +15845,12 @@
    "category": "wok-y-salteados",
    "cuisine": "peruana",
    "rarity": 1
+  },
+  "long-black": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
   },
   "lonja-de-cerdo-con-arroz-congri": {
    "category": "carnes-y-parrilla",
@@ -13650,6 +16042,12 @@
    "cuisine": "italiana",
    "rarity": 1
   },
+  "malta": {
+   "category": "bebidas",
+   "cuisine": "venezolana",
+   "rarity": 2,
+   "drinkType": "gaseosas"
+  },
   "mamul": {
    "category": "postres",
    "cuisine": "arabe-y-medio-oriente",
@@ -13705,6 +16103,12 @@
    "cuisine": "china",
    "rarity": 1
   },
+  "maracuya": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
   "maracuya-por-maracuya": {
    "category": "postres",
    "cuisine": "internacional",
@@ -13739,6 +16143,12 @@
    "category": "postres",
    "cuisine": "francesa",
    "rarity": 1
+  },
+  "marrakech": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 2,
+   "drinkType": "tragos"
   },
   "marroc": {
    "category": "postres",
@@ -13905,6 +16315,18 @@
    "cuisine": "argentina",
    "rarity": 1
   },
+  "matcha-latte": {
+   "category": "bebidas",
+   "cuisine": "japonesa",
+   "rarity": 2,
+   "drinkType": "te"
+  },
+  "matcha-latte-frio": {
+   "category": "bebidas",
+   "cuisine": "japonesa",
+   "rarity": 2,
+   "drinkType": "te"
+  },
   "mbeju": {
    "category": "desayunos-y-meriendas",
    "cuisine": "internacional",
@@ -13924,6 +16346,18 @@
    "category": "helados",
    "cuisine": "estadounidense",
    "rarity": 0
+  },
+  "mcshake-de-kitkat": {
+   "category": "bebidas",
+   "cuisine": "estadounidense",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "mcshake-de-oreo": {
+   "category": "bebidas",
+   "cuisine": "estadounidense",
+   "rarity": 0,
+   "drinkType": "licuados"
   },
   "medallones-de-lomo": {
    "category": "carnes-y-parrilla",
@@ -14109,6 +16543,12 @@
    "category": "desayunos-y-meriendas",
    "cuisine": "argentina",
    "rarity": 0
+  },
+  "medio-y-medio": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "uruguaya",
+   "rarity": 1,
+   "drinkType": "vinos"
   },
   "medovik": {
    "category": "postres",
@@ -15890,10 +18330,76 @@
    "cuisine": "argentina",
    "rarity": 0
   },
+  "milkshake": {
+   "category": "bebidas",
+   "cuisine": "estadounidense",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "milkshake-de-banana": {
+   "category": "bebidas",
+   "cuisine": "estadounidense",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "milkshake-de-banana-split": {
+   "category": "bebidas",
+   "cuisine": "estadounidense",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "milkshake-de-chocolate": {
+   "category": "bebidas",
+   "cuisine": "estadounidense",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "milkshake-de-coco": {
+   "category": "bebidas",
+   "cuisine": "estadounidense",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "milkshake-de-dulce-de-leche": {
+   "category": "bebidas",
+   "cuisine": "estadounidense",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "milkshake-de-dulce-de-leche-granizado": {
+   "category": "bebidas",
+   "cuisine": "estadounidense",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "milkshake-de-dulce-de-leche-y-coco": {
+   "category": "bebidas",
+   "cuisine": "estadounidense",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
   "milkshake-de-frutilla": {
    "category": "bebidas",
    "cuisine": "estadounidense",
    "rarity": 0
+  },
+  "milkshake-de-oreo": {
+   "category": "bebidas",
+   "cuisine": "estadounidense",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "milkshake-de-pina-colada": {
+   "category": "bebidas",
+   "cuisine": "estadounidense",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
+  "milkshake-de-vainilla": {
+   "category": "bebidas",
+   "cuisine": "estadounidense",
+   "rarity": 0,
+   "drinkType": "licuados"
   },
   "minestrone": {
    "category": "ramen-y-sopas",
@@ -16060,6 +18566,24 @@
    "cuisine": "uruguaya",
    "rarity": 0
   },
+  "mirinda": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "mirinda-naranja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "mirinda-naranja-500-ml": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
   "misteriosa": {
    "category": "panaderia",
    "cuisine": "uruguaya",
@@ -16090,6 +18614,60 @@
    "cuisine": "uruguaya",
    "rarity": 0
   },
+  "mocaccino": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "mocha": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "mocha-blanco": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "mocha-caramel-latte": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "mocha-helado": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "mojito": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "tragos"
+  },
+  "mojito-de-menta": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "tragos"
+  },
+  "moka": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
+  "moka-helado": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
   "molleja": {
    "category": "carnes-y-parrilla",
    "cuisine": "argentina",
@@ -16119,6 +18697,18 @@
    "category": "minutas",
    "cuisine": "uruguaya",
    "rarity": 1
+  },
+  "monster-energy": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "energizantes"
+  },
+  "monster-mango-loco": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "energizantes"
   },
   "morcilla": {
    "category": "carnes-y-parrilla",
@@ -16465,6 +19055,12 @@
    "cuisine": "uruguaya",
    "rarity": 1
   },
+  "naranjada-gasificada": {
+   "category": "bebidas",
+   "cuisine": "italiana",
+   "rarity": 1,
+   "drinkType": "gaseosas"
+  },
   "natilla-al-caramelo": {
    "category": "postres",
    "cuisine": "espanola",
@@ -16479,6 +19075,12 @@
    "category": "postres",
    "cuisine": "uruguaya",
    "rarity": 0
+  },
+  "negroni": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "italiana",
+   "rarity": 1,
+   "drinkType": "tragos"
   },
   "nevado": {
    "category": "postres",
@@ -18805,6 +21407,12 @@
    "cuisine": "internacional",
    "rarity": 1
   },
+  "papelon-con-limon": {
+   "category": "bebidas",
+   "cuisine": "venezolana",
+   "rarity": 3,
+   "drinkType": "jugos"
+  },
   "pappardelle-al-funghi": {
    "category": "pastas",
    "cuisine": "italiana",
@@ -18884,6 +21492,18 @@
    "category": "postres",
    "cuisine": "uruguaya",
    "rarity": 0
+  },
+  "paso-de-los-toros": {
+   "category": "bebidas",
+   "cuisine": "uruguaya",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "paso-de-los-toros-pomelo": {
+   "category": "bebidas",
+   "cuisine": "uruguaya",
+   "rarity": 0,
+   "drinkType": "gaseosas"
   },
   "pasta": {
    "category": "pastas",
@@ -19105,6 +21725,12 @@
    "cuisine": "francesa",
    "rarity": 3
   },
+  "patricia": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cervezas"
+  },
   "patty-melt": {
    "category": "hamburguesas",
    "cuisine": "estadounidense",
@@ -19259,6 +21885,30 @@
    "category": "postres",
    "cuisine": "argentina",
    "rarity": 1
+  },
+  "pepsi": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "pepsi-black": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "pepsi-en-lata": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "pepsi-light": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
   },
   "perfecto-de-coco-y-dulce-de-leche": {
    "category": "postres",
@@ -19614,6 +22264,12 @@
    "category": "postres",
    "cuisine": "internacional",
    "rarity": 1
+  },
+  "pink-drink-refresher": {
+   "category": "bebidas",
+   "cuisine": "estadounidense",
+   "rarity": 2,
+   "drinkType": "jugos"
   },
   "pionono": {
    "category": "postres",
@@ -23480,6 +26136,30 @@
    "cuisine": "espanola",
    "rarity": 1
   },
+  "pomelada": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "jugos"
+  },
+  "pomelo": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "pomelo-light": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "pomelo-shake": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 2,
+   "drinkType": "tragos"
+  },
   "popcorn-de-pollo": {
    "category": "pollo",
    "cuisine": "estadounidense",
@@ -24785,6 +27465,12 @@
    "cuisine": "uruguaya",
    "rarity": 0
   },
+  "red-bull": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "energizantes"
+  },
   "red-velvet": {
    "category": "postres",
    "cuisine": "estadounidense",
@@ -24794,6 +27480,126 @@
    "category": "sushi",
    "cuisine": "japonesa",
    "rarity": 1
+  },
+  "refresco": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "refresco-7up": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "refresco-coca-cola-light": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "refresco-de-citrus": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "refresco-de-cola": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "refresco-de-cola-light": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "refresco-de-cola-zero": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "refresco-de-lima-limon": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "refresco-de-lima-limon-zero": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "refresco-de-manzana": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "refresco-de-manzana-verde": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "refresco-de-naranja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "refresco-de-pomelo": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "refresco-de-pomelo-light": {
+   "category": "bebidas",
+   "cuisine": "uruguaya",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "refresco-de-pomelo-zero": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "refresco-guarana": {
+   "category": "bebidas",
+   "cuisine": "brasilera",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "refresco-pepsi": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "refresco-pepsi-black": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "refresher-de-dragon-fruit": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "jugos"
+  },
+  "refresher-de-frutilla-y-acai": {
+   "category": "bebidas",
+   "cuisine": "brasilera",
+   "rarity": 2,
+   "drinkType": "jugos"
   },
   "revuelto-de-papas-fritas": {
    "category": "minutas",
@@ -26140,6 +28946,12 @@
    "cuisine": "italiana",
    "rarity": 1
   },
+  "ron": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "destilados"
+  },
   "rosca": {
    "category": "panaderia",
    "cuisine": "uruguaya",
@@ -26219,6 +29031,18 @@
    "category": "postres",
    "cuisine": "francesa",
    "rarity": 1
+  },
+  "sakana-yuzu-sour": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "japonesa",
+   "rarity": 2,
+   "drinkType": "tragos"
+  },
+  "sake": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "japonesa",
+   "rarity": 2,
+   "drinkType": "destilados"
   },
   "saladitos": {
    "category": "sandwiches",
@@ -26409,6 +29233,18 @@
    "category": "ensaladas-y-bowls",
    "cuisine": "uruguaya",
    "rarity": 0
+  },
+  "salus-frutte-manzana": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "aguas"
+  },
+  "salus-frutte-pera": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
   },
   "samosa": {
    "category": "curry-e-india",
@@ -27540,6 +30376,36 @@
    "cuisine": "japonesa",
    "rarity": 1
   },
+  "schweppes-citrus": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "schweppes-citrus-light": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "schweppes-pomelo": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "schweppes-pomelo-zero-250-ml": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "schweppes-tonica-zero": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
   "scon-de-cuatro-quesos": {
    "category": "panaderia",
    "cuisine": "internacional",
@@ -27679,6 +30545,12 @@
    "category": "postres",
    "cuisine": "alemana",
    "rarity": 1
+  },
+  "seven-up": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
   },
   "sfogliatella": {
    "category": "postres",
@@ -27820,6 +30692,12 @@
    "cuisine": "internacional",
    "rarity": 1
   },
+  "sidra": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "vinos"
+  },
   "skin-glam-roll": {
    "category": "sushi",
    "cuisine": "japonesa",
@@ -27829,6 +30707,90 @@
    "category": "hamburguesas",
    "cuisine": "estadounidense",
    "rarity": 0
+  },
+  "smoothie-de-anana": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "licuados"
+  },
+  "smoothie-de-banana": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "licuados"
+  },
+  "smoothie-de-durazno": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "licuados"
+  },
+  "smoothie-de-frutilla": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "licuados"
+  },
+  "smoothie-de-frutilla-banana-y-naranja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "licuados"
+  },
+  "smoothie-de-frutilla-y-banana": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "licuados"
+  },
+  "smoothie-de-frutilla-y-naranja": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "licuados"
+  },
+  "smoothie-de-kiwi": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "licuados"
+  },
+  "smoothie-de-mango": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "licuados"
+  },
+  "smoothie-de-mango-maracuya-y-anana": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "licuados"
+  },
+  "smoothie-de-mango-y-frutilla": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "licuados"
+  },
+  "smoothie-de-palta": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "licuados"
+  },
+  "smoothie-tropical": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "licuados"
+  },
+  "smoothie-verde": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "licuados"
   },
   "snack-de-avena-y-chia": {
    "category": "desayunos-y-meriendas",
@@ -28330,6 +31292,18 @@
    "cuisine": "fusion",
    "rarity": 1
   },
+  "speed": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "energizantes"
+  },
+  "spiced-latte": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
   "spicy-roll-de-salmon": {
    "category": "sushi",
    "cuisine": "japonesa",
@@ -28344,6 +31318,30 @@
    "category": "wok-y-salteados",
    "cuisine": "china",
    "rarity": 1
+  },
+  "sprite": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "sprite-2-l": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "sprite-sin-azucar-250-ml": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "sprite-zero": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
   },
   "spumone": {
    "category": "postres",
@@ -28524,6 +31522,18 @@
    "category": "sandwiches",
    "cuisine": "estadounidense",
    "rarity": 1
+  },
+  "submarino": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "chocolate"
+  },
+  "submarino-de-nutella": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "chocolate"
   },
   "sudado-de-pescado": {
    "category": "pescados-y-mariscos",
@@ -29450,6 +32460,12 @@
    "cuisine": "internacional",
    "rarity": 3
   },
+  "tamarindo": {
+   "category": "bebidas",
+   "cuisine": "mexicana",
+   "rarity": 2,
+   "drinkType": "jugos"
+  },
   "tapa-de-empanada": {
    "category": "almacen",
    "cuisine": "uruguaya",
@@ -30255,15 +33271,153 @@
    "cuisine": "japonesa",
    "rarity": 1
   },
+  "te": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "te"
+  },
+  "te-chai": {
+   "category": "bebidas",
+   "cuisine": "india",
+   "rarity": 2,
+   "drinkType": "te"
+  },
+  "te-chai-latte": {
+   "category": "bebidas",
+   "cuisine": "india",
+   "rarity": 2,
+   "drinkType": "te"
+  },
+  "te-chai-latte-helado": {
+   "category": "bebidas",
+   "cuisine": "india",
+   "rarity": 2,
+   "drinkType": "te"
+  },
+  "te-con-leche": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "te"
+  },
   "te-con-medias-lunas": {
    "category": "desayunos-y-meriendas",
    "cuisine": "argentina",
    "rarity": 0
   },
+  "te-de-hibisco": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "te"
+  },
+  "te-de-menta-y-citricos": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "te"
+  },
+  "te-de-pasiflora-helado": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "te"
+  },
+  "te-earl-grey": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "te"
+  },
+  "te-earl-grey-latte": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "te"
+  },
+  "te-earl-grey-latte-helado": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "te"
+  },
+  "te-english-breakfast": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "te"
+  },
+  "te-english-breakfast-latte": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "te"
+  },
+  "te-english-breakfast-latte-helado": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "te"
+  },
+  "te-frio": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "te"
+  },
+  "te-matcha-latte": {
+   "category": "bebidas",
+   "cuisine": "japonesa",
+   "rarity": 2,
+   "drinkType": "te"
+  },
+  "te-matcha-latte-helado": {
+   "category": "bebidas",
+   "cuisine": "japonesa",
+   "rarity": 2,
+   "drinkType": "te"
+  },
+  "te-negro": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "te"
+  },
+  "te-negro-con-limonada-helado": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "te"
+  },
+  "te-negro-helado": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "te"
+  },
   "te-para-uno": {
    "category": "desayunos-y-meriendas",
    "cuisine": "internacional",
    "rarity": 1
+  },
+  "te-verde": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "te"
+  },
+  "te-verde-helado": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "te"
+  },
+  "te-youthberry": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "te"
   },
   "temaki": {
    "category": "sushi",
@@ -30575,6 +33729,12 @@
    "cuisine": "china",
    "rarity": 1
   },
+  "tom-collins": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "estadounidense",
+   "rarity": 1,
+   "drinkType": "tragos"
+  },
   "tomate": {
    "category": "ensaladas-y-bowls",
    "cuisine": "internacional",
@@ -30604,6 +33764,12 @@
    "category": "sushi",
    "cuisine": "japonesa",
    "rarity": 1
+  },
+  "tonica": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
   },
   "tonkatsu": {
    "category": "carnes-y-parrilla",
@@ -32030,6 +35196,18 @@
    "cuisine": "uruguaya",
    "rarity": 0
   },
+  "vainilla-latte": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
+  "vanilla-latte-helado": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "cafe"
+  },
   "vaso-cassata": {
    "category": "postres",
    "cuisine": "italiana",
@@ -32080,6 +35258,12 @@
    "cuisine": "italiana",
    "rarity": 0
   },
+  "vermut": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "italiana",
+   "rarity": 1,
+   "drinkType": "vinos"
+  },
   "vienes-de-jamon-y-queso": {
    "category": "sandwiches",
    "cuisine": "internacional",
@@ -32094,6 +35278,210 @@
    "category": "postres",
    "cuisine": "uruguaya",
    "rarity": 0
+  },
+  "vino": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "vinos"
+  },
+  "vino-albarino": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "espanola",
+   "rarity": 1,
+   "drinkType": "vinos"
+  },
+  "vino-blanc-de-blancs": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "vinos"
+  },
+  "vino-blanco": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "vinos"
+  },
+  "vino-blanco-chardonnay": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "vinos"
+  },
+  "vino-brisas-sauvignon": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "vinos"
+  },
+  "vino-cabernet-franc": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "vinos"
+  },
+  "vino-cabernet-merlot": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "vinos"
+  },
+  "vino-cabernet-sauvignon": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "vinos"
+  },
+  "vino-chardonnay": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "vinos"
+  },
+  "vino-don-pascual-blanco": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "vinos"
+  },
+  "vino-don-pascual-cabernet-sauvignon": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "vinos"
+  },
+  "vino-en-caja": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "vinos"
+  },
+  "vino-faisan": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "vinos"
+  },
+  "vino-faisan-dulce-en-caja": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "vinos"
+  },
+  "vino-frizzante": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "vinos"
+  },
+  "vino-garzon": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "uruguaya",
+   "rarity": 0,
+   "drinkType": "vinos"
+  },
+  "vino-malbec": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "vinos"
+  },
+  "vino-marselan": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "vinos"
+  },
+  "vino-merlot": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "vinos"
+  },
+  "vino-pinot-noir": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "vinos"
+  },
+  "vino-rosado": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "vinos"
+  },
+  "vino-sauvignon-blanc": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "vinos"
+  },
+  "vino-tannat": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "uruguaya",
+   "rarity": 1,
+   "drinkType": "vinos"
+  },
+  "vino-tannat-merlot": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "uruguaya",
+   "rarity": 0,
+   "drinkType": "vinos"
+  },
+  "vino-tannat-rose": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "uruguaya",
+   "rarity": 0,
+   "drinkType": "vinos"
+  },
+  "vino-tinto": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "vinos"
+  },
+  "vino-tinto-cabernet": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "vinos"
+  },
+  "vino-tinto-cabernet-sauvignon": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "vinos"
+  },
+  "vino-tinto-malbec": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "argentina",
+   "rarity": 0,
+   "drinkType": "vinos"
+  },
+  "vino-tinto-o-rosado": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "vinos"
+  },
+  "vino-tinto-tannat": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "uruguaya",
+   "rarity": 0,
+   "drinkType": "vinos"
+  },
+  "vino-trapiche": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "vinos"
+  },
+  "vino-varietal": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "vinos"
   },
   "volcan-de-chocolate": {
    "category": "postres",
@@ -32164,6 +35552,12 @@
    "category": "wok-y-salteados",
    "cuisine": "china",
    "rarity": 2
+  },
+  "whisky": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "destilados"
   },
   "white-roll": {
    "category": "sushi",
@@ -32620,6 +36014,12 @@
    "cuisine": "argentina",
    "rarity": 1
   },
+  "yogur-bebible": {
+   "category": "bebidas",
+   "cuisine": "uruguaya",
+   "rarity": 0,
+   "drinkType": "licuados"
+  },
   "yogur-con-frutas": {
    "category": "desayunos-y-meriendas",
    "cuisine": "internacional",
@@ -32640,8 +36040,23 @@
    "cuisine": "internacional",
    "rarity": 0
   },
+  "yogur-de-durazno": {
+   "category": "almacen",
+   "cuisine": "uruguaya",
+   "rarity": 0
+  },
+  "yogur-de-frutilla": {
+   "category": "almacen",
+   "cuisine": "uruguaya",
+   "rarity": 0
+  },
   "yogur-griego": {
    "category": "desayunos-y-meriendas",
+   "cuisine": "griega",
+   "rarity": 0
+  },
+  "yogur-griego-natural": {
+   "category": "almacen",
    "cuisine": "griega",
    "rarity": 0
   },
@@ -32690,6 +36105,12 @@
    "cuisine": "alemana",
    "rarity": 3
   },
+  "zirertall": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "otras"
+  },
   "zucchini-roll": {
    "category": "sushi",
    "cuisine": "japonesa",
@@ -32699,9 +36120,33 @@
    "category": "sushi",
    "cuisine": "japonesa",
    "rarity": 1
+  },
+  "zupa": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "zupp": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
   }
  },
  "names": {
+  "1 5 lsalus frutte naranja cero": {
+   "dish": "Salus Frutté naranja cero",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
+  "1 5 pepsi light": {
+   "dish": "Pepsi light",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
   "17empanada roquef ricotta apio": {
    "dish": "Empanada roquefort",
    "category": "empanadas",
@@ -32748,6 +36193,12 @@
    "dish": "Combo de muzzarella y fainá",
    "category": "combos",
    "cuisine": "uruguaya",
+   "rarity": 0
+  },
+  "agua naranja aquarius": {
+   "dish": "Aquarius naranja",
+   "category": "bebidas",
+   "cuisine": "internacional",
    "rarity": 0
   },
   "ahumeta burger guarnicion": {
@@ -32814,6 +36265,12 @@
    "dish": null,
    "category": "combos",
    "cuisine": "estadounidense",
+   "rarity": 0
+  },
+  "aquarius": {
+   "dish": "Aquarius",
+   "category": "bebidas",
+   "cuisine": "internacional",
    "rarity": 0
   },
   "arepa burger": {
@@ -32892,6 +36349,12 @@
    "dish": null,
    "category": "combos",
    "cuisine": "uruguaya",
+   "rarity": 0
+  },
+  "bebida guarana antartica zero azucar lata": {
+   "dish": "Guaraná Antarctica Zero Azúcar",
+   "category": "bebidas",
+   "cuisine": "brasilera",
    "rarity": 0
   },
   "bife al dorado con guarnicion": {
@@ -33026,6 +36489,12 @@
    "cuisine": "uruguaya",
    "rarity": 0
   },
+  "cafe verona": {
+   "dish": "Café en grano Verona",
+   "category": "almacen",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
   "caja 1 pollo c acomp postre refresco de 250": {
    "dish": "Combo pollo con postre y refresco",
    "category": "combos",
@@ -33104,6 +36573,12 @@
    "cuisine": "uruguaya",
    "rarity": 0
   },
+  "caramel macchiato helado lemon pound cake": {
+   "dish": "Caramel Macchiato Helado + Lemon Pound Cake",
+   "category": "combos",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
   "casatta sandwich crufi": {
    "dish": "Sándwich de helado",
    "category": "helados",
@@ -33126,6 +36601,24 @@
    "dish": null,
    "category": "combos",
    "cuisine": "uruguaya",
+   "rarity": 1
+  },
+  "cerveza estrella galicia sin g": {
+   "dish": "Cerveza Estrella Galicia sin gluten",
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
+  "cerveza malafama hue pilsner": {
+   "dish": "Cerveza Malafama Hué Pilsner",
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1
+  },
+  "cerveza mbc honey growler": {
+   "dish": "MBC Honey",
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
    "rarity": 1
   },
   "cg mccrispy palta": {
@@ -33272,10 +36765,40 @@
    "cuisine": "japonesa",
    "rarity": 1
   },
+  "coca o pepsi": {
+   "dish": "Gaseosa cola",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
   "cochino con fritas": {
    "dish": "Cerdo con papas fritas",
    "category": "carnes-y-parrilla",
    "cuisine": "uruguaya",
+   "rarity": 0
+  },
+  "cold brew con leche": {
+   "dish": "Cold brew con leche",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1
+  },
+  "colet light": {
+   "dish": "Colet light",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
+  "colet sin lactosa": {
+   "dish": "Colet sin lactosa",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
+  "colombia": {
+   "dish": "Café en grano Colombia",
+   "category": "almacen",
+   "cuisine": "internacional",
    "rarity": 0
   },
   "combinados a eleccion": {
@@ -33500,6 +37023,18 @@
    "cuisine": "internacional",
    "rarity": 0
   },
+  "cortado": {
+   "dish": "Cortado",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
+  "cortado flat white": {
+   "dish": "Flat white",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1
+  },
   "crispy cheddar bacon": {
    "dish": "Hamburguesa doble bacon cheddar",
    "category": "hamburguesas",
@@ -33590,6 +37125,12 @@
    "cuisine": "uruguaya",
    "rarity": 0
   },
+  "dr lemon": {
+   "dish": "Dr Lemon",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
   "dulce de membrillo": {
    "dish": "Dulce de membrillo",
    "category": "almacen",
@@ -33601,6 +37142,12 @@
    "category": "combos",
    "cuisine": "peruana",
    "rarity": 2
+  },
+  "duraznilla": {
+   "dish": "Jugo de durazno",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0
   },
   "el metro oriental bebida1": {
    "dish": null,
@@ -33679,6 +37226,12 @@
    "category": "ensaladas-y-bowls",
    "cuisine": "internacional",
    "rarity": 1
+  },
+  "en cafe frio": {
+   "dish": null,
+   "category": "no-comida",
+   "cuisine": "internacional",
+   "rarity": 0
   },
   "ensalada cremona": {
    "dish": "Ensalada cremona",
@@ -33920,6 +37473,18 @@
    "cuisine": "internacional",
    "rarity": 1
   },
+  "jugo al mango": {
+   "dish": "Jugo de mango",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
+  "jugo natural de tostado j y q": {
+   "dish": "Jugo natural + tostado jamón y queso",
+   "category": "combos",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
   "keofte keppe porcion": {
    "dish": "Keofté",
    "category": "carnes-y-parrilla",
@@ -33943,6 +37508,12 @@
    "category": "sushi",
    "cuisine": "japonesa",
    "rarity": 2
+  },
+  "lagrima mediana": {
+   "dish": "Lágrima",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1
   },
   "langostinos con shitake": {
    "dish": "Langostinos con shiitake",
@@ -33971,6 +37542,24 @@
   "lenguado natural con panache de verdura": {
    "dish": "Lenguado",
    "category": "pescados-y-mariscos",
+   "cuisine": "internacional",
+   "rarity": 1
+  },
+  "limonada con menta": {
+   "dish": "Limonada con menta",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1
+  },
+  "limonada con menta y jengibre": {
+   "dish": "Limonada con menta y jengibre",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1
+  },
+  "limonada de frutos rojos": {
+   "dish": "Limonada de frutos rojos",
+   "category": "bebidas",
    "cuisine": "internacional",
    "rarity": 1
   },
@@ -35078,6 +38667,12 @@
    "cuisine": "estadounidense",
    "rarity": 0
   },
+  "paso de los toros sin azucar": {
+   "dish": "Paso de los Toros sin azúcar",
+   "category": "bebidas",
+   "cuisine": "uruguaya",
+   "rarity": 0
+  },
   "pasta cruda tallarines de espinaca": {
    "dish": null,
    "category": "almacen",
@@ -35107,6 +38702,12 @@
    "category": "milanesas",
    "cuisine": "uruguaya",
    "rarity": 0
+  },
+  "petits grains varela zarranz": {
+   "dish": "Petits Grains Varela Zarranz",
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1
   },
   "phila maki": {
    "dish": "Maki Philadelphia",
@@ -35612,6 +39213,36 @@
    "cuisine": "uruguaya",
    "rarity": 0
   },
+  "pomelo light paso de los toros": {
+   "dish": "Pomelo light Paso de los Toros",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
+  "pomelo p de los toros light": {
+   "dish": "Pomelo Paso de los Toros light",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
+  "pomelo paso de los toros": {
+   "dish": "Pomelo Paso de los Toros",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
+  "pomelo paso toros light": {
+   "dish": "Pomelo Paso de los Toros light",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
+  "pomelo scweppes zero": {
+   "dish": "Pomelo Schweppes Zero",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
   "porcion de muzzarella porcion de faina": {
    "dish": null,
    "category": "combos",
@@ -35694,6 +39325,12 @@
    "dish": "Pizza solo salsa",
    "category": "pizzas",
    "cuisine": "uruguaya",
+   "rarity": 0
+  },
+  "promo 1 cafe americano ciabatta a eleccion": {
+   "dish": "Café americano con ciabatta",
+   "category": "combos",
+   "cuisine": "internacional",
    "rarity": 0
   },
   "promo 1 metro de pizza muzzarella bebida pepsi": {
@@ -35808,6 +39445,12 @@
    "dish": null,
    "category": "combos",
    "cuisine": "uruguaya",
+   "rarity": 0
+  },
+  "promo 4 capuchino ciabatta": {
+   "dish": "Capuchino con ciabatta",
+   "category": "combos",
+   "cuisine": "internacional",
    "rarity": 0
   },
   "promo 4 milanesa napolitana para 1 persona con fritas coca cola de 600 de regalo": {
@@ -36290,6 +39933,12 @@
    "cuisine": "japonesa",
    "rarity": 1
   },
+  "refresco fanta sin azucar 1 5": {
+   "dish": "Fanta sin azúcar",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
   "revuelto del club p 2 personas": {
    "dish": "Revuelto de papas fritas",
    "category": "minutas",
@@ -36317,6 +39966,48 @@
   "sabor del mes con salsa": {
    "dish": null,
    "category": "salsas-y-extras",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
+  "salus frutte de naranja cero": {
+   "dish": "Agua saborizada Salus Frutté naranja cero",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
+  "salus frutte limonada sin azucares": {
+   "dish": "Limonada sin azúcar Salus",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
+  "salus frutte naranja con azucar": {
+   "dish": "Agua saborizada Salus Frutté naranja",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
+  "salus frutte naranja sin azucar": {
+   "dish": "Salus Frutté naranja sin azúcar",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
+  "salus frutte pomelo cero": {
+   "dish": "Refresco Salus Frutté pomelo cero",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
+  "salus frutte pomelo sin azucar": {
+   "dish": "Salus Frutté pomelo sin azúcar",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
+  "san pelegrino": {
+   "dish": "San Pellegrino",
+   "category": "bebidas",
    "cuisine": "internacional",
    "rarity": 0
   },
@@ -36434,6 +40125,12 @@
    "cuisine": "estadounidense",
    "rarity": 0
   },
+  "santero marcelan": {
+   "dish": "Vino Santero Marselan",
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
+   "rarity": 1
+  },
   "santos del mar": {
    "dish": "Sándwich de salmón",
    "category": "sandwiches",
@@ -36452,6 +40149,24 @@
    "cuisine": "japonesa",
    "rarity": 1
   },
+  "scheweppes citrus sin azucar": {
+   "dish": "Tónica citrus",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
+  "schweppes pomelo": {
+   "dish": "Schweppes pomelo",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
+  "schweppes pomelo sin azucar": {
+   "dish": "Tónica de pomelo",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
   "sg medialuna de j q": {
    "dish": "Medialuna de jamón y queso",
    "category": "desayunos-y-meriendas",
@@ -36468,6 +40183,12 @@
    "dish": "Pizza de ajo",
    "category": "pizzas",
    "cuisine": "italiana",
+   "rarity": 0
+  },
+  "sobre cappuccino": {
+   "dish": "Cappuccino en sobre",
+   "category": "almacen",
+   "cuisine": "internacional",
    "rarity": 0
   },
   "sorrentinos fiorentina": {
@@ -36680,6 +40401,12 @@
    "cuisine": "estadounidense",
    "rarity": 0
   },
+  "te negro president x10u": {
+   "dish": "Té negro President en saquitos x10",
+   "category": "almacen",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
   "te para dos": {
    "dish": "Té",
    "category": "bebidas",
@@ -36696,6 +40423,18 @@
    "dish": null,
    "category": "combos",
    "cuisine": "uruguaya",
+   "rarity": 0
+  },
+  "tonica de pomelo san pellegrino": {
+   "dish": "Tónica de pomelo",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
+  "tonica pomelo": {
+   "dish": "Tónica de pomelo",
+   "category": "bebidas",
+   "cuisine": "internacional",
    "rarity": 0
   },
   "torta brownie": {
@@ -36800,6 +40539,12 @@
    "cuisine": "uruguaya",
    "rarity": 0
   },
+  "vanilla grande": {
+   "dish": "Latte de vainilla",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1
+  },
   "vegano frutilla y arandanos": {
    "dish": "Pinito helado vegano",
    "category": "helados",
@@ -36900,6 +40645,17 @@
   "1 2de muzza pizza figazza fain",
   "1 2frita con cheddar y panceta",
   "1 2met muzza pizza 2faina",
+  "1 5 7up",
+  "1 5 lagua salus con gas",
+  "1 5 lagua salus sin gas",
+  "1 5 lsalus frutte naranja",
+  "1 5 lsalus frutte naranja cero",
+  "1 5 lsalus frutte pomelo",
+  "1 5 mirinda",
+  "1 5 pepsi",
+  "1 5 pepsi light",
+  "1 5 pomelo paso de los toros",
+  "1 5 pomelo paso de los toros light",
   "1 de helado",
   "1 de helado apto diabeticos",
   "1 de helado sin gluten",
@@ -37023,6 +40779,11 @@
   "7 carne a cuchillo masa queso",
   "7 ensalada mixta de estacion",
   "7 napolitana",
+  "7up",
+  "7up 1 5",
+  "7up 500",
+  "7up cero azucar",
+  "7up sin azucar",
   "8 pizzeta jamon",
   "9 fugazzeta il mondo",
   "a caballo",
@@ -37043,6 +40804,7 @@
   "acevichado roll",
   "acevichado unidad",
   "acholado roll",
+  "ades naranja",
   "aeropuerto",
   "afajor manteca",
   "affogato",
@@ -37064,6 +40826,91 @@
   "agnolottis",
   "agnolottis artesanales con salsa",
   "agridulce",
+  "agua",
+  "agua 1 5 salus",
+  "agua 2 salus",
+  "agua 600",
+  "agua c gas salus",
+  "agua con gas",
+  "agua con gas dlv",
+  "agua con gas salus",
+  "agua con o sin gas de",
+  "agua de coco t best",
+  "agua de jamaica",
+  "agua detox",
+  "agua embotellada con gas",
+  "agua embotellada sin gas",
+  "agua matutina",
+  "agua mineral",
+  "agua mineral c gas vitale",
+  "agua mineral con gas",
+  "agua mineral con gas 600",
+  "agua mineral con o sin gas",
+  "agua mineral de",
+  "agua mineral matutina",
+  "agua mineral nativa",
+  "agua mineral salus",
+  "agua mineral salus con gas",
+  "agua mineral salus sin gas",
+  "agua mineral sin gas",
+  "agua mineral sin gas 600",
+  "agua mineral sin gas vital",
+  "agua mineral sirte",
+  "agua mineral vitae",
+  "agua mineral vitale",
+  "agua mineralizada dasani sin gas",
+  "agua naranja aquarius",
+  "agua nativa",
+  "agua nativa con gas",
+  "agua nativa sin gas",
+  "agua nativas sin gas",
+  "agua sabor pomelo salus frutte",
+  "agua sabor pomelo salus frutte600ml",
+  "agua sabor salus frutte",
+  "agua saborizada",
+  "agua saborizada de manzana",
+  "agua saborizada de naranja",
+  "agua saborizada salus",
+  "agua saborizada salus frutte cero pomelo",
+  "agua saborizada salus frutte de manzana",
+  "agua saborizada salus frutte de naranja",
+  "agua saborizada salus frutte limonada",
+  "agua saborizada salus frutte naranja",
+  "agua saborizada salus frutte pomelo",
+  "agua saborizada salus frutte sin azucar",
+  "agua saborizada salus frutte sin azucar manzana verde",
+  "agua saborizada salus frutte sin azucar naranja",
+  "agua saborizada vitale",
+  "agua saborizada vitale limon",
+  "agua saborizada vitale naranja",
+  "agua salus",
+  "agua salus 600",
+  "agua salus con gas",
+  "agua salus con gas 1 5",
+  "agua salus con gas de",
+  "agua salus con o sin gas",
+  "agua salus frutte",
+  "agua salus frutte manzana",
+  "agua salus frutte naranja",
+  "agua salus s gas",
+  "agua salus saborizada",
+  "agua salus sin gas",
+  "agua salus tonica",
+  "agua sin gas",
+  "agua sin gas dlv",
+  "agua sin gas salus",
+  "agua sin gas vitale",
+  "agua sirte mineral",
+  "agua tonica",
+  "agua tonica schweppes sin azucar",
+  "agua vital natural sin gas",
+  "agua vitale",
+  "agua vitale c gas",
+  "agua vitale cg",
+  "agua vitale con gas",
+  "agua vitale s gas",
+  "agua vitale s gas 500",
+  "agua vitale sin gas",
   "aguacate roll",
   "ahumadinho roll",
   "ahumado",
@@ -37077,12 +40924,15 @@
   "aji de gallina",
   "aji o",
   "al capone",
+  "al mango",
   "al pan completas con guarni",
   "al tomate grande aprox",
+  "alamos malbec botella 750",
   "alaska especial poke",
   "alaska poke",
   "alaska roll",
   "albahaca",
+  "albarino vcp",
   "albondigas c salsa",
   "albondigas con arroz",
   "albondigas con pomodoro y spaghetti",
@@ -37258,12 +41108,15 @@
   "alitas de pollo con salsa picante",
   "alitas pollo rebosadas y frita",
   "alitas pollo rebozada yfrita",
+  "alma mora",
+  "alma mora malbec",
   "almendrado",
   "almendrado 1 litro",
   "almendrado individual",
   "almendrado porteno",
   "almendras pasas nueces y miel",
   "almohadillas rellenas sabor frutilla",
+  "aloha smoothie",
   "alpinito",
   "alpino",
   "alpino chocolate",
@@ -37271,13 +41124,24 @@
   "alpino individual",
   "alpinos",
   "alta pizza",
+  "altos del plata chardonnay",
   "amaru roll",
   "amatriciana con guarnicion",
+  "amazonas acai",
   "american",
   "american bbq 2 carnes",
   "american breakfast grande aprox",
+  "american ipa",
   "americana",
   "americana con fritas refresco",
+  "americano",
+  "americano doble",
+  "americano frio",
+  "americano grande",
+  "americano helado",
+  "americano iced",
+  "americano regular",
+  "amstel",
   "anana con crema",
   "anana en almibar",
   "anchoas",
@@ -37293,12 +41157,21 @@
   "antipasto prosciutto e mozzarella",
   "antorcha de d de leche rastaman",
   "anzac cookie",
+  "aperitivo aperol",
+  "aperol spritz",
   "apfelstrudel",
+  "aphrodite",
+  "apio manzana limon zanahoria",
+  "apio manzna limon",
   "aplastadito cheesy",
   "aplastadito genoves",
   "aplastadito lomito",
+  "apolo",
   "apple avocado x",
+  "apple lemon ginger detox",
   "aprovecha 6 postres sin gluten",
+  "aquarius",
+  "aquarius de manzana pera o naranja",
   "arabe con cheddar",
   "arabe con muzza",
   "arancinis de risoto de hongos",
@@ -37468,6 +41341,7 @@
   "asian poke",
   "atenas",
   "atlantic roll",
+  "atlantico sur pinot noir",
   "atp",
   "atun",
   "atun poke",
@@ -37477,6 +41351,8 @@
   "avella duabi",
   "avella pistacchio",
   "avella pistacchio crock",
+  "avellana latte",
+  "avellana shaken espresso con avena helado",
   "avellanas",
   "avo burger",
   "avo burger papas fritas",
@@ -37487,6 +41363,7 @@
   "avocado nigiri",
   "avocado roll",
   "avocado sandwich",
+  "avocado smoothie",
   "avocado toast",
   "avocado toast sin harina de trigo",
   "babaganoush",
@@ -37557,7 +41434,10 @@
   "balde nuggets",
   "balde papas",
   "balde supremo",
+  "banana cremosa",
   "banana split",
+  "banana tropical",
+  "banaranja",
   "bandeja 24 sandwiches surtidos",
   "bandeja alfajor criollo",
   "bandeja de 10 jesuitas",
@@ -37631,6 +41511,7 @@
   "barra grande",
   "barra grande con cobertura",
   "barra grande diet",
+  "barrel",
   "barrita banada en chocolate",
   "barrita bmb",
   "barrita bombon",
@@ -37651,6 +41532,7 @@
   "barritas de muzzarela x unidad",
   "barritas de muzzarella",
   "basicsbyharlem",
+  "basil peach",
   "basterma",
   "bastoncitos con ensalada",
   "bastoncitos de merluza",
@@ -37677,6 +41559,10 @@
   "bastones de queso",
   "bastones mozzarella",
   "bastones rellenos de muzza",
+  "batido de mango frozen",
+  "batido detox",
+  "batido frutal",
+  "batido verde detox",
   "batta de bondiola",
   "baumila",
   "bauru",
@@ -37723,6 +41609,36 @@
   "bbq",
   "bbq burger con papas fritas",
   "bbq chica",
+  "bc manzana",
+  "bc naranja",
+  "bebida",
+  "bebida 1 ligth linea coca cola",
+  "bebida 1 linea coca cola",
+  "bebida 1 litro light linea coca cola",
+  "bebida 1 litro linea coca cola",
+  "bebida coca cola",
+  "bebida coca cola light",
+  "bebida coca cola original",
+  "bebida energetica powerade mountain",
+  "bebida energetica powerade mountain blast",
+  "bebida energetica powerade naranja",
+  "bebida energizante monster",
+  "bebida guarana antartica zero azucar lata",
+  "bebida isotonica frutos tropicales",
+  "bebida isotonica powerade naranja",
+  "bebida lata regular pepsi",
+  "bebida linea coca cola",
+  "bebida linea coca cola mini",
+  "bebida linea pepsi",
+  "bebida original coca cola",
+  "bebida pomelo",
+  "bebida regular fanta",
+  "bebida spa water",
+  "bebida sprite zero azucar",
+  "bebidas",
+  "bebidas linea pepsi",
+  "bebidas regulares",
+  "bebidas salus frutte doble sabor mango naranja sin azucar",
   "beef fajito con papas fritas",
   "begel capresse",
   "begel de lomito",
@@ -37741,6 +41657,7 @@
   "berenjenas rellenas 2 unidad",
   "berinjela chica",
   "berlinesa con crema",
+  "berry good",
   "besos japoneses",
   "beyond burguer veggie fritas",
   "bianca",
@@ -37844,6 +41761,7 @@
   "blondie de pistachos",
   "blue cheese",
   "blue chesse",
+  "blue lagoon",
   "blue pasta integral verduras al wok pollo guacamole calabaza en cubos huevo poche queso parmesano semillas aderezo de mostaza y miel",
   "blueberry x",
   "bocadillo de carne cortada a cuchillo",
@@ -38018,6 +41936,13 @@
   "boston cream",
   "boston roll",
   "boston sandwich",
+  "botella",
+  "botella campari",
+  "botella fernet branca",
+  "botella gin bombay",
+  "botella jagermeister",
+  "bouza bouza chardonnay",
+  "bouza merlot tannat",
   "bowl brunch",
   "bowl chico",
   "bowl de acai",
@@ -38050,6 +41975,8 @@
   "box trio clasico",
   "bq chicken",
   "bq chiken",
+  "brahama sin alcohol",
+  "brama lata 500",
   "braserito",
   "brasero",
   "brasero alberto s",
@@ -38422,6 +42349,14 @@
   "caballo",
   "cabello de angel de yema",
   "cabello de angel yema",
+  "cabernet de reserva",
+  "cabernet franc",
+  "cabernet sauvignon 2024",
+  "cabernet sauvignon cepas nobles",
+  "cabernet sauvignon pizzorno",
+  "cabesas",
+  "cabesas bier apa revolution",
+  "cabesas bier patria",
   "cabo blanco",
   "cabrona chica",
   "cabroncha",
@@ -38439,18 +42374,60 @@
   "caesar kale",
   "caesar kale wrap",
   "caesar salad",
+  "cafe",
   "cafe 2 donuts",
   "cafe 2 medialunas",
   "cafe 3 medialunas",
+  "cafe americano",
+  "cafe americano doble",
+  "cafe americano en taza",
+  "cafe americano iced",
+  "cafe americano marley",
+  "cafe capuccino",
+  "cafe capuchino",
   "cafe chico 5 bizcochos a eleccion",
+  "cafe cold brew",
   "cafe completo",
+  "cafe con leche",
   "cafe con leche mas tostado jamon y queso",
   "cafe con medialuna",
+  "cafe cortado",
+  "cafe cortado descafeinado",
+  "cafe cortado marley",
+  "cafe de",
+  "cafe del dia",
+  "cafe doble expresso",
+  "cafe espresso",
+  "cafe espresso doble",
+  "cafe expresso",
+  "cafe expresso descafeinado",
+  "cafe expresso doble",
+  "cafe familiar",
+  "cafe flat white",
+  "cafe frio",
+  "cafe irlandes",
+  "cafe lagrima",
+  "cafe largo",
+  "cafe latte",
+  "cafe latte marley",
+  "cafe marley expresso",
   "cafe medialuna americana bacon",
   "cafe medialuna americana jamon",
   "cafe medialuna jyq",
   "cafe ml de jamon y queso",
+  "cafe mocha",
+  "cafe moka",
+  "cafe panna",
+  "cafe ristretto",
+  "cafe submarino",
+  "cafe tonic",
   "cafe tostado de jamon y queso",
+  "cafe verona",
+  "cafe vietnamita",
+  "caipirina clasica",
+  "caipirina tres citricos",
+  "caipirosca de frutos rojos",
+  "caipiroska",
   "caja 1 pollo c acomp postre refresco de 250",
   "caja 2 tarta de salmon postre ref",
   "caja 3 minipizzeta postre refresco de",
@@ -38627,8 +42604,10 @@
   "camarones panko",
   "camembert roll",
   "camote roll",
+  "campari",
   "campesino con fritas",
   "campo masa madre",
+  "campotinto",
   "canadiense",
   "canadiense a de pollo para dos",
   "canadiense al pan con fritas",
@@ -38778,7 +42757,27 @@
   "capo",
   "cappeletis",
   "cappelletti con crema de champignones",
+  "cappuccino",
+  "cappuccino doble vaso 12 oz",
+  "cappuccino dulce de leche grande",
+  "cappuccino frappe",
+  "cappuccino frappe caramel",
+  "cappuccino frappe dulce de leche",
+  "cappuccino frappe moca",
+  "cappuccino frappe moka",
+  "cappuccino frappe oreo",
+  "cappuccino frappe vainilla",
+  "cappuccino grande",
+  "cappuccino iced",
+  "cappuccino marley",
+  "cappuccino mediano",
   "cappuccino mezzaluna",
+  "cappuccino moca vaso de 12 oz",
+  "cappuccino mocca mediano",
+  "cappuccino mocha",
+  "cappuccino mokaccino marley",
+  "cappuccino vaso 8oz",
+  "cappuccino vaso de 12 oz",
   "capra",
   "caprese",
   "capresse",
@@ -38794,12 +42793,47 @@
   "capricciosa",
   "capricho",
   "caprichosa",
+  "capu iced",
   "capucchino sandwiche caliente",
   "capucchino torta a eleccion",
+  "capuccino",
+  "capuccino caramel",
   "capuccino chico 2 ojitos",
+  "capuccino chocolate",
+  "capuccino con leche de avena",
+  "capuccino con leche vegetal",
+  "capuccino descafeinado",
+  "capuccino doble",
+  "capuccino frio",
+  "capuccino grande",
+  "capuccino helado",
+  "capuccino leche de avena",
+  "capuccino mocca",
+  "capuccino nutella",
+  "capuccino vainilla",
+  "capuccino vainilla marley",
+  "capuccino vegano",
+  "capuchino",
+  "capuchino chico",
+  "capuchino de",
+  "capuchino grande",
+  "capuchino mas tostado jyq",
   "capuchino ml de jyq",
   "capuchino sandwich caliente",
   "cara sucia",
+  "caramel",
+  "caramel brulee creme frappuccino",
+  "caramel brulee frappuccino",
+  "caramel brulee latte",
+  "caramel brulee latte frio",
+  "caramel grande",
+  "caramel iced",
+  "caramel iced coffee",
+  "caramel latte",
+  "caramel macchiato",
+  "caramel macchiato helado",
+  "caramel macchiato helado lemon pound cake",
+  "caramel macchiato mediano",
   "caramel roll",
   "caramel slice",
   "caramelizada",
@@ -38883,10 +42917,16 @@
   "cassatta individual sin azucar",
   "cassatta maracuya",
   "cassatta salchichon",
+  "castel pujol cabernet sauvignon swoosh",
+  "castel pujol sinestesia chardonnay crrst",
+  "castel pujol sinestesia tannat clonk",
+  "castel puyol",
   "catalan",
   "catalan integral sin sal",
   "catalana",
   "catalanes",
+  "catamayor reserva fellini",
+  "catamayor varietal",
   "causa acevichada",
   "causa con pulpa cangrejo",
   "causa de atun",
@@ -38922,6 +42962,85 @@
   "cerdo en salsa agridulce",
   "cerdo general tso",
   "cerdostina",
+  "cervaza 1 litro",
+  "cerveza",
+  "cerveza amstel",
+  "cerveza amstel lager",
+  "cerveza artesanal cabesas doble ipa",
+  "cerveza artesanal cabesas ipa atomica",
+  "cerveza artesanal karma brew apa ipa",
+  "cerveza artesanal500 ml",
+  "cerveza brahama",
+  "cerveza cabesas blonde ale",
+  "cerveza cabesas ipa atomica",
+  "cerveza corona",
+  "cerveza corona botella",
+  "cerveza corona chopito",
+  "cerveza corona sin alcohol lata",
+  "cerveza dab",
+  "cerveza envase incluido",
+  "cerveza estella galicia",
+  "cerveza estrella galicia",
+  "cerveza estrella galicia 0 0",
+  "cerveza estrella galicia sin g",
+  "cerveza heineken",
+  "cerveza imperial apa",
+  "cerveza imperial ipa",
+  "cerveza litro",
+  "cerveza mahou",
+  "cerveza malafama amber lager",
+  "cerveza malafama american pale ale",
+  "cerveza malafama hue",
+  "cerveza malafama hue pilsner",
+  "cerveza malafama new england ipa",
+  "cerveza malafama sour",
+  "cerveza malafama stout",
+  "cerveza mbc honey growler",
+  "cerveza mbc red growler",
+  "cerveza mbc session ipa growler",
+  "cerveza miller",
+  "cerveza nortena",
+  "cerveza nortena retornable",
+  "cerveza patagonia",
+  "cerveza patagonia 24 7",
+  "cerveza patagonia amber lager",
+  "cerveza patricia",
+  "cerveza patricia 1 litro",
+  "cerveza patricia 1litro",
+  "cerveza patricia envase incluido",
+  "cerveza patricia lata",
+  "cerveza patricia litro envase incluido",
+  "cerveza patricia retornable",
+  "cerveza patricia rubia",
+  "cerveza patricia weisse",
+  "cerveza pilsen 0 0",
+  "cerveza pilsen envase incluid",
+  "cerveza pilsen envase incluido",
+  "cerveza pilsen lager",
+  "cerveza pilsen lata",
+  "cerveza rubia corona",
+  "cerveza schneider",
+  "cerveza schneider rubia",
+  "cerveza sin alcohol",
+  "cerveza stella",
+  "cerveza stella artios",
+  "cerveza stella artois",
+  "cerveza stella artois 0 0",
+  "cerveza stella artois 1 litro",
+  "cerveza stella artois botella",
+  "cerveza stella artois en lata",
+  "cerveza stella artois envase incluido",
+  "cerveza stella artois incluye envase",
+  "cerveza stella artois litro",
+  "cerveza stella artois sin alcohol",
+  "cerveza volcanica",
+  "cerveza west coast ipa malafama lata",
+  "cerveza zillertal",
+  "cerveza zillertal 1 litro",
+  "cerveza zillertal envase inlcuido",
+  "cerveza zillertal ipa",
+  "cerveza zillertal ipa lata",
+  "cervezas",
   "cesar",
   "cesar salad",
   "cestines",
@@ -38945,6 +43064,7 @@
   "cg sand mixtos x",
   "ch marcos lo arma a su gusto",
   "chabata de pollo",
+  "chai latte",
   "chaja",
   "chaja azul con durazno",
   "chaja casero",
@@ -38962,8 +43082,10 @@
   "champi y hongos chilenos",
   "champy con guarnicion",
   "chanchito",
+  "chandon brut",
   "chao fan vegetariano",
   "chao mian",
+  "chau doc",
   "chaw fan",
   "cheddar",
   "cheddar bacon burger doble",
@@ -39121,6 +43243,13 @@
   "chiquitorta",
   "chirashi sushi variado",
   "chirashizushi",
+  "chiripa amber ale",
+  "chiripa apa",
+  "chiripa blonde",
+  "chiripa doble ipa",
+  "chiripa honey lager",
+  "chiripa ipa",
+  "chiripa stout",
   "chistorra",
   "chivi al plato 1 lomo o pollo",
   "chivi burger",
@@ -39473,25 +43602,40 @@
   "choclo y jamon",
   "choco brownie",
   "choco cake",
+  "choco caliente tostado de jyq",
   "choco color",
   "choco galleta",
   "choco oreo",
   "choco torta",
   "chocogranola",
+  "chocolatada cindor",
+  "chocolate",
   "chocolate a morir",
   "chocolate blanco c caram y avell tableta",
+  "chocolate blanco caliente",
+  "chocolate blanco helado",
   "chocolate c leche c almendras tableta",
+  "chocolate caliente",
+  "chocolate caliente alfajor",
+  "chocolate caliente mas tostado de jyq",
   "chocolate caliente ml de jyq",
   "chocolate caliente ml jyq",
   "chocolate con churros",
+  "chocolate con leche marley",
+  "chocolate cookies cream frappuccino",
   "chocolate croissant",
   "chocolate dark tableta",
   "chocolate de frutos del bosque tableta",
+  "chocolate helado",
+  "chocolate italiano",
   "chocolate pistacchio c avella pista t",
+  "chocolate shaken espresso con avena helado",
+  "chocolate submarino",
   "chocolate y dulce de leche",
   "chocolate y naranja",
   "chocolatosa",
   "chocolatosas",
+  "chocomalteada",
   "chocopoi",
   "chocoporoto",
   "chocotorta",
@@ -39632,6 +43776,9 @@
   "cintas de yema kg",
   "cipolla",
   "cipolla chica",
+  "ciroc caipi",
+  "citrico",
+  "citrico de",
   "clasic burger",
   "clasica",
   "clasica completa con fritas",
@@ -39644,6 +43791,7 @@
   "clasica palermo pepsi 1 5lo pilsen",
   "clasica pollo completa c papas",
   "clasicas",
+  "clasico",
   "clasico al pan guarnicion",
   "clasico chivito uruguayo con fritas",
   "classic",
@@ -39662,19 +43810,88 @@
   "club sandwich porto vanila",
   "cm mccrispy palta",
   "cm racing cuarto",
+  "coca",
+  "coca cola",
+  "coca cola 1",
+  "coca cola 1 5",
+  "coca cola 1 5 sin azucar",
+  "coca cola 2 25",
+  "coca cola 600",
+  "coca cola 600 light",
+  "coca cola 600 zero",
+  "coca cola cero",
+  "coca cola comun",
+  "coca cola de 1 5",
+  "coca cola de 600 comun",
+  "coca cola de litro incluye envase",
+  "coca cola descartable",
+  "coca cola grande",
+  "coca cola light",
+  "coca cola light 1",
+  "coca cola light 1 5",
+  "coca cola light 600",
+  "coca cola light de 600",
+  "coca cola light des",
+  "coca cola light litro incluye envase",
+  "coca cola light pet",
+  "coca cola ligth",
+  "coca cola litro",
+  "coca cola mediana",
+  "coca cola no ret",
+  "coca cola original",
+  "coca cola original pet",
+  "coca cola pequena",
+  "coca cola pet",
+  "coca cola pet sin azucar",
+  "coca cola sin az 1",
+  "coca cola sin azucar",
+  "coca cola sin azucar 1",
+  "coca cola sin azucar grande",
+  "coca cola sin azucar mediana",
+  "coca cola sin azucar pequena",
+  "coca cola zero",
+  "coca cola zero 1 5",
+  "coca cola zero 600",
+  "coca cola zero azucares",
+  "coca cola zero no ret",
+  "coca comun",
+  "coca comun 1 5 litro no retornable",
+  "coca comun ligth o zero",
+  "coca light",
+  "coca light 600",
+  "coca o pepsi",
+  "coca original",
+  "coca zero",
+  "cocacola",
   "cochino con fritas",
   "coco de yema o de clara precio por 1 unidad",
   "coco dore",
   "coco roll",
   "coco y dulce de leche",
+  "cocoa",
   "codillo de cerdo",
   "codorniz",
+  "cola cola",
+  "cold brew",
+  "cold brew con leche",
+  "cold brew idoneo",
+  "colet",
+  "colet 250",
+  "colet bombon",
+  "colet chico",
+  "colet de chocolate",
+  "colet de dulce de leche",
+  "colet dulce de leche",
+  "colet light",
+  "colet ligth",
+  "colet sin lactosa",
   "colita de cuadril",
   "colita de cuadril al horno",
   "colita de cuadril c fritas",
   "colita de cuadril con guarnicion",
   "colita de cuadril con papas fritas o guarnicion a eleccion",
   "colita de cuadril mechada",
+  "colombia",
   "comb misterio esp salmon 24 p",
   "combiando clasico",
   "combinacion de dos pizzetas",
@@ -39791,6 +44008,12 @@
   "con muzza y un gusto",
   "con muzzarella y dos gustos",
   "con tuti guarnicion",
+  "conaprole colet",
+  "conaprole durazno",
+  "conaprole manzana",
+  "conaprole multifruta",
+  "conaprole naranja",
+  "conaprole naranja y zanahoria",
   "conchiglie",
   "conejo a la mostaza",
   "confite de pato",
@@ -39881,6 +44104,7 @@
   "cookies nueces sin azucar",
   "cookies pasas de uva",
   "cookies por 4 de chips",
+  "cool caramel",
   "copa brownie con helado",
   "copa charlotte",
   "copa cream caramel",
@@ -39905,8 +44129,19 @@
   "cordero",
   "cordero confitado",
   "cordero peruano con pure",
+  "corona",
+  "corona 710",
+  "corona botella",
   "corona de bondiola",
+  "cortado",
+  "cortado chico",
+  "cortado doble",
+  "cortado flat white",
+  "cortado grande",
+  "cortado largo",
   "cortado sandwiche caliente",
+  "cortado vaso 8oz",
+  "cortado vegano",
   "corvina rubia a la provenzal",
   "costilla a la plancha completa",
   "costilla completa con guarni",
@@ -39953,6 +44188,8 @@
   "crazy",
   "crazy maki",
   "cream cheese",
+  "cream frappuccino de caramelo",
+  "cream frappuccino de te matcha",
   "crema casera",
   "crema catalana",
   "crema con caramelo",
@@ -40237,7 +44474,12 @@
   "curry vegano de seitan",
   "currywurst",
   "cuzquena roll",
+  "cynar julep",
   "d muzza pizza figazza fain",
+  "daikiri",
+  "daikiri de durazno",
+  "dairyco",
+  "dairyco 500",
   "daishi roll",
   "dali",
   "dallas roll",
@@ -40249,6 +44491,7 @@
   "de bizcochos petit",
   "de bizcochos surtidos",
   "de faina",
+  "de fiesta",
   "de helado",
   "de helado apto diabeticos",
   "de helado sin gluten",
@@ -40271,6 +44514,7 @@
   "de pollo deshuesado con papas noisette",
   "de salmon",
   "de salmon fresco",
+  "de verano",
   "deep fried oreos",
   "degustacion de bruschettas",
   "degustacion de buschettas",
@@ -40278,7 +44522,15 @@
   "degustacion de milanesas",
   "degustacion de milanesas con ref",
   "degustacion de mini arepas",
+  "deicas a sur albarino",
+  "deicas atlan sur malbec",
+  "deicas atlan sur tannat",
+  "deicas atlantico sur albarino",
+  "deicas sauvignon blanc",
+  "deicas single vineyard malbec",
   "del campo",
+  "del mar kombucha lima y menta",
+  "deleted 1736294 duplicate agua sabor pomelo salus frutte",
   "deli fresa cacao15 porciones",
   "deli palta crispy",
   "deli palta crispy bebida",
@@ -40304,6 +44556,8 @@
   "desayuno o merienda morfit",
   "desayuno o merienda para 1 sin harina de trigo sin azucar",
   "desayuno para 1 sin harina de trigo",
+  "detox",
+  "detox linea selecta",
   "detroit",
   "detroit con aceitunas",
   "detroit roll",
@@ -40363,6 +44617,10 @@
   "don aurelio chica",
   "don pablo burger",
   "don pablo burger fritas",
+  "don pascual brut blanc de blancs",
+  "don pascual cabernet merlot",
+  "don pascual cabernet sauvignon",
+  "don pascual tannat",
   "don peperone",
   "don ramon",
   "dona burger",
@@ -40372,6 +44630,8 @@
   "donatello guarnicion",
   "donutella",
   "donuts",
+  "doppio",
+  "doppio macchiato",
   "dorayaki",
   "doritos",
   "dos bochas de helado artesanal",
@@ -40385,16 +44645,22 @@
   "double cheese burger",
   "double cheeseburger",
   "double hamburger",
+  "dr lemon",
+  "dragon drink refresher",
   "dragon roll",
   "dreamland",
   "drumette de pollo con salsa bbq",
   "drumette de pollo crispy",
   "dulce de leche",
+  "dulce de leche cream frappuccino",
   "dulce de leche granizado",
+  "dulce de leche latte",
+  "dulce de leche latte helado",
   "dulce de leche y merengue",
   "dulce de limon",
   "dulce de membrillo",
   "dulce leche con chocolate",
+  "dulcedeleche iced coffee",
   "dulcinea",
   "dumpling a la plancha",
   "dumpling al vapor",
@@ -40404,7 +44670,9 @@
   "dumplings veggie",
   "duo marino",
   "duquesa",
+  "duraznilla",
   "durazno en almibar",
+  "durazno maracuya y naranja",
   "duraznos con crema",
   "duraznos en almibar",
   "e puerro queso y panceta",
@@ -40436,6 +44704,7 @@
   "el fazoletto",
   "el metro oriental bebida1",
   "elegi 13 y paga 12",
+  "elixir",
   "elizo roll",
   "emotion roll",
   "emp congeladas solo 1 gusto m",
@@ -40865,6 +45134,7 @@
   "emperador inca roll",
   "emperador kale",
   "emperador roll",
+  "en cafe frio",
   "en dos panes con fritas",
   "en dos panes con papas fritas",
   "en salada cesar de langostinos",
@@ -40872,6 +45142,9 @@
   "encebollado c muzza",
   "enchiladas",
   "enchilado de camarones con arroz congri o arroz blanco",
+  "energizante",
+  "energizante monster",
+  "energizante monster energy original",
   "enot",
   "ens de lechuga tomate zanahoria y cebolla",
   "ens de salmon y camarones",
@@ -41280,11 +45553,17 @@
   "espinaca y muzzarella",
   "espinaca y salsa blanca",
   "espiral roll",
+  "espresso",
+  "espresso 9 oz",
+  "espresso doble",
+  "espresso machiatto",
+  "espresso tonic",
   "espuma de mar",
   "espuma de mar individual",
   "estaca de papas a la espanola",
   "estaciones",
   "estofado de seitan",
+  "estrella galicia",
   "estuche alfajores de chocolate sin harina de trigo",
   "estuche de cookies yaz sin harina",
   "estuche de galletas de amapola",
@@ -41294,6 +45573,11 @@
   "evolucion al pan fritas",
   "exotic",
   "explosion roll",
+  "expresso",
+  "expresso doble",
+  "exprimido de naranja",
+  "exprimido de naranja natural",
+  "exprimido natural de naranja",
   "extra full",
   "extra time",
   "fabric de langostino",
@@ -41392,6 +45676,14 @@
   "familiar jamon y champi",
   "famipack 2 burger a eleccion",
   "famipack 2 milas a eleccion",
+  "fanta",
+  "fanta 1 5",
+  "fanta 600",
+  "fanta grande",
+  "fanta mediana",
+  "fanta naranja",
+  "fanta naranja pet",
+  "fanta pequena",
   "fantastic vegan",
   "fantastic vegan wrap",
   "fatayer de acelga",
@@ -41403,6 +45695,8 @@
   "felipe crocante",
   "felipe integral",
   "felipe sin sal",
+  "fernandito",
+  "fernet branca",
   "festival de croquetas x",
   "festival de pastas",
   "festival de pastas para 2",
@@ -41539,6 +45833,12 @@
   "flan solo",
   "flancito casero",
   "flancito casero con dulce de leche",
+  "flat white",
+  "flat white descafeinado",
+  "flat white frio",
+  "flat white vaso 8oz",
+  "flat white vaso de 12 oz",
+  "flat withe",
   "flauta",
   "flauta catalana",
   "flauta crocante",
@@ -41609,6 +45909,15 @@
   "franui amargo",
   "franui leche",
   "franui pink",
+  "frappe frutilla",
+  "frappuccino de cafe",
+  "frappuccino de caramelo",
+  "frappuccino de choco chips",
+  "frappuccino de chocolate mocha",
+  "frappuccino de chocolate mocha blanco",
+  "frappuccino de dulce de leche",
+  "frappuccino de vainilla",
+  "freddoccino",
   "fresca",
   "fresco wrap",
   "fresh caju",
@@ -41660,6 +45969,7 @@
   "fritas valito",
   "fritas y cebolla y morron frit",
   "fritten tender",
+  "frizante blanco maracuya",
   "frola de membrillo 0 azucar",
   "frola de membrillo sin azucar",
   "frola de ricotta con pasas",
@@ -41671,7 +45981,14 @@
   "fromage chica",
   "frozen frambuesa chocosemiama",
   "frozen frambuesa con choco",
+  "frutas de estacion",
+  "frutilla acai lemonade refresher",
+  "frutilla acai refresher",
+  "frutilla naranja",
+  "frutilla naranja y banana a base de jugo de naranja",
+  "frutilla naranja y banana a base de leche",
   "frutilla natural",
+  "frutillada con chia",
   "frutillas",
   "frutillas con crema",
   "frutillas con crema chantilly",
@@ -41685,6 +46002,7 @@
   "fucille",
   "fucille con salsa a eleccion",
   "fucille con tuco o salsa",
+  "fuera stress",
   "fugazetta",
   "fugazetta mediana",
   "fugazetta rellena",
@@ -41714,6 +46032,7 @@
   "fusiles al huevo",
   "fusilli",
   "fusion",
+  "fusion roble varela zarranz",
   "fusion unidad",
   "futomaki",
   "futomaki kratos roll",
@@ -41768,6 +46087,35 @@
   "ganache con dulce de leche",
   "ganache de chocolate",
   "garden toast",
+  "gaseosa",
+  "gaseosa 7up",
+  "gaseosa coca cola",
+  "gaseosa coca cola desc",
+  "gaseosa coca cola light",
+  "gaseosa coca cola original",
+  "gaseosa coca cola sabor original",
+  "gaseosa coca cola sabor zero",
+  "gaseosa coca cola sin azucar",
+  "gaseosa coca cola sin azucar lata",
+  "gaseosa coca cola zero",
+  "gaseosa coca cola zero 600",
+  "gaseosa fanta",
+  "gaseosa fanta naranja",
+  "gaseosa lidea coca cola 1 5 litros",
+  "gaseosa lima sprite",
+  "gaseosa linea coca cola",
+  "gaseosa linea coca cola descartable",
+  "gaseosa linea coca cola envase incluido",
+  "gaseosa linea pepsi",
+  "gaseosa pepsi",
+  "gaseosa pepsi black",
+  "gaseosa pepsi cola",
+  "gaseosa schweppes citrus",
+  "gaseosa schweppes pomelo",
+  "gaseosa sprite",
+  "gaseosa sprite 0",
+  "gaseosa sprite zero",
+  "gaseosas coca cola",
   "gateau de coco",
   "gateau de coco y ddl",
   "gateau de frutilla",
@@ -41821,6 +46169,7 @@
   "gigante doble carne para dos",
   "gigante en 4 panes con fritas",
   "gili especial roll",
+  "gin tonic",
   "ginger roll",
   "gluten free dulcedelecheycoco",
   "gnocchi",
@@ -41949,6 +46298,7 @@
   "green roll",
   "green salad",
   "green salmon roll",
+  "green smoothie",
   "green tuna roll",
   "grido familiar pote n 1",
   "grido familiar pote n 2",
@@ -41975,6 +46325,7 @@
   "guacamole poke",
   "guacamole roll",
   "guacaroll",
+  "guarana lata",
   "guarnicion arroz",
   "guarnicion de aros de cebolla",
   "guarnicion de arroz",
@@ -42028,6 +46379,7 @@
   "gyozas veggie",
   "gyudon",
   "h cheddar",
+  "hades",
   "hallacas",
   "ham completa con papas fritas",
   "ham doble americana con fritas",
@@ -42453,6 +46805,14 @@
   "hawaii roll",
   "hawaiian roll",
   "hawaiiana",
+  "heineken",
+  "heineken 0 0",
+  "heineken 1 litro",
+  "heineken cero",
+  "heineken jumbo",
+  "heineken lata",
+  "heineken litro",
+  "heineken sin alcohol",
   "heiwa maki",
   "helado",
   "helado 1 2litro maximo3sabores",
@@ -42569,6 +46929,7 @@
   "hojaldre de pollo",
   "hojaldre de vegetales",
   "hollow trees especial roll",
+  "honey",
   "honey morning",
   "honey roll",
   "hongos porto bello",
@@ -42670,6 +47031,8 @@
   "i love new york",
   "i love roll",
   "ibiza roll",
+  "ice coffee",
+  "ice latte",
   "ice pop chantilly crocante",
   "ice pop chocolate crocante",
   "ice pop cookies cream",
@@ -42694,19 +47057,42 @@
   "ice pop tonio cookies cream",
   "ice pop vegan 71",
   "ice pop vito",
+  "iced",
+  "iced americano",
+  "iced cappuccino",
+  "iced coffee",
+  "iced coffee caramel",
+  "iced coffee dulce de leche",
+  "iced coffee mocha",
+  "iced doppio",
+  "iced latte",
+  "iced latte avellana",
+  "iced moka",
+  "iced tea",
+  "iced vainilla",
   "iemanja chivipez",
+  "imperial",
+  "imperial apa",
+  "imperial cream stout",
+  "imperial extra lager",
+  "imperial ipa lata",
+  "imperial stout",
+  "inca kola",
   "inca roll",
   "ind cheescake",
   "indeciso",
   "indian wok",
   "individual cheesecake maracuya",
   "individual manjar de crema",
+  "infusion te verde frio",
   "insalata di pasta",
   "integral capresse",
   "integral de fruta abrillantada",
   "integral de vegetales",
   "integral vegetariana",
   "involtinis",
+  "irish red",
+  "irish stout",
   "isla flotante",
   "isla flotante con sambayon",
   "isla flotante de la casa",
@@ -42718,6 +47104,7 @@
   "jalanesa",
   "jalea a lo macho",
   "jalea mixta",
+  "jamaica mango",
   "jamaican",
   "james bondiola postre",
   "jamon",
@@ -42744,6 +47131,121 @@
   "jiao zi gyozas ravioles chinos 15uni apto para veganos",
   "jorobatz con guarnicion",
   "jugla roll",
+  "jugo ades manzana",
+  "jugo al mango",
+  "jugo arcor manzana",
+  "jugo atardecer",
+  "jugo atlantico",
+  "jugo bc la campagnola multifruta",
+  "jugo be juice",
+  "jugo bienestar",
+  "jugo carioca",
+  "jugo cepita de naranja",
+  "jugo cepita del valle naranja",
+  "jugo cepita fresh",
+  "jugo cepita fresh naranja",
+  "jugo chico",
+  "jugo claro",
+  "jugo conaprole",
+  "jugo conaprole manzana",
+  "jugo conaprole mutifruta",
+  "jugo conaprole naranja",
+  "jugo conaprole naranja y zanahoria",
+  "jugo conaprole sabor manzana",
+  "jugo conaprole sabor naranja y zanahoria",
+  "jugo dairico",
+  "jugo dairico 1 litro multifruta",
+  "jugo dairico 1 litro naranja",
+  "jugo dairico 1 litro naranja con pulpa",
+  "jugo dairico 1 litro naranja light",
+  "jugo dairico 1 litro naranja y zanahoria",
+  "jugo dairico botella",
+  "jugo dairico multifruta",
+  "jugo dairico naranja",
+  "jugo dairico naranja con pulpa",
+  "jugo dairico naranja light",
+  "jugo dairico naranja y zanahoria",
+  "jugo dairyco",
+  "jugo dairyco 1 litro",
+  "jugo dairyco light naranja",
+  "jugo dairyco multifruta",
+  "jugo dairyco naranja",
+  "jugo dairyco naranja light",
+  "jugo dairyco naranja zanahoria",
+  "jugo dairyco naranja zanahoria light",
+  "jugo dairyco sabor multifruta",
+  "jugo dayrico",
+  "jugo de",
+  "jugo de durazno",
+  "jugo de durazno y frutilla",
+  "jugo de frutilla",
+  "jugo de frutos rojos",
+  "jugo de guayaba",
+  "jugo de limon menta y jengibre",
+  "jugo de mango",
+  "jugo de manzana",
+  "jugo de manzana conamigos",
+  "jugo de manzana verde pepino espinaca y limon",
+  "jugo de maracuya",
+  "jugo de mora",
+  "jugo de naranaja 100 natural",
+  "jugo de naranja",
+  "jugo de naranja 100 natural",
+  "jugo de naranja conaprole",
+  "jugo de naranja natural",
+  "jugo de naranja porto vanila",
+  "jugo de naranja vaso de 16 oz",
+  "jugo de naranja y remolacha",
+  "jugo de naranja y zanahoria",
+  "jugo de naranja zanahoria y remolacha",
+  "jugo de pera conaprole",
+  "jugo de tuti frutti",
+  "jugo de zanahoria naranja manzana y jengibre",
+  "jugo de zanahoria y naranja",
+  "jugo del valle naranja",
+  "jugo detox",
+  "jugo detox vitamin c",
+  "jugo exotic",
+  "jugo exotic de manzana naranja y zanahoria",
+  "jugo exotic manzana naranja y zanahoria",
+  "jugo fresco",
+  "jugo grande",
+  "jugo green detox",
+  "jugo linea selecta",
+  "jugo manzana verde jengibre y naranja",
+  "jugo manzana verde naranja y apio",
+  "jugo manzana verde y naranja",
+  "jugo mi medicina",
+  "jugo multifruta conaprole",
+  "jugo naranja",
+  "jugo naranja conaprole",
+  "jugo naranja grande",
+  "jugo naranja mediano",
+  "jugo naranja y zanahoria",
+  "jugo naranja zanahoria conaprole",
+  "jugo natural",
+  "jugo natural de naranja",
+  "jugo natural de naranjas",
+  "jugo natural de tostado j y q",
+  "jugo natural tree",
+  "jugo pacifico",
+  "jugo paradise",
+  "jugo paradise mango y frutilla",
+  "jugo porto vanila botella",
+  "jugo sol",
+  "jugo start",
+  "jugo tropical",
+  "jugo verde prensado",
+  "jugo vibra green",
+  "jugo vibra orange",
+  "jugo vibra red",
+  "jugo vitamina",
+  "jugo zug",
+  "jugos bc",
+  "jugos be juice",
+  "jugos conaprole",
+  "jugos dairyco",
+  "jugos naturales",
   "k romanitos de jamon muzza",
   "kam lu wantan",
   "kamikaze roll",
@@ -42762,6 +47264,7 @@
   "kea fresco roll",
   "kea maki",
   "kea roll",
+  "kefir",
   "keofte keppe individual",
   "keofte keppe porcion",
   "keramas roll",
@@ -42794,11 +47297,15 @@
   "kiru flameado",
   "kiru roll",
   "knishe de papa encebollada",
+  "kombucha",
   "korean chicken wings",
   "korokke salmon",
   "korokke siri",
   "kraken x",
+  "la barca cabernet merlot",
+  "la barca tannat merlot",
   "la bbq",
+  "la bomba",
   "la chilena",
   "la clasica",
   "la deliciosa 2 0",
@@ -42817,6 +47324,8 @@
   "la vegana",
   "la viral",
   "la yankee",
+  "lagrima",
+  "lagrima mediana",
   "lambo doble con papas fritas",
   "laminado de queso",
   "langa 2 0",
@@ -42906,8 +47415,35 @@
   "lasana triple de carne",
   "lasana vegetariana",
   "lasana vegetariana vegana",
+  "lata brahma",
+  "lata coca cola",
+  "lata coca cola original",
+  "lata coca cola zero",
+  "lata ipa",
+  "lata malta maltin polar",
+  "lata rubia",
+  "lata sprite sin azucar lima limon",
+  "lata stella patricia500cc",
+  "late",
   "latin mix",
+  "latte",
+  "latte caramel",
+  "latte caramel vaso 12 oz",
+  "latte frio",
+  "latte grande",
+  "latte helado",
+  "latte iced",
+  "latte macchiato",
+  "latte macchiato helado",
+  "latte macchiato vaso 12 oz",
+  "latte manjar",
+  "latte manjar iced",
+  "latte mediano",
   "latte mezzaluna rellena",
+  "latte vainilla",
+  "latte vainilla con proteina",
+  "latte vainilla con proteina frio",
+  "latte vaso de 12 oz",
   "lebckuchen",
   "leche de tigre carretillero",
   "leche de tigre de la casa",
@@ -43020,11 +47556,81 @@
   "lentejas sin huevo",
   "libanesa",
   "librito de queso",
+  "licor de tannat",
+  "licuad durazno mango y naranja",
+  "licuad frutos rojos y naranja",
+  "licuado",
+  "licuado 16 oz",
+  "licuado acai banana",
+  "licuado anana manz nar",
+  "licuado ban frut naranja",
+  "licuado banana frutilla y naranja",
+  "licuado banana mango y leche de almendras",
+  "licuado chucky",
+  "licuado de acai",
+  "licuado de banana",
+  "licuado de banana con leche",
+  "licuado de frutas",
+  "licuado de frutas de estacion",
+  "licuado de frutilla",
+  "licuado de frutilla vaso de 16 oz",
+  "licuado de frutilla y leche",
+  "licuado de frutilla y naranja",
+  "licuado de frutillas banana y naranja",
+  "licuado de frutos rojos",
+  "licuado de leche y frutas",
+  "licuado de mango anana frutilla y frambuesa",
+  "licuado de maracuya anana naranja miel y menta",
+  "licuado de maracuya y naranja",
+  "licuado de multi frutas",
+  "licuado de multifrut y naranja",
+  "licuado de naranja y frutilla",
+  "licuado de tres frutas vaso de 16 oz",
+  "licuado detox",
+  "licuado dos frutas vaso de 16 oz",
+  "licuado dunba",
+  "licuado dur ban nar",
+  "licuado durazno frutilla y naranja",
+  "licuado espinaca anana manzana",
+  "licuado frambuesa anana y naranja",
+  "licuado frut arand ban",
+  "licuado frutilla",
+  "licuado frutos rojos",
+  "licuado htq anana menta y limon",
+  "licuado kiwi anana y naranja",
+  "licuado krusty",
+  "licuado marac mango",
+  "licuado morphy",
+  "licuado multifruta",
+  "licuado multifrutas",
+  "licuado naranja y frutilla",
+  "licuado proteico",
+  "licuados",
+  "licuados 2x1",
   "light burger",
   "liguine puttanesca",
   "lilo roll",
+  "limol guarana de",
   "limon",
+  "limonada",
+  "limonada 20 oz",
+  "limonada clasica",
+  "limonada con frambuesa",
+  "limonada con frutilla 16 oz",
+  "limonada con jengibre",
+  "limonada con menta",
+  "limonada con menta y jengibre",
+  "limonada de frutos rojos",
+  "limonada de hibisco",
+  "limonada de maracuya",
+  "limonada en vaso",
+  "limonada menta y jengibre 16oz",
+  "limonada natural",
+  "limonada natural con jengibre",
   "limonchik",
+  "linea coca cola",
+  "linea pepsi",
+  "linea salus frute",
   "lingote de chocolate vegano",
   "lingote de coco",
   "lingote vegano de chocolate",
@@ -43048,6 +47654,8 @@
   "lokopizza muzza 2 sabores",
   "lokopizza muzza 2 sabores indi",
   "lokopizza muzzarella indi",
+  "lokotas red blend",
+  "lokotas tannat reserva",
   "lola la coquetera",
   "lombok roll",
   "lomito",
@@ -43092,10 +47700,13 @@
   "lomo saltado con chaufa",
   "lomo saltado de pollo",
   "lomo salteado",
+  "long black",
+  "long black c cafe especialidad",
   "lonja de cerdo y arroz congri",
   "los chipirones",
   "lourdes chica",
   "lunch express para 5 personas",
+  "lungo",
   "m 300 fritas",
   "m de muzzarella",
   "m de pizza muzzarella 1 faina",
@@ -43111,6 +47722,9 @@
   "macarrones con cheese",
   "macarrons de chocolate x",
   "macas especial roll",
+  "macchiato",
+  "macchiato mediano",
+  "macciato",
   "madison sq garden",
   "madzun",
   "mafaldine",
@@ -43153,21 +47767,29 @@
   "maki vegetariano",
   "malfatti de espinaca",
   "malfatti di spinaci",
+  "malta",
+  "malta maltin polar",
   "malteadito",
+  "maltin polar",
   "mamul",
   "mancora",
   "mancuya roll",
   "mandioca",
   "mango maki",
+  "mango mambo",
   "mango roll",
   "mango skin roll",
+  "mango sunshine",
   "manhattan",
   "manjar de crema",
   "manjar del cielo",
   "manjar del cielo con dulce de leche",
+  "manjar iced",
   "manju",
+  "mansa kombucha lima y menta",
   "mante",
   "manteca mantecosa",
+  "mantra",
   "manzana al ron",
   "manzana y avena",
   "manzanas al ron",
@@ -43175,6 +47797,7 @@
   "maracu mango roll",
   "maracuya por maracuya",
   "maracuya sin azucar",
+  "maracuyada",
   "maranada 1",
   "maranada 2",
   "maranada 3",
@@ -43202,7 +47825,9 @@
   "mario burger papas",
   "marquesino de crema",
   "marquise de chocolate",
+  "marrakech",
   "marroc",
+  "marselan",
   "marselles",
   "marselles de ajo",
   "martin fierro",
@@ -43262,10 +47887,16 @@
   "matambrito de cerdo con boniato glaseado",
   "matambrito de cerdo con guarnicion",
   "matambrito napolitano",
+  "matcha latte con proteina",
+  "matcha latte frio con proteina",
   "matilda",
   "matin fierro tinkal",
   "maxi",
   "maxima",
+  "mbc blonde",
+  "mbc honey",
+  "mbc red",
+  "mbc session ipa",
   "mbeju",
   "mccarro king kong gustos salsas",
   "mccombo grande american bbq 2 carnes",
@@ -43289,6 +47920,8 @@
   "mcflurry post dubai",
   "mcnifica",
   "mcpollo",
+  "mcshake kitkat",
+  "mcshake oreo",
   "meat lovers",
   "meatlover",
   "medallones de esp 3 croq mixta",
@@ -43439,6 +48072,7 @@
   "medio metro muzzarella",
   "medio metro tnt",
   "medio y medio",
+  "medio y medio santa rosa",
   "mediterranea",
   "mediterranea burger",
   "mediterraneo roll",
@@ -43507,6 +48141,7 @@
   "mendocina",
   "mendocina con aceitunas",
   "menta",
+  "menta citrica",
   "mentawai especial roll",
   "menu 2",
   "menu 2 milanesa de merluza guarnicion bebida",
@@ -43545,6 +48180,7 @@
   "merenguitos rellenos",
   "merienda",
   "merienda recargada para dos",
+  "merlot vcp",
   "merluza a la napolitana",
   "merluza a la plancha",
   "merluza a la plancha c guarni",
@@ -44681,7 +49317,21 @@
   "milhojas",
   "milhojas individuales",
   "milhojas rectangulares",
+  "milkshake",
+  "milkshake banana",
+  "milkshake banana split",
+  "milkshake coco",
+  "milkshake con helado lt",
+  "milkshake ddl y coco",
+  "milkshake de chocolate",
+  "milkshake de dulce de leche",
+  "milkshake de frutilla",
+  "milkshake dulce de leche granizado",
   "milkshake frutilla",
+  "milkshake oreo",
+  "milkshake pina colada",
+  "milkshake vainilla",
+  "miller",
   "milwaukee",
   "minestrone",
   "mini 1000 burger",
@@ -44775,6 +49425,12 @@
   "minipoke salmon",
   "minon integral",
   "minones",
+  "mirinda",
+  "mirinda 1 5",
+  "mirinda 500",
+  "mirinda botella",
+  "mirinda naranja",
+  "mirinda pet",
   "miru maki",
   "miso ramen",
   "miso soup",
@@ -44798,6 +49454,27 @@
   "miyagi",
   "miyagi mousse",
   "miyagi unidad",
+  "moca",
+  "mocaccino",
+  "mocca iced",
+  "moccha",
+  "moccha mediano",
+  "mocha",
+  "mocha blanco",
+  "mocha blanco cream frappuccino",
+  "mocha caramel latte",
+  "mocha cream frappuccino",
+  "mocha creme frappuccino con proteina cold foam",
+  "mocha dark iced coffee",
+  "mocha helado",
+  "mocha ice",
+  "mojito",
+  "mojito de menta",
+  "mojito mojito frozen",
+  "moka",
+  "moka doble vaso 12 oz",
+  "moka grande",
+  "moka vaso 8 oz",
   "molde bana nuez y cacao vegan",
   "molde de pan de maiz",
   "molde tradicional integral",
@@ -44810,6 +49487,8 @@
   "monas artesanales del almacen",
   "monas de yema",
   "monster",
+  "monster energy",
+  "monster mango loco",
   "montana",
   "montecatini individual",
   "morcilla",
@@ -44854,6 +49533,7 @@
   "mr colossus box para 6",
   "mr gaucho box para 2",
   "mr jumbo box para 2",
+  "mr kiwi",
   "mr wings buffalo pzs",
   "mr wings especial box",
   "mr wings mega buffalo pzs",
@@ -45057,6 +49737,12 @@
   "napolitana pollo con guarni",
   "napolitana pollo parrilla c doble guarnicion",
   "naranja and berries loaf cake",
+  "naranjita",
+  "narradores cabernet sauvignon",
+  "narradores marselan",
+  "narradores merlot",
+  "narradores notas rosadas",
+  "narradores tannat",
   "nasty burger",
   "natilla al caramelo veggie",
   "natilla de chocolate blanco",
@@ -45065,7 +49751,10 @@
   "nazini",
   "ndunderi di minori",
   "negi ebi",
+  "negroni",
+  "nescafe fuerte",
   "nevado",
+  "new age",
   "new crispy",
   "new york",
   "new york burger",
@@ -45249,7 +49938,9 @@
   "noquis veganos vegetales nuez y tofu",
   "noquis vegetarianos con vegetales y queso",
   "nori tacos",
+  "norton malbec",
   "norway wok",
+  "notas blancas chardonnay",
   "novarrito",
   "nudo de canela y manzana",
   "nuestra cesar",
@@ -45420,6 +50111,8 @@
   "ottavias de carne",
   "ottavias jamon",
   "oyakodon",
+  "p de l toros pomelo light",
+  "p de los toros 1 5 lit comun o light",
   "p de panceta y 4 huevo fritos",
   "p de torta manjar de coco",
   "p de torta rulo de choco",
@@ -46051,6 +50744,7 @@
   "papas y boniatos dips",
   "papas y boniatos salsa champi",
   "papas y boniatos salsa cheddar",
+  "papelon con limon",
   "papitas",
   "papitas cheddar panceta",
   "pappardelle",
@@ -46098,6 +50792,18 @@
   "pasion",
   "pasion de chocolate",
   "pasionaria",
+  "paso de los toros",
+  "paso de los toros black 1 5",
+  "paso de los toros botella",
+  "paso de los toros light",
+  "paso de los toros light 1 5",
+  "paso de los toros light 500",
+  "paso de los toros pomelo",
+  "paso de los toros pomelo 1 5",
+  "paso de los toros pomelo light",
+  "paso de los toros sin azucar",
+  "paso de los toros tonica",
+  "passion tea helado",
   "pasta con salsa",
   "pasta cruda 100 ravioles cuatro quesos",
   "pasta cruda 100 ravioles de jamon y pollo",
@@ -46190,8 +50896,14 @@
   "patacon de cerdo",
   "patacon de pollo",
   "patacon mixto",
+  "patagonia",
   "patatas chingonas",
   "pate de ave",
+  "patricia envase incl",
+  "patricia envase incluido",
+  "patricia lata",
+  "patricia litro",
+  "patricia litro con envase",
   "patty meltt",
   "paul roll",
   "pavlova",
@@ -46245,6 +50957,32 @@
   "pepperoni detroit",
   "pepperoni grande aprox",
   "pepperoni individual",
+  "pepsi",
+  "pepsi 1 5",
+  "pepsi 1 5 lit con o sin azucar",
+  "pepsi 500",
+  "pepsi 500c",
+  "pepsi black",
+  "pepsi black 1 5",
+  "pepsi black 1 5 litros",
+  "pepsi black 500",
+  "pepsi black botella",
+  "pepsi botella",
+  "pepsi cola black",
+  "pepsi cola comun",
+  "pepsi comun",
+  "pepsi comun 1 5 litros",
+  "pepsi en lata",
+  "pepsi env descartable",
+  "pepsi lata black",
+  "pepsi lata clasica",
+  "pepsi lata con o sin azucar",
+  "pepsi lata regular",
+  "pepsi light 1 5",
+  "pepsi ligth",
+  "pepsi original",
+  "pepsi pet",
+  "pepsi zero bebida botella x",
   "perfecto de coco y dulce de leche",
   "perro caliente comun tamano a eleccion",
   "perro caliente especial tamano a eleccion",
@@ -46316,6 +51054,7 @@
   "petit milanesa de carne al pan fritas",
   "petit sashimi salmon",
   "petit torta alfajor",
+  "petits grains varela zarranz",
   "phila furay roll",
   "phila maki",
   "phila mango roll",
@@ -46382,6 +51121,9 @@
   "pide mediano",
   "piel de salmon panko",
   "pildorettes",
+  "pilsen envase incl",
+  "pilsen envase incluido",
+  "pilsen litro",
   "pinchitos de lomo o pollo",
   "pincho de pollo con papas rusticas",
   "pincho de verduras asadas",
@@ -46404,9 +51146,11 @@
   "pinitos de merengue",
   "pinitos negros en blister",
   "pinitos relleno de merengue",
+  "pink drink refresher",
   "pink panko",
   "pink roll",
   "pink sashimi salmon",
+  "pinot noir reserva pizzorno",
   "pinta choco doble tentacion",
   "pinta cookies cream",
   "pinta dulce de leche tentacion",
@@ -46427,6 +51171,7 @@
   "pita rellena mediterranea",
   "pita rellena vegetariana",
   "pitas congeladas",
+  "pitufo berry",
   "pizanesa 4 quesos",
   "pizanesa cheddar",
   "pizanesa napolitana",
@@ -47737,6 +52482,7 @@
   "plato saludable pechuga de pollo grillada con pure de boniato y remolacha y miz de hojas de la huerta",
   "plato vegetariano a las brasas",
   "pocion de pure de papas",
+  "poderoso",
   "poke",
   "poke 1 proteina",
   "poke 2 proteinas",
@@ -47928,6 +52674,24 @@
   "polvorones",
   "polvorones bandeja",
   "polvorones de vainilla",
+  "pomelada",
+  "pomelo",
+  "pomelo con albahaca",
+  "pomelo light paso de los toros",
+  "pomelo light paso de los toros 500",
+  "pomelo light pso los toros",
+  "pomelo p de los toros light",
+  "pomelo paso d los torros",
+  "pomelo paso de los toros",
+  "pomelo paso de los toros 1 5",
+  "pomelo paso de los toros 500",
+  "pomelo paso toros light",
+  "pomelo pso los toros",
+  "pomelo schweppes",
+  "pomelo schweppes sin azucar",
+  "pomelo schweppes zero",
+  "pomelo scweppes zero",
+  "pomelo shake",
   "pomo brasero con fritas ref 1 5 o cerveza",
   "pony fries",
   "popcorn pollo crunch",
@@ -48221,6 +52985,7 @@
   "porkita",
   "portenas calentitas",
   "portenos",
+  "poseidon",
   "posta de pescado al pan",
   "posta de pescado al pan con papas fritas",
   "posta de pescado al pan don ceriani",
@@ -48333,7 +53098,11 @@
   "power bowl coca",
   "power burger",
   "power classic",
+  "power jungle",
   "power veggie",
+  "powerade frutos tropicales 600",
+  "powerade manzana",
+  "prana",
   "pre pizza",
   "pre pizza con muzzarella",
   "pre pizzeta c muzza",
@@ -48360,6 +53129,7 @@
   "promo 1 15 off",
   "promo 1 2 pizza",
   "promo 1 3 pizzetas con muzza",
+  "promo 1 cafe americano ciabatta a eleccion",
   "promo 1 metro de muzzarella",
   "promo 1 metro de pizza muzzarella bebida pepsi",
   "promo 1 quesadilla jamon y queso con guarnicion quesadillas capresse con guarnicion nachos con salsa",
@@ -48447,6 +53217,7 @@
   "promo 4 3x2 lehme con muzza",
   "promo 4 asado con guarnicion",
   "promo 4 barritas heladas",
+  "promo 4 capuchino ciabatta",
   "promo 4 empanadas",
   "promo 4 lemeyun con muzza",
   "promo 4 milanesa napolitana para 1 persona con fritas coca cola de 600 de regalo",
@@ -48702,6 +53473,7 @@
   "promocion 4 sandwiches vegetarianos o veganos refresco linea pepsi",
   "promocion 6 medialunas de manteca rellenas de jamon y queso",
   "promocion 6 parrillita",
+  "promocion chocolate caliente alfajor",
   "promocion clasicos 1 litro helado 20 off",
   "promocion de 2 de faina",
   "promocion de 2 de muzzarella",
@@ -48760,6 +53532,7 @@
   "puerro panceta y queso",
   "puerro y cebolla",
   "puerro y zanahoria",
+  "puesta de sol",
   "pulled beef",
   "pulled pork",
   "pulled pork burger",
@@ -48785,6 +53558,7 @@
   "punkitos",
   "punta del este vegetarian roll",
   "punta rocas roll",
+  "pura vida",
   "pure",
   "pure casero",
   "pure de calabacin",
@@ -49121,10 +53895,12 @@
   "raviolones verdes",
   "ravioloni ricotta espinaci",
   "ravionoles de calabaza en plancha",
+  "re piola",
   "rebo al pan con papas",
   "rebosada de pollo",
   "rebozada de pollo al pan completa con fritas",
   "rebozados al plato con guar",
+  "red bull",
   "red classic roll",
   "red mango roll",
   "red phila maki",
@@ -49135,7 +53911,104 @@
   "red velvet",
   "red velvet porcion",
   "red volcano roll",
+  "refesco linea coca cola",
   "reforzado muzzarella",
+  "refrescante",
+  "refresco",
+  "refresco 1 5 litro pepsi",
+  "refresco 7up",
+  "refresco 7up 1 5 ldescartable",
+  "refresco 7up sin azucares",
+  "refresco chico linea pepsi",
+  "refresco citrus zero schweppes",
+  "refresco coca",
+  "refresco coca cola",
+  "refresco coca cola 1 5",
+  "refresco coca cola 600",
+  "refresco coca cola botella",
+  "refresco coca cola lata",
+  "refresco coca cola light",
+  "refresco coca cola light retornable",
+  "refresco coca cola light x",
+  "refresco coca cola ligth 600",
+  "refresco coca cola original",
+  "refresco coca cola original 20 oz",
+  "refresco coca cola ret",
+  "refresco coca cola retornable",
+  "refresco coca cola sin azucar",
+  "refresco coca cola zero",
+  "refresco coca cola zero x",
+  "refresco coca light",
+  "refresco coca original",
+  "refresco cola",
+  "refresco de",
+  "refresco de 1",
+  "refresco envase incluido",
+  "refresco escriba el sabor",
+  "refresco fanta",
+  "refresco fanta naranja",
+  "refresco fanta naranja envase retornable",
+  "refresco fanta naranja zero",
+  "refresco fanta sabor naranja",
+  "refresco fanta sin azucar 1 5",
+  "refresco linea c cola",
+  "refresco linea coca",
+  "refresco linea coca cola",
+  "refresco linea coca cola 1 5",
+  "refresco linea coca cola 2 25",
+  "refresco linea coca cola 600",
+  "refresco linea coca cola comun o light",
+  "refresco linea coca cola de",
+  "refresco linea coca cola en lata",
+  "refresco linea coca cola ligth",
+  "refresco linea coca1",
+  "refresco linea pepsi",
+  "refresco litro",
+  "refresco mirinda",
+  "refresco mirinda 1 5",
+  "refresco mirinda naranja",
+  "refresco mirinda naranja 1 5",
+  "refresco paso de los toro pomelo sin azucar",
+  "refresco paso de los toros pomelo",
+  "refresco paso de los toros pomelo light",
+  "refresco paso de los toros tonica",
+  "refresco paso pomelo light500",
+  "refresco pepsi",
+  "refresco pepsi 1 5",
+  "refresco pepsi 1 5 litros",
+  "refresco pepsi 500 c c",
+  "refresco pepsi black",
+  "refresco pepsi black lata",
+  "refresco pepsi cola",
+  "refresco pepsi lata",
+  "refresco pepsi light",
+  "refresco pomelo light",
+  "refresco pomelo schweppes",
+  "refresco pomelo schweppes zero",
+  "refresco pomelo zero schweppes x",
+  "refresco schweppes",
+  "refresco schweppes citrus",
+  "refresco schweppes citrus sin azucar",
+  "refresco schweppes citrus zero",
+  "refresco schweppes pomelo",
+  "refresco schweppes pomelo sin azucar",
+  "refresco schweppes pomelo zero",
+  "refresco schweppes sabor pomelo zero",
+  "refresco schweppes tonica sin azucar",
+  "refresco schweppes tonica zero",
+  "refresco schweppes zero sabor pomelo",
+  "refresco sprite",
+  "refresco sprite retornable",
+  "refresco sprite x",
+  "refresco sprite zero",
+  "refresco sprite zero x",
+  "refresco tonica zero x",
+  "refresco y",
+  "refresco zup",
+  "refresco zup 1 5",
+  "refrescopepsi black 1 5 litros",
+  "refrescos",
+  "refrescos coca cola 600",
   "refuerzo vegano frio",
   "reina africana",
   "rellena panceta y queso",
@@ -49182,6 +54055,7 @@
   "rinon",
   "rinones de cordero",
   "rio bowl",
+  "rio smooth",
   "risotto 4 quesos",
   "risotto ai funghi porcini",
   "risotto al curry veggie",
@@ -49263,6 +54137,7 @@
   "romanitos de jamon muzzarella y ricotta",
   "romanitos de jamon y muzzarela",
   "romanitos de jamon y queso",
+  "ron capitan morgan",
   "roquefort",
   "roquefort con nuez",
   "rosca a eleccion",
@@ -49297,6 +54172,8 @@
   "sadnw caliente panceta y muzza",
   "sagi panko",
   "sahimi de atun",
+  "sakana yuzu sour",
+  "sake",
   "sake fusion",
   "sake maki",
   "sake poke",
@@ -49383,12 +54260,48 @@
   "salteado de arroz con vegetales",
   "salteado de pollo y vegetales",
   "saltena",
+  "salus",
+  "salus agua con gas",
+  "salus con gas",
+  "salus frute",
+  "salus frute naranja",
+  "salus frutte",
+  "salus frutte de naranja cero",
+  "salus frutte limonada sin azucares",
+  "salus frutte manzana",
+  "salus frutte manzana verde sin azucar",
+  "salus frutte naranja",
+  "salus frutte naranja con azucar",
+  "salus frutte naranja sin azucar",
+  "salus frutte pera",
+  "salus frutte pomelo",
+  "salus frutte pomelo cero",
+  "salus frutte pomelo con azucar",
+  "salus frutte pomelo sin azucar",
+  "salus frutte sin azucares manzana verde",
+  "salus frutte600ml",
+  "salus manzana",
+  "salus manzana 600",
+  "salus nar",
+  "salus nar cero",
+  "salus naranja 0",
+  "salus naranja cero 600",
+  "salus pom",
+  "salus pom cero",
+  "salus pomelo cero",
+  "salus saborizada",
+  "salus sin gas",
   "samba",
   "samba flan",
   "samba roll",
   "samosas",
   "samurai crunch",
   "san cayetano nuevo",
+  "san pelegrino",
+  "san pellegrino aranciata rossa",
+  "san pellegrino arianciata 330m",
+  "san pellegrino limonata",
+  "san pellegrino pomelo",
   "sand 16 medialunas mixtas",
   "sand caliente a la napolitana",
   "sand caliente con muzzarella",
@@ -49832,6 +54745,9 @@
   "sanguche de ciabatta veggie",
   "sanguche napolitano",
   "sanguche parrillero",
+  "santero cabernet sauvignon",
+  "santero marcelan",
+  "santero tannat",
   "santos del mar",
   "sanwiche caliente",
   "sanwiche caliente mediano con muzza",
@@ -49865,7 +54781,35 @@
   "sashimis",
   "sashimis de salmon",
   "sashimis unidades",
+  "sauvignon blanc",
+  "sauvignon blanc pizzorno",
+  "sayaga beer cerveza artesanal",
   "sc evolution roll",
+  "scheweppes citrus sin azucar",
+  "scheweppes pomelo",
+  "scheweppes pomelo sin azucar",
+  "schneider",
+  "schneider litro",
+  "schw pomelo zero",
+  "schweppes",
+  "schweppes citrus",
+  "schweppes citrus 1 5",
+  "schweppes citrus 1 5 litro",
+  "schweppes citrus light",
+  "schweppes ctrus 500",
+  "schweppes pom",
+  "schweppes pom zero",
+  "schweppes pomelo",
+  "schweppes pomelo 1 5",
+  "schweppes pomelo 500",
+  "schweppes pomelo s azucar 1 5",
+  "schweppes pomelo sin azucar",
+  "schweppes pomelo zero 600",
+  "schweppes tonica 1 5",
+  "schweppes tonica 500",
+  "schweppes tonica pet",
+  "schweppes zero",
+  "schweppes zero pomelo 500",
   "scon",
   "scon cafe chico",
   "scon cuatro quesos",
@@ -49910,6 +54854,7 @@
   "seleccion 20 veggie",
   "seleccion 3",
   "seleccion de delicias",
+  "seleccion especial lokotas",
   "selladito chicken palta",
   "selladito napolitano",
   "selladito napolitano fritas",
@@ -49920,6 +54865,7 @@
   "sensei hot",
   "serrana",
   "serrana con guarnicion",
+  "seven up",
   "sfogliatella crema pastelera",
   "sg alfajor de maicena",
   "sg brownie",
@@ -49936,6 +54882,9 @@
   "sg tarta salada pascualina",
   "sg tostado de jamon y queso",
   "sg tostado mixto de j q",
+  "shaken green tea helado",
+  "shaken lemonade black tea helado",
+  "shaken lemonade hibiscus tea helado",
   "shawarma",
   "shawarma beirut",
   "shawarma beirut de falafel",
@@ -49983,11 +54932,16 @@
   "shot salchichon",
   "shoyu ramen",
   "shrimp brie",
+  "sidra bruta",
+  "sidra santa rosa en lata",
   "simil chaja sin durazno",
   "sinfonia",
   "sinfonia de frutas frescas",
+  "single vineyard chardonnay",
   "skin glam",
   "skin roll",
+  "skinny vainilla latte con proteina",
+  "skinny vainilla latte frio con proteina",
   "slice de pizza",
   "slice de pizza margherita a caballo",
   "slice de pizza margherita napolitana",
@@ -50018,6 +54972,7 @@
   "smash simples porcion de papas",
   "smashbox",
   "smile mango",
+  "smirnoff ice",
   "smoke doble papas sazonadas",
   "smoke shack",
   "smoked garlic",
@@ -50026,7 +54981,12 @@
   "smoked salad",
   "smokehouse doble",
   "smokehouse simple",
+  "smoothie de frutilla",
+  "smoothie de frutilla banana y naranja",
+  "smoothie de frutilla y banana",
+  "smoothie de frutilla y naranja",
   "snack de avena y chia",
+  "sobre cappuccino",
   "soi roll",
   "solo para mi sin bebidas",
   "solo salmon",
@@ -50227,7 +55187,9 @@
   "spaguettis con salsa",
   "spaguettis con salsa a eleccion",
   "spaguettis con salsa cuatro quesos",
+  "speed",
   "spf roll",
+  "spiced latte",
   "spicy ola poke",
   "spicy ramen",
   "spicy salmon",
@@ -50236,6 +55198,27 @@
   "spicy tuna",
   "sponge cheese cake de queso philadelphia",
   "spring roll",
+  "sprite",
+  "sprite 1 5",
+  "sprite 600",
+  "sprite comun",
+  "sprite comun 600",
+  "sprite lima limon",
+  "sprite pet",
+  "sprite sin azucar",
+  "sprite sin azucar 1 5",
+  "sprite sin azucar grande",
+  "sprite sin azucar mediana",
+  "sprite sin azucar mini",
+  "sprite sin azucar pequena",
+  "sprite sin azucares",
+  "sprite zero",
+  "sprite zero 1",
+  "sprite zero 1 5",
+  "sprite zero 600",
+  "sprite zero pet",
+  "sprtite sin az",
+  "sprtite sin az 1",
   "spumone cafe",
   "spumone de cafe individual",
   "spumone de sambayon individual",
@@ -50245,8 +55228,16 @@
   "stagioni",
   "steak chips",
   "steak de pollo con papas fritas",
+  "stella",
+  "stella 1 litro",
+  "stella artois",
+  "stella artois 0 0",
+  "stella artois 1 litro",
+  "stella artois envase incluido",
+  "stella artois lata",
   "stick burger guarnicion",
   "stollen",
+  "strawberry fields",
   "strogonof de pollo",
   "strogonoff",
   "strogonoff de lomo",
@@ -50290,6 +55281,11 @@
   "sub pollo napolitano",
   "sub pollo teriyaki",
   "sub vegetariano palta",
+  "submarino",
+  "submarino de nutella",
+  "submarino grande",
+  "submarino kakao",
+  "submarino vaso de 12 oz",
   "sudado de pescado",
   "sugerencia de la semana",
   "sumbawa roll",
@@ -50663,8 +55659,14 @@
   "tamago roll",
   "tamal relleno",
   "tamales cubanos",
+  "tamarindo",
   "tana",
+  "tanat cuadro 90 varela zarranz",
   "tanguito",
+  "tannat",
+  "tannat maceracion carbonica pizzorno",
+  "tannat rose cepas nobles",
+  "tannat vcp",
   "taos de carne",
   "tapa rectangular",
   "tari tari",
@@ -50945,7 +55947,39 @@
   "tataki de atun",
   "tataki de atun rojo",
   "tataki tuna",
+  "te",
+  "te chai",
+  "te chai cream frappuccino",
+  "te chai latte",
+  "te chai latte helado",
+  "te con leche",
+  "te cuatro estaciones",
+  "te delicioso",
+  "te earl grey",
+  "te earl grey latte",
+  "te earl grey latte helado",
+  "te english breakfast",
+  "te english breakfast latte",
+  "te english breakfast latte helado",
+  "te fresh summer",
+  "te hibiscus",
+  "te hibiscus blend",
+  "te lipton",
+  "te matcha latte",
+  "te matcha latte helado",
+  "te mint citrus",
+  "te mint citrus green",
+  "te negro",
+  "te negro clasico",
+  "te negro helado",
+  "te negro president x10u",
   "te para dos",
+  "te pasion tango",
+  "te president varios sabores",
+  "te sinfonia",
+  "te twining s",
+  "te twinings",
+  "te youthberry",
   "tekken burger alioli fritas",
   "tekken burger cheddar fritas",
   "tekken cheddar guarnicion fritas smoke",
@@ -51050,6 +56084,7 @@
   "the beast burger",
   "the kry minal fritas",
   "the time",
+  "therapy",
   "tiger hot roll",
   "tiger roll",
   "tijuana burger",
@@ -51105,6 +56140,7 @@
   "tofu picante vegetariano",
   "tofu salteados con verduras",
   "tokio roll",
+  "tom collins",
   "tomate al eje",
   "tomate de ensalada",
   "tomate relleno de atun",
@@ -51118,6 +56154,14 @@
   "tomato hot roll",
   "tomato roll",
   "tomatosa",
+  "tonica",
+  "tonica de pomelo san pellegrino",
+  "tonica paso de los toros",
+  "tonica paso de los toros 500",
+  "tonica paso de los toros cero",
+  "tonica pomelo",
+  "tonica pso los toros",
+  "tonica san pellegrino",
   "tonkatsu",
   "tonkatsu don",
   "tony s",
@@ -51507,6 +56551,7 @@
   "toyama roll",
   "tradicional",
   "tradicional x",
+  "trapiche",
   "tres leches",
   "tres leches de chocolate",
   "tri pizza",
@@ -51552,9 +56597,12 @@
   "tronquito",
   "tronquito de chocolate",
   "tronquito de dulce de leche",
+  "tropi limon",
   "tropic nigiri",
   "tropic roll",
   "tropic veggie roll",
+  "tropical",
+  "tropical mango",
   "tropical roll",
   "tropical sandwich",
   "tropical tsunami futomaki",
@@ -51596,6 +56644,7 @@
   "twist22 cm",
   "udon de mariscos",
   "udon poke",
+  "ultra frutilla cream frappuccino",
   "uluwatu especial roll",
   "umami",
   "un taco primavera",
@@ -51603,6 +56652,9 @@
   "unidad de lehmeyun",
   "unidad de pan arabe",
   "unidad lehmeyun",
+  "up",
+  "up 1 5",
+  "up botella",
   "uramaki caribbean",
   "uramaki marce",
   "uramaki suzuka",
@@ -51621,8 +56673,15 @@
   "vacio para 2",
   "vacio recoleta para 2 bebida",
   "vacio riojano con guarnicion",
+  "vainilla cream frappuccino",
+  "vainilla latte",
+  "vanilla grande",
+  "vanilla latte",
+  "vanilla latte helado",
+  "vanilla sweet cream cold brew",
   "vaso cassata",
   "vaso de helado",
+  "vaso de leche",
   "vaso helado cassata",
   "vegan burger con papas fritas",
   "vegan curry lentejas garbanzos",
@@ -51681,6 +56740,7 @@
   "vermicelli",
   "vermicelli al wok bebida",
   "vermicelli con salsa",
+  "vermut flores blanco",
   "vianda mila clasica",
   "vianda mila napolitana",
   "vianda poke bowl de salmon",
@@ -51693,7 +56753,41 @@
   "vienesa",
   "vietnamita wok",
   "vikingosh fritas",
+  "vino blanco chardonnay don pascual",
+  "vino blanco chardonnay single vineyard",
+  "vino brisas sauvignon",
+  "vino cab sauvignon don pascual",
+  "vino cosecha tarapaca",
+  "vino don pascual blanc de blancs",
+  "vino don pascual blanco",
+  "vino don pascual cabernet sauvignon",
+  "vino don pascual tannat",
+  "vino en caja faisan",
+  "vino faisan en caja",
+  "vino faisan en caja dulce de 1 litro",
+  "vino finca flichman malbec",
+  "vino fresco",
+  "vino garzon albarino",
+  "vino garzon cabernet de corte",
+  "vino garzon de corte",
+  "vino garzon reserva",
+  "vino garzon sauvignon",
+  "vino garzon tannat de corte",
+  "vino garzon tannat reserva",
+  "vino grazon tannat de corte",
+  "vino leon de tarapaca",
+  "vino malbec single vineyard familia deicas tinto",
+  "vino new age",
+  "vino sake",
+  "vino tinto bresesti arinarnoa",
+  "vino trapiche malbec",
   "vip burger guarnicion",
+  "vital",
+  "vitale agua con gas",
+  "vitale manzana zero",
+  "vitale saborizado",
+  "vitale sin azucar manzana silvestre",
+  "vitale sin gas",
   "volcan de chocolate",
   "volcan de chocolate c helado",
   "volcan de dulce de leche",
@@ -51703,6 +56797,7 @@
   "volcan de salmon uni",
   "volcan roll",
   "volcanes de salmon",
+  "volcanica belgian blonde",
   "waffle cheddar",
   "waffle con dulce de leche",
   "waffle con helado",
@@ -51717,6 +56812,8 @@
   "wantan de pollo",
   "washi roll",
   "weik up",
+  "whisky johnnie walker red label",
+  "whisky sandy mac",
   "white roll",
   "whopper",
   "whopper queso",
@@ -51864,6 +56961,7 @@
   "yogur con granola",
   "yogur con granola y fruta",
   "yogur mediano con granola",
+  "yogurt",
   "yogurt casero sin azucar",
   "yogurt con fruta",
   "yogurt con fruta sin granola",
@@ -51872,8 +56970,14 @@
   "yogurt grande con granola",
   "yogurt griego conaprole",
   "yogurt griego conaprole sin azucar",
+  "yogurt griego sabor natural",
   "yogurt integral con granola",
   "yogurt natural con frutilla y durazno",
+  "yogurt yoprole durazno",
+  "yogurt yoprole frutilla",
+  "yoprole",
+  "yoprole durazno",
+  "yoprole frutilla",
   "yoruguawurst",
   "yoyo de chocolate",
   "yoyo mediano",
@@ -51890,6 +56994,7 @@
   "zapallitos",
   "zapallo en almibar",
   "zapatilla de coco",
+  "zen",
   "zero choco con almendras",
   "zero chocolate c almendras",
   "zero dulce de leche",
@@ -51899,10 +57004,17 @@
   "zero litro menta granizada",
   "zero1 4 dulce de leche nutella",
   "zero1 4 litro menta granizada",
+  "zeus",
   "ziba burger al pan con papas y boniatos",
+  "zilertal",
+  "zillertal",
+  "zillertal 1litro con envase",
+  "zillertal envase inc",
   "zimtsterne",
+  "zirertall",
   "zoidberg roll",
   "zucchini roll",
-  "zucchini roll furai"
+  "zucchini roll furai",
+  "zup 1 5"
  ]
 }

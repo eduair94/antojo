@@ -47,6 +47,12 @@ describe('buildIndex', () => {
     expect(dish).toMatchObject({ rarity: 2, category: 'pollo' });
   });
 
+  it('takes the reviewed kind of drink over the word rules, and an override over both', () => {
+    const verdict = { 'coca-cola': { category: 'bebidas' as const, cuisine: 'internacional' as const, rarity: 0 as const, drinkType: 'otras' as const } };
+    expect(buildIndex(products, names, {}, {}, verdict).find((dish) => dish.slug === 'coca-cola')?.drinkType).toBe('otras');
+    expect(buildIndex(products, names, {}, { 'coca-cola': { drinkType: 'gaseosas' } }, verdict).find((dish) => dish.slug === 'coca-cola')?.drinkType).toBe('gaseosas');
+  });
+
   it('lets an override fix the kind of drink', () => {
     const drink = buildIndex(products, names, {}, { 'coca-cola': { drinkType: 'otras' } }).find((dish) => dish.slug === 'coca-cola');
     expect(drink?.drinkType).toBe('otras');

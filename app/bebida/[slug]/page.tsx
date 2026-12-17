@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { DishView, dishSearchHref } from '@/components/dish/dish-view';
 import { ChipList } from '@/components/layout/chip-list';
 import { SectionHeading } from '@/components/layout/page-header';
 import { dishByCity, dishOffers } from '@/lib/data';
-import { dishShareImage, getDrink } from '@/lib/dish';
+import { dishShareImage, getDrink, movedDishPath } from '@/lib/dish';
 import { drinksPath } from '@/lib/dish-path';
 import { cityName, count, price } from '@/lib/format';
 import { DRINK_TYPES } from '@/lib/taxonomy/schema';
@@ -35,8 +35,14 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 /** A drink: the same view as a dish, nationwide, filed under its kind of drink. */
 export default async function DrinkPage({ params }: { params: Params }) {
-  const drink = getDrink((await params).slug);
-  if (!drink?.drinkType) notFound();
+  const { slug } = await params;
+  const drink = getDrink(slug);
+  if (!drink?.drinkType) {
+    // A drink merged into another one (data/taxonomy/redirects.json) answers 301.
+    const moved = movedDishPath(slug);
+    if (moved) permanentRedirect(moved);
+    notFound();
+  }
 
   const [offers, byCity] = await Promise.all([dishOffers(drink, {}), dishByCity(drink)]);
   const path = `/bebida/${drink.slug}`;

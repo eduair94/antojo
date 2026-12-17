@@ -21,12 +21,12 @@
 import { writeFile } from 'node:fs/promises';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod';
-import { CATEGORY_SLUGS, CUISINE_SLUGS, type Classification, type DishEntry } from '../../lib/taxonomy/schema';
+import { CATEGORY_SLUGS, CUISINE_SLUGS, DRINK_TYPE_SLUGS, isDrinkCategory, type Classification, type DishEntry, type DrinkTypeSlug } from '../../lib/taxonomy/schema';
 import { productKey } from '../../lib/text';
 import { buildIndex } from './build-index';
 import { MODEL, mapLimit, withClaude } from './claude';
 import { ALIASES_FILE, NAMES_FILE, OVERRIDES_FILE, PRODUCTS_FILE, REVIEWS_FILE, SUMMARIES_FILE, readJson, type DumpedProduct } from './common';
-import { CATEGORY_GUIDE, CUISINE_GUIDE, GLOSSARY, RARITY_GUIDE } from './guide';
+import { CATEGORY_GUIDE, CUISINE_GUIDE, DRINK_RARITY_GUIDE, DRINK_TYPE_GUIDE, GLOSSARY, RARITY_GUIDE } from './guide';
 import { emptyReviews, refineNames, type Aliases, type Reviews } from './refine';
 
 /** Menu lines shown per item; a dish with more names is sent in several items. */
@@ -43,6 +43,8 @@ const Answer = z.object({
       category,
       cuisine,
       rarity: z.number().int(),
+      /** Only for drinks; null for dishes. */
+      drinkType: z.enum(DRINK_TYPE_SLUGS as [string, ...string[]]).nullable(),
       outliers: z.array(z.object({ m: z.number().int(), dish: z.string().nullable(), category, cuisine, rarity: z.number().int() })),
     }),
   ),
@@ -62,7 +64,23 @@ ${GLOSSARY}
 
 Y en outliers, las líneas (por su número m) que no son ese plato: pertenecen a otro plato ("Roll de canela" no es un roll de sushi; "Masa para empanadas" no es una empanada; "Combo hamburguesa + papas + refresco" no es "Hamburguesa"; "Salsa de la casa" no es el plato al que acompaña) o no son un plato. Para cada una dá su plato correcto (dish con las mismas reglas: nombre genérico, sin marca, tamaño ni cantidad; null si no es un plato), category, cuisine y rarity. Las líneas que sí son ese plato no van, aunque tengan otro tamaño, otro relleno menor o un nombre de fantasía del local. Lista vacía si todas están bien.
 
-Respondé un item por plato, con el mismo número i.`;
+En drinkType devolvé null. Respondé un item por plato, con el mismo número i.`;
+
+/** The same review for drinks: their own rarity scale and their kind of drink. */
+const DRINK_SYSTEM = `Revisás las bebidas del índice de un directorio de comida de Uruguay, armado por una clasificación automática de los productos de las cartas de delivery.
+
+Para cada bebida te paso: su nombre, la etiqueta actual (categoría, cocina, rareza), cuántos locales de Uruguay la venden (de unos 6.000 del catálogo) y líneas reales de las cartas agrupadas bajo ella, numeradas (nombre [sección]).
+
+Devolvé la etiqueta correcta de la bebida:
+- category: "bebidas" si no tiene alcohol (también la cerveza sin alcohol), "bebidas-alcoholicas" si tiene. Si en realidad no es una bebida (un postre, un helado, un combo), su categoría de comida: ${CATEGORY_GUIDE.slice(2)}
+${CUISINE_GUIDE} Para bebidas de todos lados (gaseosas, café, cerveza, vino) usá "internacional"; una bebida típica de un país, su cocina (agua de jamaica = mexicana, açaí = brasilera, sake = japonesa).
+${DRINK_RARITY_GUIDE}
+  Usá la cantidad de locales como evidencia: la que venden 30 o más locales no pasa de 1.
+${DRINK_TYPE_GUIDE}
+
+Y en outliers, las líneas (por su número m) que no son esa bebida: otra bebida (otra marca, otra variedad: "Pepsi" bajo "Coca-Cola", "Coca-Cola zero" bajo "Coca-Cola"), un combo ("Hamburguesa + Coca-Cola" no es "Coca-Cola") o algo que no es una bebida. Para cada una dá su nombre correcto (dish: genérico o marca y variedad, sin tamaño ni cantidad; null si no es un plato ni una bebida), category, cuisine y rarity. Las líneas que sí son esa bebida en otro tamaño o envase no van. Lista vacía si todas están bien.
+
+Respondé un item por bebida, con el mismo número i.`;
 
 interface Line {
   key: string;
@@ -79,17 +97,22 @@ interface Item {
 function describe(item: Item, index: number): string {
   const { dish } = item;
   const lines = item.lines.map((line, m) => `   ${m}) ${line.product.name}${line.product.section ? ` [${line.product.section}]` : ''}`).join('\n');
-  return `${index}. ${dish.name} · categoría ${dish.category} · cocina ${dish.cuisine} · rareza ${dish.rarity} · ${dish.vendors} ${dish.vendors === 1 ? 'local' : 'locales'}\n${lines}`;
+  const kind = dish.drinkType ? ` · tipo ${dish.drinkType}` : '';
+  return `${index}. ${dish.name} · categoría ${dish.category}${kind} · cocina ${dish.cuisine} · rareza ${dish.rarity} · ${dish.vendors} ${dish.vendors === 1 ? 'local' : 'locales'}\n${lines}`;
 }
 
+/** Drinks and dishes go in separate requests: each has its own prompt. */
+const isDrinkItem = (item: Item) => isDrinkCategory(item.dish.category);
+
 async function reviewBatch(batch: Item[], reviews: Reviews): Promise<void> {
+  const drinks = isDrinkItem(batch[0]);
   const response = await withClaude((client) =>
     client.messages.parse({
       model: MODEL,
       max_tokens: 16000,
-      system: SYSTEM,
+      system: drinks ? DRINK_SYSTEM : SYSTEM,
       output_config: { effort: 'medium', format: zodOutputFormat(Answer) },
-      messages: [{ role: 'user', content: `Platos:\n${batch.map(describe).join('\n')}` }],
+      messages: [{ role: 'user', content: `${drinks ? 'Bebidas' : 'Platos'}:\n${batch.map(describe).join('\n')}` }],
     }),
   );
   const clamp = (rarity: number) => Math.max(0, Math.min(3, rarity)) as Classification['rarity'];
@@ -101,6 +124,7 @@ async function reviewBatch(batch: Item[], reviews: Reviews): Promise<void> {
         category: answer.category as Classification['category'],
         cuisine: answer.cuisine as Classification['cuisine'],
         rarity: clamp(answer.rarity),
+        ...(drinks && answer.drinkType ? { drinkType: answer.drinkType as DrinkTypeSlug } : {}),
       };
     }
     for (const outlier of answer.outliers) {
@@ -132,7 +156,9 @@ async function main() {
   }
   const names = refineNames(readJson(NAMES_FILE, {}), readJson<Aliases>(ALIASES_FILE, {}), reviews);
   // The model judges the index as the site would show it, overrides included.
-  const dishes = buildIndex(products, names, readJson(SUMMARIES_FILE, {}), readJson(OVERRIDES_FILE, {}), reviews.dishes);
+  const index = buildIndex(products, names, readJson(SUMMARIES_FILE, {}), readJson(OVERRIDES_FILE, {}), reviews.dishes);
+  // --only-drinks: review only the drinks (the dishes keep their verdicts).
+  const dishes = process.argv.includes('--only-drinks') ? index.filter((dish) => isDrinkCategory(dish.category)) : index;
 
   // One example product per name: the one with most context.
   const example = new Map<string, DumpedProduct>();
@@ -154,7 +180,9 @@ async function main() {
   console.log(`${dishes.length} dishes, ${Object.keys(reviews.dishes).length} already reviewed; ${items.length} items to send, sending ${pending.length}`);
 
   const batches: Item[][] = [];
-  for (let start = 0; start < pending.length; start += ITEMS_PER_CALL) batches.push(pending.slice(start, start + ITEMS_PER_CALL));
+  for (const group of [pending.filter((item) => !isDrinkItem(item)), pending.filter(isDrinkItem)]) {
+    for (let start = 0; start < group.length; start += ITEMS_PER_CALL) batches.push(group.slice(start, start + ITEMS_PER_CALL));
+  }
   let done = 0;
   let failed = 0;
   await mapLimit(batches, CONCURRENCY, async (batch) => {

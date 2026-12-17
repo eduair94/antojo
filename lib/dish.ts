@@ -2,7 +2,7 @@ import 'server-only';
 import type { ExplorerDish } from './dish-filter';
 import { CURATED, curatedDish, dishImage, type CuratedDish } from './dishes';
 import { dishRedirect, isDishProduct, taxonomyDish, taxonomyDishes } from './taxonomy';
-import { hasPage, type CategorySlug, type CuisineSlug, type DietSlug, type DishEntry, type DrinkTypeSlug, type Rarity } from './taxonomy/schema';
+import { hasPage, isDrinkCategory, type CategorySlug, type CuisineSlug, type DietSlug, type DishEntry, type DrinkTypeSlug, type Rarity } from './taxonomy/schema';
 import { productKey } from './text';
 
 /**
@@ -115,7 +115,10 @@ export function getDrink(slug: string): Dish | undefined {
 export function movedDishPath(slug: string, zone?: string): string | undefined {
   const { dish, category } = dishRedirect(slug);
   if (dish && getDish(dish)) return zone ? `/plato/${dish}/${zone}` : `/plato/${dish}`;
-  return category ? `/categoria/${category}` : undefined;
+  // A drink merged into another drink (drinks have no zone pages).
+  if (dish && getDrink(dish)) return `/bebida/${dish}`;
+  if (!category) return undefined;
+  return isDrinkCategory(category as CategorySlug) ? '/bebidas' : `/categoria/${category}`;
 }
 
 /** Converts index entries (search, category and exotic listings) into dishes. */

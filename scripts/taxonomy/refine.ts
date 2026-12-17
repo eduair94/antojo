@@ -1,4 +1,4 @@
-import { hasPage, type CategorySlug, type Classification, type CuisineSlug, type DishRedirects, type Rarity } from '../../lib/taxonomy/schema';
+import { hasPage, type CategorySlug, type Classification, type CuisineSlug, type DishRedirects, type DrinkTypeSlug, type Rarity } from '../../lib/taxonomy/schema';
 import { normalize, slugify } from '../../lib/text';
 
 /**
@@ -17,6 +17,8 @@ export interface DishVerdict {
   category: CategorySlug;
   cuisine: CuisineSlug;
   rarity: Rarity;
+  /** Kind of drink, for drinks: wins over the word rules of lib/taxonomy/drinks.ts. */
+  drinkType?: DrinkTypeSlug;
 }
 
 export interface Reviews {
