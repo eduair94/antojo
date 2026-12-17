@@ -158,3 +158,18 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Height of the sticky site header per breakpoint (components/layout/site-header.tsx), for sticky bars that sit under it. */
+:root {
+  --header-h: 6.5625rem; /* phones: main row + address row */
+}
+@media (min-width: 48rem) {
+  :root {
+    --header-h: 4.0625rem; /* one row */
+  }
+}
+@media (min-width: 64rem) {
+  :root {
+    --header-h: 6.8125rem; /* main row + sections row */
+  }
+}

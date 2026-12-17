@@ -1,6 +1,6 @@
 'use client';
 
-import { Search, Sparkles } from 'lucide-react';
+import { Clock, Search, Sparkles } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAddressBook } from '@/components/address/address-store';
@@ -8,6 +8,7 @@ import { Command, CommandGroup, CommandItem, CommandList } from '@/components/ui
 import { Command as CommandPrimitive } from 'cmdk';
 import { deliveryParams } from '@/lib/addresses';
 import { track } from '@/lib/analytics';
+import { forgetSearches, readRecent, rememberSearch } from '@/lib/recent-searches';
 import { normalize } from '@/lib/text';
 import { cn } from '@/lib/utils';
 
@@ -22,12 +23,25 @@ function loadSuggestions(): Promise<Suggestion[]> {
 }
 
 const MAX_SHOWN = 7;
+const DISCOVER_SHOWN = 4;
+
+/** Unusual dishes sold in more than one place, a different handful each day: the "never knew it existed" row. */
+function discoveryPicks(suggestions: readonly Suggestion[]): Suggestion[] {
+  const pool = suggestions.filter(([, , places, rarity]) => rarity >= 2 && places >= 2);
+  if (pool.length === 0) return [];
+  const day = Math.floor(Date.now() / 86_400_000);
+  const step = Math.max(1, Math.floor(pool.length / DISCOVER_SHOWN));
+  return Array.from({ length: Math.min(DISCOVER_SHOWN, pool.length) }, (_, index) => pool[(day * 7 + index * step) % pool.length]);
+}
 
 /**
- * Dish search with suggestions. It is a plain GET form to /buscar, so it
- * works without JavaScript; with it, typing suggests dish pages and Enter
- * on the first row runs the full search. A chosen delivery address travels
- * with the search as its point (?lat&lng&envio=1).
+ * Dish search with suggestions, like the delivery apps' search bar. It is a
+ * plain GET form to /buscar, so it works without JavaScript; with it,
+ * typing suggests dish pages and Enter on the first row runs the full
+ * search. An empty search is allowed: it lists the newest menu lines. On
+ * focus with nothing typed, the list offers the newest lines, the
+ * visitor's recent searches and a few unusual dishes to discover. A chosen
+ * delivery address travels with the search as its point (?lat&lng&envio=1).
  */
 export function SearchBox({
   defaultValue = '',
@@ -51,6 +65,9 @@ export function SearchBox({
   const [value, setValue] = useState(defaultValue);
   const [open, setOpen] = useState(false);
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  const [recent, setRecent] = useState<string[]>([]);
+  // Focus given by `autoFocus` readies the box without dropping the list over the page.
+  const quietFocus = useRef(autoFocus);
 
   useEffect(() => setValue(defaultValue), [defaultValue]);
 
@@ -68,17 +85,19 @@ export function SearchBox({
     return [...starts, ...contains].slice(0, MAX_SHOWN);
   }, [value, suggestions]);
 
-  const showList = open && value.trim().length >= 2;
+  const typed = value.trim();
+  const discover = useMemo(() => (typed ? [] : discoveryPicks(suggestions)), [typed, suggestions]);
+  const showList = open && (typed.length >= 2 || typed.length === 0);
   const { selected } = useAddressBook();
   const address: Record<string, string> = deliverToAddress && selected && !hidden.zona && !hidden.lat ? deliveryParams(selected) : {};
   const params = Object.entries({ ...hidden, ...address }).filter((entry): entry is [string, string] => Boolean(entry[1]));
-  const submit = () => {
-    const q = value.trim();
-    if (q.length < 2) return;
-    track({ name: 'search', params: { search_term: q.slice(0, 80), zone: hidden.zona, filters: params.map(([key]) => key).join(',') } });
-    const query = new URLSearchParams([['q', q], ...params]);
+  const submit = (term = typed) => {
+    const q = term.trim();
+    track({ name: 'search', params: { search_term: q.slice(0, 80) || '(vacía)', zone: hidden.zona, filters: params.map(([key]) => key).join(',') } });
+    if (q) setRecent(rememberSearch(q));
+    const query = new URLSearchParams([...(q ? [['q', q]] : []), ...params]);
     setOpen(false);
-    router.push(`/buscar?${query.toString()}`);
+    router.push(query.size ? `/buscar?${query.toString()}` : '/buscar');
   };
 
   return (
@@ -112,14 +131,17 @@ export function SearchBox({
               setOpen(true);
             }}
             onFocus={() => {
-              setOpen(true);
+              if (quietFocus.current) quietFocus.current = false;
+              else setOpen(true);
+              setRecent(readRecent());
               loadSuggestions().then(setSuggestions);
             }}
+            onClick={() => setOpen(true)}
             onBlur={() => setTimeout(() => setOpen(false), 120)}
             onKeyDown={(event) => {
               if (event.key === 'Escape') setOpen(false);
             }}
-            placeholder="Milanesa, ramen, chivito, ceviche…"
+            placeholder="Buscá un plato: milanesa, ramen, ceviche…"
             aria-label="Plato o comida"
             autoComplete="off"
             enterKeyHint="search"
@@ -140,11 +162,60 @@ export function SearchBox({
         {/* cmdk always points the input's aria-controls at the list, so the list stays mounted and is hidden when closed. */}
         <CommandList hidden={!showList} className="absolute inset-x-0 top-full z-50 mt-1 max-h-80 rounded-xl border border-border bg-popover p-1 shadow-lg">
           <CommandGroup>
-            <CommandItem value={`__buscar__${value}`} onSelect={submit} className="py-2.5">
+            <CommandItem value={`__buscar__${value}`} onSelect={() => submit()} className="py-2.5">
               <Search aria-hidden="true" />
-              Buscar «{value.trim()}» en todas las cartas
+              {typed ? <>Buscar «{typed}» en todas las cartas</> : 'Ver lo último que leímos de las cartas'}
             </CommandItem>
           </CommandGroup>
+          {!typed && recent.length > 0 ? (
+            <CommandGroup
+              heading={
+                <span className="flex items-center justify-between">
+                  Búsquedas recientes
+                  <button
+                    type="button"
+                    className="rounded px-1 text-xs font-medium text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => {
+                      forgetSearches();
+                      setRecent([]);
+                    }}
+                  >
+                    Borrar
+                  </button>
+                </span>
+              }
+            >
+              {recent.map((term) => (
+                <CommandItem key={term} value={`__reciente__${term}`} onSelect={() => submit(term)} className="py-2.5">
+                  <Clock aria-hidden="true" className="text-muted-foreground" />
+                  <span className="flex-1 truncate">{term}</span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          ) : null}
+          {discover.length > 0 ? (
+            <CommandGroup heading="Para descubrir">
+              {discover.map(([slug, name, places]) => (
+                <CommandItem
+                  key={slug}
+                  value={`__descubrir__${slug}`}
+                  className="py-2.5"
+                  onSelect={() => {
+                    track({ name: 'search_suggestion', params: { dish: slug } });
+                    setOpen(false);
+                    router.push(`/plato/${slug}`);
+                  }}
+                >
+                  <Sparkles className="text-ember" aria-hidden="true" />
+                  <span className="flex-1 truncate">{name}</span>
+                  <span className="tabular text-xs text-muted-foreground">
+                    {places} {places === 1 ? 'lugar' : 'lugares'}
+                  </span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          ) : null}
           {matches.length > 0 ? (
             <CommandGroup heading="Platos">
               {matches.map(([slug, name, places, rarity]) => (

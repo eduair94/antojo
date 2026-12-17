@@ -15,7 +15,7 @@ import { SearchFilters } from '@/components/search/search-filters';
 import { searchPlaceProducts, searchProducts, type ProductHit } from '@/lib/catalog';
 import { acceptsDirectOrders } from '@/lib/contacts';
 import { attempt, onlyPriced } from '@/lib/data';
-import { hasPage, showcaseRare, toDishes } from '@/lib/dish';
+import { hasPage, showcaseRare, toDishes, toExplorer } from '@/lib/dish';
 import { count, price } from '@/lib/format';
 import { placeFromParams, zoneOptions } from '@/lib/location';
 import { activeFilters, effectiveSort, hasDishFilters, hasPostFilters, parseSearch, QUICK_MAX_PRICES, searchHref, UNITS, type Params, type SearchState } from '@/lib/search';
@@ -32,7 +32,7 @@ const PLACE_PRODUCTS = 8;
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Params> }): Promise<Metadata> {
   const { q } = parseSearch(await searchParams);
   return {
-    title: q ? `Dónde comer ${q}` : 'Buscar un plato',
+    title: q ? `Dónde comer ${q}` : 'Explorar platos y cartas',
     // Result pages are endless combinations; the dish pages are the indexable version.
     robots: { index: false, follow: true },
   };
@@ -81,30 +81,29 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         }),
       )
     : null;
-  const result = state.q
-    ? await attempt(() =>
-        searchProducts({
-          q: state.q,
-          match: 'name',
-          ...place.location,
-          minPrice: state.min,
-          maxPrice: state.max,
-          minUnits: units?.min,
-          maxUnits: units?.max,
-          onSale: state.oferta || undefined,
-          withImage: state.foto || undefined,
-          perVendor: 2,
-          sort,
-          page,
-          limit: postFilter ? FILTER_POOL : PAGE_SIZE,
-        }),
-      )
-    : null;
+  // With no words the same search lists every menu line, newest first by default.
+  const result = await attempt(() =>
+    searchProducts({
+      q: state.q,
+      match: 'name',
+      ...place.location,
+      minPrice: state.min,
+      maxPrice: state.max,
+      minUnits: units?.min,
+      maxUnits: units?.max,
+      onSale: state.oferta || undefined,
+      withImage: state.foto || undefined,
+      perVendor: 2,
+      sort,
+      page,
+      limit: postFilter ? FILTER_POOL : PAGE_SIZE,
+    }),
+  );
   const placeResult = await placeSearch;
   const placeHits = placeResult?.ok ? placeResult.value.items : [];
-  const hits = result?.ok ? onlyPriced(result.value.items).filter((hit) => matchesPostFilters(hit, state)) : [];
-  const total = result?.ok ? result.value.total : 0;
-  const stats = result?.ok ? result.value.stats : undefined;
+  const hits = result.ok ? onlyPriced(result.value.items).filter((hit) => matchesPostFilters(hit, state)) : [];
+  const total = result.ok ? result.value.total : 0;
+  const stats = result.ok ? result.value.stats : undefined;
   const pages = postFilter ? 1 : Math.min(50, Math.ceil(total / PAGE_SIZE));
   const filters = activeFilters(state, place.zoneId ? place.label : undefined);
   // The quick pills already show (and toggle) these; the chips list the rest.
@@ -114,14 +113,48 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       !(filter.key === 'lat' && state.envio) &&
       !(filter.key === 'max' && (QUICK_MAX_PRICES as readonly number[]).includes(state.max ?? -1)),
   );
-  const formProps = { state, sort, hasPoint: place.hasPoint, zoneValue: state.zona ?? (state.lat ? undefined : 'montevideo'), zoneGroups };
-  const title = state.q ? `${state.q[0].toUpperCase()}${state.q.slice(1)}` : 'Buscar un plato';
+  const formProps = { state, hasPoint: place.hasPoint, zoneValue: state.zona ?? (state.lat ? undefined : 'montevideo'), zoneGroups };
+  const cartas = (
+    <section aria-labelledby="resultados">
+      <SectionHeading
+        id="resultados"
+        title={state.q ? 'En las cartas' : sort === 'newest' ? 'Lo último en las cartas' : 'En las cartas'}
+        lede={
+          postFilter
+            ? `De los primeros ${FILTER_POOL} resultados, los que cumplen estos filtros.`
+            : state.q
+              ? undefined
+              : sort === 'newest'
+                ? `Hasta dos por local en ${place.label}, de las cartas que leímos más recientemente.`
+                : `Hasta dos por local en ${place.label}.`
+        }
+      />
+      {!result.ok ? (
+        <Notice>{result.error}</Notice>
+      ) : hits.length === 0 ? (
+        <Notice>
+          {state.q ? `No encontramos «${state.q}» en ${place.label} con esos filtros.` : `No hay productos en ${place.label} con esos filtros.`} Probá con otro nombre, otro barrio,
+          un radio mayor o quitando filtros.
+        </Notice>
+      ) : (
+        <OfferList
+          hits={hits}
+          startRank={(page - 1) * PAGE_SIZE + 1}
+          highlightFirst={Boolean(state.q) && sort === 'price_asc' && !state.max && !state.min}
+          caption={state.q ? `Resultados para ${state.q} en ${place.label}` : `Productos de las cartas en ${place.label}`}
+          context="search"
+        />
+      )}
+      {hits.length > 0 ? <Pager page={page} pages={pages} prevHref={searchHref(state, { pagina: page - 1 })} nextHref={searchHref(state, { pagina: page + 1 })} /> : null}
+    </section>
+  );
+  const title = state.q ? `${state.q[0].toUpperCase()}${state.q.slice(1)}` : 'Explorar platos';
 
   return (
     <div className="lg:grid lg:grid-cols-[17rem_1fr] lg:gap-10">
       <aside className="hidden lg:block" aria-label="Filtros">
-        <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto pr-1 pb-6">
-          <SearchFilters {...formProps} idPrefix="f-" />
+        <div className="sticky top-[calc(var(--header-h)+1.5rem)] max-h-[calc(100dvh-var(--header-h)-3rem)] overflow-y-auto pr-1 pb-6">
+          <SearchFilters {...formProps} idPrefix="f-" autoApply />
         </div>
       </aside>
 
@@ -129,6 +162,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         <header className="mb-6 space-y-4">
           <h1 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">{title}</h1>
           <SearchBox
+            size="lg"
             defaultValue={state.q}
             autoFocus={!state.q}
             deliverToAddress={false}
@@ -213,27 +247,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           </section>
         ) : null}
 
-        {state.q ? (
-          <section aria-labelledby="resultados">
-            <SectionHeading id="resultados" title="En las cartas" lede={postFilter ? `De los primeros ${FILTER_POOL} resultados, los que cumplen estos filtros.` : undefined} />
-            {result && !result.ok ? (
-              <Notice>{result.error}</Notice>
-            ) : hits.length === 0 ? (
-              <Notice>
-                No encontramos «{state.q}» en {place.label} con esos filtros. Probá con otro nombre, otro barrio, un radio mayor o quitando filtros.
-              </Notice>
-            ) : (
-              <OfferList
-                hits={hits}
-                startRank={(page - 1) * PAGE_SIZE + 1}
-                highlightFirst={sort === 'price_asc' && !state.max && !state.min}
-                caption={`Resultados para ${state.q} en ${place.label}`}
-                context="search"
-              />
-            )}
-            {hits.length > 0 ? <Pager page={page} pages={pages} prevHref={searchHref(state, { pagina: page - 1 })} nextHref={searchHref(state, { pagina: page + 1 })} /> : null}
-          </section>
-        ) : null}
+        {state.q ? cartas : null}
 
         {state.q && page === 1 && placeHits.length > 0 ? (
           <section aria-labelledby="locales" className="mt-10">
@@ -247,20 +261,22 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         ) : null}
 
         {state.q ? null : hasDishFilters(state) ? (
-          <section aria-labelledby="resultados">
+          <section aria-labelledby="platos" className="mb-10">
             <SectionHeading
-              id="resultados"
+              id="platos"
               title={`${count(dishes.length)}${dishes.length >= 96 ? '+' : ''} platos`}
-              lede="Escribí un plato arriba para ver precios en las cartas."
+              lede="Cada uno con todos los lugares que lo venden. Abajo, las cartas que los tienen."
             />
-            {dishes.length > 0 ? <DishCollection dishes={dishes} /> : <Notice>No hay platos con esos filtros todavía.</Notice>}
+            {dishes.length > 0 ? <DishCollection dishes={dishes.map(toExplorer)} /> : <Notice>No hay platos con esos filtros todavía.</Notice>}
           </section>
-        ) : (
-          <section aria-labelledby="ideas">
-            <SectionHeading id="ideas" title="¿Algo distinto?" lede="Escribí un plato arriba o elegí un tipo de comida en los filtros. Mientras tanto, algunos raros:" />
+        ) : page === 1 ? (
+          <section aria-labelledby="ideas" className="mb-10">
+            <SectionHeading id="ideas" title="Para descubrir" lede="Platos que casi nadie vende en Uruguay, con dónde los encontrás." />
             <DishGrid dishes={showcaseRare(8)} />
           </section>
-        )}
+        ) : null}
+
+        {state.q ? null : cartas}
       </div>
     </div>
   );

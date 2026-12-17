@@ -10,6 +10,7 @@ import { CATEGORIES, CUISINES, DIETS, type CategorySlug, type CuisineSlug, type 
 export type Params = Record<string, string | string[] | undefined>;
 
 export const SORTS = {
+  newest: 'Más recientes',
   price_asc: 'Más barato primero',
   price_desc: 'Más caro primero',
   unit_price_asc: 'Menor precio por unidad',
@@ -37,12 +38,13 @@ export const RADII = [1, 2, 3, 5, 10] as const;
 export const QUICK_MAX_PRICES = [300, 500, 800] as const;
 
 /**
- * Filters kept behind "Filtros avanzados": most searches only need place,
- * price, discount and photo, so the rest stays folded until the visitor asks.
+ * Filters kept behind "Más filtros": the dish (rarity, type, cuisine), price,
+ * place and the everyday options stay in view; exact radius, pieces per line
+ * and diet stay folded until the visitor asks.
  */
-export const ADVANCED_FILTERS = ['radio', 'min', 'unidades', 'cat', 'cocina', 'rareza', 'dieta'] as const satisfies readonly (keyof SearchState)[];
+export const ADVANCED_FILTERS = ['radio', 'unidades', 'dieta'] as const satisfies readonly (keyof SearchState)[];
 
-/** How many advanced filters are applied: the folded section opens when there is any. */
+/** How many folded filters are applied: the folded section opens when there is any. */
 export function advancedCount(state: SearchState): number {
   return ADVANCED_FILTERS.filter((key) => state[key] !== undefined).length;
 }
@@ -123,9 +125,14 @@ export function hasPostFilters(state: SearchState): boolean {
   return hasDishFilters(state) || state.directo;
 }
 
-/** The order actually used: distance needs a point; unit price falls back when the visitor did not ask. */
+/**
+ * The order actually used: distance needs a point. Without a choice, a search
+ * with no words lists the newest menu lines; one with words, the nearest or
+ * cheapest first.
+ */
 export function effectiveSort(state: SearchState, hasPoint: boolean): Sort {
   if (state.orden && (state.orden !== 'distance' || hasPoint)) return state.orden;
+  if (!state.q) return 'newest';
   return hasPoint ? 'distance' : 'price_asc';
 }
 

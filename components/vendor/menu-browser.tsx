@@ -57,7 +57,7 @@ export function MenuBrowser({ vendorId, vendorName, sections }: { vendorId: stri
 
   return (
     <GalleryRoot photos={photos} label={`Fotos de la carta de ${vendorName}`} context={`menu:${vendorId}`}>
-      <div className="sticky top-16 z-10 -mx-4 mb-4 space-y-3 border-b border-border bg-background/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+      <div className="sticky top-(--header-h) z-10 -mx-4 mb-4 space-y-3 border-b border-border bg-background/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/80">
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input

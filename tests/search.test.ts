@@ -19,8 +19,14 @@ describe('parseSearch', () => {
 
 describe('effectiveSort', () => {
   it('sorts by distance only with a point', () => {
-    expect(effectiveSort(parseSearch({ orden: 'distance' }), false)).toBe('price_asc');
-    expect(effectiveSort(parseSearch({}), true)).toBe('distance');
+    expect(effectiveSort(parseSearch({ q: 'ramen', orden: 'distance' }), false)).toBe('price_asc');
+    expect(effectiveSort(parseSearch({ q: 'ramen' }), true)).toBe('distance');
+  });
+
+  it('lists the newest lines when nothing was typed', () => {
+    expect(effectiveSort(parseSearch({}), false)).toBe('newest');
+    expect(effectiveSort(parseSearch({}), true)).toBe('newest');
+    expect(effectiveSort(parseSearch({ orden: 'price_asc' }), true)).toBe('price_asc');
   });
 });
 
@@ -44,8 +50,8 @@ describe('activeFilters', () => {
 });
 
 describe('advancedCount', () => {
-  it('counts only the filters folded behind "Filtros avanzados"', () => {
-    expect(advancedCount(parseSearch({ q: 'sushi', oferta: '1', foto: '1', max: '500' }))).toBe(0);
-    expect(advancedCount(parseSearch({ q: 'sushi', radio: '2', cocina: 'japonesa', min: '100' }))).toBe(3);
+  it('counts only the filters folded behind "Más filtros"', () => {
+    expect(advancedCount(parseSearch({ q: 'sushi', oferta: '1', foto: '1', max: '500', cocina: 'japonesa', min: '100' }))).toBe(0);
+    expect(advancedCount(parseSearch({ q: 'sushi', radio: '2', unidades: '12+', dieta: 'vegano' }))).toBe(3);
   });
 });

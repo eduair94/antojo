@@ -28,9 +28,9 @@ export function FilterSheet({ active, children }: { active: number; children: Re
       <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto rounded-t-2xl">
         <SheetHeader>
           <SheetTitle>Filtros</SheetTitle>
-          <SheetDescription>Zona, precio y, si querés, filtros avanzados.</SheetDescription>
+          <SheetDescription>Qué plato, precio, zona y orden.</SheetDescription>
         </SheetHeader>
-        <div className="px-4 pb-6" onSubmitCapture={() => setOpen(false)}>
+        <div className="px-4" onSubmitCapture={() => setOpen(false)}>
           {children}
         </div>
       </SheetContent>

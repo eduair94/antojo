@@ -49,7 +49,7 @@ export default function DishesPage() {
         </ul>
       </nav>
       {groups.map((group) => (
-        <section key={group.slug} id={group.slug} aria-labelledby={`cat-${group.slug}`} className="mb-12 scroll-mt-24">
+        <section key={group.slug} id={group.slug} aria-labelledby={`cat-${group.slug}`} className="mb-12 scroll-mt-[calc(var(--header-h)+1rem)]">
           <SectionHeading
             id={`cat-${group.slug}`}
             title={CATEGORIES[group.slug]}

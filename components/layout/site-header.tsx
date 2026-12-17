@@ -2,7 +2,7 @@ import { Search } from 'lucide-react';
 import Link from 'next/link';
 import { AddressButton } from '@/components/address/address-button';
 import { AccountMenu } from '@/components/auth/account';
-import { SearchBox } from '@/components/search/search-box';
+import { HeaderSearch } from '@/components/search/header-search';
 import { Button } from '@/components/ui/button';
 import { SITE } from '@/lib/site';
 import { MobileNav } from './mobile-nav';
@@ -17,21 +17,21 @@ export function Wordmark() {
 }
 
 /**
- * Sticky header: wordmark, search (desktop), delivery address, main navigation, account.
- * On phones a sheet holds the navigation and the account, and the address gets its own row.
+ * Sticky header, laid out like the delivery apps: wordmark, a wide dish
+ * search, delivery address and account on the first row; the site's sections
+ * on a slim second row on large screens. On phones a sheet holds the
+ * navigation and the account, and the address gets its own row.
+ * Its height per breakpoint is `--header-h` in globals.css (sticky bars below it).
  */
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 lg:gap-5">
         <Wordmark />
-        <SearchBox className="hidden min-w-0 flex-1 md:block md:max-w-md lg:max-w-lg" />
-        <AddressButton className="hidden shrink md:inline-flex" />
-        <nav aria-label="Principal" className="ml-auto hidden lg:block">
-          <NavLinks />
-        </nav>
+        <HeaderSearch className="hidden min-w-0 flex-1 md:block lg:max-w-2xl" />
+        <AddressButton className="hidden shrink md:inline-flex lg:ml-auto" />
         <AccountMenu className="hidden md:inline-flex" />
-        <div className="ml-auto flex items-center gap-1 lg:hidden">
+        <div className="ml-auto flex items-center gap-1 md:ml-0 lg:hidden">
           <Button variant="ghost" size="icon" asChild className="md:hidden">
             <Link href="/buscar" aria-label="Buscar un plato">
               <Search className="size-5" />
@@ -40,6 +40,9 @@ export function SiteHeader() {
           <MobileNav />
         </div>
       </div>
+      <nav aria-label="Principal" className="mx-auto hidden h-11 max-w-6xl items-center px-2 lg:flex">
+        <NavLinks />
+      </nav>
       <div className="mx-auto max-w-6xl border-t border-border/60 px-3 md:hidden">
         <AddressButton variant="bar" />
       </div>

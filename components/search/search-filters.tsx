@@ -4,46 +4,57 @@ import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
-import { RADII, RARITIES, SORTS, UNITS, advancedCount, searchHref, type SearchState, type Sort } from '@/lib/search';
+import { RADII, RARITIES, SORTS, UNITS, advancedCount, effectiveSort, searchHref, type SearchState, type Sort } from '@/lib/search';
 import { CATEGORIES, CUISINES, DIETS, NON_DISH_CATEGORIES, CATEGORY_SLUGS, CUISINE_SLUGS, DIET_SLUGS } from '@/lib/taxonomy/schema';
-import { Check, Field } from './form-fields';
+import { count } from '@/lib/format';
+import { ChoiceList, ChoicePills, Field, Toggle } from './form-fields';
 import { LocateButton } from './locate-button';
 import { TrackedFilterForm } from './tracked-form';
 
 interface Props {
   state: SearchState;
-  /** Order shown as selected (the default when the visitor did not choose one). */
-  sort: Sort;
   hasPoint: boolean;
   /** Zone currently searched, preselected in the picker. */
   zoneValue?: string;
   zoneGroups: { label: string; options: { value: string; label: string }[] }[];
   /** Makes ids unique when the form is rendered twice (sidebar and phone sheet). */
   idPrefix: string;
+  /** Apply each pill, switch or select at once (the sidebar); the phone sheet waits for its button. */
+  autoApply?: boolean;
 }
 
 /** A titled group of fields inside the form. */
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <fieldset className="space-y-3">
-      <legend className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{title}</legend>
+    <fieldset className="space-y-4">
+      <legend className="mb-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{title}</legend>
       {children}
     </fieldset>
   );
 }
 
+/** Dish types shown before "Ver todos": the ones people search most. */
+const TOP_CATEGORIES = 8;
+
 /**
  * Every search filter as a plain GET form: it works without JavaScript and
- * each result page is a shareable URL. The everyday filters (place, price,
- * discount, photo, order) are always visible; the rest sits in a folded
- * "Filtros avanzados" section that opens by itself when one of them is applied.
- * Dish filters (type, cuisine, rarity, diet) come from the AI classification of the menus.
+ * each result page is a shareable URL. Laid out like the delivery apps'
+ * filter panels, with the dish first because finding dishes is the point of
+ * the site: rarity, type of food and cuisine, then price, place, order and
+ * the everyday switches. Exact radius, pieces per line and diet sit in a
+ * folded "Más filtros" that opens by itself when one of them is applied.
+ * Dish filters come from the AI classification of the menus.
+ * `autoApply` (the sidebar) applies each pill, switch or select at once.
  */
-export function SearchFilters({ state, sort, hasPoint, zoneValue, zoneGroups, idPrefix }: Props) {
+export function SearchFilters({ state, hasPoint, zoneValue, zoneGroups, idPrefix, autoApply = false }: Props) {
   const id = (name: string) => `${idPrefix}${name}`;
   const advanced = advancedCount(state);
+  const categories = CATEGORY_SLUGS.filter((slug) => !NON_DISH_CATEGORIES.has(slug));
+  const moreCategories = categories.slice(TOP_CATEGORIES);
+  const categoryChoice = (slug: (typeof categories)[number]) => ({ value: slug, label: CATEGORIES[slug] });
   return (
-    <TrackedFilterForm action="/buscar" method="get" aria-label="Filtros de búsqueda" className="space-y-5">
+    // Keyed by the URL so the uncontrolled fields reset when the search changes elsewhere (a chip removed, "Limpiar").
+    <TrackedFilterForm key={searchHref(state)} action="/buscar" method="get" aria-label="Filtros de búsqueda" className="space-y-7" autoApply={autoApply}>
       {state.q ? <input type="hidden" name="q" value={state.q} /> : null}
       {state.lat && state.lng ? (
         <>
@@ -52,6 +63,49 @@ export function SearchFilters({ state, sort, hasPoint, zoneValue, zoneGroups, id
           {state.envio ? <input type="hidden" name="envio" value="1" /> : null}
         </>
       ) : null}
+
+      <Group title="Qué plato">
+        <ChoicePills
+          name="rareza"
+          legend="Rareza"
+          value={state.rareza ?? ''}
+          options={[{ value: '', label: 'Todos' }, ...Object.entries(RARITIES).map(([value, label]) => ({ value, label }))]}
+        />
+        <ChoicePills
+          name="cat"
+          legend="Tipo de comida"
+          value={state.cat ?? ''}
+          options={[{ value: '', label: 'Todos' }, ...categories.slice(0, TOP_CATEGORIES).map(categoryChoice)]}
+        />
+        <details open={Boolean(state.cat && moreCategories.includes(state.cat))} className="group/more -mt-2">
+          <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1 text-sm font-medium text-primary hover:underline [&::-webkit-details-marker]:hidden">
+            Ver los {count(categories.length)} tipos
+            <ChevronDown className="size-4 transition-transform duration-200 group-open/more:rotate-180" aria-hidden="true" />
+          </summary>
+          <ChoicePills name="cat" legend="Más tipos de comida" className="mt-2 [&_legend]:sr-only" value={state.cat ?? ''} options={moreCategories.map(categoryChoice)} />
+        </details>
+        <Field id={id('cocina')} label="Cocina">
+          <NativeSelect id={id('cocina')} name="cocina" defaultValue={state.cocina ?? ''}>
+            <option value="">Todas las cocinas</option>
+            {CUISINE_SLUGS.map((slug) => (
+              <option key={slug} value={slug}>
+                {CUISINES[slug]}
+              </option>
+            ))}
+          </NativeSelect>
+        </Field>
+      </Group>
+
+      <Group title="Precio">
+        <div className="grid grid-cols-2 gap-3">
+          <Field id={id('min')} label="Desde">
+            <Input id={id('min')} type="number" name="min" min={0} step={10} inputMode="numeric" placeholder="$ 0" defaultValue={state.min} />
+          </Field>
+          <Field id={id('max')} label="Hasta">
+            <Input id={id('max')} type="number" name="max" min={0} step={10} inputMode="numeric" placeholder="$ sin límite" defaultValue={state.max} />
+          </Field>
+        </div>
+      </Group>
 
       <Group title="Dónde">
         <Field id={id('zona')} label="Barrio o ciudad">
@@ -71,114 +125,73 @@ export function SearchFilters({ state, sort, hasPoint, zoneValue, zoneGroups, id
         <LocateButton />
       </Group>
 
-      <Group title="Precio">
-        <Field id={id('max')} label="Hasta">
-          <Input id={id('max')} type="number" name="max" min={0} step={10} inputMode="numeric" placeholder="$ sin límite" defaultValue={state.max} />
-        </Field>
-        <Check id={id('oferta')} name="oferta" label="Solo con descuento" checked={state.oferta} />
-        <Check id={id('foto')} name="foto" label="Solo con foto" checked={state.foto} />
-        <Check id={id('directo')} name="directo" label="Se puede pedir directo al local" checked={state.directo} />
+      <Group title="Ordenar por">
+        <ChoiceList
+          name="orden"
+          legend="Orden de los resultados"
+          value={state.orden ?? ''}
+          options={[
+            // No choice: the newest lines without words, the nearest or cheapest with them (lib/search effectiveSort).
+            { value: '', label: `Recomendado (${SORTS[effectiveSort({ ...state, orden: undefined }, hasPoint)].toLowerCase()})` },
+            ...(Object.keys(SORTS) as Sort[]).filter((key) => key !== 'distance' || hasPoint).map((key) => ({ value: key, label: SORTS[key] })),
+          ]}
+        />
       </Group>
 
-      <Field id={id('orden')} label="Orden">
-        <NativeSelect id={id('orden')} name="orden" defaultValue={sort}>
-          {(Object.keys(SORTS) as Sort[])
-            .filter((key) => key !== 'distance' || hasPoint)
-            .map((key) => (
-              <option key={key} value={key}>
-                {SORTS[key]}
-              </option>
-            ))}
-        </NativeSelect>
-      </Field>
+      <Group title="Opciones">
+        <div className="-my-1">
+          <Toggle id={id('oferta')} name="oferta" label="Con descuento" checked={state.oferta} />
+          <Toggle id={id('foto')} name="foto" label="Con foto" checked={state.foto} />
+          <Toggle id={id('directo')} name="directo" label="Pedido directo al local" hint="Con teléfono o WhatsApp" checked={state.directo} />
+        </div>
+      </Group>
 
       <details open={advanced > 0} className="group/advanced rounded-xl border border-border bg-card">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-4 text-sm font-semibold focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
           <span>
-            Filtros avanzados
+            Más filtros
             {advanced > 0 ? <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">{advanced}</span> : null}
           </span>
           <ChevronDown className="size-4 transition-transform duration-200 group-open/advanced:rotate-180" aria-hidden="true" />
         </summary>
-        <div className="space-y-5 border-t border-border px-4 pt-4 pb-5">
-          <p className="text-xs text-muted-foreground">Para afinar: radio exacto, precio mínimo, piezas por porción y el tipo de plato.</p>
-          <Group title="Zona y precio">
-            <Field id={id('radio')} label="Radio">
-              <NativeSelect id={id('radio')} name="radio" defaultValue={state.radio ?? ''}>
-                <option value="">{hasPoint ? 'Automático' : 'Toda la ciudad'}</option>
-                {RADII.map((km) => (
-                  <option key={km} value={km}>
-                    {km} km
-                  </option>
-                ))}
-              </NativeSelect>
-            </Field>
-            <Field id={id('min')} label="Precio desde">
-              <Input id={id('min')} type="number" name="min" min={0} step={10} inputMode="numeric" placeholder="$" defaultValue={state.min} />
-            </Field>
-            <Field id={id('unidades')} label="Unidades" hint="Cuántas piezas trae cada producto: x6, docena…">
-              <NativeSelect id={id('unidades')} name="unidades" defaultValue={state.unidades ?? ''}>
-                <option value="">Cualquier cantidad</option>
-                {Object.entries(UNITS).map(([value, range]) => (
-                  <option key={value} value={value}>
-                    {range.label}
-                  </option>
-                ))}
-              </NativeSelect>
-            </Field>
-          </Group>
-
-          <Group title="Qué plato">
-            <Field id={id('cat')} label="Tipo de comida">
-              <NativeSelect id={id('cat')} name="cat" defaultValue={state.cat ?? ''}>
-                <option value="">Todos</option>
-                {CATEGORY_SLUGS.filter((slug) => !NON_DISH_CATEGORIES.has(slug)).map((slug) => (
-                  <option key={slug} value={slug}>
-                    {CATEGORIES[slug]}
-                  </option>
-                ))}
-              </NativeSelect>
-            </Field>
-            <Field id={id('cocina')} label="Cocina">
-              <NativeSelect id={id('cocina')} name="cocina" defaultValue={state.cocina ?? ''}>
-                <option value="">Todas</option>
-                {CUISINE_SLUGS.map((slug) => (
-                  <option key={slug} value={slug}>
-                    {CUISINES[slug]}
-                  </option>
-                ))}
-              </NativeSelect>
-            </Field>
-            <Field id={id('rareza')} label="Rareza">
-              <NativeSelect id={id('rareza')} name="rareza" defaultValue={state.rareza ?? ''}>
-                <option value="">Cualquiera</option>
-                {Object.entries(RARITIES).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </NativeSelect>
-            </Field>
-            <Field id={id('dieta')} label="Dieta" hint="Solo cuando la carta lo dice.">
-              <NativeSelect id={id('dieta')} name="dieta" defaultValue={state.dieta ?? ''}>
-                <option value="">Cualquiera</option>
-                {DIET_SLUGS.map((slug) => (
-                  <option key={slug} value={slug}>
-                    {DIETS[slug]}
-                  </option>
-                ))}
-              </NativeSelect>
-            </Field>
-          </Group>
+        <div className="space-y-4 border-t border-border px-4 pt-4 pb-5">
+          <Field id={id('radio')} label="Radio">
+            <NativeSelect id={id('radio')} name="radio" defaultValue={state.radio ?? ''}>
+              <option value="">{hasPoint ? 'Automático' : 'Toda la zona'}</option>
+              {RADII.map((km) => (
+                <option key={km} value={km}>
+                  {km} km
+                </option>
+              ))}
+            </NativeSelect>
+          </Field>
+          <Field id={id('unidades')} label="Unidades" hint="Cuántas piezas trae cada producto: x6, docena…">
+            <NativeSelect id={id('unidades')} name="unidades" defaultValue={state.unidades ?? ''}>
+              <option value="">Cualquier cantidad</option>
+              {Object.entries(UNITS).map(([value, range]) => (
+                <option key={value} value={value}>
+                  {range.label}
+                </option>
+              ))}
+            </NativeSelect>
+          </Field>
+          <ChoicePills
+            name="dieta"
+            legend="Dieta"
+            value={state.dieta ?? ''}
+            options={[{ value: '', label: 'Cualquiera' }, ...DIET_SLUGS.map((slug) => ({ value: slug, label: DIETS[slug] }))]}
+          />
+          <p className="-mt-2 text-xs text-muted-foreground">Solo cuando la carta lo dice.</p>
         </div>
       </details>
 
-      <div className="flex gap-2 pt-1">
-        <Button type="submit" variant="ember" className="flex-1">
-          Aplicar
+      {/* The sidebar applies as you pick (typed prices apply with Enter); the phone sheet keeps its button in reach while scrolling. */}
+      <div className={autoApply ? 'flex gap-2' : 'sticky bottom-0 -mx-4 flex gap-2 border-t border-border bg-popover px-4 py-3'}>
+        <Button type="submit" variant="ember" className={autoApply ? 'sr-only' : 'flex-1'}>
+          Ver resultados
         </Button>
-        <Button variant="ghost" asChild>
-          <Link href={searchHref({ q: state.q, envio: false, foto: false, oferta: false, directo: false, pagina: 1 })}>Limpiar</Link>
+        <Button variant={autoApply ? 'outline' : 'ghost'} asChild className={autoApply ? 'w-full' : undefined}>
+          <Link href={searchHref({ q: state.q, envio: false, foto: false, oferta: false, directo: false, pagina: 1 })}>Limpiar filtros</Link>
         </Button>
       </div>
     </TrackedFilterForm>
