@@ -69,7 +69,7 @@ Without a catalog key the site still builds: pages render a "no pudimos leer los
 app/                 routes: /, /buscar, /platos, /exoticos, /bebidas, /categoria/[slug], /cocina/[slug],
                      /plato/[slug], /plato/[slug]/[zona], /bebida/[slug], /local/[id], /barrios, /barrio/[slug],
                      /ciudad/[slug], /restaurantes, /restaurantes/[ciudad], /restaurante/[slug],
-                     /subas, /analiticas, /negocios, /sugerencias.json, /api/direcciones
+                     /subas, /analiticas, /negocios, /desarrolladores, /llms.txt, /sugerencias.json, /api/direcciones
 components/ui        shadcn primitives (generated; edit only to change the design system)
 components/layout    header, nav (desktop, mobile sheet, bottom tab bar), footer, breadcrumbs, page headers, chip lists, JSON-LD
 components/motion    motion provider and reveal-on-scroll helpers
@@ -81,6 +81,7 @@ components/search    search box with suggestions, filters form (basic + advanced
 components/vendor    menu browser (sections, filter, photos), direct-order contacts
 components/place     places to eat from Google Maps: list rows and the directory's filter form
 components/analytics analytics loader, page views, tracked links
+components/developers copyable snippets of /desarrolladores
 components/insights  charts of /analiticas (bar lists, ranges, diverging bars, heat tables; server-rendered HTML, no chart library) and its sections
 lib/                 catalog client (server-only), dish model, search URL model, dish list filters, addresses, geocoding,
                      data helpers, taxonomy reader, formatting, locations, analytics events
@@ -89,9 +90,19 @@ data/taxonomy        names.json (refined label per product name), dishes.json (i
                      aliases.json (merged dish names), reviews.json (Haiku review), redirects.json
                      (merged dish slugs, 301), overrides.json (hand fixes, win over everything)
 tests/               Vitest unit tests
+plugins/antojo       Claude Code plugin: the Agent Skill (skills/antojo: SKILL.md, a stdlib Python CLI, references) + the remote MCP server
+.claude-plugin       Claude Code marketplace (one plugin: plugins/antojo)
 ```
 
 See `AGENTS.md` for the conventions to follow when editing.
+
+## For developers and AI agents
+
+The catalog behind the site is open to other programs, described on `/desarrolladores` (content in `lib/developers.ts`) and in `/llms.txt`:
+
+- **REST API**: `https://menuapi.digitalshopuy.com` ([docs](https://menuapi.digitalshopuy.com/docs)). No key needed for 30 requests per minute per IP; a key in `X-API-Key` raises it to 120.
+- **Remote MCP server**: `https://menuapi.digitalshopuy.com/mcp` (Streamable HTTP, no key, 11 read-only tools). Lives in the catalog API's repository, not here.
+- **Agent Skill** (`plugins/antojo/skills/antojo`): install with `npx skills add eduair94/antojo`, or in Claude Code `/plugin marketplace add eduair94/antojo` then `/plugin install antojo@antojo` (skill + MCP server), or upload [antojo-skill.zip](https://github.com/eduair94/antojo/releases/download/skill/antojo-skill.zip) in Claude. The workflow `.github/workflows/skill.yml` tests the script against the live API on Python 3.10 and 3.13 and republishes the zip on the fixed `skill` release on every change under `plugins/`.
 
 ## Deploy
 

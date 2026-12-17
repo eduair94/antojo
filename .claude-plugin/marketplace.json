@@ -1,0 +1,17 @@
+{
+  "name": "antojo",
+  "owner": { "name": "Antojo", "url": "https://antojo.cambio-uruguay.com" },
+  "metadata": {
+    "description": "Antojo for Claude Code: food prices, menus and places to eat in Uruguay."
+  },
+  "plugins": [
+    {
+      "name": "antojo",
+      "source": "./plugins/antojo",
+      "description": "Food prices, menus and places to eat in Uruguay (Agent Skill + remote MCP server). No API key needed.",
+      "version": "1.0.0",
+      "category": "data",
+      "homepage": "https://antojo.cambio-uruguay.com/desarrolladores"
+    }
+  ]
+}

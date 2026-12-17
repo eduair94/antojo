@@ -118,12 +118,21 @@ export default async function BusinessPage() {
           Los mismos datos, por API
         </h2>
         <p className="mt-2 max-w-2xl text-primary-foreground/85">
-          Búsqueda de productos con filtros por ubicación, precio, unidades y descuento, estadísticas por ciudad o por local, cartas completas y cambios de precio, en JSON. La
-          documentación es pública (OpenAPI).
+          Búsqueda de productos con filtros por ubicación, precio, unidades y descuento, estadísticas por ciudad o por local, cartas completas y cambios de precio, en JSON. Sin
+          clave para empezar, y también como servidor MCP para Claude, ChatGPT o Cursor.
         </p>
-        <Button variant="secondary" className="mt-4" asChild>
-          <a href={SITE.apiDocs}>Ver la documentación de la API</a>
-        </Button>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Button variant="secondary" asChild>
+            <Link href="/desarrolladores">API, MCP y skill para IA</Link>
+          </Button>
+          <Button
+            variant="outline"
+            className="border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
+            asChild
+          >
+            <a href={SITE.apiDocs}>Documentación de la API</a>
+          </Button>
+        </div>
       </section>
     </>
   );

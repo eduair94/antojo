@@ -37,7 +37,7 @@ export function SiteFooter() {
               { href: '/subas', label: 'Subas de precio' },
               { href: '/analiticas', label: 'Datos y tendencias' },
               { href: '/negocios', label: 'Para negocios' },
-              { href: SITE.apiDocs, label: 'API de datos' },
+              { href: '/desarrolladores', label: 'API, MCP y skill para IA' },
               { href: SITE.repo, label: 'Código abierto' },
               { href: '/privacidad', label: 'Privacidad y anuncios' },
             ].map((item) => (

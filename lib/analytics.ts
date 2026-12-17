@@ -23,7 +23,8 @@ export type AnalyticsEvent =
   | { name: 'outbound_place'; params: { place_id: string; target: 'maps' | 'reservation' | 'order' | 'menu' } }
   | { name: 'direct_contact'; params: { vendor_id: string; channel: 'phone' | 'whatsapp' | 'website' | 'instagram' } }
   | { name: 'menu_filter'; params: { vendor_id: string } }
-  | { name: 'delivery_check'; params: { verdict: 'inside' | 'edge' | 'outside'; kind: AddressKind } };
+  | { name: 'delivery_check'; params: { verdict: 'inside' | 'edge' | 'outside'; kind: AddressKind } }
+  | { name: 'snippet_copy'; params: { snippet: string } };
 
 declare global {
   interface Window {

@@ -1,0 +1,13 @@
+{
+  "name": "antojo",
+  "version": "1.0.0",
+  "description": "Food prices, menus and places to eat in Uruguay: where a dish is sold and at what price, typical prices by city or neighbourhood, PedidosYa menus, price changes and restaurants from Google Maps. Agent Skill plus the remote MCP server. No API key needed.",
+  "author": { "name": "Antojo", "url": "https://antojo.cambio-uruguay.com" },
+  "homepage": "https://antojo.cambio-uruguay.com/desarrolladores",
+  "repository": "https://github.com/eduair94/antojo",
+  "license": "MIT",
+  "keywords": ["uruguay", "food", "restaurants", "prices", "menus", "pedidosya", "montevideo", "skill", "mcp"],
+  "mcpServers": {
+    "antojo": { "type": "http", "url": "https://menuapi.digitalshopuy.com/mcp" }
+  }
+}

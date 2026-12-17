@@ -1,0 +1,88 @@
+name: Agent Skill
+
+# Tests plugins/antojo/skills/antojo and publishes it as a zip on the fixed
+# `skill` release, so this download link never changes:
+# https://github.com/eduair94/antojo/releases/download/skill/antojo-skill.zip
+
+on:
+  push:
+    branches: [main]
+    paths: ['plugins/**', '.claude-plugin/**', '.github/workflows/skill.yml']
+  pull_request:
+    paths: ['plugins/**', '.claude-plugin/**', '.github/workflows/skill.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.13']
+    defaults:
+      run:
+        working-directory: plugins/antojo/skills/antojo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Frontmatter
+        run: |
+          python - <<'PY'
+          import re
+          text = open('SKILL.md', encoding='utf-8').read()
+          m = re.match(r'^---\n(.*?)\n---\n', text, re.S)
+          assert m, 'missing frontmatter'
+          fm = m.group(1)
+          name = re.search(r'^name: (.+)$', fm, re.M).group(1).strip()
+          desc = re.search(r'^description: (.+)$', fm, re.M).group(1).strip()
+          assert name == 'antojo', name
+          assert len(desc) <= 1024, len(desc)
+          assert len(text.splitlines()) < 500
+          print('ok', name, len(desc), 'chars')
+          PY
+      - name: Script compiles and answers --help
+        run: |
+          python -m py_compile scripts/antojo.py
+          python -I scripts/antojo.py --help > /dev/null
+          for c in search stats vendors vendor menu changes places place place-products cities zones overview status call; do
+            python -I scripts/antojo.py "$c" --help > /dev/null
+          done
+      - name: Commands against the live API (keyless)
+        run: |
+          python -I scripts/antojo.py cities | python -c "import json,sys; d=json.load(sys.stdin); assert d['items'] and d['items'][0]['city'], d"
+          python -I scripts/antojo.py stats "pizza muzzarella" --match name --city montevideo | python -c "import json,sys; d=json.load(sys.stdin); assert d['overall']['products'] > 0, d"
+          python -I scripts/antojo.py search "chivito al pan" --match name --city montevideo --per-vendor 1 --limit 3 | python -c "import json,sys; d=json.load(sys.stdin); assert d['items'][0]['product']['price'] > 0, d"
+          # A bad query fails cleanly: exit 2 and the API's error code.
+          set +e; python -I scripts/antojo.py search m > out.json; code=$?; set -e
+          test "$code" = 2 && python -c "import json; assert 'BAD_QUERY' in json.load(open('out.json'))['error']"
+
+  release:
+    name: Publish zip
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build antojo-skill.zip
+        run: |
+          cd plugins/antojo/skills
+          find antojo -name '__pycache__' -prune -exec rm -rf {} +
+          zip -r -X "$GITHUB_WORKSPACE/antojo-skill.zip" antojo
+          unzip -l "$GITHUB_WORKSPACE/antojo-skill.zip"
+      - name: Upload to the `skill` release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view skill > /dev/null 2>&1; then
+            gh release create skill --title "Agent Skill (always current)" --latest=false \
+              --notes "Antojo Agent Skill: food prices, menus and places to eat in Uruguay. Download antojo-skill.zip and upload it in Claude (Settings > Capabilities > Skills) or any client that accepts skill zips. Rebuilt on every change to plugins/antojo."
+          fi
+          gh release upload skill antojo-skill.zip --clobber
