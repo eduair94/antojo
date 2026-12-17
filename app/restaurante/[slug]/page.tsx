@@ -9,13 +9,15 @@ import { JsonLd } from '@/components/layout/json-ld';
 import { Notice, SectionHeading } from '@/components/layout/page-header';
 import { PlaceList } from '@/components/place/place-list';
 import { Button } from '@/components/ui/button';
-import { DirectOrder } from '@/components/vendor/direct-order';
+import { HowToOrder } from '@/components/vendor/how-to-order';
 import { MenuBrowser } from '@/components/vendor/menu-browser';
 import { CatalogError, place as getPlace, searchPlaces, type PlaceDetail, type PlaceKind } from '@/lib/catalog';
 import { placeDirectOrder } from '@/lib/contacts';
 import { attempt } from '@/lib/data';
+import { deliveryArea, googleHandover, type Handover } from '@/lib/delivery';
 import { cityName, count, seen } from '@/lib/format';
 import { bySection } from '@/lib/menu';
+import { weeklyHours } from '@/lib/opening';
 import { hoursRows, kindInfo, placeIdFromSlug, placePath } from '@/lib/places';
 import { absolute } from '@/lib/site';
 
@@ -106,6 +108,14 @@ function OutLink({
 }
 
 const host = (url: string) => new URL(url).hostname.replace(/^www\./, '');
+
+/** Google's services, with delivery granted when a delivery app or an ordering site sells it. */
+function placeHandover(detail: PlaceDetail): Handover | null {
+  const google = googleHandover(detail.services);
+  const onApps = detail.vendorIds.length > 0 || detail.orderOnline.length > 0;
+  if (!onApps) return google;
+  return { delivery: true, pickup: google?.pickup ?? false };
+}
 
 export default async function PlacePage({ params }: { params: Params }) {
   const { slug } = await params;
@@ -217,8 +227,6 @@ export default async function PlacePage({ params }: { params: Params }) {
           </div>
         ) : null}
 
-        <DirectOrder vendorId={`g${detail.id}`} order={order} />
-
         <div className="mt-5 flex flex-wrap gap-2">
           <OutLink href={detail.mapsUrl} placeId={detail.id} target="maps" icon={<MapPin aria-hidden="true" />}>
             Ver en Google Maps
@@ -228,11 +236,6 @@ export default async function PlacePage({ params }: { params: Params }) {
               Ver su carta
             </OutLink>
           ) : null}
-          {detail.orderOnline.map((link) => (
-            <OutLink key={link.url} href={link.url} placeId={detail.id} target="order" icon={<ShoppingBag aria-hidden="true" />}>
-              Pedir en {link.source}
-            </OutLink>
-          ))}
           {detail.reservations.map((link) => (
             <OutLink key={link.url} href={link.url} placeId={detail.id} target="reservation" icon={<CalendarCheck aria-hidden="true" />}>
               Reservar{/google\./.test(host(link.url)) ? ' por Google' : ` en ${link.source}`}
@@ -244,6 +247,27 @@ export default async function PlacePage({ params }: { params: Params }) {
           Datos de Google Maps, {seen(detail.lastSeenAt)}. Confirmá horario y envío con el local.
         </p>
       </header>
+
+      {detail.closed === 'permanent' ? null : (
+        <HowToOrder
+          contactId={`g${detail.id}`}
+          name={detail.name}
+          point={{ lat: detail.lat, lng: detail.lng }}
+          hours={detail.closed ? null : weeklyHours(null, detail.openingHours)}
+          handover={placeHandover(detail)}
+          area={deliveryArea(detail)}
+          order={order}
+          actions={
+            detail.orderOnline.length
+              ? detail.orderOnline.map((link) => (
+                  <OutLink key={link.url} href={link.url} placeId={detail.id} target="order" icon={<ShoppingBag aria-hidden="true" />}>
+                    Pedir en {link.source}
+                  </OutLink>
+                ))
+              : null
+          }
+        />
+      )}
 
       {menu && sections.length > 0 ? (
         <section aria-labelledby="carta" className="mb-10">

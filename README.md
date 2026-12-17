@@ -14,6 +14,8 @@ Delivery addresses stay in the visitor's browser, and in their account when they
 
 The restaurant directory (`/restaurantes`) lists every place to eat in Uruguay that Google Maps shows (restaurants, parrillas, pizzerías, cafés, bars, bakeries, ice-cream shops), including the ones that are not on any delivery app, with phone, hours, address and Google rating. The catalog API harvests them (`/v1/places`) and links each one to its delivery-app branch when the name matches and they are close on the map; those link to their menu with prices. Contacts on a branch page fall back to Google Maps when OpenStreetMap has no phone.
 
+Every branch and place page has a "Cómo pedir" card: whether it is open right now (from the delivery app's hours, else Google Maps'), delivery and pickup, every way to order (delivery app, phone, WhatsApp, website, Instagram) and whether it reaches the visitor's saved address, on a map ([MapLibre](https://maplibre.org/) with [OpenFreeMap](https://openfreemap.org/) tiles, © OpenMapTiles, data © OpenStreetMap). No source publishes delivery areas, so the area is an estimate of 3 km and the page says so.
+
 Restaurant phone numbers, WhatsApp, websites and Instagram come from [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), matched to a branch by name and a distance under 150 m, so a visitor can order directly. Brands that take delivery orders only through apps are listed by hand in `data/app-only.json`. Wrong contacts are fixed on OpenStreetMap; the page links there.
 
 Curated dish pictures are AI-generated reference illustrations and are labelled as such. Photos inside listings and galleries belong to each restaurant. Dish descriptions written by the classifier say so on the page.

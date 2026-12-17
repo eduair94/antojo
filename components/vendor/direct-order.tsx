@@ -28,7 +28,7 @@ function ContactLink({ vendorId, channel, href, icon, children }: { vendorId: st
  * Instagram mapped on OpenStreetMap or listed on Google Maps, or the note that the brand sells only
  * through apps. Says where the data comes from and what to confirm.
  */
-export function DirectOrder({ vendorId, order }: { vendorId: string; order: DirectOrderInfo }) {
+export function DirectOrder({ vendorId, order, headingLevel = 2 }: { vendorId: string; order: DirectOrderInfo; headingLevel?: 2 | 3 }) {
   if (!order) return null;
   if (order.kind === 'app-only') {
     return (
@@ -41,13 +41,14 @@ export function DirectOrder({ vendorId, order }: { vendorId: string; order: Dire
   }
 
   const { contact } = order;
+  const Heading = headingLevel === 2 ? 'h2' : 'h3';
   const callable = hasOrderLine(contact);
   const mobile = contact.phone ? isMobile(contact.phone) : false;
   return (
     <section aria-labelledby="pedir-directo" className="mt-5 rounded-xl border border-primary/25 bg-primary/5 p-4">
-      <h2 id="pedir-directo" className="font-heading text-lg font-bold">
+      <Heading id="pedir-directo" className="font-heading text-lg font-bold">
         {callable ? 'Pedí directo al local' : 'Contacto del local'}
-      </h2>
+      </Heading>
       <p className="mt-1 text-sm text-muted-foreground">
         {callable ? 'Sin app de por medio. Confirmá con el local si hace envíos a tu zona, el costo y el horario.' : 'No tiene un teléfono publicado: escribile por estos canales.'}
       </p>

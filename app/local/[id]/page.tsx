@@ -11,13 +11,15 @@ import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { JsonLd } from '@/components/layout/json-ld';
 import { Notice, SectionHeading } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
-import { DirectOrder } from '@/components/vendor/direct-order';
+import { HowToOrder } from '@/components/vendor/how-to-order';
 import { MenuBrowser } from '@/components/vendor/menu-browser';
 import { CatalogError, fullMenu, vendor, vendorPriceChanges, type VendorDetail } from '@/lib/catalog';
 import { directOrder } from '@/lib/contacts';
 import { attempt, comparableChanges } from '@/lib/data';
+import { appHandover, deliveryArea, googleHandover } from '@/lib/delivery';
 import { cityName, count, price, seen, thumbnail, weekdays } from '@/lib/format';
 import { bySection } from '@/lib/menu';
+import { weeklyHours } from '@/lib/opening';
 import { hoursRows, placePath } from '@/lib/places';
 import { absolute } from '@/lib/site';
 
@@ -91,6 +93,8 @@ export default async function VendorPage({ params }: { params: Params }) {
   // Google's hours only when the delivery app publishes none.
   const googleHours = hours.length ? [] : hoursRows(google?.openingHours);
   const telephone = order?.kind === 'direct' ? order.contact.phone : undefined;
+  const point = detail.lat != null && detail.lng != null ? { lat: detail.lat, lng: detail.lng } : null;
+  const handover = appHandover(detail.deliveryMethods) ?? (google ? googleHandover(google.services) : null);
 
   return (
     <>
@@ -178,22 +182,29 @@ export default async function VendorPage({ params }: { params: Params }) {
               ))}
             </Fact>
           ) : null}
-          {detail.deliveryMethods.length ? (
-            <Fact label="Entrega">{[...new Set(detail.deliveryMethods.map((method) => (/pick/i.test(method) ? 'retiro en el local' : 'envío a domicilio')))].join(', ')}</Fact>
-          ) : null}
         </dl>
-
-        {detail.url ? (
-          <Button variant="ember" size="lg" className="mt-5 w-full sm:w-auto" asChild>
-            <TrackLink href={detail.url} rel="nofollow noopener" target="_blank" event={{ name: 'outbound_menu', params: { vendor_id: detail.id } }}>
-              Pedir en su carta online
-              <ExternalLink aria-hidden="true" />
-              <span className="sr-only">(se abre en otra pestaña)</span>
-            </TrackLink>
-          </Button>
-        ) : null}
-        <DirectOrder vendorId={detail.id} order={order} />
       </header>
+
+      <HowToOrder
+        contactId={detail.id}
+        name={name}
+        point={point}
+        hours={weeklyHours(detail.openingHours, google?.openingHours)}
+        handover={handover}
+        area={point ? deliveryArea(point) : null}
+        order={order}
+        actions={
+          detail.url ? (
+            <Button variant="ember" size="lg" className="w-full sm:w-auto" asChild>
+              <TrackLink href={detail.url} rel="nofollow noopener" target="_blank" event={{ name: 'outbound_menu', params: { vendor_id: detail.id } }}>
+                Pedir en la app de delivery
+                <ExternalLink aria-hidden="true" />
+                <span className="sr-only">(se abre en otra pestaña)</span>
+              </TrackLink>
+            </Button>
+          ) : null
+        }
+      />
 
       {photos.length > 1 ? (
         <section aria-labelledby="fotos" className="mb-10">
