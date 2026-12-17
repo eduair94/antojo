@@ -23,7 +23,16 @@ describe('thumbnail', () => {
     expect(url.searchParams.get('quality')).toBe('75');
   });
 
-  it('leaves other hosts alone', () => {
-    expect(thumbnail('https://example.com/a.jpg', 160)).toBe('https://example.com/a.jpg');
+  it('resizes restaurant-site photos through the image proxy, falling back to the original', () => {
+    const url = new URL(thumbnail('https://resto.uy/fotos/muzza.jpg?v=2', 160));
+    expect(url.origin).toBe('https://wsrv.nl');
+    expect(url.searchParams.get('url')).toBe('https://resto.uy/fotos/muzza.jpg?v=2');
+    expect(url.searchParams.get('w')).toBe('320');
+    expect(url.searchParams.get('default')).toBe('1');
+  });
+
+  it('leaves local paths and plain-http URLs alone', () => {
+    expect(thumbnail('/platos/ramen.webp', 160)).toBe('/platos/ramen.webp');
+    expect(thumbnail('http://example.com/a.jpg', 160)).toBe('http://example.com/a.jpg');
   });
 });

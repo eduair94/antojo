@@ -105,6 +105,8 @@ export interface PlaceProduct {
   unitPrice: number | null;
   /** The price was found written on the source page (false only for scanned PDFs). */
   verified: boolean;
+  /** The dish's own photo on the restaurant's site; show it with referrerPolicy="no-referrer" (checked that way). */
+  image?: string | null;
   sourceUrl: string;
   seenAt: string;
   firstSeenAt: string;

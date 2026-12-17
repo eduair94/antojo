@@ -130,10 +130,10 @@ function Lightbox({ photos, label, context, start, onClose }: { photos: GalleryP
             <CarouselContent className="ml-0 h-full">
               {photos.map((item, itemIndex) => (
                 <CarouselItem key={`${item.src}-${itemIndex}`} className="flex h-full items-center justify-center pl-0" aria-label={`Foto ${itemIndex + 1} de ${photos.length}`}>
-                  {/* Restaurant photos come from the menus' CDN as-is (no optimization quota spent). */}
+                  {/* Restaurant photos come from the menus' CDN or the restaurant's own site as-is (no optimization quota spent); no referrer, as the crawler checked them. */}
                   {isNear(itemIndex, current, photos.length) ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={item.src} alt={item.alt} className="max-h-full max-w-full object-contain select-none" draggable={false} />
+                    <img src={item.src} alt={item.alt} referrerPolicy="no-referrer" className="max-h-full max-w-full object-contain select-none" draggable={false} />
                   ) : null}
                 </CarouselItem>
               ))}

@@ -39,7 +39,7 @@ export function MenuBrowser({ vendorId, vendorName, sections }: { vendorId: stri
       for (const item of items) {
         if (!item.image) continue;
         index.set(item.id, list.length);
-        list.push({ src: item.image, alt: `${item.name} en ${vendorName}`, title: item.name, detail: price(item.price) });
+        list.push({ src: thumbnail(item.image, 600), alt: `${item.name} en ${vendorName}`, title: item.name, detail: price(item.price) });
       }
     }
     return { photos: list, photoIndex: index };
@@ -108,7 +108,7 @@ export function MenuBrowser({ vendorId, vendorName, sections }: { vendorId: stri
                   {photo !== undefined ? (
                     <GalleryThumb index={photo} label={`Ver foto: ${item.name}`} className="size-16 shrink-0 rounded-lg sm:size-20">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={thumbnail(item.image!, 80)} alt="" loading="lazy" className="size-full object-cover" />
+                      <img src={thumbnail(item.image!, 80)} alt="" loading="lazy" referrerPolicy="no-referrer" className="size-full object-cover" />
                     </GalleryThumb>
                   ) : null}
                   <div className="min-w-0 flex-1">

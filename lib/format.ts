@@ -84,17 +84,27 @@ export function weekdays(days: string[]): string {
   return days.map((day) => WEEKDAYS[day] ?? day).join(', ');
 }
 
-/** Ask the menus' image CDN for a thumbnail at the size it is shown (2x for sharp screens). */
+/**
+ * A thumbnail at the size it is shown (2x for sharp screens). PedidosYa's CDN
+ * resizes itself; photos from restaurants' own sites (often full-size
+ * originals) go through the wsrv.nl image proxy, which falls back to the
+ * original if it cannot fetch them (`default=1`). Local paths stay as they are.
+ */
 export function thumbnail(url: string, cssPixels: number): string {
+  let parsed: URL;
   try {
-    const parsed = new URL(url);
-    if (parsed.hostname !== 'pedidosya.dhmedia.io') return url;
-    parsed.searchParams.set('width', String(cssPixels * 2));
-    parsed.searchParams.set('quality', '75');
-    return parsed.toString();
+    parsed = new URL(url);
   } catch {
     return url;
   }
+  if (parsed.hostname === 'pedidosya.dhmedia.io') {
+    parsed.searchParams.set('width', String(cssPixels * 2));
+    parsed.searchParams.set('quality', '75');
+    return parsed.toString();
+  }
+  if (parsed.protocol !== 'https:') return url;
+  const size = String(cssPixels * 2);
+  return `https://wsrv.nl/?${new URLSearchParams({ url, w: size, h: size, fit: 'inside', we: '', output: 'webp', q: '75', default: '1' })}`;
 }
 
 /** "x6 · $100 c/u" when the line sells several pieces; null for a single item or when the menu does not say. */
