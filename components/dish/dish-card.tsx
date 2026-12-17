@@ -79,38 +79,15 @@ export function DishCard({ dish, href, headingLevel: Heading = 'h3', priority = 
 }
 
 /**
- * Dishes as cards. `grid` wraps; `rail` is one row that scrolls sideways on
- * phones and tablets (like the delivery apps' shelves) and becomes a grid on
- * large screens. Cards rise in as they scroll into view, except the first
- * `priorityCount`, which load eagerly and render in place.
+ * Dishes as cards in a grid that wraps. Cards rise in as they scroll into
+ * view, except the first `priorityCount`, which load eagerly and render in
+ * place. For one sideways row, see <DishRail>.
  */
-export function DishGrid({
-  dishes,
-  headingLevel,
-  priorityCount = 0,
-  layout = 'grid',
-}: {
-  dishes: DishCardData[];
-  headingLevel?: 'h2' | 'h3';
-  priorityCount?: number;
-  layout?: 'grid' | 'rail';
-}) {
-  const rail = layout === 'rail';
+export function DishGrid({ dishes, headingLevel, priorityCount = 0 }: { dishes: DishCardData[]; headingLevel?: 'h2' | 'h3'; priorityCount?: number }) {
   return (
-    <ul
-      className={cn(
-        rail
-          ? 'no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-px-4 px-4 pb-2 sm:mx-0 sm:scroll-px-0 sm:px-0 lg:grid lg:grid-cols-4 lg:gap-4 lg:overflow-visible lg:pb-0'
-          : 'grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4',
-      )}
-    >
+    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
       {dishes.map((dish, index) => (
-        <RevealItem
-          key={dish.slug}
-          index={index}
-          still={index < priorityCount}
-          className={rail ? 'w-[44vw] max-w-60 shrink-0 snap-start sm:w-56 lg:w-auto lg:max-w-none' : undefined}
-        >
+        <RevealItem key={dish.slug} index={index} still={index < priorityCount}>
           <DishCard dish={dish} headingLevel={headingLevel} priority={index < priorityCount} />
         </RevealItem>
       ))}

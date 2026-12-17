@@ -1,7 +1,7 @@
 import { ArrowRight, Sparkles } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { DishGrid } from '@/components/dish/dish-card';
+import { DishRail } from '@/components/dish/dish-rail';
 import { OfferList } from '@/components/dish/offer-list';
 import { ChipList } from '@/components/layout/chip-list';
 import { JsonLd } from '@/components/layout/json-ld';
@@ -111,7 +111,7 @@ export default async function Home() {
               </Button>
             }
           />
-          <DishGrid dishes={exotic} priorityCount={2} layout="rail" />
+          <DishRail dishes={exotic} priorityCount={2} label="Platos exóticos" />
         </section>
       ) : null}
 
@@ -147,7 +147,7 @@ export default async function Home() {
             </Button>
           }
         />
-        <DishGrid dishes={classics} layout="rail" />
+        <DishRail dishes={classics} label="Platos clásicos" />
       </section>
 
       {categories.length > 0 ? (
