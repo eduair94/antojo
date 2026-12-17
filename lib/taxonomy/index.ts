@@ -2,7 +2,18 @@ import 'server-only';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { normalize, productKey } from '../text';
-import { NON_DISH_CATEGORIES, type CategorySlug, type Classification, type CuisineSlug, type DietSlug, type DishEntry, type DishRedirects, type Rarity } from './schema';
+import {
+  DRINK_CATEGORIES,
+  NON_DISH_CATEGORIES,
+  type CategorySlug,
+  type Classification,
+  type CuisineSlug,
+  type DietSlug,
+  type DishEntry,
+  type DishRedirects,
+  type DrinkTypeSlug,
+  type Rarity,
+} from './schema';
 
 /**
  * The dish taxonomy built by scripts/taxonomy (Claude Haiku labels every
@@ -68,9 +79,18 @@ export function isDishProduct(productName: string): boolean {
   return !label || (label.dish !== null && !NON_DISH_CATEGORIES.has(label.category));
 }
 
+/** True for a row the classifier named as a drink ("Coca-Cola 600 ml", "Cerveza Patricia"). */
+export function isDrinkProduct(productName: string): boolean {
+  const label = classify(productName);
+  return Boolean(label && label.dish !== null && DRINK_CATEGORIES.has(label.category));
+}
+
 export interface DishFilter {
   q?: string;
+  /** Dishes only, drinks only, or both (the default). */
+  kind?: 'platos' | 'bebidas';
   category?: CategorySlug;
+  drinkType?: DrinkTypeSlug;
   cuisine?: CuisineSlug;
   minRarity?: Rarity;
   diet?: DietSlug;
@@ -82,6 +102,8 @@ export function findDishes(filter: DishFilter, limit = 48): DishEntry[] {
   const needle = filter.q ? normalize(filter.q) : null;
   const matches = taxonomyDishes().filter(
     (dish) =>
+      (!filter.kind || (filter.kind === 'bebidas') === Boolean(dish.drinkType)) &&
+      (!filter.drinkType || dish.drinkType === filter.drinkType) &&
       (!filter.category || dish.category === filter.category) &&
       (!filter.cuisine || dish.cuisine === filter.cuisine) &&
       (filter.minRarity == null || dish.rarity >= filter.minRarity) &&

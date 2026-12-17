@@ -5,7 +5,18 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { RADII, RARITIES, SORTS, UNITS, advancedCount, effectiveSort, searchHref, type SearchState, type Sort } from '@/lib/search';
-import { CATEGORIES, CUISINES, DIETS, NON_DISH_CATEGORIES, CATEGORY_SLUGS, CUISINE_SLUGS, DIET_SLUGS } from '@/lib/taxonomy/schema';
+import {
+  CATEGORIES,
+  CUISINES,
+  DIETS,
+  DRINK_TYPES,
+  DRINK_TYPE_SLUGS,
+  NON_DISH_CATEGORIES,
+  CATEGORY_SLUGS,
+  CUISINE_SLUGS,
+  DIET_SLUGS,
+  type DrinkTypeSlug,
+} from '@/lib/taxonomy/schema';
 import { count } from '@/lib/format';
 import { ChoiceList, ChoicePills, Field, Toggle } from './form-fields';
 import { LocateButton } from './locate-button';
@@ -35,6 +46,10 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 
 /** Dish types shown before "Ver todos": the ones people search most. */
 const TOP_CATEGORIES = 8;
+/** Kinds of drink people look for most; the rest fold under "Ver los N tipos". */
+const TOP_DRINKS: readonly DrinkTypeSlug[] = ['cervezas', 'vinos', 'tragos', 'gaseosas', 'jugos', 'licuados', 'cafe'];
+const MORE_DRINKS = DRINK_TYPE_SLUGS.filter((slug) => !TOP_DRINKS.includes(slug));
+const drinkChoice = (slug: DrinkTypeSlug) => ({ value: slug, label: DRINK_TYPES[slug] });
 
 /**
  * Every search filter as a plain GET form: it works without JavaScript and
@@ -94,6 +109,17 @@ export function SearchFilters({ state, hasPoint, zoneValue, zoneGroups, idPrefix
             ))}
           </NativeSelect>
         </Field>
+      </Group>
+
+      <Group title="Bebidas">
+        <ChoicePills name="bebida" legend="Tipo de bebida" value={state.bebida ?? ''} options={[{ value: '', label: 'Todas' }, ...TOP_DRINKS.map(drinkChoice)]} />
+        <details open={Boolean(state.bebida && MORE_DRINKS.includes(state.bebida))} className="group/more -mt-2">
+          <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1 text-sm font-medium text-primary hover:underline [&::-webkit-details-marker]:hidden">
+            Ver los {count(DRINK_TYPE_SLUGS.length)} tipos
+            <ChevronDown className="size-4 transition-transform duration-200 group-open/more:rotate-180" aria-hidden="true" />
+          </summary>
+          <ChoicePills name="bebida" legend="Más tipos de bebida" className="mt-2 [&_legend]:sr-only" value={state.bebida ?? ''} options={MORE_DRINKS.map(drinkChoice)} />
+        </details>
       </Group>
 
       <Group title="Precio">

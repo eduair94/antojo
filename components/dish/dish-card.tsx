@@ -2,17 +2,19 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { Dish } from '@/lib/dish';
 import { count, price, thumbnail } from '@/lib/format';
-import { CUISINES } from '@/lib/taxonomy/schema';
+import { dishPath } from '@/lib/dish-path';
+import { CUISINES, DRINK_TYPES } from '@/lib/taxonomy/schema';
 import { RevealItem } from '@/components/motion/reveal';
 import { cn } from '@/lib/utils';
 import { RarityBadge } from './dish-badges';
 
 /** What a card shows; a plain object, so client components (filtered lists) can render cards too. */
-export type DishCardData = Pick<Dish, 'slug' | 'name' | 'cuisine' | 'rarity' | 'vendors' | 'median' | 'illustration' | 'photos'>;
+export type DishCardData = Pick<Dish, 'slug' | 'name' | 'cuisine' | 'rarity' | 'vendors' | 'median' | 'illustration' | 'photos' | 'drinkType'>;
 
 /**
  * A dish in a grid: its painted illustration or the first real photo, name,
- * cuisine and nationwide numbers from the last catalog read.
+ * cuisine (kind of drink, for a drink) and nationwide numbers from the last
+ * catalog read.
  */
 export function DishCard({ dish, href, headingLevel: Heading = 'h3', priority = false }: { dish: DishCardData; href?: string; headingLevel?: 'h2' | 'h3'; priority?: boolean }) {
   const photo = dish.photos[0];
@@ -46,13 +48,17 @@ export function DishCard({ dish, href, headingLevel: Heading = 'h3', priority = 
       <div className="flex flex-1 flex-col gap-1 p-3">
         <Heading className="text-base leading-snug font-bold">
           <Link
-            href={href ?? `/plato/${dish.slug}`}
+            href={href ?? dishPath(dish)}
             className="after:absolute after:inset-0 focus-visible:underline focus-visible:decoration-2 focus-visible:underline-offset-4 focus-visible:outline-none"
           >
             {dish.name}
           </Link>
         </Heading>
-        {dish.cuisine !== 'internacional' && dish.cuisine !== 'uruguaya' ? <p className="text-xs text-muted-foreground">Cocina {CUISINES[dish.cuisine].toLowerCase()}</p> : null}
+        {dish.drinkType ? (
+          <p className="text-xs text-muted-foreground">{DRINK_TYPES[dish.drinkType]}</p>
+        ) : dish.cuisine !== 'internacional' && dish.cuisine !== 'uruguaya' ? (
+          <p className="text-xs text-muted-foreground">Cocina {CUISINES[dish.cuisine].toLowerCase()}</p>
+        ) : null}
         <p className="tabular mt-auto pt-1 text-sm text-muted-foreground">
           {dish.vendors > 0 ? (
             <>

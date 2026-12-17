@@ -12,7 +12,8 @@ import type { DishOffers, Result } from '@/lib/data';
 import { relatedDishes, type Dish } from '@/lib/dish';
 import { count, price, seen } from '@/lib/format';
 import { absolute } from '@/lib/site';
-import { CATEGORIES } from '@/lib/taxonomy/schema';
+import { drinksPath } from '@/lib/dish-path';
+import { CATEGORIES, DRINK_TYPES } from '@/lib/taxonomy/schema';
 import { DishBadges } from './dish-badges';
 import { DishGrid } from './dish-card';
 import { OfferList } from './offer-list';
@@ -56,7 +57,9 @@ export function DishView({ dish, place, scope, path, crumbs, offers, searchHref,
   const summary: PriceSummary | null = offers.ok ? offers.value.summary : null;
   const photos = galleryPhotos(dish, offers.ok ? offers.value.hits : []);
   const related = relatedDishes(dish, 8);
-  const caption = `Dónde comer ${dish.name.toLowerCase()} ${scope}, del más barato al más caro`;
+  // Drinks come with a meal or on their own: "pedir" fits both.
+  const verb = dish.drinkType ? 'pedir' : 'comer';
+  const caption = `Dónde ${verb} ${dish.name.toLowerCase()} ${scope}, del más barato al más caro`;
   const hero = dish.illustration ?? photos[0]?.src ?? null;
 
   return (
@@ -89,7 +92,7 @@ export function DishView({ dish, place, scope, path, crumbs, offers, searchHref,
             {dish.name}
             {place ? <span className="block text-xl font-bold text-muted-foreground sm:text-2xl">en {place}</span> : null}
           </h1>
-          <DishBadges category={dish.category} cuisine={dish.cuisine} rarity={dish.rarity} diets={dish.diets} />
+          <DishBadges category={dish.category} cuisine={dish.cuisine} rarity={dish.rarity} diets={dish.diets} drinkType={dish.drinkType} />
           {dish.summary ? (
             <div className="max-w-2xl space-y-1">
               <p className="text-lg text-muted-foreground">{dish.summary}</p>
@@ -130,7 +133,7 @@ export function DishView({ dish, place, scope, path, crumbs, offers, searchHref,
       <section aria-labelledby="lugares" className="mb-10">
         <SectionHeading
           id="lugares"
-          title={`Dónde comer ${scope}`}
+          title={`Dónde ${verb} ${scope}`}
           lede={
             dish.byUnit
               ? 'Ordenado por precio por unidad. Precios de las cartas online; pueden cambiar.'
@@ -165,10 +168,13 @@ export function DishView({ dish, place, scope, path, crumbs, offers, searchHref,
         <section aria-labelledby="parecidos" className="mb-10">
           <SectionHeading
             id="parecidos"
-            title="Platos parecidos"
+            title={dish.drinkType ? 'Bebidas parecidas' : 'Platos parecidos'}
             action={
-              <Link href={`/categoria/${dish.category}`} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
-                Todo {CATEGORIES[dish.category].toLowerCase()}
+              <Link
+                href={dish.drinkType ? drinksPath(dish.drinkType) : `/categoria/${dish.category}`}
+                className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+              >
+                Todo {(dish.drinkType ? DRINK_TYPES[dish.drinkType] : CATEGORIES[dish.category]).toLowerCase()}
               </Link>
             }
           />

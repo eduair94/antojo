@@ -19,6 +19,7 @@ import { hasPage, showcaseRare, toDishes, toExplorer } from '@/lib/dish';
 import { count, price } from '@/lib/format';
 import { placeFromParams, zoneOptions } from '@/lib/location';
 import { activeFilters, effectiveSort, hasDishFilters, hasPostFilters, parseSearch, QUICK_MAX_PRICES, searchHref, UNITS, type Params, type SearchState } from '@/lib/search';
+import { dishPath } from '@/lib/dish-path';
 import { dishOfProduct, findDishes } from '@/lib/taxonomy';
 import { statedDiets } from '@/lib/taxonomy/diets';
 import type { Rarity } from '@/lib/taxonomy/schema';
@@ -42,10 +43,15 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 function matchesPostFilters(hit: ProductHit, state: SearchState): boolean {
   if (state.directo && !acceptsDirectOrders(hit.vendor)) return false;
   if (state.dieta && !statedDiets([hit.product.name, hit.product.section, hit.product.description].filter(Boolean).join(' ')).includes(state.dieta)) return false;
-  if (!state.cat && !state.cocina && !state.rareza) return true;
+  if (!state.cat && !state.bebida && !state.cocina && !state.rareza) return true;
   const dish = dishOfProduct(hit.product.name);
   if (!dish) return false;
-  return (!state.cat || dish.category === state.cat) && (!state.cocina || dish.cuisine === state.cocina) && (!state.rareza || dish.rarity >= Number(state.rareza));
+  return (
+    (!state.cat || dish.category === state.cat) &&
+    (!state.bebida || dish.drinkType === state.bebida) &&
+    (!state.cocina || dish.cuisine === state.cocina) &&
+    (!state.rareza || dish.rarity >= Number(state.rareza))
+  );
 }
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<Params> }) {
@@ -59,7 +65,17 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
   const dishes = toDishes(
     findDishes(
-      { q: state.q, category: state.cat, cuisine: state.cocina, minRarity: state.rareza ? (Number(state.rareza) as Rarity) : undefined, diet: state.dieta, minVendors: 1 },
+      {
+        q: state.q,
+        // A kind of drink asks for drinks, a type of food for dishes; otherwise both.
+        kind: state.bebida ? 'bebidas' : state.cat ? 'platos' : undefined,
+        drinkType: state.bebida,
+        category: state.cat,
+        cuisine: state.cocina,
+        minRarity: state.rareza ? (Number(state.rareza) as Rarity) : undefined,
+        diet: state.dieta,
+        minVendors: 1,
+      },
       400,
     )
       .filter(hasPage)
@@ -101,7 +117,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   );
   const placeResult = await placeSearch;
   const placeHits = placeResult?.ok ? placeResult.value.items : [];
-  const hits = result.ok ? onlyPriced(result.value.items).filter((hit) => matchesPostFilters(hit, state)) : [];
+  // Drink rows only when the visitor asks for something (words or a kind of drink): the newest-lines feed stays food.
+  const hits = result.ok ? onlyPriced(result.value.items, { drinks: Boolean(state.q || state.bebida) }).filter((hit) => matchesPostFilters(hit, state)) : [];
   const total = result.ok ? result.value.total : 0;
   const stats = result.ok ? result.value.stats : undefined;
   const pages = postFilter ? 1 : Math.min(50, Math.ceil(total / PAGE_SIZE));
@@ -176,6 +193,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               max: state.max?.toString(),
               unidades: state.unidades,
               cat: state.cat,
+              bebida: state.bebida,
               cocina: state.cocina,
               rareza: state.rareza,
               dieta: state.dieta,
@@ -231,13 +249,17 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
         {state.q && dishes.length > 0 ? (
           <section aria-labelledby="platos" className="mb-10">
-            <SectionHeading id="platos" title="Platos" lede="Cada uno con todos los lugares que lo venden, sus fotos y precios por barrio." />
+            <SectionHeading
+              id="platos"
+              title={dishes.every((dish) => dish.drinkType) ? 'Bebidas' : dishes.some((dish) => dish.drinkType) ? 'Platos y bebidas' : 'Platos'}
+              lede="Cada uno con todos los lugares que lo venden, sus fotos y precios."
+            />
             <DishGrid dishes={dishes.slice(0, 4)} />
             {dishes.length > 4 ? (
               <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
                 {dishes.slice(4).map((dish) => (
                   <li key={dish.slug}>
-                    <Link href={`/plato/${dish.slug}`} className="font-medium text-primary underline-offset-4 hover:underline">
+                    <Link href={dishPath(dish)} className="font-medium text-primary underline-offset-4 hover:underline">
                       {dish.name}
                     </Link>
                   </li>
@@ -264,10 +286,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           <section aria-labelledby="platos" className="mb-10">
             <SectionHeading
               id="platos"
-              title={`${count(dishes.length)}${dishes.length >= 96 ? '+' : ''} platos`}
+              title={`${count(dishes.length)}${dishes.length >= 96 ? '+' : ''} ${state.bebida ? 'bebidas' : 'platos'}`}
               lede="Cada uno con todos los lugares que lo venden. Abajo, las cartas que los tienen."
             />
-            {dishes.length > 0 ? <DishCollection dishes={dishes.map(toExplorer)} /> : <Notice>No hay platos con esos filtros todavía.</Notice>}
+            {dishes.length > 0 ? <DishCollection dishes={dishes.map(toExplorer)} /> : <Notice>Nada con esos filtros todavía.</Notice>}
           </section>
         ) : page === 1 ? (
           <section aria-labelledby="ideas" className="mb-10">

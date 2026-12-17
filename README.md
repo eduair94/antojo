@@ -61,8 +61,8 @@ Without a catalog key the site still builds: pages render a "no pudimos leer los
 ## Layout
 
 ```
-app/                 routes: /, /buscar, /platos, /exoticos, /categoria/[slug], /cocina/[slug],
-                     /plato/[slug], /plato/[slug]/[zona], /local/[id], /barrios, /barrio/[slug],
+app/                 routes: /, /buscar, /platos, /exoticos, /bebidas, /categoria/[slug], /cocina/[slug],
+                     /plato/[slug], /plato/[slug]/[zona], /bebida/[slug], /local/[id], /barrios, /barrio/[slug],
                      /ciudad/[slug], /restaurantes, /restaurantes/[ciudad], /restaurante/[slug],
                      /subas, /negocios, /sugerencias.json, /api/direcciones
 components/ui        shadcn primitives (generated; edit only to change the design system)
@@ -79,7 +79,7 @@ components/analytics analytics loader, page views, tracked links
 lib/                 catalog client (server-only), dish model, search URL model, dish list filters, addresses, geocoding,
                      data helpers, taxonomy reader, formatting, locations, analytics events
 scripts/taxonomy     catalog dump → classify → consolidate → review → index → describe
-data/taxonomy        names.json (refined label per product name), dishes.json (index), summaries.json,
+data/taxonomy        names.json (refined label per product name), dishes.json (index of dishes and drinks), summaries.json,
                      aliases.json (merged dish names), reviews.json (Haiku review), redirects.json
                      (merged dish slugs, 301), overrides.json (hand fixes, win over everything)
 tests/               Vitest unit tests

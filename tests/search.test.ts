@@ -10,6 +10,15 @@ describe('parseSearch', () => {
     expect(state.max).toBeUndefined();
   });
 
+  it('reads a kind of drink as a dish filter, with its chip', () => {
+    const state = parseSearch({ bebida: 'cervezas' });
+    expect(state.bebida).toBe('cervezas');
+    expect(hasDishFilters(state)).toBe(true);
+    expect(searchHref(state)).toBe('/buscar?bebida=cervezas');
+    expect(activeFilters(state, undefined)).toEqual([{ key: 'bebida', label: 'Cervezas', removeHref: '/buscar' }]);
+    expect(parseSearch({ bebida: 'agua-bendita' }).bebida).toBeUndefined();
+  });
+
   it('lets a chosen zone win over a remembered point', () => {
     const state = parseSearch({ zona: 'pocitos', lat: '-34.9', lng: '-56.15' });
     expect(state.zona).toBe('pocitos');

@@ -6,7 +6,8 @@
  */
 import { writeFile } from 'node:fs/promises';
 import { statedDiets } from '../../lib/taxonomy/diets';
-import { NON_DISH_CATEGORIES, hasPage, type Classification, type DishEntry, type DishRedirects, type Rarity } from '../../lib/taxonomy/schema';
+import { drinkTypeOfEntry } from '../../lib/taxonomy/drinks';
+import { UNINDEXED_CATEGORIES, hasPage, isDrinkCategory, type Classification, type DishEntry, type DishRedirects, type Rarity } from '../../lib/taxonomy/schema';
 import { normalize, productKey, slugify } from '../../lib/text';
 import {
   ALIASES_FILE,
@@ -85,10 +86,11 @@ export function bestQuery(name: string, keys: Map<string, number>): string {
 }
 
 /** Hand fixes for what the classifier got wrong, keyed by dish slug (data/taxonomy/overrides.json). */
-export type Overrides = Record<string, Partial<Pick<DishEntry, 'name' | 'category' | 'cuisine' | 'rarity' | 'query' | 'summary'>>>;
+export type Overrides = Record<string, Partial<Pick<DishEntry, 'name' | 'category' | 'cuisine' | 'rarity' | 'query' | 'summary' | 'drinkType'>>>;
 
 /**
- * Groups products into dishes. `names` are the refined labels (see refine.ts);
+ * Groups products into dishes, and drinks into drink entries (with their kind
+ * of drink, see lib/taxonomy/drinks.ts). `names` are the refined labels (see refine.ts);
  * `verdicts` are the review's label per dish slug, and `overrides` (hand fixes) win over everything.
  */
 export function buildIndex(
@@ -103,7 +105,7 @@ export function buildIndex(
   for (const product of products) {
     const key = productKey(product.name);
     const label = names[key];
-    if (!label?.dish || NON_DISH_CATEGORIES.has(label.category)) continue;
+    if (!label?.dish || UNINDEXED_CATEGORIES.has(label.category)) continue;
     const slug = slugify(label.dish);
     if (!slug) continue;
     const group: Group = groups.get(slug) ?? { products: [], labels: [], keys: new Map() };
@@ -136,10 +138,11 @@ export function buildIndex(
       for (const diet of statedDiets([product.name, product.section, product.description].filter(Boolean).join(' '))) dietVotes.set(diet, (dietVotes.get(diet) ?? 0) + 1);
     }
 
+    const category = fix.category ?? verdict?.category ?? mode(group.labels.map((label) => label.category));
     dishes.push({
       slug,
       name,
-      category: verdict?.category ?? mode(group.labels.map((label) => label.category)),
+      category,
       cuisine: verdict?.cuisine ?? mode(group.labels.map((label) => label.cuisine)),
       rarity: rarityFor(verdict ? [verdict.rarity] : group.labels.map((label) => label.rarity), vendors.size),
       diets: [...dietVotes.entries()].filter(([, votes]) => votes * 2 >= group.products.length).map(([diet]) => diet) as DishEntry['diets'],
@@ -152,6 +155,7 @@ export function buildIndex(
       median: median(prices),
       photos,
       names: keys,
+      ...(isDrinkCategory(category) ? { drinkType: drinkTypeOfEntry(fix.name ?? name, category, keys) } : {}),
       ...fix,
     });
   }

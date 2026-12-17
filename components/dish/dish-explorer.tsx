@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import {
   EMPTY_FILTERS,
+  EXPLORER_KINDS,
   EXPLORER_RARITIES,
   EXPLORER_SORTS,
   activeExplorerCount,
@@ -21,19 +22,20 @@ import {
   parseExplorer,
   type ExplorerDish,
   type ExplorerFilters,
+  type ExplorerKind,
   type ExplorerRarity,
   type ExplorerSort,
 } from '@/lib/dish-filter';
 import { count } from '@/lib/format';
 import { useProgressiveList } from '@/lib/use-progressive-list';
-import { CATEGORIES, CUISINES, DIETS, DIET_SLUGS, NON_DISH_CATEGORIES } from '@/lib/taxonomy/schema';
+import { CATEGORIES, CUISINES, DIETS, DIET_SLUGS, DRINK_TYPES, NON_DISH_CATEGORIES } from '@/lib/taxonomy/schema';
 import { cn } from '@/lib/utils';
 import { DishCard } from './dish-card';
 
 const PAGE = 24;
 const MAX_CUISINE_PILLS = 12;
 
-type Facet = 'cocina' | 'cat' | 'rareza';
+type Facet = 'cocina' | 'cat' | 'rareza' | 'bebida';
 
 function Pill({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
@@ -53,8 +55,10 @@ function Pill({ active, onClick, children }: { active: boolean; onClick: () => v
 
 /**
  * A long dish list with filters, for pages that already hold every dish
- * (exotic, a category, a cuisine). Cuisine, rarity and order are always in
- * view; type of food, diet, price and photo wait behind "Filtros avanzados".
+ * (exotic, a category, a cuisine, the drinks). Dishes or drinks (when the
+ * list holds both), kind of drink (when it holds drinks), cuisine, rarity and
+ * order are always in view; type of food, diet, price and photo wait behind
+ * "Filtros avanzados".
  * The server renders the first cards of the unfiltered list (indexable,
  * works without JavaScript); filters run in the browser and mirror into the
  * URL query, and the rest of the cards load as the visitor scrolls.
@@ -65,6 +69,7 @@ export function DishExplorer({
   hide = [],
   priorityCount = 4,
   headingLevel = 'h3',
+  noun = 'platos',
 }: {
   dishes: ExplorerDish[];
   fallbackSort: ExplorerSort;
@@ -72,6 +77,8 @@ export function DishExplorer({
   hide?: Facet[];
   priorityCount?: number;
   headingLevel?: 'h2' | 'h3';
+  /** What the list holds, plural ("platos", "bebidas", "platos y bebidas"). */
+  noun?: string;
 }) {
   const [filters, setFilters] = useState<ExplorerFilters>(EMPTY_FILTERS);
   const [advancedOpen, setAdvancedOpen] = useState(false);
@@ -94,8 +101,17 @@ export function DishExplorer({
 
   const results = useMemo(() => filterDishes(dishes, filters, fallbackSort), [dishes, filters, fallbackSort]);
   const { shown, more, sentinelRef } = useProgressiveList(results.length, { page: PAGE, view: explorerQuery(filters) });
-  const cuisines = useMemo(() => facetValues(dishes, 'cuisine').slice(0, MAX_CUISINE_PILLS), [dishes]);
+  const cuisines = useMemo(
+    () =>
+      facetValues(
+        dishes.filter((dish) => dish.drinkType === null),
+        'cuisine',
+      ).slice(0, MAX_CUISINE_PILLS),
+    [dishes],
+  );
   const categories = useMemo(() => facetValues(dishes, 'category').filter(({ value }) => !NON_DISH_CATEGORIES.has(value)), [dishes]);
+  const drinkTypes = useMemo(() => facetValues(dishes, 'drinkType'), [dishes]);
+  const mixed = drinkTypes.length > 0 && dishes.some((dish) => dish.drinkType === null);
   const rarities = useMemo(() => (Object.keys(EXPLORER_RARITIES) as ExplorerRarity[]).filter((value) => dishes.some((dish) => dish.rarity === Number(value))), [dishes]);
 
   const update = (patch: Partial<ExplorerFilters>) => {
@@ -107,7 +123,7 @@ export function DishExplorer({
 
   return (
     <div>
-      <div role="search" aria-label="Filtrar platos" className="mb-6 space-y-3">
+      <div role="search" aria-label={`Filtrar ${noun}`} className="mb-6 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <Button variant={advancedOpen ? 'secondary' : 'outline'} aria-expanded={advancedOpen} aria-controls={panelId} onClick={() => setAdvancedOpen((open) => !open)}>
             <SlidersHorizontal aria-hidden="true" />
@@ -137,6 +153,38 @@ export function DishExplorer({
           ) : null}
         </div>
 
+        {mixed ? (
+          <div role="group" aria-label="Platos o bebidas" className="pill-row">
+            <Pill active={!filters.que} onClick={() => update({ que: undefined })}>
+              Todo
+            </Pill>
+            {(Object.keys(EXPLORER_KINDS) as ExplorerKind[]).map((value) => (
+              <Pill
+                key={value}
+                active={filters.que === value}
+                // Dishes only: a kind of drink chosen before no longer applies.
+                onClick={() => update(filters.que === value ? { que: undefined } : { que: value, bebida: value === 'platos' ? undefined : filters.bebida })}
+              >
+                {EXPLORER_KINDS[value]}
+              </Pill>
+            ))}
+          </div>
+        ) : null}
+
+        {!hide.includes('bebida') && drinkTypes.length > 1 && filters.que !== 'platos' ? (
+          <div role="group" aria-label="Tipo de bebida" className="pill-row">
+            <Pill active={!filters.bebida} onClick={() => update({ bebida: undefined })}>
+              {mixed ? 'Todas las bebidas' : 'Todas'}
+            </Pill>
+            {drinkTypes.map(({ value, count: total }) => (
+              <Pill key={value} active={filters.bebida === value} onClick={() => update({ bebida: filters.bebida === value ? undefined : value })}>
+                {DRINK_TYPES[value]}
+                <span className={cn('tabular text-xs', filters.bebida === value ? 'text-primary-foreground/80' : 'text-muted-foreground')}>{total}</span>
+              </Pill>
+            ))}
+          </div>
+        ) : null}
+
         {!hide.includes('rareza') && rarities.length > 1 ? (
           <div role="group" aria-label="Rareza" className="pill-row">
             <Pill active={!filters.rareza} onClick={() => update({ rareza: undefined })}>
@@ -150,7 +198,8 @@ export function DishExplorer({
           </div>
         ) : null}
 
-        {!hide.includes('cocina') && cuisines.length > 1 ? (
+        {/* Drinks show no cuisine: the row would only narrow them by accident. */}
+        {!hide.includes('cocina') && cuisines.length > 1 && filters.que !== 'bebidas' ? (
           <div role="group" aria-label="Cocina" className="pill-row">
             <Pill active={!filters.cocina} onClick={() => update({ cocina: undefined })}>
               Todas las cocinas
@@ -245,13 +294,13 @@ export function DishExplorer({
         </AnimatePresence>
 
         <p className="tabular text-sm text-muted-foreground" aria-live="polite">
-          {results.length === dishes.length ? `${count(dishes.length)} platos` : `${count(results.length)} de ${count(dishes.length)} platos`}
+          {results.length === dishes.length ? `${count(dishes.length)} ${noun}` : `${count(results.length)} de ${count(dishes.length)} ${noun}`}
         </p>
       </div>
 
       {results.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border bg-muted/50 px-4 py-8 text-center text-muted-foreground">
-          <p>Ningún plato cumple todos esos filtros.</p>
+          <p>Nada cumple todos esos filtros.</p>
           <Button variant="outline" className="mt-3" onClick={() => update({ ...EMPTY_FILTERS, orden: filters.orden })}>
             Quitar filtros
           </Button>
@@ -275,7 +324,7 @@ export function DishExplorer({
         </ul>
       )}
 
-      <LoadMore sentinelRef={sentinelRef} shown={shown} total={results.length} batch={PAGE} onMore={more} noun="platos" />
+      <LoadMore sentinelRef={sentinelRef} shown={shown} total={results.length} batch={PAGE} onMore={more} noun={noun} />
     </div>
   );
 }

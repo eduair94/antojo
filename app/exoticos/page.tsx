@@ -10,15 +10,16 @@ import { CUISINES } from '@/lib/taxonomy/schema';
 export const revalidate = 1800;
 
 export const metadata: Metadata = {
-  title: 'Comidas exóticas y poco comunes en Uruguay',
-  description: 'Platos que casi nadie vende en Uruguay, de cocinas de todo el mundo: dónde comerlos y a qué precio.',
+  title: 'Comidas y bebidas exóticas y poco comunes en Uruguay',
+  description: 'Platos y bebidas que casi nadie vende en Uruguay, de cocinas de todo el mundo: dónde pedirlos y a qué precio.',
   alternates: { canonical: '/exoticos' },
 };
 
 export default function ExoticPage() {
-  const rare = dishesWhere((dish) => dish.rarity >= 2);
+  const rare = dishesWhere((dish) => dish.rarity >= 2, 'todo');
   const cuisines = new Map<string, number>();
-  for (const dish of rare) if (dish.cuisine !== 'internacional') cuisines.set(dish.cuisine, (cuisines.get(dish.cuisine) ?? 0) + 1);
+  // Cuisine pages list dishes only.
+  for (const dish of rare) if (dish.cuisine !== 'internacional' && !dish.drinkType) cuisines.set(dish.cuisine, (cuisines.get(dish.cuisine) ?? 0) + 1);
 
   return (
     <>
@@ -30,14 +31,14 @@ export default function ExoticPage() {
       />
       <PageHeader
         title="Exóticos y poco comunes"
-        lede="Leímos miles de cartas y clasificamos cada plato. Estos son los que casi nadie vende en Uruguay: buenos para salir de la milanesa."
+        lede="Leímos miles de cartas y clasificamos cada plato y cada bebida. Estos son los que casi nadie vende en Uruguay: buenos para salir de la milanesa y la Coca."
       />
 
       {rare.length === 0 ? (
         <Notice>Todavía estamos clasificando las cartas. Volvé en un rato.</Notice>
       ) : (
-        <section aria-label="Platos exóticos y poco comunes">
-          <DishExplorer dishes={rare.map(toExplorer)} fallbackSort="rareza" headingLevel="h2" />
+        <section aria-label="Platos y bebidas exóticos y poco comunes">
+          <DishExplorer dishes={rare.map(toExplorer)} fallbackSort="rareza" headingLevel="h2" noun="platos y bebidas" />
         </section>
       )}
 

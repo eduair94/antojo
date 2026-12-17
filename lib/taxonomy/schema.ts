@@ -95,6 +95,41 @@ export const DIET_SLUGS = Object.keys(DIETS) as DietSlug[];
 /** Categories that are not dishes: kept in the data, left out of dish pages. */
 export const NON_DISH_CATEGORIES: ReadonlySet<CategorySlug> = new Set(['bebidas', 'bebidas-alcoholicas', 'almacen', 'combos', 'salsas-y-extras', 'no-comida']);
 
+/** Drinks are not dishes, but they get their own pages (/bebida/[slug]) and list (/bebidas). */
+export const DRINK_CATEGORIES: ReadonlySet<CategorySlug> = new Set(['bebidas', 'bebidas-alcoholicas']);
+
+/** Categories that never become an index entry: neither a dish nor a drink. */
+export const UNINDEXED_CATEGORIES: ReadonlySet<CategorySlug> = new Set([...NON_DISH_CATEGORIES].filter((slug) => !DRINK_CATEGORIES.has(slug)));
+
+export function isDrinkCategory(category: CategorySlug): boolean {
+  return DRINK_CATEGORIES.has(category);
+}
+
+/**
+ * Kinds of drink, read from the drink's name by lib/taxonomy/drinks.ts (no
+ * model call). The first eight have no alcohol. Changing a slug renames a
+ * public filter value: add, do not rename.
+ */
+export const DRINK_TYPES = {
+  gaseosas: 'Gaseosas y refrescos',
+  aguas: 'Aguas',
+  jugos: 'Jugos y limonadas',
+  licuados: 'Licuados, smoothies y batidos',
+  cafe: 'Café',
+  te: 'Té, mate e infusiones',
+  chocolate: 'Chocolate y leche',
+  energizantes: 'Energizantes e isotónicas',
+  cervezas: 'Cervezas',
+  vinos: 'Vinos, espumantes y sidras',
+  tragos: 'Tragos y cócteles',
+  destilados: 'Whisky, gin y destilados',
+  otras: 'Otras bebidas',
+} as const;
+
+export type DrinkTypeSlug = keyof typeof DRINK_TYPES;
+export const DRINK_TYPE_SLUGS = Object.keys(DRINK_TYPES) as DrinkTypeSlug[];
+export const ALCOHOLIC_DRINK_TYPES: ReadonlySet<DrinkTypeSlug> = new Set(['cervezas', 'vinos', 'tragos', 'destilados']);
+
 /** What the classifier says about one product name. */
 export interface Classification {
   /** Canonical dish, generic ("Pad thai", "Milanesa napolitana"); null when it is not a dish. */
@@ -125,6 +160,8 @@ export interface DishEntry {
   photos: string[];
   /** Normalized product names that classify as this dish (for matching live results). */
   names: string[];
+  /** Kind of drink; only on entries of a drink category (see DRINK_CATEGORIES). */
+  drinkType?: DrinkTypeSlug;
 }
 
 /** A dish gets its own page when two places sell it, or one sells it and it is rare. */

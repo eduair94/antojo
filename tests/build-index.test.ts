@@ -34,14 +34,21 @@ describe('buildIndex', () => {
     product('v3', 'Coca-Cola 600 ml', 120),
   ];
 
-  it('groups products into dishes and skips add-ons and drinks', () => {
+  it('groups products into dishes and drinks, and skips add-ons', () => {
     const dishes = buildIndex(products, names, { basterma: 'Carne curada armenia.' });
-    expect(dishes.map((dish) => dish.slug)).toEqual(['basterma']);
+    expect(dishes.map((dish) => dish.slug)).toEqual(['basterma', 'coca-cola']);
+    expect(dishes[0].drinkType).toBeUndefined();
+    expect(dishes[1]).toMatchObject({ category: 'bebidas', drinkType: 'gaseosas', vendors: 1 });
     expect(dishes[0]).toMatchObject({ vendors: 2, min: 480, rarity: 3, cuisine: 'armenia', summary: 'Carne curada armenia.', photos: ['https://img/1.jpg', 'https://img/2.jpg'] });
   });
 
   it('applies hand overrides', () => {
     const [dish] = buildIndex(products, names, {}, { basterma: { rarity: 2, category: 'pollo' } });
     expect(dish).toMatchObject({ rarity: 2, category: 'pollo' });
+  });
+
+  it('lets an override fix the kind of drink', () => {
+    const drink = buildIndex(products, names, {}, { 'coca-cola': { drinkType: 'otras' } }).find((dish) => dish.slug === 'coca-cola');
+    expect(drink?.drinkType).toBe('otras');
   });
 });

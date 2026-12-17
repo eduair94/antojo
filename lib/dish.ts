@@ -2,13 +2,14 @@ import 'server-only';
 import type { ExplorerDish } from './dish-filter';
 import { CURATED, curatedDish, dishImage, type CuratedDish } from './dishes';
 import { dishRedirect, isDishProduct, taxonomyDish, taxonomyDishes } from './taxonomy';
-import { hasPage, type CategorySlug, type CuisineSlug, type DietSlug, type DishEntry, type Rarity } from './taxonomy/schema';
+import { hasPage, type CategorySlug, type CuisineSlug, type DietSlug, type DishEntry, type DrinkTypeSlug, type Rarity } from './taxonomy/schema';
 import { productKey } from './text';
 
 /**
  * One dish page, whichever source it comes from: a curated dish (hand-written
  * query, painted illustration) enriched with its taxonomy entry when there is
- * one, or a dish found by the classifier.
+ * one, or a dish found by the classifier. Drinks use the same shape and pages
+ * of their own (/bebida/[slug]); `drinkType` tells them apart.
  */
 export interface Dish {
   slug: string;
@@ -35,6 +36,8 @@ export interface Dish {
   exclude: string[];
   /** Ranked by price per piece (empanadas, medialunas, alfajores). */
   byUnit: boolean;
+  /** Kind of drink; null for a dish. */
+  drinkType: DrinkTypeSlug | null;
 }
 
 /**
@@ -63,6 +66,7 @@ function fromCurated(curated: CuratedDish, entry: DishEntry | undefined): Dish {
     keys: null,
     exclude: curated.exclude ?? [],
     byUnit: curated.byUnit ?? false,
+    drinkType: null,
   };
 }
 
@@ -85,14 +89,26 @@ function fromEntry(entry: DishEntry): Dish {
     keys: new Set(entry.names),
     exclude: [],
     byUnit: false,
+    drinkType: entry.drinkType ?? null,
   };
 }
 
+export function isDrink(dish: Pick<Dish, 'drinkType'>): boolean {
+  return dish.drinkType !== null;
+}
+
+/** A dish page (/plato/[slug]); drinks answer only through getDrink. */
 export function getDish(slug: string): Dish | undefined {
   const curated = curatedDish(slug);
   if (curated) return fromCurated(curated, taxonomyDish(slug));
   const entry = taxonomyDish(slug);
-  return entry && hasPage(entry) ? fromEntry(entry) : undefined;
+  return entry && !entry.drinkType && hasPage(entry) ? fromEntry(entry) : undefined;
+}
+
+/** A drink page (/bebida/[slug]): same rule as dishes, two places or a rare drink. */
+export function getDrink(slug: string): Dish | undefined {
+  const entry = taxonomyDish(slug);
+  return entry?.drinkType && hasPage(entry) ? fromEntry(entry) : undefined;
 }
 
 /** Where an old dish page now lives (answer with a 301), if it moved: another dish page (keeping the zone), or its category. */
@@ -114,7 +130,7 @@ export function curatedDishes(): Dish[] {
   return CURATED.map((curated) => fromCurated(curated, taxonomyDish(curated.slug)));
 }
 
-/** Every dish with a page: the curated ones, then the classifier's with enough places. */
+/** Every dish with a page: the curated ones, then the classifier's with enough places. Drinks are apart (allDrinkPages). */
 let pagesCache: Dish[] | null = null;
 export function allDishPages(): Dish[] {
   if (!pagesCache) {
@@ -122,11 +138,20 @@ export function allDishPages(): Dish[] {
     pagesCache = [
       ...curatedDishes(),
       ...taxonomyDishes()
-        .filter((entry) => !curatedSlugs.has(entry.slug) && hasPage(entry))
+        .filter((entry) => !entry.drinkType && !curatedSlugs.has(entry.slug) && hasPage(entry))
         .map(fromEntry),
     ];
   }
   return pagesCache;
+}
+
+/** Every drink with a page. */
+let drinksCache: Dish[] | null = null;
+export function allDrinkPages(): Dish[] {
+  drinksCache ??= taxonomyDishes()
+    .filter((entry) => entry.drinkType && hasPage(entry))
+    .map(fromEntry);
+  return drinksCache;
 }
 
 /** True when a catalog product is this dish (taxonomy dishes) or at least a real dish (curated ones). */
@@ -135,10 +160,11 @@ export function productIsDish(dish: Dish, productName: string): boolean {
   return dish.keys.has(productKey(productName));
 }
 
-/** Same category first, then same cuisine; most places first. */
+/** Same category (or kind of drink) first, then same cuisine; most places first. Dishes relate to dishes, drinks to drinks. */
 export function relatedDishes(dish: Dish, limit = 8): Dish[] {
-  const pool = allDishPages().filter((other) => other.slug !== dish.slug);
-  const score = (other: Dish) => (other.category === dish.category ? 2 : 0) + (other.cuisine === dish.cuisine && dish.cuisine !== 'internacional' ? 1 : 0);
+  const pool = (isDrink(dish) ? allDrinkPages() : allDishPages()).filter((other) => other.slug !== dish.slug);
+  const sameKind = (other: Dish) => (isDrink(dish) ? other.drinkType === dish.drinkType : other.category === dish.category);
+  const score = (other: Dish) => (sameKind(other) ? 2 : 0) + (other.cuisine === dish.cuisine && dish.cuisine !== 'internacional' ? 1 : 0);
   return pool
     .filter((other) => score(other) > 0)
     .sort((a, b) => score(b) - score(a) || b.vendors - a.vendors)
@@ -165,13 +191,14 @@ export function toExplorer(dish: Dish): ExplorerDish {
     median: dish.median,
     illustration: dish.illustration,
     photos: dish.photos.slice(0, 1),
+    drinkType: dish.drinkType,
   };
 }
 
-export function dishesWhere(test: (dish: Dish) => boolean): Dish[] {
-  return allDishPages()
-    .filter(test)
-    .sort((a, b) => b.vendors - a.vendors || Number(b.curated) - Number(a.curated));
+/** Pages passing a test, most places first: dishes by default, drinks, or both. */
+export function dishesWhere(test: (dish: Dish) => boolean, kind: 'platos' | 'bebidas' | 'todo' = 'platos'): Dish[] {
+  const pool = kind === 'platos' ? allDishPages() : kind === 'bebidas' ? allDrinkPages() : [...allDishPages(), ...allDrinkPages()];
+  return pool.filter(test).sort((a, b) => b.vendors - a.vendors || Number(b.curated) - Number(a.curated));
 }
 
 /**

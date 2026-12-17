@@ -2,7 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import { priceStats, searchProducts, type Location, type PriceChange, type PriceGroup, type PriceSummary, type ProductHit } from './catalog';
 import { productIsDish, type Dish } from './dish';
-import { isDishProduct } from './taxonomy';
+import { isDishProduct, isDrinkProduct } from './taxonomy';
 
 /** Menus older than this are not shown as current prices. */
 export const FRESH_DAYS = 30;
@@ -18,9 +18,9 @@ export async function attempt<T>(work: () => Promise<T>): Promise<Result<T>> {
   }
 }
 
-/** Rows with a real price that are a dish, not an add-on ("Agregá huevo frito", $45). */
-export function onlyPriced(hits: ProductHit[]): ProductHit[] {
-  return hits.filter((hit) => hit.product.price != null && hit.product.price > 0 && isDishProduct(hit.product.name));
+/** Rows with a real price that are a dish (or, with `drinks`, a drink), not an add-on ("Agregá huevo frito", $45). */
+export function onlyPriced(hits: ProductHit[], { drinks = false }: { drinks?: boolean } = {}): ProductHit[] {
+  return hits.filter((hit) => hit.product.price != null && hit.product.price > 0 && (isDishProduct(hit.product.name) || (drinks && isDrinkProduct(hit.product.name))));
 }
 
 function median(values: number[]): number | null {
@@ -61,7 +61,7 @@ export const dishOffers = cache(async (dish: Dish, location: Location, sort: 'pr
     const filters = { q: dish.query, match: 'name' as const, exclude: dish.exclude, ...location };
     const order = sort === 'price_asc' && dish.byUnit ? 'unit_price_asc' : sort;
     const [search, stats] = await Promise.all([searchProducts({ ...filters, perVendor: 1, sort: order, limit: OFFER_POOL }), dish.curated ? priceStats(filters) : null]);
-    const hits = onlyPriced(search.items).filter((hit) => productIsDish(dish, hit.product.name));
+    const hits = onlyPriced(search.items, { drinks: dish.drinkType !== null }).filter((hit) => productIsDish(dish, hit.product.name));
     return { hits, summary: stats ? stats.overall : summarize(hits) };
   }),
 );

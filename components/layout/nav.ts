@@ -1,6 +1,7 @@
 /** Main navigation, shared by the header, the phone menu and the bottom bar. */
 export const NAV = [
   { href: '/platos', label: 'Platos' },
+  { href: '/bebidas', label: 'Bebidas' },
   { href: '/restaurantes', label: 'Restaurantes' },
   { href: '/exoticos', label: 'Exóticos' },
   { href: '/barrios', label: 'Barrios' },

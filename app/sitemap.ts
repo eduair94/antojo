@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { cities, placeFacets, searchPlaces, type Place } from '@/lib/catalog';
 import { attempt } from '@/lib/data';
-import { allDishPages, countPagesBy, curatedDishes } from '@/lib/dish';
+import { allDishPages, allDrinkPages, countPagesBy, curatedDishes } from '@/lib/dish';
 import { allZones, montevideoBarrios, zoneSlug } from '@/lib/location';
 import { placePath } from '@/lib/places';
 import { absolute } from '@/lib/site';
@@ -45,6 +45,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry('/', 1),
     entry('/platos', 0.9),
     entry('/exoticos', 0.9),
+    entry('/bebidas', 0.8),
     entry('/barrios', 0.8),
     entry('/subas', 0.7),
     entry('/negocios', 0.5, 'weekly'),
@@ -57,6 +58,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .map(([slug]) => entry(`/categoria/${slug}`, 0.8, 'weekly')),
     ...countPagesBy('cuisine').map(([slug]) => entry(`/cocina/${slug}`, 0.7, 'weekly')),
     ...allDishPages().map((dish) => entry(`/plato/${dish.slug}`, dish.curated ? 0.9 : 0.6)),
+    ...allDrinkPages().map((drink) => entry(`/bebida/${drink.slug}`, 0.5)),
     ...cityIds.map((city) => entry(`/ciudad/${city}`, 0.7)),
     ...barrios.map((zone) => entry(`/barrio/${zoneSlug(zone)}`, 0.6)),
     ...curatedDishes().flatMap((dish) => cityIds.map((city) => entry(`/plato/${dish.slug}/${city}`, 0.6))),

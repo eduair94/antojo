@@ -12,7 +12,10 @@ import { forgetSearches, readRecent, rememberSearch } from '@/lib/recent-searche
 import { normalize } from '@/lib/text';
 import { cn } from '@/lib/utils';
 
-type Suggestion = readonly [slug: string, name: string, places: number, rarity: number];
+/** The last field is 1 for a drink; older cached lists lack it (dishes only). */
+type Suggestion = readonly [slug: string, name: string, places: number, rarity: number, drink?: 0 | 1];
+
+const suggestionPath = ([slug, , , , drink]: Suggestion) => (drink ? `/bebida/${slug}` : `/plato/${slug}`);
 
 let suggestionsPromise: Promise<Suggestion[]> | null = null;
 function loadSuggestions(): Promise<Suggestion[]> {
@@ -196,46 +199,52 @@ export function SearchBox({
           ) : null}
           {discover.length > 0 ? (
             <CommandGroup heading="Para descubrir">
-              {discover.map(([slug, name, places]) => (
-                <CommandItem
-                  key={slug}
-                  value={`__descubrir__${slug}`}
-                  className="py-2.5"
-                  onSelect={() => {
-                    track({ name: 'search_suggestion', params: { dish: slug } });
-                    setOpen(false);
-                    router.push(`/plato/${slug}`);
-                  }}
-                >
-                  <Sparkles className="text-ember" aria-hidden="true" />
-                  <span className="flex-1 truncate">{name}</span>
-                  <span className="tabular text-xs text-muted-foreground">
-                    {places} {places === 1 ? 'lugar' : 'lugares'}
-                  </span>
-                </CommandItem>
-              ))}
+              {discover.map((suggestion) => {
+                const [slug, name, places] = suggestion;
+                return (
+                  <CommandItem
+                    key={slug}
+                    value={`__descubrir__${slug}`}
+                    className="py-2.5"
+                    onSelect={() => {
+                      track({ name: 'search_suggestion', params: { dish: slug } });
+                      setOpen(false);
+                      router.push(suggestionPath(suggestion));
+                    }}
+                  >
+                    <Sparkles className="text-ember" aria-hidden="true" />
+                    <span className="flex-1 truncate">{name}</span>
+                    <span className="tabular text-xs text-muted-foreground">
+                      {places} {places === 1 ? 'lugar' : 'lugares'}
+                    </span>
+                  </CommandItem>
+                );
+              })}
             </CommandGroup>
           ) : null}
           {matches.length > 0 ? (
-            <CommandGroup heading="Platos">
-              {matches.map(([slug, name, places, rarity]) => (
-                <CommandItem
-                  key={slug}
-                  value={slug}
-                  className="py-2.5"
-                  onSelect={() => {
-                    track({ name: 'search_suggestion', params: { dish: slug } });
-                    setOpen(false);
-                    router.push(`/plato/${slug}`);
-                  }}
-                >
-                  {rarity >= 2 ? <Sparkles className="text-ember" aria-label="Poco común" /> : <span className="size-4" aria-hidden="true" />}
-                  <span className="flex-1 truncate">{name}</span>
-                  <span className="tabular text-xs text-muted-foreground">
-                    {places} {places === 1 ? 'lugar' : 'lugares'}
-                  </span>
-                </CommandItem>
-              ))}
+            <CommandGroup heading={matches.some(([, , , , drink]) => drink) ? 'Platos y bebidas' : 'Platos'}>
+              {matches.map((suggestion) => {
+                const [slug, name, places, rarity] = suggestion;
+                return (
+                  <CommandItem
+                    key={slug}
+                    value={slug}
+                    className="py-2.5"
+                    onSelect={() => {
+                      track({ name: 'search_suggestion', params: { dish: slug } });
+                      setOpen(false);
+                      router.push(suggestionPath(suggestion));
+                    }}
+                  >
+                    {rarity >= 2 ? <Sparkles className="text-ember" aria-label="Poco común" /> : <span className="size-4" aria-hidden="true" />}
+                    <span className="flex-1 truncate">{name}</span>
+                    <span className="tabular text-xs text-muted-foreground">
+                      {places} {places === 1 ? 'lugar' : 'lugares'}
+                    </span>
+                  </CommandItem>
+                );
+              })}
             </CommandGroup>
           ) : null}
         </CommandList>

@@ -1,7 +1,8 @@
 import { Leaf, Sparkles, WheatOff } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
-import { CATEGORIES, CUISINES, DIETS, RARITY, type CategorySlug, type CuisineSlug, type DietSlug, type Rarity } from '@/lib/taxonomy/schema';
+import { drinksPath } from '@/lib/dish-path';
+import { CATEGORIES, CUISINES, DIETS, DRINK_TYPES, RARITY, type CategorySlug, type CuisineSlug, type DietSlug, type DrinkTypeSlug, type Rarity } from '@/lib/taxonomy/schema';
 import { cn } from '@/lib/utils';
 
 /** "Poco común" / "Exótico" tag; nothing for everyday dishes. */
@@ -23,12 +24,15 @@ export function DishBadges({
   cuisine,
   rarity,
   diets,
+  drinkType = null,
   links = true,
 }: {
   category: CategorySlug;
   cuisine: CuisineSlug;
   rarity: Rarity;
   diets: DietSlug[];
+  /** A drink shows its kind (linked to the drinks list) instead of category and cuisine. */
+  drinkType?: DrinkTypeSlug | null;
   links?: boolean;
 }) {
   const tag = (href: string, label: string) =>
@@ -42,8 +46,14 @@ export function DishBadges({
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       <RarityBadge rarity={rarity} />
-      {tag(`/categoria/${category}`, CATEGORIES[category])}
-      {cuisine !== 'internacional' ? tag(`/cocina/${cuisine}`, `Cocina ${CUISINES[cuisine].toLowerCase()}`) : null}
+      {drinkType ? (
+        tag(drinksPath(drinkType), DRINK_TYPES[drinkType])
+      ) : (
+        <>
+          {tag(`/categoria/${category}`, CATEGORIES[category])}
+          {cuisine !== 'internacional' ? tag(`/cocina/${cuisine}`, `Cocina ${CUISINES[cuisine].toLowerCase()}`) : null}
+        </>
+      )}
       {diets.map((diet) => {
         const Icon = DIET_ICON[diet];
         return (

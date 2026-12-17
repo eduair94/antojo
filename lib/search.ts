@@ -1,5 +1,5 @@
 import type { ProductSort } from './catalog';
-import { CATEGORIES, CUISINES, DIETS, type CategorySlug, type CuisineSlug, type DietSlug } from './taxonomy/schema';
+import { CATEGORIES, CUISINES, DIETS, DRINK_TYPES, type CategorySlug, type CuisineSlug, type DietSlug, type DrinkTypeSlug } from './taxonomy/schema';
 
 /**
  * The /buscar URL model: every filter is a query parameter, so a search is a
@@ -62,6 +62,8 @@ export interface SearchState {
   orden?: Sort;
   unidades?: UnitRange;
   cat?: CategorySlug;
+  /** Kind of drink: only drinks of that kind. */
+  bebida?: DrinkTypeSlug;
   cocina?: CuisineSlug;
   rareza?: RarityFilter;
   dieta?: DietSlug;
@@ -105,6 +107,7 @@ export function parseSearch(params: Params): SearchState {
     orden: oneOf(one(params, 'orden'), SORTS),
     unidades: oneOf(one(params, 'unidades'), UNITS),
     cat: oneOf(one(params, 'cat'), CATEGORIES),
+    bebida: oneOf(one(params, 'bebida'), DRINK_TYPES),
     cocina: oneOf(one(params, 'cocina'), CUISINES),
     rareza: oneOf(one(params, 'rareza'), RARITIES),
     dieta: oneOf(one(params, 'dieta'), DIETS),
@@ -117,7 +120,7 @@ export function parseSearch(params: Params): SearchState {
 
 /** Filters the catalog cannot apply: they are read from the dish index after the search. */
 export function hasDishFilters(state: SearchState): boolean {
-  return Boolean(state.cat || state.cocina || state.rareza || state.dieta);
+  return Boolean(state.cat || state.bebida || state.cocina || state.rareza || state.dieta);
 }
 
 /** Filters applied to the rows after the search (dish index, direct-order contacts): results are not paged then. */
@@ -149,6 +152,7 @@ export function searchHref(state: SearchState, overrides: Partial<Record<keyof S
     max: state.max,
     unidades: state.unidades,
     cat: state.cat,
+    bebida: state.bebida,
     cocina: state.cocina,
     rareza: state.rareza,
     dieta: state.dieta,
@@ -187,6 +191,7 @@ export function activeFilters(state: SearchState, placeLabel: string | undefined
   if (state.max) add('max', `Hasta $${state.max}`);
   if (state.unidades) add('unidades', UNITS[state.unidades].label);
   if (state.cat) add('cat', CATEGORIES[state.cat]);
+  if (state.bebida) add('bebida', DRINK_TYPES[state.bebida]);
   if (state.cocina) add('cocina', `Cocina ${CUISINES[state.cocina].toLowerCase()}`);
   if (state.rareza) add('rareza', RARITIES[state.rareza]);
   if (state.dieta) add('dieta', DIETS[state.dieta]);

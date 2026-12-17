@@ -4,7 +4,7 @@ import { DishView, dishSearchHref } from '@/components/dish/dish-view';
 import { ChipList } from '@/components/layout/chip-list';
 import { SectionHeading } from '@/components/layout/page-header';
 import { dishByCity, dishOffers } from '@/lib/data';
-import { curatedDishes, dishShareImage, getDish, movedDishPath } from '@/lib/dish';
+import { curatedDishes, dishShareImage, getDish, getDrink, movedDishPath } from '@/lib/dish';
 import { cityName, count, price } from '@/lib/format';
 import { montevideoBarrios, zoneSlug } from '@/lib/location';
 
@@ -38,6 +38,7 @@ export default async function DishPage({ params }: { params: Params }) {
   const { slug } = await params;
   const dish = getDish(slug);
   if (!dish) {
+    if (getDrink(slug)) permanentRedirect(`/bebida/${slug}`);
     const moved = movedDishPath(slug);
     if (moved) permanentRedirect(moved);
     notFound();

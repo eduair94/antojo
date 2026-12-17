@@ -1,0 +1,73 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { DishView, dishSearchHref } from '@/components/dish/dish-view';
+import { ChipList } from '@/components/layout/chip-list';
+import { SectionHeading } from '@/components/layout/page-header';
+import { dishByCity, dishOffers } from '@/lib/data';
+import { dishShareImage, getDrink } from '@/lib/dish';
+import { drinksPath } from '@/lib/dish-path';
+import { cityName, count, price } from '@/lib/format';
+import { DRINK_TYPES } from '@/lib/taxonomy/schema';
+
+export const revalidate = 1800;
+
+type Params = Promise<{ slug: string }>;
+
+/** Drinks render on first visit, like the classifier's dishes. */
+export function generateStaticParams() {
+  return [];
+}
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const drink = getDrink((await params).slug);
+  if (!drink) return {};
+  const offers = await dishOffers(drink, {});
+  const summary = offers.ok ? offers.value.summary : null;
+  const numbers = summary && summary.vendors > 0 ? ` ${count(summary.vendors)} lugares en Uruguay, desde ${price(summary.min)}.` : '';
+  const image = dishShareImage(drink);
+  return {
+    title: `${drink.name}: dónde pedir y a qué precio`,
+    description: `Dónde pedir ${drink.name.toLowerCase()} en Uruguay, ordenado por precio.${numbers}`,
+    alternates: { canonical: `/bebida/${drink.slug}` },
+    openGraph: image ? { images: [{ url: image.url, alt: image.alt }] } : undefined,
+  };
+}
+
+/** A drink: the same view as a dish, nationwide, filed under its kind of drink. */
+export default async function DrinkPage({ params }: { params: Params }) {
+  const drink = getDrink((await params).slug);
+  if (!drink?.drinkType) notFound();
+
+  const [offers, byCity] = await Promise.all([dishOffers(drink, {}), dishByCity(drink)]);
+  const path = `/bebida/${drink.slug}`;
+  const cities = byCity.ok ? byCity.value : [];
+
+  return (
+    <DishView
+      dish={drink}
+      scope="en Uruguay"
+      path={path}
+      crumbs={[
+        { name: 'Inicio', href: '/' },
+        { name: 'Bebidas', href: '/bebidas' },
+        { name: DRINK_TYPES[drink.drinkType], href: drinksPath(drink.drinkType) },
+        { name: drink.name, href: path },
+      ]}
+      offers={offers}
+      searchHref={dishSearchHref(drink)}
+    >
+      {cities.length > 1 ? (
+        <section aria-labelledby="ciudades" className="mb-10">
+          <SectionHeading id="ciudades" title="En cada ciudad" lede={`Cuántos lugares venden ${drink.name.toLowerCase()} y su precio mediano en cada ciudad.`} />
+          <ChipList
+            items={cities.map((group) => ({
+              href: `/buscar?${new URLSearchParams({ q: drink.query, zona: group.city! })}`,
+              label: cityName(group.city!),
+              meta: `${count(group.vendors)} · ${price(group.median)}`,
+            }))}
+          />
+        </section>
+      ) : null}
+    </DishView>
+  );
+}
