@@ -4,7 +4,7 @@ import { SlidersHorizontal, X } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { ChipList } from '@/components/layout/chip-list';
+import { LoadMore } from '@/components/layout/load-more';
 import { EASE_OUT } from '@/components/motion/reveal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -25,6 +25,7 @@ import {
   type ExplorerSort,
 } from '@/lib/dish-filter';
 import { count } from '@/lib/format';
+import { useProgressiveList } from '@/lib/use-progressive-list';
 import { CATEGORIES, CUISINES, DIETS, DIET_SLUGS, NON_DISH_CATEGORIES } from '@/lib/taxonomy/schema';
 import { cn } from '@/lib/utils';
 import { DishCard } from './dish-card';
@@ -54,8 +55,9 @@ function Pill({ active, onClick, children }: { active: boolean; onClick: () => v
  * A long dish list with filters, for pages that already hold every dish
  * (exotic, a category, a cuisine). Cuisine, rarity and order are always in
  * view; type of food, diet, price and photo wait behind "Filtros avanzados".
- * The server renders the unfiltered list (indexable, works without
- * JavaScript); filters run in the browser and mirror into the URL query.
+ * The server renders the first cards of the unfiltered list (indexable,
+ * works without JavaScript); filters run in the browser and mirror into the
+ * URL query, and the rest of the cards load as the visitor scrolls.
  */
 export function DishExplorer({
   dishes,
@@ -73,7 +75,6 @@ export function DishExplorer({
 }) {
   const [filters, setFilters] = useState<ExplorerFilters>(EMPTY_FILTERS);
   const [advancedOpen, setAdvancedOpen] = useState(false);
-  const [shown, setShown] = useState(PAGE);
   const loaded = useRef(false);
   const panelId = useId();
 
@@ -92,19 +93,17 @@ export function DishExplorer({
   }, [filters]);
 
   const results = useMemo(() => filterDishes(dishes, filters, fallbackSort), [dishes, filters, fallbackSort]);
+  const { shown, more, sentinelRef } = useProgressiveList(results.length, { page: PAGE, view: explorerQuery(filters) });
   const cuisines = useMemo(() => facetValues(dishes, 'cuisine').slice(0, MAX_CUISINE_PILLS), [dishes]);
   const categories = useMemo(() => facetValues(dishes, 'category').filter(({ value }) => !NON_DISH_CATEGORIES.has(value)), [dishes]);
   const rarities = useMemo(() => (Object.keys(EXPLORER_RARITIES) as ExplorerRarity[]).filter((value) => dishes.some((dish) => dish.rarity === Number(value))), [dishes]);
 
   const update = (patch: Partial<ExplorerFilters>) => {
     setFilters((current) => ({ ...current, ...patch }));
-    setShown(PAGE);
   };
   const advanced = advancedExplorerCount(filters);
   const active = activeExplorerCount(filters);
   const cards = results.slice(0, shown);
-  const rest = results.slice(shown);
-  const HeadingTag = headingLevel;
 
   return (
     <div>
@@ -276,15 +275,7 @@ export function DishExplorer({
         </ul>
       )}
 
-      {rest.length > 0 ? (
-        <div className="mt-8 space-y-3">
-          <Button variant="outline" onClick={() => setShown((value) => value + PAGE)}>
-            Mostrar {count(Math.min(PAGE, rest.length))} más
-          </Button>
-          <HeadingTag className="text-lg font-bold">Más platos</HeadingTag>
-          <ChipList items={rest.map((dish) => ({ href: `/plato/${dish.slug}`, label: dish.name, meta: dish.vendors > 0 ? count(dish.vendors) : undefined }))} />
-        </div>
-      ) : null}
+      <LoadMore sentinelRef={sentinelRef} shown={shown} total={results.length} batch={PAGE} onMore={more} noun="platos" />
     </div>
   );
 }
