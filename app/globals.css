@@ -75,10 +75,12 @@
   --ember: oklch(0.47 0.16 30);
   --ember-foreground: oklch(0.98 0.012 85);
   --gilt: oklch(0.72 0.12 80);
+  /* Chart marks (/analiticas), checked with the dataviz palette validator on --card:
+     chart-2 = single-series bars and sequential shades; chart-4 (cool) and chart-1 (warm) = the two sides of a diverging bar. */
   --chart-1: oklch(0.47 0.16 30);
-  --chart-2: oklch(0.32 0.045 155);
+  --chart-2: oklch(0.5 0.1 155);
   --chart-3: oklch(0.72 0.12 80);
-  --chart-4: oklch(0.55 0.08 230);
+  --chart-4: oklch(0.55 0.11 230);
   --chart-5: oklch(0.6 0.05 55);
   --radius: 0.75rem;
   --sidebar: oklch(0.97 0.015 85);

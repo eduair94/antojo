@@ -423,6 +423,26 @@ export function overview(): Promise<Overview> {
   return get('/v1/stats');
 }
 
+export interface CityCoverage {
+  city: string;
+  name: string;
+  /** Branch pages the delivery app lists in the city. */
+  pages: number;
+  /** Pages read at least once. */
+  visited: number;
+  withMenu: number;
+}
+
+/** How far the menu harvest has got, per city (the API's public /status.json). */
+export interface Coverage {
+  generatedAt: string;
+  coverage: { pages: number; visited: number; withMenu: number; cities: CityCoverage[] };
+}
+
+export function coverage(): Promise<Coverage> {
+  return get('/status.json');
+}
+
 export function searchPlaces(query: PlaceQuery): Promise<Page<Place>> {
   return get('/v1/places', {
     ...locationParams(query),

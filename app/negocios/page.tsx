@@ -7,6 +7,7 @@ import { overview } from '@/lib/catalog';
 import { attempt, dishSummary } from '@/lib/data';
 import { getDish } from '@/lib/dish';
 import { count, price, seen } from '@/lib/format';
+import { STAPLE_SLUGS } from '@/lib/market';
 import { SITE } from '@/lib/site';
 
 export const revalidate = 1800;
@@ -17,11 +18,10 @@ export const metadata: Metadata = {
   alternates: { canonical: '/negocios' },
 };
 
-const SAMPLE = ['milanesa-napolitana', 'chivito-al-pan', 'pizza-muzzarella', 'hamburguesa', 'empanadas', 'rolls-de-sushi'];
 const MONTEVIDEO = { city: 'montevideo' };
 
 export default async function BusinessPage() {
-  const dishes = SAMPLE.map((slug) => getDish(slug)!);
+  const dishes = STAPLE_SLUGS.map((slug) => getDish(slug)!);
   const [totals, summaries] = await Promise.all([attempt(() => overview()), Promise.all(dishes.map((dish) => dishSummary(dish, MONTEVIDEO)))]);
 
   return (
@@ -42,7 +42,16 @@ export default async function BusinessPage() {
       />
 
       <section aria-labelledby="mercado" className="mb-12">
-        <SectionHeading id="mercado" title="Precio de mercado en Montevideo" lede="La mediana es el precio del medio: la mitad de los lugares cobra menos y la otra mitad, más." />
+        <SectionHeading
+          id="mercado"
+          title="Precio de mercado en Montevideo"
+          lede="La mediana es el precio del medio: la mitad de los lugares cobra menos y la otra mitad, más."
+          action={
+            <Link href="/analiticas" className="text-sm font-medium text-primary underline underline-offset-4">
+              Barrios, competencia y subas
+            </Link>
+          }
+        />
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {dishes.map((dish, index) => {
             const summary = summaries[index];
@@ -66,7 +75,7 @@ export default async function BusinessPage() {
 
       <section aria-labelledby="usos" className="mb-12">
         <SectionHeading id="usos" title="Qué podés mirar" />
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border border-border bg-card p-5">
             <h3 className="mb-1 font-bold">Tu plato en tu barrio</h3>
             <p className="text-muted-foreground">
@@ -90,6 +99,16 @@ export default async function BusinessPage() {
           <div className="rounded-xl border border-border bg-card p-5">
             <h3 className="mb-1 font-bold">La carta de cada local</h3>
             <p className="text-muted-foreground">Cada local tiene su página con la carta completa, sus fotos, sus precios y sus cambios de precio.</p>
+          </div>
+          <div className="rounded-xl border border-border bg-card p-5">
+            <h3 className="mb-1 font-bold">El mercado en números</h3>
+            <p className="text-muted-foreground">
+              Qué barrios cobran más, cuánta competencia tiene cada plato en cada barrio y el precio típico de cada tipo de comida, en{' '}
+              <Link href="/analiticas" className="text-primary underline underline-offset-4">
+                datos y tendencias
+              </Link>
+              .
+            </p>
           </div>
         </div>
       </section>

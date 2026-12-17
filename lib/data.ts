@@ -58,11 +58,40 @@ const OFFER_POOL = 100;
  */
 export const dishOffers = cache(async (dish: Dish, location: Location, sort: 'price_asc' | 'distance' = 'price_asc'): Promise<Result<DishOffers>> =>
   attempt(async () => {
-    const filters = { q: dish.query, match: 'name' as const, exclude: dish.exclude, ...location };
+    const filters = dishFilters(dish, location);
     const order = sort === 'price_asc' && dish.byUnit ? 'unit_price_asc' : sort;
     const [search, stats] = await Promise.all([searchProducts({ ...filters, perVendor: 1, sort: order, limit: OFFER_POOL }), dish.curated ? priceStats(filters) : null]);
-    const hits = onlyPriced(search.items, { drinks: dish.drinkType !== null }).filter((hit) => productIsDish(dish, hit.product.name));
+    const hits = dishHits(dish, search.items);
     return { hits, summary: stats ? stats.overall : summarize(hits) };
+  }),
+);
+
+function dishFilters(dish: Dish, location: Location) {
+  return { q: dish.query, match: 'name' as const, exclude: dish.exclude, ...location };
+}
+
+/** The rows of a dish search that really are the dish (or drink). */
+function dishHits(dish: Dish, items: ProductHit[]): ProductHit[] {
+  return onlyPriced(items, { drinks: dish.drinkType !== null }).filter((hit) => productIsDish(dish, hit.product.name));
+}
+
+/** Pages of 100 read at most by everyOffer: 500 places, more than any dish has in one city. */
+const MAX_OFFER_PAGES = 5;
+
+/**
+ * Every place selling a dish in a location, one row each (its cheapest line,
+ * by piece for dishes sold by the unit). Unlike dishOffers, it reads every
+ * page, so quantiles over the rows are not skewed to the cheap end.
+ */
+export const everyOffer = cache(async (dish: Dish, location: Location): Promise<Result<ProductHit[]>> =>
+  attempt(async () => {
+    const items: ProductHit[] = [];
+    for (let page = 1; page <= MAX_OFFER_PAGES; page++) {
+      const search = await searchProducts({ ...dishFilters(dish, location), perVendor: 1, sort: dish.byUnit ? 'unit_price_asc' : 'price_asc', limit: OFFER_POOL, page });
+      items.push(...search.items);
+      if (search.items.length < OFFER_POOL) break;
+    }
+    return dishHits(dish, items);
   }),
 );
 

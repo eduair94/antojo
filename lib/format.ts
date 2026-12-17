@@ -45,6 +45,12 @@ export function seen(iso: string | null | undefined, now = Date.now()): string {
   return `visto el ${at.toLocaleDateString('es-UY', { day: 'numeric', month: 'short', timeZone: 'America/Montevideo' })}`;
 }
 
+/** "jul 2022": month and year of a date, on Uruguay's clock. */
+export function monthYear(iso: string | null | undefined): string {
+  if (!iso) return 'sin fecha';
+  return new Date(iso).toLocaleDateString('es-UY', { month: 'short', year: 'numeric', timeZone: 'America/Montevideo' }).replace('.', '');
+}
+
 const CITY_NAMES: Record<string, string> = {
   montevideo: 'Montevideo',
   'ciudad-de-la-costa': 'Ciudad de la Costa',

@@ -18,6 +18,8 @@ Every branch and place page has a "Cómo pedir" card: whether it is open right n
 
 Restaurant phone numbers, WhatsApp, websites and Instagram come from [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), matched to a branch by name and a distance under 150 m, so a visitor can order directly. Brands that take delivery orders only through apps are listed by hand in `data/app-only.json`. Wrong contacts are fixed on OpenStreetMap; the page links there.
 
+The data page (`/analiticas`) aggregates all of this for restaurants and diners: the price spread of six everyday dishes, a price index per Montevideo barrio, how many places sell each dish per barrio, the typical price per kind of dish, cuisine and drink (from the taxonomy index), how much menus rose since the previous reading, and places to eat by kind and city (Google Maps). Every chart prints its sample size and caveats; sections that need the catalog show a notice when it cannot be read.
+
 Curated dish pictures are AI-generated reference illustrations and are labelled as such. Photos inside listings and galleries belong to each restaurant. Dish descriptions written by the classifier say so on the page.
 
 ## Stack
@@ -67,7 +69,7 @@ Without a catalog key the site still builds: pages render a "no pudimos leer los
 app/                 routes: /, /buscar, /platos, /exoticos, /bebidas, /categoria/[slug], /cocina/[slug],
                      /plato/[slug], /plato/[slug]/[zona], /bebida/[slug], /local/[id], /barrios, /barrio/[slug],
                      /ciudad/[slug], /restaurantes, /restaurantes/[ciudad], /restaurante/[slug],
-                     /subas, /negocios, /sugerencias.json, /api/direcciones
+                     /subas, /analiticas, /negocios, /sugerencias.json, /api/direcciones
 components/ui        shadcn primitives (generated; edit only to change the design system)
 components/layout    header, nav (desktop, mobile sheet, bottom tab bar), footer, breadcrumbs, page headers, chip lists, JSON-LD
 components/motion    motion provider and reveal-on-scroll helpers
@@ -79,6 +81,7 @@ components/search    search box with suggestions, filters form (basic + advanced
 components/vendor    menu browser (sections, filter, photos), direct-order contacts
 components/place     places to eat from Google Maps: list rows and the directory's filter form
 components/analytics analytics loader, page views, tracked links
+components/insights  charts of /analiticas (bar lists, ranges, diverging bars, heat tables; server-rendered HTML, no chart library) and its sections
 lib/                 catalog client (server-only), dish model, search URL model, dish list filters, addresses, geocoding,
                      data helpers, taxonomy reader, formatting, locations, analytics events
 scripts/taxonomy     catalog dump → classify → consolidate → review → index → describe

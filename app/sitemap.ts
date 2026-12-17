@@ -48,6 +48,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry('/bebidas', 0.8),
     entry('/barrios', 0.8),
     entry('/subas', 0.7),
+    entry('/analiticas', 0.7),
     entry('/negocios', 0.5, 'weekly'),
     entry('/privacidad', 0.1, 'weekly'),
     entry('/restaurantes', 0.8),

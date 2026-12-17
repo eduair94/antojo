@@ -35,6 +35,7 @@ export function SiteFooter() {
               { href: '/exoticos', label: 'Platos exóticos y poco comunes' },
               { href: '/barrios', label: 'Barrios y ciudades' },
               { href: '/subas', label: 'Subas de precio' },
+              { href: '/analiticas', label: 'Datos y tendencias' },
               { href: '/negocios', label: 'Para negocios' },
               { href: SITE.apiDocs, label: 'API de datos' },
               { href: SITE.repo, label: 'Código abierto' },
