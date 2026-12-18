@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.cambio-uruguay.antojo/antojo",
+  "title": "Antojo",
+  "description": "Dish and drink prices at restaurants across Uruguay: find a dish, compare where it costs less.",
+  "websiteUrl": "https://antojo.cambio-uruguay.com/desarrolladores",
+  "repository": {
+    "url": "https://github.com/eduair94/antojo",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://menuapi.digitalshopuy.com/mcp"
+    }
+  ]
+}

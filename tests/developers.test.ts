@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { API_EXAMPLES, MCP_ADDRESS, MCP_CLIENTS, MCP_TOOLS, MCP_URL, REPO_SLUG, SKILL_INSTALLS } from '@/lib/developers';
+import { SITE } from '@/lib/site';
 
 const read = (path: string) => readFileSync(path, 'utf8');
 const SKILL_DIR = 'plugins/antojo/skills/antojo';
@@ -39,6 +40,15 @@ describe('plugin and skill files agree with the page', () => {
     expect(api).toContain(MCP_URL);
     for (const tool of MCP_TOOLS) expect(api, tool.name).toContain(`\`${tool.name}\``);
     expect(read(`${SKILL_DIR}/SKILL.md`)).toContain(MCP_URL);
+  });
+
+  it('the MCP Registry entry names the same server, under the namespace this site proves', () => {
+    const server = JSON.parse(read('server.json'));
+    expect(server.remotes).toEqual([{ type: 'streamable-http', url: MCP_URL }]);
+    expect(server.description.length).toBeLessThanOrEqual(100);
+    // HTTP auth: https://antojo.cambio-uruguay.com/.well-known/mcp-registry-auth proves com.cambio-uruguay.antojo/*.
+    expect(server.name.split('/')[0]).toBe(new URL(SITE.url).host.split('.').reverse().join('.'));
+    expect(read('public/.well-known/mcp-registry-auth')).toMatch(/^v=MCPv1; k=ed25519; p=[A-Za-z0-9+/]{43}=\n?$/);
   });
 
   it('the skill name matches its folder', () => {
