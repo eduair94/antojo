@@ -70,7 +70,8 @@ refuse() {
 # root's HOME is not readable by the app user (npm cache, git config).
 as_app() { runuser -u "$APP_USER" -- env HOME="$APP_HOME" "$@"; }
 
-live_sha() { readlink "$CURRENT" 2>/dev/null | sed -n "s#^$RELEASES/\([0-9a-f]\{40\}\)/.*#\1#p"; }
+# Empty (not a failure) before the first release: set -e and pipefail would end the gate here.
+live_sha() { { readlink "$CURRENT" 2>/dev/null || true; } | sed -n "s#^$RELEASES/\([0-9a-f]\{40\}\)/.*#\1#p"; }
 health_commit() { curl -fsS --max-time 5 "$HEALTH_URL" 2>/dev/null | sed -n 's/.*"commit":"\([0-9a-f]*\)".*/\1/p'; }
 wait_live() {
   local sha=$1 i
