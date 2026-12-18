@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { createContext, Suspense, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, Suspense, useCallback, useContext, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { deliveryParams, type Address } from '@/lib/addresses';
 import { AddressDialog } from './address-dialog';
 
@@ -22,7 +22,12 @@ export function useAddressUi(): AddressUi {
  */
 export function AddressProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<{ open: boolean; adding: boolean }>({ open: false, adding: false });
-  const openAddresses = useCallback((options?: { adding?: boolean }) => setState({ open: true, adding: Boolean(options?.adding) }), []);
+  // The dialog has no trigger of its own: whatever had focus when it was asked for gets it back.
+  const opener = useRef<HTMLElement | null>(null);
+  const openAddresses = useCallback((options?: { adding?: boolean }) => {
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setState({ open: true, adding: Boolean(options?.adding) });
+  }, []);
   const value = useMemo(() => ({ openAddresses }), [openAddresses]);
 
   return (
@@ -30,13 +35,13 @@ export function AddressProvider({ children }: { children: ReactNode }) {
       {children}
       {/* useSearchParams needs a Suspense boundary on statically rendered pages. */}
       <Suspense fallback={null}>
-        <ConnectedDialog open={state.open} adding={state.adding} onOpenChange={(open) => setState((prev) => ({ ...prev, open }))} />
+        <ConnectedDialog open={state.open} adding={state.adding} opener={opener} onOpenChange={(open) => setState((prev) => ({ ...prev, open }))} />
       </Suspense>
     </AddressContext.Provider>
   );
 }
 
-function ConnectedDialog({ open, adding, onOpenChange }: { open: boolean; adding: boolean; onOpenChange: (open: boolean) => void }) {
+function ConnectedDialog({ open, adding, opener, onOpenChange }: { open: boolean; adding: boolean; opener: RefObject<HTMLElement | null>; onOpenChange: (open: boolean) => void }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -58,5 +63,5 @@ function ConnectedDialog({ open, adding, onOpenChange }: { open: boolean; adding
     [onOpenChange, pathname, router, searchParams],
   );
 
-  return <AddressDialog open={open} startAdding={adding} onOpenChange={onOpenChange} onChosen={onChosen} />;
+  return <AddressDialog open={open} startAdding={adding} returnFocus={opener} onOpenChange={onOpenChange} onChosen={onChosen} />;
 }

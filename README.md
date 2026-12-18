@@ -71,7 +71,8 @@ app/                 routes: /, /buscar, /platos, /exoticos, /bebidas, /categori
                      /ciudad/[slug], /restaurantes, /restaurantes/[ciudad], /restaurante/[slug],
                      /subas, /analiticas, /negocios, /desarrolladores, /llms.txt, /sugerencias.json, /api/direcciones
 components/ui        shadcn primitives (generated; edit only to change the design system)
-components/layout    header, nav (desktop, mobile sheet, bottom tab bar), footer, breadcrumbs, page headers, chip lists, JSON-LD
+components/layout    header, nav (desktop, mobile sheet, bottom tab bar), the phone chrome that leaves on scroll, footer,
+                     breadcrumbs, page headers, chip lists, JSON-LD
 components/motion    motion provider and reveal-on-scroll helpers
 components/address   delivery addresses: browser store, address dialog, header button, delivery pill
 components/auth      Google sign-in (Firebase, loaded on demand) and the account copy of the addresses

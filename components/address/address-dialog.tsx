@@ -1,7 +1,7 @@
 'use client';
 
 import { Check, LoaderCircle, LocateFixed, MapPin, Plus, Search, Trash2, X } from 'lucide-react';
-import { useEffect, useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useState, type FormEvent, type RefObject } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -34,11 +34,14 @@ async function lookup(query: string): Promise<Place[]> {
 export function AddressDialog({
   open,
   startAdding,
+  returnFocus,
   onOpenChange,
   onChosen,
 }: {
   open: boolean;
   startAdding: boolean;
+  /** What had focus when the dialog was asked for. Radix only knows a trigger of its own, and this dialog has none. */
+  returnFocus?: RefObject<HTMLElement | null>;
   onOpenChange: (open: boolean) => void;
   onChosen: (address: Address | null) => void;
 }) {
@@ -58,7 +61,16 @@ export function AddressDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent showCloseButton={false} className="max-h-[90dvh] gap-5 overflow-y-auto p-5 sm:max-w-md">
+      <DialogContent
+        showCloseButton={false}
+        className="max-h-[90dvh] gap-5 overflow-y-auto p-5 sm:max-w-md"
+        onCloseAutoFocus={(event) => {
+          const target = returnFocus?.current;
+          if (!target?.isConnected) return;
+          event.preventDefault();
+          target.focus();
+        }}
+      >
         <DialogHeader className="pr-10">
           <DialogTitle className="font-heading text-xl">{adding || empty ? 'Agregar dirección' : '¿A dónde te lo envían?'}</DialogTitle>
           <DialogDescription>Mostramos los locales a menos de {DELIVERY_RADIUS_KM} km, la distancia a la que suelen enviar.</DialogDescription>

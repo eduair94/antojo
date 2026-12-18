@@ -1,13 +1,14 @@
 'use client';
 
-import { Search } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { Search, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { GalleryRoot, GalleryThumb, type GalleryPhoto } from '@/components/gallery/photo-gallery';
 import { CollapsibleRow } from '@/components/layout/collapsible-row';
 import { Input } from '@/components/ui/input';
 import { track } from '@/lib/analytics';
 import { amount, perUnit, price, thumbnail } from '@/lib/format';
 import { normalize, slugify } from '@/lib/text';
+import { cn } from '@/lib/utils';
 
 export interface MenuItem {
   id: string;
@@ -28,10 +29,32 @@ export type MenuSection = [name: string, items: MenuItem[]];
 /**
  * A place's menu: jump links per section, a filter box and every dish photo
  * in one gallery (tap a photo, then swipe or use the arrows).
+ *
+ * The bar with the links and the filter sticks under the site header. On
+ * phones it is one row: the filter folds into a button beside the links and
+ * takes the row while it is in use.
  */
 export function MenuBrowser({ vendorId, vendorName, sections }: { vendorId: string; vendorName: string; sections: MenuSection[] }) {
   const [filter, setFilter] = useState('');
   const tracked = useRef(false);
+  // Phones only, and only when there are links to share the row with: is the filter box out?
+  const foldable = sections.length > 1;
+  const [searching, setSearching] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const wasSearching = useRef(false);
+
+  // The keyboard follows the row: into the box when it opens, back to its button when it closes.
+  useEffect(() => {
+    if (searching) inputRef.current?.focus();
+    else if (wasSearching.current) toggleRef.current?.focus();
+    wasSearching.current = searching;
+  }, [searching]);
+
+  const closeSearch = () => {
+    setFilter('');
+    setSearching(false);
+  };
 
   const { photos, photoIndex } = useMemo(() => {
     const list: GalleryPhoto[] = [];
@@ -58,10 +81,16 @@ export function MenuBrowser({ vendorId, vendorName, sections }: { vendorId: stri
 
   return (
     <GalleryRoot photos={photos} label={`Fotos de la carta de ${vendorName}`} context={`menu:${vendorId}`}>
-      <div className="sticky top-(--header-h) z-10 -mx-4 mb-4 space-y-3 border-b border-border bg-background/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-        <div className="relative">
+      <div
+        className={cn(
+          'under-header z-10 -mx-4 mb-4 border-b border-border bg-background/95 px-4 py-2 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:space-y-3 md:py-3',
+          foldable && 'max-md:flex max-md:items-start max-md:gap-2',
+        )}
+      >
+        <div className={cn('relative', foldable && 'max-md:flex-1', foldable && !searching && 'max-md:hidden')}>
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input
+            ref={inputRef}
             type="search"
             value={filter}
             onChange={(event) => {
@@ -71,14 +100,43 @@ export function MenuBrowser({ vendorId, vendorName, sections }: { vendorId: stri
                 track({ name: 'menu_filter', params: { vendor_id: vendorId } });
               }
             }}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && searching) closeSearch();
+            }}
             placeholder="Buscar en la carta"
             aria-label="Buscar en la carta"
-            className="pl-9"
+            // The row's own button clears the box on phones: the browser's would sit under it.
+            className={cn('pl-9', foldable && 'max-md:pr-10 max-md:[&::-webkit-search-cancel-button]:appearance-none')}
           />
+          {foldable ? (
+            <button
+              type="button"
+              onClick={closeSearch}
+              aria-label="Cerrar la búsqueda en la carta"
+              className="absolute top-0 right-0 inline-flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none md:hidden"
+            >
+              <X className="size-4" aria-hidden="true" />
+            </button>
+          ) : null}
         </div>
-        {!needle && sections.length > 1 ? (
+        {foldable ? (
+          // 32 px like the links beside it; the ::before stretches what a thumb can hit to 40 px.
+          <button
+            ref={toggleRef}
+            type="button"
+            onClick={() => setSearching(true)}
+            aria-label="Buscar en la carta"
+            className={cn(
+              'relative inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-card transition-colors before:absolute before:-inset-1 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none md:hidden',
+              searching && 'hidden',
+            )}
+          >
+            <Search className="size-4" aria-hidden="true" />
+          </button>
+        ) : null}
+        {!needle && foldable ? (
           // Folded to one line and unfolded on demand: the bar is sticky, so the open list scrolls inside it.
-          <nav aria-label="Secciones de la carta">
+          <nav aria-label="Secciones de la carta" className={cn('max-md:min-w-0 max-md:flex-1', searching && 'max-md:hidden')}>
             <CollapsibleRow label="Secciones de la carta" itemHeight="2rem" closeOnSelect openClassName="max-h-[45vh] overflow-y-auto">
               {sections.map(([name]) => (
                 <li key={name} className="max-w-full min-w-0">
@@ -101,7 +159,7 @@ export function MenuBrowser({ vendorId, vendorName, sections }: { vendorId: stri
       {visible.length === 0 ? <p className="py-6 text-center text-muted-foreground">Nada en la carta coincide con «{filter}».</p> : null}
 
       {visible.map(([name, items]) => (
-        <section key={name} id={`s-${slugify(name)}`} aria-label={name} className="mb-8 scroll-mt-40">
+        <section key={name} id={`s-${slugify(name)}`} aria-label={name} className="mb-8 scroll-mt-[calc(var(--header-h)+4.5rem)] md:scroll-mt-[calc(var(--header-h)+8rem)]">
           <h3 className="mb-2 text-xl font-bold">{name}</h3>
           <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
             {items.map((item) => {

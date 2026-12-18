@@ -3,6 +3,7 @@ import { Alegreya, Alegreya_Sans, Berkshire_Swash } from 'next/font/google';
 import { AdSense } from '@/components/ads/adsense';
 import { Analytics } from '@/components/analytics/analytics';
 import { BottomNav } from '@/components/layout/bottom-nav';
+import { ScrollChrome } from '@/components/layout/scroll-chrome';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { MotionProvider } from '@/components/motion/motion-provider';
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </main>
               <SiteFooter />
               <BottomNav />
+              <ScrollChrome />
               <AuthBoot />
             </TooltipProvider>
           </AddressProvider>

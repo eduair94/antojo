@@ -157,7 +157,9 @@
 
 /* Height of the sticky site header per breakpoint (components/layout/site-header.tsx), for sticky bars that sit under it. */
 :root {
-  --header-h: 6.5625rem; /* phones: main row + address row */
+  --header-h: 3.5625rem; /* phones: one row; the address row below it scrolls away with the page */
+  /* Where a bar under the header sticks: 0 while the header is away (phones, see below). Anchors keep using --header-h. */
+  --chrome-top: var(--header-h);
 }
 @media (min-width: 48rem) {
   :root {
@@ -167,6 +169,36 @@
 @media (min-width: 64rem) {
   :root {
     --header-h: 6.8125rem; /* main row + sections row */
+  }
+}
+
+/* A bar that sticks under the site header (a menu's sections) and follows it when the header leaves. */
+@utility under-header {
+  position: sticky;
+  top: var(--chrome-top);
+  /* `top` and not a transform: a transform would also move the bar while it is not stuck yet. */
+  transition: top 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/*
+ * Phones: the header and the tab bar (`data-site-chrome`) slide away while the page scrolls down and return on the
+ * first scroll up; components/layout/scroll-chrome.tsx sets `data-chrome` on <html>. A bar the keyboard is in stays.
+ * One block under one @supports: the bars and `--chrome-top` must change together or not at all.
+ */
+@supports selector(:has(a)) {
+  @media (width < 48rem) {
+    [data-site-chrome] {
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html[data-chrome='hidden']:not(:has([data-site-chrome] :focus-visible)) {
+      --chrome-top: 0rem;
+    }
+    html[data-chrome='hidden']:not(:has([data-site-chrome] :focus-visible)) [data-site-chrome='top'] {
+      transform: translateY(-100%);
+    }
+    html[data-chrome='hidden']:not(:has([data-site-chrome] :focus-visible)) [data-site-chrome='bottom'] {
+      transform: translateY(100%);
+    }
   }
 }
 
