@@ -2,7 +2,7 @@ import { Images } from 'lucide-react';
 import { GalleryRoot, GalleryThumb, type GalleryPhoto } from '@/components/gallery/photo-gallery';
 import { thumbnail } from '@/lib/format';
 
-/** A row of real photos that opens the gallery; the last tile says how many there are. */
+/** A row of real photos that opens the gallery; the last tile says how many more there are (its name starts with that "+N", so voice control finds it). */
 export function PhotoStrip({ photos, label, context, visible = 6 }: { photos: GalleryPhoto[]; label: string; context: string; visible?: number }) {
   if (photos.length === 0) return null;
   const shown = photos.slice(0, visible);
@@ -13,7 +13,7 @@ export function PhotoStrip({ photos, label, context, visible = 6 }: { photos: Ga
           const more = index === shown.length - 1 && photos.length > shown.length ? photos.length - shown.length : 0;
           return (
             <li key={`${photo.src}-${index}`}>
-              <GalleryThumb index={index} label={more ? `Ver las ${photos.length} fotos` : `Ver foto: ${photo.title}`} className="aspect-square w-full">
+              <GalleryThumb index={index} label={more ? `+${more}: ver las ${photos.length} fotos` : `Ver foto: ${photo.title}`} className="aspect-square w-full">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={thumbnail(photo.src, 180)} alt="" loading="lazy" className="size-full object-cover" />
                 {more ? (
