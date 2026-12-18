@@ -1,6 +1,7 @@
 import 'server-only';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { buildVocabulary, correctQuery, type Vocabulary } from '../spelling';
 import { normalize, productKey } from '../text';
 import {
   DRINK_CATEGORIES,
@@ -119,4 +120,16 @@ export function findDishes(filter: DishFilter, limit = 48): DishEntry[] {
     matches.sort((a, b) => b.rarity - a.rarity || b.vendors - a.vendors);
   }
   return matches.slice(0, limit);
+}
+
+let vocabularyCache: Vocabulary | null = null;
+
+/**
+ * A corrected query for a search that found nothing ("chivto" → "chivito"),
+ * only when the correction names at least one dish of the index.
+ */
+export function spellingSuggestion(q: string): string | null {
+  vocabularyCache ??= buildVocabulary(taxonomyDishes().map((dish) => ({ name: dish.name, weight: dish.vendors })));
+  const corrected = correctQuery(q, vocabularyCache);
+  return corrected && findDishes({ q: corrected }, 1).length > 0 ? corrected : null;
 }

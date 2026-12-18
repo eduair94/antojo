@@ -13,6 +13,8 @@ export type AddressKind = 'Casa' | 'Trabajo' | 'Otra';
 export type AnalyticsEvent =
   | { name: 'search'; params: { search_term: string; zone?: string; filters: string } }
   | { name: 'search_suggestion'; params: { dish: string } }
+  /** What a search found (dishes + menu lines); `suggestion` is the spelling fix offered when it found nothing, else ''. */
+  | { name: 'search_results'; params: { search_term: string; results: number; suggestion: string } }
   | { name: 'filter_apply'; params: { filters: string } }
   | { name: 'locate'; params: { result: 'granted' | 'denied' | 'unsupported' } }
   | { name: 'address_add'; params: { kind: AddressKind; method: 'search' | 'location' } }

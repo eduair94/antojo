@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { TrackView } from '@/components/analytics/track-view';
 import { DishCollection } from '@/components/dish/dish-collection';
 import { DishGrid } from '@/components/dish/dish-card';
 import { OfferList } from '@/components/dish/offer-list';
@@ -20,7 +21,7 @@ import { count, price } from '@/lib/format';
 import { placeFromParams, zoneOptions } from '@/lib/location';
 import { activeFilters, effectiveSort, hasDishFilters, hasPostFilters, parseSearch, QUICK_MAX_PRICES, searchHref, UNITS, type Params, type SearchState } from '@/lib/search';
 import { dishPath } from '@/lib/dish-path';
-import { dishOfProduct, findDishes } from '@/lib/taxonomy';
+import { dishOfProduct, findDishes, spellingSuggestion } from '@/lib/taxonomy';
 import { statedDiets } from '@/lib/taxonomy/diets';
 import type { Rarity } from '@/lib/taxonomy/schema';
 
@@ -122,6 +123,11 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const total = result.ok ? result.value.total : 0;
   const stats = result.ok ? result.value.stats : undefined;
   const pages = postFilter ? 1 : Math.min(50, Math.ceil(total / PAGE_SIZE));
+  // Words that found nothing at all (no dish, no menu line): offer the closest dish words ("chivto" → "chivito").
+  const found = dishes.length + hits.length + placeHits.length;
+  const suggestion = state.q && result.ok && found === 0 ? spellingSuggestion(state.q) : null;
+  const suggestedDishes = suggestion ? toDishes(findDishes({ q: suggestion, minVendors: 1 }, 40).filter(hasPage).slice(0, 4)) : [];
+  const suggestionHref = suggestion ? searchHref(state, { q: suggestion }) : '';
   const filters = activeFilters(state, place.zoneId ? place.label : undefined);
   // The quick pills already show (and toggle) these; the chips list the rest.
   const chips = filters.filter(
@@ -150,8 +156,18 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         <Notice>{result.error}</Notice>
       ) : hits.length === 0 ? (
         <Notice>
-          {state.q ? `No encontramos «${state.q}» en ${place.label} con esos filtros.` : `No hay productos en ${place.label} con esos filtros.`} Probá con otro nombre, otro barrio,
-          un radio mayor o quitando filtros.
+          {state.q ? `No encontramos «${state.q}» en ${place.label} con esos filtros.` : `No hay productos en ${place.label} con esos filtros.`}{' '}
+          {suggestion ? (
+            <>
+              Probá con{' '}
+              <Link href={suggestionHref} className="font-medium text-foreground underline underline-offset-4">
+                «{suggestion}»
+              </Link>
+              , otro barrio o quitando filtros.
+            </>
+          ) : (
+            'Probá con otro nombre, otro barrio, un radio mayor o quitando filtros.'
+          )}
         </Notice>
       ) : (
         <OfferList
@@ -176,6 +192,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       </aside>
 
       <div className="min-w-0">
+        {state.q && result.ok ? (
+          <TrackView event={{ name: 'search_results', params: { search_term: state.q.slice(0, 80), results: found, suggestion: suggestion ?? '' } }} />
+        ) : null}
         <header className="mb-6 space-y-4">
           <h1 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">{title}</h1>
           <SearchBox
@@ -266,6 +285,25 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                 ))}
               </ul>
             ) : null}
+          </section>
+        ) : null}
+
+        {suggestion ? (
+          <section aria-labelledby="sugerencia" className="mb-10">
+            <SectionHeading
+              id="sugerencia"
+              title={
+                <>
+                  ¿Quisiste decir{' '}
+                  <Link href={suggestionHref} className="text-primary underline underline-offset-4">
+                    {suggestion}
+                  </Link>
+                  ?
+                </>
+              }
+              lede={`No encontramos «${state.q}», pero sí estos platos.`}
+            />
+            {suggestedDishes.length > 0 ? <DishGrid dishes={suggestedDishes} /> : null}
           </section>
         ) : null}
 
