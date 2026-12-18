@@ -1,6 +1,7 @@
 import 'server-only';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { wordFrequency } from '../dish-query';
 import { buildVocabulary, correctQuery, type Vocabulary } from '../spelling';
 import { normalize, productKey } from '../text';
 import {
@@ -58,6 +59,14 @@ let redirectsCache: DishRedirects | null = null;
 export function dishRedirect(slug: string): { dish?: string; category?: string } {
   redirectsCache ??= load<DishRedirects>('redirects.json', { dishes: {}, categories: {} });
   return { dish: redirectsCache.dishes?.[slug], category: redirectsCache.categories?.[slug] };
+}
+
+let frequencyCache: Map<string, number> | null = null;
+
+/** In how many product names of the whole catalog each word appears (for dishQueries). */
+export function catalogWordFrequency(): ReadonlyMap<string, number> {
+  frequencyCache ??= wordFrequency(Object.keys(names()));
+  return frequencyCache;
 }
 
 /** Classification of a product name, if the classifier has seen it. */

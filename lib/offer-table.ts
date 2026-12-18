@@ -1,0 +1,176 @@
+/**
+ * The table of every place and line selling a dish (dish and drink pages).
+ * The page loads all the lines once; sorting and filters run in the browser
+ * with these rules and mirror into the URL query, like DishExplorer.
+ * Pure functions only: no React, no catalog.
+ */
+
+/** One line of a place's menu, as the table shows it. */
+export interface OfferRow {
+  /** Unique per line: vendor and product ids. */
+  key: string;
+  vendorId: string;
+  vendor: string | null;
+  product: string;
+  price: number;
+  /** Price before a discount; null when there is none. */
+  originalPrice: number | null;
+  /** Pieces when the line sells more than one; null otherwise. */
+  units: number | null;
+  /** Price per piece when `units` is set. */
+  unitPrice: number | null;
+  image: string | null;
+  observedAt: string;
+  street: string | null;
+  /** Distance from the page's point (barrio pages); null elsewhere. */
+  distanceMeters: number | null;
+  city: string | null;
+  /** The app's rating (0-5), only when it has votes. */
+  rating: number | null;
+  /** Takes orders by phone or WhatsApp. */
+  direct: boolean;
+}
+
+export const OFFER_SORTS = {
+  precio: 'Más barato primero',
+  'precio-desc': 'Más caro primero',
+  unidad: 'Precio por unidad',
+  descuento: 'Mayor descuento',
+  cerca: 'Más cerca',
+  puntaje: 'Mejor puntuados',
+  reciente: 'Precio más reciente',
+  local: 'Local (A a Z)',
+} as const;
+export type OfferSort = keyof typeof OFFER_SORTS;
+
+export interface OfferFilters {
+  orden?: OfferSort;
+  /** Words to find in the place's or the line's name. */
+  texto: string;
+  ciudad?: string;
+  min?: number;
+  max?: number;
+  /** Every line of each place; off = its first line in the current order. */
+  variantes: boolean;
+  foto: boolean;
+  directo: boolean;
+  oferta: boolean;
+}
+
+export const EMPTY_OFFER_FILTERS: OfferFilters = { texto: '', variantes: false, foto: false, directo: false, oferta: false };
+
+const FLAGS = ['variantes', 'foto', 'directo', 'oferta'] as const;
+
+function plain(value: string): string {
+  return value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+}
+
+function positive(value: string | null): number | undefined {
+  const number = Number(value);
+  return value && Number.isFinite(number) && number > 0 ? Math.round(number) : undefined;
+}
+
+export function parseOfferFilters(params: URLSearchParams): OfferFilters {
+  const orden = params.get('orden');
+  return {
+    orden: orden && orden in OFFER_SORTS ? (orden as OfferSort) : undefined,
+    texto: (params.get('texto') ?? '').slice(0, 80),
+    ciudad: params.get('ciudad') || undefined,
+    min: positive(params.get('min')),
+    max: positive(params.get('max')),
+    variantes: params.get('variantes') === '1',
+    foto: params.get('foto') === '1',
+    directo: params.get('directo') === '1',
+    oferta: params.get('oferta') === '1',
+  };
+}
+
+/** The URL query of a filter set ('' when nothing is set). */
+export function offerQuery(filters: OfferFilters): string {
+  const params = new URLSearchParams();
+  if (filters.orden) params.set('orden', filters.orden);
+  if (filters.texto.trim()) params.set('texto', filters.texto.trim());
+  if (filters.ciudad) params.set('ciudad', filters.ciudad);
+  if (filters.min) params.set('min', String(filters.min));
+  if (filters.max) params.set('max', String(filters.max));
+  for (const flag of FLAGS) if (filters[flag]) params.set(flag, '1');
+  return params.toString();
+}
+
+/** How many filters narrow the list (order and "every line" do not). */
+export function activeOfferCount(filters: OfferFilters): number {
+  return [filters.texto.trim(), filters.ciudad, filters.min, filters.max, filters.foto, filters.directo, filters.oferta].filter(Boolean).length;
+}
+
+/** Names of the parameters in use, for analytics (never the words typed). */
+export function offerFilterNames(filters: OfferFilters): string {
+  return offerQuery({ ...filters, texto: filters.texto.trim() ? 'x' : '' })
+    .split('&')
+    .filter(Boolean)
+    .map((pair) => pair.split('=')[0])
+    .join(',');
+}
+
+export function discountPct(row: Pick<OfferRow, 'price' | 'originalPrice'>): number {
+  return row.originalPrice ? Math.round((1 - row.price / row.originalPrice) * 100) : 0;
+}
+
+const byName = (a: OfferRow, b: OfferRow) => (a.vendor ?? '').localeCompare(b.vendor ?? '', 'es') || a.price - b.price;
+
+/** Compare functions; every order falls back to the cheaper line. */
+const ORDERS: Record<OfferSort, (a: OfferRow, b: OfferRow) => number> = {
+  precio: (a, b) => a.price - b.price,
+  'precio-desc': (a, b) => b.price - a.price,
+  unidad: (a, b) => (a.unitPrice ?? a.price) - (b.unitPrice ?? b.price),
+  descuento: (a, b) => discountPct(b) - discountPct(a) || a.price - b.price,
+  cerca: (a, b) => (a.distanceMeters ?? Infinity) - (b.distanceMeters ?? Infinity) || a.price - b.price,
+  puntaje: (a, b) => (b.rating ?? -1) - (a.rating ?? -1) || a.price - b.price,
+  reciente: (a, b) => b.observedAt.localeCompare(a.observedAt) || a.price - b.price,
+  local: byName,
+};
+
+/** Orders that mean something for these rows: no "by piece" when nothing is sold by the piece, and so on. */
+export function offerSorts(rows: OfferRow[]): OfferSort[] {
+  return (Object.keys(OFFER_SORTS) as OfferSort[]).filter((sort) => {
+    if (sort === 'unidad') return rows.some((row) => row.unitPrice != null);
+    if (sort === 'descuento') return rows.some((row) => row.originalPrice != null);
+    if (sort === 'cerca') return rows.some((row) => row.distanceMeters != null);
+    if (sort === 'puntaje') return rows.some((row) => row.rating != null);
+    return true;
+  });
+}
+
+/** Cities of the rows with how many places each, most places first. */
+export function offerCities(rows: OfferRow[]): { city: string; places: number }[] {
+  const places = new Map<string, Set<string>>();
+  for (const row of rows) if (row.city) places.set(row.city, (places.get(row.city) ?? new Set()).add(row.vendorId));
+  return [...places].map(([city, vendors]) => ({ city, places: vendors.size })).sort((a, b) => b.places - a.places || a.city.localeCompare(b.city));
+}
+
+/** True when some place has more than one line, so "every line" changes the list. */
+export function hasVariants(rows: OfferRow[]): boolean {
+  const vendors = new Set<string>();
+  return rows.some((row) => vendors.has(row.vendorId) || !vendors.add(row.vendorId));
+}
+
+/** The rows that pass the filters, in the chosen order (or `fallback`), one per place unless `variantes`. */
+export function filterOffers(rows: OfferRow[], filters: OfferFilters, fallback: OfferSort): OfferRow[] {
+  const words = plain(filters.texto).split(/\s+/).filter(Boolean);
+  const kept = rows.filter((row) => {
+    if (filters.ciudad && row.city !== filters.ciudad) return false;
+    if (filters.min && row.price < filters.min) return false;
+    if (filters.max && row.price > filters.max) return false;
+    if (filters.foto && !row.image) return false;
+    if (filters.directo && !row.direct) return false;
+    if (filters.oferta && !row.originalPrice) return false;
+    if (words.length > 0) {
+      const text = plain(`${row.vendor ?? ''} ${row.product} ${row.street ?? ''}`);
+      if (!words.every((word) => text.includes(word))) return false;
+    }
+    return true;
+  });
+  const sorted = kept.sort(ORDERS[filters.orden ?? fallback]);
+  if (filters.variantes) return sorted;
+  const vendors = new Set<string>();
+  return sorted.filter((row) => !vendors.has(row.vendorId) && vendors.add(row.vendorId));
+}

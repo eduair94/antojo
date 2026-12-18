@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest';
+import {
+  EMPTY_OFFER_FILTERS,
+  activeOfferCount,
+  filterOffers,
+  hasVariants,
+  offerCities,
+  offerFilterNames,
+  offerQuery,
+  offerSorts,
+  parseOfferFilters,
+  type OfferRow,
+} from '@/lib/offer-table';
+
+const row = (vendorId: string, price: number, extra: Partial<OfferRow> = {}): OfferRow => ({
+  key: `${vendorId}-${price}`,
+  vendorId,
+  vendor: `Local ${vendorId}`,
+  product: 'Kina roll',
+  price,
+  originalPrice: null,
+  units: null,
+  unitPrice: null,
+  image: null,
+  observedAt: '2026-12-10T12:00:00Z',
+  street: null,
+  distanceMeters: null,
+  city: 'montevideo',
+  rating: null,
+  direct: false,
+  ...extra,
+});
+
+const rows = [
+  row('a', 500, { image: 'https://img/a.jpg', rating: 4.2 }),
+  row('a', 300, { product: 'Kina roll x5', units: 5, unitPrice: 60 }),
+  row('b', 400, { originalPrice: 500, city: 'maldonado', direct: true }),
+  row('c', 450, { vendor: 'Árbol', observedAt: '2026-12-17T12:00:00Z', street: 'Av. Brasil 2900' }),
+];
+
+describe('filterOffers', () => {
+  it('keeps one line per place, the first in the order', () => {
+    const result = filterOffers(rows, EMPTY_OFFER_FILTERS, 'precio');
+    expect(result.map((r) => r.key)).toEqual(['a-300', 'b-400', 'c-450']);
+  });
+
+  it('lists every line with variantes', () => {
+    expect(filterOffers(rows, { ...EMPTY_OFFER_FILTERS, variantes: true }, 'precio')).toHaveLength(4);
+  });
+
+  it('sorts both ways, by discount, rating, freshness and name', () => {
+    const order = (orden: Parameters<typeof filterOffers>[1]['orden']) => filterOffers(rows, { ...EMPTY_OFFER_FILTERS, orden, variantes: true }, 'precio').map((r) => r.key);
+    expect(order('precio-desc')[0]).toBe('a-500');
+    expect(order('descuento')[0]).toBe('b-400');
+    expect(order('puntaje')[0]).toBe('a-500');
+    expect(order('reciente')[0]).toBe('c-450');
+    expect(order('unidad')[0]).toBe('a-300');
+    expect(order('local')[0]).toBe('c-450');
+  });
+
+  it('filters by words without accents, city, price, photo, direct orders and discount', () => {
+    const keys = (patch: Partial<typeof EMPTY_OFFER_FILTERS>) => filterOffers(rows, { ...EMPTY_OFFER_FILTERS, variantes: true, ...patch }, 'precio').map((r) => r.key);
+    expect(keys({ texto: 'arbol brasil' })).toEqual(['c-450']);
+    expect(keys({ ciudad: 'maldonado' })).toEqual(['b-400']);
+    expect(keys({ min: 420, max: 480 })).toEqual(['c-450']);
+    expect(keys({ foto: true })).toEqual(['a-500']);
+    expect(keys({ directo: true })).toEqual(['b-400']);
+    expect(keys({ oferta: true })).toEqual(['b-400']);
+  });
+});
+
+describe('offer table helpers', () => {
+  it('offers only the orders the rows support', () => {
+    expect(offerSorts([row('a', 1)])).toEqual(['precio', 'precio-desc', 'reciente', 'local']);
+    expect(offerSorts(rows)).toContain('unidad');
+    expect(offerSorts(rows)).not.toContain('cerca');
+  });
+
+  it('counts places per city and spots places with several lines', () => {
+    expect(offerCities(rows)).toEqual([
+      { city: 'montevideo', places: 2 },
+      { city: 'maldonado', places: 1 },
+    ]);
+    expect(hasVariants(rows)).toBe(true);
+    expect(hasVariants(rows.slice(1))).toBe(false);
+  });
+
+  it('round-trips the URL query and ignores unknown values', () => {
+    const filters = { ...EMPTY_OFFER_FILTERS, orden: 'descuento' as const, texto: 'kina', ciudad: 'montevideo', min: 100, max: 900, foto: true };
+    expect(parseOfferFilters(new URLSearchParams(offerQuery(filters)))).toEqual(filters);
+    expect(parseOfferFilters(new URLSearchParams('orden=nada&min=-3'))).toEqual(EMPTY_OFFER_FILTERS);
+    expect(offerQuery(EMPTY_OFFER_FILTERS)).toBe('');
+  });
+
+  it('reports filter names, never the words typed', () => {
+    const filters = { ...EMPTY_OFFER_FILTERS, texto: 'mi casa', oferta: true };
+    expect(offerFilterNames(filters)).toBe('texto,oferta');
+    expect(activeOfferCount(filters)).toBe(2);
+  });
+});

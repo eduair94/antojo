@@ -8,7 +8,7 @@ import { Notice, SectionHeading, Stat } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import type { GalleryPhoto } from '@/components/gallery/photo-gallery';
 import type { PriceSummary, ProductHit } from '@/lib/catalog';
-import type { DishOffers, Result } from '@/lib/data';
+import { offerRows, type DishOffers, type Result } from '@/lib/data';
 import { relatedDishes, type Dish } from '@/lib/dish';
 import { count, price, seen } from '@/lib/format';
 import { absolute } from '@/lib/site';
@@ -16,7 +16,7 @@ import { drinksPath } from '@/lib/dish-path';
 import { CATEGORIES, DRINK_TYPES } from '@/lib/taxonomy/schema';
 import { DishBadges } from './dish-badges';
 import { DishGrid } from './dish-card';
-import { OfferList } from './offer-list';
+import { OfferTable } from './offer-table';
 import { PhotoStrip } from './photo-strip';
 import { AdSlot } from '@/components/ads/ad-slot';
 
@@ -29,9 +29,11 @@ interface Props {
   path: string;
   crumbs: { name: string; href: string }[];
   offers: Result<DishOffers>;
+  /** Every line of the dish in the place (dishLines), for the table; without it the table lists `offers`. */
+  lines?: Result<ProductHit[]>;
   /** Opens the same search on /buscar with filters. */
   searchHref: string;
-  /** Rows shown in the ranking. */
+  /** Places named in the page's structured data. */
   shown?: number;
   children?: ReactNode;
 }
@@ -53,10 +55,11 @@ function galleryPhotos(dish: Dish, hits: ProductHit[]): GalleryPhoto[] {
 }
 
 /** A dish in one place: what it is, its numbers, real photos, and the places ranked by price. */
-export function DishView({ dish, place, scope, path, crumbs, offers, searchHref, shown = 12, children }: Props) {
+export function DishView({ dish, place, scope, path, crumbs, offers, lines, searchHref, shown = 12, children }: Props) {
   const hits = offers.ok ? offers.value.hits.slice(0, shown) : [];
   const summary: PriceSummary | null = offers.ok ? offers.value.summary : null;
   const photos = galleryPhotos(dish, offers.ok ? offers.value.hits : []);
+  const rows = offerRows(lines?.ok ? lines.value : offers.ok ? offers.value.hits : []);
   const related = relatedDishes(dish, 8);
   // Drinks come with a meal or on their own: "pedir" fits both.
   const verb = dish.drinkType ? 'pedir' : 'comer';
@@ -135,22 +138,18 @@ export function DishView({ dish, place, scope, path, crumbs, offers, searchHref,
         <SectionHeading
           id="lugares"
           title={`Dónde ${verb} ${scope}`}
-          lede={
-            dish.byUnit
-              ? 'Ordenado por precio por unidad. Precios de las cartas online; pueden cambiar.'
-              : 'Del más barato al más caro. Precios de las cartas online; pueden cambiar.'
-          }
+          lede={`${dish.byUnit ? 'Ordenado por precio por unidad' : 'Del más barato al más caro'}; ordená y filtrá la tabla a tu gusto. Precios de las cartas online; pueden cambiar.`}
           action={
             <Button variant="outline" asChild>
               <Link href={searchHref}>
                 <SlidersHorizontal />
-                Filtrar y ver más
+                Ver en el buscador
               </Link>
             </Button>
           }
         />
-        {hits.length > 0 ? (
-          <OfferList hits={hits} caption={caption} context={`dish:${dish.slug}`} />
+        {rows.length > 0 ? (
+          <OfferTable rows={rows} caption={caption} fallbackSort={dish.byUnit ? 'unidad' : 'precio'} context={`dish:${dish.slug}`} />
         ) : (
           <Notice>{offers.ok ? `Todavía no vimos ${dish.name.toLowerCase()} con precio ${scope}.` : offers.error}</Notice>
         )}

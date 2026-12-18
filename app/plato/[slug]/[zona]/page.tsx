@@ -5,7 +5,7 @@ import { DishView, dishSearchHref } from '@/components/dish/dish-view';
 import { ChipList } from '@/components/layout/chip-list';
 import { SectionHeading } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
-import { dishOffers } from '@/lib/data';
+import { dishLines, dishOffers } from '@/lib/data';
 import { dishShareImage, getDish, movedDishPath } from '@/lib/dish';
 import { count, price } from '@/lib/format';
 import { montevideoBarrios, zoneBySlug, zoneLabel, zoneLocation, zonePath, zoneSlug } from '@/lib/location';
@@ -27,8 +27,9 @@ async function resolve(params: Params) {
   const dish = getDish(slug);
   const zone = dish ? await zoneBySlug(zona) : undefined;
   if (!dish || !zone) return null;
-  const offers = await dishOffers(dish, zoneLocation(zone));
-  return { dish, zone, offers };
+  const location = zoneLocation(zone);
+  const offers = await dishOffers(dish, location);
+  return { dish, zone, location, offers };
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
@@ -58,7 +59,8 @@ export default async function DishInZonePage({ params }: { params: Params }) {
     if (moved) permanentRedirect(moved);
     notFound();
   }
-  const { dish, zone, offers } = found;
+  const { dish, zone, location, offers } = found;
+  const lines = await dishLines(dish, location);
   const path = `/plato/${dish.slug}/${zoneSlug(zone)}`;
   const isBarrio = zone.kind !== 'city';
   const scope = isBarrio ? `a 2 km de ${zone.name}` : `en ${zone.name}`;
@@ -83,6 +85,7 @@ export default async function DishInZonePage({ params }: { params: Params }) {
         { name: zone.name, href: path },
       ]}
       offers={offers}
+      lines={lines}
       searchHref={dishSearchHref(dish, zoneSlug(zone))}
     >
       <section aria-label="Seguir buscando" className="mb-10 grid gap-8 md:grid-cols-2">

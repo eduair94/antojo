@@ -8,6 +8,7 @@ import { writeFile } from 'node:fs/promises';
 import { statedDiets } from '../../lib/taxonomy/diets';
 import { drinkTypeOfEntry } from '../../lib/taxonomy/drinks';
 import { UNINDEXED_CATEGORIES, hasPage, isDrinkCategory, type Classification, type DishEntry, type DishRedirects, type Rarity } from '../../lib/taxonomy/schema';
+import { queryWords as words } from '../../lib/dish-query';
 import { normalize, productKey, slugify } from '../../lib/text';
 import {
   ALIASES_FILE,
@@ -50,13 +51,6 @@ function rarityFor(labels: Rarity[], vendors: number): Rarity {
   if (vendors >= 30) return Math.min(judged, 1) as Rarity;
   if (vendors >= 12) return Math.min(judged, 2) as Rarity;
   return judged;
-}
-
-/** Words the catalog's name search should not require ("pulpo a la gallega" → pulpo, gallega). */
-const STOP_WORDS = new Set(['de', 'del', 'la', 'las', 'el', 'los', 'con', 'y', 'e', 'a', 'al', 'en', 'sin', 'para', 'por', 'o', 'u', 'x', 'promo', 'oferta', 'nuevo', 'nueva']);
-
-function words(key: string): string[] {
-  return [...new Set(key.split(' ').filter((word) => word.length >= 2 && !STOP_WORDS.has(word) && !/^\d+$/.test(word)))];
 }
 
 /** "pulpon" belongs to "pulpo", "croquetas" to "croqueta": same word or a shared 4-letter start. */

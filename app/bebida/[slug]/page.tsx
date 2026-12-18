@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { DishView, dishSearchHref } from '@/components/dish/dish-view';
 import { ChipList } from '@/components/layout/chip-list';
 import { SectionHeading } from '@/components/layout/page-header';
-import { dishByCity, dishOffers } from '@/lib/data';
+import { NATIONWIDE, dishByCity, dishLines, dishOffers } from '@/lib/data';
 import { dishShareImage, getDrink, movedDishPath } from '@/lib/dish';
 import { drinksPath } from '@/lib/dish-path';
 import { cityName, count, price } from '@/lib/format';
@@ -21,7 +21,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const drink = getDrink((await params).slug);
   if (!drink) return {};
-  const offers = await dishOffers(drink, {});
+  const offers = await dishOffers(drink, NATIONWIDE);
   const summary = offers.ok ? offers.value.summary : null;
   const numbers = summary && summary.vendors > 0 ? ` ${count(summary.vendors)} lugares en Uruguay, desde ${price(summary.min)}.` : '';
   const image = dishShareImage(drink);
@@ -44,7 +44,7 @@ export default async function DrinkPage({ params }: { params: Params }) {
     notFound();
   }
 
-  const [offers, byCity] = await Promise.all([dishOffers(drink, {}), dishByCity(drink)]);
+  const [offers, lines, byCity] = await Promise.all([dishOffers(drink, NATIONWIDE), dishLines(drink, NATIONWIDE), dishByCity(drink)]);
   const path = `/bebida/${drink.slug}`;
   const cities = byCity.ok ? byCity.value : [];
 
@@ -60,6 +60,7 @@ export default async function DrinkPage({ params }: { params: Params }) {
         { name: drink.name, href: path },
       ]}
       offers={offers}
+      lines={lines}
       searchHref={dishSearchHref(drink)}
     >
       {cities.length > 1 ? (

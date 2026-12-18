@@ -1,7 +1,9 @@
 import 'server-only';
 import { cache } from 'react';
 import { priceStats, searchProducts, type Location, type PriceChange, type PriceGroup, type PriceSummary, type ProductHit } from './catalog';
+import { acceptsDirectOrders } from './contacts';
 import { productIsDish, type Dish } from './dish';
+import type { OfferRow } from './offer-table';
 import { isDishProduct, isDrinkProduct } from './taxonomy';
 
 /** Menus older than this are not shown as current prices. */
@@ -50,29 +52,104 @@ export interface DishOffers {
 
 /** How many rows a dish query reads: enough to rank every place of a city after filtering. */
 const OFFER_POOL = 100;
+/** Lines one place adds to a dish's table: its sizes and variants, not its whole menu. */
+const LINES_PER_VENDOR = 5;
+/** Catalog pages a dish's table reads over all its searches (600 lines). */
+const MAX_LINE_PAGES = 6;
+
+type OfferSort = 'price_asc' | 'distance';
+
+/** Cheapest first (by piece for dishes sold by the unit), or nearest first. */
+function lineOrder(sort: OfferSort, byUnit: boolean): (a: ProductHit, b: ProductHit) => number {
+  if (sort === 'distance') return (a, b) => (a.vendor.distanceMeters ?? Infinity) - (b.vendor.distanceMeters ?? Infinity);
+  const value = (hit: ProductHit) => (byUnit ? (hit.product.unitPrice ?? hit.product.price!) : hit.product.price!);
+  return (a, b) => value(a) - value(b);
+}
+
+/** The first line of each place, in the order given. */
+function onePerVendor(lines: ProductHit[]): ProductHit[] {
+  const vendors = new Set<string>();
+  return lines.filter((hit) => !vendors.has(hit.vendor.id) && vendors.add(hit.vendor.id));
+}
 
 /**
- * Places that sell a dish in a location. Curated dishes keep the catalog's
- * own price statistics; classifier dishes count only the rows that classify
- * as that dish, so the numbers and the list always agree.
+ * Every line of a dish in a location: up to five per place (sizes and
+ * variants), from each of the dish's searches, without repeats, cheapest
+ * first. Each search reads its first page; the pages left go to the searches
+ * that have more. This is what the dish page's table lists.
  */
-export const dishOffers = cache(async (dish: Dish, location: Location, sort: 'price_asc' | 'distance' = 'price_asc'): Promise<Result<DishOffers>> =>
+export const dishLines = cache(async (dish: Dish, location: Location): Promise<Result<ProductHit[]>> =>
   attempt(async () => {
-    const filters = dishFilters(dish, location);
-    const order = sort === 'price_asc' && dish.byUnit ? 'unit_price_asc' : sort;
-    const [search, stats] = await Promise.all([searchProducts({ ...filters, perVendor: 1, sort: order, limit: OFFER_POOL }), dish.curated ? priceStats(filters) : null]);
-    const hits = dishHits(dish, search.items);
-    return { hits, summary: stats ? stats.overall : summarize(hits) };
+    const sort = dish.byUnit ? 'unit_price_asc' : 'price_asc';
+    const read = (q: string, page: number) => searchProducts({ ...dishFilters(dish, location, q), perVendor: LINES_PER_VENDOR, sort, limit: OFFER_POOL, page });
+    const firsts = await Promise.all(dish.queries.map((q) => read(q, 1)));
+    const items = firsts.flatMap((search) => search.items);
+    let budget = MAX_LINE_PAGES - firsts.length;
+    for (const [index, first] of firsts.entries()) {
+      let last = first;
+      for (let page = 2; budget > 0 && last.items.length === OFFER_POOL; page++, budget--) {
+        last = await read(dish.queries[index], page);
+        items.push(...last.items);
+      }
+    }
+    const keys = new Set<string>();
+    const lines = dishHits(dish, items).filter((hit) => {
+      const key = `${hit.vendor.id}|${hit.product.id}`;
+      return !keys.has(key) && keys.add(key);
+    });
+    return lines.sort(lineOrder('price_asc', dish.byUnit));
   }),
 );
 
-function dishFilters(dish: Dish, location: Location) {
-  return { q: dish.query, match: 'name' as const, exclude: dish.exclude, ...location };
+/**
+ * Places that sell a dish in a location, one row each. Curated dishes keep
+ * the catalog's own price statistics over their hand-written query;
+ * classifier dishes are read with their own searches (dishLines) and count
+ * only the rows that classify as that dish, so the numbers and the list agree.
+ */
+export const dishOffers = cache(async (dish: Dish, location: Location, sort: OfferSort = 'price_asc'): Promise<Result<DishOffers>> => {
+  if (!dish.curated) {
+    const lines = await dishLines(dish, location);
+    if (!lines.ok) return lines;
+    const hits = onePerVendor([...lines.value].sort(lineOrder(sort, dish.byUnit)));
+    return { ok: true, value: { hits, summary: summarize(hits) } };
+  }
+  return attempt(async () => {
+    const filters = dishFilters(dish, location, dish.query);
+    const order = sort === 'price_asc' && dish.byUnit ? 'unit_price_asc' : sort;
+    const [search, stats] = await Promise.all([searchProducts({ ...filters, perVendor: 1, sort: order, limit: OFFER_POOL }), priceStats(filters)]);
+    return { hits: dishHits(dish, search.items), summary: stats.overall };
+  });
+});
+
+function dishFilters(dish: Dish, location: Location, q: string) {
+  return { q, match: 'name' as const, exclude: dish.exclude, ...location };
 }
 
 /** The rows of a dish search that really are the dish (or drink). */
 function dishHits(dish: Dish, items: ProductHit[]): ProductHit[] {
   return onlyPriced(items, { drinks: dish.drinkType !== null }).filter((hit) => productIsDish(dish, hit.product.name));
+}
+
+/** Table rows as the browser needs them (lib/offer-table.ts): no descriptions, direct orders worked out here. */
+export function offerRows(lines: ProductHit[]): OfferRow[] {
+  return lines.map(({ product, vendor }) => ({
+    key: `${vendor.id}-${product.id}`,
+    vendorId: vendor.id,
+    vendor: vendor.name,
+    product: product.name,
+    price: product.price!,
+    originalPrice: product.originalPrice != null && product.originalPrice > product.price! ? product.originalPrice : null,
+    units: product.units && product.units > 1 ? product.units : null,
+    unitPrice: product.units && product.units > 1 ? (product.unitPrice ?? null) : null,
+    image: product.image,
+    observedAt: product.observedAt,
+    street: vendor.address?.street ?? null,
+    distanceMeters: vendor.distanceMeters,
+    city: vendor.city,
+    rating: vendor.rating && vendor.ratingCount ? vendor.rating : null,
+    direct: acceptsDirectOrders(vendor),
+  }));
 }
 
 /** Pages of 100 read at most by everyOffer: 500 places, more than any dish has in one city. */
@@ -87,7 +164,13 @@ export const everyOffer = cache(async (dish: Dish, location: Location): Promise<
   attempt(async () => {
     const items: ProductHit[] = [];
     for (let page = 1; page <= MAX_OFFER_PAGES; page++) {
-      const search = await searchProducts({ ...dishFilters(dish, location), perVendor: 1, sort: dish.byUnit ? 'unit_price_asc' : 'price_asc', limit: OFFER_POOL, page });
+      const search = await searchProducts({
+        ...dishFilters(dish, location, dish.query),
+        perVendor: 1,
+        sort: dish.byUnit ? 'unit_price_asc' : 'price_asc',
+        limit: OFFER_POOL,
+        page,
+      });
       items.push(...search.items);
       if (search.items.length < OFFER_POOL) break;
     }
@@ -96,18 +179,29 @@ export const everyOffer = cache(async (dish: Dish, location: Location): Promise<
 );
 
 /** Price summary of a dish in a place; null when the catalog cannot answer. */
-export const dishSummary = cache(async (dish: Dish, location: Location = {}): Promise<PriceSummary | null> => {
+export const dishSummary = cache(async (dish: Dish, location: Location = NATIONWIDE): Promise<PriceSummary | null> => {
   const answer = await dishOffers(dish, location);
   return answer.ok ? answer.value.summary : null;
 });
 
+/** Every city at once, for nationwide reads (one object, so React's cache can share the answer). */
+export const NATIONWIDE: Location = {};
+
 /** Price summary of a dish in every city that sells it, most places first. */
-export const dishByCity = cache(async (dish: Dish): Promise<Result<PriceGroup[]>> =>
-  attempt(async () => {
+export const dishByCity = cache(async (dish: Dish): Promise<Result<PriceGroup[]>> => {
+  if (!dish.curated) {
+    // Classifier dishes: grouped from their own rows, so a broad word does not count other dishes.
+    const offers = await dishOffers(dish, NATIONWIDE);
+    if (!offers.ok) return offers;
+    const byCity = new Map<string, ProductHit[]>();
+    for (const hit of offers.value.hits) if (hit.vendor.city) byCity.set(hit.vendor.city, [...(byCity.get(hit.vendor.city) ?? []), hit]);
+    return { ok: true, value: [...byCity].map(([city, hits]) => ({ city, ...summarize(hits) })).sort((a, b) => b.vendors - a.vendors) };
+  }
+  return attempt(async () => {
     const { groups } = await priceStats({ q: dish.query, match: 'name', exclude: dish.exclude }, 'city');
     return groups.filter((group) => group.city && group.vendors > 0).sort((a, b) => b.vendors - a.vendors);
-  }),
-);
+  });
+});
 
 /**
  * Price changes worth showing. A change needs a dated previous reading (many

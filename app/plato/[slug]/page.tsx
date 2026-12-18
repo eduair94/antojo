@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { DishView, dishSearchHref } from '@/components/dish/dish-view';
 import { ChipList } from '@/components/layout/chip-list';
 import { SectionHeading } from '@/components/layout/page-header';
-import { dishByCity, dishOffers } from '@/lib/data';
+import { NATIONWIDE, dishByCity, dishLines, dishOffers } from '@/lib/data';
 import { curatedDishes, dishShareImage, getDish, getDrink, movedDishPath } from '@/lib/dish';
 import { cityName, count, price } from '@/lib/format';
 import { montevideoBarrios, zoneSlug } from '@/lib/location';
@@ -22,7 +22,7 @@ type Params = Promise<{ slug: string }>;
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const dish = getDish((await params).slug);
   if (!dish) return {};
-  const offers = await dishOffers(dish, {});
+  const offers = await dishOffers(dish, NATIONWIDE);
   const summary = offers.ok ? offers.value.summary : null;
   const numbers = summary && summary.vendors > 0 ? ` ${count(summary.vendors)} lugares en Uruguay, desde ${price(summary.min)}.` : '';
   const image = dishShareImage(dish);
@@ -48,7 +48,8 @@ export default async function DishPage({ params }: { params: Params }) {
   // dishes are sold in a handful of places, so the whole country is shown.
   const local = dish.curated && dish.rarity < 2;
   const scope = local ? 'en Montevideo' : 'en Uruguay';
-  const [offers, byCity, barrios] = await Promise.all([dishOffers(dish, local ? MONTEVIDEO : {}), dishByCity(dish), local ? montevideoBarrios() : []]);
+  const location = local ? MONTEVIDEO : NATIONWIDE;
+  const [offers, lines, byCity, barrios] = await Promise.all([dishOffers(dish, location), dishLines(dish, location), dishByCity(dish), local ? montevideoBarrios() : []]);
   const path = `/plato/${dish.slug}`;
   const cities = byCity.ok ? byCity.value : [];
 
@@ -63,6 +64,7 @@ export default async function DishPage({ params }: { params: Params }) {
         { name: dish.name, href: path },
       ]}
       offers={offers}
+      lines={lines}
       searchHref={dishSearchHref(dish, local ? 'montevideo' : undefined)}
     >
       {cities.length > 1 ? (

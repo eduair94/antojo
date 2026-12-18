@@ -1,7 +1,8 @@
 import 'server-only';
 import type { ExplorerDish } from './dish-filter';
 import { CURATED, curatedDish, dishImage, type CuratedDish } from './dishes';
-import { dishRedirect, isDishProduct, taxonomyDish, taxonomyDishes } from './taxonomy';
+import { dishQueries } from './dish-query';
+import { catalogWordFrequency, dishRedirect, isDishProduct, taxonomyDish, taxonomyDishes } from './taxonomy';
 import { hasPage, isDrinkCategory, type CategorySlug, type CuisineSlug, type DietSlug, type DishEntry, type DrinkTypeSlug, type Rarity } from './taxonomy/schema';
 import { productKey } from './text';
 
@@ -14,8 +15,13 @@ import { productKey } from './text';
 export interface Dish {
   slug: string;
   name: string;
-  /** Name search sent to the catalog. */
+  /** Name search for links to /buscar and city statistics: the first of `queries`. */
   query: string;
+  /**
+   * Name searches that together find the dish's rows (see dishQueries).
+   * Curated dishes have their one hand-written query.
+   */
+  queries: string[];
   summary: string;
   category: CategorySlug;
   cuisine: CuisineSlug;
@@ -52,6 +58,7 @@ function fromCurated(curated: CuratedDish, entry: DishEntry | undefined): Dish {
     slug: curated.slug,
     name: curated.name,
     query: curated.query,
+    queries: [curated.query],
     summary: curated.summary,
     category: curated.category,
     cuisine: curated.cuisine,
@@ -71,10 +78,12 @@ function fromCurated(curated: CuratedDish, entry: DishEntry | undefined): Dish {
 }
 
 function fromEntry(entry: DishEntry): Dish {
+  const queries = dishQueries(entry.names, catalogWordFrequency(), entry.query);
   return {
     slug: entry.slug,
     name: entry.name,
-    query: entry.query,
+    query: queries[0],
+    queries,
     summary: entry.summary,
     category: entry.category,
     cuisine: entry.cuisine,
