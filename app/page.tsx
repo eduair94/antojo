@@ -1,4 +1,5 @@
 import { ArrowRight, Sparkles } from 'lucide-react';
+import { CollapsibleRow } from '@/components/layout/collapsible-row';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { DishRail } from '@/components/dish/dish-rail';
@@ -75,11 +76,11 @@ export default async function Home() {
         <SearchBox size="lg" className="mt-6 max-w-2xl" />
         <div className="mt-5">
           <p className="mb-2 text-sm text-primary-foreground/70">Lo más buscado</p>
-          <ul className="pill-row">
+          <CollapsibleRow label="Lo más buscado">
             {POPULAR.map((slug) => curated.find((dish) => dish.slug === slug))
               .filter((dish) => dish !== undefined)
               .map((dish) => (
-                <li key={dish.slug} className="shrink-0 snap-start">
+                <li key={dish.slug}>
                   <Link
                     href={`/plato/${dish.slug}`}
                     className="inline-flex h-10 items-center rounded-full border whitespace-nowrap border-primary-foreground/25 px-4 text-sm font-medium transition-colors hover:bg-primary-foreground/10 focus-visible:ring-3 focus-visible:ring-primary-foreground/50 focus-visible:outline-none"
@@ -88,7 +89,7 @@ export default async function Home() {
                   </Link>
                 </li>
               ))}
-          </ul>
+          </CollapsibleRow>
         </div>
       </section>
 

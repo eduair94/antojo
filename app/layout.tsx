@@ -37,6 +37,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es-UY" className={`${display.variable} ${serif.variable} ${sans.variable}`}>
       <body className="min-h-dvh pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
+        {/* Folded pill rows (CollapsibleRow) unfold only with JavaScript: without it, show them whole. */}
+        <noscript>
+          <style>{'.collapsible-row{max-height:none!important;overflow:visible!important}.collapsible-row-toggle{display:none!important}'}</style>
+        </noscript>
         <a
           href="#contenido"
           className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"

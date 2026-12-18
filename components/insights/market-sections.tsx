@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { CollapsibleRow } from '@/components/layout/collapsible-row';
 import { Notice, SectionHeading, Stat } from '@/components/layout/page-header';
 import type { Result } from '@/lib/data';
 import { count, monthYear, percent, price, seen } from '@/lib/format';
@@ -60,10 +61,10 @@ function Section({ id, title, lede, action, children }: { id: SectionId; title: 
   );
 }
 
-/** Jump links to every section, one sideways row on phones. */
+/** Jump links to every section, folded to one line on narrow screens. */
 export function SectionLinks() {
   return (
-    <nav aria-label="Secciones de la página" className="pill-row">
+    <CollapsibleRow as="nav" label="Secciones de la página">
       {MARKET_SECTIONS.map(([id, label]) => (
         <a
           key={id}
@@ -73,7 +74,7 @@ export function SectionLinks() {
           {label}
         </a>
       ))}
-    </nav>
+    </CollapsibleRow>
   );
 }
 

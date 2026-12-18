@@ -3,6 +3,7 @@
 import { Search } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { GalleryRoot, GalleryThumb, type GalleryPhoto } from '@/components/gallery/photo-gallery';
+import { CollapsibleRow } from '@/components/layout/collapsible-row';
 import { Input } from '@/components/ui/input';
 import { track } from '@/lib/analytics';
 import { amount, perUnit, price, thumbnail } from '@/lib/format';
@@ -76,16 +77,20 @@ export function MenuBrowser({ vendorId, vendorName, sections }: { vendorId: stri
           />
         </div>
         {!needle && sections.length > 1 ? (
-          <nav aria-label="Secciones de la carta" className="-mx-4 overflow-x-auto overflow-y-hidden overscroll-x-contain px-4">
-            <ul className="flex gap-2 pb-1">
+          // Folded to one line and unfolded on demand: the bar is sticky, so the open list scrolls inside it.
+          <nav aria-label="Secciones de la carta">
+            <CollapsibleRow label="Secciones de la carta" itemHeight="2rem" closeOnSelect openClassName="max-h-[45vh] overflow-y-auto">
               {sections.map(([name]) => (
-                <li key={name} className="shrink-0">
-                  <a href={`#s-${slugify(name)}`} className="inline-flex h-8 items-center rounded-full border border-border bg-card px-3 text-sm whitespace-nowrap hover:bg-muted">
-                    {name}
+                <li key={name} className="max-w-full min-w-0">
+                  <a
+                    href={`#s-${slugify(name)}`}
+                    className="inline-flex h-8 max-w-full items-center rounded-full border border-border bg-card px-3 text-sm hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                  >
+                    <span className="truncate">{name}</span>
                   </a>
                 </li>
               ))}
-            </ul>
+            </CollapsibleRow>
           </nav>
         ) : null}
         <p className="sr-only" role="status">

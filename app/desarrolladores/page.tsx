@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { CollapsibleRow } from '@/components/layout/collapsible-row';
 import Link from 'next/link';
 import { CodeSnippet } from '@/components/developers/code-snippet';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
@@ -59,7 +60,7 @@ export default async function DevelopersPage() {
           totals.ok ? ` Hoy: ${count(totals.value.products)} productos con precio de ${count(totals.value.vendorsWithMenu)} cartas.` : ''
         }`}
       >
-        <nav aria-label="En esta página" className="pill-row flex gap-2 overflow-x-auto pt-1">
+        <CollapsibleRow as="nav" label="En esta página" className="pt-1">
           {JUMPS.map((jump) => (
             <a
               key={jump.href}
@@ -69,7 +70,7 @@ export default async function DevelopersPage() {
               {jump.label}
             </a>
           ))}
-        </nav>
+        </CollapsibleRow>
       </PageHeader>
 
       <section aria-labelledby="mcp" className="mb-14 scroll-mt-24">

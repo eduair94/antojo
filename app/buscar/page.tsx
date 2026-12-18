@@ -203,7 +203,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               orden: state.orden,
             }}
           />
-          <div className="flex items-center gap-2">
+          <div className="flex items-start gap-2">
             <FilterSheet active={filters.length}>
               <SearchFilters {...formProps} idPrefix="m-" />
             </FilterSheet>

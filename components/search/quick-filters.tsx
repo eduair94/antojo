@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react';
 import Link from 'next/link';
 import { DeliveryPill } from '@/components/address/delivery-pill';
+import { CollapsibleRow } from '@/components/layout/collapsible-row';
 import { QUICK_MAX_PRICES, searchHref, type SearchState } from '@/lib/search';
 import { pillClass } from './pill';
 
@@ -12,7 +13,7 @@ interface Pill {
 
 /**
  * One-tap filters above the results, as the delivery apps show them: a row
- * that scrolls sideways on phones. Each pill is a link that toggles one
+ * that wraps and folds to one line (never scrolls sideways). Each pill is a link that toggles one
  * parameter, so they work without JavaScript and keep every other filter.
  */
 export function QuickFilters({ state }: { state: SearchState }) {
@@ -24,20 +25,19 @@ export function QuickFilters({ state }: { state: SearchState }) {
     { label: 'Con foto', href: searchHref(state, { foto: !state.foto }), active: state.foto },
     { label: 'Pedido directo', href: searchHref(state, { directo: !state.directo }), active: state.directo },
   ];
-  // Not `pill-row`: this row starts after the Filtros button, so it only bleeds to the right edge.
   return (
-    <ul aria-label="Filtros rápidos" className="no-scrollbar -mr-4 flex snap-x gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain pr-4 pb-1 sm:mr-0 sm:flex-wrap sm:pr-0">
-      <li className="shrink-0 snap-start">
+    <CollapsibleRow label="Filtros rápidos">
+      <li>
         <DeliveryPill state={state} />
       </li>
       {pills.map((pill) => (
-        <li key={pill.label} className="shrink-0 snap-start">
+        <li key={pill.label}>
           <Link href={pill.href} aria-pressed={pill.active} scroll={false} className={pillClass(pill.active)}>
             {pill.active ? <Check className="size-4" aria-hidden="true" /> : null}
             {pill.label}
           </Link>
         </li>
       ))}
-    </ul>
+    </CollapsibleRow>
   );
 }

@@ -4,6 +4,7 @@ import { SlidersHorizontal, X } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { CollapsibleRow } from '@/components/layout/collapsible-row';
 import { LoadMore } from '@/components/layout/load-more';
 import { EASE_OUT } from '@/components/motion/reveal';
 import { Button } from '@/components/ui/button';
@@ -44,7 +45,7 @@ function Pill({ active, onClick, children }: { active: boolean; onClick: () => v
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        'inline-flex h-10 shrink-0 snap-start items-center gap-1.5 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
+        'inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
         active ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card hover:border-primary/40 hover:bg-muted',
       )}
     >
@@ -154,7 +155,7 @@ export function DishExplorer({
         </div>
 
         {mixed ? (
-          <div role="group" aria-label="Platos o bebidas" className="pill-row">
+          <CollapsibleRow as="div" role="group" label="Platos o bebidas">
             <Pill active={!filters.que} onClick={() => update({ que: undefined })}>
               Todo
             </Pill>
@@ -168,11 +169,11 @@ export function DishExplorer({
                 {EXPLORER_KINDS[value]}
               </Pill>
             ))}
-          </div>
+          </CollapsibleRow>
         ) : null}
 
         {!hide.includes('bebida') && drinkTypes.length > 1 && filters.que !== 'platos' ? (
-          <div role="group" aria-label="Tipo de bebida" className="pill-row">
+          <CollapsibleRow as="div" role="group" label="Tipo de bebida">
             <Pill active={!filters.bebida} onClick={() => update({ bebida: undefined })}>
               {mixed ? 'Todas las bebidas' : 'Todas'}
             </Pill>
@@ -182,11 +183,11 @@ export function DishExplorer({
                 <span className={cn('tabular text-xs', filters.bebida === value ? 'text-primary-foreground/80' : 'text-muted-foreground')}>{total}</span>
               </Pill>
             ))}
-          </div>
+          </CollapsibleRow>
         ) : null}
 
         {!hide.includes('rareza') && rarities.length > 1 ? (
-          <div role="group" aria-label="Rareza" className="pill-row">
+          <CollapsibleRow as="div" role="group" label="Rareza">
             <Pill active={!filters.rareza} onClick={() => update({ rareza: undefined })}>
               Todos
             </Pill>
@@ -195,12 +196,12 @@ export function DishExplorer({
                 {EXPLORER_RARITIES[value]}
               </Pill>
             ))}
-          </div>
+          </CollapsibleRow>
         ) : null}
 
         {/* Drinks show no cuisine: the row would only narrow them by accident. */}
         {!hide.includes('cocina') && cuisines.length > 1 && filters.que !== 'bebidas' ? (
-          <div role="group" aria-label="Cocina" className="pill-row">
+          <CollapsibleRow as="div" role="group" label="Cocina">
             <Pill active={!filters.cocina} onClick={() => update({ cocina: undefined })}>
               Todas las cocinas
             </Pill>
@@ -210,7 +211,7 @@ export function DishExplorer({
                 <span className={cn('tabular text-xs', filters.cocina === value ? 'text-primary-foreground/80' : 'text-muted-foreground')}>{total}</span>
               </Pill>
             ))}
-          </div>
+          </CollapsibleRow>
         ) : null}
 
         <AnimatePresence initial={false}>
