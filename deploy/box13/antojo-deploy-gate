@@ -123,7 +123,12 @@ build_release() {
     set -a; . "$1"; [ -r "$2" ] && . "$2"; set +a
     export GIT_COMMIT="$3" NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=--max-old-space-size=4096
     cd "$4"
-    npm ci --no-audit --no-fund --loglevel=error
+    # The registry is slow and sometimes resets from this box: reuse the cache, retry.
+    for try in 1 2 3; do
+      npm ci --prefer-offline --fetch-retries=5 --fetch-retry-mintimeout=20000 --no-audit --no-fund --loglevel=error && break
+      [ "$try" = 3 ] && exit 1
+      sleep 15
+    done
     npm run build
     cp -a public .next/standalone/public
     cp -a .next/static .next/standalone/.next/static
