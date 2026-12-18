@@ -1,6 +1,6 @@
 # Antojo on box13
 
-Production for `antojo.cambio-uruguay.com` since 2026-12-18 (it was on Vercel until then).
+Production for `antojo.cambio-uruguay.com` since 2026-12-18 (it was on Vercel until then; DNS moved to the tunnel the same day, the Vercel project is no longer used).
 
 ## How a change reaches the site
 

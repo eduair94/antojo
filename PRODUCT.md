@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Pinned by the owner (2026-12-16): Next.js (SSR/ISR, SEO first) with Tailwind CSS v4 and shadcn/ui (Radix) themed with the Antojo palette, chosen so the code stays scalable and easy for AI agents to edit. Mobile responsive. Data comes server-side from the catalog API (`https://menuapi.digitalshopuy.com`, never exposed to the browser). A low-cost AI pass (Claude Haiku) labels every menu product with dish, type, cuisine and rarity. Hosting: Vercel (Git integration from the public GitHub repo) at `antojo.cambio-uruguay.com`.
+Pinned by the owner (2026-12-16): Next.js (SSR/ISR, SEO first) with Tailwind CSS v4 and shadcn/ui (Radix) themed with the Antojo palette, chosen so the code stays scalable and easy for AI agents to edit. Mobile responsive. Data comes server-side from the catalog API (`https://menuapi.digitalshopuy.com`, never exposed to the browser). A low-cost AI pass (Claude Haiku) labels every menu product with dish, type, cuisine and rarity. Hosting: box13 (the owner's VPS) behind a Cloudflare Tunnel at `antojo.cambio-uruguay.com`, deployed by GitHub Actions on every push to main (`deploy/box13/README.md`; Vercel until 2026-12-18).
 
 ## Users
 

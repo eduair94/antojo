@@ -6,10 +6,10 @@ const config: NextConfig = {
   output: 'standalone',
   env: {
     // Analytics, Clarity and Sentry run on the production deployment only (lib/site.ts TRACKING_ENABLED).
-    // The deploy gate builds with DEPLOY_ENV=production; VERCEL_ENV covers the old host until the cutover.
-    NEXT_PUBLIC_DEPLOY_ENV: process.env.DEPLOY_ENV ?? process.env.VERCEL_ENV ?? '',
+    // The deploy gate builds with DEPLOY_ENV=production (deploy/box13/production.env).
+    NEXT_PUBLIC_DEPLOY_ENV: process.env.DEPLOY_ENV ?? '',
     // The commit this build came from, served by /api/health so a deploy can tell it is live.
-    ANTOJO_COMMIT: process.env.GIT_COMMIT ?? process.env.VERCEL_GIT_COMMIT_SHA ?? '',
+    ANTOJO_COMMIT: process.env.GIT_COMMIT ?? '',
   },
   // Do not write AGENTS.md on `next dev`.
   agentRules: false,
