@@ -18,6 +18,7 @@ import { DishBadges } from './dish-badges';
 import { DishGrid } from './dish-card';
 import { OfferList } from './offer-list';
 import { PhotoStrip } from './photo-strip';
+import { AdSlot } from '@/components/ads/ad-slot';
 
 interface Props {
   dish: Dish;
@@ -162,6 +163,8 @@ export function DishView({ dish, place, scope, path, crumbs, offers, searchHref,
         </section>
       ) : null}
 
+      <AdSlot kind="display" />
+
       {children}
 
       {related.length > 0 ? (
@@ -181,6 +184,8 @@ export function DishView({ dish, place, scope, path, crumbs, offers, searchHref,
           <DishGrid dishes={related} />
         </section>
       ) : null}
+
+      <AdSlot kind="multiplex" />
     </>
   );
 }

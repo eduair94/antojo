@@ -22,6 +22,7 @@ import { bySection } from '@/lib/menu';
 import { weeklyHours } from '@/lib/opening';
 import { hoursRows, placePath } from '@/lib/places';
 import { absolute } from '@/lib/site';
+import { AdSlot } from '@/components/ads/ad-slot';
 
 export const revalidate = 1800;
 
@@ -248,6 +249,8 @@ export default async function VendorPage({ params }: { params: Params }) {
           <ChangeList items={priceMoves} label="Cambios de precio de este local" showVendor={false} />
         </section>
       ) : null}
+
+      <AdSlot kind="multiplex" />
     </>
   );
 }

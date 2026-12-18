@@ -169,3 +169,8 @@
     --header-h: 6.8125rem; /* main row + sections row */
   }
 }
+
+/* A manual AdSense unit that AdSense leaves empty takes no room (components/ads/ad-slot.tsx). */
+.ad-slot:has(ins[data-ad-status='unfilled']) {
+  display: none;
+}

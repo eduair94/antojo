@@ -15,6 +15,7 @@ import { countPagesBy, curatedDishes, getDish, showcaseRare } from '@/lib/dish';
 import { count } from '@/lib/format';
 import { SITE, absolute } from '@/lib/site';
 import { CATEGORIES, CUISINES, NON_DISH_CATEGORIES } from '@/lib/taxonomy/schema';
+import { AdSlot } from '@/components/ads/ad-slot';
 
 export const revalidate = 1800;
 
@@ -135,6 +136,8 @@ export default async function Home() {
           <Notice>{offers.ok ? 'Todavía no hay precios recientes para este plato.' : offers.error}</Notice>
         )}
       </section>
+
+      <AdSlot kind="display" className="mt-0 mb-12" />
 
       <section aria-labelledby="clasicos" className="mb-12">
         <SectionHeading

@@ -20,6 +20,7 @@ import { bySection } from '@/lib/menu';
 import { weeklyHours } from '@/lib/opening';
 import { hoursRows, kindInfo, placeIdFromSlug, placePath } from '@/lib/places';
 import { absolute } from '@/lib/site';
+import { AdSlot } from '@/components/ads/ad-slot';
 
 export const revalidate = 1800;
 
@@ -301,6 +302,8 @@ export default async function PlacePage({ params }: { params: Params }) {
           <PlaceList places={neighbours} caption={`Lugares cerca de ${detail.name}`} />
         </section>
       ) : null}
+
+      <AdSlot kind="multiplex" />
     </>
   );
 }

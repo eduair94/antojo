@@ -10,9 +10,12 @@ export const SITE = {
   /**
    * Google AdSense publisher of cambio-uruguay.com. Antojo is its subdomain, so
    * the approved site and its ads.txt already cover it (public/ads.txt repeats
-   * the line). Auto ads follow that site's settings in the AdSense console.
+   * the line). Auto ads follow that site's settings in the AdSense console; the
+   * manual units below add fixed places on the busiest pages.
    */
   adsenseClient: 'ca-pub-7038674901615097',
+  /** Manual units of that publisher made for Antojo (components/ads/ad-slot.tsx). */
+  adSlots: { display: '1304294919', multiplex: '1782486264' },
 } as const;
 
 /**

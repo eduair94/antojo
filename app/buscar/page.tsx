@@ -24,6 +24,7 @@ import { dishPath } from '@/lib/dish-path';
 import { dishOfProduct, findDishes, spellingSuggestion } from '@/lib/taxonomy';
 import { statedDiets } from '@/lib/taxonomy/diets';
 import type { Rarity } from '@/lib/taxonomy/schema';
+import { AdSlot } from '@/components/ads/ad-slot';
 
 const PAGE_SIZE = 20;
 /** Rows read when the dish filters run after the search (they cannot be paged by the catalog). */
@@ -306,6 +307,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             {suggestedDishes.length > 0 ? <DishGrid dishes={suggestedDishes} /> : null}
           </section>
         ) : null}
+
+        <AdSlot kind="display" className="mt-0" />
 
         {state.q ? cartas : null}
 
