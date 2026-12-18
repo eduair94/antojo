@@ -86,11 +86,13 @@ read_secrets() {
   tmp=$(mktemp "$ETC/.secrets.XXXXXX")
   while IFS= read -r -t 10 line || [ -n "${line:-}" ]; do
     if [[ $line =~ ^([A-Z0-9_]+)=(.*)$ ]]; then
-      if [[ ${BASH_REMATCH[1]} =~ $SECRET_KEYS ]]; then
-        printf '%s=%s\n' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" >>"$tmp"
+      # Copy the groups first: the next =~ replaces BASH_REMATCH.
+      local name=${BASH_REMATCH[1]} value=${BASH_REMATCH[2]}
+      if [[ $name =~ $SECRET_KEYS ]]; then
+        printf '%s=%s\n' "$name" "$value" >>"$tmp"
         count=$((count + 1))
       else
-        note "ignored setting ${BASH_REMATCH[1]}"
+        note "ignored setting $name"
       fi
     fi
     line=
