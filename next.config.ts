@@ -2,9 +2,15 @@ import type { NextConfig } from 'next';
 
 const config: NextConfig = {
   poweredByHeader: false,
-  // Analytics, Clarity and Sentry run on the production deployment only (lib/site.ts TRACKING_ENABLED).
-  // VERCEL_ENV exists at build time on Vercel; inlining it makes the check work in the browser too.
-  env: { NEXT_PUBLIC_VERCEL_ENV: process.env.VERCEL_ENV ?? '' },
+  // Self-hosted on box13 (deploy/box13/README.md): server.js plus only the files it needs.
+  output: 'standalone',
+  env: {
+    // Analytics, Clarity and Sentry run on the production deployment only (lib/site.ts TRACKING_ENABLED).
+    // The deploy gate builds with DEPLOY_ENV=production; VERCEL_ENV covers the old host until the cutover.
+    NEXT_PUBLIC_DEPLOY_ENV: process.env.DEPLOY_ENV ?? process.env.VERCEL_ENV ?? '',
+    // The commit this build came from, served by /api/health so a deploy can tell it is live.
+    ANTOJO_COMMIT: process.env.GIT_COMMIT ?? process.env.VERCEL_GIT_COMMIT_SHA ?? '',
+  },
   // Do not write AGENTS.md on `next dev`.
   agentRules: false,
   // Pages wait out the catalog's rate limit during the build instead of failing.

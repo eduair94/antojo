@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import { addressStore } from '@/components/address/address-store';
 import { EMPTY_BOOK, parseBook, resolveSync, toStored, type AddressBook } from '@/lib/addresses';
+import { track } from '@/lib/analytics';
 import { loadFirebase, type FirebaseServices } from './firebase';
 
 /**
@@ -142,6 +143,7 @@ export async function signIn() {
     const provider = new services.authModule.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
     await services.authModule.signInWithPopup(services.auth, provider);
+    track({ name: 'login', params: { method: 'google' } });
   } catch (error) {
     const code = (error as { code?: string }).code ?? '';
     const quiet = code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request';

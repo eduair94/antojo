@@ -3,3 +3,5 @@
 *.jpg binary
 *.webp binary
 *.ttf binary
+# Scripts and units run on Linux (deploy/box13): never check them out with CRLF.
+deploy/box13/* text eol=lf

@@ -1,11 +1,10 @@
 'use client';
 
-import { Analytics as VercelAnalytics } from '@vercel/analytics/next';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
 import { withoutCoordinates } from '@/lib/tracking-url';
 
-/** Reports every page view, including client-side navigations, to Vercel and GA4. */
+/** Reports every page view, including client-side navigations, to GA4. */
 export function PageViews({ gaId }: { gaId?: string }) {
   const pathname = usePathname();
   const search = useSearchParams().toString();
@@ -21,5 +20,5 @@ export function PageViews({ gaId }: { gaId?: string }) {
     }
   }, [gaId, pathname, search]);
 
-  return <VercelAnalytics beforeSend={(event) => ({ ...event, url: withoutCoordinates(event.url) })} />;
+  return null;
 }

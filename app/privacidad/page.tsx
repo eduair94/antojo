@@ -42,8 +42,9 @@ export default function PrivacyPage() {
         <section aria-labelledby="medicion" className="space-y-3">
           <SectionHeading id="medicion" title="Estadísticas de uso" />
           <p>
-            Contamos visitas y búsquedas con Vercel Web Analytics, que no usa cookies, y en algunos casos con Google Analytics. Sirven para saber qué platos se buscan y qué páginas
-            mejorar.
+            Contamos visitas y búsquedas con Google Analytics, y Microsoft Clarity graba cómo se usa el sitio (clics, desplazamiento, sin lo que escribís en los campos) para
+            encontrar lo que confunde. Los errores del sitio llegan a Sentry. Ninguno recibe la ubicación de tu dirección de entrega: la sacamos de los enlaces antes de medir y
+            Clarity no graba las páginas que la incluyen. Sirven para saber qué platos se buscan y qué páginas mejorar.
           </p>
         </section>
 

@@ -39,7 +39,7 @@ Read `README.md` for what the site is and how it runs. This file is the short li
 
 ## Analytics
 
-- Events are typed in `lib/analytics.ts`; add a new one there before using it. Never send coordinates, free text other than the search term, or personal data.
+- Events are typed in `lib/analytics.ts`; add a new one there before using it. `track()` sends each to GA4 and to Clarity (`sendToClarity`: a custom event per name, `search_term`/`search_empty` session tags, `upgrade` on the key events `outbound_menu`, `outbound_place`, `direct_contact`). Never send coordinates, free text other than the search term, or personal data.
 - GA4 (property 570901392), Clarity (`zus8dq3vz3`) and Sentry (`eduardo-vn/antojo`) ids live in `lib/site.ts` `TRACKING` and load only when `TRACKING_ENABLED` (production deployment). Any URL sent to them goes through `withoutCoordinates` (`lib/tracking-url.ts`); `ClarityRecorder` stops recording before the URL gains `lat`/`lng`; Sentry events and breadcrumbs pass `lib/sentry-scrub.ts`. GA4's enhanced measurement has history page views off: `PageViews` sends them, without coordinates.
 
 ## Taxonomy
@@ -60,3 +60,8 @@ npm run format:check && npm run typecheck && npm test && npm run build
 ```
 
 The build must pass without `CATALOG_API_KEY` (CI has none). Update `README.md` and this file when you add a route, a folder or a convention.
+
+## Deploy (owner rule: production only through CI)
+
+- Production runs on box13 (`deploy/box13/README.md`), not Vercel. A push to `main` that passes CI is deployed by the `deploy` job through `deploy/box13/antojo-deploy-gate` (the CI key can run nothing else). Never build, copy files, restart the service or edit `/etc/antojo` on the server by hand; to undo a change, `git revert` and push.
+- The build runs with `deploy/box13/production.env` (non-secret settings, committed) and the repository secret `CATALOG_API_KEY`. A new non-secret setting goes in that file; a new secret needs the gate's `SECRET_KEYS`, a repository secret and the Deploy step.

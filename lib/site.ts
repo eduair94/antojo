@@ -29,8 +29,8 @@ export const TRACKING = {
   sentryDsn: 'https://cfbea32fe778549f6dd5048fdfbad952@o565953.ingest.us.sentry.io/4512620350537728',
 } as const;
 
-/** True on the production deployment only (Vercel exposes NEXT_PUBLIC_VERCEL_ENV to the browser and the server). */
-export const TRACKING_ENABLED = process.env.NEXT_PUBLIC_VERCEL_ENV === 'production';
+/** True on the production deployment only (next.config inlines NEXT_PUBLIC_DEPLOY_ENV for the browser and the server). */
+export const TRACKING_ENABLED = process.env.NEXT_PUBLIC_DEPLOY_ENV === 'production';
 
 export function absolute(path: string): string {
   return SITE.url + (path.startsWith('/') ? path : `/${path}`);

@@ -29,7 +29,7 @@ Curated dish pictures are AI-generated reference illustrations and are labelled 
 - [Motion](https://motion.dev) for animations (lazy `domAnimation` bundle, reduced motion respected).
 - Gallery: shadcn Carousel (Embla) inside a Dialog; search suggestions: cmdk.
 - [Firebase](https://firebase.google.com) Auth (Google sign-in) and Firestore lite, imported only when a visitor signs in.
-- Analytics and monitoring: Vercel Web Analytics everywhere; on the production deployment also Google Analytics 4, Microsoft Clarity and Sentry (ids in `lib/site.ts` `TRACKING`). A delivery address's coordinates never leave the browser: reported URLs drop `lat`/`lng`, Clarity stops while they are in the URL, Sentry scrubs them (`lib/tracking-url.ts`, `lib/sentry-scrub.ts`).
+- Analytics and monitoring: on the production deployment, Google Analytics 4, Microsoft Clarity (product events mirrored as Clarity custom events) and Sentry (ids in `lib/site.ts` `TRACKING`). A delivery address's coordinates never leave the browser: reported URLs drop `lat`/`lng`, Clarity stops while they are in the URL, Sentry scrubs them (`lib/tracking-url.ts`, `lib/sentry-scrub.ts`).
 - Dish taxonomy: Claude Haiku 5.5 with structured outputs (`scripts/taxonomy`), output committed as JSON in `data/taxonomy`.
 - Tests: Vitest (`tests/`), unit tests for the pure modules.
 
@@ -106,7 +106,7 @@ The catalog behind the site is open to other programs, described on `/desarrolla
 
 ## Deploy
 
-Pushes to `main` run CI (format check, typecheck, tests, build) on GitHub Actions and deploy to Vercel through its Git integration.
+Pushes to `main` run CI (format check, typecheck, tests, build) on GitHub Actions; when it passes, the `deploy` job builds the commit on box13 (a Contabo VPS of the owner) and switches the site to it, behind a Cloudflare Tunnel. How it works, the one-time setup and how to roll back: [deploy/box13/README.md](deploy/box13/README.md).
 
 ## License
 

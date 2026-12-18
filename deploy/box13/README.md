@@ -1,0 +1,58 @@
+# Antojo on box13
+
+Production for `antojo.cambio-uruguay.com` since 2026-12-18 (it was on Vercel until then).
+
+## How a change reaches the site
+
+1. A push to `main` runs `.github/workflows/ci.yml`: format check, typecheck, tests, build.
+2. When that passes, the `deploy` job joins the tailnet (ephemeral `tag:ci` node), and with the
+   deploy key runs `deploy <sha>` on box13 (100.84.47.65). The repository secret `CATALOG_API_KEY`
+   goes on stdin.
+3. On box13 that key can only run `/usr/local/sbin/antojo-deploy-gate` (this folder). It checks the
+   commit is on `main` and not behind the live one, builds it into `/opt/antojo/releases/<sha>`
+   (`git archive`, `npm ci`, `next build` with `output: 'standalone'`, as user `antojo`, `nice`),
+   points `/opt/antojo/current` at the release's `.next/standalone`, restarts `antojo.service` and
+   waits for `/api/health` to answer with the commit. A release that does not come up is rolled
+   back to the previous one and the job fails. The last 3 releases stay.
+4. The job then checks `/api/health` through Cloudflare: the address visitors use.
+
+A deploy takes ~5 min. `taxonomy.yml` starts CI itself after its weekly commit (a push made with
+`GITHUB_TOKEN` starts no workflow).
+
+## On the box (read-only for people; changes only through CI)
+
+| What            | Where                                                                                                                                                 |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Service         | `antojo.service` (Node 26, `server.js`, 127.0.0.1:3420, user `antojo`, MemoryMax 3G)                                                                  |
+| Live release    | `/opt/antojo/current` → `/opt/antojo/releases/<sha>/.next/standalone`                                                                                 |
+| Build log       | `/opt/antojo/releases/<sha>.build.log`                                                                                                                |
+| Deploy log      | `/var/log/antojo-deploy.log`                                                                                                                          |
+| Settings        | `/etc/antojo/production.env` (copy of `deploy/box13/production.env`), `/etc/antojo/secrets.env` (from the repository secret)                          |
+| Public entrance | tunnel `antojo-box13` (remotely managed: routes in Cloudflare), connector `cloudflared-antojo.service`, token in `/etc/cloudflared/antojo-tunnel.env` |
+
+```bash
+ssh box13 'systemctl status antojo cloudflared-antojo; tail -n 20 /var/log/antojo-deploy.log'
+curl -s https://antojo.cambio-uruguay.com/api/health
+```
+
+ISR pages regenerate inside the live release; a deploy starts from the build's pages again.
+
+## One-time setup (done 2026-12-18)
+
+- `bash deploy/box13/bootstrap.sh '<public key>'` as root from a checkout (user, folders, gate,
+  units, the key's `restrict,command=` line). Run it again after changing the gate or the units:
+  the copy that runs is the installed one.
+- Tunnel: `cf tunnels create --name antojo-box13 --config-src cloudflare`, routes for
+  `antojo.cambio-uruguay.com` and `antojo.digitalshopuy.com` (redirected by `next.config.ts`) to
+  `http://127.0.0.1:3420`, token piped into the bootstrap with `--tunnel-token-stdin`. DNS: proxied
+  CNAMEs to `<tunnel id>.cfargotunnel.com`.
+- Repository secrets: `DEPLOY_SSH_KEY` (private half of the deploy key), `DEPLOY_KNOWN_HOSTS`
+  (box13's ed25519 host key, `100.84.47.65 ssh-ed25519 ...`, copied from the box itself),
+  `TS_OAUTH_CLIENT_ID` / `TS_OAUTH_SECRET` (tailnet CI client), `CATALOG_API_KEY`.
+- Optional repository variable `ANTOJO_HEALTH_URL`: where the job checks the live commit (used
+  before the DNS cutover).
+
+## Roll back
+
+`git revert <sha>` and push: CI deploys the revert. The gate refuses to move backwards to an old
+commit on purpose.

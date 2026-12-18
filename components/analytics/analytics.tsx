@@ -7,8 +7,7 @@ import { PageViews } from './page-views';
 const GA_ID = TRACKING_ENABLED ? TRACKING.gaId : undefined;
 
 /**
- * Vercel Web Analytics (cookieless, always on) plus, on the production
- * deployment, Google Analytics 4 and Microsoft Clarity. Page views are sent by
+ * On the production deployment: Google Analytics 4 and Microsoft Clarity. Page views are sent by
  * PageViews, which strips the coordinates of a delivery address from every URL;
  * Clarity stops while they are in the URL.
  */

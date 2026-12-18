@@ -1,21 +1,25 @@
 name: CI
 
+# Every push and pull request is verified; a push to main that passes is then deployed to box13
+# (deploy/box13/README.md). This workflow is the only way production changes.
+
 on:
   push:
     branches: [main]
   pull_request:
+  # taxonomy.yml starts it after its own push (a GITHUB_TOKEN push starts no workflow).
+  workflow_dispatch: {}
 
 permissions:
   contents: read
-
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    concurrency:
+      group: ci-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,3 +36,67 @@ jobs:
         env:
           NEXT_TELEMETRY_DISABLED: '1'
           SITE_URL: https://antojo.cambio-uruguay.com
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    # One deploy at a time, and never cancel one half way.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      DEPLOY_HOST: 100.84.47.65 # box13 on the tailnet
+      # The address visitors use. Before the DNS cutover: the repository variable points at the
+      # tunnel's test hostname.
+      HEALTH_URL: ${{ vars.ANTOJO_HEALTH_URL || 'https://antojo.cambio-uruguay.com/api/health' }}
+    steps:
+      # The key runs one thing on box13, deploy/box13/antojo-deploy-gate, which takes a commit that
+      # is on main and nothing else. The host key is pinned, not scanned.
+      - name: Set up the deploy key
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          umask 077
+          mkdir -p "$RUNNER_TEMP/deploy"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$RUNNER_TEMP/deploy/key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$RUNNER_TEMP/deploy/known_hosts"
+
+      # box13's SSH is reachable from GitHub-hosted runners only over the tailnet.
+      - name: Join the tailnet
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+          ping: 100.84.47.65
+
+      # Builds this commit into a new release, switches the site to it and waits for it to answer;
+      # one that does not come up is rolled back there and this step fails. The catalog key goes
+      # on stdin, never on a command line.
+      - name: Deploy
+        env:
+          CATALOG_API_KEY: ${{ secrets.CATALOG_API_KEY }}
+        run: |
+          printf 'CATALOG_API_KEY=%s\n' "$CATALOG_API_KEY" |
+            ssh -i "$RUNNER_TEMP/deploy/key" -o IdentitiesOnly=yes -o BatchMode=yes \
+              -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/deploy/known_hosts" \
+              -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=8 \
+              "root@$DEPLOY_HOST" "deploy $GITHUB_SHA"
+
+      # From outside, through Cloudflare and the tunnel: the address visitors use.
+      - name: Public health check
+        run: |
+          for i in $(seq 1 12); do
+            body=$(curl -fsS --max-time 15 "$HEALTH_URL" || true)
+            case "$body" in *"\"commit\":\"$GITHUB_SHA\""*) echo "live: $body"; exit 0 ;; esac
+            sleep 5
+          done
+          echo "::error::$HEALTH_URL does not answer with $GITHUB_SHA (last: $body)"
+          exit 1
+
+      - name: Remove the deploy key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/deploy"

@@ -1,0 +1,31 @@
+# Cloudflare Tunnel connector of Antojo's public hostnames (deploy/box13/README.md). Its own
+# tunnel (antojo-box13), apart from the box's other connectors, so no app's restart touches
+# another. Routes live in Cloudflare (remotely managed tunnel).
+#
+# /etc/cloudflared/antojo-tunnel.env (root, 600) holds one line: TUNNEL_TOKEN=<the tunnel's token>.
+[Unit]
+Description=Cloudflare Tunnel connector of Antojo (tunnel antojo-box13)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+TimeoutStartSec=30
+EnvironmentFile=/etc/cloudflared/antojo-tunnel.env
+ExecStart=/usr/bin/cloudflared --no-autoupdate tunnel run
+Restart=on-failure
+RestartSec=5s
+
+# It only dials out to Cloudflare and in to 127.0.0.1:3420: no files, no privileges.
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+
+[Install]
+WantedBy=multi-user.target
