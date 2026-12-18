@@ -15,6 +15,23 @@ export const SITE = {
   adsenseClient: 'ca-pub-7038674901615097',
 } as const;
 
+/**
+ * Measurement ids. They are public (they ship in every page), so they live
+ * here instead of in environment variables. Only production sends data:
+ * previews and local builds stay out of the reports (see `TRACKING_ENABLED`).
+ */
+export const TRACKING = {
+  /** GA4 property "Antojo" (properties/570901392), web stream "Antojo web". */
+  gaId: 'G-SD9BT54H6E',
+  /** Microsoft Clarity project "Antojo". */
+  clarityId: 'zus8dq3vz3',
+  /** Sentry project eduardo-vn/antojo. */
+  sentryDsn: 'https://cfbea32fe778549f6dd5048fdfbad952@o565953.ingest.us.sentry.io/4512620350537728',
+} as const;
+
+/** True on the production deployment only (Vercel exposes NEXT_PUBLIC_VERCEL_ENV to the browser and the server). */
+export const TRACKING_ENABLED = process.env.NEXT_PUBLIC_VERCEL_ENV === 'production';
+
 export function absolute(path: string): string {
   return SITE.url + (path.startsWith('/') ? path : `/${path}`);
 }

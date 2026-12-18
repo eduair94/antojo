@@ -1,13 +1,16 @@
 import Script from 'next/script';
 import { Suspense } from 'react';
+import { TRACKING, TRACKING_ENABLED } from '@/lib/site';
+import { ClarityRecorder } from './clarity';
 import { PageViews } from './page-views';
 
-const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
+const GA_ID = TRACKING_ENABLED ? TRACKING.gaId : undefined;
 
 /**
- * Vercel Web Analytics (cookieless, always on) plus Google Analytics 4 when
- * NEXT_PUBLIC_GA_ID is set. Page views are sent by PageViews, which strips the
- * coordinates of "usar mi ubicación" from every URL before reporting it.
+ * Vercel Web Analytics (cookieless, always on) plus, on the production
+ * deployment, Google Analytics 4 and Microsoft Clarity. Page views are sent by
+ * PageViews, which strips the coordinates of a delivery address from every URL;
+ * Clarity stops while they are in the URL.
  */
 export function Analytics() {
   return (
@@ -22,6 +25,7 @@ export function Analytics() {
       ) : null}
       <Suspense fallback={null}>
         <PageViews gaId={GA_ID} />
+        {TRACKING_ENABLED ? <ClarityRecorder id={TRACKING.clarityId} /> : null}
       </Suspense>
     </>
   );

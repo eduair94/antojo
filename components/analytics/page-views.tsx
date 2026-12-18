@@ -3,18 +3,7 @@
 import { Analytics as VercelAnalytics } from '@vercel/analytics/next';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
-
-/** Page URL without the visitor's coordinates (lat/lng from "usar mi ubicación"). */
-export function withoutCoordinates(url: string): string {
-  try {
-    const parsed = new URL(url);
-    parsed.searchParams.delete('lat');
-    parsed.searchParams.delete('lng');
-    return parsed.toString();
-  } catch {
-    return url;
-  }
-}
+import { withoutCoordinates } from '@/lib/tracking-url';
 
 /** Reports every page view, including client-side navigations, to Vercel and GA4. */
 export function PageViews({ gaId }: { gaId?: string }) {

@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest';
+import { hasCoordinates, withoutCoordinates } from '@/lib/tracking-url';
+
+describe('withoutCoordinates', () => {
+  it('drops lat and lng and keeps every other parameter', () => {
+    expect(withoutCoordinates('https://antojo.cambio-uruguay.com/buscar?q=pizza&lat=-34.9011&lng=-56.1645&envio=1')).toBe(
+      'https://antojo.cambio-uruguay.com/buscar?q=pizza&envio=1',
+    );
+  });
+
+  it('keeps relative URLs relative', () => {
+    expect(withoutCoordinates('/buscar?lat=-34.9&lng=-56.1&q=sushi#r')).toBe('/buscar?q=sushi#r');
+  });
+
+  it('returns URLs without coordinates untouched', () => {
+    expect(withoutCoordinates('https://antojo.cambio-uruguay.com/plato/pizza')).toBe('https://antojo.cambio-uruguay.com/plato/pizza');
+    expect(withoutCoordinates('/plato/pizza?zona=centro')).toBe('/plato/pizza?zona=centro');
+  });
+});
+
+describe('hasCoordinates', () => {
+  it('spots lat or lng in absolute and relative URLs', () => {
+    expect(hasCoordinates('https://antojo.cambio-uruguay.com/buscar?q=a&lat=-34.9')).toBe(true);
+    expect(hasCoordinates('/buscar?lng=-56.1')).toBe(true);
+    expect(hasCoordinates(new URL('https://antojo.cambio-uruguay.com/buscar?lat=1&lng=2'))).toBe(true);
+  });
+
+  it('is false for URLs without them and for empty input', () => {
+    expect(hasCoordinates('/buscar?q=lat')).toBe(false);
+    expect(hasCoordinates('https://antojo.cambio-uruguay.com/')).toBe(false);
+    expect(hasCoordinates(undefined)).toBe(false);
+    expect(hasCoordinates(null)).toBe(false);
+  });
+});

@@ -29,7 +29,7 @@ Curated dish pictures are AI-generated reference illustrations and are labelled 
 - [Motion](https://motion.dev) for animations (lazy `domAnimation` bundle, reduced motion respected).
 - Gallery: shadcn Carousel (Embla) inside a Dialog; search suggestions: cmdk.
 - [Firebase](https://firebase.google.com) Auth (Google sign-in) and Firestore lite, imported only when a visitor signs in.
-- Analytics: Vercel Web Analytics, plus Google Analytics 4 when `NEXT_PUBLIC_GA_ID` is set. Coordinates are stripped from every reported URL.
+- Analytics and monitoring: Vercel Web Analytics everywhere; on the production deployment also Google Analytics 4, Microsoft Clarity and Sentry (ids in `lib/site.ts` `TRACKING`). A delivery address's coordinates never leave the browser: reported URLs drop `lat`/`lng`, Clarity stops while they are in the URL, Sentry scrubs them (`lib/tracking-url.ts`, `lib/sentry-scrub.ts`).
 - Dish taxonomy: Claude Haiku 5.5 with structured outputs (`scripts/taxonomy`), output committed as JSON in `data/taxonomy`.
 - Tests: Vitest (`tests/`), unit tests for the pure modules.
 
@@ -46,7 +46,6 @@ npm run dev
 | `CATALOG_API_URL`    | Base URL of the catalog API.                                                                                                 |
 | `CATALOG_API_KEY`    | API key, sent as `X-API-Key`. Server-side only: it never reaches the browser.                                                |
 | `SITE_URL`           | Public URL, used for canonicals, the sitemap and Open Graph.                                                                 |
-| `NEXT_PUBLIC_GA_ID`  | Optional GA4 measurement id (`G-…`).                                                                                         |
 | `CLAUDE_CREDIT_KEYS` | Only for the taxonomy scripts: `label=key,label=key` (or `ANTHROPIC_API_KEY`). Put it in `.env.taxonomy`, which git ignores. |
 
 Without a catalog key the site still builds: pages render a "no pudimos leer los precios" notice and revalidate later.

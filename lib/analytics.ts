@@ -3,8 +3,8 @@
 import { track as vercelTrack } from '@vercel/analytics';
 
 /**
- * Product events, sent to Vercel Web Analytics and, when NEXT_PUBLIC_GA_ID is
- * set, to Google Analytics 4. Names are snake_case GA4-style; parameters are
+ * Product events, sent to Vercel Web Analytics and, on the production
+ * deployment, to Google Analytics 4. Names are snake_case GA4-style; parameters are
  * flat strings or numbers and never carry personal data (no coordinates).
  */
 /** Only the kind of address ever leaves the browser, never its name or place. */

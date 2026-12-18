@@ -39,6 +39,7 @@ Read `README.md` for what the site is and how it runs. This file is the short li
 ## Analytics
 
 - Events are typed in `lib/analytics.ts`; add a new one there before using it. Never send coordinates, free text other than the search term, or personal data.
+- GA4 (property 570901392), Clarity (`zus8dq3vz3`) and Sentry (`eduardo-vn/antojo`) ids live in `lib/site.ts` `TRACKING` and load only when `TRACKING_ENABLED` (production deployment). Any URL sent to them goes through `withoutCoordinates` (`lib/tracking-url.ts`); `ClarityRecorder` stops recording before the URL gains `lat`/`lng`; Sentry events and breadcrumbs pass `lib/sentry-scrub.ts`. GA4's enhanced measurement has history page views off: `PageViews` sends them, without coordinates.
 
 ## Taxonomy
 
