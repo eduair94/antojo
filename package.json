@@ -17,7 +17,8 @@
     "taxonomy:describe": "tsx scripts/taxonomy/describe.ts",
     "taxonomy": "npm run taxonomy:dump && npm run taxonomy:classify && npm run taxonomy:consolidate && npm run taxonomy:review && npm run taxonomy:index && npm run taxonomy:describe",
     "format:check": "prettier --check .",
-    "contacts": "tsx scripts/contacts/osm-contacts.ts"
+    "contacts": "tsx scripts/contacts/osm-contacts.ts",
+    "indexnow": "tsx scripts/indexnow.ts"
   },
   "dependencies": {
     "@sentry/nextjs": "^11.28.0",

@@ -61,6 +61,7 @@ Without a catalog key the site still builds: pages render a "no pudimos leer los
 | `npm run taxonomy:review -- --recheck-rare`     | Judge again only the dishes rated rare or exotic (after a change to the rarity rules).                                                                                                                                                                                                      |
 | `npm run taxonomy:classify -- --redo "<regex>"` | Re-label known names after a prompt fix.                                                                                                                                                                                                                                                    |
 | `npm run contacts`                              | Rebuild `data/contacts.json` from OpenStreetMap (one Overpass query, cached a day in `.cache/contacts`). Commit the result.                                                                                                                                                                 |
+| `npm run indexnow`                              | Tell Bing and the other IndexNow engines about every URL of the live sitemap (key in `lib/indexnow.ts`, served from `public/<key>.txt`). `-- --dry-run` only counts. Run it after a deploy that adds pages.                                                                                 |
 
 ## Layout
 
