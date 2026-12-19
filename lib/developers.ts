@@ -17,6 +17,11 @@ export const REPO_SLUG = SITE.repo.replace('https://github.com/', '');
 
 export const LIMITS = { keyless: 30, keyed: 120 } as const;
 
+/** The server's name in the official MCP Registry (`server.json`); directories key their listings on it. */
+export const MCP_REGISTRY_NAME = 'com.cambio-uruguay.antojo/antojo';
+/** Glama imports the registry and scores each server; its lists only accept sites that link back here. */
+export const GLAMA_URL = `https://glama.ai/mcp/connectors/${MCP_REGISTRY_NAME}`;
+
 export interface Snippet {
   id: string;
   /** Short name of the client or tool. */

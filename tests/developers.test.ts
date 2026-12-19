@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { API_EXAMPLES, MCP_ADDRESS, MCP_CLIENTS, MCP_TOOLS, MCP_URL, REPO_SLUG, SKILL_INSTALLS } from '@/lib/developers';
+import { API_EXAMPLES, MCP_ADDRESS, MCP_CLIENTS, MCP_REGISTRY_NAME, MCP_TOOLS, MCP_URL, REPO_SLUG, SKILL_INSTALLS } from '@/lib/developers';
 import { SITE } from '@/lib/site';
 
 const read = (path: string) => readFileSync(path, 'utf8');
@@ -44,6 +44,7 @@ describe('plugin and skill files agree with the page', () => {
 
   it('the MCP Registry entry names the same server, under the namespace this site proves', () => {
     const server = JSON.parse(read('server.json'));
+    expect(server.name).toBe(MCP_REGISTRY_NAME);
     expect(server.remotes).toEqual([{ type: 'streamable-http', url: MCP_URL }]);
     expect(server.description.length).toBeLessThanOrEqual(100);
     // HTTP auth: https://antojo.cambio-uruguay.com/.well-known/mcp-registry-auth proves com.cambio-uruguay.antojo/*.

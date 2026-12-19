@@ -1,4 +1,4 @@
-import { API_URL, LIMITS, MCP_TOOLS, MCP_URL, OPENAPI_URL, REPO_SLUG, SKILL_ZIP, STATUS_URL } from '@/lib/developers';
+import { API_URL, GLAMA_URL, LIMITS, MCP_REGISTRY_NAME, MCP_TOOLS, MCP_URL, OPENAPI_URL, REPO_SLUG, SKILL_ZIP, STATUS_URL } from '@/lib/developers';
 import { SITE } from '@/lib/site';
 
 export const dynamic = 'force-static';
@@ -15,7 +15,7 @@ Prices are base menu prices in Uruguayan pesos (UYU), before delivery fees and o
 ## Query the data
 
 - [Developers](${SITE.url}/desarrolladores): API, MCP server and Agent Skill, in Spanish.
-- MCP server (Streamable HTTP, no key): ${MCP_URL}. Tools: ${MCP_TOOLS.map((tool) => tool.name).join(', ')}.
+- MCP server (Streamable HTTP, no key): ${MCP_URL}. Tools: ${MCP_TOOLS.map((tool) => tool.name).join(', ')}. Listed in the official MCP Registry as \`${MCP_REGISTRY_NAME}\` and on [Glama](${GLAMA_URL}).
 - [REST API docs](${API_URL}/docs) and [OpenAPI 3.1](${OPENAPI_URL}): no key needed for ${LIMITS.keyless} requests per minute per IP; X-API-Key raises it to ${LIMITS.keyed}.
 - Agent Skill: \`npx skills add ${REPO_SLUG}\`, Claude Code \`/plugin marketplace add ${REPO_SLUG}\`, or [the zip](${SKILL_ZIP}).
 

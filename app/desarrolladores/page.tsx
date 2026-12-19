@@ -10,10 +10,12 @@ import { attempt } from '@/lib/data';
 import {
   API_EXAMPLES,
   API_URL,
+  GLAMA_URL,
   KEY_REQUEST,
   LIMITS,
   MCP_ADDRESS,
   MCP_CLIENTS,
+  MCP_REGISTRY_NAME,
   MCP_TOOLS,
   OPENAPI_URL,
   SAMPLE_PROMPTS,
@@ -89,6 +91,13 @@ export default async function DevelopersPage() {
             </li>
           ))}
         </ul>
+        <p className="mt-4 text-sm text-muted-foreground">
+          Figura en el Registro oficial de MCP como <code className="font-mono break-all">{MCP_REGISTRY_NAME}</code> y en{' '}
+          <a href={GLAMA_URL} className={link}>
+            Glama
+          </a>
+          , que revisa sus herramientas y si responde.
+        </p>
 
         <div className="mt-8 grid gap-6 lg:grid-cols-[3fr_2fr]">
           <div>
