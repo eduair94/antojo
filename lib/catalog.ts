@@ -307,6 +307,20 @@ function retryable(status: number): boolean {
   return status === 429 || status === 502 || status === 503 || status === 504;
 }
 
+/**
+ * Node's fetch rejects with a TypeError ("fetch failed", or "terminated" while
+ * reading the body) when the socket drops, typically a pooled keep-alive
+ * connection the far side already closed (ECONNRESET, "other side closed").
+ * Every catalog call is a GET, so sending it again on a fresh connection is safe.
+ */
+function droppedConnection(error: unknown): boolean {
+  return error instanceof TypeError;
+}
+
+function pause(seconds: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, seconds * 1000 + Math.random() * 500));
+}
+
 async function get<T>(path: string, params: Params = {}): Promise<T> {
   const { base, key } = config();
   const url = new URL(base + path);
@@ -314,15 +328,21 @@ async function get<T>(path: string, params: Params = {}): Promise<T> {
     if (value !== undefined && value !== '') url.searchParams.set(name, String(value));
   }
   for (let attempt = 0; ; attempt++) {
-    const response = await fetch(url, {
-      headers: { 'X-API-Key': key, Accept: 'application/json' },
-      next: { revalidate: REVALIDATE_SECONDS, tags: ['catalog'] },
-    });
-    if (response.ok) return (await response.json()) as T;
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        headers: { 'X-API-Key': key, Accept: 'application/json' },
+        next: { revalidate: REVALIDATE_SECONDS, tags: ['catalog'] },
+      });
+      if (response.ok) return (await response.json()) as T;
+    } catch (error) {
+      if (!droppedConnection(error) || attempt >= RETRIES) throw error;
+      await pause(0.2);
+      continue;
+    }
     if (retryable(response.status) && attempt < RETRIES) {
       const advised = Number(response.headers.get('retry-after'));
-      const seconds = Math.min(Number.isFinite(advised) && advised > 0 ? advised : 2 ** attempt, MAX_WAIT_SECONDS);
-      await new Promise((resolve) => setTimeout(resolve, seconds * 1000 + Math.random() * 500));
+      await pause(Math.min(Number.isFinite(advised) && advised > 0 ? advised : 2 ** attempt, MAX_WAIT_SECONDS));
       continue;
     }
     const body = (await response.json().catch(() => null)) as { error?: string | { code?: string; message?: string } } | null;
