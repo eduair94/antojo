@@ -5,7 +5,7 @@ import { attempt, onlyPriced, type Result } from './data';
 import { dishPath } from './dish-path';
 import { getDish, getDrink, productIsDish, type Dish } from './dish';
 import { limitConcurrency } from './limit';
-import { pinsFromHits, type MapPin, type MapState } from './map';
+import { HOURS_BATCH, pinsFromHits, type MapPin, type MapState } from './map';
 import { weeklyHours, type Interval } from './opening';
 import { placePath } from './places';
 
@@ -96,8 +96,6 @@ export async function mapPins(state: MapState): Promise<Result<MapResult>> {
   });
 }
 
-/** Most pins one hours request may ask about. */
-export const HOURS_BATCH = 30;
 const hoursSlots = limitConcurrency(8);
 
 /**

@@ -2,12 +2,13 @@
 
 import { LoaderCircle, LocateFixed, RotateCw, Search, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useAddressBook } from '@/components/address/address-store';
+import { addressStore, useAddressBook } from '@/components/address/address-store';
 import { LoadMore } from '@/components/layout/load-more';
 import { Button } from '@/components/ui/button';
 import { track } from '@/lib/analytics';
 import { count } from '@/lib/format';
-import { activeFilters, filterPins, mapHref, sortPins, type MapPin, type MapState } from '@/lib/map';
+import { inUruguay, selectedAddress } from '@/lib/addresses';
+import { HOURS_BATCH, activeFilters, addressMove, filterPins, mapHref, sortPins, type MapPin, type MapState } from '@/lib/map';
 import type { MapResult } from '@/lib/map-data';
 import { openStatus, type Interval } from '@/lib/opening';
 import { useProgressiveList } from '@/lib/use-progressive-list';
@@ -19,8 +20,27 @@ import { PinCard } from './pin-card';
 
 /** "Abierto ahora" reads the hours of at most this many places, nearest first. */
 const HOURS_LIMIT = 150;
-const HOURS_BATCH = 30;
 const LIST_BATCH = 40;
+const SEARCH_FAILED = 'No pudimos buscar ahora. Probá de nuevo en un rato.';
+const OUTSIDE = 'Ese punto queda fuera de Uruguay: mové el mapa a una zona del país.';
+
+type Hours = Record<string, Interval[] | null>;
+
+/** Hours of up to HOURS_BATCH pins (ids sorted, so the same set is the same URL); a busy server gets two more tries. Null when it cannot say. */
+async function fetchHours(ids: string[]): Promise<Hours | null> {
+  const url = `/api/mapa/horarios?ids=${[...ids].sort().join(',')}`;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const response = await fetch(url);
+      if (response.ok) return ((await response.json()) as { hours?: Hours }).hours ?? null;
+      if (response.status !== 429 && response.status !== 503) return null;
+    } catch {
+      return null;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1500 * (attempt + 1)));
+  }
+  return null;
+}
 
 type Locate = 'idle' | 'locating' | 'denied';
 
@@ -103,30 +123,40 @@ export function FoodMap({
 
   const search = useCallback(
     async (next: MapState) => {
-      setState(next);
       setPending(null);
+      // The catalog covers Uruguay only: a point outside would be answered for Montevideo, off screen.
+      if (next.located && !inUruguay(next.lat, next.lng)) {
+        setError(OUTSIDE);
+        return;
+      }
+      setState(next);
       setSelectedId(null);
       writeUrl(next);
+      // The map frames the new circle at once, with or without a dish, before the pins arrive.
+      setFitKey(`${next.lat},${next.lng},${next.radio}`);
+      request.current?.abort();
       if (!next.q && !next.plato) {
         setResult(null);
         setError(null);
+        setLoading(false);
         return;
       }
-      request.current?.abort();
       const controller = new AbortController();
       request.current = controller;
       setLoading(true);
       try {
         const response = await fetch(`/api/mapa${apiQuery(next)}`, { signal: controller.signal });
-        const body = (await response.json()) as MapResult & { error?: string };
-        if (!response.ok) throw new Error(body.error ?? 'No pudimos buscar ahora.');
+        // A proxy's error page is HTML: never show its text.
+        const body = (await response.json().catch(() => null)) as (MapResult & { error?: string }) | null;
+        if (!response.ok || !body?.pins) throw new Error(body?.error ?? SEARCH_FAILED);
         setResult(body);
         setError(null);
-        setFitKey(`${next.lat},${next.lng},${next.radio},${next.q ?? next.plato}`);
         track({ name: 'map_search', params: { search_term: body.dish?.name ?? next.q ?? '', results: body.pins.length, radius: next.radio } });
       } catch (caught) {
         if (controller.signal.aborted) return;
-        setError(caught instanceof Error ? caught.message : 'No pudimos buscar ahora.');
+        // The old dish's pins would answer a question nobody asked any more.
+        setResult(null);
+        setError(caught instanceof Error ? caught.message : SEARCH_FAILED);
       } finally {
         if (request.current === controller) setLoading(false);
       }
@@ -135,13 +165,14 @@ export function FoodMap({
   );
 
   // The selected delivery address (the bar under the header) moves the map there: at first, unless the link names a point, and whenever another one is chosen.
+  // The store is read directly: on the first render the hook still holds the server's empty book.
   useEffect(() => {
-    if (!address || lastAddress.current === address.id) return;
-    const first = lastAddress.current === undefined;
-    lastAddress.current = address.id;
-    if (first && initialState.located) return;
-    setUser({ lat: address.lat, lng: address.lng });
-    search({ ...stateRef.current, lat: address.lat, lng: address.lng, located: true });
+    const current = selectedAddress(addressStore.get());
+    const decision = addressMove(lastAddress.current, current, initialState.located);
+    lastAddress.current = decision.seen;
+    if (!decision.move || !current) return;
+    setUser({ lat: current.lat, lng: current.lng });
+    search({ ...stateRef.current, lat: current.lat, lng: current.lng, located: true });
   }, [address, initialState.located, search]);
 
   // The map fills the screen below whatever sits above it (header, address bar), on every width.
@@ -217,19 +248,13 @@ export function FoodMap({
     (async () => {
       for (let start = 0; start < wanted.length && !cancelled; start += HOURS_BATCH) {
         const ids = wanted.slice(start, start + HOURS_BATCH);
-        try {
-          const response = await fetch(`/api/mapa/horarios?ids=${ids.join(',')}`);
-          const body = (await response.json()) as { hours?: Record<string, Interval[] | null> };
-          if (cancelled) return;
-          setOpen((known) => {
-            const next = new Map(known);
-            for (const id of ids) next.set(id, isOpen(body.hours?.[id] ?? null));
-            return next;
-          });
-        } catch {
-          if (cancelled) return;
-          setOpen((known) => new Map([...known, ...ids.map((id) => [id, null] as const)]));
-        }
+        const hours = await fetchHours(ids);
+        if (cancelled) return;
+        setOpen((known) => {
+          const next = new Map(known);
+          for (const id of ids) next.set(id, isOpen(hours?.[id] ?? null));
+          return next;
+        });
       }
       if (!cancelled) setHoursLoading(false);
     })();
@@ -242,19 +267,17 @@ export function FoodMap({
   }, [state.abierto, result]);
 
   // A chosen place's hours, so its card says open or closed even without the filter.
+  const selectedKnown = selectedId ? open.has(selectedId) : true;
   useEffect(() => {
-    if (!selectedId || open.has(selectedId)) return;
+    if (!selectedId || selectedKnown) return;
     let cancelled = false;
-    fetch(`/api/mapa/horarios?ids=${selectedId}`)
-      .then((response) => response.json())
-      .then((body: { hours?: Record<string, Interval[] | null> }) => {
-        if (!cancelled) setOpen((known) => new Map(known).set(selectedId, isOpen(body.hours?.[selectedId] ?? null)));
-      })
-      .catch(() => undefined);
+    fetchHours([selectedId]).then((hours) => {
+      if (!cancelled) setOpen((known) => new Map(known).set(selectedId, isOpen(hours?.[selectedId] ?? null)));
+    });
     return () => {
       cancelled = true;
     };
-  }, [selectedId, open]);
+  }, [selectedId, selectedKnown]);
 
   const filtered = useMemo(() => (result ? filterPins(result.pins, state, open) : { pins: [] as MapPin[], unknownHours: 0 }), [result, state, open]);
   const shownPins = useMemo(() => sortPins(filtered.pins, state.orden), [filtered.pins, state.orden]);
@@ -451,7 +474,9 @@ export function FoodMap({
         ) : shownPins.length === 0 && !loading && !error ? (
           <p className="text-sm text-muted-foreground">
             {result && result.pins.length > 0
-              ? 'Ningún lugar cumple todos los filtros. Probá sacar alguno.'
+              ? state.abierto && hoursLoading
+                ? 'Revisando qué lugares están abiertos…'
+                : 'Ningún lugar cumple todos los filtros. Probá sacar alguno.'
               : `No vimos ${dishName ? dishName.toLowerCase() : 'ese plato'} a menos de ${state.radio} km. Probá con más distancia o mové el mapa.`}
           </p>
         ) : (

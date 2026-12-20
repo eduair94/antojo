@@ -100,6 +100,7 @@ export function MapCanvas({
   const map = useRef<MapLibreMap | null>(null);
   const userMarker = useRef<Marker | null>(null);
   const colors = useRef<Colors | null>(null);
+  const centered = useRef<string | null>(null);
   const callbacks = useRef({ onSelect, onMoved });
   callbacks.current = { onSelect, onMoved };
   const [ready, setReady] = useState(false);
@@ -259,9 +260,11 @@ export function MapCanvas({
   // A pin chosen in the list comes into view.
   useEffect(() => {
     const instance = map.current;
-    if (!ready || !instance || !selectedId) return;
+    if (!ready || !instance || !selectedId || centered.current === selectedId) return;
     const chosen = pins.find((item) => item.id === selectedId);
     if (!chosen) return;
+    // Once per selection: new pins (hours arriving) must not pull a map the visitor has moved since.
+    centered.current = selectedId;
     const point = instance.project([chosen.lng, chosen.lat]);
     const canvas = instance.getCanvas();
     const width = canvas.clientWidth;
@@ -271,6 +274,10 @@ export function MapCanvas({
     // Only a new selection moves the map, not new padding.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, selectedId, pins]);
+
+  useEffect(() => {
+    if (!selectedId) centered.current = null;
+  }, [selectedId]);
 
   // The searched circle, the visitor's point, and framing each new search.
   useEffect(() => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Place, PlaceProductHit, ProductHit, Vendor } from '@/lib/catalog';
-import { MONTEVIDEO_POINT, activeFilters, filterPins, mapHref, parseMapState, pinsFromHits, radiusForView, sortPins, type MapPin } from '@/lib/map';
+import { MONTEVIDEO_POINT, activeFilters, addressMove, filterPins, mapHref, parseMapState, pinsFromHits, radiusForView, sortPins, type MapPin } from '@/lib/map';
 
 const vendor = (id: string, extra: Partial<Vendor> = {}): Vendor => ({
   id,
@@ -228,5 +228,30 @@ describe('radiusForView', () => {
 describe('activeFilters', () => {
   it('names the filters in use', () => {
     expect(activeFilters({ ...parseMapState({}), max: 500, abierto: true, modo: 'delivery' })).toEqual(['max', 'modo', 'abierto']);
+  });
+});
+
+describe('parseMapState point precision', () => {
+  it('rounds the point to about 10 m, so nearby searches share the catalog cache', () => {
+    const state = parseMapState({ lat: '-34.9105123', lng: '-56.1500987' });
+    expect(state.lat).toBe(-34.9105);
+    expect(state.lng).toBe(-56.1501);
+  });
+});
+
+describe('addressMove', () => {
+  const home = { id: 'casa', lat: -34.9, lng: -56.16 };
+  it('starts at the saved address unless the link names a point', () => {
+    expect(addressMove(undefined, home, false)).toEqual({ move: true, seen: 'casa' });
+    expect(addressMove(undefined, home, true)).toEqual({ move: false, seen: 'casa' });
+    expect(addressMove(undefined, null, true)).toEqual({ move: false, seen: null });
+  });
+  it('moves when another address is chosen later, even if the page opened without one', () => {
+    expect(addressMove(null, home, true)).toEqual({ move: true, seen: 'casa' });
+    expect(addressMove('trabajo', home, true)).toEqual({ move: true, seen: 'casa' });
+  });
+  it('stays put for the same address and when the address is cleared', () => {
+    expect(addressMove('casa', home, false)).toEqual({ move: false, seen: 'casa' });
+    expect(addressMove('casa', null, false)).toEqual({ move: false, seen: null });
   });
 });

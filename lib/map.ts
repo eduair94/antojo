@@ -79,6 +79,10 @@ function isRadius(value: number): value is Radius {
   return (MAP_RADII as readonly number[]).includes(value);
 }
 
+function round4(value: number): number {
+  return Math.round(value * 10_000) / 10_000;
+}
+
 export function parseMapState(params: Params): MapState {
   const q = one(params, 'q')?.replace(/\s+/g, ' ').slice(0, 80);
   const plato = one(params, 'plato');
@@ -92,8 +96,9 @@ export function parseMapState(params: Params): MapState {
   return {
     q: q && q.length >= 2 ? q : undefined,
     plato: plato && /^[a-z0-9-]{1,100}$/.test(plato) ? plato : undefined,
-    lat: located ? lat : MONTEVIDEO_POINT.lat,
-    lng: located ? lng : MONTEVIDEO_POINT.lng,
+    // About 10 m: nearby searches share the catalog cache, and the link stays short.
+    lat: located ? round4(lat) : MONTEVIDEO_POINT.lat,
+    lng: located ? round4(lng) : MONTEVIDEO_POINT.lng,
     located,
     radio: isRadius(radio) ? radio : (DELIVERY_RADIUS_KM as Radius),
     orden: orden && orden in MAP_ORDERS ? (orden as MapOrder) : 'cerca',
@@ -237,4 +242,20 @@ export function activeFilters(state: MapState): string[] {
   if (state.directo) names.push('directo');
   if (state.abierto) names.push('abierto');
   return names;
+}
+
+/** Most pins one hours request may ask about (the browser batches by it, the route refuses more). */
+export const HOURS_BATCH = 30;
+
+/**
+ * Whether the selected delivery address should move the map. `seen` is the
+ * address id the map last saw (undefined before the first look). At first the
+ * saved address wins unless the link names a point; later, any other address
+ * chosen moves the map; clearing it moves nothing.
+ */
+export function addressMove(seen: string | null | undefined, address: { id: string } | null, linkHasPoint: boolean): { move: boolean; seen: string | null } {
+  const id = address?.id ?? null;
+  if (!address || id === seen) return { move: false, seen: id };
+  if (seen === undefined) return { move: !linkHasPoint, seen: id };
+  return { move: true, seen: id };
 }
