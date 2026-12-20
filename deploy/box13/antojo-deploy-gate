@@ -15,7 +15,9 @@
 # main instead). Anything else is logged and exits 126.
 #
 # deploy reads KEY=VALUE lines on stdin (only the names in SECRET_KEYS) and, when there are any,
-# writes them to /etc/antojo/secrets.env: the repository secrets are the source of truth.
+# writes them to /etc/antojo/secrets.env: the repository secrets are the source of truth. When the
+# commit is already live but those settings changed, it restarts the unit so they apply (re-running
+# the deploy job of the live commit is how a new secret value reaches the site).
 #
 # deploy:
 #   - refuses (exit 3, nothing changed) while another deploy runs, or while the unit is stopped
@@ -50,10 +52,11 @@ SECRETS=$ETC/secrets.env
 LOCK=/run/lock/antojo-deploy.lock
 LOG=/var/log/antojo-deploy.log
 KEEP=3
-SECRET_KEYS='^(CATALOG_API_KEY)$'
+SECRET_KEYS='^(CATALOG_API_KEY|FEEDBACK_MAIL_TO)$'
 # The build reads ~400 catalog pages and runs on a box shared with other apps.
 BUILD_TIMEOUT=1500
 START_POLLS=60
+SECRETS_CHANGED=0
 
 request=${SSH_ORIGINAL_COMMAND:-}
 
@@ -99,6 +102,7 @@ read_secrets() {
     line=
   done
   if [ "$count" -gt 0 ]; then
+    cmp -s "$tmp" "$SECRETS" || SECRETS_CHANGED=1
     chown "root:$APP_USER" "$tmp"
     chmod 0640 "$tmp"
     mv -f "$tmp" "$SECRETS"
@@ -165,6 +169,16 @@ deploy() {
   prev=$(live_sha)
   if [ -n "$prev" ]; then
     if [ "$prev" = "$sha" ] && [ "$(health_commit || true)" = "$sha" ]; then
+      if [ "$SECRETS_CHANGED" = 1 ]; then
+        note "$sha is already live; its settings changed: restarting"
+        systemctl restart "$UNIT"
+        if wait_live "$sha"; then
+          note "$sha is live with the new settings"
+          exit 0
+        fi
+        note "$sha did not come back after the restart: the site is DOWN"
+        exit 2
+      fi
       note "$sha is already live"
       exit 0
     fi

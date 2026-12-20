@@ -1,6 +1,8 @@
 'use client';
 
+import { Bug } from 'lucide-react';
 import Link from 'next/link';
+import { openFeedback } from '@/components/feedback/open';
 import { Button } from '@/components/ui/button';
 
 export default function ErrorPage({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
@@ -14,6 +16,10 @@ export default function ErrorPage({ reset }: { error: Error & { digest?: string 
         </Button>
         <Button variant="ghost" asChild>
           <Link href="/">Volver al inicio</Link>
+        </Button>
+        <Button variant="ghost" aria-haspopup="dialog" onClick={() => openFeedback({ kind: 'bug', source: 'error' })}>
+          <Bug aria-hidden="true" />
+          Reportar un error
         </Button>
       </div>
     </div>

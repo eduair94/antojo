@@ -74,13 +74,15 @@ jobs:
           ping: 100.84.47.65
 
       # Builds this commit into a new release, switches the site to it and waits for it to answer;
-      # one that does not come up is rolled back there and this step fails. The catalog key goes
-      # on stdin, never on a command line.
+      # one that does not come up is rolled back there and this step fails. The secrets go on
+      # stdin, never on a command line: the catalog key and where feedback mail goes (an address
+      # kept out of this public repository).
       - name: Deploy
         env:
           CATALOG_API_KEY: ${{ secrets.CATALOG_API_KEY }}
+          FEEDBACK_MAIL_TO: ${{ secrets.FEEDBACK_MAIL_TO }}
         run: |
-          printf 'CATALOG_API_KEY=%s\n' "$CATALOG_API_KEY" |
+          printf 'CATALOG_API_KEY=%s\nFEEDBACK_MAIL_TO=%s\n' "$CATALOG_API_KEY" "$FEEDBACK_MAIL_TO" |
             ssh -i "$RUNNER_TEMP/deploy/key" -o IdentitiesOnly=yes -o BatchMode=yes \
               -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/deploy/known_hosts" \
               -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=8 \

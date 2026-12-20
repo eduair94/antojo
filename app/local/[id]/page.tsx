@@ -222,7 +222,7 @@ export default async function VendorPage({ params }: { params: Params }) {
           lede={menu.ok && sections.length > 0 ? `Carta ${seen(menu.value.observedAt).replace('visto', 'leída')}. Los precios pueden haber cambiado desde entonces.` : undefined}
         />
         {!menu.ok ? (
-          <Notice>{menu.error}</Notice>
+          <Notice report>{menu.error}</Notice>
         ) : sections.length === 0 ? (
           <Notice>Todavía no leímos la carta de este lugar.</Notice>
         ) : (

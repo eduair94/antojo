@@ -106,7 +106,7 @@ export function DatasetSection({ facts, taxonomy, scope }: { facts: DatasetFacts
       ) : null}
       {!facts.totals.ok ? (
         <div className="mb-6">
-          <Notice>{facts.totals.error}</Notice>
+          <Notice report>{facts.totals.error}</Notice>
         </div>
       ) : null}
       {harvest ? (
@@ -158,7 +158,7 @@ export function StaplesSection({ market, scope }: { market: Result<StapleMarket>
           />
         </ChartFigure>
       ) : (
-        <Notice>{market.error}</Notice>
+        <Notice report>{market.error}</Notice>
       )}
     </Section>
   );
@@ -195,7 +195,7 @@ export function BarriosSection({ market }: { market: Result<StapleMarket> }) {
           />
         </ChartFigure>
       ) : (
-        <Notice>{market.ok ? NOT_ENOUGH_BARRIOS : market.error}</Notice>
+        <Notice report={!market.ok}>{market.ok ? NOT_ENOUGH_BARRIOS : market.error}</Notice>
       )}
     </Section>
   );
@@ -238,7 +238,7 @@ export function CompetitionSection({ market }: { market: Result<StapleMarket> })
           />
         </ChartFigure>
       ) : (
-        <Notice>{market.ok ? NOT_ENOUGH_BARRIOS : market.error}</Notice>
+        <Notice report={!market.ok}>{market.ok ? NOT_ENOUGH_BARRIOS : market.error}</Notice>
       )}
     </Section>
   );
@@ -390,7 +390,7 @@ export function TrendSection({ trend }: { trend: Result<ChangeSummary<CategorySl
           ) : null}
         </>
       ) : (
-        <Notice>{trend.ok ? 'Todavía no hay cambios de precio comparables.' : trend.error}</Notice>
+        <Notice report={!trend.ok}>{trend.ok ? 'Todavía no hay cambios de precio comparables.' : trend.error}</Notice>
       )}
     </Section>
   );
@@ -449,7 +449,7 @@ export function PlacesSection({ places }: { places: Result<PlacesMix> }) {
           </ChartFigure>
         </div>
       ) : (
-        <Notice>{places.error}</Notice>
+        <Notice report>{places.error}</Notice>
       )}
     </Section>
   );

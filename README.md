@@ -69,13 +69,15 @@ Without a catalog key the site still builds: pages render a "no pudimos leer los
 app/                 routes: /, /buscar, /platos, /exoticos, /bebidas, /categoria/[slug], /cocina/[slug],
                      /plato/[slug], /plato/[slug]/[zona], /bebida/[slug], /local/[id], /barrios, /barrio/[slug],
                      /ciudad/[slug], /restaurantes, /restaurantes/[ciudad], /restaurante/[slug],
-                     /subas, /analiticas, /negocios, /desarrolladores, /llms.txt, /sugerencias.json, /api/direcciones
+                     /subas, /analiticas, /negocios, /desarrolladores, /llms.txt, /sugerencias.json, /api/direcciones,
+                     /api/feedback
 components/ui        shadcn primitives (generated; edit only to change the design system)
 components/layout    header, nav (desktop, mobile sheet, bottom tab bar), the phone chrome that leaves on scroll, footer,
                      breadcrumbs, page headers, chip lists, JSON-LD
 components/motion    motion provider and reveal-on-scroll helpers
 components/address   delivery addresses: browser store, address dialog, header button, delivery pill
 components/auth      Google sign-in (Firebase, loaded on demand) and the account copy of the addresses
+components/feedback  "¿Algo para mejorar?": the footer and menu entries, the page's one dialog (lazy chunk), deep links
 components/dish      dish cards, dish explorer (in-page filters), offer list, dish and zone views, photo strip, price changes
 components/gallery   photo lightbox (one photo at a time, swipe/arrows/keys)
 components/search    search box with suggestions, filters form (basic + advanced), quick filter pills, filter sheet, locate button

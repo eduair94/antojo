@@ -36,14 +36,14 @@ export default async function PlacesPage() {
         {barrios.length > 0 ? (
           <ChipList items={barrios.map((zone) => ({ href: `/barrio/${zoneSlug(zone)}`, label: zone.name }))} />
         ) : (
-          <Notice>No pudimos leer los barrios en este momento.</Notice>
+          <Notice report>No pudimos leer los barrios en este momento.</Notice>
         )}
       </section>
 
       <section aria-labelledby="ciudades" className="mb-12">
         <SectionHeading id="ciudades" title="Ciudades" lede="Ordenadas por cantidad de productos con precio." />
         {!cityList.ok ? (
-          <Notice>{cityList.error}</Notice>
+          <Notice report>{cityList.error}</Notice>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {withMenus.map((city) => (

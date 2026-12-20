@@ -6,8 +6,8 @@ Production for `antojo.cambio-uruguay.com` since 2026-12-18 (it was on Vercel un
 
 1. A push to `main` runs `.github/workflows/ci.yml`: format check, typecheck, tests, build.
 2. When that passes, the `deploy` job joins the tailnet (ephemeral `tag:ci` node), and with the
-   deploy key runs `deploy <sha>` on box13 (100.84.47.65). The repository secret `CATALOG_API_KEY`
-   goes on stdin.
+   deploy key runs `deploy <sha>` on box13 (100.84.47.65). The repository secrets `CATALOG_API_KEY`
+   and `FEEDBACK_MAIL_TO` go on stdin.
 3. On box13 that key can only run `/usr/local/sbin/antojo-deploy-gate` (this folder). It checks the
    commit is on `main` and not behind the live one, builds it into `/opt/antojo/releases/<sha>`
    (`git archive`, `npm ci`, `next build` with `output: 'standalone'`, as user `antojo`, `nice`),
@@ -29,6 +29,8 @@ A deploy takes ~5 min. `taxonomy.yml` starts CI itself after its weekly commit (
 | Deploy log      | `/var/log/antojo-deploy.log`                                                                                                                          |
 | Settings        | `/etc/antojo/production.env` (copy of `deploy/box13/production.env`), `/etc/antojo/secrets.env` (from the repository secret)                          |
 | Public entrance | tunnel `antojo-box13` (remotely managed: routes in Cloudflare), connector `cloudflared-antojo.service`, token in `/etc/cloudflared/antojo-tunnel.env` |
+| Feedback        | `/opt/antojo/feedback/feedback.jsonl` (one JSON line per "¿Algo para mejorar?" message; outside the releases, kept across deploys)                    |
+| Mail relay      | `127.0.0.1:2525` = `shop-smtp-tunnel.service` (shop-search-engine's autossh to Postfix on 104), used without login for the feedback notices           |
 
 ```bash
 ssh box13 'systemctl status antojo cloudflared-antojo; tail -n 20 /var/log/antojo-deploy.log'
@@ -48,7 +50,10 @@ ISR pages regenerate inside the live release; a deploy starts from the build's p
   CNAMEs to `<tunnel id>.cfargotunnel.com`.
 - Repository secrets: `DEPLOY_SSH_KEY` (private half of the deploy key), `DEPLOY_KNOWN_HOSTS`
   (box13's ed25519 host key, `100.84.47.65 ssh-ed25519 ...`, copied from the box itself),
-  `TS_OAUTH_CLIENT_ID` / `TS_OAUTH_SECRET` (tailnet CI client), `CATALOG_API_KEY`.
+  `TS_OAUTH_CLIENT_ID` / `TS_OAUTH_SECRET` (tailnet CI client), `CATALOG_API_KEY`, and
+  `FEEDBACK_MAIL_TO` (where the feedback notices go; an address kept out of this public repository).
+- A new value of a secret reaches the site by re-running the `deploy` job of the live commit: the
+  gate rewrites `secrets.env` and, when it changed, restarts the unit.
 - Optional repository variable `ANTOJO_HEALTH_URL`: where the job checks the live commit (used
   before the DNS cutover).
 

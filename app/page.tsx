@@ -133,7 +133,7 @@ export default async function Home() {
         {hits.length > 0 ? (
           <OfferList hits={hits} caption={`Los lugares más baratos para ${featured.name.toLowerCase()} en Montevideo`} context="home-featured" />
         ) : (
-          <Notice>{offers.ok ? 'Todavía no hay precios recientes para este plato.' : offers.error}</Notice>
+          <Notice report={!offers.ok}>{offers.ok ? 'Todavía no hay precios recientes para este plato.' : offers.error}</Notice>
         )}
       </section>
 

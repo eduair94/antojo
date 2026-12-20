@@ -151,7 +151,7 @@ export function DishView({ dish, place, scope, path, crumbs, offers, lines, sear
         {rows.length > 0 ? (
           <OfferTable rows={rows} caption={caption} fallbackSort={dish.byUnit ? 'unidad' : 'precio'} context={`dish:${dish.slug}`} />
         ) : (
-          <Notice>{offers.ok ? `Todavía no vimos ${dish.name.toLowerCase()} con precio ${scope}.` : offers.error}</Notice>
+          <Notice report={!offers.ok}>{offers.ok ? `Todavía no vimos ${dish.name.toLowerCase()} con precio ${scope}.` : offers.error}</Notice>
         )}
       </section>
 

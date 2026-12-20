@@ -9,6 +9,7 @@ import { SiteHeader } from '@/components/layout/site-header';
 import { MotionProvider } from '@/components/motion/motion-provider';
 import { AddressProvider } from '@/components/address/address-provider';
 import { AuthBoot } from '@/components/auth/account';
+import { FeedbackHost } from '@/components/feedback/feedback-host';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { SITE } from '@/lib/site';
 import './globals.css';
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <BottomNav />
               <ScrollChrome />
               <AuthBoot />
+              <FeedbackHost />
             </TooltipProvider>
           </AddressProvider>
         </MotionProvider>

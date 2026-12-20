@@ -95,7 +95,7 @@ export default async function CityPlacesPage({ params }: { params: Params }) {
         {best.ok ? (
           <PlaceList places={best.value.items} caption={`Mejor puntuados en ${name}`} />
         ) : (
-          <Notice>No pudimos leer los lugares en este momento. Probá de nuevo en un rato.</Notice>
+          <Notice report>No pudimos leer los lugares en este momento. Probá de nuevo en un rato.</Notice>
         )}
       </section>
 

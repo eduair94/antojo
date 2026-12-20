@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { AddressButton } from '@/components/address/address-button';
 import { AccountPanel } from '@/components/auth/account';
+import { FeedbackEntries } from '@/components/feedback/feedback-entries';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { SITE } from '@/lib/site';
@@ -79,7 +80,17 @@ export function MobileNav() {
             })}
           </ul>
         </nav>
-        <section aria-label="Tu cuenta" className="mt-auto border-t border-border p-4">
+        {/* Like the address dialog: the form opens once the sheet has closed and focus is back on the menu button. */}
+        <FeedbackEntries
+          source="menu"
+          tone="menu"
+          className="mt-auto border-t border-border px-4 pt-4"
+          openVia={(openForm) => {
+            afterClose.current = openForm;
+            setOpen(false);
+          }}
+        />
+        <section aria-label="Tu cuenta" className="border-t border-border p-4">
           <AccountPanel />
         </section>
       </SheetContent>

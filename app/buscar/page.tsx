@@ -154,7 +154,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         }
       />
       {!result.ok ? (
-        <Notice>{result.error}</Notice>
+        <Notice report>{result.error}</Notice>
       ) : hits.length === 0 ? (
         <Notice>
           {state.q ? `No encontramos «${state.q}» en ${place.label} con esos filtros.` : `No hay productos en ${place.label} con esos filtros.`}{' '}

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { PageHeader, SectionHeading } from '@/components/layout/page-header';
+import { FEEDBACK_HASH, FEEDBACK_HEADING } from '@/lib/feedback';
 import { SITE } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -34,8 +35,20 @@ export default function PrivacyPage() {
         <section aria-labelledby="cuenta" className="space-y-3">
           <SectionHeading id="cuenta" title="Si iniciás sesión con Google" />
           <p>
-            Guardamos tu libreta de direcciones en tu cuenta (Google Firebase), para verla en otros dispositivos. Sólo vos podés leerla. Para borrarla, cerrá sesión y escribinos
-            desde el repositorio del proyecto.
+            Guardamos tu libreta de direcciones en tu cuenta (Google Firebase), para verla en otros dispositivos. Sólo vos podés leerla. Para borrarla, cerrá sesión y{' '}
+            <a href={FEEDBACK_HASH.suggestion} className={LINK}>
+              escribinos
+            </a>
+            .
+          </p>
+        </section>
+
+        <section aria-labelledby="mensajes" className="space-y-3">
+          <SectionHeading id="mensajes" title="Si nos escribís" />
+          <p>
+            Lo que mandás desde «{FEEDBACK_HEADING}» (una sugerencia o un error) lo guardamos para leerlo y mejorar el sitio, con tu correo si lo dejás: lo usamos sólo para
+            responderte. En un reporte de error podés adjuntar datos técnicos: la página sin su búsqueda, la versión del sitio, el navegador, el tamaño de la pantalla, el idioma y
+            la hora. No guardamos tu dirección IP. Para que borremos un mensaje tuyo, pedilo desde el mismo formulario.
           </p>
         </section>
 
@@ -80,7 +93,11 @@ export default function PrivacyPage() {
             <a href="https://cambio-uruguay.com" className={LINK}>
               Cambio Uruguay
             </a>
-            . Para cualquier consulta sobre tus datos, abrí un pedido en{' '}
+            . Para cualquier consulta sobre tus datos,{' '}
+            <a href={FEEDBACK_HASH.suggestion} className={LINK}>
+              escribinos
+            </a>{' '}
+            o abrí un pedido en{' '}
             <a href={SITE.repo} className={LINK} rel="noopener noreferrer" target="_blank">
               el repositorio
             </a>

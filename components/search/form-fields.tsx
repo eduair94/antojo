@@ -43,14 +43,31 @@ export function Toggle({ id, name, label, hint, checked }: { id: string; name: s
 export interface Choice {
   value: string;
   label: string;
+  /** Decorative icon before the label. */
+  icon?: ReactNode;
 }
 
 /**
  * One choice among a few, as pills (radio buttons underneath, so the form
  * still works without JavaScript). The first option usually means "any"
- * and has an empty value.
+ * and has an empty value. With `onValueChange` the pills are controlled by
+ * `value` (forms that live in React state, like the feedback dialog).
  */
-export function ChoicePills({ name, legend, options, value, className }: { name: string; legend: string; options: Choice[]; value: string; className?: string }) {
+export function ChoicePills({
+  name,
+  legend,
+  options,
+  value,
+  className,
+  onValueChange,
+}: {
+  name: string;
+  legend: string;
+  options: Choice[];
+  value: string;
+  className?: string;
+  onValueChange?: (value: string) => void;
+}) {
   return (
     <fieldset className={className}>
       <legend className="mb-2 text-sm font-medium">{legend}</legend>
@@ -58,9 +75,16 @@ export function ChoicePills({ name, legend, options, value, className }: { name:
         {options.map((option) => (
           <label
             key={option.value}
-            className="inline-flex h-9 cursor-pointer items-center rounded-full border border-border bg-card px-3.5 text-sm font-medium transition-colors hover:border-primary/40 hover:bg-muted has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-sm font-medium transition-colors hover:border-primary/40 hover:bg-muted has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50 [&_svg]:size-4 [&_svg]:shrink-0"
           >
-            <input type="radio" name={name} value={option.value} defaultChecked={option.value === value} className="sr-only" />
+            <input
+              type="radio"
+              name={name}
+              value={option.value}
+              {...(onValueChange ? { checked: option.value === value, onChange: () => onValueChange(option.value) } : { defaultChecked: option.value === value })}
+              className="sr-only"
+            />
+            {option.icon}
             {option.label}
           </label>
         ))}

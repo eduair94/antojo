@@ -1,7 +1,9 @@
+import { Bug } from 'lucide-react';
 import Link from 'next/link';
 import { PageHeader } from '@/components/layout/page-header';
 import { SearchBox } from '@/components/search/search-box';
 import { Button } from '@/components/ui/button';
+import { FEEDBACK_HASH } from '@/lib/feedback';
 
 export default function NotFound() {
   return (
@@ -15,6 +17,13 @@ export default function NotFound() {
         </Button>
         <Button variant="ghost" asChild>
           <Link href="/">Volver al inicio</Link>
+        </Button>
+        {/* A link to a page that should exist is a broken link: the hash opens the bug report preset. */}
+        <Button variant="ghost" asChild>
+          <a href={FEEDBACK_HASH.bug}>
+            <Bug aria-hidden="true" />
+            Reportar un error
+          </a>
         </Button>
       </div>
     </div>

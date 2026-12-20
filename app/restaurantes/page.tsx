@@ -86,7 +86,7 @@ export default async function PlacesPage({ searchParams }: { searchParams: Promi
           lede={results.ok && results.value.total > 0 ? 'Puntaje y opiniones de Google Maps. El orden pesa el puntaje por la cantidad de opiniones.' : undefined}
         />
         {!results.ok ? (
-          <Notice>No pudimos leer los lugares en este momento. Probá de nuevo en un rato.</Notice>
+          <Notice report>No pudimos leer los lugares en este momento. Probá de nuevo en un rato.</Notice>
         ) : results.value.items.length === 0 ? (
           <Notice>No encontramos lugares con esos filtros. Probá con otra ciudad o sin filtrar por tipo.</Notice>
         ) : (

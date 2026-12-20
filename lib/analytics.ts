@@ -1,5 +1,6 @@
 'use client';
 
+import type { FeedbackKind, FeedbackSource } from './feedback';
 import { withoutCoordinates } from './tracking-url';
 
 /**
@@ -27,7 +28,10 @@ export type AnalyticsEvent =
   | { name: 'menu_filter'; params: { vendor_id: string } }
   | { name: 'delivery_check'; params: { verdict: 'inside' | 'edge' | 'outside'; kind: AddressKind } }
   | { name: 'snippet_copy'; params: { snippet: string } }
-  | { name: 'login'; params: { method: 'google' } };
+  | { name: 'login'; params: { method: 'google' } }
+  /** "¿Algo para mejorar?": never the message or the email, only the kind and where it opened. */
+  | { name: 'feedback_open'; params: { kind: FeedbackKind; source: FeedbackSource } }
+  | { name: 'feedback_sent'; params: { kind: FeedbackKind } };
 
 /** Events that mean a visitor left to order from or contact a place (GA4 key events). */
 export const KEY_EVENTS: ReadonlySet<AnalyticsEvent['name']> = new Set(['outbound_menu', 'outbound_place', 'direct_contact']);

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { FEEDBACK_HASH } from '@/lib/feedback';
 
 /** Title block of a page: H1, an optional lede and anything below it (badges, stats, a search box). */
 export function PageHeader({ title, lede, children, id = 'titulo' }: { title: ReactNode; lede?: ReactNode; children?: ReactNode; id?: string }) {
@@ -38,6 +39,19 @@ export function Stat({ label, value, accent = false }: { label: string; value: R
   );
 }
 
-export function Notice({ children }: { children: ReactNode }) {
-  return <p className="rounded-xl border border-dashed border-border bg-muted/50 px-4 py-6 text-center text-muted-foreground">{children}</p>;
+/** A message in place of data. `report` (a catalog read that failed) adds the link that opens the bug report. */
+export function Notice({ children, report = false }: { children: ReactNode; report?: boolean }) {
+  return (
+    <p className="rounded-xl border border-dashed border-border bg-muted/50 px-4 py-6 text-center text-muted-foreground">
+      {children}
+      {report ? (
+        <>
+          {' '}
+          <a href={FEEDBACK_HASH.bug} className="font-medium text-foreground underline underline-offset-4 hover:text-primary">
+            Reportar un error
+          </a>
+        </>
+      ) : null}
+    </p>
+  );
 }
