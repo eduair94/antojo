@@ -115,8 +115,31 @@ describe('parseMapState', () => {
   });
 
   it('reads every filter', () => {
-    const state = parseMapState({ q: ' milanesa ', lat: '-34.88', lng: '-56.10', radio: '5', orden: 'barato', max: '500', modo: 'retiro', oferta: '1', directo: '1', abierto: '1' });
-    expect(state).toEqual({ q: 'milanesa', lat: -34.88, lng: -56.1, located: true, radio: 5, orden: 'barato', max: 500, modo: 'retiro', oferta: true, directo: true, abierto: true });
+    const state = parseMapState({
+      q: ' milanesa ',
+      lat: '-34.88',
+      lng: '-56.10',
+      radio: '5',
+      orden: 'barato',
+      max: '500',
+      modo: 'retiro',
+      oferta: '1',
+      directo: '1',
+      abierto: '1',
+    });
+    expect(state).toEqual({
+      q: 'milanesa',
+      lat: -34.88,
+      lng: -56.1,
+      located: true,
+      radio: 5,
+      orden: 'barato',
+      max: 500,
+      modo: 'retiro',
+      oferta: true,
+      directo: true,
+      abierto: true,
+    });
   });
 
   it('round-trips through mapHref', () => {
@@ -172,7 +195,14 @@ describe('filterPins', () => {
 
   it('hides places without known hours while "abierto" is on, and counts them', () => {
     const state = { ...parseMapState({}), abierto: true };
-    const result = filterPins(pins, state, new Map([['a', true], ['b', false]]));
+    const result = filterPins(
+      pins,
+      state,
+      new Map([
+        ['a', true],
+        ['b', false],
+      ]),
+    );
     expect(result).toEqual({ pins: [pins[0]], unknownHours: 1 });
   });
 });

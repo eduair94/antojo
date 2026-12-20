@@ -17,6 +17,10 @@ export type AnalyticsEvent =
   /** What a search found (dishes + menu lines); `suggestion` is the spelling fix offered when it found nothing, else ''. */
   | { name: 'search_results'; params: { search_term: string; results: number; suggestion: string } }
   | { name: 'filter_apply'; params: { filters: string } }
+  /** A search on /mapa: the words or dish, how many places it put on the map and the radius (never the point). */
+  | { name: 'map_search'; params: { search_term: string; results: number; radius: number } }
+  | { name: 'map_filter'; params: { filters: string } }
+  | { name: 'map_select'; params: { source: 'app' | 'carta'; from: 'map' | 'list' } }
   | { name: 'locate'; params: { result: 'granted' | 'denied' | 'unsupported' } }
   | { name: 'address_add'; params: { kind: AddressKind; method: 'search' | 'location' } }
   | { name: 'address_select'; params: { kind: AddressKind } }

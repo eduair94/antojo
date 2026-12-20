@@ -2,50 +2,9 @@
 
 import type { GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { useEffect, useRef, useState } from 'react';
+import { MAP_LOCALE, loadMapLibre, pin, STYLE_URL, themeColor } from '@/components/map/maplibre';
 import { circleRing, type DeliveryArea } from '@/lib/delivery';
 import { cn } from '@/lib/utils';
-
-/** OpenFreeMap: free vector tiles from OpenStreetMap data, no key, no request limits. */
-const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
-
-/**
- * A theme color as "rgb(…)". The tokens are oklch, which the map's color
- * parser does not read, so the browser paints one pixel and reports it back.
- */
-function themeColor(token: string, fallback: string): string {
-  const value = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 1;
-  const context = canvas.getContext('2d');
-  if (!value || !context) return fallback;
-  context.fillStyle = value;
-  context.fillRect(0, 0, 1, 1);
-  const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
-  return `rgb(${r}, ${g}, ${b})`;
-}
-
-/** A round pin: a filled dot for the place, a hollow ring for the address. */
-function pin(kind: 'place' | 'address', color: string, paper: string): HTMLElement {
-  const element = document.createElement('div');
-  const size = kind === 'place' ? 22 : 18;
-  Object.assign(element.style, {
-    width: `${size}px`,
-    height: `${size}px`,
-    borderRadius: '9999px',
-    background: kind === 'place' ? color : paper,
-    border: `${kind === 'place' ? 4 : 5}px solid ${kind === 'place' ? paper : color}`,
-    boxShadow: '0 1px 4px rgb(0 0 0 / 0.35)',
-  });
-  return element;
-}
-
-type MapLibre = typeof import('maplibre-gl');
-
-/** The map library, loaded on demand (its UMD build may arrive as the default export). */
-async function loadMapLibre(): Promise<MapLibre> {
-  const module = await import('maplibre-gl');
-  return (module as MapLibre & { default?: MapLibre }).default ?? module;
-}
 
 export interface MapPoint {
   lat: number;
@@ -105,13 +64,7 @@ export function DeliveryMap({ place, area, address, className }: { place: MapPoi
           zoom: 13,
           cooperativeGestures: true,
           attributionControl: { compact: true },
-          locale: {
-            'CooperativeGesturesHandler.WindowsHelpText': 'Usá Ctrl + rueda para acercar el mapa',
-            'CooperativeGesturesHandler.MacHelpText': 'Usá ⌘ + rueda para acercar el mapa',
-            'CooperativeGesturesHandler.MobileHelpText': 'Usá dos dedos para mover el mapa',
-            'NavigationControl.ZoomIn': 'Acercar',
-            'NavigationControl.ZoomOut': 'Alejar',
-          },
+          locale: MAP_LOCALE,
         });
         instance.addControl(new maplibre.NavigationControl({ showCompass: false }), 'top-right');
         new maplibre.Marker({ element: pin('place', colors.current.ember, colors.current.paper) }).setLngLat([place.lng, place.lat]).addTo(instance);
