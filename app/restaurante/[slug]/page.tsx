@@ -9,7 +9,7 @@ import { JsonLd } from '@/components/layout/json-ld';
 import { Notice, SectionHeading } from '@/components/layout/page-header';
 import { PlaceList } from '@/components/place/place-list';
 import { Button } from '@/components/ui/button';
-import { HowToOrder } from '@/components/vendor/how-to-order';
+import { HOURS_ID, HowToOrder } from '@/components/vendor/how-to-order';
 import { MenuBrowser } from '@/components/vendor/menu-browser';
 import { CatalogError, place as getPlace, searchPlaces, type PlaceDetail, type PlaceKind } from '@/lib/catalog';
 import { placeDirectOrder } from '@/lib/contacts';
@@ -75,9 +75,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
-function Fact({ label, children }: { label: string; children: ReactNode }) {
+function Fact({ label, id, children }: { label: string; id?: string; children: ReactNode }) {
   return (
-    <div className="space-y-0.5">
+    <div id={id} className="scroll-mt-24 space-y-0.5">
       <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{label}</dt>
       <dd>{children}</dd>
     </div>
@@ -198,7 +198,7 @@ export default async function PlacePage({ params }: { params: Params }) {
 
         <dl className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {hours.length ? (
-            <Fact label="Horario">
+            <Fact label="Horario" id={HOURS_ID}>
               {hours.map((row) => (
                 <span key={row.days} className="tabular block">
                   {row.days}: {row.times}
@@ -255,6 +255,7 @@ export default async function PlacePage({ params }: { params: Params }) {
           name={detail.name}
           point={{ lat: detail.lat, lng: detail.lng }}
           hours={detail.closed ? null : weeklyHours(null, detail.openingHours)}
+          hoursHref={hours.length ? `#${HOURS_ID}` : undefined}
           handover={placeHandover(detail)}
           area={deliveryArea(detail)}
           order={order}

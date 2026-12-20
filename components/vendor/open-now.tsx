@@ -1,6 +1,6 @@
 'use client';
 
-import { Clock } from 'lucide-react';
+import { ChevronRight, Clock } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { openStatus, type WeeklyHours } from '@/lib/opening';
 import { cn } from '@/lib/utils';
@@ -22,8 +22,10 @@ const SOURCE = { app: 'según su horario en la app de delivery', google: 'según
  * "Abierto ahora, cierra a las 15:00" or "Cerrado, abre mañana a las 12:00",
  * worked out in the browser on Uruguay's clock (pages are cached for half an
  * hour). Renders nothing until then, or when the place publishes no hours.
+ * With `hoursHref` the badge is a link to the week's hours: visitors tap it
+ * expecting them (Clarity, 2026-12-19: 8 dead and 3 rage clicks on it in one visit).
  */
-export function OpenNow({ hours, className }: { hours: WeeklyHours | null; className?: string }) {
+export function OpenNow({ hours, hoursHref, className }: { hours: WeeklyHours | null; hoursHref?: string; className?: string }) {
   const now = useNow();
   if (!hours || !now) return null;
   const status = openStatus(hours, now);
@@ -41,19 +43,31 @@ export function OpenNow({ hours, className }: { hours: WeeklyHours | null; class
         ? `abre ${status.opens.when} a las ${status.opens.time}`
         : null;
 
+  const badgeClass = cn(
+    'inline-flex items-center gap-1.5 rounded-full px-3 text-sm font-semibold',
+    hoursHref ? 'h-10' : 'h-8',
+    open && !closingSoon && 'bg-primary text-primary-foreground',
+    closingSoon && 'bg-gilt/25 text-foreground',
+    !open && 'bg-ember/10 text-ember',
+  );
+  const badge = (
+    <>
+      <Clock className="size-4" aria-hidden="true" />
+      {headline}
+    </>
+  );
+
   return (
     <p className={cn('flex flex-wrap items-center gap-x-2 gap-y-1', className)}>
-      <span
-        className={cn(
-          'inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-sm font-semibold',
-          open && !closingSoon && 'bg-primary text-primary-foreground',
-          closingSoon && 'bg-gilt/25 text-foreground',
-          !open && 'bg-ember/10 text-ember',
-        )}
-      >
-        <Clock className="size-4" aria-hidden="true" />
-        {headline}
-      </span>
+      {hoursHref ? (
+        <a href={hoursHref} className={cn(badgeClass, 'transition-opacity hover:opacity-90')}>
+          {badge}
+          <span className="sr-only">: ver el horario de la semana</span>
+          <ChevronRight className="size-4" aria-hidden="true" />
+        </a>
+      ) : (
+        <span className={badgeClass}>{badge}</span>
+      )}
       {detail ? <span className="tabular font-medium">{detail}</span> : null}
       <span className="text-sm text-muted-foreground">({SOURCE[hours.source]})</span>
     </p>

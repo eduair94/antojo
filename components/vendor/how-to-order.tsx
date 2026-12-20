@@ -8,6 +8,9 @@ import { DeliveryCheck } from './delivery-check';
 import { DirectOrder } from './direct-order';
 import { OpenNow } from './open-now';
 
+/** Id of the week's opening hours on a vendor page; the open-now badge links to it. */
+export const HOURS_ID = 'horario';
+
 function Fact({ icon, children, muted = false }: { icon: ReactNode; children: ReactNode; muted?: boolean }) {
   return (
     <li className={cn('inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-background px-3 text-sm font-medium', muted && 'text-muted-foreground')}>
@@ -28,6 +31,7 @@ export function HowToOrder({
   name,
   point,
   hours,
+  hoursHref,
   handover,
   area,
   order,
@@ -38,6 +42,8 @@ export function HowToOrder({
   name: string;
   point: { lat: number; lng: number } | null;
   hours: WeeklyHours | null;
+  /** Where the page lists the whole week's hours, so the open-now badge can take you there. */
+  hoursHref?: string;
   handover: Handover | null;
   area: DeliveryArea | null;
   order: DirectOrderInfo;
@@ -49,7 +55,7 @@ export function HowToOrder({
       <h2 id="como-pedir" className="font-heading text-xl font-bold">
         Cómo pedir
       </h2>
-      <OpenNow hours={hours} className="mt-3" />
+      <OpenNow hours={hours} hoursHref={hoursHref} className="mt-3" />
 
       {handover ? (
         <ul className="mt-3 flex flex-wrap gap-2" aria-label="Formas de entrega">

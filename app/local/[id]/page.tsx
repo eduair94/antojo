@@ -11,7 +11,7 @@ import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { JsonLd } from '@/components/layout/json-ld';
 import { Notice, SectionHeading } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
-import { HowToOrder } from '@/components/vendor/how-to-order';
+import { HOURS_ID, HowToOrder } from '@/components/vendor/how-to-order';
 import { MenuBrowser } from '@/components/vendor/menu-browser';
 import { CatalogError, fullMenu, vendor, vendorPriceChanges, type VendorDetail } from '@/lib/catalog';
 import { directOrder } from '@/lib/contacts';
@@ -66,9 +66,9 @@ function reviewDate(value: string | null): string | null {
   return new Date(value).toLocaleDateString('es-UY', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Montevideo' });
 }
 
-function Fact({ label, children }: { label: string; children: ReactNode }) {
+function Fact({ label, id, children }: { label: string; id?: string; children: ReactNode }) {
   return (
-    <div className="space-y-0.5">
+    <div id={id} className="scroll-mt-24 space-y-0.5">
       <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{label}</dt>
       <dd>{children}</dd>
     </div>
@@ -166,7 +166,7 @@ export default async function VendorPage({ params }: { params: Params }) {
             </span>
           </Fact>
           {hours.length ? (
-            <Fact label="Horario">
+            <Fact label="Horario" id={HOURS_ID}>
               {hours.map((slot, index) => (
                 <span key={index} className="tabular block">
                   {weekdays(slot.days)}: {slot.opens} a {slot.closes}
@@ -175,7 +175,7 @@ export default async function VendorPage({ params }: { params: Params }) {
             </Fact>
           ) : null}
           {googleHours.length ? (
-            <Fact label="Horario (Google Maps)">
+            <Fact label="Horario (Google Maps)" id={HOURS_ID}>
               {googleHours.map((row) => (
                 <span key={row.days} className="tabular block">
                   {row.days}: {row.times}
@@ -191,6 +191,7 @@ export default async function VendorPage({ params }: { params: Params }) {
         name={name}
         point={point}
         hours={weeklyHours(detail.openingHours, google?.openingHours)}
+        hoursHref={hours.length || googleHours.length ? `#${HOURS_ID}` : undefined}
         handover={handover}
         area={point ? deliveryArea(point) : null}
         order={order}
