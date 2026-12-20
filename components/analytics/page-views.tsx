@@ -1,20 +1,27 @@
 'use client';
 
 import { usePathname, useSearchParams } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { pageFields } from '@/lib/tracking-url';
 
 /**
- * Reports every page view, including client-side navigations, to GA4, and
- * pins the page fields (`set`) so every later event of the page carries the
- * URL without coordinates too.
+ * Reports client-side navigations to GA4 as page views, and pins the page
+ * fields (`set`) so every later event carries the URL without coordinates.
+ * The first page of a visit is not sent here: gtag sends that page_view itself
+ * (enhanced measurement "page loads", always on), with the fields the inline
+ * script pinned (gaPageFieldsScript); sending it here too counted it twice.
  */
 export function PageViews({ gaId }: { gaId?: string }) {
   const pathname = usePathname();
   const search = useSearchParams().toString();
+  const landed = useRef(false);
 
   useEffect(() => {
     if (!gaId) return;
+    if (!landed.current) {
+      landed.current = true;
+      return;
+    }
     // gtag may still be loading; its queue (dataLayer) keeps the event until then.
     const send = () => {
       const fields = pageFields(window.location.href, document.referrer);

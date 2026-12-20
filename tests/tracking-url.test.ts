@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasCoordinates, pageFields, withoutCoordinates } from '@/lib/tracking-url';
+import { gaPageFieldsScript, hasCoordinates, pageFields, withoutCoordinates } from '@/lib/tracking-url';
 
 describe('withoutCoordinates', () => {
   it('drops lat and lng and keeps every other parameter', () => {
@@ -51,5 +51,24 @@ describe('pageFields', () => {
       page_referrer: 'https://antojo.cambio-uruguay.com/buscar?q=pizza',
     });
     expect(pageFields('https://antojo.cambio-uruguay.com/', 'https://www.google.com/').page_referrer).toBe('https://www.google.com/');
+  });
+});
+
+describe('gaPageFieldsScript', () => {
+  /** Runs the inline script as the browser would, and returns what it handed to gtag. */
+  function run(href: string, referrer: string): unknown[][] {
+    const calls: unknown[][] = [];
+    const gtag = (...args: unknown[]) => void calls.push(args);
+    new Function('gtag', 'location', 'document', gaPageFieldsScript())(gtag, { href }, { referrer });
+    return calls;
+  }
+
+  it('pins the same page fields as pageFields, before the tag starts', () => {
+    const cases: [string, string][] = [
+      ['https://antojo.cambio-uruguay.com/buscar?q=pizza&lat=-34.9011&lng=-56.1645&envio=1', ''],
+      ['https://antojo.cambio-uruguay.com/buscar?q=pizza&amp;lat=-34.9&amp;lng=-56.1', 'https://www.google.com/'],
+      ['https://antojo.cambio-uruguay.com/plato/pizza', 'https://antojo.cambio-uruguay.com/buscar?lat=-34.9&lng=-56.1&q=sushi'],
+    ];
+    for (const [href, referrer] of cases) expect(run(href, referrer)).toEqual([['set', pageFields(href, referrer)]]);
   });
 });

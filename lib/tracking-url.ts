@@ -5,8 +5,10 @@
  * error reports drop it.
  */
 /** `lat`/`lng`, also when a copied link HTML-escaped the separator (`&amp;lat=` parses as `amp;lat`). */
+const COORDINATE_NAME = /(^|;)(lat|lng)$/;
+
 function isCoordinate(name: string): boolean {
-  return /(^|;)(lat|lng)$/.test(name);
+  return COORDINATE_NAME.test(name);
 }
 
 function coordinateNames(params: URLSearchParams): string[] {
@@ -46,4 +48,19 @@ export function hasCoordinates(url: string | URL | null | undefined): boolean {
  */
 export function pageFields(href: string, referrer: string): { page_location: string; page_referrer?: string } {
   return { page_location: withoutCoordinates(href), ...(referrer ? { page_referrer: withoutCoordinates(referrer) } : {}) };
+}
+
+/**
+ * Inline browser script (ES5) that pins GA4's page fields without coordinates
+ * before the tag's `config` runs: gtag sends its own page_view on load (GA4's
+ * enhanced measurement "page loads" cannot be turned off) with whatever URL it
+ * has then. Same rule as pageFields; `gtag` must already be defined.
+ */
+export function gaPageFieldsScript(): string {
+  return (
+    `(function(){var re=${COORDINATE_NAME};` +
+    'function clean(h){try{var u=new URL(h),k=[];u.searchParams.forEach(function(v,n){if(re.test(n))k.push(n)});' +
+    'if(!k.length)return h;k.forEach(function(n){u.searchParams.delete(n)});return u.toString()}catch(e){return h}}' +
+    "var f={page_location:clean(location.href)};if(document.referrer)f.page_referrer=clean(document.referrer);gtag('set',f)})();"
+  );
 }
