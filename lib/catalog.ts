@@ -1,4 +1,5 @@
 import 'server-only';
+import { limitConcurrency } from './limit';
 
 /**
  * Server-side client for the Uruguay food catalog API.
@@ -302,6 +303,18 @@ function locationParams(loc: Location): Params {
 const BUILDING = process.env.NEXT_PHASE === 'phase-production-build';
 const RETRIES = BUILDING ? 4 : 1;
 const MAX_WAIT_SECONDS = BUILDING ? 60 : 2;
+/**
+ * Fetch talks HTTP/2 to the catalog, so one reset connection fails every
+ * request riding on it (box13, 2026-12-19: bursts of 100-150 at once, and a
+ * single retry 0.2 s later on the next connection often died too). Dropped
+ * connections get two more tries, spread out, and at most
+ * MAX_IN_FLIGHT requests ride at once, so one reset costs a handful of retries.
+ */
+const DROP_RETRIES = BUILDING ? 4 : 2;
+const MAX_IN_FLIGHT = 16;
+/** A request that hangs gives its slot back after this long (and is not sent again). */
+const TIMEOUT_MS = BUILDING ? 60_000 : 15_000;
+const inFlight = limitConcurrency(MAX_IN_FLIGHT);
 
 function retryable(status: number): boolean {
   return status === 429 || status === 502 || status === 503 || status === 504;
@@ -317,8 +330,26 @@ function droppedConnection(error: unknown): boolean {
   return error instanceof TypeError;
 }
 
+/** Seconds before resending after a dropped connection: 0.5, 1.5, 4.5... plus pause()'s jitter. */
+export function dropWait(attempt: number): number {
+  return 0.5 * 3 ** attempt;
+}
+
 function pause(seconds: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, seconds * 1000 + Math.random() * 500));
+}
+
+/** One request with its body read, holding an in-flight slot until the body is in or the time runs out. */
+function send(url: URL, key: string): Promise<{ response: Response; body: unknown }> {
+  return inFlight(async () => {
+    const response = await fetch(url, {
+      headers: { 'X-API-Key': key, Accept: 'application/json' },
+      next: { revalidate: REVALIDATE_SECONDS, tags: ['catalog'] },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    const body: unknown = response.ok ? await response.json() : await response.json().catch(() => null);
+    return { response, body };
+  });
 }
 
 async function get<T>(path: string, params: Params = {}): Promise<T> {
@@ -328,24 +359,22 @@ async function get<T>(path: string, params: Params = {}): Promise<T> {
     if (value !== undefined && value !== '') url.searchParams.set(name, String(value));
   }
   for (let attempt = 0; ; attempt++) {
-    let response: Response;
+    let answer: { response: Response; body: unknown };
     try {
-      response = await fetch(url, {
-        headers: { 'X-API-Key': key, Accept: 'application/json' },
-        next: { revalidate: REVALIDATE_SECONDS, tags: ['catalog'] },
-      });
-      if (response.ok) return (await response.json()) as T;
+      answer = await send(url, key);
     } catch (error) {
-      if (!droppedConnection(error) || attempt >= RETRIES) throw error;
-      await pause(0.2);
+      if (!droppedConnection(error) || attempt >= DROP_RETRIES) throw error;
+      await pause(dropWait(attempt));
       continue;
     }
+    const { response } = answer;
+    if (response.ok) return answer.body as T;
     if (retryable(response.status) && attempt < RETRIES) {
       const advised = Number(response.headers.get('retry-after'));
       await pause(Math.min(Number.isFinite(advised) && advised > 0 ? advised : 2 ** attempt, MAX_WAIT_SECONDS));
       continue;
     }
-    const body = (await response.json().catch(() => null)) as { error?: string | { code?: string; message?: string } } | null;
+    const body = answer.body as { error?: string | { code?: string; message?: string } } | null;
     const detail = typeof body?.error === 'string' ? body.error : (body?.error?.message ?? body?.error?.code);
     throw new CatalogError(response.status, `Catalog API ${response.status} on ${path}${detail ? `: ${detail}` : ''}`);
   }

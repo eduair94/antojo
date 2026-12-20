@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CatalogError, cities } from '@/lib/catalog';
+import { CatalogError, cities, dropWait } from '@/lib/catalog';
 
 /** What Node's fetch throws when a pooled connection was closed by the far side. */
 function socketReset(message = 'fetch failed'): TypeError {
@@ -14,38 +14,91 @@ describe('catalog client', () => {
   const fetchMock = vi.fn();
 
   beforeEach(() => {
+    vi.useFakeTimers();
     vi.stubEnv('CATALOG_API_KEY', 'test-key');
     vi.stubGlobal('fetch', fetchMock);
     fetchMock.mockReset();
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
   });
 
+  /** Runs a catalog call to its end, letting the retry waits pass at once. */
+  async function settled<T>(call: Promise<T>): Promise<T> {
+    const outcome = call.then(
+      (value) => ({ value }),
+      (error: unknown) => ({ error }),
+    );
+    await vi.runAllTimersAsync();
+    const result = await outcome;
+    if ('error' in result) throw result.error;
+    return result.value;
+  }
+
   it('sends a request again when the connection drops before the answer', async () => {
     fetchMock.mockRejectedValueOnce(socketReset()).mockResolvedValueOnce(ok({ items: [{ slug: 'montevideo' }] }));
-    await expect(cities()).resolves.toEqual({ items: [{ slug: 'montevideo' }] });
+    await expect(settled(cities())).resolves.toEqual({ items: [{ slug: 'montevideo' }] });
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('tries a third time when the retry lands on a dropped connection too', async () => {
+    fetchMock
+      .mockRejectedValueOnce(socketReset())
+      .mockRejectedValueOnce(socketReset('terminated'))
+      .mockResolvedValueOnce(ok({ items: [] }));
+    await expect(settled(cities())).resolves.toEqual({ items: [] });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it('waits longer before each new try', () => {
+    expect(dropWait(0)).toBeGreaterThanOrEqual(0.5);
+    expect(dropWait(1)).toBeGreaterThan(dropWait(0));
+  });
+
+  it('keeps at most 16 requests in flight and sends the rest as slots free', async () => {
+    let inFlight = 0;
+    let peak = 0;
+    fetchMock.mockImplementation(async () => {
+      inFlight++;
+      peak = Math.max(peak, inFlight);
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      inFlight--;
+      return ok({ items: [] });
+    });
+    const calls = Promise.all(Array.from({ length: 40 }, () => cities()));
+    await vi.runAllTimersAsync();
+    await expect(calls).resolves.toHaveLength(40);
+    expect(fetchMock).toHaveBeenCalledTimes(40);
+    expect(peak).toBe(16);
   });
 
   it('sends a request again when the connection drops while the answer is read', async () => {
     const cut = { ok: true, status: 200, headers: new Headers(), json: () => Promise.reject(socketReset('terminated')) } as unknown as Response;
     fetchMock.mockResolvedValueOnce(cut).mockResolvedValueOnce(ok({ items: [] }));
-    await expect(cities()).resolves.toEqual({ items: [] });
+    await expect(settled(cities())).resolves.toEqual({ items: [] });
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it('gives up after one retry so a dead catalog fails fast', async () => {
+  it('gives up after two retries so a dead catalog still fails', async () => {
     fetchMock.mockRejectedValue(socketReset());
-    await expect(cities()).rejects.toThrow('fetch failed');
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await expect(settled(cities())).rejects.toThrow('fetch failed');
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it('gives every request a deadline and does not resend one that ran out of time', async () => {
+    fetchMock.mockRejectedValue(new DOMException('The operation timed out.', 'TimeoutError'));
+    await expect(settled(cities())).rejects.toThrow('timed out');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const init = fetchMock.mock.calls[0][1] as RequestInit;
+    expect(init.signal).toBeInstanceOf(AbortSignal);
   });
 
   it('does not retry an answer the API gave on purpose', async () => {
     fetchMock.mockResolvedValue(new Response(JSON.stringify({ error: 'not found' }), { status: 404 }));
-    await expect(cities()).rejects.toBeInstanceOf(CatalogError);
+    await expect(settled(cities())).rejects.toBeInstanceOf(CatalogError);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
