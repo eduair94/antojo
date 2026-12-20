@@ -104,7 +104,7 @@ describe('offer table helpers', () => {
   });
 });
 
-describe('distance from the visitor\'s address', () => {
+describe("distance from the visitor's address", () => {
   // Julián Laguna 4658 (Nuevo París) against branches 0.9 km, 2.5 km and 10 km away.
   const casa = { lat: -34.851039, lng: -56.230582 };
   const branches = [

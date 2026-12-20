@@ -299,9 +299,7 @@ export function OfferTable({ rows, caption, fallbackSort, context }: { rows: Off
 
         <p className="tabular text-sm text-muted-foreground" aria-live="polite">
           {results.length === total ? `${count(total)} ${noun}` : `${count(results.length)} de ${count(total)} ${noun}`}
-          {near && selected
-            ? ` a menos de ${DELIVERY_RADIUS_KM} km de ${selected.label}, la distancia a la que suelen enviar. Cada local elige su zona: confirmalo al pedir.`
-            : ''}
+          {near && selected ? ` a menos de ${DELIVERY_RADIUS_KM} km de ${selected.label}, la distancia a la que suelen enviar. Cada local elige su zona: confirmalo al pedir.` : ''}
         </p>
       </div>
 
