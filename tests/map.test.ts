@@ -1,0 +1,202 @@
+import { describe, expect, it } from 'vitest';
+import type { Place, PlaceProductHit, ProductHit, Vendor } from '@/lib/catalog';
+import { MONTEVIDEO_POINT, activeFilters, filterPins, mapHref, parseMapState, pinsFromHits, radiusForView, sortPins, type MapPin } from '@/lib/map';
+
+const vendor = (id: string, extra: Partial<Vendor> = {}): Vendor => ({
+  id,
+  name: `Local ${id}`,
+  city: 'montevideo',
+  url: null,
+  address: null,
+  lat: -34.9,
+  lng: -56.16,
+  distanceMeters: 500,
+  rating: 4.5,
+  ratingCount: 10,
+  deliveryMethods: ['DeliveryModeOwnFleet'],
+  logo: null,
+  menuObservedAt: null,
+  menuProducts: 10,
+  ...extra,
+});
+
+const hit = (vendorId: string, price: number, extra: Partial<Vendor> = {}, discountPct: number | null = null): ProductHit => ({
+  vendor: vendor(vendorId, extra),
+  product: {
+    id: `${vendorId}-${price}`,
+    name: `Milanesa ${price}`,
+    description: null,
+    section: null,
+    price,
+    originalPrice: null,
+    discountPct,
+    currency: 'UYU',
+    available: true,
+    hasOptions: false,
+    mostOrdered: false,
+    image: null,
+    observedAt: '2026-12-19T00:00:00Z',
+  },
+});
+
+const place = (id: string): Place => ({
+  id,
+  name: `Resto ${id}`,
+  kind: 'restaurant',
+  category: null,
+  address: null,
+  street: null,
+  city: 'montevideo',
+  cityName: 'Montevideo',
+  department: null,
+  lat: -34.91,
+  lng: -56.17,
+  distanceMeters: 900,
+  rating: null,
+  ratingCount: null,
+  priceRange: null,
+  phone: null,
+  website: null,
+  instagram: null,
+  vendorIds: [],
+  closed: null,
+});
+
+const placeHit = (id: string, price: number, currency: 'UYU' | 'USD' = 'UYU'): PlaceProductHit => ({
+  place: place(id),
+  branches: 1,
+  product: {
+    id: `${id}-${price}`,
+    section: null,
+    name: 'Milanesa al plato',
+    description: null,
+    price,
+    currency,
+    units: null,
+    unitPrice: null,
+    verified: true,
+    sourceUrl: 'https://example.com',
+    seenAt: '2026-12-19T00:00:00Z',
+    firstSeenAt: '2026-12-19T00:00:00Z',
+    previousPrice: null,
+  },
+});
+
+const opts = { direct: (v: Vendor) => v.id === 'b', placeHref: (p: Place) => `/restaurante/${p.id}` };
+
+const pin = (id: string, extra: Partial<MapPin> = {}): MapPin => ({
+  id,
+  source: 'app',
+  name: id,
+  lat: -34.9,
+  lng: -56.16,
+  price: 400,
+  product: 'Milanesa',
+  distance: 100,
+  rating: null,
+  href: `/local/${id}`,
+  image: null,
+  direct: false,
+  delivery: true,
+  pickup: false,
+  discount: null,
+  ...extra,
+});
+
+describe('parseMapState', () => {
+  it('defaults to Montevideo, 3 km, nearest first', () => {
+    const state = parseMapState({});
+    expect(state).toMatchObject({ lat: MONTEVIDEO_POINT.lat, lng: MONTEVIDEO_POINT.lng, located: false, radio: 3, orden: 'cerca', oferta: false, directo: false, abierto: false });
+  });
+
+  it('ignores a point outside Uruguay and an unknown radius', () => {
+    const state = parseMapState({ lat: '10', lng: '10', radio: '7' });
+    expect(state).toMatchObject({ lat: MONTEVIDEO_POINT.lat, located: false, radio: 3 });
+  });
+
+  it('reads every filter', () => {
+    const state = parseMapState({ q: ' milanesa ', lat: '-34.88', lng: '-56.10', radio: '5', orden: 'barato', max: '500', modo: 'retiro', oferta: '1', directo: '1', abierto: '1' });
+    expect(state).toEqual({ q: 'milanesa', lat: -34.88, lng: -56.1, located: true, radio: 5, orden: 'barato', max: 500, modo: 'retiro', oferta: true, directo: true, abierto: true });
+  });
+
+  it('round-trips through mapHref', () => {
+    const state = parseMapState({ plato: 'milanesa-napolitana', lat: '-34.881234', lng: '-56.101234', radio: '2', max: '300', abierto: '1' });
+    const href = mapHref(state);
+    expect(href).toBe('/mapa?plato=milanesa-napolitana&lat=-34.8812&lng=-56.1012&radio=2&max=300&abierto=1');
+    expect(parseMapState(Object.fromEntries(new URL(href, 'https://x').searchParams))).toEqual({ ...state, lat: -34.8812, lng: -56.1012 });
+  });
+
+  it('leaves defaults and an unlocated point out of the link', () => {
+    expect(mapHref(parseMapState({ q: 'pizza' }))).toBe('/mapa?q=pizza');
+    expect(mapHref({})).toBe('/mapa');
+  });
+});
+
+describe('pinsFromHits', () => {
+  it('makes one pin per place with its cheapest line', () => {
+    const pins = pinsFromHits([hit('a', 450), hit('a', 390), hit('b', 500)], [], opts);
+    expect(pins).toHaveLength(2);
+    expect(pins.find((p) => p.id === 'app:a')).toMatchObject({ price: 390, product: 'Milanesa 390', href: '/local/a', direct: false, delivery: true, pickup: false });
+    expect(pins.find((p) => p.id === 'app:b')?.direct).toBe(true);
+  });
+
+  it('drops lines without coordinates or price and own-site menus in dollars', () => {
+    const noPoint = hit('c', 300, { lat: null, lng: null });
+    const noPrice = { ...hit('d', 300), product: { ...hit('d', 300).product, price: null } };
+    const pins = pinsFromHits([noPoint, noPrice], [placeHit('p', 20, 'USD'), placeHit('q', 520), placeHit('q', 480)], opts);
+    expect(pins.map((p) => p.id)).toEqual(['carta:q']);
+    expect(pins[0]).toMatchObject({ source: 'carta', price: 480, href: '/restaurante/q', delivery: null, pickup: null });
+  });
+
+  it('keeps the best discount of a place', () => {
+    const pins = pinsFromHits([hit('a', 400, {}, 10), hit('a', 380, {}, 25)], [], opts);
+    expect(pins[0].discount).toBe(25);
+  });
+});
+
+describe('filterPins', () => {
+  const pins = [
+    pin('a', { price: 250, discount: 20, direct: true }),
+    pin('b', { price: 350, pickup: true, delivery: false }),
+    pin('c', { price: 900, source: 'carta', delivery: null, pickup: null }),
+  ];
+
+  it('applies price, discount, direct and mode', () => {
+    const base = parseMapState({});
+    expect(filterPins(pins, { ...base, max: 300 }).pins.map((p) => p.id)).toEqual(['a']);
+    expect(filterPins(pins, { ...base, oferta: true }).pins.map((p) => p.id)).toEqual(['a']);
+    expect(filterPins(pins, { ...base, directo: true }).pins.map((p) => p.id)).toEqual(['a']);
+    expect(filterPins(pins, { ...base, modo: 'retiro' }).pins.map((p) => p.id)).toEqual(['b']);
+    expect(filterPins(pins, { ...base, modo: 'delivery' }).pins.map((p) => p.id)).toEqual(['a']);
+  });
+
+  it('hides places without known hours while "abierto" is on, and counts them', () => {
+    const state = { ...parseMapState({}), abierto: true };
+    const result = filterPins(pins, state, new Map([['a', true], ['b', false]]));
+    expect(result).toEqual({ pins: [pins[0]], unknownHours: 1 });
+  });
+});
+
+describe('sortPins', () => {
+  it('orders by distance or by price', () => {
+    const list = [pin('far', { distance: 900, price: 100 }), pin('near', { distance: 50, price: 500 })];
+    expect(sortPins(list, 'cerca').map((p) => p.id)).toEqual(['near', 'far']);
+    expect(sortPins(list, 'barato').map((p) => p.id)).toEqual(['far', 'near']);
+  });
+});
+
+describe('radiusForView', () => {
+  const center = { lat: -34.9, lng: -56.16 };
+  // ~0.009° of latitude ≈ 1 km.
+  it('picks the smallest radius that covers most of the view', () => {
+    expect(radiusForView(center, { lat: -34.9 - 0.0108, lng: -56.16 })).toBe(1);
+    expect(radiusForView(center, { lat: -34.9 - 0.036, lng: -56.16 })).toBe(3);
+    expect(radiusForView(center, { lat: -34.9 - 0.27, lng: -56.16 })).toBe(10);
+  });
+});
+
+describe('activeFilters', () => {
+  it('names the filters in use', () => {
+    expect(activeFilters({ ...parseMapState({}), max: 500, abierto: true, modo: 'delivery' })).toEqual(['max', 'modo', 'abierto']);
+  });
+});

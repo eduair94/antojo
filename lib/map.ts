@@ -1,0 +1,240 @@
+/**
+ * The /mapa model: its URL (every filter is a query parameter, so a map is a
+ * link that can be shared), the pins made from catalog answers, and the
+ * filters the browser applies to the pins it already has. Pure, tested in
+ * tests/map.test.ts.
+ */
+import { DELIVERY_RADIUS_KM, inUruguay } from './addresses';
+import type { Place, PlaceProductHit, ProductHit, Vendor } from './catalog';
+import { distanceMeters, fixMojibake } from './contact-match';
+import { appHandover } from './delivery';
+
+type Params = Record<string, string | string[] | undefined>;
+
+export const MAP_RADII = [1, 2, 3, 5, 10] as const;
+export type Radius = (typeof MAP_RADII)[number];
+
+/** Where the map opens without a point: Montevideo's centre (Plaza Independencia, a little east). */
+export const MONTEVIDEO_POINT = { lat: -34.9058, lng: -56.164 } as const;
+
+export const MAP_ORDERS = { cerca: 'Más cerca', barato: 'Más barato' } as const;
+export type MapOrder = keyof typeof MAP_ORDERS;
+
+export const MAP_MODES = { delivery: 'Delivery', retiro: 'Retiro en el local' } as const;
+export type MapMode = keyof typeof MAP_MODES;
+
+/** One-tap price ceilings. */
+export const MAP_MAX_PRICES = [300, 500, 800] as const;
+
+export interface MapState {
+  /** Words typed by the visitor. */
+  q?: string;
+  /** A dish or drink page slug: the map searches that dish the way its page does. */
+  plato?: string;
+  lat: number;
+  lng: number;
+  /** The point came from the link (the visitor's location, address or a moved map), not the default. */
+  located: boolean;
+  radio: Radius;
+  orden: MapOrder;
+  max?: number;
+  modo?: MapMode;
+  oferta: boolean;
+  directo: boolean;
+  abierto: boolean;
+}
+
+export interface MapPin {
+  /** 'app:<branch id>' for a delivery-app branch, 'carta:<Google id>' for a place's own menu. */
+  id: string;
+  source: 'app' | 'carta';
+  name: string;
+  lat: number;
+  lng: number;
+  /** Cheapest price of the dish at this place (UYU). */
+  price: number;
+  /** The menu line that has that price. */
+  product: string;
+  /** Metres from the searched point, when known. */
+  distance: number | null;
+  rating: number | null;
+  href: string;
+  image: string | null;
+  /** Takes orders by phone or WhatsApp. */
+  direct: boolean;
+  /** The app lists a delivery mode; null when no source says. */
+  delivery: boolean | null;
+  /** The app lists pickup; null when no source says. */
+  pickup: boolean | null;
+  /** Best discount among its lines, in percent. */
+  discount: number | null;
+}
+
+function one(params: Params, key: string): string | undefined {
+  const value = params[key];
+  return (Array.isArray(value) ? value[0] : value)?.trim() || undefined;
+}
+
+function isRadius(value: number): value is Radius {
+  return (MAP_RADII as readonly number[]).includes(value);
+}
+
+export function parseMapState(params: Params): MapState {
+  const q = one(params, 'q')?.replace(/\s+/g, ' ').slice(0, 80);
+  const plato = one(params, 'plato');
+  const lat = Number(one(params, 'lat'));
+  const lng = Number(one(params, 'lng'));
+  const located = Number.isFinite(lat) && Number.isFinite(lng) && one(params, 'lat') !== undefined && one(params, 'lng') !== undefined && inUruguay(lat, lng);
+  const radio = Number(one(params, 'radio'));
+  const orden = one(params, 'orden');
+  const modo = one(params, 'modo');
+  const max = Number(one(params, 'max'));
+  return {
+    q: q && q.length >= 2 ? q : undefined,
+    plato: plato && /^[a-z0-9-]{1,100}$/.test(plato) ? plato : undefined,
+    lat: located ? lat : MONTEVIDEO_POINT.lat,
+    lng: located ? lng : MONTEVIDEO_POINT.lng,
+    located,
+    radio: isRadius(radio) ? radio : (DELIVERY_RADIUS_KM as Radius),
+    orden: orden && orden in MAP_ORDERS ? (orden as MapOrder) : 'cerca',
+    max: Number.isFinite(max) && max > 0 ? Math.round(max) : undefined,
+    modo: modo && modo in MAP_MODES ? (modo as MapMode) : undefined,
+    oferta: one(params, 'oferta') === '1',
+    directo: one(params, 'directo') === '1',
+    abierto: one(params, 'abierto') === '1',
+  };
+}
+
+/** The link for a map state. Defaults stay out; the point only when it is the visitor's (rounded to about 10 m). */
+export function mapHref(state: Partial<MapState>, base = '/mapa'): string {
+  const params = new URLSearchParams();
+  if (state.plato) params.set('plato', state.plato);
+  else if (state.q) params.set('q', state.q);
+  if (state.located && state.lat !== undefined && state.lng !== undefined) {
+    params.set('lat', state.lat.toFixed(4).replace(/\.?0+$/, ''));
+    params.set('lng', state.lng.toFixed(4).replace(/\.?0+$/, ''));
+  }
+  if (state.radio && state.radio !== DELIVERY_RADIUS_KM) params.set('radio', String(state.radio));
+  if (state.orden && state.orden !== 'cerca') params.set('orden', state.orden);
+  if (state.max) params.set('max', String(state.max));
+  if (state.modo) params.set('modo', state.modo);
+  if (state.oferta) params.set('oferta', '1');
+  if (state.directo) params.set('directo', '1');
+  if (state.abierto) params.set('abierto', '1');
+  const query = params.toString();
+  return query ? `${base}?${query}` : base;
+}
+
+/** True when nothing but the default view is asked for (what search engines may index). */
+export function isPlainMap(params: Params): boolean {
+  return Object.values(params).every((value) => value === undefined);
+}
+
+/**
+ * One pin per place: its cheapest line of the dish. Lines without a point or
+ * a price are left out, and so are own-site menus priced in dollars (Punta del
+ * Este), which a peso price tag would misstate.
+ */
+export function pinsFromHits(
+  hits: ProductHit[],
+  placeHits: PlaceProductHit[],
+  { direct, placeHref }: { direct: (vendor: Vendor) => boolean; placeHref: (place: Place) => string },
+): MapPin[] {
+  const pins = new Map<string, MapPin>();
+  const keep = (next: MapPin) => {
+    const current = pins.get(next.id);
+    if (!current) return pins.set(next.id, next);
+    const discount = Math.max(current.discount ?? 0, next.discount ?? 0) || null;
+    pins.set(next.id, next.price < current.price ? { ...next, discount } : { ...current, discount });
+  };
+  for (const { product, vendor } of hits) {
+    if (vendor.lat == null || vendor.lng == null || product.price == null || product.price <= 0) continue;
+    const handover = appHandover(vendor.deliveryMethods);
+    keep({
+      id: `app:${vendor.id}`,
+      source: 'app',
+      name: vendor.name ? fixMojibake(vendor.name) : 'Local sin nombre',
+      lat: vendor.lat,
+      lng: vendor.lng,
+      price: product.price,
+      product: product.name,
+      distance: vendor.distanceMeters,
+      rating: vendor.rating,
+      href: `/local/${vendor.id}`,
+      image: product.image ?? vendor.logo,
+      direct: direct(vendor),
+      delivery: handover?.delivery ?? null,
+      pickup: handover?.pickup ?? null,
+      discount: product.discountPct && product.discountPct > 0 ? product.discountPct : null,
+    });
+  }
+  for (const { product, place } of placeHits) {
+    if (!place || product.currency !== 'UYU' || !(product.price > 0)) continue;
+    keep({
+      id: `carta:${place.id}`,
+      source: 'carta',
+      name: place.name,
+      lat: place.lat,
+      lng: place.lng,
+      price: product.price,
+      product: product.name,
+      distance: place.distanceMeters,
+      rating: place.rating,
+      href: placeHref(place),
+      image: product.image ?? null,
+      direct: Boolean(place.phone),
+      delivery: null,
+      pickup: null,
+      discount: null,
+    });
+  }
+  return [...pins.values()];
+}
+
+/**
+ * The pins that pass the browser-side filters. With "abierto" on, `open`
+ * answers per pin id (true, false, or null/absent when no hours are known);
+ * places without known hours are hidden and counted, never shown as open.
+ */
+export function filterPins(pins: MapPin[], state: MapState, open?: ReadonlyMap<string, boolean | null>): { pins: MapPin[]; unknownHours: number } {
+  let unknownHours = 0;
+  const kept = pins.filter((pin) => {
+    if (state.max && pin.price > state.max) return false;
+    if (state.oferta && !pin.discount) return false;
+    if (state.directo && !pin.direct) return false;
+    if (state.modo === 'delivery' && pin.delivery !== true) return false;
+    if (state.modo === 'retiro' && pin.pickup !== true) return false;
+    if (state.abierto) {
+      const answer = open?.get(pin.id);
+      if (answer == null) {
+        unknownHours++;
+        return false;
+      }
+      return answer;
+    }
+    return true;
+  });
+  return { pins: kept, unknownHours };
+}
+
+export function sortPins(pins: MapPin[], orden: MapOrder): MapPin[] {
+  const byDistance = (a: MapPin, b: MapPin) => (a.distance ?? Infinity) - (b.distance ?? Infinity);
+  return [...pins].sort(orden === 'barato' ? (a, b) => a.price - b.price || byDistance(a, b) : (a, b) => byDistance(a, b) || a.price - b.price);
+}
+
+/** The search radius for a map view: the smallest that covers most of it (70 % of centre-to-corner), at most 10 km. */
+export function radiusForView(center: { lat: number; lng: number }, corner: { lat: number; lng: number }): Radius {
+  const km = (distanceMeters(center, corner) / 1000) * 0.7;
+  return MAP_RADII.find((radius) => radius >= km) ?? 10;
+}
+
+/** Names of the filters in use, for analytics (never values). */
+export function activeFilters(state: MapState): string[] {
+  const names: string[] = [];
+  if (state.max) names.push('max');
+  if (state.modo) names.push('modo');
+  if (state.oferta) names.push('oferta');
+  if (state.directo) names.push('directo');
+  if (state.abierto) names.push('abierto');
+  return names;
+}
