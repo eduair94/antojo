@@ -64,3 +64,14 @@ export function gaPageFieldsScript(): string {
     "var f={page_location:clean(location.href)};if(document.referrer)f.page_referrer=clean(document.referrer);gtag('set',f)})();"
   );
 }
+
+/** Pages that keep their own state (filters, the point) in the URL as the visitor works: rewriting it is not a new page. */
+const STATE_IN_URL = new Set(['/mapa']);
+
+/** Whether moving from one URL to the next is a new page view (paths, or path?query, relative or absolute). */
+export function countsAsPageView(previous: string, next: string): boolean {
+  const before = new URL(previous, 'https://x');
+  const after = new URL(next, 'https://x');
+  if (before.pathname !== after.pathname) return true;
+  return !STATE_IN_URL.has(after.pathname) && before.search !== after.search;
+}

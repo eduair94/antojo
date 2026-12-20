@@ -37,6 +37,8 @@ export function MapSheet({
   const sheet = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ sheet: number; head: number } | null>(null);
+  // The gesture itself lives in a ref (pointerup must see the last move even before it renders); state only paints it.
+  const gesture = useRef<{ startY: number; offset: number; moved: number } | null>(null);
   const [drag, setDrag] = useState<{ startY: number; offset: number; moved: number } | null>(null);
 
   useEffect(() => {
@@ -64,8 +66,10 @@ export function MapSheet({
   }, [shown, drag, onHeight]);
 
   function release() {
-    if (!drag || !size) return;
+    const drag = gesture.current;
+    gesture.current = null;
     setDrag(null);
+    if (!drag || !size) return;
     if (drag.moved < TAP_PX) {
       onSnap(snap === 'full' ? 'half' : ORDER[ORDER.indexOf(snap) + 1]);
       return;
@@ -98,15 +102,21 @@ export function MapSheet({
           if (window.matchMedia('(min-width: 1024px)').matches) return;
           if ((event.target as HTMLElement).closest('a,input,select,button')) return;
           event.currentTarget.setPointerCapture(event.pointerId);
-          setDrag({ startY: event.clientY, offset: 0, moved: 0 });
+          gesture.current = { startY: event.clientY, offset: 0, moved: 0 };
+          setDrag(gesture.current);
         }}
         onPointerMove={(event) => {
-          if (!drag) return;
-          const offset = event.clientY - drag.startY;
-          setDrag({ ...drag, offset, moved: Math.max(drag.moved, Math.abs(offset)) });
+          const current = gesture.current;
+          if (!current) return;
+          const offset = event.clientY - current.startY;
+          gesture.current = { ...current, offset, moved: Math.max(current.moved, Math.abs(offset)) };
+          setDrag(gesture.current);
         }}
         onPointerUp={release}
-        onPointerCancel={() => setDrag(null)}
+        onPointerCancel={() => {
+          gesture.current = null;
+          setDrag(null);
+        }}
       >
         <div className="flex justify-center pt-2 pb-1 lg:hidden" aria-hidden="true">
           <span className="h-1.5 w-10 rounded-full bg-border" />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gaPageFieldsScript, hasCoordinates, pageFields, withoutCoordinates } from '@/lib/tracking-url';
+import { countsAsPageView, gaPageFieldsScript, hasCoordinates, pageFields, withoutCoordinates } from '@/lib/tracking-url';
 
 describe('withoutCoordinates', () => {
   it('drops lat and lng and keeps every other parameter', () => {
@@ -70,5 +70,17 @@ describe('gaPageFieldsScript', () => {
       ['https://antojo.cambio-uruguay.com/plato/pizza', 'https://antojo.cambio-uruguay.com/buscar?lat=-34.9&lng=-56.1&q=sushi'],
     ];
     for (const [href, referrer] of cases) expect(run(href, referrer)).toEqual([['set', pageFields(href, referrer)]]);
+  });
+});
+
+describe('countsAsPageView', () => {
+  it('counts a new path, and new parameters on ordinary pages', () => {
+    expect(countsAsPageView('/buscar', '/plato/chivito')).toBe(true);
+    expect(countsAsPageView('/buscar?q=pizza', '/buscar?q=sushi')).toBe(true);
+  });
+  it('does not count the map rewriting its own filters and point into the URL', () => {
+    expect(countsAsPageView('/mapa?q=milanesa', '/mapa?q=milanesa&max=300')).toBe(false);
+    expect(countsAsPageView('/mapa', '/mapa?lat=-34.9&lng=-56.1')).toBe(false);
+    expect(countsAsPageView('/mapa?q=x', '/buscar?q=x')).toBe(true);
   });
 });

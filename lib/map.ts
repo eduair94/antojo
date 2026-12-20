@@ -198,11 +198,13 @@ export function pinsFromHits(
 
 /**
  * The pins that pass the browser-side filters. With "abierto" on, `open`
- * answers per pin id (true, false, or null/absent when no hours are known);
- * places without known hours are hidden and counted, never shown as open.
+ * answers per pin id: true, false, null when the place publishes no hours,
+ * absent when its hours were not read (yet, or beyond the nearest the map
+ * reads). Neither kind is shown as open; each is counted apart.
  */
-export function filterPins(pins: MapPin[], state: MapState, open?: ReadonlyMap<string, boolean | null>): { pins: MapPin[]; unknownHours: number } {
+export function filterPins(pins: MapPin[], state: MapState, open?: ReadonlyMap<string, boolean | null>): { pins: MapPin[]; unknownHours: number; unread: number } {
   let unknownHours = 0;
+  let unread = 0;
   const kept = pins.filter((pin) => {
     if (state.max && pin.price > state.max) return false;
     if (state.oferta && !pin.discount) return false;
@@ -210,7 +212,11 @@ export function filterPins(pins: MapPin[], state: MapState, open?: ReadonlyMap<s
     if (state.modo === 'delivery' && pin.delivery !== true) return false;
     if (state.modo === 'retiro' && pin.pickup !== true) return false;
     if (state.abierto) {
-      const answer = open?.get(pin.id);
+      if (!open?.has(pin.id)) {
+        unread++;
+        return false;
+      }
+      const answer = open.get(pin.id);
       if (answer == null) {
         unknownHours++;
         return false;
@@ -219,7 +225,7 @@ export function filterPins(pins: MapPin[], state: MapState, open?: ReadonlyMap<s
     }
     return true;
   });
-  return { pins: kept, unknownHours };
+  return { pins: kept, unknownHours, unread };
 }
 
 export function sortPins(pins: MapPin[], orden: MapOrder): MapPin[] {

@@ -1,6 +1,7 @@
 'use client';
 
 import { LoaderCircle, LocateFixed, RotateCw, Search, X } from 'lucide-react';
+import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { addressStore, useAddressBook } from '@/components/address/address-store';
 import { LoadMore } from '@/components/layout/load-more';
@@ -66,10 +67,20 @@ function useDesktop(): boolean {
   return desktop;
 }
 
-/** Open (true), closed (false) or unknown (null) right now, from week spans. */
-function isOpen(intervals: Interval[] | null): boolean | null {
-  const status = openStatus(intervals ? { intervals, source: 'app' } : null, new Date());
+/** Open (true), closed (false) or unknown (null) at `now`, from week spans. */
+function isOpen(intervals: Interval[] | null, now: Date): boolean | null {
+  const status = openStatus(intervals ? { intervals, source: 'app' } : null, now);
   return status.state === 'unknown' ? null : status.state === 'open';
+}
+
+/** The time, ticking every minute, so "Abierto" turns into "Cerrado" on a page left open. */
+function useMinute(): Date {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return now;
 }
 
 /**
@@ -99,7 +110,9 @@ export function FoodMap({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [pending, setPending] = useState<MapView | null>(null);
-  const [open, setOpen] = useState<ReadonlyMap<string, boolean | null>>(new Map());
+  // Week spans per pin as read (null: the place publishes none); open or closed is worked out each minute.
+  const [hours, setHours] = useState<ReadonlyMap<string, Interval[] | null>>(new Map());
+  const now = useMinute();
   const [hoursLoading, setHoursLoading] = useState(false);
   const [snap, setSnap] = useState<SheetSnap>('peek');
   const [sheetHeight, setSheetHeight] = useState(120);
@@ -182,7 +195,14 @@ export function FoodMap({
     const measure = () => setTop(Math.round(element.getBoundingClientRect().top + window.scrollY));
     measure();
     window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
+    // What sits above the map (the phone address bar) may mount or change height after hydration.
+    const observer = new ResizeObserver(measure);
+    const main = element.closest('main');
+    for (let sibling = main?.previousElementSibling; sibling; sibling = sibling.previousElementSibling) observer.observe(sibling);
+    return () => {
+      window.removeEventListener('resize', measure);
+      observer.disconnect();
+    };
   }, []);
 
   // How much of the map the search bar and the sheet cover (phones), so the circle stays in the clear.
@@ -241,18 +261,18 @@ export function FoodMap({
     const wanted = sortPins(result.pins, 'cerca')
       .slice(0, HOURS_LIMIT)
       .map((pin) => pin.id)
-      .filter((id) => !open.has(id));
+      .filter((id) => !hours.has(id));
     if (wanted.length === 0) return;
     let cancelled = false;
     setHoursLoading(true);
     (async () => {
       for (let start = 0; start < wanted.length && !cancelled; start += HOURS_BATCH) {
         const ids = wanted.slice(start, start + HOURS_BATCH);
-        const hours = await fetchHours(ids);
+        const read = await fetchHours(ids);
         if (cancelled) return;
-        setOpen((known) => {
+        setHours((known) => {
           const next = new Map(known);
-          for (const id of ids) next.set(id, isOpen(hours?.[id] ?? null));
+          for (const id of ids) next.set(id, read?.[id] ?? null);
           return next;
         });
       }
@@ -262,24 +282,25 @@ export function FoodMap({
       cancelled = true;
       setHoursLoading(false);
     };
-    // `open` is written by this effect; reading it again would restart it.
+    // `hours` is written by this effect; reading it again would restart it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.abierto, result]);
 
   // A chosen place's hours, so its card says open or closed even without the filter.
-  const selectedKnown = selectedId ? open.has(selectedId) : true;
+  const selectedKnown = selectedId ? hours.has(selectedId) : true;
   useEffect(() => {
     if (!selectedId || selectedKnown) return;
     let cancelled = false;
-    fetchHours([selectedId]).then((hours) => {
-      if (!cancelled) setOpen((known) => new Map(known).set(selectedId, isOpen(hours?.[selectedId] ?? null)));
+    fetchHours([selectedId]).then((read) => {
+      if (!cancelled) setHours((known) => new Map(known).set(selectedId, read?.[selectedId] ?? null));
     });
     return () => {
       cancelled = true;
     };
   }, [selectedId, selectedKnown]);
 
-  const filtered = useMemo(() => (result ? filterPins(result.pins, state, open) : { pins: [] as MapPin[], unknownHours: 0 }), [result, state, open]);
+  const open = useMemo(() => new Map([...hours].map(([id, spans]) => [id, isOpen(spans, now)] as const)), [hours, now]);
+  const filtered = useMemo(() => (result ? filterPins(result.pins, state, open) : { pins: [] as MapPin[], unknownHours: 0, unread: 0 }), [result, state, open]);
   const shownPins = useMemo(() => sortPins(filtered.pins, state.orden), [filtered.pins, state.orden]);
   const selected = shownPins.find((pin) => pin.id === selectedId) ?? null;
   const listView = `${fitKey}|${activeFilters(state).join(',')}|${state.orden}`;
@@ -337,7 +358,8 @@ export function FoodMap({
         <p className="mt-1 text-xs text-muted-foreground empty:hidden">
           {[
             state.abierto && hoursLoading ? 'Revisando horarios…' : '',
-            state.abierto && filtered.unknownHours > 0 ? `${count(filtered.unknownHours)} sin horario conocido quedan fuera.` : '',
+            state.abierto && filtered.unknownHours > 0 ? `${count(filtered.unknownHours)} sin horario publicado quedan fuera.` : '',
+            state.abierto && !hoursLoading && filtered.unread > 0 ? `Revisamos los ${HOURS_LIMIT} más cercanos; acercá el mapa para ver los otros ${count(filtered.unread)}.` : '',
             result?.truncated ? 'Hay más lugares: acercá el mapa o achicá la distancia para verlos todos.' : '',
           ]
             .filter(Boolean)
@@ -493,9 +515,9 @@ export function FoodMap({
         )}
         {result?.dish ? (
           <p className="mt-4 text-sm">
-            <a href={result.dish.href} className="underline underline-offset-2">
+            <Link href={result.dish.href} className="underline underline-offset-2">
               Ver la tabla de precios de {result.dish.name.toLowerCase()}
-            </a>
+            </Link>
           </p>
         ) : null}
         <p className="mt-4 text-xs text-muted-foreground">

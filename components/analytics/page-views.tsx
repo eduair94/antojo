@@ -2,7 +2,7 @@
 
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
-import { pageFields } from '@/lib/tracking-url';
+import { countsAsPageView, pageFields } from '@/lib/tracking-url';
 
 /**
  * Reports client-side navigations to GA4 as page views, and pins the page
@@ -14,12 +14,17 @@ import { pageFields } from '@/lib/tracking-url';
 export function PageViews({ gaId }: { gaId?: string }) {
   const pathname = usePathname();
   const search = useSearchParams().toString();
-  const landed = useRef(false);
+  const last = useRef<string | null>(null);
 
   useEffect(() => {
     if (!gaId) return;
-    if (!landed.current) {
-      landed.current = true;
+    const here = search ? `${pathname}?${search}` : pathname;
+    const previous = last.current;
+    last.current = here;
+    if (previous === null) return;
+    if (!countsAsPageView(previous, here)) {
+      // Same page, new state (the map's filters): later events carry the new URL, no page view.
+      window.gtag?.('set', pageFields(window.location.href, document.referrer));
       return;
     }
     // gtag may still be loading; its queue (dataLayer) keeps the event until then.

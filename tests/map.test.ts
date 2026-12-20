@@ -193,7 +193,7 @@ describe('filterPins', () => {
     expect(filterPins(pins, { ...base, modo: 'delivery' }).pins.map((p) => p.id)).toEqual(['a']);
   });
 
-  it('hides places without known hours while "abierto" is on, and counts them', () => {
+  it('hides places without known hours while "abierto" is on, counting unpublished and not-yet-read apart', () => {
     const state = { ...parseMapState({}), abierto: true };
     const result = filterPins(
       pins,
@@ -203,7 +203,18 @@ describe('filterPins', () => {
         ['b', false],
       ]),
     );
-    expect(result).toEqual({ pins: [pins[0]], unknownHours: 1 });
+    expect(result).toEqual({ pins: [pins[0]], unknownHours: 0, unread: 1 });
+    expect(
+      filterPins(
+        pins,
+        state,
+        new Map([
+          ['a', true],
+          ['b', false],
+          ['c', null],
+        ]),
+      ),
+    ).toEqual({ pins: [pins[0]], unknownHours: 1, unread: 0 });
   });
 });
 
