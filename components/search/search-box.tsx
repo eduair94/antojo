@@ -1,9 +1,9 @@
 'use client';
 
-import { Clock, Search, Sparkles } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { Clock, LoaderCircle, Search, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAddressBook } from '@/components/address/address-store';
+import { useNavigation } from '@/components/layout/navigation-progress';
 import { Command, CommandGroup, CommandItem, CommandList } from '@/components/ui/command';
 import { Command as CommandPrimitive } from 'cmdk';
 import { deliveryParams } from '@/lib/addresses';
@@ -63,7 +63,13 @@ export function SearchBox({
   deliverToAddress?: boolean;
   className?: string;
 }) {
-  const router = useRouter();
+  const { navigate, pending } = useNavigation();
+  // This box started the page change in progress: its button says so (other navigations leave it alone).
+  const [sent, setSent] = useState(false);
+  useEffect(() => {
+    if (!pending) setSent(false);
+  }, [pending]);
+  const busy = sent && pending;
   const formRef = useRef<HTMLFormElement>(null);
   const [value, setValue] = useState(defaultValue);
   const [open, setOpen] = useState(false);
@@ -100,7 +106,8 @@ export function SearchBox({
     if (q) setRecent(rememberSearch(q));
     const query = new URLSearchParams([...(q ? [['q', q]] : []), ...params]);
     setOpen(false);
-    router.push(query.size ? `/buscar?${query.toString()}` : '/buscar');
+    setSent(true);
+    navigate(query.size ? `/buscar?${query.toString()}` : '/buscar');
   };
 
   return (
@@ -154,12 +161,20 @@ export function SearchBox({
           />
           <button
             type="submit"
+            aria-busy={busy || undefined}
             className={cn(
-              'shrink-0 rounded-lg bg-ember px-4 font-semibold text-ember-foreground transition-colors hover:bg-ember/90 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
+              'relative shrink-0 rounded-lg bg-ember px-4 font-semibold text-ember-foreground transition-colors hover:bg-ember/90 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none aria-busy:cursor-progress',
               size === 'lg' ? 'h-10' : 'h-8 text-sm',
             )}
           >
-            Buscar
+            {/* The word keeps the button's width while the spinner takes its place: the box does not move. */}
+            <span className={cn(busy && 'invisible')}>Buscar</span>
+            {busy ? (
+              <span className="absolute inset-0 flex items-center justify-center">
+                <LoaderCircle className="size-5 animate-spin" aria-hidden="true" />
+                <span className="sr-only">Buscando…</span>
+              </span>
+            ) : null}
           </button>
         </div>
         {/* cmdk always points the input's aria-controls at the list, so the list stays mounted and is hidden when closed. */}
@@ -209,7 +224,7 @@ export function SearchBox({
                     onSelect={() => {
                       track({ name: 'search_suggestion', params: { dish: slug } });
                       setOpen(false);
-                      router.push(suggestionPath(suggestion));
+                      navigate(suggestionPath(suggestion));
                     }}
                   >
                     <Sparkles className="text-ember" aria-hidden="true" />
@@ -234,7 +249,7 @@ export function SearchBox({
                     onSelect={() => {
                       track({ name: 'search_suggestion', params: { dish: slug } });
                       setOpen(false);
-                      router.push(suggestionPath(suggestion));
+                      navigate(suggestionPath(suggestion));
                     }}
                   >
                     {rarity >= 2 ? <Sparkles className="text-ember" aria-label="Poco común" /> : <span className="size-4" aria-hidden="true" />}

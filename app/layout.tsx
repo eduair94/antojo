@@ -3,6 +3,7 @@ import { Alegreya, Alegreya_Sans, Berkshire_Swash } from 'next/font/google';
 import { AdSense } from '@/components/ads/adsense';
 import { Analytics } from '@/components/analytics/analytics';
 import { BottomNav } from '@/components/layout/bottom-nav';
+import { NavigationProvider } from '@/components/layout/navigation-progress';
 import { ScrollChrome } from '@/components/layout/scroll-chrome';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
@@ -50,19 +51,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Saltar al contenido
         </a>
         <MotionProvider>
-          <AddressProvider>
-            <TooltipProvider>
-              <SiteHeader />
-              <main id="contenido" className="mx-auto max-w-6xl px-4 pt-6 pb-8 sm:pt-8">
-                {children}
-              </main>
-              <SiteFooter />
-              <BottomNav />
-              <ScrollChrome />
-              <AuthBoot />
-              <FeedbackHost />
-            </TooltipProvider>
-          </AddressProvider>
+          <NavigationProvider>
+            <AddressProvider>
+              <TooltipProvider>
+                <SiteHeader />
+                <main id="contenido" className="mx-auto max-w-6xl px-4 pt-6 pb-8 transition-opacity duration-200 navigating:opacity-50 navigating:delay-300 sm:pt-8">
+                  {children}
+                </main>
+                <SiteFooter />
+                <BottomNav />
+                <ScrollChrome />
+                <AuthBoot />
+                <FeedbackHost />
+              </TooltipProvider>
+            </AddressProvider>
+          </NavigationProvider>
         </MotionProvider>
         <Analytics />
         <AdSense />

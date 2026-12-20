@@ -1,7 +1,7 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import type { ComponentProps, FormEvent } from 'react';
+import { useNavigation } from '@/components/layout/navigation-progress';
 import { track } from '@/lib/analytics';
 import { readableQuery } from '@/lib/search';
 
@@ -35,14 +35,14 @@ export function formQuery(data: FormData): URLSearchParams {
  * the phone sheet waits for its button instead.
  */
 export function TrackedFilterForm({ autoApply = false, ...props }: ComponentProps<'form'> & { autoApply?: boolean }) {
-  const router = useRouter();
+  const { navigate } = useNavigation();
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const query = formQuery(new FormData(event.currentTarget));
     const used = [...query.keys()].filter((name) => name !== 'q' && name !== 'lat' && name !== 'lng');
     track({ name: 'filter_apply', params: { filters: used.sort().join(',') || 'none' } });
     const action = event.currentTarget.getAttribute('action') ?? window.location.pathname;
-    router.push(query.size ? `${action}?${readableQuery(query)}` : action, { scroll: false });
+    navigate(query.size ? `${action}?${readableQuery(query)}` : action, { scroll: false });
   };
   return <form {...props} onSubmit={submit} onChange={autoApply ? (event) => appliesOnChange(event.target) && event.currentTarget.requestSubmit() : undefined} />;
 }

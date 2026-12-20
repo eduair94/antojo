@@ -1,7 +1,8 @@
 'use client';
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { createContext, Suspense, useCallback, useContext, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useNavigation } from '@/components/layout/navigation-progress';
 import { deliveryParams, type Address } from '@/lib/addresses';
 import { AddressDialog } from './address-dialog';
 
@@ -42,7 +43,7 @@ export function AddressProvider({ children }: { children: ReactNode }) {
 }
 
 function ConnectedDialog({ open, adding, opener, onOpenChange }: { open: boolean; adding: boolean; opener: RefObject<HTMLElement | null>; onOpenChange: (open: boolean) => void }) {
-  const router = useRouter();
+  const { navigate } = useNavigation();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -58,9 +59,9 @@ function ConnectedDialog({ open, adding, opener, onOpenChange }: { open: boolean
       } else if (params.get('envio') === '1') {
         for (const key of ['lat', 'lng', 'envio']) params.delete(key);
       }
-      router.push(`/buscar?${params.toString()}`, { scroll: false });
+      navigate(`/buscar?${params.toString()}`, { scroll: false });
     },
-    [onOpenChange, pathname, router, searchParams],
+    [navigate, onOpenChange, pathname, searchParams],
   );
 
   return <AddressDialog open={open} startAdding={adding} returnFocus={opener} onOpenChange={onOpenChange} onChosen={onChosen} />;

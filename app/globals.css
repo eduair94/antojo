@@ -3,6 +3,20 @@
 @import 'shadcn/tailwind.css';
 
 @custom-variant dark (&:is(.dark *));
+/* While a page change is on its way (components/layout/navigation-progress.tsx sets `data-navigating` on <html>). */
+@custom-variant navigating (&:where([data-navigating] *));
+
+@theme {
+  --animate-nav-progress: nav-progress 1.1s ease-in-out infinite;
+  @keyframes nav-progress {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(300%);
+    }
+  }
+}
 
 @theme inline {
   --font-heading: var(--font-serif);
@@ -172,10 +186,14 @@
   }
 }
 
-/* A bar that sticks under the site header (a menu's sections) and follows it when the header leaves. */
+/*
+ * A bar that sticks under the site header (a menu's sections) and follows it when the header leaves.
+ * It tucks 1px under the header's bottom border: the two edges then never leave a hairline of the page between
+ * them, whatever the rounding at fractional pixel ratios (it read as a line flickering while the page scrolled).
+ */
 @utility under-header {
   position: sticky;
-  top: var(--chrome-top);
+  top: calc(var(--chrome-top) - 1px);
   /* `top` and not a transform: a transform would also move the bar while it is not stuck yet. */
   transition: top 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -187,14 +205,22 @@
  */
 @supports selector(:has(a)) {
   @media (width < 48rem) {
-    [data-site-chrome] {
+    /*
+     * The header leaves by its sticky `top`, the same property, curve and time as the bars under it (`under-header`),
+     * so both move in the same layout pass. With a transform it ran on the compositor while the bar moved with layout,
+     * and the two drifted apart by a pixel or more on every frame: a line of the page flickered between them.
+     */
+    [data-site-chrome='top'] {
+      transition: top 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    [data-site-chrome='bottom'] {
       transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
     html[data-chrome='hidden']:not(:has([data-site-chrome] :focus-visible)) {
       --chrome-top: 0rem;
     }
     html[data-chrome='hidden']:not(:has([data-site-chrome] :focus-visible)) [data-site-chrome='top'] {
-      transform: translateY(-100%);
+      top: calc(-1 * var(--header-h));
     }
     html[data-chrome='hidden']:not(:has([data-site-chrome] :focus-visible)) [data-site-chrome='bottom'] {
       transform: translateY(100%);

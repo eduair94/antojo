@@ -113,7 +113,7 @@ export function CollapsibleRow({
           aria-controls={listId}
           onClick={() => setOpen((value) => !value)}
           style={{ height: itemHeight }}
-          className="collapsible-row-toggle inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-card px-3 text-sm font-medium whitespace-nowrap transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="collapsible-row-toggle inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-card px-3 text-card-foreground text-sm font-medium whitespace-nowrap transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
         >
           {/* The visible word starts the accessible name (WCAG 2.5.3); the rest says what it unfolds. */}
           {open ? 'Menos' : hidden ? `+${hidden}` : 'Más'}
