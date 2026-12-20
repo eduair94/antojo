@@ -4,14 +4,22 @@
  * the URL without it, session recording stops while it is in the URL, and
  * error reports drop it.
  */
-const COORDINATE_PARAMS = ['lat', 'lng'] as const;
+/** `lat`/`lng`, also when a copied link HTML-escaped the separator (`&amp;lat=` parses as `amp;lat`). */
+function isCoordinate(name: string): boolean {
+  return /(^|;)(lat|lng)$/.test(name);
+}
+
+function coordinateNames(params: URLSearchParams): string[] {
+  return [...new Set([...params.keys()].filter(isCoordinate))];
+}
 
 /** The URL without the visitor's coordinates. Relative URLs and paths keep their form. */
 export function withoutCoordinates(url: string): string {
   try {
     const parsed = new URL(url, 'https://x.invalid');
-    if (!COORDINATE_PARAMS.some((name) => parsed.searchParams.has(name))) return url;
-    for (const name of COORDINATE_PARAMS) parsed.searchParams.delete(name);
+    const names = coordinateNames(parsed.searchParams);
+    if (names.length === 0) return url;
+    for (const name of names) parsed.searchParams.delete(name);
     if (parsed.origin === 'https://x.invalid') return parsed.pathname + parsed.search + parsed.hash;
     return parsed.toString();
   } catch {
@@ -24,8 +32,18 @@ export function hasCoordinates(url: string | URL | null | undefined): boolean {
   if (!url) return false;
   try {
     const parsed = new URL(String(url), 'https://x.invalid');
-    return COORDINATE_PARAMS.some((name) => parsed.searchParams.has(name));
+    return coordinateNames(parsed.searchParams).length > 0;
   } catch {
     return false;
   }
+}
+
+/**
+ * The page fields GA4 stamps on every event, coordinates removed. gtag would
+ * otherwise read them from `document.location` / `document.referrer` for its
+ * own events (user_engagement, scroll, click) and for ours. The referrer stays
+ * the document's, as gtag sends it, so traffic sources do not change.
+ */
+export function pageFields(href: string, referrer: string): { page_location: string; page_referrer?: string } {
+  return { page_location: withoutCoordinates(href), ...(referrer ? { page_referrer: withoutCoordinates(referrer) } : {}) };
 }

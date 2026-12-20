@@ -1,5 +1,7 @@
 'use client';
 
+import { withoutCoordinates } from './tracking-url';
+
 /**
  * Product events, sent on the production deployment to Google Analytics 4 and
  * Microsoft Clarity (as Clarity custom events, so recordings can be filtered by them). Names are snake_case GA4-style; parameters are
@@ -38,11 +40,18 @@ declare global {
 
 export function track(event: AnalyticsEvent): void {
   try {
-    window.gtag?.('event', event.name, event.params);
+    sendToGa(window.gtag, event, window.location.href);
     sendToClarity(window.clarity, event);
   } catch {
     // Analytics never breaks the page.
   }
+}
+
+type GtagApi = (...args: unknown[]) => void;
+
+/** Sends an event to GA4 with the page URL stated, coordinates removed (gtag would read the raw one). */
+export function sendToGa(gtag: GtagApi | undefined, event: AnalyticsEvent, href: string): void {
+  gtag?.('event', event.name, { ...event.params, page_location: withoutCoordinates(href) });
 }
 
 type ClarityApi = (...args: unknown[]) => void;

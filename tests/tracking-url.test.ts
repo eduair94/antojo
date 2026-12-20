@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasCoordinates, withoutCoordinates } from '@/lib/tracking-url';
+import { hasCoordinates, pageFields, withoutCoordinates } from '@/lib/tracking-url';
 
 describe('withoutCoordinates', () => {
   it('drops lat and lng and keeps every other parameter', () => {
@@ -10,6 +10,11 @@ describe('withoutCoordinates', () => {
 
   it('keeps relative URLs relative', () => {
     expect(withoutCoordinates('/buscar?lat=-34.9&lng=-56.1&q=sushi#r')).toBe('/buscar?q=sushi#r');
+  });
+
+  it('drops coordinates behind an HTML-escaped separator (a link copied as &amp;lat=)', () => {
+    expect(withoutCoordinates('/buscar?q=pizza&amp;lat=-34.9011&amp;lng=-56.1645&amp;envio=1')).toBe('/buscar?q=pizza&amp%3Benvio=1');
+    expect(hasCoordinates('/buscar?q=pizza&amp;lat=-34.9011')).toBe(true);
   });
 
   it('returns URLs without coordinates untouched', () => {
@@ -30,5 +35,21 @@ describe('hasCoordinates', () => {
     expect(hasCoordinates('https://antojo.cambio-uruguay.com/')).toBe(false);
     expect(hasCoordinates(undefined)).toBe(false);
     expect(hasCoordinates(null)).toBe(false);
+  });
+});
+
+describe('pageFields', () => {
+  const page = 'https://antojo.cambio-uruguay.com/buscar?q=pizza&lat=-34.9011&lng=-56.1645';
+
+  it('states the page URL without coordinates', () => {
+    expect(pageFields(page, '')).toEqual({ page_location: 'https://antojo.cambio-uruguay.com/buscar?q=pizza' });
+  });
+
+  it('keeps the document referrer, without coordinates', () => {
+    expect(pageFields('https://antojo.cambio-uruguay.com/plato/pizza', page)).toEqual({
+      page_location: 'https://antojo.cambio-uruguay.com/plato/pizza',
+      page_referrer: 'https://antojo.cambio-uruguay.com/buscar?q=pizza',
+    });
+    expect(pageFields('https://antojo.cambio-uruguay.com/', 'https://www.google.com/').page_referrer).toBe('https://www.google.com/');
   });
 });

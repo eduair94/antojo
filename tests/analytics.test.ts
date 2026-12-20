@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sendToClarity } from '@/lib/analytics';
+import { sendToClarity, sendToGa } from '@/lib/analytics';
 
 function recorder() {
   const calls: unknown[][] = [];
@@ -36,5 +36,23 @@ describe('sendToClarity', () => {
 
   it('does nothing without Clarity', () => {
     expect(() => sendToClarity(undefined, { name: 'login', params: { method: 'google' } })).not.toThrow();
+  });
+});
+
+describe('sendToGa', () => {
+  it('states the page URL without coordinates, so gtag does not read the raw one', () => {
+    const { calls, clarity: gtag } = recorder();
+    sendToGa(
+      gtag,
+      { name: 'search_results', params: { search_term: 'pizza', results: 3, suggestion: '' } },
+      'https://antojo.cambio-uruguay.com/buscar?q=pizza&lat=-34.9011&lng=-56.1645&envio=1',
+    );
+    expect(calls).toEqual([
+      ['event', 'search_results', { search_term: 'pizza', results: 3, suggestion: '', page_location: 'https://antojo.cambio-uruguay.com/buscar?q=pizza&envio=1' }],
+    ]);
+  });
+
+  it('does nothing without gtag', () => {
+    expect(() => sendToGa(undefined, { name: 'login', params: { method: 'google' } }, 'https://antojo.cambio-uruguay.com/')).not.toThrow();
   });
 });
