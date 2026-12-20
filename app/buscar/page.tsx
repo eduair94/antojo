@@ -1,4 +1,4 @@
-import { X } from 'lucide-react';
+import { MapPinned, X } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { TrackView } from '@/components/analytics/track-view';
@@ -223,6 +223,14 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               orden: state.orden,
             }}
           />
+          {state.q ? (
+            <p>
+              <Link href={`/mapa?${new URLSearchParams({ q: state.q })}`} className="inline-flex h-10 items-center gap-1.5 text-sm font-medium underline underline-offset-2">
+                <MapPinned className="size-4" aria-hidden="true" />
+                Ver {state.q} en el mapa
+              </Link>
+            </p>
+          ) : null}
           <div className="flex items-start gap-2">
             <FilterSheet active={filters.length}>
               <SearchFilters {...formProps} idPrefix="m-" />

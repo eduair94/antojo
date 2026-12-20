@@ -1,4 +1,4 @@
-import { SlidersHorizontal } from 'lucide-react';
+import { MapPinned, SlidersHorizontal } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -140,12 +140,20 @@ export function DishView({ dish, place, scope, path, crumbs, offers, lines, sear
           title={`Dónde ${verb} ${scope}`}
           lede={`${dish.byUnit ? 'Ordenado por precio por unidad' : 'Del más barato al más caro'}; ordená y filtrá la tabla a tu gusto. Precios de las cartas online; pueden cambiar.`}
           action={
-            <Button variant="outline" asChild>
-              <Link href={searchHref}>
-                <SlidersHorizontal />
-                Ver en el buscador
-              </Link>
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" asChild>
+                <Link href={`/mapa?plato=${dish.slug}`}>
+                  <MapPinned />
+                  Ver en el mapa
+                </Link>
+              </Button>
+              <Button variant="outline" asChild>
+                <Link href={searchHref}>
+                  <SlidersHorizontal />
+                  Ver en el buscador
+                </Link>
+              </Button>
+            </div>
           }
         />
         {rows.length > 0 ? (

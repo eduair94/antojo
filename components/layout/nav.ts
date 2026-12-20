@@ -3,6 +3,7 @@ export const NAV = [
   { href: '/platos', label: 'Platos' },
   { href: '/bebidas', label: 'Bebidas' },
   { href: '/restaurantes', label: 'Restaurantes' },
+  { href: '/mapa', label: 'Mapa' },
   { href: '/exoticos', label: 'Exóticos' },
   { href: '/barrios', label: 'Barrios' },
   { href: '/subas', label: 'Subas de precio' },

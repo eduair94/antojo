@@ -1,6 +1,6 @@
 'use client';
 
-import { Home, Search, Sparkles, UtensilsCrossed, Store } from 'lucide-react';
+import { Home, MapPinned, Search, UtensilsCrossed, Store } from 'lucide-react';
 import * as m from 'motion/react-m';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -12,7 +12,8 @@ const TABS = [
   { href: '/buscar', label: 'Buscar', icon: Search },
   { href: '/platos', label: 'Platos', icon: UtensilsCrossed },
   { href: '/restaurantes', label: 'Lugares', icon: Store },
-  { href: '/exoticos', label: 'Exóticos', icon: Sparkles },
+  // Exóticos stays in the menu sheet; the map is the one-thumb way to find a dish nearby.
+  { href: '/mapa', label: 'Mapa', icon: MapPinned },
 ] as const;
 
 /**

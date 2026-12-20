@@ -12,6 +12,8 @@ Prices come from the public online menus of restaurants in Uruguay, read periodi
 
 Delivery addresses stay in the visitor's browser, and in their account when they sign in with Google (Firebase Auth and Firestore, rules in `firestore.rules`). Street search uses [OpenStreetMap](https://www.openstreetmap.org/copyright) through Nominatim, via the site's own cached route `/api/direcciones`. A delivery search shows places within 3 km of the address: the catalog has no delivery zones, so the restaurant confirms delivery when ordering.
 
+The map (`/mapa`) answers "who sells milanesas near me": type a dish (or open it from a dish page), use your location or a saved address, and every place within the radius appears with its cheapest price on the pin; filter by open now, price ceiling, delivery or pickup, direct orders and discounts. OpenStreetMap tiles from OpenFreeMap, no key.
+
 The restaurant directory (`/restaurantes`) lists every place to eat in Uruguay that Google Maps shows (restaurants, parrillas, pizzerías, cafés, bars, bakeries, ice-cream shops), including the ones that are not on any delivery app, with phone, hours, address and Google rating. The catalog API harvests them (`/v1/places`) and links each one to its delivery-app branch when the name matches and they are close on the map; those link to their menu with prices. Contacts on a branch page fall back to Google Maps when OpenStreetMap has no phone.
 
 Every branch and place page has a "Cómo pedir" card: whether it is open right now (from the delivery app's hours, else Google Maps'), delivery and pickup, every way to order (delivery app, phone, WhatsApp, website, Instagram) and whether it reaches the visitor's saved address, on a map ([MapLibre](https://maplibre.org/) with [OpenFreeMap](https://openfreemap.org/) tiles, © OpenMapTiles, data © OpenStreetMap). No source publishes delivery areas, so the area is an estimate of 3 km and the page says so.
@@ -68,7 +70,7 @@ Without a catalog key the site still builds: pages render a "no pudimos leer los
 ```
 app/                 routes: /, /buscar, /platos, /exoticos, /bebidas, /categoria/[slug], /cocina/[slug],
                      /plato/[slug], /plato/[slug]/[zona], /bebida/[slug], /local/[id], /barrios, /barrio/[slug],
-                     /ciudad/[slug], /restaurantes, /restaurantes/[ciudad], /restaurante/[slug],
+                     /ciudad/[slug], /restaurantes, /restaurantes/[ciudad], /restaurante/[slug], /mapa,
                      /subas, /analiticas, /negocios, /desarrolladores, /llms.txt, /sugerencias.json, /api/direcciones,
                      /api/feedback
 components/ui        shadcn primitives (generated; edit only to change the design system)
