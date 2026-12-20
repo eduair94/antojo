@@ -1,16 +1,19 @@
 'use client';
 
-import { ArrowDown, ArrowUp, ArrowUpDown, MapPin, Phone, Search, SlidersHorizontal, Star, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, MapPin, Navigation, Phone, Plus, Search, SlidersHorizontal, Star, X } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import Link from 'next/link';
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useAddressUi } from '@/components/address/address-provider';
+import { useAddressBook } from '@/components/address/address-store';
 import { GalleryRoot, GalleryThumb, type GalleryPhoto } from '@/components/gallery/photo-gallery';
 import { LoadMore } from '@/components/layout/load-more';
 import { EASE_OUT } from '@/components/motion/reveal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
+import { DELIVERY_RADIUS_KM } from '@/lib/addresses';
 import { track } from '@/lib/analytics';
 import { cityName, count, distance, price, seen, thumbnail } from '@/lib/format';
 import {
@@ -20,6 +23,7 @@ import {
   discountPct,
   filterOffers,
   hasVariants,
+  measureFrom,
   offerCities,
   offerFilterNames,
   offerQuery,
@@ -80,7 +84,9 @@ function Check({ id, checked, onChange, children }: { id: string; checked: boole
  * Every place and line selling a dish, as a table: sorts (price both ways,
  * by piece, discount, distance, rating, freshness, name), filters (words,
  * city, price range, photo, direct orders, discounts) and one line per place
- * or all of them. The server renders the first rows in price order (indexable,
+ * or all of them. With a saved address, every place is measured from it in
+ * the browser: "Más cerca" and "Cerca de <address>" work on any dish page.
+ * The server renders the first rows in price order (indexable,
  * works without JavaScript); the rest load as the visitor scrolls.
  */
 export function OfferTable({ rows, caption, fallbackSort, context }: { rows: OfferRow[]; caption: string; fallbackSort: OfferSort; context: string }) {
@@ -89,6 +95,8 @@ export function OfferTable({ rows, caption, fallbackSort, context }: { rows: Off
   const loaded = useRef(false);
   const reported = useRef('');
   const id = useId();
+  const { selected } = useAddressBook();
+  const { openAddresses } = useAddressUi();
 
   // A shared link's filters apply once the page is interactive; the first render matches the server's.
   useEffect(() => {
@@ -108,9 +116,14 @@ export function OfferTable({ rows, caption, fallbackSort, context }: { rows: Off
     reported.current = names;
   }, [filters]);
 
-  const sorts = useMemo(() => offerSorts(rows), [rows]);
-  const cities = useMemo(() => offerCities(rows), [rows]);
-  const variants = useMemo(() => hasVariants(rows), [rows]);
+  // Distances from the visitor's address replace the page's own; "cerca" means nothing without one.
+  const measured = useMemo(() => (selected ? measureFrom(rows, selected) : rows), [rows, selected]);
+  const near = Boolean(selected) && filters.cerca;
+  const canMeasure = rows.some((row) => row.lat != null);
+
+  const sorts = useMemo(() => offerSorts(measured), [measured]);
+  const cities = useMemo(() => offerCities(measured), [measured]);
+  const variants = useMemo(() => hasVariants(measured), [measured]);
   const anyDirect = rows.some((row) => row.direct);
   const anyDiscount = rows.some((row) => row.originalPrice != null);
   const anyPhoto = rows.some((row) => row.image);
@@ -118,7 +131,7 @@ export function OfferTable({ rows, caption, fallbackSort, context }: { rows: Off
 
   const base = sorts.includes(fallbackSort) ? fallbackSort : 'precio';
   const sort = filters.orden && sorts.includes(filters.orden) ? filters.orden : base;
-  const results = useMemo(() => filterOffers(rows, { ...filters, orden: sort }, base), [rows, filters, sort, base]);
+  const results = useMemo(() => filterOffers(measured, { ...filters, cerca: near, orden: sort }, base), [measured, filters, near, sort, base]);
   const { shown, more, sentinelRef } = useProgressiveList(results.length, { page: PAGE, view: offerQuery(filters) });
   const visible = results.slice(0, shown);
 
@@ -171,10 +184,21 @@ export function OfferTable({ rows, caption, fallbackSort, context }: { rows: Off
           <NativeSelect id={`${id}-orden`} className="w-auto" value={sort} onChange={(event) => update({ orden: event.target.value as OfferSort })}>
             {sorts.map((key) => (
               <option key={key} value={key}>
-                {OFFER_SORTS[key]}
+                {key === 'cerca' && selected ? `Más cerca de ${selected.label}` : OFFER_SORTS[key]}
               </option>
             ))}
           </NativeSelect>
+          {selected && canMeasure ? (
+            <Button variant={near ? 'secondary' : 'outline'} aria-pressed={near} onClick={() => update({ cerca: !near })}>
+              <Navigation aria-hidden="true" />
+              Cerca de {selected.label}
+            </Button>
+          ) : canMeasure ? (
+            <Button variant="outline" onClick={() => openAddresses({ adding: true })}>
+              <Plus aria-hidden="true" />
+              Tu dirección
+            </Button>
+          ) : null}
           <Button variant={panelOpen ? 'secondary' : 'outline'} aria-expanded={panelOpen} aria-controls={`${id}-panel`} onClick={() => setPanelOpen((open) => !open)}>
             <SlidersHorizontal aria-hidden="true" />
             Filtros
@@ -275,6 +299,9 @@ export function OfferTable({ rows, caption, fallbackSort, context }: { rows: Off
 
         <p className="tabular text-sm text-muted-foreground" aria-live="polite">
           {results.length === total ? `${count(total)} ${noun}` : `${count(results.length)} de ${count(total)} ${noun}`}
+          {near && selected
+            ? ` a menos de ${DELIVERY_RADIUS_KM} km de ${selected.label}, la distancia a la que suelen enviar. Cada local elige su zona: confirmalo al pedir.`
+            : ''}
         </p>
       </div>
 
@@ -305,7 +332,8 @@ export function OfferTable({ rows, caption, fallbackSort, context }: { rows: Off
                   const rank = index + 1;
                   const best = cheapestFirst && index === 0;
                   const photo = photoIndex.get(row.key);
-                  const where = distance(row.distanceMeters) ?? row.street;
+                  const away = distance(row.distanceMeters);
+                  const where = away && selected ? [row.street, `a ${away} de ${selected.label}`].filter(Boolean).join(' · ') : (away ?? row.street);
                   const off = discountPct(row);
                   return (
                     <tr key={row.key} className={cn('align-middle', best && 'bg-gilt/15')}>

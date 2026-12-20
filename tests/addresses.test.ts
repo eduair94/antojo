@@ -10,6 +10,7 @@ import {
   resolveSync,
   toStored,
   removeAddress,
+  renameAddress,
   saveAddress,
   selectAddress,
   selectedAddress,
@@ -39,6 +40,18 @@ describe('address book', () => {
     expect(selectedAddress(book)?.id).toBe('b');
     for (let i = 0; i < MAX_ADDRESSES + 2; i++) book = saveAddress(book, { ...casa, id: `x${i}` });
     expect(book.items).toHaveLength(MAX_ADDRESSES);
+  });
+
+  it('renames an address in place: order, selection and point stay, the edit time moves', () => {
+    const book = saveAddress(saveAddress(EMPTY_BOOK, casa), trabajo);
+    const renamed = renameAddress(book, 'a', '  Casa Mort  ', 99);
+    expect(renamed.items.map((item) => item.id)).toEqual(['b', 'a']);
+    expect(renamed.selectedId).toBe('b');
+    expect(renamed.items[1]).toEqual({ ...casa, label: 'Casa Mort', updatedAt: 99 });
+    expect(renameAddress(book, 'a', '   ', 99)).toBe(book);
+    expect(renameAddress(book, 'a', 'x'.repeat(50), 99).items[1].label).toHaveLength(30);
+    // The new name wins when another device still has the old one.
+    expect(mergeBooks(renamed, book).items.find((item) => item.id === 'a')?.label).toBe('Casa Mort');
   });
 
   it('moves the selection to the next address when the selected one is removed', () => {

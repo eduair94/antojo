@@ -4,6 +4,8 @@ import {
   activeOfferCount,
   filterOffers,
   hasVariants,
+  measureFrom,
+  nearEnough,
   offerCities,
   offerFilterNames,
   offerQuery,
@@ -25,6 +27,9 @@ const row = (vendorId: string, price: number, extra: Partial<OfferRow> = {}): Of
   observedAt: '2026-12-10T12:00:00Z',
   street: null,
   distanceMeters: null,
+  lat: null,
+  lng: null,
+  delivers: true,
   city: 'montevideo',
   rating: null,
   direct: false,
@@ -96,5 +101,37 @@ describe('offer table helpers', () => {
     const filters = { ...EMPTY_OFFER_FILTERS, texto: 'mi casa', oferta: true };
     expect(offerFilterNames(filters)).toBe('texto,oferta');
     expect(activeOfferCount(filters)).toBe(2);
+  });
+});
+
+describe('distance from the visitor\'s address', () => {
+  // Julián Laguna 4658 (Nuevo París) against branches 0.9 km, 2.5 km and 10 km away.
+  const casa = { lat: -34.851039, lng: -56.230582 };
+  const branches = [
+    row('lejos', 200, { lat: -34.9161, lng: -56.156 }),
+    row('cerca', 300, { lat: -34.8563, lng: -56.2239 }),
+    row('retiro', 250, { lat: -34.8563, lng: -56.2239, delivers: false }),
+    row('medio', 260, { lat: -34.8634, lng: -56.2073 }),
+    row('sin-punto', 100),
+  ];
+
+  it('measures every branch from the address and sorts the closest first, unknown last', () => {
+    const measured = measureFrom(branches, casa);
+    expect(measured.find((item) => item.vendorId === 'cerca')?.distanceMeters).toBeGreaterThan(700);
+    expect(measured.find((item) => item.vendorId === 'cerca')?.distanceMeters).toBeLessThan(1000);
+    expect(measured.find((item) => item.vendorId === 'lejos')?.distanceMeters).toBeGreaterThan(9000);
+    const order = filterOffers(measured, { ...EMPTY_OFFER_FILTERS, orden: 'cerca' }, 'precio').map((item) => item.vendorId);
+    expect(order[0]).toBe('retiro');
+    expect(order.at(-1)).toBe('sin-punto');
+    expect(offerSorts(measured)).toContain('cerca');
+  });
+
+  it('keeps only places within the usual delivery distance that do not only offer pickup', () => {
+    const measured = measureFrom(branches, casa);
+    const kept = filterOffers(measured, { ...EMPTY_OFFER_FILTERS, cerca: true }, 'precio').map((item) => item.vendorId);
+    expect(kept).toEqual(['medio', 'cerca']);
+    expect(nearEnough({ distanceMeters: null, delivers: true })).toBe(false);
+    expect(parseOfferFilters(new URLSearchParams('cerca=1')).cerca).toBe(true);
+    expect(offerQuery({ ...EMPTY_OFFER_FILTERS, cerca: true })).toBe('cerca=1');
   });
 });

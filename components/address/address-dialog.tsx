@@ -1,12 +1,12 @@
 'use client';
 
-import { Check, LoaderCircle, LocateFixed, MapPin, Plus, Search, Trash2, X } from 'lucide-react';
+import { Check, LoaderCircle, LocateFixed, MapPin, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { useEffect, useId, useState, type FormEvent, type RefObject } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { track } from '@/lib/analytics';
-import { ADDRESS_LABELS, addressKind, DELIVERY_RADIUS_KM, newAddressId, type Address } from '@/lib/addresses';
+import { ADDRESS_LABELS, addressKind, DELIVERY_RADIUS_KM, MAX_LABEL_LENGTH, newAddressId, type Address } from '@/lib/addresses';
 import { cn } from '@/lib/utils';
 import { AccountPanel } from '@/components/auth/account';
 import { useAddressBook } from './address-store';
@@ -45,12 +45,15 @@ export function AddressDialog({
   onOpenChange: (open: boolean) => void;
   onChosen: (address: Address | null) => void;
 }) {
-  const { book, selected, save, remove, select } = useAddressBook();
+  const { book, selected, save, remove, rename, select } = useAddressBook();
   const [adding, setAdding] = useState(false);
+  const [renaming, setRenaming] = useState<string | null>(null);
   const empty = book.items.length === 0;
 
   useEffect(() => {
-    if (open) setAdding(startAdding);
+    if (!open) return;
+    setAdding(startAdding);
+    setRenaming(null);
   }, [open, startAdding]);
 
   function choose(address: Address) {
@@ -64,6 +67,12 @@ export function AddressDialog({
       <DialogContent
         showCloseButton={false}
         className="max-h-[90dvh] gap-5 overflow-y-auto p-5 sm:max-w-md"
+        onEscapeKeyDown={(event) => {
+          // Escape while renaming leaves the name as it was and keeps the dialog open.
+          if (!renaming) return;
+          event.preventDefault();
+          setRenaming(null);
+        }}
         onCloseAutoFocus={(event) => {
           const target = returnFocus?.current;
           if (!target?.isConnected) return;
@@ -97,6 +106,19 @@ export function AddressDialog({
             <ul className="space-y-2" aria-label="Tus direcciones">
               {book.items.map((address) => {
                 const current = address.id === selected?.id;
+                if (renaming === address.id) {
+                  return (
+                    <li key={address.id}>
+                      <RenameAddress
+                        address={address}
+                        onDone={(label) => {
+                          if (label !== null) rename(address.id, label);
+                          setRenaming(null);
+                        }}
+                      />
+                    </li>
+                  );
+                }
                 return (
                   <li key={address.id} className="flex items-stretch gap-1">
                     <button
@@ -115,6 +137,15 @@ export function AddressDialog({
                       </span>
                       {current ? <Check className="size-5 shrink-0 text-primary" aria-hidden="true" /> : null}
                     </button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-auto min-h-14 w-11 text-muted-foreground"
+                      onClick={() => setRenaming(address.id)}
+                      aria-label={`Cambiar el nombre de ${address.label}`}
+                    >
+                      <Pencil aria-hidden="true" />
+                    </Button>
                     <Button
                       variant="ghost"
                       size="icon"
@@ -152,6 +183,44 @@ export function AddressDialog({
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** One address's name, edited where the row was. `onDone(null)` = left as it was. */
+function RenameAddress({ address, onDone }: { address: Address; onDone: (label: string | null) => void }) {
+  const id = useId();
+  const [label, setLabel] = useState(address.label);
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    onDone(label.trim() ? label : null);
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-2 rounded-xl border border-primary bg-primary/5 p-3" aria-label={`Nombre de ${address.label}`}>
+      <label htmlFor={`${id}-label`} className="text-sm font-semibold">
+        Nombre
+      </label>
+      <Input
+        id={`${id}-label`}
+        value={label}
+        onChange={(event) => setLabel(event.target.value)}
+        maxLength={MAX_LABEL_LENGTH}
+        placeholder="Ej.: Casa de mamá"
+        autoFocus
+        className="h-10"
+      />
+      <p className="truncate text-sm text-muted-foreground">{[address.line, address.area].filter(Boolean).join(' · ')}</p>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={!label.trim()}>
+          <Check aria-hidden="true" />
+          Guardar
+        </Button>
+        <Button type="button" variant="ghost" onClick={() => onDone(null)}>
+          Cancelar
+        </Button>
+      </div>
+    </form>
   );
 }
 
@@ -232,7 +301,7 @@ function NewAddress({ canCancel, onCancel, onSaved }: { canCancel: boolean; onCa
           <Input
             aria-label="Nombre de la dirección"
             placeholder="Ej.: Casa de mamá"
-            maxLength={30}
+            maxLength={MAX_LABEL_LENGTH}
             value={custom}
             onChange={(event) => setCustom(event.target.value)}
             className="h-10"

@@ -5,6 +5,9 @@
  * Pure functions only: no React, no catalog.
  */
 
+import { DELIVERY_RADIUS_KM } from './addresses';
+import { distanceMeters } from './contact-match';
+
 /** One line of a place's menu, as the table shows it. */
 export interface OfferRow {
   /** Unique per line: vendor and product ids. */
@@ -22,8 +25,13 @@ export interface OfferRow {
   image: string | null;
   observedAt: string;
   street: string | null;
-  /** Distance from the page's point (barrio pages); null elsewhere. */
+  /** Distance from the page's point (barrio pages) or, in the browser, from the visitor's address; null elsewhere. */
   distanceMeters: number | null;
+  /** The branch, so the browser can measure it against the visitor's address. */
+  lat: number | null;
+  lng: number | null;
+  /** False when the app lists the branch as pickup only; null when it lists no mode. */
+  delivers: boolean | null;
   city: string | null;
   /** The app's rating (0-5), only when it has votes. */
   rating: number | null;
@@ -55,11 +63,13 @@ export interface OfferFilters {
   foto: boolean;
   directo: boolean;
   oferta: boolean;
+  /** Only places within DELIVERY_RADIUS_KM of the visitor's address that are not pickup only. */
+  cerca: boolean;
 }
 
-export const EMPTY_OFFER_FILTERS: OfferFilters = { texto: '', variantes: false, foto: false, directo: false, oferta: false };
+export const EMPTY_OFFER_FILTERS: OfferFilters = { texto: '', variantes: false, foto: false, directo: false, oferta: false, cerca: false };
 
-const FLAGS = ['variantes', 'foto', 'directo', 'oferta'] as const;
+const FLAGS = ['variantes', 'foto', 'directo', 'oferta', 'cerca'] as const;
 
 function plain(value: string): string {
   return value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -82,6 +92,7 @@ export function parseOfferFilters(params: URLSearchParams): OfferFilters {
     foto: params.get('foto') === '1',
     directo: params.get('directo') === '1',
     oferta: params.get('oferta') === '1',
+    cerca: params.get('cerca') === '1',
   };
 }
 
@@ -99,7 +110,7 @@ export function offerQuery(filters: OfferFilters): string {
 
 /** How many filters narrow the list (order and "every line" do not). */
 export function activeOfferCount(filters: OfferFilters): number {
-  return [filters.texto.trim(), filters.ciudad, filters.min, filters.max, filters.foto, filters.directo, filters.oferta].filter(Boolean).length;
+  return [filters.texto.trim(), filters.ciudad, filters.min, filters.max, filters.foto, filters.directo, filters.oferta, filters.cerca].filter(Boolean).length;
 }
 
 /** Names of the parameters in use, for analytics (never the words typed). */
@@ -140,6 +151,21 @@ export function offerSorts(rows: OfferRow[]): OfferSort[] {
   });
 }
 
+/**
+ * The rows measured from the visitor's address (worked out in the browser:
+ * the address never reaches the server). It replaces the page's own point,
+ * since "how far from me" is what the visitor asked. Rows without a position
+ * keep null and sort last.
+ */
+export function measureFrom(rows: OfferRow[], point: { lat: number; lng: number }): OfferRow[] {
+  return rows.map((row) => ({ ...row, distanceMeters: row.lat != null && row.lng != null ? Math.round(distanceMeters(point, { lat: row.lat, lng: row.lng })) : null }));
+}
+
+/** Within the distance places usually deliver, and not pickup only. An estimate: each place sets its own zone. */
+export function nearEnough(row: Pick<OfferRow, 'distanceMeters' | 'delivers'>): boolean {
+  return row.distanceMeters != null && row.distanceMeters <= DELIVERY_RADIUS_KM * 1000 && row.delivers !== false;
+}
+
 /** Cities of the rows with how many places each, most places first. */
 export function offerCities(rows: OfferRow[]): { city: string; places: number }[] {
   const places = new Map<string, Set<string>>();
@@ -163,6 +189,7 @@ export function filterOffers(rows: OfferRow[], filters: OfferFilters, fallback: 
     if (filters.foto && !row.image) return false;
     if (filters.directo && !row.direct) return false;
     if (filters.oferta && !row.originalPrice) return false;
+    if (filters.cerca && !nearEnough(row)) return false;
     if (words.length > 0) {
       const text = plain(`${row.vendor ?? ''} ${row.product} ${row.street ?? ''}`);
       if (!words.every((word) => text.includes(word))) return false;

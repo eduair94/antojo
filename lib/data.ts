@@ -2,6 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import { priceStats, searchProducts, type Location, type PriceChange, type PriceGroup, type PriceSummary, type ProductHit } from './catalog';
 import { acceptsDirectOrders } from './contacts';
+import { appHandover } from './delivery';
 import { productIsDish, type Dish } from './dish';
 import type { OfferRow } from './offer-table';
 import { isDishProduct, isDrinkProduct } from './taxonomy';
@@ -146,6 +147,9 @@ export function offerRows(lines: ProductHit[]): OfferRow[] {
     observedAt: product.observedAt,
     street: vendor.address?.street ?? null,
     distanceMeters: vendor.distanceMeters,
+    lat: vendor.lat,
+    lng: vendor.lng,
+    delivers: appHandover(vendor.deliveryMethods)?.delivery ?? null,
     city: vendor.city,
     rating: vendor.rating && vendor.ratingCount ? vendor.rating : null,
     direct: acceptsDirectOrders(vendor),

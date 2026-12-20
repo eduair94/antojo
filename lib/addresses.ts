@@ -6,6 +6,8 @@
 
 export const ADDRESS_LABELS = ['Casa', 'Trabajo', 'Otra'] as const;
 export const MAX_ADDRESSES = 8;
+/** The longest name an address may have (the dialog's input and stored rows share it). */
+export const MAX_LABEL_LENGTH = 30;
 
 /** Distance a delivery search covers by default: most branches in the catalog deliver about this far. */
 export const DELIVERY_RADIUS_KM = 3;
@@ -50,7 +52,7 @@ export function toAddress(value: unknown): Address | null {
   if (!value || typeof value !== 'object') return null;
   const raw = value as Record<string, unknown>;
   const id = text(raw.id, 40);
-  const label = text(raw.label, 30);
+  const label = text(raw.label, MAX_LABEL_LENGTH);
   const line = text(raw.line, 120);
   const lat = Number(raw.lat);
   const lng = Number(raw.lng);
@@ -81,6 +83,17 @@ export function saveAddress(book: AddressBook, address: Address): AddressBook {
   const others = book.items.filter((item) => item.id !== address.id);
   const items = [address, ...others].slice(0, MAX_ADDRESSES);
   return { items, selectedId: address.id };
+}
+
+/**
+ * Gives an address a new name, in place: order and selection stay, and the
+ * edit time moves so the new name wins when two books merge. A blank name
+ * changes nothing.
+ */
+export function renameAddress(book: AddressBook, id: string, label: string, now: number = Date.now()): AddressBook {
+  const name = label.trim().slice(0, MAX_LABEL_LENGTH);
+  if (!name) return book;
+  return { ...book, items: book.items.map((item) => (item.id === id && item.label !== name ? { ...item, label: name, updatedAt: now } : item)) };
 }
 
 export function removeAddress(book: AddressBook, id: string): AddressBook {

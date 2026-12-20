@@ -47,7 +47,10 @@ describe('delivery area', () => {
 
 describe('verdictCopy', () => {
   it('says "it reaches" only when the place is known to deliver', () => {
-    expect(verdictCopy('inside', 'Casa', { estimated: true, unsure: false }).title).toBe('Llega a Casa');
+    // The default circle never promises delivery: only a measured area does.
+    expect(verdictCopy('inside', 'Casa', { estimated: true, unsure: false }).title).toBe('Casa está cerca');
+    expect(verdictCopy('inside', 'Casa', { estimated: true, unsure: false }).detail).toMatch(/confirmalo/);
+    expect(verdictCopy('inside', 'Casa', { estimated: false, unsure: false }).title).toBe('Llega a Casa');
     expect(verdictCopy('inside', 'Casa', { estimated: true, unsure: true }).title).toBe('Casa está cerca');
     expect(verdictCopy('inside', 'Casa', { estimated: true, unsure: true }).detail).toMatch(/^Si hace envíos/);
     expect(verdictCopy('outside', 'Trabajo', { estimated: false, unsure: false })).toEqual({ title: 'Trabajo queda lejos', detail: 'Queda fuera de su zona de envío.' });

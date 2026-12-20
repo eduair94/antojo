@@ -61,16 +61,22 @@ export function reach(area: DeliveryArea, address: { lat: number; lng: number })
 }
 
 /**
- * What to say about an address. `unsure`: no source says whether the place
- * delivers at all, so a close address is only "close", never "it reaches".
+ * What to say about an address. Only a measured area may say "it reaches":
+ * with the default circle the place can still leave the address out (zones
+ * follow streets and barrios, not circles: Stuart Food, 0.9 km from an
+ * address in Nuevo París, does not deliver there). `unsure`: no source says
+ * whether the place delivers at all.
  */
 export function verdictCopy(verdict: Reach, label: string, { estimated, unsure }: { estimated: boolean; unsure: boolean }): { title: string; detail: string } {
   if (verdict === 'inside') {
     if (unsure) return { title: `${label} está cerca`, detail: 'Si hace envíos, estás dentro de la distancia a la que suelen llegar. Preguntalo al llamar.' };
-    return {
-      title: `Llega a ${label}`,
-      detail: estimated ? 'Estás dentro de la distancia a la que suelen enviar los locales. El local lo confirma al pedir.' : 'Estás dentro de su zona de envío.',
-    };
+    if (estimated) {
+      return {
+        title: `${label} está cerca`,
+        detail: 'Estás dentro de la distancia a la que suelen enviar, pero cada local elige su zona: confirmalo en la app o al pedir.',
+      };
+    }
+    return { title: `Llega a ${label}`, detail: 'Estás dentro de su zona de envío.' };
   }
   if (verdict === 'edge') {
     return {
