@@ -19,7 +19,8 @@ export function SectionHeading({ id, title, lede, action }: { id: string; title:
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
       <div className="space-y-1">
-        <h2 id={id} className="text-2xl font-bold tracking-tight">
+        {/* Links to the section (the pager's #anchor) stop below the sticky header. */}
+        <h2 id={id} className="scroll-mt-[calc(var(--header-h)+1rem)] text-2xl font-bold tracking-tight">
           {title}
         </h2>
         {lede ? <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">{lede}</p> : null}

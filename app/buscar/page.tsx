@@ -178,7 +178,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           ranked={sort !== 'newest'}
         />
       )}
-      {hits.length > 0 ? <Pager page={page} pages={pages} prevHref={searchHref(state, { pagina: page - 1 })} nextHref={searchHref(state, { pagina: page + 1 })} /> : null}
+      {hits.length > 0 ? (
+        <Pager page={page} pages={pages} prevHref={searchHref(state, { pagina: page - 1 })} nextHref={searchHref(state, { pagina: page + 1 })} anchor="resultados" />
+      ) : null}
     </section>
   );
   const title = state.q ? `${state.q[0].toUpperCase()}${state.q.slice(1)}` : 'Explorar platos';

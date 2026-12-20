@@ -92,7 +92,13 @@ export default async function PlacesPage({ searchParams }: { searchParams: Promi
         ) : (
           <>
             <PlaceList places={results.value.items} caption={title(search)} />
-            <Pager page={search.page} pages={pages} prevHref={directoryHref({ ...search, page: search.page - 1 })} nextHref={directoryHref({ ...search, page: search.page + 1 })} />
+            <Pager
+              page={search.page}
+              pages={pages}
+              prevHref={directoryHref({ ...search, page: search.page - 1 })}
+              nextHref={directoryHref({ ...search, page: search.page + 1 })}
+              anchor="lugares"
+            />
           </>
         )}
       </section>
