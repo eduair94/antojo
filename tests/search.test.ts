@@ -1,22 +1,36 @@
 import { describe, expect, it } from 'vitest';
-import { activeFilters, advancedCount, effectiveSort, hasDishFilters, parseSearch, searchHref } from '@/lib/search';
+import { activeFilters, advancedCount, effectiveSort, hasDishFilters, manyOf, parseSearch, searchHref, toggled } from '@/lib/search';
+import { DRINK_TYPES } from '@/lib/taxonomy/schema';
 
 describe('parseSearch', () => {
   it('keeps known values and drops the rest', () => {
     const state = parseSearch({ q: ' ramen ', orden: 'unit_price_asc', unidades: '6-11', cat: 'no-existe', rareza: '3', radio: '7', max: '-5', pagina: '999' });
     expect(state).toMatchObject({ q: 'ramen', orden: 'unit_price_asc', unidades: '6-11', rareza: '3', pagina: 50 });
-    expect(state.cat).toBeUndefined();
+    expect(state.cat).toEqual([]);
     expect(state.radio).toBeUndefined();
     expect(state.max).toBeUndefined();
   });
 
   it('reads a kind of drink as a dish filter, with its chip', () => {
     const state = parseSearch({ bebida: 'cervezas' });
-    expect(state.bebida).toBe('cervezas');
+    expect(state.bebida).toEqual(['cervezas']);
     expect(hasDishFilters(state)).toBe(true);
     expect(searchHref(state)).toBe('/buscar?bebida=cervezas');
     expect(activeFilters(state, undefined)).toEqual([{ key: 'bebida', label: 'Cervezas', removeHref: '/buscar' }]);
-    expect(parseSearch({ bebida: 'agua-bendita' }).bebida).toBeUndefined();
+    expect(parseSearch({ bebida: 'agua-bendita' }).bebida).toEqual([]);
+  });
+
+  it('reads several kinds of drink, written with commas or repeated', () => {
+    expect(parseSearch({ bebida: 'cervezas,vinos' }).bebida).toEqual(['cervezas', 'vinos']);
+    expect(parseSearch({ bebida: ['cervezas', 'vinos,cervezas', 'nada'] }).bebida).toEqual(['cervezas', 'vinos']);
+    const state = parseSearch({ q: 'pizza', bebida: 'cervezas,vinos', cat: 'pizzas' });
+    expect(searchHref(state)).toBe('/buscar?q=pizza&cat=pizzas&bebida=cervezas,vinos');
+    // One chip per value; removing one keeps the others.
+    expect(activeFilters(state, undefined).map((filter) => [filter.label, filter.removeHref])).toEqual([
+      ['Pizzas y fainá', '/buscar?q=pizza&bebida=cervezas,vinos'],
+      ['Cervezas', '/buscar?q=pizza&cat=pizzas&bebida=vinos'],
+      ['Vinos, espumantes y sidras', '/buscar?q=pizza&cat=pizzas&bebida=cervezas'],
+    ]);
   });
 
   it('lets a chosen zone win over a remembered point', () => {
@@ -62,5 +76,18 @@ describe('advancedCount', () => {
   it('counts only the filters folded behind "Más filtros"', () => {
     expect(advancedCount(parseSearch({ q: 'sushi', oferta: '1', foto: '1', max: '500', cocina: 'japonesa', min: '100' }))).toBe(0);
     expect(advancedCount(parseSearch({ q: 'sushi', radio: '2', unidades: '12+', dieta: 'vegano' }))).toBe(3);
+  });
+});
+
+describe('manyOf / toggled', () => {
+  it('keeps known values once, in order', () => {
+    expect(manyOf(' vinos , cervezas,vinos,,x', DRINK_TYPES)).toEqual(['vinos', 'cervezas']);
+    expect(manyOf(undefined, DRINK_TYPES)).toEqual([]);
+    expect(manyOf(null, DRINK_TYPES)).toEqual([]);
+  });
+
+  it('adds a missing value and removes a present one', () => {
+    expect(toggled(['vinos'], 'cervezas')).toEqual(['vinos', 'cervezas']);
+    expect(toggled(['vinos', 'cervezas'], 'vinos')).toEqual(['cervezas']);
   });
 });

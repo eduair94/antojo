@@ -21,6 +21,7 @@ import { count, price } from '@/lib/format';
 import { placeFromParams, zoneOptions } from '@/lib/location';
 import { activeFilters, effectiveSort, hasDishFilters, hasPostFilters, parseSearch, QUICK_MAX_PRICES, searchHref, UNITS, type Params, type SearchState } from '@/lib/search';
 import { dishPath } from '@/lib/dish-path';
+import { matchesCuisine, matchesKinds } from '@/lib/dish-filter';
 import { dishOfProduct, findDishes, spellingSuggestion } from '@/lib/taxonomy';
 import { statedDiets } from '@/lib/taxonomy/diets';
 import type { Rarity } from '@/lib/taxonomy/schema';
@@ -45,15 +46,10 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 function matchesPostFilters(hit: ProductHit, state: SearchState): boolean {
   if (state.directo && !acceptsDirectOrders(hit.vendor)) return false;
   if (state.dieta && !statedDiets([hit.product.name, hit.product.section, hit.product.description].filter(Boolean).join(' ')).includes(state.dieta)) return false;
-  if (!state.cat && !state.bebida && !state.cocina && !state.rareza) return true;
+  if (!state.cat.length && !state.bebida.length && !state.cocina.length && !state.rareza) return true;
   const dish = dishOfProduct(hit.product.name);
   if (!dish) return false;
-  return (
-    (!state.cat || dish.category === state.cat) &&
-    (!state.bebida || dish.drinkType === state.bebida) &&
-    (!state.cocina || dish.cuisine === state.cocina) &&
-    (!state.rareza || dish.rarity >= Number(state.rareza))
-  );
+  return matchesKinds(dish, state.cat, state.bebida) && matchesCuisine(dish.cuisine, state.cocina) && (!state.rareza || dish.rarity >= Number(state.rareza));
 }
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<Params> }) {
@@ -69,11 +65,11 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     findDishes(
       {
         q: state.q,
-        // A kind of drink asks for drinks, a type of food for dishes; otherwise both.
-        kind: state.bebida ? 'bebidas' : state.cat ? 'platos' : undefined,
-        drinkType: state.bebida,
-        category: state.cat,
-        cuisine: state.cocina,
+        // Only kinds of drink ask for drinks, only types of food for dishes; both or neither, either.
+        kind: state.bebida.length && !state.cat.length ? 'bebidas' : state.cat.length && !state.bebida.length ? 'platos' : undefined,
+        drinkTypes: state.bebida,
+        categories: state.cat,
+        cuisines: state.cocina,
         minRarity: state.rareza ? (Number(state.rareza) as Rarity) : undefined,
         diet: state.dieta,
         minVendors: 1,
@@ -120,7 +116,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const placeResult = await placeSearch;
   const placeHits = placeResult?.ok ? placeResult.value.items : [];
   // Drink rows only when the visitor asks for something (words or a kind of drink): the newest-lines feed stays food.
-  const hits = result.ok ? onlyPriced(result.value.items, { drinks: Boolean(state.q || state.bebida) }).filter((hit) => matchesPostFilters(hit, state)) : [];
+  const hits = result.ok ? onlyPriced(result.value.items, { drinks: Boolean(state.q || state.bebida.length) }).filter((hit) => matchesPostFilters(hit, state)) : [];
   const total = result.ok ? result.value.total : 0;
   const stats = result.ok ? result.value.stats : undefined;
   const pages = postFilter ? 1 : Math.min(50, Math.ceil(total / PAGE_SIZE));
@@ -177,6 +173,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           highlightFirst={Boolean(state.q) && sort === 'price_asc' && !state.max && !state.min}
           caption={state.q ? `Resultados para ${state.q} en ${place.label}` : `Productos de las cartas en ${place.label}`}
           context="search"
+          layout="cards"
         />
       )}
       {hits.length > 0 ? <Pager page={page} pages={pages} prevHref={searchHref(state, { pagina: page - 1 })} nextHref={searchHref(state, { pagina: page + 1 })} /> : null}
@@ -212,9 +209,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               min: state.min?.toString(),
               max: state.max?.toString(),
               unidades: state.unidades,
-              cat: state.cat,
-              bebida: state.bebida,
-              cocina: state.cocina,
+              cat: state.cat.join(',') || undefined,
+              bebida: state.bebida.join(',') || undefined,
+              cocina: state.cocina.join(',') || undefined,
               rareza: state.rareza,
               dieta: state.dieta,
               foto: state.foto ? '1' : undefined,
@@ -253,7 +250,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             {chips.length > 0 ? (
               <ul className="flex flex-wrap gap-2" aria-label="Filtros aplicados">
                 {chips.map((filter, index) => (
-                  <RevealItem key={filter.key} index={index}>
+                  <RevealItem key={`${filter.key}-${filter.label}`} index={index}>
                     <Link
                       href={filter.removeHref}
                       scroll={false}
@@ -335,7 +332,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           <section aria-labelledby="platos" className="mb-10">
             <SectionHeading
               id="platos"
-              title={`${count(dishes.length)}${dishes.length >= 96 ? '+' : ''} ${state.bebida ? 'bebidas' : 'platos'}`}
+              title={`${count(dishes.length)}${dishes.length >= 96 ? '+' : ''} ${dishes.every((dish) => dish.drinkType) ? 'bebidas' : dishes.some((dish) => dish.drinkType) ? 'platos y bebidas' : 'platos'}`}
               lede="Cada uno con todos los lugares que lo venden. Abajo, las cartas que los tienen."
             />
             {dishes.length > 0 ? <DishCollection dishes={dishes.map(toExplorer)} /> : <Notice>Nada con esos filtros todavía.</Notice>}

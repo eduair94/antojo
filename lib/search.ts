@@ -61,10 +61,12 @@ export interface SearchState {
   max?: number;
   orden?: Sort;
   unidades?: UnitRange;
-  cat?: CategorySlug;
-  /** Kind of drink: only drinks of that kind. */
-  bebida?: DrinkTypeSlug;
-  cocina?: CuisineSlug;
+  /** Types of food; with kinds of drink, a dish of any of them passes (lib/dish-filter matchesKinds). */
+  cat: CategorySlug[];
+  /** Kinds of drink: only drinks of those kinds (or the chosen types of food). */
+  bebida: DrinkTypeSlug[];
+  /** Cuisines: a dish of any of them. */
+  cocina: CuisineSlug[];
   rareza?: RarityFilter;
   dieta?: DietSlug;
   foto: boolean;
@@ -88,6 +90,26 @@ function oneOf<T extends string>(value: string | undefined, options: Record<T, u
   return value && Object.hasOwn(options, value) ? (value as T) : undefined;
 }
 
+/**
+ * A filter that takes several values: `bebida=cervezas,vinos` (what the
+ * pages write) or `bebida=cervezas&bebida=vinos` (a form sent without
+ * JavaScript). Unknown values drop out; order kept, repeats removed.
+ */
+export function manyOf<T extends string>(value: string | readonly string[] | null | undefined, options: Record<T, unknown>): T[] {
+  const raw = (Array.isArray(value) ? value : [value]).flatMap((item) => (typeof item === 'string' ? item.split(',') : []));
+  const kept: T[] = [];
+  for (const item of raw) {
+    const slug = item.trim();
+    if (slug && Object.hasOwn(options, slug) && !kept.includes(slug as T)) kept.push(slug as T);
+  }
+  return kept;
+}
+
+/** The value list without one value, or with it (a chip removed, a pill toggled). */
+export function toggled<T extends string>(values: readonly T[], value: T): T[] {
+  return values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
+}
+
 export function parseSearch(params: Params): SearchState {
   const radius = one(params, 'radio');
   // A chosen zone beats a remembered point: the form keeps lat/lng hidden
@@ -106,9 +128,9 @@ export function parseSearch(params: Params): SearchState {
     max: money(one(params, 'max')),
     orden: oneOf(one(params, 'orden'), SORTS),
     unidades: oneOf(one(params, 'unidades'), UNITS),
-    cat: oneOf(one(params, 'cat'), CATEGORIES),
-    bebida: oneOf(one(params, 'bebida'), DRINK_TYPES),
-    cocina: oneOf(one(params, 'cocina'), CUISINES),
+    cat: manyOf(params.cat, CATEGORIES),
+    bebida: manyOf(params.bebida, DRINK_TYPES),
+    cocina: manyOf(params.cocina, CUISINES),
     rareza: oneOf(one(params, 'rareza'), RARITIES),
     dieta: oneOf(one(params, 'dieta'), DIETS),
     foto: one(params, 'foto') === '1',
@@ -120,7 +142,7 @@ export function parseSearch(params: Params): SearchState {
 
 /** Filters the catalog cannot apply: they are read from the dish index after the search. */
 export function hasDishFilters(state: SearchState): boolean {
-  return Boolean(state.cat || state.bebida || state.cocina || state.rareza || state.dieta);
+  return Boolean(state.cat.length || state.bebida.length || state.cocina.length || state.rareza || state.dieta);
 }
 
 /** Filters applied to the rows after the search (dish index, direct-order contacts): results are not paged then. */
@@ -139,9 +161,16 @@ export function effectiveSort(state: SearchState, hasPoint: boolean): Sort {
   return hasPoint ? 'distance' : 'price_asc';
 }
 
-/** /buscar link with the current state plus overrides; undefined or false removes a parameter. */
-export function searchHref(state: SearchState, overrides: Partial<Record<keyof SearchState, string | number | boolean | undefined>> = {}): string {
-  const merged: Record<string, string | number | boolean | undefined> = {
+/** Query string with list commas left readable (`bebida=cervezas,vinos`, not `%2C`): commas are valid in a query. */
+export function readableQuery(params: URLSearchParams): string {
+  return params.toString().replace(/%2C/gi, ',');
+}
+
+type HrefValue = string | number | boolean | readonly string[] | undefined;
+
+/** /buscar link with the current state plus overrides; undefined, false or an empty list removes a parameter. */
+export function searchHref(state: Partial<SearchState>, overrides: Partial<Record<keyof SearchState, HrefValue>> = {}): string {
+  const merged: Record<string, HrefValue> = {
     q: state.q,
     zona: state.zona,
     lat: state.lat,
@@ -166,9 +195,13 @@ export function searchHref(state: SearchState, overrides: Partial<Record<keyof S
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(merged)) {
     if (value === undefined || value === false || value === '') continue;
+    if (Array.isArray(value)) {
+      if (value.length > 0) params.set(key, value.join(','));
+      continue;
+    }
     params.set(key, value === true ? '1' : String(value));
   }
-  const query = params.toString();
+  const query = readableQuery(params);
   return query ? `/buscar?${query}` : '/buscar';
 }
 
@@ -190,9 +223,10 @@ export function activeFilters(state: SearchState, placeLabel: string | undefined
   if (state.min) add('min', `Desde $${state.min}`);
   if (state.max) add('max', `Hasta $${state.max}`);
   if (state.unidades) add('unidades', UNITS[state.unidades].label);
-  if (state.cat) add('cat', CATEGORIES[state.cat]);
-  if (state.bebida) add('bebida', DRINK_TYPES[state.bebida]);
-  if (state.cocina) add('cocina', `Cocina ${CUISINES[state.cocina].toLowerCase()}`);
+  // One chip per chosen value; removing it keeps the others.
+  for (const slug of state.cat) add('cat', CATEGORIES[slug], { cat: toggled(state.cat, slug) });
+  for (const slug of state.bebida) add('bebida', DRINK_TYPES[slug], { bebida: toggled(state.bebida, slug) });
+  for (const slug of state.cocina) add('cocina', `Cocina ${CUISINES[slug].toLowerCase()}`, { cocina: toggled(state.cocina, slug) });
   if (state.rareza) add('rareza', RARITIES[state.rareza]);
   if (state.dieta) add('dieta', DIETS[state.dieta]);
   if (state.foto) add('foto', 'Con foto');

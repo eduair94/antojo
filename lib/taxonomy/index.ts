@@ -1,6 +1,7 @@
 import 'server-only';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { matchesCuisine, matchesKinds } from '../dish-filter';
 import { wordFrequency } from '../dish-query';
 import { buildVocabulary, correctQuery, type Vocabulary } from '../spelling';
 import { normalize, productKey } from '../text';
@@ -99,9 +100,11 @@ export interface DishFilter {
   q?: string;
   /** Dishes only, drinks only, or both (the default). */
   kind?: 'platos' | 'bebidas';
-  category?: CategorySlug;
-  drinkType?: DrinkTypeSlug;
-  cuisine?: CuisineSlug;
+  /** Types of food and kinds of drink: a dish of any of them (`matchesKinds`). */
+  categories?: readonly CategorySlug[];
+  drinkTypes?: readonly DrinkTypeSlug[];
+  /** Cuisines: a dish of any of them. */
+  cuisines?: readonly CuisineSlug[];
   minRarity?: Rarity;
   diet?: DietSlug;
   minVendors?: number;
@@ -113,9 +116,8 @@ export function findDishes(filter: DishFilter, limit = 48): DishEntry[] {
   const matches = taxonomyDishes().filter(
     (dish) =>
       (!filter.kind || (filter.kind === 'bebidas') === Boolean(dish.drinkType)) &&
-      (!filter.drinkType || dish.drinkType === filter.drinkType) &&
-      (!filter.category || dish.category === filter.category) &&
-      (!filter.cuisine || dish.cuisine === filter.cuisine) &&
+      matchesKinds(dish, filter.categories ?? [], filter.drinkTypes ?? []) &&
+      matchesCuisine(dish.cuisine, filter.cuisines ?? []) &&
       (filter.minRarity == null || dish.rarity >= filter.minRarity) &&
       (!filter.diet || dish.diets.includes(filter.diet)) &&
       dish.vendors >= (filter.minVendors ?? 1) &&

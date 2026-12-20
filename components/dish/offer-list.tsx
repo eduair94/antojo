@@ -16,6 +16,13 @@ interface Props {
   highlightFirst?: boolean;
   /** Gallery context reported to analytics. */
   context: string;
+  /**
+   * `cards`: from 768 px the same rows become a grid of cards (photo on top,
+   * dish as the title, like the dish cards), for long lists where the photo
+   * sells the line; phones keep the compact list. `list` (default): rows at
+   * every width.
+   */
+  layout?: 'list' | 'cards';
 }
 
 function where(hit: ProductHit): string | null {
@@ -26,9 +33,11 @@ function where(hit: ProductHit): string | null {
  * Places for a dish, ranked as the query ranked them. Every product photo
  * opens the gallery, which then pages through all the photos of the list.
  * Places with a phone or WhatsApp to order from say "Pedido directo".
+ * One markup serves both layouts: the card grid only restyles it from `md`.
  */
-export function OfferList({ hits, caption, startRank = 1, highlightFirst = true, context }: Props) {
+export function OfferList({ hits, caption, startRank = 1, highlightFirst = true, context, layout = 'list' }: Props) {
   if (hits.length === 0) return null;
+  const cards = layout === 'cards';
   const photos: GalleryPhoto[] = [];
   const photoIndex = new Map<string, number>();
   for (const hit of hits) {
@@ -44,7 +53,14 @@ export function OfferList({ hits, caption, startRank = 1, highlightFirst = true,
 
   return (
     <GalleryRoot photos={photos} label="Fotos de los locales" context={context}>
-      <ol className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card" aria-label={caption}>
+      <ol
+        className={cn(
+          'divide-y divide-border overflow-hidden rounded-xl border border-border bg-card',
+          // The list's frame and dividers give way to a grid of separate cards.
+          cards && 'md:grid md:grid-cols-3 md:gap-4 md:divide-y-0 md:overflow-visible md:rounded-none md:border-0 md:bg-transparent xl:grid-cols-4',
+        )}
+        aria-label={caption}
+      >
         {hits.map((hit, index) => {
           const rank = startRank + index;
           const best = highlightFirst && index === 0 && startRank === 1;
@@ -54,32 +70,76 @@ export function OfferList({ hits, caption, startRank = 1, highlightFirst = true,
           const direct = acceptsDirectOrders(hit.vendor);
           const unit = perUnit(hit.product);
           const discounted = hit.product.originalPrice != null && hit.product.originalPrice > (hit.product.price ?? 0);
+          const image = hit.product.image;
           return (
-            <li key={key} className={cn('flex items-center gap-3 px-3 py-3 sm:gap-4 sm:px-4', best && 'bg-gilt/15')}>
+            <li
+              key={key}
+              className={cn(
+                'flex items-center gap-3 px-3 py-3 sm:gap-4 sm:px-4',
+                best && 'bg-gilt/15',
+                cards &&
+                  'md:relative md:flex-col md:items-stretch md:gap-0 md:overflow-hidden md:rounded-xl md:border md:border-border md:bg-card md:p-0 md:transition-shadow md:duration-200 md:hover:shadow-md',
+                cards && best && 'md:border-gilt md:bg-gilt/15',
+              )}
+            >
               <span
                 className={cn(
                   'tabular flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold',
                   best ? 'bg-ember text-ember-foreground' : 'bg-muted text-muted-foreground',
+                  // On a card the rank sits on the photo's corner; taps go through to the photo.
+                  cards && 'md:pointer-events-none md:absolute md:top-2 md:left-2 md:z-20 md:shadow-sm',
+                  cards && !best && 'md:bg-card md:text-foreground',
                 )}
                 aria-label={best ? `Puesto ${rank}, el más barato` : `Puesto ${rank}`}
               >
                 {rank}
               </span>
-              {photo != null ? (
-                <GalleryThumb index={photo} label={`Ver foto de ${hit.product.name} en ${hit.vendor.name ?? 'el local'}`} className="size-14 shrink-0 sm:size-16">
+              {photo != null && image ? (
+                <GalleryThumb
+                  index={photo}
+                  label={`Ver foto de ${hit.product.name} en ${hit.vendor.name ?? 'el local'}`}
+                  className={cn('size-14 shrink-0 sm:size-16', cards && 'md:aspect-[4/3] md:size-auto md:w-full md:rounded-none')}
+                >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={thumbnail(hit.product.image!, 64)} alt="" width={64} height={64} loading="lazy" className="size-full object-cover" />
+                  <img
+                    src={thumbnail(image, 64)}
+                    // A card shows the photo big: offer the larger file and let the browser pick.
+                    srcSet={cards ? `${thumbnail(image, 64)} 64w, ${thumbnail(image, 320)} 320w` : undefined}
+                    sizes={cards ? '(min-width: 768px) 320px, 64px' : undefined}
+                    alt=""
+                    width={64}
+                    height={64}
+                    loading="lazy"
+                    className="size-full object-cover"
+                  />
                 </GalleryThumb>
               ) : (
-                <span className="size-14 shrink-0 rounded-lg bg-muted sm:size-16" aria-hidden="true" />
+                <span
+                  className={cn(
+                    'flex size-14 shrink-0 items-center justify-center rounded-lg bg-muted font-display text-3xl text-muted-foreground/60 sm:size-16',
+                    cards && 'md:aspect-[4/3] md:size-auto md:w-full md:rounded-none',
+                  )}
+                  aria-hidden="true"
+                >
+                  {cards ? <span className="hidden md:inline">{hit.product.name.slice(0, 1)}</span> : null}
+                </span>
               )}
-              <div className="min-w-0 flex-1">
-                <Link href={`/local/${hit.vendor.id}`} className="block truncate font-semibold text-foreground underline-offset-4 hover:underline">
+              <div className={cn('min-w-0 flex-1', cards && 'md:flex md:flex-col md:gap-1 md:px-3 md:pt-3')}>
+                <Link
+                  href={`/local/${hit.vendor.id}`}
+                  className={cn('block truncate font-semibold text-foreground underline-offset-4 hover:underline', cards && 'md:text-sm md:font-medium')}
+                >
                   {hit.vendor.name ?? 'Local sin nombre'}
                 </Link>
-                <p className="line-clamp-2 text-sm text-muted-foreground sm:line-clamp-1">
+                <p
+                  className={cn(
+                    'line-clamp-2 text-sm text-muted-foreground sm:line-clamp-1',
+                    // On a card the dish is the title, above the place.
+                    cards && 'md:order-first md:line-clamp-2 md:text-base md:leading-snug md:font-bold md:text-foreground',
+                  )}
+                >
                   {hit.product.name}
-                  <span className="text-muted-foreground"> · {seen(hit.product.observedAt)}</span>
+                  <span className={cn('text-muted-foreground', cards && 'md:hidden')}> · {seen(hit.product.observedAt)}</span>
                 </p>
                 {place || direct ? (
                   <p className="mt-0.5 flex items-center gap-3 truncate text-xs text-muted-foreground">
@@ -98,10 +158,11 @@ export function OfferList({ hits, caption, startRank = 1, highlightFirst = true,
                   </p>
                 ) : null}
               </div>
-              <div className="shrink-0 text-right">
-                {discounted ? <s className="tabular block text-xs text-muted-foreground">{price(hit.product.originalPrice)}</s> : null}
+              <div className={cn('shrink-0 text-right', cards && 'md:flex md:flex-wrap md:items-baseline md:gap-x-2 md:px-3 md:pt-2 md:pb-3 md:text-left')}>
+                {discounted ? <s className={cn('tabular block text-xs text-muted-foreground', cards && 'md:order-1')}>{price(hit.product.originalPrice)}</s> : null}
                 <span className={cn('tabular text-lg font-bold sm:text-xl', best ? 'text-ember' : 'text-foreground')}>{price(hit.product.price)}</span>
-                {unit ? <span className="tabular block text-xs text-muted-foreground">{unit}</span> : null}
+                {unit ? <span className={cn('tabular block text-xs text-muted-foreground', cards && 'md:order-2')}>{unit}</span> : null}
+                {cards ? <span className="hidden text-xs text-muted-foreground md:order-3 md:ml-auto md:inline">{seen(hit.product.observedAt)}</span> : null}
               </div>
             </li>
           );

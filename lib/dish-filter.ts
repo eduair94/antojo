@@ -1,3 +1,4 @@
+import { manyOf, readableQuery } from './search';
 import { CATEGORIES, CUISINES, DIETS, DRINK_TYPES, type CategorySlug, type CuisineSlug, type DietSlug, type DrinkTypeSlug, type Rarity } from './taxonomy/schema';
 
 /**
@@ -38,12 +39,32 @@ export type ExplorerRarity = keyof typeof EXPLORER_RARITIES;
 export const EXPLORER_KINDS = { platos: 'Platos', bebidas: 'Bebidas' } as const;
 export type ExplorerKind = keyof typeof EXPLORER_KINDS;
 
+/**
+ * "What to eat or drink" with several choices: a dish passes when its type of
+ * food is one of `categories` or its kind of drink one of `drinkTypes`
+ * (picking "Pizzas" and "Cervezas" shows both); with neither list, all pass.
+ * Shared by /buscar, the dish index search and the browser lists.
+ */
+export function matchesKinds(
+  dish: { category: CategorySlug; drinkType?: DrinkTypeSlug | null },
+  categories: readonly CategorySlug[],
+  drinkTypes: readonly DrinkTypeSlug[],
+): boolean {
+  if (categories.length === 0 && drinkTypes.length === 0) return true;
+  return categories.includes(dish.category) || (dish.drinkType != null && drinkTypes.includes(dish.drinkType));
+}
+
+/** A cuisine filter with several choices: any of them; none chosen, all pass. */
+export function matchesCuisine(cuisine: CuisineSlug, cuisines: readonly CuisineSlug[]): boolean {
+  return cuisines.length === 0 || cuisines.includes(cuisine);
+}
+
 export interface ExplorerFilters {
   que?: ExplorerKind;
-  /** Kind of drink; implies drinks only. */
-  bebida?: DrinkTypeSlug;
-  cocina?: CuisineSlug;
-  cat?: CategorySlug;
+  /** Kinds of drink (any of them); implies drinks only unless types of food are chosen too. */
+  bebida: DrinkTypeSlug[];
+  cocina: CuisineSlug[];
+  cat: CategorySlug[];
   rareza?: ExplorerRarity;
   dieta?: DietSlug;
   /** Market median at most this many pesos. */
@@ -55,7 +76,9 @@ export interface ExplorerFilters {
 /** Filters behind "Filtros avanzados"; cuisine, rarity and order stay in view. */
 export const EXPLORER_ADVANCED = ['cat', 'dieta', 'max', 'foto'] as const;
 
-export const EMPTY_FILTERS: ExplorerFilters = { foto: false };
+export const EMPTY_FILTERS: ExplorerFilters = { bebida: [], cocina: [], cat: [], foto: false };
+
+const LIST_KEYS = ['bebida', 'cocina', 'cat'] as const;
 
 function oneOf<T extends string>(value: string | null, options: Record<T, unknown>): T | undefined {
   return value && Object.hasOwn(options, value) ? (value as T) : undefined;
@@ -65,9 +88,9 @@ export function parseExplorer(query: URLSearchParams): ExplorerFilters {
   const max = Number(query.get('max'));
   return {
     que: oneOf(query.get('que'), EXPLORER_KINDS),
-    bebida: oneOf(query.get('bebida'), DRINK_TYPES),
-    cocina: oneOf(query.get('cocina'), CUISINES),
-    cat: oneOf(query.get('cat'), CATEGORIES),
+    bebida: manyOf(query.getAll('bebida'), DRINK_TYPES),
+    cocina: manyOf(query.getAll('cocina'), CUISINES),
+    cat: manyOf(query.getAll('cat'), CATEGORIES),
     rareza: oneOf(query.get('rareza'), EXPLORER_RARITIES),
     dieta: oneOf(query.get('dieta'), DIETS),
     max: Number.isFinite(max) && max > 0 ? Math.round(max) : undefined,
@@ -76,23 +99,32 @@ export function parseExplorer(query: URLSearchParams): ExplorerFilters {
   };
 }
 
-/** Query string for the filters ('' when none), in a stable order. */
-export function explorerQuery(filters: ExplorerFilters): string {
+/** Query string for the filters ('' when none), in a stable order; lists are comma-joined. */
+export function explorerQuery(filters: Partial<ExplorerFilters>): string {
   const params = new URLSearchParams();
   for (const key of ['que', 'bebida', 'cocina', 'cat', 'rareza', 'dieta', 'max', 'orden'] as const) {
     const value = filters[key];
-    if (value !== undefined) params.set(key, String(value));
+    if (Array.isArray(value)) {
+      if (value.length > 0) params.set(key, value.join(','));
+    } else if (value !== undefined) params.set(key, String(value));
   }
   if (filters.foto) params.set('foto', '1');
-  return params.toString();
+  return readableQuery(params);
+}
+
+/** Whether one filter is applied: a list counts once, whatever its length. */
+function applied(filters: ExplorerFilters, key: keyof ExplorerFilters): boolean {
+  const value = filters[key];
+  if (key === 'foto') return filters.foto;
+  return (LIST_KEYS as readonly string[]).includes(key) ? (value as readonly string[]).length > 0 : value !== undefined;
 }
 
 export function advancedExplorerCount(filters: ExplorerFilters): number {
-  return EXPLORER_ADVANCED.filter((key) => (key === 'foto' ? filters.foto : filters[key] !== undefined)).length;
+  return EXPLORER_ADVANCED.filter((key) => applied(filters, key)).length;
 }
 
 export function activeExplorerCount(filters: ExplorerFilters): number {
-  return advancedExplorerCount(filters) + (['que', 'bebida', 'cocina', 'rareza'] as const).filter((key) => filters[key] !== undefined).length;
+  return advancedExplorerCount(filters) + (['que', 'bebida', 'cocina', 'rareza'] as const).filter((key) => applied(filters, key)).length;
 }
 
 const COMPARE: Record<ExplorerSort, (a: ExplorerDish, b: ExplorerDish) => number> = {
@@ -108,9 +140,8 @@ export function filterDishes(dishes: readonly ExplorerDish[], filters: ExplorerF
   const kept = dishes.filter(
     (dish) =>
       (!filters.que || (filters.que === 'bebidas') === (dish.drinkType !== null)) &&
-      (!filters.bebida || dish.drinkType === filters.bebida) &&
-      (!filters.cocina || dish.cuisine === filters.cocina) &&
-      (!filters.cat || dish.category === filters.cat) &&
+      matchesKinds(dish, filters.cat, filters.bebida) &&
+      matchesCuisine(dish.cuisine, filters.cocina) &&
       (!filters.rareza || dish.rarity === Number(filters.rareza)) &&
       (!filters.dieta || dish.diets.includes(filters.dieta)) &&
       (!filters.max || (dish.median !== null && dish.median <= filters.max)) &&

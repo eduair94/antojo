@@ -17,8 +17,8 @@ import {
   DIET_SLUGS,
   type DrinkTypeSlug,
 } from '@/lib/taxonomy/schema';
-import { count } from '@/lib/format';
 import { ChoiceList, ChoicePills, Field, Toggle } from './form-fields';
+import { MultiSelect } from './multi-select';
 import { LocateButton } from './locate-button';
 import { TrackedFilterForm } from './tracked-form';
 
@@ -44,19 +44,17 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** Dish types shown before "Ver todos": the ones people search most. */
-const TOP_CATEGORIES = 8;
-/** Kinds of drink people look for most; the rest fold under "Ver los N tipos". */
+/** Kinds of drink people look for most go first in the list. */
 const TOP_DRINKS: readonly DrinkTypeSlug[] = ['cervezas', 'vinos', 'tragos', 'gaseosas', 'jugos', 'licuados', 'cafe'];
-const MORE_DRINKS = DRINK_TYPE_SLUGS.filter((slug) => !TOP_DRINKS.includes(slug));
-const drinkChoice = (slug: DrinkTypeSlug) => ({ value: slug, label: DRINK_TYPES[slug] });
+const DRINK_ORDER: readonly DrinkTypeSlug[] = [...TOP_DRINKS, ...DRINK_TYPE_SLUGS.filter((slug) => !TOP_DRINKS.includes(slug))];
 
 /**
  * Every search filter as a plain GET form: it works without JavaScript and
  * each result page is a shareable URL. Laid out like the delivery apps'
  * filter panels, with the dish first because finding dishes is the point of
  * the site: rarity, type of food and cuisine, then price, place, order and
- * the everyday switches. Exact radius, pieces per line and diet sit in a
+ * the everyday switches. Type of food, cuisine and kind of drink take several
+ * values each, in one folded list (`MultiSelect`). Exact radius, pieces per line and diet sit in a
  * folded "Más filtros" that opens by itself when one of them is applied.
  * Dish filters come from the AI classification of the menus.
  * `autoApply` (the sidebar) applies each pill, switch or select at once.
@@ -65,8 +63,6 @@ export function SearchFilters({ state, hasPoint, zoneValue, zoneGroups, idPrefix
   const id = (name: string) => `${idPrefix}${name}`;
   const advanced = advancedCount(state);
   const categories = CATEGORY_SLUGS.filter((slug) => !NON_DISH_CATEGORIES.has(slug));
-  const moreCategories = categories.slice(TOP_CATEGORIES);
-  const categoryChoice = (slug: (typeof categories)[number]) => ({ value: slug, label: CATEGORIES[slug] });
   return (
     // Keyed by the URL so the uncontrolled fields reset when the search changes elsewhere (a chip removed, "Limpiar").
     <TrackedFilterForm key={searchHref(state)} action="/buscar" method="get" aria-label="Filtros de búsqueda" className="space-y-7" autoApply={autoApply}>
@@ -86,40 +82,36 @@ export function SearchFilters({ state, hasPoint, zoneValue, zoneGroups, idPrefix
           value={state.rareza ?? ''}
           options={[{ value: '', label: 'Todos' }, ...Object.entries(RARITIES).map(([value, label]) => ({ value, label }))]}
         />
-        <ChoicePills
+        <MultiSelect
+          id={id('cat')}
           name="cat"
-          legend="Tipo de comida"
-          value={state.cat ?? ''}
-          options={[{ value: '', label: 'Todos' }, ...categories.slice(0, TOP_CATEGORIES).map(categoryChoice)]}
+          label="Tipo de comida"
+          allLabel="Todos los tipos"
+          defaultValue={state.cat}
+          applyOnClose={autoApply}
+          options={categories.map((slug) => ({ value: slug, label: CATEGORIES[slug] }))}
         />
-        <details open={Boolean(state.cat && moreCategories.includes(state.cat))} className="group/more -mt-2">
-          <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1 text-sm font-medium text-primary hover:underline [&::-webkit-details-marker]:hidden">
-            Ver los {count(categories.length)} tipos
-            <ChevronDown className="size-4 transition-transform duration-200 group-open/more:rotate-180" aria-hidden="true" />
-          </summary>
-          <ChoicePills name="cat" legend="Más tipos de comida" className="mt-2 [&_legend]:sr-only" value={state.cat ?? ''} options={moreCategories.map(categoryChoice)} />
-        </details>
-        <Field id={id('cocina')} label="Cocina">
-          <NativeSelect id={id('cocina')} name="cocina" defaultValue={state.cocina ?? ''}>
-            <option value="">Todas las cocinas</option>
-            {CUISINE_SLUGS.map((slug) => (
-              <option key={slug} value={slug}>
-                {CUISINES[slug]}
-              </option>
-            ))}
-          </NativeSelect>
-        </Field>
+        <MultiSelect
+          id={id('cocina')}
+          name="cocina"
+          label="Cocina"
+          allLabel="Todas las cocinas"
+          defaultValue={state.cocina}
+          applyOnClose={autoApply}
+          options={CUISINE_SLUGS.map((slug) => ({ value: slug, label: CUISINES[slug] }))}
+        />
       </Group>
 
       <Group title="Bebidas">
-        <ChoicePills name="bebida" legend="Tipo de bebida" value={state.bebida ?? ''} options={[{ value: '', label: 'Todas' }, ...TOP_DRINKS.map(drinkChoice)]} />
-        <details open={Boolean(state.bebida && MORE_DRINKS.includes(state.bebida))} className="group/more -mt-2">
-          <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1 text-sm font-medium text-primary hover:underline [&::-webkit-details-marker]:hidden">
-            Ver los {count(DRINK_TYPE_SLUGS.length)} tipos
-            <ChevronDown className="size-4 transition-transform duration-200 group-open/more:rotate-180" aria-hidden="true" />
-          </summary>
-          <ChoicePills name="bebida" legend="Más tipos de bebida" className="mt-2 [&_legend]:sr-only" value={state.bebida ?? ''} options={MORE_DRINKS.map(drinkChoice)} />
-        </details>
+        <MultiSelect
+          id={id('bebida')}
+          name="bebida"
+          label="Tipo de bebida"
+          allLabel="Todas"
+          defaultValue={state.bebida}
+          applyOnClose={autoApply}
+          options={DRINK_ORDER.map((slug) => ({ value: slug, label: DRINK_TYPES[slug] }))}
+        />
       </Group>
 
       <Group title="Precio">
