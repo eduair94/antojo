@@ -116,10 +116,11 @@ export function OfferQuickView({
             {best ? <span className="absolute top-3 left-3 rounded-full bg-ember px-3 py-1 text-sm font-semibold text-ember-foreground shadow-sm">El más barato</span> : null}
           </div>
 
-          <div className="space-y-5 px-5 pt-5 pb-6 md:overflow-y-auto md:overscroll-contain md:px-6 md:pt-6">
-            <div className="space-y-1">
+          {/* Every gap is set here, small and on purpose: on a phone the button to the place has to show without scrolling. */}
+          <div className="flex flex-col gap-3 px-5 pt-4 pb-5 md:gap-4 md:overflow-y-auto md:overscroll-contain md:px-6 md:pt-6 md:pb-6">
+            <div className="flex flex-col gap-0.5">
               <DialogTitle className="font-heading text-2xl leading-tight font-bold text-foreground">{row.vendor ?? 'Local sin nombre'}</DialogTitle>
-              <DialogDescription className="text-base text-muted-foreground">{row.product}</DialogDescription>
+              <DialogDescription className="text-base leading-snug text-muted-foreground">{row.product}</DialogDescription>
             </div>
 
             <OfferPrice row={row} best={best} size="xl" />
@@ -136,28 +137,29 @@ export function OfferQuickView({
               </div>
             ) : null}
 
-            <OfferMeta row={row} place={place} className="text-sm" />
-
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li className="flex items-center gap-2" suppressHydrationWarning>
-                <Clock className="size-4 shrink-0" aria-hidden="true" />
-                Precio {seen(row.observedAt)} en {onOwnMenu ? 'la carta de su sitio, por lo general para comer ahí' : 'la carta online'}
-              </li>
-              {delivery ? (
-                <li className="flex items-start gap-2">
-                  <Truck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                  {delivery}
+            <div className="flex flex-col gap-1.5 text-sm text-muted-foreground">
+              <OfferMeta row={row} place={place} />
+              <ul className="flex flex-col gap-1.5">
+                <li className="flex items-center gap-1.5" suppressHydrationWarning>
+                  <Clock className="size-4 shrink-0" aria-hidden="true" />
+                  Precio {seen(row.observedAt)} en {onOwnMenu ? 'la carta de su sitio, por lo general para comer ahí' : 'la carta online'}
                 </li>
-              ) : null}
-              {row.noPhone ? (
-                <li className="flex items-start gap-2">
-                  <PhoneOff className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                  {NO_PHONE_DETAIL}
-                </li>
-              ) : null}
-            </ul>
+                {delivery ? (
+                  <li className="flex items-start gap-1.5">
+                    <Truck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                    {delivery}
+                  </li>
+                ) : null}
+                {row.noPhone ? (
+                  <li className="flex items-start gap-1.5">
+                    <PhoneOff className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                    {NO_PHONE_DETAIL}
+                  </li>
+                ) : null}
+              </ul>
+            </div>
 
-            <Button asChild size="lg" className="w-full">
+            <Button asChild size="lg" className="mt-1 w-full">
               <Link href={row.href}>
                 {onOwnMenu ? 'Ver el lugar y su carta' : 'Ver el local y cómo pedir'}
                 <ArrowRight aria-hidden="true" />
