@@ -14,6 +14,7 @@ import { overview } from '@/lib/catalog';
 import { attempt, dishOffers } from '@/lib/data';
 import { countPagesBy, curatedDishes, getDish, showcaseRare } from '@/lib/dish';
 import { count } from '@/lib/format';
+import { keepLastGood } from '@/lib/keep-last-good';
 import { SITE, absolute } from '@/lib/site';
 import { CATEGORIES, CUISINES, NON_DISH_CATEGORIES } from '@/lib/taxonomy/schema';
 import { AdSlot } from '@/components/ads/ad-slot';
@@ -51,6 +52,7 @@ export default async function Home() {
   const cuisines = countPagesBy('cuisine').filter(([slug]) => slug !== 'internacional');
 
   const [offers, totals] = await Promise.all([dishOffers(featured, { city: 'montevideo' }), attempt(() => overview())]);
+  keepLastGood(offers);
   const hits = offers.ok ? offers.value.hits.slice(0, 6) : [];
 
   return (

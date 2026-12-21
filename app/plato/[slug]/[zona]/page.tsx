@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { dishOffers, dishRows } from '@/lib/data';
 import { dishShareImage, getDish, movedDishPath } from '@/lib/dish';
 import { count, price } from '@/lib/format';
+import { keepLastGood } from '@/lib/keep-last-good';
 import { montevideoBarrios, zoneBySlug, zoneLabel, zoneLocation, zonePath, zoneSlug } from '@/lib/location';
 
 export const revalidate = 1800;
@@ -60,6 +61,7 @@ export default async function DishInZonePage({ params }: { params: Params }) {
     notFound();
   }
   const { dish, zone, location, offers } = found;
+  keepLastGood(offers);
   const rows = await dishRows(dish, location);
   const path = `/plato/${dish.slug}/${zoneSlug(zone)}`;
   const isBarrio = zone.kind !== 'city';

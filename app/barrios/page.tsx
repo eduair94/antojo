@@ -6,6 +6,7 @@ import { Notice, PageHeader, SectionHeading } from '@/components/layout/page-hea
 import { cities } from '@/lib/catalog';
 import { attempt } from '@/lib/data';
 import { cityName, count } from '@/lib/format';
+import { keepLastGood } from '@/lib/keep-last-good';
 import { allZones, montevideoBarrios, zoneSlug } from '@/lib/location';
 
 export const revalidate = 1800;
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
 
 export default async function PlacesPage() {
   const [cityList, zoneList, barrios] = await Promise.all([attempt(() => cities()), allZones(), montevideoBarrios()]);
+  keepLastGood(cityList);
   const known = new Set(zoneList.filter((zone) => zone.kind === 'city').map((zone) => zone.city));
   const withMenus = cityList.ok ? cityList.value.items.filter((city) => city.vendorsWithMenu > 0 && known.has(city.city)).sort((a, b) => b.products - a.products) : [];
 

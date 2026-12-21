@@ -2,18 +2,27 @@ import 'server-only';
 import { cache } from 'react';
 import { zones, type Location, type Zone } from './catalog';
 import { DELIVERY_RADIUS_KM } from './addresses';
+import type { Result } from './data';
 import { cityName } from './format';
+import { keepLastGood } from './keep-last-good';
 
 /** Where a search with no place looks: picking it is the same as picking nothing, so it never gets a removable chip. */
 export const DEFAULT_ZONE = 'montevideo';
 
-/** Every zone the catalog knows (cities and Montevideo barrios), fetched once per request. */
-export const allZones = cache(async (): Promise<Zone[]> => {
+/** The catalog's zone list, read once per request; a failed read is kept as a failure, not an empty list. */
+const zoneRead = cache(async (): Promise<Result<Zone[]>> => {
   try {
-    return (await zones()).items;
-  } catch {
-    return [];
+    return { ok: true, value: (await zones()).items };
+  } catch (error) {
+    console.error('[catalog] zones:', error instanceof Error ? error.message : JSON.stringify(error));
+    return { ok: false, error: 'zones' };
   }
+});
+
+/** Every zone the catalog knows (cities and Montevideo barrios), fetched once per request; empty when the catalog fails. */
+export const allZones = cache(async (): Promise<Zone[]> => {
+  const read = await zoneRead();
+  return read.ok ? read.value : [];
 });
 
 /**
@@ -27,8 +36,16 @@ export function zoneSlug(zone: Zone): string {
   return zone.city === 'montevideo' ? name : `${name}-${zone.city}`;
 }
 
+/**
+ * The zone a URL names. With no zone list (catalog down) every slug would
+ * look unknown and the page would answer 404, cached like any render (every
+ * /ciudad, /barrio and dish-in-zone page, 2026-12-21): keepLastGood throws
+ * instead, so the last good render stays.
+ */
 export async function zoneBySlug(slug: string): Promise<Zone | undefined> {
-  const list = await allZones();
+  const read = await zoneRead();
+  keepLastGood(read);
+  const list = read.ok ? read.value : [];
   return list.find((zone) => zone.id === slug) ?? list.find((zone) => zoneSlug(zone) === slug);
 }
 

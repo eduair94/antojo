@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { CatalogError, cities, placeFacets, searchPlaces } from '@/lib/catalog';
 import { attempt } from '@/lib/data';
 import { count } from '@/lib/format';
+import { keepLastGood } from '@/lib/keep-last-good';
 import { directoryHref, kindInfo } from '@/lib/places';
 
 export const revalidate = 1800;
@@ -54,6 +55,7 @@ export default async function CityPlacesPage({ params }: { params: Params }) {
     attempt(() => searchPlaces({ city: slug, onApp: false, hasPhone: true, sort: 'score', limit: 12 })),
     attempt(() => cities()),
   ]);
+  keepLastGood(best);
   const withPrices = menus.ok && menus.value.items.some((row) => row.city === slug && row.vendorsWithMenu >= 5);
   const offAppCount = facets.total - facets.onPedidosYa;
 

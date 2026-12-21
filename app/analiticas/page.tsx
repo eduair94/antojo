@@ -17,6 +17,7 @@ import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { JsonLd } from '@/components/layout/json-ld';
 import { PageHeader } from '@/components/layout/page-header';
 import { countPagesBy } from '@/lib/dish';
+import { keepLastGood } from '@/lib/keep-last-good';
 import { datasetFacts, menuMixes, placesMix, priceTrend, stapleMarket, taxonomyFacts } from '@/lib/market';
 import { absolute, SITE } from '@/lib/site';
 
@@ -31,6 +32,7 @@ export const metadata: Metadata = {
 
 export default async function AnalyticsPage() {
   const [facts, staples, trend, places] = await Promise.all([datasetFacts(), stapleMarket(), priceTrend(), placesMix()]);
+  keepLastGood(facts.totals, staples, trend, places);
   const taxonomy = taxonomyFacts();
   const mix = menuMixes();
   const scope = menuScope(facts);

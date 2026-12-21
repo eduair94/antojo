@@ -6,6 +6,7 @@ import { SectionHeading } from '@/components/layout/page-header';
 import { NATIONWIDE, dishByCity, dishOffers, dishRows } from '@/lib/data';
 import { curatedDishes, dishShareImage, getDish, getDrink, movedDishPath } from '@/lib/dish';
 import { cityName, count, price } from '@/lib/format';
+import { keepLastGood } from '@/lib/keep-last-good';
 import { montevideoBarrios, zoneSlug } from '@/lib/location';
 
 export const revalidate = 1800;
@@ -50,6 +51,7 @@ export default async function DishPage({ params }: { params: Params }) {
   const scope = local ? 'en Montevideo' : 'en Uruguay';
   const location = local ? MONTEVIDEO : NATIONWIDE;
   const [offers, rows, byCity, barrios] = await Promise.all([dishOffers(dish, location), dishRows(dish, location), dishByCity(dish), local ? montevideoBarrios() : []]);
+  keepLastGood(offers);
   const path = `/plato/${dish.slug}`;
   const cities = byCity.ok ? byCity.value : [];
 

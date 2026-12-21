@@ -18,6 +18,7 @@ import { directOrder, phoneSearch } from '@/lib/contacts';
 import { attempt, comparableChanges } from '@/lib/data';
 import { appHandover, deliveryArea, googleHandover } from '@/lib/delivery';
 import { cityName, count, price, seen, thumbnail, weekdays } from '@/lib/format';
+import { keepLastGood } from '@/lib/keep-last-good';
 import { bySection } from '@/lib/menu';
 import { ownMenuOf } from '@/lib/own-menus';
 import { menuSavings, ownPriceOf } from '@/lib/own-price';
@@ -88,6 +89,7 @@ export default async function VendorPage({ params }: { params: Params }) {
     // The same place's own menu (its website), when it publishes one: one read, only for those branches.
     google?.menuItems ? ownMenuOf(google) : null,
   ]);
+  keepLastGood(menu);
   const priced = menu.ok ? menu.value.items.filter((item) => item.price != null) : [];
   const sections = bySection(priced, own ? (item) => ownPriceOf(own.prices, item) : undefined);
   const savings = own ? menuSavings(priced.map((item) => ({ price: item.price!, ownPrice: ownPriceOf(own.prices, item) }))) : null;

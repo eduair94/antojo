@@ -4,6 +4,7 @@ import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { Notice, PageHeader, SectionHeading } from '@/components/layout/page-header';
 import { priceChanges } from '@/lib/catalog';
 import { attempt, comparableChanges } from '@/lib/data';
+import { keepLastGood } from '@/lib/keep-last-good';
 
 export const revalidate = 1800;
 
@@ -19,6 +20,7 @@ const PAGES = [1, 2, 3, 4, 5];
 
 export default async function PriceChangesPage() {
   const pages = await Promise.all(PAGES.map((page) => attempt(() => priceChanges({ kind: 'price', sort: 'newest', limit: 100, page }))));
+  keepLastGood(...pages);
   const failed = pages.find((result) => !result.ok);
   const changes = comparableChanges(pages.flatMap((result) => (result.ok ? result.value.items : [])));
   const ups = changes

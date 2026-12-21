@@ -7,6 +7,7 @@ import { NATIONWIDE, dishByCity, dishOffers, dishRows } from '@/lib/data';
 import { dishShareImage, getDrink, movedDishPath } from '@/lib/dish';
 import { drinksPath } from '@/lib/dish-path';
 import { cityName, count, price } from '@/lib/format';
+import { keepLastGood } from '@/lib/keep-last-good';
 import { DRINK_TYPES } from '@/lib/taxonomy/schema';
 
 export const revalidate = 1800;
@@ -45,6 +46,7 @@ export default async function DrinkPage({ params }: { params: Params }) {
   }
 
   const [offers, rows, byCity] = await Promise.all([dishOffers(drink, NATIONWIDE), dishRows(drink, NATIONWIDE), dishByCity(drink)]);
+  keepLastGood(offers);
   const path = `/bebida/${drink.slug}`;
   const cities = byCity.ok ? byCity.value : [];
 
