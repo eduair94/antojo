@@ -33,6 +33,7 @@ export type AnalyticsEvent =
   | { name: 'quick_view_navigate'; params: { context: string; direction: 'prev' | 'next' } }
   /** The cards / list switch of place lists (one preference for the whole site); `context` = the list it was used on. */
   | { name: 'view_mode'; params: { mode: 'tarjetas' | 'lista'; context: string } }
+  | { name: 'error_retry'; params: { mode: 'auto' | 'manual' } }
   | { name: 'outbound_menu'; params: { vendor_id: string } }
   | { name: 'outbound_place'; params: { place_id: string; target: 'maps' | 'reservation' | 'order' | 'menu' } }
   | { name: 'direct_contact'; params: { vendor_id: string; channel: 'phone' | 'whatsapp' | 'website' | 'instagram' } }
