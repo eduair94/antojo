@@ -12,7 +12,9 @@
  *  2. Every other branch is searched on Google Maps by its name around its
  *     point (lib/google-maps-search.ts). A branch searched in the last
  *     `--refresh-days` days is skipped, so a weekly run only searches the
- *     branches that are new: the first run is the long one.
+ *     branches that are new: the first run is the long one. New branches go
+ *     first, then the oldest searches, so `--limit` spreads a refresh over
+ *     several runs without holding a new branch back.
  *
  * A search that fails (block page, network) records nothing: "searched, no
  * phone" is only written for an answer Google Maps actually gave. The run
@@ -202,6 +204,9 @@ async function main() {
       queue.push(branch);
     }
   }
+  // Branches never searched first, then the oldest searches: with --limit, a new branch never waits behind a refresh.
+  const searchedAt = (branch: Branch) => (previous.vendors[branch.id]?.via === 'search' ? (previous.vendors[branch.id].at ?? '') : '');
+  queue.sort((a, b) => searchedAt(a).localeCompare(searchedAt(b)));
   const batch = queue.slice(0, limit);
   console.log(
     `${queue.length} branches to search on Google Maps${batch.length < queue.length ? `, ${batch.length} in this run` : ''}${proxies.length ? `, ${proxies.length} proxies, ${concurrency} at a time` : `, one every ${delayMs} ms`}`,
@@ -210,7 +215,11 @@ async function main() {
   const searcher = new Searcher(proxies);
   const at = today();
   const report: string[] = ['result\tmeters\tbranch\tplace\tphone'];
-  const save = () => writeFile(OUTPUT, serialize({ generatedAt: new Date().toISOString(), source: 'Google Maps', vendors }));
+  // The date only moves when a line did: a run that found nothing new leaves no diff to commit.
+  const before = serialize(previous);
+  const save = async () => {
+    if (serialize({ ...previous, vendors }) !== before) await writeFile(OUTPUT, serialize({ generatedAt: new Date().toISOString(), source: 'Google Maps', vendors }));
+  };
   let done = 0;
   let unanswered = 0;
   let failuresInARow = 0;

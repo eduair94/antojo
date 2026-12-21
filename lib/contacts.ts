@@ -195,11 +195,6 @@ export function placePhoneSearch(place: GooglePlace): PhoneSearch | null {
   return { kind: 'listed', at: place.lastSeenAt ?? null, name: place.name, mapsUrl: place.mapsUrl };
 }
 
-/** When Google Maps was last searched for the branches the catalog had not matched. */
-export function phoneSearchDate(): string | null {
-  return phones().generatedAt || null;
-}
-
 /** When the contacts were last read from OpenStreetMap. */
 export function contactsDate(): string | null {
   return contacts().generatedAt || null;
