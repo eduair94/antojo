@@ -1,13 +1,11 @@
 'use client';
 
-import { ArrowDown, ArrowUp, ArrowUpDown, MapPin, Navigation, Phone, Plus, Search, SlidersHorizontal, Star, X } from 'lucide-react';
+import { Navigation, Plus, Search, SlidersHorizontal, X } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
-import Link from 'next/link';
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useAddressUi } from '@/components/address/address-provider';
 import { useAddressBook } from '@/components/address/address-store';
-import { GalleryRoot, GalleryThumb, type GalleryPhoto } from '@/components/gallery/photo-gallery';
 import { LoadMore } from '@/components/layout/load-more';
 import { EASE_OUT } from '@/components/motion/reveal';
 import { Button } from '@/components/ui/button';
@@ -15,17 +13,17 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { DELIVERY_RADIUS_KM } from '@/lib/addresses';
 import { track } from '@/lib/analytics';
-import { cityName, count, distance, price, seen, thumbnail } from '@/lib/format';
+import { cityName, count } from '@/lib/format';
 import {
   EMPTY_OFFER_FILTERS,
   OFFER_SORTS,
   activeOfferCount,
-  discountPct,
   filterOffers,
   hasVariants,
   measureFrom,
   offerCities,
   offerFilterNames,
+  offerPlace,
   offerQuery,
   offerSorts,
   parseOfferFilters,
@@ -34,42 +32,10 @@ import {
   type OfferSort,
 } from '@/lib/offer-table';
 import { useProgressiveList } from '@/lib/use-progressive-list';
-import { cn } from '@/lib/utils';
+import { OfferCard } from './offer-card';
+import { OfferQuickView } from './offer-quick-view';
 
 const PAGE = 25;
-
-/** A column header that sorts the table; `asc`/`desc` are the orders it toggles between. */
-function SortHeader({
-  label,
-  current,
-  asc,
-  desc,
-  onSort,
-  className,
-}: {
-  label: string;
-  current: OfferSort;
-  asc: OfferSort;
-  desc?: OfferSort;
-  onSort: (sort: OfferSort) => void;
-  className?: string;
-}) {
-  const direction = current === asc ? 'ascending' : current === desc ? 'descending' : 'none';
-  const Icon = direction === 'ascending' ? ArrowUp : direction === 'descending' ? ArrowDown : ArrowUpDown;
-  const next = direction === 'ascending' && desc ? desc : asc;
-  return (
-    <th scope="col" aria-sort={direction} className={cn('px-2 py-1 font-medium sm:px-3', className)}>
-      <button
-        type="button"
-        onClick={() => onSort(next)}
-        className="-mx-2 inline-flex h-10 items-center gap-1 rounded-md px-2 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-      >
-        {label}
-        <Icon className={cn('size-3.5', direction === 'none' && 'opacity-50')} aria-hidden="true" />
-      </button>
-    </th>
-  );
-}
 
 function Check({ id, checked, onChange, children }: { id: string; checked: boolean; onChange: (checked: boolean) => void; children: ReactNode }) {
   return (
@@ -81,13 +47,14 @@ function Check({ id, checked, onChange, children }: { id: string; checked: boole
 }
 
 /**
- * Every place and line selling a dish, as a table: sorts (price both ways,
- * by piece, discount, distance, rating, freshness, name), filters (words,
+ * Every place and line selling a dish, as photo-led cards (a grid from md).
+ * Sorts (price both ways, by piece, discount, distance, rating, freshness, name), filters (words,
  * city, price range, photo, direct orders, discounts) and one line per place
  * or all of them. With a saved address, every place is measured from it in
  * the browser: "Más cerca" and "Cerca de <address>" work on any dish page.
- * The server renders the first rows in price order (indexable,
- * works without JavaScript); the rest load as the visitor scrolls.
+ * Tapping a line opens it in the quick view, which steps through the same
+ * filtered list. The server renders the first rows in price order
+ * (indexable, works without JavaScript); the rest load as the visitor scrolls.
  */
 export function OfferTable({ rows, caption, fallbackSort, context }: { rows: OfferRow[]; caption: string; fallbackSort: OfferSort; context: string }) {
   const [filters, setFilters] = useState<OfferFilters>(EMPTY_OFFER_FILTERS);
@@ -135,22 +102,20 @@ export function OfferTable({ rows, caption, fallbackSort, context }: { rows: Off
   const { shown, more, sentinelRef } = useProgressiveList(results.length, { page: PAGE, view: offerQuery(filters) });
   const visible = results.slice(0, shown);
 
-  // Every photo of the filtered list goes in the gallery, so it pages past the rows in view.
-  const { photos, photoIndex } = useMemo(() => {
-    const list: GalleryPhoto[] = [];
-    const index = new Map<string, number>();
-    for (const row of results) {
-      if (!row.image) continue;
-      index.set(row.key, list.length);
-      list.push({
-        src: thumbnail(row.image, 600),
-        alt: `${row.product}, foto publicada por ${row.vendor ?? 'el local'}`,
-        title: row.product,
-        detail: [row.vendor, price(row.price), seen(row.observedAt)].filter(Boolean).join(' · '),
-      });
-    }
-    return { photos: list, photoIndex: index };
-  }, [results]);
+  // The quick view keeps its last line while it fades out: `index` stays, `open` goes false.
+  const [quick, setQuick] = useState<{ index: number | null; open: boolean }>({ index: null, open: false });
+  const openQuick = (index: number) => {
+    setQuick({ index, open: true });
+    track({ name: 'quick_view_open', params: { context, index, total: results.length } });
+  };
+  const stepQuick = (index: number, direction: 'prev' | 'next') => {
+    setQuick({ index, open: true });
+    // Stepping past the cards in view shows the next batch, so closing lands on the card of the line last seen.
+    if (index >= shown) more();
+    track({ name: 'quick_view_navigate', params: { context, direction } });
+  };
+  const withCity = cities.length > 1;
+  const placeOf = (row: OfferRow) => offerPlace(row, { from: selected?.label, withCity });
 
   const update = (patch: Partial<OfferFilters>) => setFilters((current) => ({ ...current, ...patch }));
   const clear = () => setFilters({ ...EMPTY_OFFER_FILTERS, orden: filters.orden, variantes: filters.variantes });
@@ -311,116 +276,28 @@ export function OfferTable({ rows, caption, fallbackSort, context }: { rows: Off
           </Button>
         </div>
       ) : (
-        <GalleryRoot photos={photos} label="Fotos de los locales" context={context}>
-          <div className="overflow-hidden rounded-xl border border-border bg-card">
-            <table className="w-full table-fixed border-collapse text-left">
-              <caption className="sr-only">{caption}</caption>
-              <thead className="border-b border-border bg-muted/50 text-xs text-muted-foreground">
-                <tr>
-                  <th scope="col" className="w-11 px-2 py-1 font-medium sm:w-14 sm:px-3">
-                    <span className="sr-only">Puesto</span>#
-                  </th>
-                  <SortHeader label="Local" current={sort} asc="local" onSort={(next) => update({ orden: next })} />
-                  <SortHeader label="Visto" current={sort} asc="reciente" onSort={(next) => update({ orden: next })} className="hidden w-32 md:table-cell" />
-                  <SortHeader label="Precio" current={sort} asc="precio" desc="precio-desc" onSort={(next) => update({ orden: next })} className="w-28 text-right sm:w-36" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {visible.map((row, index) => {
-                  const rank = index + 1;
-                  const best = cheapestFirst && index === 0;
-                  const photo = photoIndex.get(row.key);
-                  const away = distance(row.distanceMeters);
-                  const where = away && selected ? [row.street, `a ${away} de ${selected.label}`].filter(Boolean).join(' · ') : (away ?? row.street);
-                  const off = discountPct(row);
-                  return (
-                    <tr key={row.key} className={cn('align-middle', best && 'bg-gilt/15')}>
-                      <td className="px-2 py-3 sm:px-3">
-                        <span
-                          className={cn(
-                            'tabular flex size-8 items-center justify-center rounded-full text-sm font-semibold',
-                            best ? 'bg-ember text-ember-foreground' : 'bg-muted text-muted-foreground',
-                          )}
-                          aria-label={best ? `Puesto ${rank}, el más barato` : `Puesto ${rank}`}
-                        >
-                          {rank}
-                        </span>
-                      </td>
-                      <td className="py-3 pr-2 sm:pr-3">
-                        <div className="flex min-w-0 items-center gap-3">
-                          {photo != null ? (
-                            <GalleryThumb index={photo} label={`Ver foto de ${row.product} en ${row.vendor ?? 'el local'}`} className="size-14 shrink-0 sm:size-16">
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img src={thumbnail(row.image!, 64)} alt="" width={64} height={64} loading="lazy" className="size-full object-cover" />
-                            </GalleryThumb>
-                          ) : (
-                            <span className="size-14 shrink-0 rounded-lg bg-muted sm:size-16" aria-hidden="true" />
-                          )}
-                          <div className="min-w-0 flex-1">
-                            <Link href={`/local/${row.vendorId}`} className="block truncate font-semibold text-foreground underline-offset-4 hover:underline">
-                              {row.vendor ?? 'Local sin nombre'}
-                            </Link>
-                            <p className="line-clamp-2 text-sm text-muted-foreground sm:line-clamp-1">
-                              {row.product}
-                              <span className="md:hidden" suppressHydrationWarning>
-                                {' '}
-                                · {seen(row.observedAt)}
-                              </span>
-                            </p>
-                            {where || row.direct || row.rating || (row.city && cities.length > 1) ? (
-                              <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
-                                {where ? (
-                                  <span className="flex min-w-0 items-center gap-1">
-                                    <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
-                                    <span className="truncate">
-                                      {where}
-                                      {row.city && cities.length > 1 ? `, ${cityName(row.city)}` : ''}
-                                    </span>
-                                  </span>
-                                ) : row.city && cities.length > 1 ? (
-                                  <span>{cityName(row.city)}</span>
-                                ) : null}
-                                {row.rating ? (
-                                  <span className="tabular flex items-center gap-1">
-                                    <Star className="size-3.5 fill-current text-gilt" aria-hidden="true" />
-                                    <span className="sr-only">Puntaje</span>
-                                    {row.rating.toLocaleString('es-UY', { maximumFractionDigits: 1 })}
-                                  </span>
-                                ) : null}
-                                {row.direct ? (
-                                  <span className="flex items-center gap-1 font-medium text-primary">
-                                    <Phone className="size-3.5" aria-hidden="true" />
-                                    Pedido directo
-                                  </span>
-                                ) : null}
-                              </p>
-                            ) : null}
-                          </div>
-                        </div>
-                      </td>
-                      <td className="hidden px-3 py-3 text-sm text-muted-foreground md:table-cell" suppressHydrationWarning>
-                        {seen(row.observedAt).replace(/^visto /, '')}
-                      </td>
-                      <td className="px-2 py-3 text-right sm:px-3">
-                        {row.originalPrice ? (
-                          <span className="tabular block text-xs text-muted-foreground">
-                            <s>{price(row.originalPrice)}</s> <span className="font-medium text-primary">-{off} %</span>
-                          </span>
-                        ) : null}
-                        <span className={cn('tabular text-lg font-bold sm:text-xl', best ? 'text-ember' : 'text-foreground')}>{price(row.price)}</span>
-                        {row.units ? (
-                          <span className="tabular block text-xs text-muted-foreground">
-                            x{row.units} · {price(row.unitPrice)} c/u
-                          </span>
-                        ) : null}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </GalleryRoot>
+        <>
+          {/* One card per line, the photo leading: a column on phones, a grid from md. */}
+          <ol className="grid gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3" aria-label={caption}>
+            {visible.map((row, index) => (
+              <li key={row.key}>
+                <OfferCard row={row} rank={index + 1} best={cheapestFirst && index === 0} place={placeOf(row)} onOpen={() => openQuick(index)} />
+              </li>
+            ))}
+          </ol>
+
+          <OfferQuickView
+            rows={results}
+            index={quick.index}
+            open={quick.open}
+            onIndexChange={stepQuick}
+            onClose={() => setQuick((current) => ({ ...current, open: false }))}
+            from={selected?.label}
+            withCity={withCity}
+            noun={filters.variantes ? 'opción' : 'lugar'}
+            cheapestFirst={cheapestFirst}
+          />
+        </>
       )}
 
       <LoadMore sentinelRef={sentinelRef} shown={shown} total={results.length} batch={PAGE} onMore={more} noun={noun} />

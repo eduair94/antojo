@@ -138,7 +138,7 @@ export function DishView({ dish, place, scope, path, crumbs, offers, lines, sear
         <SectionHeading
           id="lugares"
           title={`Dónde ${verb} ${scope}`}
-          lede={`${dish.byUnit ? 'Ordenado por precio por unidad' : 'Del más barato al más caro'}; ordená y filtrá la tabla a tu gusto. Precios de las cartas online; pueden cambiar.`}
+          lede={`${dish.byUnit ? 'Ordenado por precio por unidad' : 'Del más barato al más caro'}; ordená y filtrá la lista a tu gusto. Precios de las cartas online; pueden cambiar.`}
           action={
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" asChild>

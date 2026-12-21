@@ -516,7 +516,7 @@ export function FoodMap({
         {result?.dish ? (
           <p className="mt-4 text-sm">
             <Link href={result.dish.href} className="underline underline-offset-2">
-              Ver la tabla de precios de {result.dish.name.toLowerCase()}
+              Ver los precios de {result.dish.name.toLowerCase()}
             </Link>
           </p>
         ) : null}

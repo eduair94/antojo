@@ -7,6 +7,7 @@
 
 import { DELIVERY_RADIUS_KM } from './addresses';
 import { distanceMeters } from './contact-match';
+import { cityName, distance } from './format';
 
 /** One line of a place's menu, as the table shows it. */
 export interface OfferRow {
@@ -120,6 +121,26 @@ export function offerFilterNames(filters: OfferFilters): string {
     .filter(Boolean)
     .map((pair) => pair.split('=')[0])
     .join(',');
+}
+
+/**
+ * Where a line is, in one phrase: its street and how far it is from the
+ * visitor's address ("Guayaquí 2985 · a 1,2 km de Casa"), or from the page's
+ * point, plus its city when the list spans several. Null when nothing is known.
+ * Shared by the table, the phone cards and the quick view.
+ */
+export function offerPlace(row: Pick<OfferRow, 'street' | 'distanceMeters' | 'city'>, { from, withCity = false }: { from?: string; withCity?: boolean } = {}): string | null {
+  const away = distance(row.distanceMeters);
+  const where = away && from ? [row.street, `a ${away} de ${from}`].filter(Boolean).join(' · ') : (away ?? row.street);
+  const city = withCity && row.city ? cityName(row.city) : null;
+  if (where && city) return `${where}, ${city}`;
+  return where ?? city;
+}
+
+/** The index one step away within a list of `total`, or null past either end (the quick view does not wrap). */
+export function stepIndex(index: number, step: -1 | 1, total: number): number | null {
+  const next = index + step;
+  return next >= 0 && next < total ? next : null;
 }
 
 export function discountPct(row: Pick<OfferRow, 'price' | 'originalPrice'>): number {

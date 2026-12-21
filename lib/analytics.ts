@@ -28,6 +28,9 @@ export type AnalyticsEvent =
   | { name: 'address_edit'; params: { kind: AddressKind; changed: 'name' | 'place' | 'both' | 'none'; pinned: 0 | 1 } }
   | { name: 'gallery_open'; params: { context: string; index: number; total: number } }
   | { name: 'gallery_navigate'; params: { context: string; index: number } }
+  /** A place's line opened in the quick view of a dish page (`index` = its position in the filtered list). */
+  | { name: 'quick_view_open'; params: { context: string; index: number; total: number } }
+  | { name: 'quick_view_navigate'; params: { context: string; direction: 'prev' | 'next' } }
   | { name: 'outbound_menu'; params: { vendor_id: string } }
   | { name: 'outbound_place'; params: { place_id: string; target: 'maps' | 'reservation' | 'order' | 'menu' } }
   | { name: 'direct_contact'; params: { vendor_id: string; channel: 'phone' | 'whatsapp' | 'website' | 'instagram' } }

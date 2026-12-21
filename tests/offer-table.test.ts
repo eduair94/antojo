@@ -8,9 +8,11 @@ import {
   nearEnough,
   offerCities,
   offerFilterNames,
+  offerPlace,
   offerQuery,
   offerSorts,
   parseOfferFilters,
+  stepIndex,
   type OfferRow,
 } from '@/lib/offer-table';
 
@@ -133,5 +135,31 @@ describe("distance from the visitor's address", () => {
     expect(nearEnough({ distanceMeters: null, delivers: true })).toBe(false);
     expect(parseOfferFilters(new URLSearchParams('cerca=1')).cerca).toBe(true);
     expect(offerQuery({ ...EMPTY_OFFER_FILTERS, cerca: true })).toBe('cerca=1');
+  });
+});
+
+describe('offerPlace', () => {
+  it("says the street and the distance from the visitor's address", () => {
+    expect(offerPlace({ street: 'Guayaquí 2985', distanceMeters: 1240, city: 'montevideo' }, { from: 'Casa' })).toBe('Guayaquí 2985 · a 1,2 km de Casa');
+  });
+
+  it('gives the distance alone without an address, else the street', () => {
+    expect(offerPlace({ street: 'Guayaquí 2985', distanceMeters: 850, city: null })).toBe('850 m');
+    expect(offerPlace({ street: 'Guayaquí 2985', distanceMeters: null, city: null })).toBe('Guayaquí 2985');
+  });
+
+  it('adds the city when asked, or says only the city when nothing else is known', () => {
+    expect(offerPlace({ street: 'Rambla 1', distanceMeters: null, city: 'punta-del-este' }, { withCity: true })).toBe('Rambla 1, Punta del Este');
+    expect(offerPlace({ street: null, distanceMeters: null, city: 'punta-del-este' }, { withCity: true })).toBe('Punta del Este');
+    expect(offerPlace({ street: null, distanceMeters: null, city: null }, { withCity: true })).toBeNull();
+  });
+});
+
+describe('stepIndex', () => {
+  it('moves one step inside the list and stops at both ends', () => {
+    expect(stepIndex(0, 1, 3)).toBe(1);
+    expect(stepIndex(2, 1, 3)).toBeNull();
+    expect(stepIndex(0, -1, 3)).toBeNull();
+    expect(stepIndex(2, -1, 3)).toBe(1);
   });
 });
