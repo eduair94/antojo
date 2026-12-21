@@ -1,4 +1,5 @@
 import 'server-only';
+import { http1Dispatcher, type Dispatcher } from './http1';
 import { limitConcurrency } from './limit';
 
 /**
@@ -304,11 +305,11 @@ const BUILDING = process.env.NEXT_PHASE === 'phase-production-build';
 const RETRIES = BUILDING ? 4 : 1;
 const MAX_WAIT_SECONDS = BUILDING ? 60 : 2;
 /**
- * Fetch talks HTTP/2 to the catalog, so one reset connection fails every
+ * Node's fetch talked HTTP/2 to the catalog, so one reset connection failed every
  * request riding on it (box13, 2026-12-19: bursts of 100-150 at once, and a
- * single retry 0.2 s later on the next connection often died too). Dropped
- * connections get two more tries, spread out, and at most
- * MAX_IN_FLIGHT requests ride at once, so one reset costs a handful of retries.
+ * single retry 0.2 s later on the next connection often died too). Requests now
+ * go over HTTP/1.1 (lib/http1.ts); dropped connections still get two more tries,
+ * spread out, and at most MAX_IN_FLIGHT requests ride at once.
  */
 const DROP_RETRIES = BUILDING ? 4 : 2;
 const MAX_IN_FLIGHT = 16;
@@ -339,14 +340,23 @@ function pause(seconds: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, seconds * 1000 + Math.random() * 500));
 }
 
+/** Catalog requests go over HTTP/1.1 (see lib/http1.ts); built on first use, undefined = fetch's default. */
+let dispatcher: Dispatcher | undefined | null = null;
+
 /** One request with its body read, holding an in-flight slot until the body is in or the time runs out. */
 function send(url: URL, key: string): Promise<{ response: Response; body: unknown }> {
+  if (dispatcher === null) {
+    dispatcher = http1Dispatcher();
+    if (!dispatcher) console.warn('[catalog] no HTTP/1.1 agent on this Node; using fetch defaults');
+  }
   return inFlight(async () => {
     const response = await fetch(url, {
       headers: { 'X-API-Key': key, Accept: 'application/json' },
       next: { revalidate: REVALIDATE_SECONDS, tags: ['catalog'] },
       signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
+      // Node's fetch option; Next's fetch passes it through untouched.
+      ...(dispatcher ? { dispatcher } : {}),
+    } as RequestInit);
     const body: unknown = response.ok ? await response.json() : await response.json().catch(() => null);
     return { response, body };
   });

@@ -101,4 +101,11 @@ describe('catalog client', () => {
     await expect(settled(cities())).rejects.toBeInstanceOf(CatalogError);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+  it('sends catalog requests over an HTTP/1.1 agent instead of the default HTTP/2 one', async () => {
+    fetchMock.mockResolvedValueOnce(ok({ items: [] }));
+    await settled(cities());
+    const init = fetchMock.mock.calls[0]?.[1] as { dispatcher?: { dispatch?: unknown } } | undefined;
+    expect(typeof init?.dispatcher?.dispatch).toBe('function');
+    expect(init?.dispatcher).not.toBe((globalThis as Record<symbol, unknown>)[Symbol.for('undici.globalDispatcher.2')]);
+  });
 });
