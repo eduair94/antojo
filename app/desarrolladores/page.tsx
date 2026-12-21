@@ -228,8 +228,12 @@ export default async function DevelopersPage() {
               . También hay una versión para modelos en{' '}
               <a href="/llms.txt" className={link}>
                 /llms.txt
+              </a>{' '}
+              (con los índices completos en{' '}
+              <a href="/llms-full.txt" className={link}>
+                /llms-full.txt
               </a>
-              .
+              ).
             </p>
           </div>
         </div>

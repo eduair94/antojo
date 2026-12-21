@@ -71,7 +71,7 @@ Without a catalog key the site still builds: pages render a "no pudimos leer los
 app/                 routes: /, /buscar, /platos, /exoticos, /bebidas, /categoria/[slug], /cocina/[slug],
                      /plato/[slug], /plato/[slug]/[zona], /bebida/[slug], /local/[id], /barrios, /barrio/[slug],
                      /ciudad/[slug], /restaurantes, /restaurantes/[ciudad], /restaurante/[slug], /mapa,
-                     /subas, /analiticas, /negocios, /desarrolladores, /llms.txt, /sugerencias.json, /api/direcciones,
+                     /subas, /analiticas, /negocios, /desarrolladores, /llms.txt, /llms-full.txt, /sugerencias.json, /api/direcciones,
                      /api/feedback
 components/ui        shadcn primitives (generated; edit only to change the design system)
 components/layout    header, nav (desktop, mobile sheet, bottom tab bar), the phone chrome that leaves on scroll, footer,
@@ -103,7 +103,7 @@ See `AGENTS.md` for the conventions to follow when editing.
 
 ## For developers and AI agents
 
-The catalog behind the site is open to other programs, described on `/desarrolladores` (content in `lib/developers.ts`) and in `/llms.txt`:
+The catalog behind the site is open to other programs, described on `/desarrolladores` (content in `lib/developers.ts`) and in `/llms.txt` + `/llms-full.txt` (Spanish, [llmstxt.org](https://llmstxt.org); text in `lib/llms-text.ts`, counts from `lib/llms.ts`, regenerated at most every 30 min):
 
 - **REST API**: `https://menuapi.digitalshopuy.com` ([docs](https://menuapi.digitalshopuy.com/docs)). No key needed for 30 requests per minute per IP; a key in `X-API-Key` raises it to 120.
 - **Remote MCP server**: `https://menuapi.digitalshopuy.com/mcp` (Streamable HTTP, no key, 11 read-only tools). Lives in the catalog API's repository, not here.
