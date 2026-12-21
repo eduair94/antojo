@@ -1,4 +1,4 @@
-import { MapPin, Phone } from 'lucide-react';
+import { MapPin, Phone, UtensilsCrossed } from 'lucide-react';
 import Link from 'next/link';
 import { GalleryRoot, GalleryThumb, type GalleryPhoto } from '@/components/gallery/photo-gallery';
 import type { ProductHit } from '@/lib/catalog';
@@ -23,6 +23,8 @@ interface Props {
    * every width.
    */
   layout?: 'list' | 'cards';
+  /** Show each row's position: only when the order means something (cheapest, nearest), not for the newest lines. */
+  ranked?: boolean;
 }
 
 function where(hit: ProductHit): string | null {
@@ -35,7 +37,7 @@ function where(hit: ProductHit): string | null {
  * Places with a phone or WhatsApp to order from say "Pedido directo".
  * One markup serves both layouts: the card grid only restyles it from `md`.
  */
-export function OfferList({ hits, caption, startRank = 1, highlightFirst = true, context, layout = 'list' }: Props) {
+export function OfferList({ hits, caption, startRank = 1, highlightFirst = true, context, layout = 'list', ranked = true }: Props) {
   if (hits.length === 0) return null;
   const cards = layout === 'cards';
   const photos: GalleryPhoto[] = [];
@@ -78,27 +80,30 @@ export function OfferList({ hits, caption, startRank = 1, highlightFirst = true,
                 'flex items-center gap-3 px-3 py-3 sm:gap-4 sm:px-4',
                 best && 'bg-gilt/15',
                 cards &&
-                  'md:relative md:flex-col md:items-stretch md:gap-0 md:overflow-hidden md:rounded-xl md:border md:border-border md:bg-card md:p-0 md:transition-shadow md:duration-200 md:hover:shadow-md',
+                  'md:relative md:flex-col md:items-stretch md:gap-0 md:overflow-hidden md:rounded-xl md:border md:border-border md:bg-card md:p-0 md:transition-[box-shadow,translate] md:duration-200 md:focus-within:ring-3 md:focus-within:ring-ring/50 md:hover:-translate-y-0.5 md:hover:shadow-md md:active:translate-y-0',
                 cards && best && 'md:border-gilt md:bg-gilt/15',
               )}
             >
-              <span
-                className={cn(
-                  'tabular flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold',
-                  best ? 'bg-ember text-ember-foreground' : 'bg-muted text-muted-foreground',
-                  // On a card the rank sits on the photo's corner; taps go through to the photo.
-                  cards && 'md:pointer-events-none md:absolute md:top-2 md:left-2 md:z-20 md:shadow-sm',
-                  cards && !best && 'md:bg-card md:text-foreground',
-                )}
-                aria-label={best ? `Puesto ${rank}, el más barato` : `Puesto ${rank}`}
-              >
-                {rank}
-              </span>
+              {ranked ? (
+                <span
+                  className={cn(
+                    'tabular flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold',
+                    best ? 'bg-ember text-ember-foreground' : 'bg-muted text-muted-foreground',
+                    // On a card the rank sits on the photo's corner; taps go through to the photo.
+                    cards && 'md:pointer-events-none md:absolute md:top-2 md:left-2 md:z-20 md:shadow-sm',
+                    cards && !best && 'md:bg-card md:text-foreground',
+                  )}
+                  aria-label={best ? `Puesto ${rank}, el más barato` : `Puesto ${rank}`}
+                >
+                  {rank}
+                </span>
+              ) : null}
               {photo != null && image ? (
                 <GalleryThumb
                   index={photo}
                   label={`Ver foto de ${hit.product.name} en ${hit.vendor.name ?? 'el local'}`}
-                  className={cn('size-14 shrink-0 sm:size-16', cards && 'md:aspect-[4/3] md:size-auto md:w-full md:rounded-none')}
+                  // Above the card's stretched link, so a tap on the photo opens the gallery.
+                  className={cn('size-14 shrink-0 sm:size-16', cards && 'md:z-10 md:aspect-[4/3] md:size-auto md:w-full md:rounded-none')}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -116,18 +121,22 @@ export function OfferList({ hits, caption, startRank = 1, highlightFirst = true,
               ) : (
                 <span
                   className={cn(
-                    'flex size-14 shrink-0 items-center justify-center rounded-lg bg-muted font-display text-3xl text-muted-foreground/60 sm:size-16',
+                    'flex size-14 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground/50 sm:size-16',
                     cards && 'md:aspect-[4/3] md:size-auto md:w-full md:rounded-none',
                   )}
                   aria-hidden="true"
                 >
-                  {cards ? <span className="hidden md:inline">{hit.product.name.slice(0, 1)}</span> : null}
+                  <UtensilsCrossed className={cn('size-6', cards && 'md:size-10')} />
                 </span>
               )}
               <div className={cn('min-w-0 flex-1', cards && 'md:flex md:flex-col md:gap-1 md:px-3 md:pt-3')}>
                 <Link
                   href={`/local/${hit.vendor.id}`}
-                  className={cn('block truncate font-semibold text-foreground underline-offset-4 hover:underline', cards && 'md:text-sm md:font-medium')}
+                  className={cn(
+                    'block truncate font-semibold text-foreground underline-offset-4 hover:underline',
+                    // The whole card leads to the place, as the dish cards do.
+                    cards && 'md:text-sm md:font-medium md:after:absolute md:after:inset-0 md:focus-visible:outline-none',
+                  )}
                 >
                   {hit.vendor.name ?? 'Local sin nombre'}
                 </Link>

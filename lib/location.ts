@@ -4,6 +4,9 @@ import { zones, type Location, type Zone } from './catalog';
 import { DELIVERY_RADIUS_KM } from './addresses';
 import { cityName } from './format';
 
+/** Where a search with no place looks: picking it is the same as picking nothing, so it never gets a removable chip. */
+export const DEFAULT_ZONE = 'montevideo';
+
 /** Every zone the catalog knows (cities and Montevideo barrios), fetched once per request. */
 export const allZones = cache(async (): Promise<Zone[]> => {
   try {
@@ -71,7 +74,7 @@ export async function placeFromParams(params: Record<string, string | string[] |
     return { location: { lat, lng, radiusKm: radiusKm ?? DELIVERY_RADIUS_KM }, label: delivery ? 'tu dirección' : 'cerca tuyo', hasPoint: true, delivery };
   }
 
-  return { location: { city: 'montevideo' }, label: 'Montevideo', hasPoint: false, zoneId: 'montevideo' };
+  return { location: { city: DEFAULT_ZONE }, label: 'Montevideo', hasPoint: false, zoneId: DEFAULT_ZONE };
 }
 
 /** Zones grouped for the location picker: Montevideo barrios first, then the other cities. */

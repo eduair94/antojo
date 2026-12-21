@@ -18,7 +18,7 @@ import { acceptsDirectOrders } from '@/lib/contacts';
 import { attempt, onlyPriced } from '@/lib/data';
 import { hasPage, showcaseRare, toDishes, toExplorer } from '@/lib/dish';
 import { count, price } from '@/lib/format';
-import { placeFromParams, zoneOptions } from '@/lib/location';
+import { DEFAULT_ZONE, placeFromParams, zoneOptions } from '@/lib/location';
 import { activeFilters, effectiveSort, hasDishFilters, hasPostFilters, parseSearch, QUICK_MAX_PRICES, searchHref, UNITS, type Params, type SearchState } from '@/lib/search';
 import { dishPath } from '@/lib/dish-path';
 import { matchesCuisine, matchesKinds } from '@/lib/dish-filter';
@@ -125,7 +125,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const suggestion = state.q && result.ok && found === 0 ? spellingSuggestion(state.q) : null;
   const suggestedDishes = suggestion ? toDishes(findDishes({ q: suggestion, minVendors: 1 }, 40).filter(hasPage).slice(0, 4)) : [];
   const suggestionHref = suggestion ? searchHref(state, { q: suggestion }) : '';
-  const filters = activeFilters(state, place.zoneId ? place.label : undefined);
+  // The default zone is no filter: removing its chip would change nothing.
+  const filters = activeFilters(state, place.zoneId && place.zoneId !== DEFAULT_ZONE ? place.label : undefined);
   // The quick pills already show (and toggle) these; the chips list the rest.
   const chips = filters.filter(
     (filter) =>
@@ -133,7 +134,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       !(filter.key === 'lat' && state.envio) &&
       !(filter.key === 'max' && (QUICK_MAX_PRICES as readonly number[]).includes(state.max ?? -1)),
   );
-  const formProps = { state, hasPoint: place.hasPoint, zoneValue: state.zona ?? (state.lat ? undefined : 'montevideo'), zoneGroups };
+  const formProps = { state, hasPoint: place.hasPoint, zoneValue: state.zona ?? (state.lat ? undefined : DEFAULT_ZONE), zoneGroups };
   const cartas = (
     <section aria-labelledby="resultados">
       <SectionHeading
@@ -174,6 +175,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           caption={state.q ? `Resultados para ${state.q} en ${place.label}` : `Productos de las cartas en ${place.label}`}
           context="search"
           layout="cards"
+          ranked={sort !== 'newest'}
         />
       )}
       {hits.length > 0 ? <Pager page={page} pages={pages} prevHref={searchHref(state, { pagina: page - 1 })} nextHref={searchHref(state, { pagina: page + 1 })} /> : null}
