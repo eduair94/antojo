@@ -4,6 +4,7 @@ import { priceStats, searchProducts, type Location, type PriceChange, type Price
 import { acceptsDirectOrders } from './contacts';
 import { appHandover } from './delivery';
 import { productIsDish, type Dish } from './dish';
+import type { MenuLine } from './dish-rule';
 import type { OfferRow } from './offer-table';
 import { isDishProduct, isDrinkProduct } from './taxonomy';
 
@@ -105,11 +106,12 @@ export const dishLines = cache(async (dish: Dish, location: Location): Promise<R
 /**
  * Places that sell a dish in a location, one row each. Curated dishes keep
  * the catalog's own price statistics over their hand-written query;
- * classifier dishes are read with their own searches (dishLines) and count
- * only the rows that classify as that dish, so the numbers and the list agree.
+ * classifier dishes, and curated ones with a rule (whose query also finds
+ * other food), are read with their own searches (dishLines) and count only
+ * the rows that are that dish, so the numbers and the list agree.
  */
 export const dishOffers = cache(async (dish: Dish, location: Location, sort: OfferSort = 'price_asc'): Promise<Result<DishOffers>> => {
-  if (!dish.curated) {
+  if (countsOwnRows(dish)) {
     const lines = await dishLines(dish, location);
     if (!lines.ok) return lines;
     const hits = onePerVendor([...lines.value].sort(lineOrder(sort, dish.byUnit)));
@@ -123,13 +125,23 @@ export const dishOffers = cache(async (dish: Dish, location: Location, sort: Off
   });
 });
 
+/** The catalog's statistics over the query would count rows that are not the dish: summarize the dish's own rows. */
+function countsOwnRows(dish: Dish): boolean {
+  return !dish.curated || dish.rule !== null;
+}
+
 function dishFilters(dish: Dish, location: Location, q: string) {
   return { q, match: 'name' as const, exclude: dish.exclude, ...location };
 }
 
+/** What a catalog row says about itself, for productIsDish. */
+export function menuLine({ product, vendor }: ProductHit): MenuLine {
+  return { name: product.name, section: product.section, description: product.description, place: vendor.name };
+}
+
 /** The rows of a dish search that really are the dish (or drink). */
 function dishHits(dish: Dish, items: ProductHit[]): ProductHit[] {
-  return onlyPriced(items, { drinks: dish.drinkType !== null }).filter((hit) => productIsDish(dish, hit.product.name));
+  return onlyPriced(items, { drinks: dish.drinkType !== null }).filter((hit) => productIsDish(dish, menuLine(hit)));
 }
 
 /** Table rows as the browser needs them (lib/offer-table.ts): no descriptions, direct orders worked out here. */
@@ -193,8 +205,8 @@ export const NATIONWIDE: Location = {};
 
 /** Price summary of a dish in every city that sells it, most places first. */
 export const dishByCity = cache(async (dish: Dish): Promise<Result<PriceGroup[]>> => {
-  if (!dish.curated) {
-    // Classifier dishes: grouped from their own rows, so a broad word does not count other dishes.
+  if (countsOwnRows(dish)) {
+    // Grouped from the dish's own rows, so a broad word does not count other dishes.
     const offers = await dishOffers(dish, NATIONWIDE);
     if (!offers.ok) return offers;
     const byCity = new Map<string, ProductHit[]>();

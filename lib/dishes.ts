@@ -1,3 +1,4 @@
+import type { DishRule } from './dish-rule';
 import type { CategorySlug, CuisineSlug } from './taxonomy/schema';
 
 /**
@@ -21,6 +22,12 @@ export interface CuratedDish {
   summary: string;
   /** Words that drop look-alikes the name search returns (cinnamon rolls under "roll"). */
   exclude?: string[];
+  /**
+   * What a line must be to count, when the query word is shared by other food
+   * (see DishRule). Its numbers then come from the matching lines, not from the
+   * catalog's statistics over the whole search.
+   */
+  only?: DishRule;
   /** Sold by the piece: rank by price per piece (a line that does not say counts as 1). */
   byUnit?: boolean;
 }
@@ -179,6 +186,48 @@ export const CURATED: CuratedDish[] = [
       'burrito',
       'pasas',
     ],
+    // "roll" also finds cheese, moka, pistachio, kathi, grilled and pastry rolls. Measured 2026-12-20 over
+    // the 1,450 lines of "roll" (after exclude): these words keep 1,381, all sushi, and drop 69, none sushi.
+    only: {
+      words: [
+        'sushi*',
+        'maki',
+        'makis',
+        'uramaki',
+        'uramakis',
+        'futomaki',
+        'hosomaki',
+        'nigiri',
+        'nigiris',
+        'niguiri',
+        'sashimi',
+        'nikkei',
+        'nori',
+        'tempura',
+        'tempurizado',
+        'tempurizados',
+        'tempurizada',
+        'panko',
+        'teriyaki',
+        'wasabi',
+        'kani',
+        'kanikama',
+        'surimi',
+        'philadelphia',
+        'phila',
+        'california',
+        'salmon',
+        'langostino',
+        'langostinos',
+        'hot roll',
+        'hot rolls',
+        'pieza',
+        'piezas',
+        'pzas',
+        'arroz',
+        'sesamo',
+      ],
+    },
   },
   { slug: 'poke', name: 'Poke', query: 'poke', category: 'ensaladas-y-bowls', cuisine: 'hawaiana', summary: 'Bowl de arroz con pescado o proteína, verduras y salsas.' },
   { slug: 'tacos', name: 'Tacos', query: 'tacos', category: 'tacos-y-mexicana', cuisine: 'mexicana', summary: 'Tortillas de maíz o harina con relleno.' },

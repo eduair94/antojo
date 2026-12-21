@@ -2,6 +2,7 @@ import 'server-only';
 import type { ExplorerDish } from './dish-filter';
 import { CURATED, curatedDish, dishImage, type CuratedDish } from './dishes';
 import { dishQueries } from './dish-query';
+import { lineMatchesRule, type DishRule, type MenuLine } from './dish-rule';
 import { catalogWordFrequency, dishRedirect, isDishProduct, taxonomyDish, taxonomyDishes } from './taxonomy';
 import { hasPage, isDrinkCategory, type CategorySlug, type CuisineSlug, type DietSlug, type DishEntry, type DrinkTypeSlug, type Rarity } from './taxonomy/schema';
 import { productKey } from './text';
@@ -40,6 +41,8 @@ export interface Dish {
   keys: ReadonlySet<string> | null;
   /** Words that drop look-alikes from the name search. */
   exclude: string[];
+  /** What a line must be to count (curated dishes whose query word other food shares); null keeps every real dish. */
+  rule: DishRule | null;
   /** Ranked by price per piece (empanadas, medialunas, alfajores). */
   byUnit: boolean;
   /** Kind of drink; null for a dish. */
@@ -72,6 +75,7 @@ function fromCurated(curated: CuratedDish, entry: DishEntry | undefined): Dish {
     curated: true,
     keys: null,
     exclude: curated.exclude ?? [],
+    rule: curated.only ?? null,
     byUnit: curated.byUnit ?? false,
     drinkType: null,
   };
@@ -97,6 +101,7 @@ function fromEntry(entry: DishEntry): Dish {
     curated: false,
     keys: new Set(entry.names),
     exclude: [],
+    rule: null,
     byUnit: false,
     drinkType: entry.drinkType ?? null,
   };
@@ -166,10 +171,15 @@ export function allDrinkPages(): Dish[] {
   return drinksCache;
 }
 
-/** True when a catalog product is this dish (taxonomy dishes) or at least a real dish (curated ones). */
-export function productIsDish(dish: Dish, productName: string): boolean {
-  if (!dish.keys) return isDishProduct(productName);
-  return dish.keys.has(productKey(productName));
+/**
+ * True when a menu line is this dish: one of its product names (taxonomy
+ * dishes), or a real dish that meets the dish's rule when it has one (curated
+ * dishes: "roll" keeps sushi rolls, not cheese rolls).
+ */
+export function productIsDish(dish: Dish, line: MenuLine): boolean {
+  if (dish.keys) return dish.keys.has(productKey(line.name));
+  if (!isDishProduct(line.name)) return false;
+  return !dish.rule || lineMatchesRule(dish.rule, line);
 }
 
 /** Same category (or kind of drink) first, then same cuisine; most places first. Dishes relate to dishes, drinks to drinks. */

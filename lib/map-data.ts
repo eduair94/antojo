@@ -1,7 +1,7 @@
 import 'server-only';
 import { place as readPlace, searchPlaceProducts, searchProducts, vendor as readVendor, type PlaceProductHit, type ProductHit, type ProductQuery } from './catalog';
 import { acceptsDirectOrders } from './contacts';
-import { attempt, onlyPriced, type Result } from './data';
+import { attempt, menuLine, onlyPriced, type Result } from './data';
 import { dishPath } from './dish-path';
 import { getDish, getDrink, productIsDish, type Dish } from './dish';
 import { limitConcurrency } from './limit';
@@ -84,8 +84,10 @@ export async function mapPins(state: MapState): Promise<Result<MapResult>> {
       })),
     ]);
     const isDrinkSearch = dish ? dish.drinkType !== null : true;
-    const hits = onlyPriced(lines.items, { drinks: isDrinkSearch }).filter((hit) => !dish || productIsDish(dish, hit.product.name));
-    const placeHits = carta.items.filter((hit) => !dish || productIsDish(dish, hit.product.name));
+    const hits = onlyPriced(lines.items, { drinks: isDrinkSearch }).filter((hit) => !dish || productIsDish(dish, menuLine(hit)));
+    const placeHits = carta.items.filter(
+      ({ product, place }) => !dish || productIsDish(dish, { name: product.name, section: product.section, description: product.description, place: place?.name }),
+    );
     const pins = pinsFromHits(hits, placeHits, { direct: acceptsDirectOrders, placeHref: placePath });
     return {
       pins,
