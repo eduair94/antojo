@@ -3,6 +3,19 @@ import { activeFilters, advancedCount, effectiveSort, hasDishFilters, manyOf, pa
 import { DRINK_TYPES } from '@/lib/taxonomy/schema';
 
 describe('parseSearch', () => {
+  it('reads one letter as no search words, since the catalog answers an error to it', () => {
+    expect(parseSearch({ q: 'm' }).q).toBeUndefined();
+    expect(parseSearch({ q: ' m ' }).q).toBeUndefined();
+    expect(parseSearch({ q: 'té' }).q).toBe('té');
+  });
+
+  it('reads a price range typed the wrong way round the right way', () => {
+    const state = parseSearch({ q: 'milanesa', min: '900', max: '100' });
+    expect([state.min, state.max]).toEqual([100, 900]);
+    expect(parseSearch({ min: '100', max: '900' })).toMatchObject({ min: 100, max: 900 });
+    expect(parseSearch({ min: '900' })).toMatchObject({ min: 900, max: undefined });
+  });
+
   it('keeps known values and drops the rest', () => {
     const state = parseSearch({ q: ' ramen ', orden: 'unit_price_asc', unidades: '6-11', cat: 'no-existe', rareza: '3', radio: '7', max: '-5', pagina: '999' });
     expect(state).toMatchObject({ q: 'ramen', orden: 'unit_price_asc', unidades: '6-11', rareza: '3', pagina: 50 });

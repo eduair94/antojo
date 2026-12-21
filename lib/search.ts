@@ -86,6 +86,17 @@ function money(value: string | undefined): number | undefined {
   return Number.isFinite(number) && number > 0 ? Math.round(number) : undefined;
 }
 
+/** Search words; one letter is not a search (the catalog asks for two), so it reads as none. */
+function words(value: string | undefined): string | undefined {
+  const text = value?.slice(0, 80).trim();
+  return text && [...text].length >= 2 ? text : undefined;
+}
+
+/** A price range typed the wrong way round (min above max) is read the right way. */
+function priceRange(min: number | undefined, max: number | undefined): { min?: number; max?: number } {
+  return min !== undefined && max !== undefined && min > max ? { min: max, max: min } : { min, max };
+}
+
 function oneOf<T extends string>(value: string | undefined, options: Record<T, unknown>): T | undefined {
   return value && Object.hasOwn(options, value) ? (value as T) : undefined;
 }
@@ -117,15 +128,16 @@ export function parseSearch(params: Params): SearchState {
   const zona = one(params, 'zona');
   const lat = zona ? undefined : one(params, 'lat');
   const lng = zona ? undefined : one(params, 'lng');
+  const price = priceRange(money(one(params, 'min')), money(one(params, 'max')));
   return {
-    q: one(params, 'q')?.slice(0, 80),
+    q: words(one(params, 'q')),
     zona,
     lat,
     lng,
     envio: Boolean(lat && lng) && one(params, 'envio') === '1',
     radio: radius && (RADII as readonly number[]).includes(Number(radius)) ? radius : undefined,
-    min: money(one(params, 'min')),
-    max: money(one(params, 'max')),
+    min: price.min,
+    max: price.max,
     orden: oneOf(one(params, 'orden'), SORTS),
     unidades: oneOf(one(params, 'unidades'), UNITS),
     cat: manyOf(params.cat, CATEGORIES),
