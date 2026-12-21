@@ -94,7 +94,7 @@ export interface Place {
   /** Priced items read from the place's own menu (its website or its Instagram pictures; 0 when none). */
   menuItems?: number;
   /** When the menu was last looked for (website, Instagram, link pages) and whether it turned up; null before the first look. */
-  menuSearch?: { status: MenuResearch['status']; checkedAt: string } | null;
+  menuSearch?: Pick<MenuResearch, 'status' | 'checkedAt' | 'incomplete'> | null;
 }
 
 /** Where a place's menu was looked for: one entry per page or account tried. */
@@ -112,6 +112,8 @@ export interface MenuResearch {
   status: 'found' | 'none';
   checkedAt: string;
   sources: MenuResearchSource[];
+  /** Instagram did not answer during the look: "none" is not a result yet, the place is looked at again. */
+  incomplete?: boolean;
 }
 
 /** An item on a restaurant's own menu (its website or PDF), usually the dine-in price. */

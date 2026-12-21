@@ -18,7 +18,7 @@ import { attempt } from '@/lib/data';
 import { deliveryArea, googleHandover, type Handover } from '@/lib/delivery';
 import { cityName, count, seen } from '@/lib/format';
 import { bySection } from '@/lib/menu';
-import { menuFromPictures, menuSourceText } from '@/lib/menu-research';
+import { menuFromPictures, menuSearchLede, menuSourceText } from '@/lib/menu-research';
 import { weeklyHours } from '@/lib/opening';
 import { hoursRows, kindInfo, placeIdFromSlug, placePath } from '@/lib/places';
 import { absolute } from '@/lib/site';
@@ -311,11 +311,7 @@ export default async function PlacePage({ params }: { params: Params }) {
         </section>
       ) : !detail.vendorIds.length && detail.menuResearch ? (
         <section aria-labelledby="carta" className="mb-10">
-          <SectionHeading
-            id="carta"
-            title="Carta"
-            lede={`Todavía no encontramos su carta con precios. La buscamos ${seen(detail.menuResearch.checkedAt).replace('visto ', '')}${detail.menuResearch.sources.length ? ' en:' : ', pero no tiene sitio web ni Instagram que podamos confirmar como suyos.'}`}
-          />
+          <SectionHeading id="carta" title="Carta" lede={menuSearchLede(detail.menuResearch, seen(detail.menuResearch.checkedAt).replace('visto ', ''))} />
           <MenuResearchNote research={detail.menuResearch} placeId={detail.id} />
           <p className="mt-3 text-sm text-muted-foreground">Mientras tanto, pedile la carta por teléfono o WhatsApp. La volvemos a buscar cada tanto.</p>
         </section>

@@ -2,6 +2,7 @@ import { MapPin, Phone, PhoneOff, SearchX, Star, UtensilsCrossed } from 'lucide-
 import Link from 'next/link';
 import type { Place } from '@/lib/catalog';
 import { cityName, distance } from '@/lib/format';
+import { menuNotFound } from '@/lib/menu-research';
 import { NO_PHONE_LABEL } from '@/lib/phone-search';
 import { kindInfo, placePath, ratingText } from '@/lib/places';
 
@@ -46,10 +47,10 @@ export function PlaceList({ places, caption }: { places: Place[]; caption: strin
                       <UtensilsCrossed className="size-3.5" aria-hidden="true" />
                       Carta con precios
                     </span>
-                  ) : place.menuSearch?.status === 'none' ? (
+                  ) : menuNotFound(place.menuSearch) ? (
                     <span className="inline-flex items-center gap-1 font-normal text-muted-foreground">
                       <SearchX className="size-3.5" aria-hidden="true" />
-                      No publica su carta
+                      No encontramos su carta
                     </span>
                   ) : null}
                   {place.phone ? (

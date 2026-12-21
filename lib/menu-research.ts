@@ -68,6 +68,18 @@ export function researchLines(research: MenuResearch | null | undefined): Resear
     }));
 }
 
+/** The look ended and no menu turned up. A look cut short proves nothing about the place. */
+export function menuNotFound(search: Pick<MenuResearch, 'status' | 'incomplete'> | null | undefined): boolean {
+  return search?.status === 'none' && !search.incomplete;
+}
+
+/** What to say on the page of a place whose menu has not turned up. `when` is "hoy", "hace 3 días"… */
+export function menuSearchLede(research: MenuResearch, when: string): string {
+  if (research.incomplete) return `Todavía estamos buscando su carta: la búsqueda de ${when} quedó a medias.${research.sources.length ? ' Hasta ahora miramos:' : ''}`;
+  const where = research.sources.length ? ' en:' : ', pero no tiene sitio web ni Instagram que podamos confirmar como suyos.';
+  return `Todavía no encontramos su carta con precios. La buscamos ${when}${where}`;
+}
+
 /** The menu was read from pictures (Instagram posts, scanned PDFs) by AI: its prices are not in any page text. */
 export function menuFromPictures(menu: Pick<PlaceMenu, 'url' | 'items'>): boolean {
   return (menu.url ? /(^|\.)instagram\.com$/.test(host(menu.url)) : false) || (menu.items.length > 0 && menu.items.every((item) => !item.verified));

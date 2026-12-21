@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PlaceProduct } from '@/lib/catalog';
-import { menuFromPictures, menuSourceText, researchLines, sourceLabel } from '@/lib/menu-research';
+import { menuFromPictures, menuNotFound, menuSearchLede, menuSourceText, researchLines, sourceLabel } from '@/lib/menu-research';
 
 const item = (verified: boolean) => ({ verified }) as PlaceProduct;
 
@@ -28,6 +28,27 @@ describe('menu research lines', () => {
       ['Facebook', 'todavía no lo revisamos', false],
     ]);
     expect(researchLines(null)).toEqual([]);
+  });
+});
+
+describe('a menu that did not turn up', () => {
+  const research = { status: 'none' as const, checkedAt: '2026-12-21T18:00:00.000Z', sources: [] };
+
+  it('is only stated when the look ended', () => {
+    expect(menuNotFound(research)).toBe(true);
+    expect(menuNotFound({ ...research, incomplete: true })).toBe(false);
+    expect(menuNotFound({ status: 'found' })).toBe(false);
+    expect(menuNotFound(null)).toBe(false);
+  });
+
+  it('says what was tried, and that a look cut short is not over', () => {
+    expect(menuSearchLede(research, 'hoy')).toBe(
+      'Todavía no encontramos su carta con precios. La buscamos hoy, pero no tiene sitio web ni Instagram que podamos confirmar como suyos.',
+    );
+    expect(menuSearchLede({ ...research, incomplete: true }, 'hoy')).toBe('Todavía estamos buscando su carta: la búsqueda de hoy quedó a medias.');
+    const source = { kind: 'website' as const, url: 'https://x.uy', outcome: 'no_menu' as const, items: 0 };
+    expect(menuSearchLede({ ...research, sources: [source] }, 'hoy')).toMatch(/La buscamos hoy en:$/);
+    expect(menuSearchLede({ ...research, incomplete: true, sources: [source] }, 'hoy')).toMatch(/Hasta ahora miramos:$/);
   });
 });
 
