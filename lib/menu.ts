@@ -23,8 +23,11 @@ export function addsToName(item: { name: string; description: string | null }): 
   return !clean(item.name).startsWith(clean(item.description)) && !clean(item.description).startsWith(clean(item.name));
 }
 
-/** Menu grouped by its own sections, in the order the place lists them. */
-export function bySection(items: MenuLine[]): MenuSection[] {
+/**
+ * Menu grouped by its own sections, in the order the place lists them.
+ * `ownPrice` answers what the place's own menu charges for an app line (the branch page passes it).
+ */
+export function bySection(items: MenuLine[], ownPrice?: (item: MenuLine) => number | null): MenuSection[] {
   const groups = new Map<string, MenuItem[]>();
   for (const item of items) {
     const section = item.section?.trim() || 'Otros';
@@ -39,6 +42,7 @@ export function bySection(items: MenuLine[]): MenuSection[] {
       units: item.units,
       unitPrice: item.unitPrice,
       currency: item.currency === 'USD' ? 'USD' : 'UYU',
+      ownPrice: ownPrice?.(item) ?? null,
     });
     groups.set(section, list);
   }

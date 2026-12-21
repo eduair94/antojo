@@ -76,6 +76,11 @@ export function PinCard({
           {pin.direct ? <Fact icon={Phone}>Pedido directo</Fact> : null}
           {pin.discount ? <span className="rounded-full bg-ember px-2 py-0.5 font-medium text-ember-foreground">-{Math.round(pin.discount)} %</span> : null}
           {pin.source === 'carta' ? <span>Carta del local</span> : null}
+          {pin.appPrice ? (
+            <span className="tabular-nums">
+              En su carta · <span className="font-medium text-primary">{price(pin.appPrice - pin.price)} menos</span> que en PedidosYa ({price(pin.appPrice)})
+            </span>
+          ) : null}
         </span>
       </span>
     </Link>

@@ -8,9 +8,11 @@ import { Notice, SectionHeading, Stat } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import type { GalleryPhoto } from '@/components/gallery/photo-gallery';
 import type { PriceSummary, ProductHit } from '@/lib/catalog';
-import { offerRows, type DishOffers, type Result } from '@/lib/data';
+import type { DishOffers, Result } from '@/lib/data';
 import { relatedDishes, type Dish } from '@/lib/dish';
 import { count, price, seen } from '@/lib/format';
+import type { OfferRow } from '@/lib/offer-table';
+import { lowestPrice } from '@/lib/own-price';
 import { absolute } from '@/lib/site';
 import { drinksPath } from '@/lib/dish-path';
 import { CATEGORIES, DRINK_TYPES } from '@/lib/taxonomy/schema';
@@ -29,8 +31,8 @@ interface Props {
   path: string;
   crumbs: { name: string; href: string }[];
   offers: Result<DishOffers>;
-  /** Every line of the dish in the place (dishLines), for the table; without it the table lists `offers`. */
-  lines?: Result<ProductHit[]>;
+  /** The table's rows (dishRows): every line of the dish in the place, own-menu prices and places off the app included. */
+  rows: OfferRow[];
   /** Opens the same search on /buscar with filters. */
   searchHref: string;
   /** Places named in the page's structured data. */
@@ -55,11 +57,14 @@ function galleryPhotos(dish: Dish, hits: ProductHit[]): GalleryPhoto[] {
 }
 
 /** A dish in one place: what it is, its numbers, real photos, and the places ranked by price. */
-export function DishView({ dish, place, scope, path, crumbs, offers, lines, searchHref, shown = 12, children }: Props) {
+export function DishView({ dish, place, scope, path, crumbs, offers, rows, searchHref, shown = 12, children }: Props) {
   const hits = offers.ok ? offers.value.hits.slice(0, shown) : [];
   const summary: PriceSummary | null = offers.ok ? offers.value.summary : null;
   const photos = galleryPhotos(dish, offers.ok ? offers.value.hits : []);
-  const rows = offerRows(lines?.ok ? lines.value : offers.ok ? offers.value.hits : []);
+  // The header counts what the table lists: places off the app add to the app's count, and "Desde" is the lowest price shown.
+  const offApp = new Set(rows.filter((row) => row.source === 'carta').map((row) => row.vendorId)).size;
+  const places = (summary?.vendors ?? 0) + offApp;
+  const from = rows.reduce<number | null>((lowest, row) => (lowest == null || lowestPrice(row) < lowest ? lowestPrice(row) : lowest), summary?.min ?? null);
   const related = relatedDishes(dish, 8);
   // Drinks come with a meal or on their own: "pedir" fits both.
   const verb = dish.drinkType ? 'pedir' : 'comer';
@@ -105,10 +110,10 @@ export function DishView({ dish, place, scope, path, crumbs, offers, lines, sear
               ) : null}
             </div>
           ) : null}
-          {summary && summary.vendors > 0 ? (
+          {summary && places > 0 ? (
             <dl className="grid max-w-xl grid-cols-3 gap-2 sm:gap-3">
-              <Stat label={summary.vendors === 1 ? 'Lugar' : 'Lugares'} value={count(summary.vendors)} />
-              <Stat label="Desde" value={price(summary.min)} accent />
+              <Stat label={places === 1 ? 'Lugar' : 'Lugares'} value={count(places)} />
+              <Stat label="Desde" value={price(from)} accent />
               <Stat label="Mediana" value={price(summary.median)} />
             </dl>
           ) : null}
@@ -138,7 +143,7 @@ export function DishView({ dish, place, scope, path, crumbs, offers, lines, sear
         <SectionHeading
           id="lugares"
           title={`Dónde ${verb} ${scope}`}
-          lede={`${dish.byUnit ? 'Ordenado por precio por unidad' : 'Del más barato al más caro'}; ordená y filtrá la lista a tu gusto. Precios de las cartas online; pueden cambiar.`}
+          lede={`${dish.byUnit ? 'Ordenado por precio por unidad' : 'Del más barato al más caro'}, por el precio más bajo de cada lugar: el de PedidosYa o el de su propia carta. Ordená y filtrá la lista a tu gusto; los precios pueden cambiar.`}
           action={
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" asChild>

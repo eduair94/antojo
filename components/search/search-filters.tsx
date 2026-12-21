@@ -160,6 +160,7 @@ export function SearchFilters({ state, hasPoint, zoneValue, zoneGroups, idPrefix
         <div className="-my-1">
           <Toggle id={id('oferta')} name="oferta" label="Con descuento" checked={state.oferta} />
           <Toggle id={id('foto')} name="foto" label="Con foto" checked={state.foto} />
+          <Toggle id={id('entrega')} name="entrega" label="Con delivery" hint="Solo los que confirman envíos" checked={state.entrega} />
           <Toggle id={id('directo')} name="directo" label="Pedido directo al local" hint="Con teléfono o WhatsApp" checked={state.directo} />
         </div>
       </Group>
@@ -209,7 +210,7 @@ export function SearchFilters({ state, hasPoint, zoneValue, zoneGroups, idPrefix
           Ver resultados
         </Button>
         <Button variant={autoApply ? 'outline' : 'ghost'} asChild className={autoApply ? 'w-full' : undefined}>
-          <Link href={searchHref({ q: state.q, envio: false, foto: false, oferta: false, directo: false, pagina: 1 })}>Limpiar filtros</Link>
+          <Link href={searchHref({ q: state.q, envio: false, foto: false, oferta: false, directo: false, entrega: false, pagina: 1 })}>Limpiar filtros</Link>
         </Button>
       </div>
     </TrackedFilterForm>

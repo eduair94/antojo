@@ -21,7 +21,7 @@ function title(search: DirectorySearch): string {
 }
 
 function filtered(search: DirectorySearch): boolean {
-  return Boolean(search.q || search.city || search.kind || search.offApp || search.withMenu || search.sort !== 'score' || search.page > 1);
+  return Boolean(search.q || search.city || search.kind || search.offApp || search.delivery || search.withMenu || search.sort !== 'score' || search.page > 1);
 }
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Params> }): Promise<Metadata> {
@@ -38,7 +38,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 
 export default async function PlacesPage({ searchParams }: { searchParams: Promise<Params> }) {
   const search = parseDirectorySearch(await searchParams);
-  const onApp = search.offApp ? false : undefined;
+  const onApp = search.offApp ? false : search.delivery ? true : undefined;
   const [results, facets, country] = await Promise.all([
     attempt(() => searchPlaces(directoryQuery(search, PAGE_SIZE))),
     attempt(() => placeFacets({ city: search.city, onApp })),
@@ -61,7 +61,7 @@ export default async function PlacesPage({ searchParams }: { searchParams: Promi
       <PageHeader
         title={title(search)}
         lede={
-          totals && !search.city && !search.offApp
+          totals && !search.city && !search.offApp && !search.delivery
             ? `${count(totals.total)} lugares para comer en todo el país, según Google Maps. ${count(totals.total - totals.onPedidosYa)} no están en apps de delivery: acá ves cómo pedirles directo. Los que sí están muestran su carta con precios.`
             : 'Lugares para comer según Google Maps, con teléfono, horario y dirección. Los que están en apps de delivery muestran su carta con precios.'
         }

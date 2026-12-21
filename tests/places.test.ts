@@ -43,6 +43,7 @@ describe('directory search', () => {
       city: undefined,
       kind: undefined,
       offApp: false,
+      delivery: false,
       withMenu: false,
       sort: 'score',
       page: 1,
@@ -56,6 +57,22 @@ describe('directory search', () => {
     expect(directoryHref({})).toBe('/restaurantes');
     expect(directoryQuery(search, 24)).toEqual({ q: undefined, city: 'salto', kinds: ['bar'], onApp: false, hasMenu: true, sort: 'name', page: 2, limit: 24 });
     expect(kindBySlug('heladerias')?.label).toBe('Heladerías');
+  });
+});
+
+describe('directory delivery filter', () => {
+  it('asks the catalog for places with a delivery-app branch', () => {
+    const search = parseDirectorySearch({ envio: '1', ciudad: 'salto' });
+    expect(search.delivery).toBe(true);
+    expect(directoryHref(search)).toBe('/restaurantes?ciudad=salto&envio=1');
+    expect(directoryQuery(search, 24).onApp).toBe(true);
+  });
+
+  it('gives way to "not on the apps": both together would match nothing', () => {
+    const search = parseDirectorySearch({ envio: '1', fuera: '1' });
+    expect(search).toMatchObject({ offApp: true, delivery: false });
+    expect(directoryHref(search)).toBe('/restaurantes?fuera=1');
+    expect(directoryQuery(search, 24).onApp).toBe(false);
   });
 });
 

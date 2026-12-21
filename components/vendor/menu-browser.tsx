@@ -7,6 +7,7 @@ import { CollapsibleRow } from '@/components/layout/collapsible-row';
 import { Input } from '@/components/ui/input';
 import { track } from '@/lib/analytics';
 import { amount, perUnit, price, thumbnail } from '@/lib/format';
+import { saving } from '@/lib/own-price';
 import { normalize, slugify } from '@/lib/text';
 import { cn } from '@/lib/utils';
 
@@ -22,6 +23,8 @@ export interface MenuItem {
   unitPrice?: number | null;
   /** Restaurants' own menus can price in dollars; the apps always use pesos. */
   currency?: 'UYU' | 'USD';
+  /** On an app menu: what the place's own menu charges for this line, when it lists it (lib/own-price.ts). */
+  ownPrice?: number | null;
 }
 
 export type MenuSection = [name: string, items: MenuItem[]];
@@ -166,6 +169,7 @@ export function MenuBrowser({ vendorId, vendorName, sections }: { vendorId: stri
               const photo = photoIndex.get(item.id);
               // Per-piece prices are in pesos only.
               const unit = item.currency === 'USD' ? null : perUnit(item);
+              const saved = item.price != null ? saving({ price: item.price, ownPrice: item.ownPrice }) : null;
               return (
                 <li key={item.id} className="flex items-start gap-3 px-3 py-3 sm:px-4">
                   {photo !== undefined ? (
@@ -184,6 +188,11 @@ export function MenuBrowser({ vendorId, vendorName, sections }: { vendorId: stri
                     ) : null}
                     <span className="tabular font-bold">{amount(item.price, item.currency)}</span>
                     {unit ? <span className="tabular block text-xs text-muted-foreground">{unit}</span> : null}
+                    {item.ownPrice != null ? (
+                      <span className={cn('tabular block text-xs', saved ? 'font-medium text-primary' : 'text-muted-foreground')}>
+                        {saved ? `En su carta ${price(item.ownPrice)} (${price(saved.amount)} menos)` : `En su carta ${price(item.ownPrice)}`}
+                      </span>
+                    ) : null}
                   </div>
                 </li>
               );

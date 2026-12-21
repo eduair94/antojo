@@ -73,6 +73,8 @@ export interface SearchState {
   oferta: boolean;
   /** Only places with a phone or WhatsApp to order from directly. */
   directo: boolean;
+  /** Only places known to deliver: app branches with a delivery mode. Places off the app (own menus) confirm none. */
+  entrega: boolean;
   pagina: number;
 }
 
@@ -148,6 +150,7 @@ export function parseSearch(params: Params): SearchState {
     foto: one(params, 'foto') === '1',
     oferta: one(params, 'oferta') === '1',
     directo: one(params, 'directo') === '1',
+    entrega: one(params, 'entrega') === '1',
     pagina: Math.max(1, Math.min(50, Number(one(params, 'pagina')) || 1)),
   };
 }
@@ -200,6 +203,7 @@ export function searchHref(state: Partial<SearchState>, overrides: Partial<Recor
     foto: state.foto,
     oferta: state.oferta,
     directo: state.directo,
+    entrega: state.entrega,
     orden: state.orden,
     ...overrides,
   };
@@ -244,5 +248,6 @@ export function activeFilters(state: SearchState, placeLabel: string | undefined
   if (state.foto) add('foto', 'Con foto');
   if (state.oferta) add('oferta', 'Con descuento');
   if (state.directo) add('directo', 'Pedido directo');
+  if (state.entrega) add('entrega', 'Con delivery');
   return items;
 }

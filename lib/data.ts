@@ -1,11 +1,25 @@
 import 'server-only';
 import { cache } from 'react';
-import { priceStats, searchProducts, type Location, type PriceChange, type PriceGroup, type PriceSummary, type ProductHit } from './catalog';
+import {
+  priceStats,
+  searchPlaceProducts,
+  searchProducts,
+  type Location,
+  type PlaceProductHit,
+  type PlaceProductQuery,
+  type PriceChange,
+  type PriceGroup,
+  type PriceSummary,
+  type ProductHit,
+} from './catalog';
 import { acceptsDirectOrders } from './contacts';
 import { appHandover } from './delivery';
 import { productIsDish, type Dish } from './dish';
 import type { MenuLine } from './dish-rule';
 import type { OfferRow } from './offer-table';
+import { ownMenus, type OwnMenus } from './own-menus';
+import { ownPriceOf } from './own-price';
+import { placePath } from './places';
 import { isDishProduct, isDrinkProduct } from './taxonomy';
 
 /** Menus older than this are not shown as current prices. */
@@ -144,28 +158,120 @@ function dishHits(dish: Dish, items: ProductHit[]): ProductHit[] {
   return onlyPriced(items, { drinks: dish.drinkType !== null }).filter((hit) => productIsDish(dish, menuLine(hit)));
 }
 
-/** Table rows as the browser needs them (lib/offer-table.ts): no descriptions, direct orders worked out here. */
-export function offerRows(lines: ProductHit[]): OfferRow[] {
-  return lines.map(({ product, vendor }) => ({
-    key: `${vendor.id}-${product.id}`,
-    vendorId: vendor.id,
-    vendor: vendor.name,
-    product: product.name,
-    price: product.price!,
-    originalPrice: product.originalPrice != null && product.originalPrice > product.price! ? product.originalPrice : null,
-    units: product.units && product.units > 1 ? product.units : null,
-    unitPrice: product.units && product.units > 1 ? (product.unitPrice ?? null) : null,
-    image: product.image,
-    observedAt: product.observedAt,
-    street: vendor.address?.street ?? null,
-    distanceMeters: vendor.distanceMeters,
-    lat: vendor.lat,
-    lng: vendor.lng,
-    delivers: appHandover(vendor.deliveryMethods)?.delivery ?? null,
-    city: vendor.city,
-    rating: vendor.rating && vendor.ratingCount ? vendor.rating : null,
-    direct: acceptsDirectOrders(vendor),
-  }));
+/** Own-menu lines read for one dish page: 300, about the most any dish has (milanesa: 303 in the country, 2026-12-21). */
+const CARTA_PAGES = 3;
+const CARTA_PAGE = 100;
+
+/** A line of a place's own menu that is the dish, in pesos, with a known place. */
+export function cartaIsDish(dish: Dish | undefined, { product, place }: PlaceProductHit): boolean {
+  if (!place || product.currency !== 'UYU' || !(product.price > 0)) return false;
+  return !dish || productIsDish(dish, { name: product.name, section: product.section, description: product.description, place: place.name });
+}
+
+/** One search of own menus, its first `pages` pages (the rest read together once the first says how many there are). */
+export async function cartaLines(query: Omit<PlaceProductQuery, 'page' | 'limit'>, pages = 1): Promise<PlaceProductHit[]> {
+  const first = await searchPlaceProducts({ ...query, limit: CARTA_PAGE, page: 1 });
+  const last = Math.min(pages, Math.ceil(first.total / CARTA_PAGE));
+  const rest = await Promise.all(Array.from({ length: Math.max(0, last - 1) }, (_, index) => searchPlaceProducts({ ...query, limit: CARTA_PAGE, page: index + 2 })));
+  return [first, ...rest].flatMap((answer) => answer.items);
+}
+
+/**
+ * The dish on the own menus of places that are NOT on the delivery app (the
+ * ones on it are already rows, with both prices). Read with the dish's first
+ * search, like the map does. A failure is no rows, not an error: the app
+ * rows still make the page.
+ */
+export const dishCartaLines = cache(async (dish: Dish, location: Location): Promise<PlaceProductHit[]> => {
+  try {
+    const lines = await cartaLines({ q: dish.queries[0], match: 'name', exclude: dish.exclude, ...location, sort: 'price_asc' }, CARTA_PAGES);
+    const seen = new Set<string>();
+    return lines.filter((hit) => cartaIsDish(dish, hit) && hit.place!.vendorIds.length === 0 && !seen.has(hit.product.id) && seen.add(hit.product.id));
+  } catch (error) {
+    console.error('[catalog] own menus:', error instanceof Error ? error.message : JSON.stringify(error));
+    return [];
+  }
+});
+
+/**
+ * The table of a dish page: every app line of the dish (dishLines; the
+ * one-per-place offers when that read fails) with the price on the place's
+ * own menu when it lists the same line, plus the lines of places off the app.
+ */
+export const dishRows = cache(async (dish: Dish, location: Location): Promise<OfferRow[]> => {
+  const [lines, offers, own, carta] = await Promise.all([dishLines(dish, location), dishOffers(dish, location), ownMenus(), dishCartaLines(dish, location)]);
+  const app = lines.ok ? lines.value : offers.ok ? offers.value.hits : [];
+  return [...offerRows(app, own), ...cartaRows(carta)];
+});
+
+/** Table rows as the browser needs them (lib/offer-table.ts): no descriptions; direct orders and own-menu prices worked out here. */
+export function offerRows(lines: ProductHit[], own?: OwnMenus): OfferRow[] {
+  return lines.map(({ product, vendor }) => {
+    const menu = own?.get(vendor.id);
+    const ownPrice = ownPriceOf(menu?.prices, product);
+    return {
+      key: `${vendor.id}-${product.id}`,
+      source: 'app' as const,
+      href: `/local/${vendor.id}`,
+      vendorId: vendor.id,
+      vendor: vendor.name,
+      product: product.name,
+      price: product.price!,
+      ownPrice,
+      ownHref: ownPrice != null ? menu!.href : null,
+      originalPrice: product.originalPrice != null && product.originalPrice > product.price! ? product.originalPrice : null,
+      units: product.units && product.units > 1 ? product.units : null,
+      unitPrice: product.units && product.units > 1 ? (product.unitPrice ?? null) : null,
+      image: product.image,
+      observedAt: product.observedAt,
+      street: vendor.address?.street ?? null,
+      distanceMeters: vendor.distanceMeters,
+      lat: vendor.lat,
+      lng: vendor.lng,
+      delivers: appHandover(vendor.deliveryMethods)?.delivery ?? null,
+      city: vendor.city,
+      rating: vendor.rating && vendor.ratingCount ? vendor.rating : null,
+      direct: acceptsDirectOrders(vendor),
+    };
+  });
+}
+
+/**
+ * Rows for lines of places' own menus. No source says whether such a place
+ * delivers (Google lists no services for them), so `delivers` stays null;
+ * a phone is a way to ask and to order.
+ */
+export function cartaRows(lines: PlaceProductHit[]): OfferRow[] {
+  return lines.flatMap(({ product, place }) =>
+    place
+      ? [
+          {
+            key: `carta-${place.id}-${product.id}`,
+            source: 'carta' as const,
+            href: `${placePath(place)}#carta`,
+            vendorId: `carta:${place.id}`,
+            vendor: place.name,
+            product: product.name,
+            price: product.price,
+            ownPrice: null,
+            ownHref: null,
+            originalPrice: null,
+            units: product.units && product.units > 1 ? product.units : null,
+            unitPrice: product.units && product.units > 1 ? (product.unitPrice ?? null) : null,
+            image: product.image ?? null,
+            observedAt: product.seenAt,
+            street: place.street,
+            distanceMeters: place.distanceMeters,
+            lat: place.lat,
+            lng: place.lng,
+            delivers: null,
+            city: place.city,
+            rating: place.rating && place.ratingCount ? place.rating : null,
+            direct: Boolean(place.phone),
+          },
+        ]
+      : [],
+  );
 }
 
 /** Pages of 100 read at most by everyOffer: 500 places, more than any dish has in one city. */

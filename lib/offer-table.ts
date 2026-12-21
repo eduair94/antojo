@@ -8,15 +8,26 @@
 import { DELIVERY_RADIUS_KM } from './addresses';
 import { distanceMeters } from './contact-match';
 import { cityName, distance } from './format';
+import { lowestPrice } from './own-price';
 
 /** One line of a place's menu, as the table shows it. */
 export interface OfferRow {
   /** Unique per line: vendor and product ids. */
   key: string;
+  /** 'app': a branch on the delivery app. 'carta': a place that is not on it, read from the menu on its own website. */
+  source: 'app' | 'carta';
+  /** The place's page on this site (/local/… or /restaurante/…). */
+  href: string;
+  /** The place: the app branch id, or 'carta:<Google id>' for a place off the app. */
   vendorId: string;
   vendor: string | null;
   product: string;
+  /** The app's price; for a 'carta' row, the price on the place's own menu. */
   price: number;
+  /** An app row whose place also publishes this line on its own menu: that price (lib/own-price.ts); null otherwise. */
+  ownPrice: number | null;
+  /** Where that own menu is on this site; null without `ownPrice`. */
+  ownHref: string | null;
   /** Price before a discount; null when there is none. */
   originalPrice: number | null;
   /** Pieces when the line sells more than one; null otherwise. */
@@ -31,7 +42,7 @@ export interface OfferRow {
   /** The branch, so the browser can measure it against the visitor's address. */
   lat: number | null;
   lng: number | null;
-  /** False when the app lists the branch as pickup only; null when it lists no mode. */
+  /** True when the app lists a delivery mode, false when pickup only; null when no source says (every place off the app). */
   delivers: boolean | null;
   city: string | null;
   /** The app's rating (0-5), only when it has votes. */
@@ -52,6 +63,10 @@ export const OFFER_SORTS = {
 } as const;
 export type OfferSort = keyof typeof OFFER_SORTS;
 
+/** Whether a place is known to deliver. 'sin': no source confirms it (pickup only, or a place off the app). */
+export const OFFER_DELIVERY = { delivery: 'Con delivery', sin: 'Sin delivery confirmado' } as const;
+export type OfferDelivery = keyof typeof OFFER_DELIVERY;
+
 export interface OfferFilters {
   orden?: OfferSort;
   /** Words to find in the place's or the line's name. */
@@ -59,6 +74,8 @@ export interface OfferFilters {
   ciudad?: string;
   min?: number;
   max?: number;
+  /** Only places known to deliver, or only the others. */
+  entrega?: OfferDelivery;
   /** Every line of each place; off = its first line in the current order. */
   variantes: boolean;
   foto: boolean;
@@ -83,12 +100,14 @@ function positive(value: string | null): number | undefined {
 
 export function parseOfferFilters(params: URLSearchParams): OfferFilters {
   const orden = params.get('orden');
+  const entrega = params.get('entrega');
   return {
     orden: orden && orden in OFFER_SORTS ? (orden as OfferSort) : undefined,
     texto: (params.get('texto') ?? '').slice(0, 80),
     ciudad: params.get('ciudad') || undefined,
     min: positive(params.get('min')),
     max: positive(params.get('max')),
+    entrega: entrega && entrega in OFFER_DELIVERY ? (entrega as OfferDelivery) : undefined,
     variantes: params.get('variantes') === '1',
     foto: params.get('foto') === '1',
     directo: params.get('directo') === '1',
@@ -105,13 +124,14 @@ export function offerQuery(filters: OfferFilters): string {
   if (filters.ciudad) params.set('ciudad', filters.ciudad);
   if (filters.min) params.set('min', String(filters.min));
   if (filters.max) params.set('max', String(filters.max));
+  if (filters.entrega) params.set('entrega', filters.entrega);
   for (const flag of FLAGS) if (filters[flag]) params.set(flag, '1');
   return params.toString();
 }
 
 /** How many filters narrow the list (order and "every line" do not). */
 export function activeOfferCount(filters: OfferFilters): number {
-  return [filters.texto.trim(), filters.ciudad, filters.min, filters.max, filters.foto, filters.directo, filters.oferta, filters.cerca].filter(Boolean).length;
+  return [filters.texto.trim(), filters.ciudad, filters.min, filters.max, filters.entrega, filters.foto, filters.directo, filters.oferta, filters.cerca].filter(Boolean).length;
 }
 
 /** Names of the parameters in use, for analytics (never the words typed). */
@@ -147,17 +167,27 @@ export function discountPct(row: Pick<OfferRow, 'price' | 'originalPrice'>): num
   return row.originalPrice ? Math.round((1 - row.price / row.originalPrice) * 100) : 0;
 }
 
-const byName = (a: OfferRow, b: OfferRow) => (a.vendor ?? '').localeCompare(b.vendor ?? '', 'es') || a.price - b.price;
+/**
+ * What the line costs at its cheapest per piece: the lower of the app's price
+ * and the place's own, by the piece when the line sells several.
+ */
+export function lowestUnitPrice(row: Pick<OfferRow, 'price' | 'ownPrice' | 'units'>): number {
+  return row.units ? lowestPrice(row) / row.units : lowestPrice(row);
+}
+
+/** Every price order ranks a line by its lowest price (app or own menu): the visitor can pay that one. */
+const cheaper = (a: OfferRow, b: OfferRow) => lowestPrice(a) - lowestPrice(b);
+const byName = (a: OfferRow, b: OfferRow) => (a.vendor ?? '').localeCompare(b.vendor ?? '', 'es') || cheaper(a, b);
 
 /** Compare functions; every order falls back to the cheaper line. */
 const ORDERS: Record<OfferSort, (a: OfferRow, b: OfferRow) => number> = {
-  precio: (a, b) => a.price - b.price,
-  'precio-desc': (a, b) => b.price - a.price,
-  unidad: (a, b) => (a.unitPrice ?? a.price) - (b.unitPrice ?? b.price),
-  descuento: (a, b) => discountPct(b) - discountPct(a) || a.price - b.price,
-  cerca: (a, b) => (a.distanceMeters ?? Infinity) - (b.distanceMeters ?? Infinity) || a.price - b.price,
-  puntaje: (a, b) => (b.rating ?? -1) - (a.rating ?? -1) || a.price - b.price,
-  reciente: (a, b) => b.observedAt.localeCompare(a.observedAt) || a.price - b.price,
+  precio: cheaper,
+  'precio-desc': (a, b) => cheaper(b, a),
+  unidad: (a, b) => lowestUnitPrice(a) - lowestUnitPrice(b),
+  descuento: (a, b) => discountPct(b) - discountPct(a) || cheaper(a, b),
+  cerca: (a, b) => (a.distanceMeters ?? Infinity) - (b.distanceMeters ?? Infinity) || cheaper(a, b),
+  puntaje: (a, b) => (b.rating ?? -1) - (a.rating ?? -1) || cheaper(a, b),
+  reciente: (a, b) => b.observedAt.localeCompare(a.observedAt) || cheaper(a, b),
   local: byName,
 };
 
@@ -187,6 +217,13 @@ export function nearEnough(row: Pick<OfferRow, 'distanceMeters' | 'delivers'>): 
   return row.distanceMeters != null && row.distanceMeters <= DELIVERY_RADIUS_KM * 1000 && row.delivers !== false;
 }
 
+/** The delivery choices that change this list: both when some places are known to deliver and some are not, none otherwise. */
+export function offerDeliveries(rows: OfferRow[]): OfferDelivery[] {
+  const known = rows.some((row) => row.delivers === true);
+  const unknown = rows.some((row) => row.delivers !== true);
+  return known && unknown ? (Object.keys(OFFER_DELIVERY) as OfferDelivery[]) : [];
+}
+
 /** Cities of the rows with how many places each, most places first. */
 export function offerCities(rows: OfferRow[]): { city: string; places: number }[] {
   const places = new Map<string, Set<string>>();
@@ -205,8 +242,11 @@ export function filterOffers(rows: OfferRow[], filters: OfferFilters, fallback: 
   const words = plain(filters.texto).split(/\s+/).filter(Boolean);
   const kept = rows.filter((row) => {
     if (filters.ciudad && row.city !== filters.ciudad) return false;
-    if (filters.min && row.price < filters.min) return false;
-    if (filters.max && row.price > filters.max) return false;
+    // The price range reads the lowest price too: a line at $520 on the app and $480 on its own menu is "hasta $500".
+    if (filters.min && lowestPrice(row) < filters.min) return false;
+    if (filters.max && lowestPrice(row) > filters.max) return false;
+    if (filters.entrega === 'delivery' && row.delivers !== true) return false;
+    if (filters.entrega === 'sin' && row.delivers === true) return false;
     if (filters.foto && !row.image) return false;
     if (filters.directo && !row.direct) return false;
     if (filters.oferta && !row.originalPrice) return false;

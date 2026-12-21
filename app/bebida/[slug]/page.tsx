@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { DishView, dishSearchHref } from '@/components/dish/dish-view';
 import { ChipList } from '@/components/layout/chip-list';
 import { SectionHeading } from '@/components/layout/page-header';
-import { NATIONWIDE, dishByCity, dishLines, dishOffers } from '@/lib/data';
+import { NATIONWIDE, dishByCity, dishOffers, dishRows } from '@/lib/data';
 import { dishShareImage, getDrink, movedDishPath } from '@/lib/dish';
 import { drinksPath } from '@/lib/dish-path';
 import { cityName, count, price } from '@/lib/format';
@@ -44,7 +44,7 @@ export default async function DrinkPage({ params }: { params: Params }) {
     notFound();
   }
 
-  const [offers, lines, byCity] = await Promise.all([dishOffers(drink, NATIONWIDE), dishLines(drink, NATIONWIDE), dishByCity(drink)]);
+  const [offers, rows, byCity] = await Promise.all([dishOffers(drink, NATIONWIDE), dishRows(drink, NATIONWIDE), dishByCity(drink)]);
   const path = `/bebida/${drink.slug}`;
   const cities = byCity.ok ? byCity.value : [];
 
@@ -60,7 +60,7 @@ export default async function DrinkPage({ params }: { params: Params }) {
         { name: drink.name, href: path },
       ]}
       offers={offers}
-      lines={lines}
+      rows={rows}
       searchHref={dishSearchHref(drink)}
     >
       {cities.length > 1 ? (

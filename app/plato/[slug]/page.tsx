@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { DishView, dishSearchHref } from '@/components/dish/dish-view';
 import { ChipList } from '@/components/layout/chip-list';
 import { SectionHeading } from '@/components/layout/page-header';
-import { NATIONWIDE, dishByCity, dishLines, dishOffers } from '@/lib/data';
+import { NATIONWIDE, dishByCity, dishOffers, dishRows } from '@/lib/data';
 import { curatedDishes, dishShareImage, getDish, getDrink, movedDishPath } from '@/lib/dish';
 import { cityName, count, price } from '@/lib/format';
 import { montevideoBarrios, zoneSlug } from '@/lib/location';
@@ -49,7 +49,7 @@ export default async function DishPage({ params }: { params: Params }) {
   const local = dish.curated && dish.rarity < 2;
   const scope = local ? 'en Montevideo' : 'en Uruguay';
   const location = local ? MONTEVIDEO : NATIONWIDE;
-  const [offers, lines, byCity, barrios] = await Promise.all([dishOffers(dish, location), dishLines(dish, location), dishByCity(dish), local ? montevideoBarrios() : []]);
+  const [offers, rows, byCity, barrios] = await Promise.all([dishOffers(dish, location), dishRows(dish, location), dishByCity(dish), local ? montevideoBarrios() : []]);
   const path = `/plato/${dish.slug}`;
   const cities = byCity.ok ? byCity.value : [];
 
@@ -64,7 +64,7 @@ export default async function DishPage({ params }: { params: Params }) {
         { name: dish.name, href: path },
       ]}
       offers={offers}
-      lines={lines}
+      rows={rows}
       searchHref={dishSearchHref(dish, local ? 'montevideo' : undefined)}
     >
       {cities.length > 1 ? (

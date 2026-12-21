@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { TrackView } from '@/components/analytics/track-view';
 import { DishCollection } from '@/components/dish/dish-collection';
 import { DishGrid } from '@/components/dish/dish-card';
-import { OfferList } from '@/components/dish/offer-list';
+import { OfferList, type OwnPriceByRow } from '@/components/dish/offer-list';
 import { PlaceProductList } from '@/components/place/place-product-list';
 import { Notice, SectionHeading } from '@/components/layout/page-header';
 import { Pager } from '@/components/layout/pager';
@@ -17,7 +17,10 @@ import { SearchFilters } from '@/components/search/search-filters';
 import { searchPlaceProducts, searchProducts, type ProductHit } from '@/lib/catalog';
 import { acceptsDirectOrders } from '@/lib/contacts';
 import { attempt, onlyPriced } from '@/lib/data';
+import { appHandover } from '@/lib/delivery';
 import { hasPage, showcaseRare, toDishes, toExplorer } from '@/lib/dish';
+import { ownMenus } from '@/lib/own-menus';
+import { ownPriceOf, rankByLowest } from '@/lib/own-price';
 import { count, price } from '@/lib/format';
 import { DEFAULT_ZONE, placeFromParams, zoneOptions } from '@/lib/location';
 import { activeFilters, effectiveSort, hasDishFilters, hasPostFilters, parseSearch, QUICK_MAX_PRICES, searchHref, UNITS, type Params, type SearchState } from '@/lib/search';
@@ -43,8 +46,10 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   };
 }
 
-/** Filters checked on each row: direct-order contact; type, cuisine and rarity from the index; diet from the menu's own words. */
+/** Filters checked on each row: delivery mode and direct-order contact; type, cuisine and rarity from the index; diet from the menu's own words. */
 function matchesPostFilters(hit: ProductHit, state: SearchState): boolean {
+  // Checked on the page's rows, not on a pool: measured 2026-12-21, 1,573 of 1,582 app branches list a delivery mode.
+  if (state.entrega && appHandover(hit.vendor.deliveryMethods)?.delivery !== true) return false;
   if (state.directo && !acceptsDirectOrders(hit.vendor)) return false;
   if (state.dieta && !statedDiets([hit.product.name, hit.product.section, hit.product.description].filter(Boolean).join(' ')).includes(state.dieta)) return false;
   if (!state.cat.length && !state.bebida.length && !state.cocina.length && !state.rareza) return true;
@@ -83,19 +88,22 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
   // Dine-in menus read from the places' own sites. Only the price range applies:
   // the other filters describe delivery rows (offers, photos, units, contacts).
-  const placeSearch = state.q
-    ? attempt(() =>
-        searchPlaceProducts({
-          q: state.q,
-          match: 'name',
-          ...place.location,
-          minPrice: state.min,
-          maxPrice: state.max,
-          sort: place.hasPoint ? 'distance' : 'price_asc',
-          limit: PLACE_PRODUCTS,
-        }),
-      )
-    : null;
+  // No source says these places deliver, so "Con delivery" leaves them out.
+  const placeSearch =
+    state.q && !state.entrega
+      ? attempt(() =>
+          searchPlaceProducts({
+            q: state.q,
+            match: 'name',
+            ...place.location,
+            minPrice: state.min,
+            maxPrice: state.max,
+            sort: place.hasPoint ? 'distance' : 'price_asc',
+            limit: PLACE_PRODUCTS,
+          }),
+        )
+      : null;
+  const menus = ownMenus();
   // With no words the same search lists every menu line, newest first by default.
   const result = await attempt(() =>
     searchProducts({
@@ -117,7 +125,28 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const placeResult = await placeSearch;
   const placeHits = placeResult?.ok ? placeResult.value.items : [];
   // Drink rows only when the visitor asks for something (words or a kind of drink): the newest-lines feed stays food.
-  const hits = result.ok ? onlyPriced(result.value.items, { drinks: Boolean(state.q || state.bebida.length) }).filter((hit) => matchesPostFilters(hit, state)) : [];
+  const own = await menus;
+  const kept = result.ok ? onlyPriced(result.value.items, { drinks: Boolean(state.q || state.bebida.length) }).filter((hit) => matchesPostFilters(hit, state)) : [];
+  // Both prices of a row whose place also publishes its own menu (lib/own-price.ts), by row key.
+  const ownPrices: OwnPriceByRow = {};
+  for (const { product, vendor } of kept) {
+    const menu = own.get(vendor.id);
+    const price = ownPriceOf(menu?.prices, product);
+    if (menu && price != null) ownPrices[`${vendor.id}-${product.id}`] = { price, href: menu.href };
+  }
+  // A price order ranks by the lowest price of each row (by the piece for the unit orders), within the page the catalog returned.
+  const byUnit = sort === 'unit_price_asc' || sort === 'unit_price_desc';
+  const twoPrices = ({ product, vendor }: ProductHit) => {
+    const pieces = byUnit && product.units && product.units > 1 ? product.units : 1;
+    const ownPrice = ownPrices[`${vendor.id}-${product.id}`]?.price;
+    return { price: product.price! / pieces, ownPrice: ownPrice != null ? ownPrice / pieces : null };
+  };
+  const hits =
+    sort === 'price_asc' || sort === 'unit_price_asc'
+      ? rankByLowest(kept, twoPrices, 'asc')
+      : sort === 'price_desc' || sort === 'unit_price_desc'
+        ? rankByLowest(kept, twoPrices, 'desc')
+        : kept;
   const total = result.ok ? result.value.total : 0;
   const stats = result.ok ? result.value.stats : undefined;
   const pages = postFilter ? 1 : Math.min(50, Math.ceil(total / PAGE_SIZE));
@@ -131,7 +160,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   // The quick pills already show (and toggle) these; the chips list the rest.
   const chips = filters.filter(
     (filter) =>
-      !['oferta', 'foto', 'directo', 'rareza'].includes(filter.key) &&
+      !['oferta', 'foto', 'directo', 'entrega', 'rareza'].includes(filter.key) &&
       !(filter.key === 'lat' && state.envio) &&
       !(filter.key === 'max' && (QUICK_MAX_PRICES as readonly number[]).includes(state.max ?? -1)),
   );
@@ -175,6 +204,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           startRank={(page - 1) * PAGE_SIZE + 1}
           highlightFirst={Boolean(state.q) && sort === 'price_asc' && !state.max && !state.min}
           caption={state.q ? `Resultados para ${state.q} en ${place.label}` : `Productos de las cartas en ${place.label}`}
+          own={ownPrices}
           context="search"
           ranked={sort !== 'newest'}
         />
@@ -222,6 +252,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               foto: state.foto ? '1' : undefined,
               oferta: state.oferta ? '1' : undefined,
               directo: state.directo ? '1' : undefined,
+              entrega: state.entrega ? '1' : undefined,
               orden: state.orden,
             }}
           />
@@ -327,7 +358,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             <SectionHeading
               id="locales"
               title="En la carta de otros locales"
-              lede="Restaurantes que no están en PedidosYa, con la carta de su propio sitio. Son precios para comer ahí."
+              lede="Restaurantes que no están en PedidosYa, con la carta de su propio sitio. Son precios para comer ahí; no sabemos si hacen envíos."
             />
             <PlaceProductList hits={placeHits} caption={`${state.q} en cartas de restaurantes`} />
           </section>

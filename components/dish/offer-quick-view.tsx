@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { count, seen } from '@/lib/format';
 import { offerPlace, type OfferRow } from '@/lib/offer-table';
 import { useOverlayBack } from '@/lib/use-overlay-back';
-import { OfferMeta, OfferPhoto, OfferPrice } from './offer-parts';
+import { OfferMeta, OfferPhoto, OfferPrice, OfferTwoPrices } from './offer-parts';
 
 /**
  * One line of a dish's list at a time, without leaving the list, with
@@ -67,7 +67,9 @@ export function OfferQuickView({
   const best = cheapestFirst && position === 0;
   const place = offerPlace(row, { from, withCity });
   const label = noun === 'lugar' ? 'Lugar' : 'Opción';
-  const delivery = row.delivers === false ? 'Solo para retirar en el local' : row.delivers ? 'Hace envíos por la app' : null;
+  const onOwnMenu = row.source === 'carta';
+  // The meta row already says "Delivery" or "Solo retiro"; only the unknown case needs the longer words.
+  const delivery = onOwnMenu ? 'No está en PedidosYa y no sabemos si hace envíos: preguntalo al llamar' : null;
 
   return (
     <Dialog open={shown} onOpenChange={(next) => (next ? null : onClose())}>
@@ -121,24 +123,36 @@ export function OfferQuickView({
 
             <OfferPrice row={row} best={best} size="xl" />
 
+            {row.ownPrice != null && row.ownHref ? (
+              <div className="space-y-2">
+                <OfferTwoPrices row={row} />
+                <p className="text-xs text-muted-foreground">
+                  El precio de su carta es el que el local publica en su sitio; en la app se suman el envío y sus cargos. Confirmalo con el local al pedir.{' '}
+                  <Link href={row.ownHref} className="font-medium text-foreground underline underline-offset-2">
+                    Ver su carta
+                  </Link>
+                </p>
+              </div>
+            ) : null}
+
             <OfferMeta row={row} place={place} className="text-sm" />
 
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li className="flex items-center gap-2" suppressHydrationWarning>
                 <Clock className="size-4 shrink-0" aria-hidden="true" />
-                Precio {seen(row.observedAt)} en la carta online
+                Precio {seen(row.observedAt)} en {onOwnMenu ? 'la carta de su sitio, por lo general para comer ahí' : 'la carta online'}
               </li>
               {delivery ? (
-                <li className="flex items-center gap-2">
-                  <Truck className="size-4 shrink-0" aria-hidden="true" />
+                <li className="flex items-start gap-2">
+                  <Truck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                   {delivery}
                 </li>
               ) : null}
             </ul>
 
             <Button asChild size="lg" className="w-full">
-              <Link href={`/local/${row.vendorId}`}>
-                Ver el local y cómo pedir
+              <Link href={row.href}>
+                {onOwnMenu ? 'Ver el lugar y su carta' : 'Ver el local y cómo pedir'}
                 <ArrowRight aria-hidden="true" />
               </Link>
             </Button>

@@ -24,6 +24,14 @@ describe('parseSearch', () => {
     expect(state.max).toBeUndefined();
   });
 
+  it('reads "only places that deliver" with its chip, and keeps it in links', () => {
+    const state = parseSearch({ q: 'milanesa', entrega: '1' });
+    expect(state.entrega).toBe(true);
+    expect(searchHref(state)).toBe('/buscar?q=milanesa&entrega=1');
+    expect(activeFilters(state, undefined)).toEqual([{ key: 'entrega', label: 'Con delivery', removeHref: '/buscar?q=milanesa' }]);
+    expect(parseSearch({ entrega: 'si' }).entrega).toBe(false);
+  });
+
   it('reads a kind of drink as a dish filter, with its chip', () => {
     const state = parseSearch({ bebida: 'cervezas' });
     expect(state.bebida).toEqual(['cervezas']);

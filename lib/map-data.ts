@@ -1,12 +1,14 @@
 import 'server-only';
 import { place as readPlace, searchPlaceProducts, searchProducts, vendor as readVendor, type PlaceProductHit, type ProductHit, type ProductQuery } from './catalog';
 import { acceptsDirectOrders } from './contacts';
-import { attempt, menuLine, onlyPriced, type Result } from './data';
+import { attempt, cartaIsDish, menuLine, onlyPriced, type Result } from './data';
 import { dishPath } from './dish-path';
 import { getDish, getDrink, productIsDish, type Dish } from './dish';
 import { limitConcurrency } from './limit';
 import { HOURS_BATCH, pinsFromHits, type MapPin, type MapState } from './map';
 import { weeklyHours, type Interval } from './opening';
+import { ownMenus } from './own-menus';
+import { ownPriceOf } from './own-price';
 import { placePath } from './places';
 
 /**
@@ -77,18 +79,21 @@ export async function mapPins(state: MapState): Promise<Result<MapResult>> {
   const location = { lat: state.lat, lng: state.lng, radiusKm: state.radio };
   return attempt(async () => {
     const queries: ProductQuery[] = words.map((q) => ({ q, match: 'name', exclude: dish?.exclude, ...location, perVendor: 1, sort: 'price_asc', limit: PAGE_SIZE }));
-    const [lines, carta] = await Promise.all([
+    const [lines, own, carta] = await Promise.all([
       readLines(queries),
+      ownMenus(),
       searchPlaceProducts({ q: words[0], match: 'name', exclude: dish?.exclude, ...location, sort: 'price_asc', limit: CARTA_LIMIT }).catch(() => ({
         items: [] as PlaceProductHit[],
       })),
     ]);
     const isDrinkSearch = dish ? dish.drinkType !== null : true;
     const hits = onlyPriced(lines.items, { drinks: isDrinkSearch }).filter((hit) => !dish || productIsDish(dish, menuLine(hit)));
-    const placeHits = carta.items.filter(
-      ({ product, place }) => !dish || productIsDish(dish, { name: product.name, section: product.section, description: product.description, place: place?.name }),
-    );
-    const pins = pinsFromHits(hits, placeHits, { direct: acceptsDirectOrders, placeHref: placePath });
+    const placeHits = carta.items.filter((hit) => cartaIsDish(dish, hit));
+    const pins = pinsFromHits(hits, placeHits, {
+      direct: acceptsDirectOrders,
+      placeHref: placePath,
+      ownPrice: ({ product, vendor }) => ownPriceOf(own.get(vendor.id)?.prices, product),
+    });
     return {
       pins,
       total: lines.total,

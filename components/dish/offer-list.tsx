@@ -4,10 +4,16 @@ import { GalleryRoot, GalleryThumb, type GalleryPhoto } from '@/components/galle
 import type { ProductHit } from '@/lib/catalog';
 import { acceptsDirectOrders } from '@/lib/contacts';
 import { distance, perUnit, price, seen, thumbnail } from '@/lib/format';
+import { lowestPrice, saving } from '@/lib/own-price';
 import { cn } from '@/lib/utils';
+
+/** What the place's own menu charges for a row, and where that menu is on this site; by row key ("<vendor id>-<product id>"). */
+export type OwnPriceByRow = Record<string, { price: number; href: string }>;
 
 interface Props {
   hits: ProductHit[];
+  /** Own-menu prices of the rows that have one: those rows show both prices and what ordering from the place saves. */
+  own?: OwnPriceByRow;
   /** Accessible name of the list ("Dónde comer ramen en Montevideo…"). */
   caption: string;
   /** Rank of the first row (pagination). */
@@ -36,7 +42,7 @@ function where(hit: ProductHit): string | null {
  * Each class says which view it belongs to, so the two never fight over a
  * property.
  */
-export function OfferList({ hits, caption, startRank = 1, highlightFirst = true, context, ranked = true }: Props) {
+export function OfferList({ hits, own, caption, startRank = 1, highlightFirst = true, context, ranked = true }: Props) {
   if (hits.length === 0) return null;
   const photos: GalleryPhoto[] = [];
   const photoIndex = new Map<string, number>();
@@ -67,8 +73,10 @@ export function OfferList({ hits, caption, startRank = 1, highlightFirst = true,
           const photo = photoIndex.get(key);
           const place = where(hit);
           const direct = acceptsDirectOrders(hit.vendor);
-          const unit = perUnit(hit.product);
           const discounted = hit.product.originalPrice != null && hit.product.originalPrice > (hit.product.price ?? 0);
+          const twoPrices = { price: hit.product.price ?? 0, ownPrice: own?.[key]?.price ?? null };
+          const saved = saving(twoPrices);
+          const unit = perUnit(saved ? { units: hit.product.units, price: twoPrices.ownPrice } : hit.product);
           const image = hit.product.image;
           return (
             <li
@@ -159,10 +167,20 @@ export function OfferList({ hits, caption, startRank = 1, highlightFirst = true,
                     ) : null}
                   </p>
                 ) : null}
+                {twoPrices.ownPrice != null ? (
+                  <p className={cn('tabular mt-1 text-xs', saved ? 'font-medium text-primary' : 'text-muted-foreground')}>
+                    {saved
+                      ? `Pidiendo directo ahorrás ${price(saved.amount)} (${saved.pct}\u00a0%) · en PedidosYa ${price(twoPrices.price)}`
+                      : twoPrices.ownPrice === twoPrices.price
+                        ? 'Mismo precio en su carta'
+                        : `En su carta ${price(twoPrices.ownPrice)}`}
+                  </p>
+                ) : null}
               </div>
               <div className="shrink-0 view-list:text-right view-cards:flex view-cards:flex-wrap view-cards:items-baseline view-cards:gap-x-2 view-cards:px-3 view-cards:pt-2 view-cards:pb-3">
                 {discounted ? <s className="tabular block text-xs text-muted-foreground view-cards:order-1">{price(hit.product.originalPrice)}</s> : null}
-                <span className={cn('tabular text-lg font-bold sm:text-xl', best ? 'text-ember' : 'text-foreground')}>{price(hit.product.price)}</span>
+                <span className={cn('tabular text-lg font-bold sm:text-xl', best ? 'text-ember' : 'text-foreground')}>{price(lowestPrice(twoPrices))}</span>
+                {saved ? <span className="block text-xs text-muted-foreground view-cards:order-2">en su carta</span> : null}
                 {unit ? <span className="tabular block text-xs text-muted-foreground view-cards:order-2">{unit}</span> : null}
                 <span className="hidden text-xs text-muted-foreground view-cards:order-3 view-cards:ml-auto view-cards:inline">{seen(hit.product.observedAt)}</span>
               </div>

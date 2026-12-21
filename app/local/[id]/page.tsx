@@ -19,6 +19,8 @@ import { attempt, comparableChanges } from '@/lib/data';
 import { appHandover, deliveryArea, googleHandover } from '@/lib/delivery';
 import { cityName, count, price, seen, thumbnail, weekdays } from '@/lib/format';
 import { bySection } from '@/lib/menu';
+import { ownMenuOf } from '@/lib/own-menus';
+import { menuSavings, ownPriceOf } from '@/lib/own-price';
 import { weeklyHours } from '@/lib/opening';
 import { hoursRows, placePath } from '@/lib/places';
 import { absolute } from '@/lib/site';
@@ -79,8 +81,16 @@ export default async function VendorPage({ params }: { params: Params }) {
   const detail = await loadVendor((await params).id);
   if (!detail) notFound();
 
-  const [menu, changes] = await Promise.all([attempt(() => fullMenu(detail.id)), attempt(() => vendorPriceChanges(detail.id, { kind: 'price', limit: 100 }))]);
-  const sections = menu.ok ? bySection(menu.value.items.filter((item) => item.price != null)) : [];
+  const google = detail.googlePlace ?? null;
+  const [menu, changes, own] = await Promise.all([
+    attempt(() => fullMenu(detail.id)),
+    attempt(() => vendorPriceChanges(detail.id, { kind: 'price', limit: 100 })),
+    // The same place's own menu (its website), when it publishes one: one read, only for those branches.
+    google?.menuItems ? ownMenuOf(google) : null,
+  ]);
+  const priced = menu.ok ? menu.value.items.filter((item) => item.price != null) : [];
+  const sections = bySection(priced, own ? (item) => ownPriceOf(own.prices, item) : undefined);
+  const savings = own ? menuSavings(priced.map((item) => ({ price: item.price!, ownPrice: ownPriceOf(own.prices, item) }))) : null;
   const photos = sections.flatMap(([, items]) =>
     items.filter((item) => item.image).map((item) => ({ src: item.image!, alt: item.name, title: item.name, detail: price(item.price) })),
   );
@@ -90,7 +100,6 @@ export default async function VendorPage({ params }: { params: Params }) {
   const address = place(detail);
   const path = `/local/${detail.id}`;
   const order = directOrder(detail);
-  const google = detail.googlePlace ?? null;
   // Google's hours only when the delivery app publishes none.
   const googleHours = hours.length ? [] : hoursRows(google?.openingHours);
   const telephone = order?.kind === 'direct' ? order.contact.phone : undefined;
@@ -226,7 +235,26 @@ export default async function VendorPage({ params }: { params: Params }) {
         ) : sections.length === 0 ? (
           <Notice>Todavía no leímos la carta de este lugar.</Notice>
         ) : (
-          <MenuBrowser vendorId={detail.id} vendorName={name} sections={sections} />
+          <>
+            {own && savings && savings.compared > 0 ? (
+              <p className="mb-4 rounded-xl border border-border bg-card px-4 py-3 text-sm">
+                {savings.cheaper > 0 ? (
+                  <strong className="text-primary">
+                    Pidiendo directo, {count(savings.cheaper)} {savings.cheaper === 1 ? 'plato sale más barato' : 'platos salen más baratos'}
+                    {savings.medianPct ? ` (${savings.medianPct}\u00a0% menos en la mediana)` : ''}.{' '}
+                  </strong>
+                ) : (
+                  'Los platos que también están en su carta cuestan lo mismo o más ahí. '
+                )}
+                Comparamos {count(savings.compared)} {savings.compared === 1 ? 'plato' : 'platos'} de esta carta de PedidosYa con la que {name} publica en su sitio: el precio de su
+                carta aparece junto a cada uno.{' '}
+                <Link href={own.href} className="font-medium underline underline-offset-2">
+                  Ver su carta
+                </Link>
+              </p>
+            ) : null}
+            <MenuBrowser vendorId={detail.id} vendorName={name} sections={sections} />
+          </>
         )}
       </section>
 

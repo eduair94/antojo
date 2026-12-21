@@ -1,6 +1,6 @@
 'use client';
 
-import { Navigation, Plus, Search, SlidersHorizontal, X } from 'lucide-react';
+import { Bike, Navigation, Plus, Search, SlidersHorizontal, X } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -17,17 +17,20 @@ import { track } from '@/lib/analytics';
 import { cityName, count } from '@/lib/format';
 import {
   EMPTY_OFFER_FILTERS,
+  OFFER_DELIVERY,
   OFFER_SORTS,
   activeOfferCount,
   filterOffers,
   hasVariants,
   measureFrom,
   offerCities,
+  offerDeliveries,
   offerFilterNames,
   offerPlace,
   offerQuery,
   offerSorts,
   parseOfferFilters,
+  type OfferDelivery,
   type OfferFilters,
   type OfferRow,
   type OfferSort,
@@ -51,8 +54,9 @@ function Check({ id, checked, onChange, children }: { id: string; checked: boole
  * Every place and line selling a dish, as photo-led cards (a grid from md)
  * or, with the site-wide "Lista" switch at the top, a compact list.
  * Sorts (price both ways, by piece, discount, distance, rating, freshness, name), filters (words,
- * city, price range, photo, direct orders, discounts) and one line per place
- * or all of them. With a saved address, every place is measured from it in
+ * city, price range, known to deliver or not, photo, direct orders, discounts) and one line per place
+ * or all of them. A line whose place also publishes its own menu shows both
+ * prices and ranks by the lower one; places off the delivery app are lines too. With a saved address, every place is measured from it in
  * the browser: "Más cerca" and "Cerca de <address>" work on any dish page.
  * Tapping a line opens it in the quick view, which steps through the same
  * filtered list. The server renders the first rows in price order
@@ -71,7 +75,8 @@ export function OfferTable({ rows, caption, fallbackSort, context }: { rows: Off
   useEffect(() => {
     const initial = parseOfferFilters(new URLSearchParams(window.location.search));
     setFilters(initial);
-    if (initial.ciudad || initial.min || initial.max || initial.foto || initial.directo || initial.oferta || initial.variantes) setPanelOpen(true);
+    // "Con delivery" has its own button in the bar; the other delivery choice lives in the panel.
+    if (initial.ciudad || initial.min || initial.max || initial.entrega === 'sin' || initial.foto || initial.directo || initial.oferta || initial.variantes) setPanelOpen(true);
     loaded.current = true;
   }, []);
 
@@ -93,6 +98,7 @@ export function OfferTable({ rows, caption, fallbackSort, context }: { rows: Off
   const sorts = useMemo(() => offerSorts(measured), [measured]);
   const cities = useMemo(() => offerCities(measured), [measured]);
   const variants = useMemo(() => hasVariants(measured), [measured]);
+  const deliveries = useMemo(() => offerDeliveries(rows), [rows]);
   const anyDirect = rows.some((row) => row.direct);
   const anyDiscount = rows.some((row) => row.originalPrice != null);
   const anyPhoto = rows.some((row) => row.image);
@@ -122,7 +128,7 @@ export function OfferTable({ rows, caption, fallbackSort, context }: { rows: Off
   const update = (patch: Partial<OfferFilters>) => setFilters((current) => ({ ...current, ...patch }));
   const clear = () => setFilters({ ...EMPTY_OFFER_FILTERS, orden: filters.orden, variantes: filters.variantes });
   const active = activeOfferCount(filters);
-  const panelCount = [filters.ciudad, filters.min, filters.max, filters.foto, filters.directo, filters.oferta, filters.variantes].filter(Boolean).length;
+  const panelCount = [filters.ciudad, filters.min, filters.max, filters.entrega === 'sin', filters.foto, filters.directo, filters.oferta, filters.variantes].filter(Boolean).length;
   const cheapestFirst = (sort === 'precio' || sort === 'unidad') && active === 0;
   const noun = filters.variantes ? 'opciones' : 'lugares';
   const total = filters.variantes ? rows.length : places;
@@ -164,6 +170,16 @@ export function OfferTable({ rows, caption, fallbackSort, context }: { rows: Off
             <Button variant="outline" onClick={() => openAddresses({ adding: true })}>
               <Plus aria-hidden="true" />
               Tu dirección
+            </Button>
+          ) : null}
+          {deliveries.length > 0 ? (
+            <Button
+              variant={filters.entrega === 'delivery' ? 'secondary' : 'outline'}
+              aria-pressed={filters.entrega === 'delivery'}
+              onClick={() => update({ entrega: filters.entrega === 'delivery' ? undefined : 'delivery' })}
+            >
+              <Bike aria-hidden="true" />
+              Con delivery
             </Button>
           ) : null}
           <Button variant={panelOpen ? 'secondary' : 'outline'} aria-expanded={panelOpen} aria-controls={`${id}-panel`} onClick={() => setPanelOpen((open) => !open)}>
@@ -238,6 +254,25 @@ export function OfferTable({ rows, caption, fallbackSort, context }: { rows: Off
                     />
                   </div>
                 </fieldset>
+                {deliveries.length > 0 ? (
+                  <div className="space-y-1.5">
+                    <label htmlFor={`${id}-entrega`} className="text-sm font-medium">
+                      Delivery
+                    </label>
+                    <NativeSelect
+                      id={`${id}-entrega`}
+                      value={filters.entrega ?? ''}
+                      onChange={(event) => update({ entrega: (event.target.value || undefined) as OfferDelivery | undefined })}
+                    >
+                      <option value="">Todos los lugares</option>
+                      {deliveries.map((choice) => (
+                        <option key={choice} value={choice}>
+                          {OFFER_DELIVERY[choice]}
+                        </option>
+                      ))}
+                    </NativeSelect>
+                  </div>
+                ) : null}
                 <div className="space-y-0.5 sm:col-span-2">
                   {variants ? (
                     <Check id={`${id}-variantes`} checked={filters.variantes} onChange={(checked) => update({ variantes: checked })}>
@@ -283,7 +318,8 @@ export function OfferTable({ rows, caption, fallbackSort, context }: { rows: Off
           {/* One card per line, the photo leading: a column on phones, a grid from md. The list view is one column of rows. */}
           <ol className="grid gap-4 view-list:gap-3 view-cards:md:grid-cols-2 view-cards:md:gap-5 view-cards:lg:grid-cols-3" aria-label={caption}>
             {visible.map((row, index) => (
-              <li key={row.key}>
+              // The cell stretches to its row and the card fills it, so every card of a row is as tall as the tallest; min-w-0 keeps a long line from widening the column.
+              <li key={row.key} className="flex min-w-0">
                 <OfferCard row={row} rank={index + 1} best={cheapestFirst && index === 0} place={placeOf(row)} onOpen={() => openQuick(index)} />
               </li>
             ))}

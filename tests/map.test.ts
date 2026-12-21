@@ -91,6 +91,7 @@ const pin = (id: string, extra: Partial<MapPin> = {}): MapPin => ({
   lat: -34.9,
   lng: -56.16,
   price: 400,
+  appPrice: null,
   product: 'Milanesa',
   distance: 100,
   rating: null,
@@ -169,6 +170,18 @@ describe('pinsFromHits', () => {
     const pins = pinsFromHits([noPoint, noPrice], [placeHit('p', 20, 'USD'), placeHit('q', 520), placeHit('q', 480)], opts);
     expect(pins.map((p) => p.id)).toEqual(['carta:q']);
     expect(pins[0]).toMatchObject({ source: 'carta', price: 480, href: '/restaurante/q', delivery: null, pickup: null });
+  });
+
+  it('puts the lower of the two prices on the pin when the place publishes its own menu', () => {
+    // a: 390 on the app, 350 on its own menu. b: 500 on the app, 560 on its own menu.
+    const ownPrice = ({ product, vendor }: ProductHit) => (vendor.id === 'a' && product.price === 390 ? 350 : vendor.id === 'b' ? 560 : null);
+    const pins = pinsFromHits([hit('a', 450), hit('a', 390), hit('b', 500)], [], { ...opts, ownPrice });
+    expect(pins.find((p) => p.id === 'app:a')).toMatchObject({ price: 350, appPrice: 390, product: 'Milanesa 390' });
+    expect(pins.find((p) => p.id === 'app:b')).toMatchObject({ price: 500, appPrice: null });
+  });
+
+  it('has no app price to compare without own menus', () => {
+    expect(pinsFromHits([hit('a', 450)], [placeHit('q', 480)], opts).map((p) => p.appPrice)).toEqual([null, null]);
   });
 
   it('keeps the best discount of a place', () => {

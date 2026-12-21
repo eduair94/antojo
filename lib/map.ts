@@ -51,8 +51,10 @@ export interface MapPin {
   name: string;
   lat: number;
   lng: number;
-  /** Cheapest price of the dish at this place (UYU). */
+  /** Cheapest price of the dish at this place (UYU): the lower of the app's and its own menu's. */
   price: number;
+  /** The app's price for that line, when `price` is the lower one from the place's own menu; null otherwise. */
+  appPrice: number | null;
   /** The menu line that has that price. */
   product: string;
   /** Metres from the searched point, when known. */
@@ -138,12 +140,14 @@ export function isPlainMap(params: Params): boolean {
 /**
  * One pin per place: its cheapest line of the dish. Lines without a point or
  * a price are left out, and so are own-site menus priced in dollars (Punta del
- * Este), which a peso price tag would misstate.
+ * Este), which a peso price tag would misstate. `ownPrice` answers what the
+ * place's own menu charges for an app line (null when it does not list it):
+ * the pin then carries the lower of the two.
  */
 export function pinsFromHits(
   hits: ProductHit[],
   placeHits: PlaceProductHit[],
-  { direct, placeHref }: { direct: (vendor: Vendor) => boolean; placeHref: (place: Place) => string },
+  { direct, placeHref, ownPrice }: { direct: (vendor: Vendor) => boolean; placeHref: (place: Place) => string; ownPrice?: (hit: ProductHit) => number | null },
 ): MapPin[] {
   const pins = new Map<string, MapPin>();
   const keep = (next: MapPin) => {
@@ -152,16 +156,20 @@ export function pinsFromHits(
     const discount = Math.max(current.discount ?? 0, next.discount ?? 0) || null;
     pins.set(next.id, next.price < current.price ? { ...next, discount } : { ...current, discount });
   };
-  for (const { product, vendor } of hits) {
+  for (const hit of hits) {
+    const { product, vendor } = hit;
     if (vendor.lat == null || vendor.lng == null || product.price == null || product.price <= 0) continue;
     const handover = appHandover(vendor.deliveryMethods);
+    const own = ownPrice?.(hit) ?? null;
+    const cheaperOwn = own != null && own < product.price;
     keep({
       id: `app:${vendor.id}`,
       source: 'app',
       name: vendor.name ? fixMojibake(vendor.name) : 'Local sin nombre',
       lat: vendor.lat,
       lng: vendor.lng,
-      price: product.price,
+      price: cheaperOwn ? own : product.price,
+      appPrice: cheaperOwn ? product.price : null,
       product: product.name,
       distance: vendor.distanceMeters,
       rating: vendor.rating,
@@ -182,6 +190,7 @@ export function pinsFromHits(
       lat: place.lat,
       lng: place.lng,
       price: product.price,
+      appPrice: null,
       product: product.name,
       distance: place.distanceMeters,
       rating: place.rating,

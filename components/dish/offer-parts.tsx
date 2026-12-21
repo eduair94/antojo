@@ -1,6 +1,7 @@
-import { MapPin, Phone, Star, UtensilsCrossed } from 'lucide-react';
+import { Bike, MapPin, Phone, ShoppingBag, Star, Store, UtensilsCrossed } from 'lucide-react';
 import { price, thumbnail } from '@/lib/format';
-import { discountPct, type OfferRow } from '@/lib/offer-table';
+import { discountPct, lowestUnitPrice, type OfferRow } from '@/lib/offer-table';
+import { lowestPrice, priceVerdict, saving } from '@/lib/own-price';
 import { cn } from '@/lib/utils';
 
 /**
@@ -10,8 +11,21 @@ import { cn } from '@/lib/utils';
  * where divs and paragraphs are not allowed.
  */
 
-/** Price, the price before a discount with its percentage, and the price per piece. `size` follows the view. */
+/** Whose price the big number is, when the row can tell two apart or comes from a place's own menu; null for a plain app line. */
+function priceSource(row: OfferRow): string | null {
+  if (row.source === 'carta') return 'en su carta';
+  const verdict = priceVerdict(row);
+  if (!verdict) return null;
+  return verdict === 'own-cheaper' ? 'en su carta' : 'en PedidosYa';
+}
+
+/**
+ * The line's lowest price (the app's or the place's own menu's, whichever is
+ * lower, with whose it is), the app's price before a discount with its
+ * percentage, and the price per piece. `size` follows the view.
+ */
 export function OfferPrice({ row, best = false, size = 'md', className }: { row: OfferRow; best?: boolean; size?: 'md' | 'lg' | 'xl'; className?: string }) {
+  const source = priceSource(row);
   return (
     <span className={cn('tabular block', className)}>
       {row.originalPrice ? (
@@ -28,20 +42,58 @@ export function OfferPrice({ row, best = false, size = 'md', className }: { row:
           best ? 'text-ember' : 'text-foreground',
         )}
       >
-        {price(row.price)}
+        {price(lowestPrice(row))}
       </span>
+      {source ? <span className="block text-xs text-muted-foreground">{source}</span> : null}
       {row.units ? (
         <span className="block text-xs text-muted-foreground">
-          x{row.units} · {price(row.unitPrice)} c/u
+          x{row.units} · {price(lowestUnitPrice(row))} c/u
         </span>
       ) : null}
     </span>
   );
 }
 
-/** Where it is, its rating and "Pedido directo", in one wrapping row. Renders nothing when there is nothing to say. */
+/**
+ * Both prices of a line whose place is on the app and also publishes its own
+ * menu, in one sentence: what ordering from the place saves, that both charge
+ * the same, or that the app is the cheaper one. Renders nothing for other lines.
+ */
+export function OfferTwoPrices({ row, className }: { row: OfferRow; className?: string }) {
+  const verdict = priceVerdict(row);
+  if (!verdict || row.ownPrice == null) return null;
+  const saved = saving(row);
+  return (
+    <span className={cn('tabular block rounded-lg px-3 py-2 text-sm', saved ? 'bg-primary/10 text-foreground' : 'bg-muted text-muted-foreground', className)}>
+      {saved ? (
+        <>
+          <span className="block font-semibold text-primary">
+            Pidiendo directo ahorrás {price(saved.amount)} ({saved.pct}
+            {'\u00a0%'})
+          </span>
+          <span className="block text-xs text-muted-foreground">
+            En su carta {price(row.ownPrice)} · en PedidosYa {price(row.price)}
+          </span>
+        </>
+      ) : verdict === 'same' ? (
+        'Mismo precio en su carta y en PedidosYa'
+      ) : (
+        `En su carta ${price(row.ownPrice)}: por PedidosYa sale ${price(row.ownPrice - row.price)} menos`
+      )}
+    </span>
+  );
+}
+
+/** Whether the place is known to deliver, in a few words with its icon. */
+function handover(row: Pick<OfferRow, 'delivers' | 'source'>): { icon: typeof Bike; label: string } {
+  if (row.delivers) return { icon: Bike, label: 'Delivery' };
+  if (row.delivers === false) return { icon: ShoppingBag, label: 'Solo retiro' };
+  return { icon: Store, label: row.source === 'carta' ? 'Fuera de PedidosYa: consultá el envío' : 'Envío sin confirmar' };
+}
+
+/** Where it is, its rating, whether it delivers and "Pedido directo", in one wrapping row. */
 export function OfferMeta({ row, place, className }: { row: OfferRow; place: string | null; className?: string }) {
-  if (!place && !row.rating && !row.direct) return null;
+  const { icon: HandoverIcon, label: handoverLabel } = handover(row);
   return (
     <span className={cn('flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground', className)}>
       {place ? (
@@ -57,6 +109,10 @@ export function OfferMeta({ row, place, className }: { row: OfferRow; place: str
           {row.rating.toLocaleString('es-UY', { maximumFractionDigits: 1 })}
         </span>
       ) : null}
+      <span className="flex items-center gap-1.5">
+        <HandoverIcon className="size-4 shrink-0" aria-hidden="true" />
+        {handoverLabel}
+      </span>
       {row.direct ? (
         <span className="flex items-center gap-1.5 font-medium text-primary">
           <Phone className="size-4" aria-hidden="true" />

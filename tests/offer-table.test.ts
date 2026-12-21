@@ -4,9 +4,11 @@ import {
   activeOfferCount,
   filterOffers,
   hasVariants,
+  lowestUnitPrice,
   measureFrom,
   nearEnough,
   offerCities,
+  offerDeliveries,
   offerFilterNames,
   offerPlace,
   offerQuery,
@@ -18,10 +20,14 @@ import {
 
 const row = (vendorId: string, price: number, extra: Partial<OfferRow> = {}): OfferRow => ({
   key: `${vendorId}-${price}`,
+  source: 'app',
+  href: `/local/${vendorId}`,
   vendorId,
   vendor: `Local ${vendorId}`,
   product: 'Kina roll',
   price,
+  ownPrice: null,
+  ownHref: null,
   originalPrice: null,
   units: null,
   unitPrice: null,
@@ -73,6 +79,58 @@ describe('filterOffers', () => {
     expect(keys({ foto: true })).toEqual(['a-500']);
     expect(keys({ directo: true })).toEqual(['b-400']);
     expect(keys({ oferta: true })).toEqual(['b-400']);
+  });
+});
+
+describe("two prices: the app and the place's own menu", () => {
+  // b costs 500 on the app and 380 on its own menu; c is a place off the app, read from its own menu.
+  const mixed = [
+    row('a', 400),
+    row('b', 500, { ownPrice: 380, ownHref: '/restaurante/b-1#carta' }),
+    row('c', 450, { source: 'carta', vendorId: 'carta:9', key: 'carta-9-1', href: '/restaurante/c-9#carta', delivers: null }),
+    row('d', 300, { ownPrice: 360, ownHref: '/restaurante/d-2#carta' }),
+  ];
+  const keys = (patch: Partial<typeof EMPTY_OFFER_FILTERS>) => filterOffers(mixed, { ...EMPTY_OFFER_FILTERS, ...patch }, 'precio').map((r) => r.key);
+
+  it('ranks every price order by the lowest of the two prices', () => {
+    expect(keys({})).toEqual(['d-300', 'b-500', 'a-400', 'carta-9-1']);
+    expect(keys({ orden: 'precio-desc' })).toEqual(['carta-9-1', 'a-400', 'b-500', 'd-300']);
+  });
+
+  it('breaks ties of the other orders by the lowest price too', () => {
+    expect(keys({ orden: 'puntaje' })).toEqual(['d-300', 'b-500', 'a-400', 'carta-9-1']);
+  });
+
+  it('reads the price range against the lowest price', () => {
+    expect(keys({ max: 390 })).toEqual(['d-300', 'b-500']);
+    expect(keys({ min: 390 })).toEqual(['a-400', 'carta-9-1']);
+  });
+
+  it('prices a line sold by the piece by its lowest price per piece', () => {
+    expect(lowestUnitPrice({ price: 600, ownPrice: 480, units: 6 })).toBe(80);
+    expect(lowestUnitPrice({ price: 600, ownPrice: null, units: 6 })).toBe(100);
+    expect(lowestUnitPrice({ price: 600, ownPrice: 700, units: null })).toBe(600);
+  });
+
+  it('keeps only places known to deliver, or only the others', () => {
+    expect(keys({ entrega: 'delivery' })).toEqual(['d-300', 'b-500', 'a-400']);
+    expect(keys({ entrega: 'sin' })).toEqual(['carta-9-1']);
+    const pickupOnly = [...mixed, row('e', 100, { delivers: false })];
+    expect(filterOffers(pickupOnly, { ...EMPTY_OFFER_FILTERS, entrega: 'sin' }, 'precio').map((r) => r.key)).toEqual(['e-100', 'carta-9-1']);
+  });
+
+  it('offers the delivery filter only when it would change the list', () => {
+    expect(offerDeliveries(mixed)).toEqual(['delivery', 'sin']);
+    expect(offerDeliveries(rows)).toEqual([]);
+    expect(offerDeliveries(mixed.filter((r) => r.source === 'carta'))).toEqual([]);
+  });
+
+  it('keeps the delivery filter in the URL and counts it as a filter', () => {
+    const filters = parseOfferFilters(new URLSearchParams('entrega=delivery'));
+    expect(filters.entrega).toBe('delivery');
+    expect(offerQuery(filters)).toBe('entrega=delivery');
+    expect(activeOfferCount(filters)).toBe(1);
+    expect(parseOfferFilters(new URLSearchParams('entrega=nope')).entrega).toBeUndefined();
   });
 });
 
