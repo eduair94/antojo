@@ -10,7 +10,9 @@ import {
   resolveSync,
   toStored,
   removeAddress,
-  renameAddress,
+  lineAfterMove,
+  sameStreet,
+  updateAddress,
   saveAddress,
   selectAddress,
   selectedAddress,
@@ -42,16 +44,26 @@ describe('address book', () => {
     expect(book.items).toHaveLength(MAX_ADDRESSES);
   });
 
-  it('renames an address in place: order, selection and point stay, the edit time moves', () => {
+  it('updates an edited address in place: order and selection stay, the new version wins a merge', () => {
     const book = saveAddress(saveAddress(EMPTY_BOOK, casa), trabajo);
-    const renamed = renameAddress(book, 'a', '  Casa Mort  ', 99);
-    expect(renamed.items.map((item) => item.id)).toEqual(['b', 'a']);
-    expect(renamed.selectedId).toBe('b');
-    expect(renamed.items[1]).toEqual({ ...casa, label: 'Casa Mort', updatedAt: 99 });
-    expect(renameAddress(book, 'a', '   ', 99)).toBe(book);
-    expect(renameAddress(book, 'a', 'x'.repeat(50), 99).items[1].label).toHaveLength(30);
-    // The new name wins when another device still has the old one.
-    expect(mergeBooks(renamed, book).items.find((item) => item.id === 'a')?.label).toBe('Casa Mort');
+    const moved = { ...casa, label: 'Casa Mort', line: 'Bulevar Artigas 1460', lat: -34.9012, updatedAt: 99 };
+    const updated = updateAddress(book, moved);
+    expect(updated.items.map((item) => item.id)).toEqual(['b', 'a']);
+    expect(updated.selectedId).toBe('b');
+    expect(updated.items[1]).toEqual(moved);
+    expect(updateAddress(book, { ...casa, id: 'nadie' })).toBe(book);
+    expect(mergeBooks(updated, book).items.find((item) => item.id === 'a')?.label).toBe('Casa Mort');
+  });
+
+  it("keeps the visitor's door number when the pin moves along the same street", () => {
+    const current = { line: 'Julián Laguna 4658', area: 'Nuevo París, Montevideo' };
+    expect(lineAfterMove(current, { line: 'Julián Laguna', area: 'Nuevo París, Montevideo' })).toEqual(current);
+    expect(lineAfterMove(current, { line: 'julián laguna 4700' })).toEqual({ line: 'Julián Laguna 4658', area: 'Nuevo París, Montevideo' });
+    expect(lineAfterMove(current, { line: 'Camino Castro', area: 'Peñarol, Montevideo' })).toEqual({ line: 'Camino Castro', area: 'Peñarol, Montevideo' });
+    expect(lineAfterMove(current, null)).toBe(current);
+    expect(sameStreet('Julián Laguna 4658', 'julián  laguna 4660')).toBe(true);
+    expect(sameStreet('18 de Julio 1000', '18 de Julio')).toBe(true);
+    expect(sameStreet('Julián Laguna 4658', 'Camino Castro 4658')).toBe(false);
   });
 
   it('moves the selection to the next address when the selected one is removed', () => {

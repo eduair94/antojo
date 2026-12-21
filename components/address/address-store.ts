@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useSyncExternalStore } from 'react';
-import { EMPTY_BOOK, parseBook, removeAddress, renameAddress, saveAddress, selectAddress, selectedAddress, type Address, type AddressBook } from '@/lib/addresses';
+import { EMPTY_BOOK, parseBook, removeAddress, saveAddress, selectAddress, selectedAddress, updateAddress, type Address, type AddressBook } from '@/lib/addresses';
 
 /**
  * The visitor's addresses, kept in this browser (localStorage) and shared by
@@ -66,7 +66,7 @@ export function useAddressBook() {
     selected: selectedAddress(book),
     save: useCallback((address: Address) => addressStore.set(saveAddress(addressStore.get(), address)), []),
     remove: useCallback((id: string) => addressStore.set(removeAddress(addressStore.get(), id)), []),
-    rename: useCallback((id: string, label: string) => addressStore.set(renameAddress(addressStore.get(), id, label)), []),
+    update: useCallback((address: Address) => addressStore.set(updateAddress(addressStore.get(), address)), []),
     select: useCallback((id: string | null) => addressStore.set(selectAddress(addressStore.get(), id)), []),
   };
 }

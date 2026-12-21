@@ -22,8 +22,10 @@ export type AnalyticsEvent =
   | { name: 'map_filter'; params: { filters: string } }
   | { name: 'map_select'; params: { source: 'app' | 'carta'; from: 'map' | 'list' } }
   | { name: 'locate'; params: { result: 'granted' | 'denied' | 'unsupported' } }
-  | { name: 'address_add'; params: { kind: AddressKind; method: 'search' | 'location' } }
+  | { name: 'address_add'; params: { kind: AddressKind; method: 'search' | 'location'; pinned: 0 | 1 } }
   | { name: 'address_select'; params: { kind: AddressKind } }
+  /** What an edit changed; `pinned` = the visitor moved the pin on the map. Never the address itself. */
+  | { name: 'address_edit'; params: { kind: AddressKind; changed: 'name' | 'place' | 'both' | 'none'; pinned: 0 | 1 } }
   | { name: 'gallery_open'; params: { context: string; index: number; total: number } }
   | { name: 'gallery_navigate'; params: { context: string; index: number } }
   | { name: 'outbound_menu'; params: { vendor_id: string } }

@@ -1,15 +1,22 @@
 'use client';
 
 import { Check, LoaderCircle, LocateFixed, MapPin, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
-import { useEffect, useId, useState, type FormEvent, type RefObject } from 'react';
+import dynamic from 'next/dynamic';
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type RefObject } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { track } from '@/lib/analytics';
-import { ADDRESS_LABELS, addressKind, DELIVERY_RADIUS_KM, MAX_LABEL_LENGTH, newAddressId, type Address } from '@/lib/addresses';
+import { ADDRESS_LABELS, addressKind, DELIVERY_RADIUS_KM, lineAfterMove, MAX_LABEL_LENGTH, newAddressId, sameStreet, type Address } from '@/lib/addresses';
 import { cn } from '@/lib/utils';
 import { AccountPanel } from '@/components/auth/account';
 import { useAddressBook } from './address-store';
+
+// The map needs the browser's canvas and loads its library only when a place is on screen.
+const PinMap = dynamic(() => import('./pin-map').then((module) => module.PinMap), {
+  ssr: false,
+  loading: () => <div className="h-52 rounded-xl border border-border bg-muted" />,
+});
 
 interface Place {
   line: string;
@@ -27,9 +34,13 @@ async function lookup(query: string): Promise<Place[]> {
   return body.items ?? [];
 }
 
+/** How the visitor got the point of an address, for analytics. */
+type Method = 'search' | 'location';
+
 /**
- * The visitor's delivery addresses: pick one, delete one, or add one by
- * street search (OpenStreetMap) or by the device's location.
+ * The visitor's delivery addresses: pick one, edit one (name, street and
+ * number, or the pin on the map), delete one, or add one by street search
+ * (OpenStreetMap) or by the device's location.
  */
 export function AddressDialog({
   open,
@@ -45,16 +56,23 @@ export function AddressDialog({
   onOpenChange: (open: boolean) => void;
   onChosen: (address: Address | null) => void;
 }) {
-  const { book, selected, save, remove, rename, select } = useAddressBook();
+  const { book, selected, save, update, remove, select } = useAddressBook();
   const [adding, setAdding] = useState(false);
-  const [renaming, setRenaming] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const empty = book.items.length === 0;
+  const editing = book.items.find((item) => item.id === editingId) ?? null;
+  const formOpen = adding || empty || editing !== null;
 
   useEffect(() => {
     if (!open) return;
     setAdding(startAdding);
-    setRenaming(null);
+    setEditingId(null);
   }, [open, startAdding]);
+
+  function closeForm() {
+    setAdding(false);
+    setEditingId(null);
+  }
 
   function choose(address: Address) {
     select(address.id);
@@ -68,10 +86,10 @@ export function AddressDialog({
         showCloseButton={false}
         className="max-h-[90dvh] gap-5 overflow-y-auto p-5 sm:max-w-md"
         onEscapeKeyDown={(event) => {
-          // Escape while renaming leaves the name as it was and keeps the dialog open.
-          if (!renaming) return;
+          // Escape while editing leaves the address as it was and goes back to the list.
+          if (!editing) return;
           event.preventDefault();
-          setRenaming(null);
+          setEditingId(null);
         }}
         onCloseAutoFocus={(event) => {
           const target = returnFocus?.current;
@@ -81,7 +99,7 @@ export function AddressDialog({
         }}
       >
         <DialogHeader className="pr-10">
-          <DialogTitle className="font-heading text-xl">{adding || empty ? 'Agregar dirección' : '¿A dónde te lo envían?'}</DialogTitle>
+          <DialogTitle className="font-heading text-xl">{editing ? 'Editar dirección' : adding || empty ? 'Agregar dirección' : '¿A dónde te lo envían?'}</DialogTitle>
           <DialogDescription>Mostramos los locales a menos de {DELIVERY_RADIUS_KM} km, la distancia a la que suelen enviar.</DialogDescription>
         </DialogHeader>
         <DialogClose asChild>
@@ -90,14 +108,24 @@ export function AddressDialog({
           </Button>
         </DialogClose>
 
-        {adding || empty ? (
-          <NewAddress
+        {formOpen ? (
+          <AddressForm
+            key={editing?.id ?? 'new'}
+            initial={editing}
             canCancel={!empty}
-            onCancel={() => setAdding(false)}
-            onSaved={(address, method) => {
+            onCancel={closeForm}
+            onSaved={(address, { method, pinned }) => {
+              if (editing) {
+                update(address);
+                track({ name: 'address_edit', params: { kind: addressKind(address.label), changed: changedParts(editing, address), pinned: pinned ? 1 : 0 } });
+                closeForm();
+                // The address in use moved: searches follow it, as when one is chosen.
+                if (editing.id === selected?.id) onChosen(address);
+                return;
+              }
               save(address);
-              track({ name: 'address_add', params: { kind: addressKind(address.label), method } });
-              setAdding(false);
+              track({ name: 'address_add', params: { kind: addressKind(address.label), method: method ?? 'search', pinned: pinned ? 1 : 0 } });
+              closeForm();
               onChosen(address);
             }}
           />
@@ -106,19 +134,6 @@ export function AddressDialog({
             <ul className="space-y-2" aria-label="Tus direcciones">
               {book.items.map((address) => {
                 const current = address.id === selected?.id;
-                if (renaming === address.id) {
-                  return (
-                    <li key={address.id}>
-                      <RenameAddress
-                        address={address}
-                        onDone={(label) => {
-                          if (label !== null) rename(address.id, label);
-                          setRenaming(null);
-                        }}
-                      />
-                    </li>
-                  );
-                }
                 return (
                   <li key={address.id} className="flex items-stretch gap-1">
                     <button
@@ -141,8 +156,8 @@ export function AddressDialog({
                       variant="ghost"
                       size="icon"
                       className="h-auto min-h-14 w-11 text-muted-foreground"
-                      onClick={() => setRenaming(address.id)}
-                      aria-label={`Cambiar el nombre de ${address.label}`}
+                      onClick={() => setEditingId(address.id)}
+                      aria-label={`Editar ${address.label}`}
                     >
                       <Pencil aria-hidden="true" />
                     </Button>
@@ -186,56 +201,55 @@ export function AddressDialog({
   );
 }
 
-/** One address's name, edited where the row was. `onDone(null)` = left as it was. */
-function RenameAddress({ address, onDone }: { address: Address; onDone: (label: string | null) => void }) {
-  const id = useId();
-  const [label, setLabel] = useState(address.label);
-
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    onDone(label.trim() ? label : null);
-  }
-
-  return (
-    <form onSubmit={submit} className="space-y-2 rounded-xl border border-primary bg-primary/5 p-3" aria-label={`Nombre de ${address.label}`}>
-      <label htmlFor={`${id}-label`} className="text-sm font-semibold">
-        Nombre
-      </label>
-      <Input
-        id={`${id}-label`}
-        value={label}
-        onChange={(event) => setLabel(event.target.value)}
-        maxLength={MAX_LABEL_LENGTH}
-        placeholder="Ej.: Casa de mamá"
-        autoFocus
-        className="h-10"
-      />
-      <p className="truncate text-sm text-muted-foreground">{[address.line, address.area].filter(Boolean).join(' · ')}</p>
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={!label.trim()}>
-          <Check aria-hidden="true" />
-          Guardar
-        </Button>
-        <Button type="button" variant="ghost" onClick={() => onDone(null)}>
-          Cancelar
-        </Button>
-      </div>
-    </form>
-  );
+/** What an edit changed, for analytics (never the values). */
+function changedParts(before: Address, after: Address): 'name' | 'place' | 'both' | 'none' {
+  const name = before.label !== after.label;
+  const place = before.line !== after.line || before.lat !== after.lat || before.lng !== after.lng;
+  return name && place ? 'both' : name ? 'name' : place ? 'place' : 'none';
 }
 
-function NewAddress({ canCancel, onCancel, onSaved }: { canCancel: boolean; onCancel: () => void; onSaved: (address: Address, method: 'search' | 'location') => void }) {
+/**
+ * One address, new or edited: its name, where it is (street search or the
+ * device's location) and the pin on the map, which the visitor can drag to
+ * the door. OpenStreetMap rarely knows door numbers in Uruguay, so a search
+ * lands on the street's segment and the pin is how the point gets exact.
+ */
+function AddressForm({
+  initial,
+  canCancel,
+  onCancel,
+  onSaved,
+}: {
+  initial: Address | null;
+  canCancel: boolean;
+  onCancel: () => void;
+  onSaved: (address: Address, how: { method: Method | null; pinned: boolean }) => void;
+}) {
   const id = useId();
-  const [label, setLabel] = useState<string>(ADDRESS_LABELS[0]);
-  const [custom, setCustom] = useState('');
-  const [query, setQuery] = useState('');
+  const known = initial && (ADDRESS_LABELS as readonly string[]).includes(initial.label) && initial.label !== 'Otra';
+  const [label, setLabel] = useState<string>(initial ? (known ? initial.label : 'Otra') : ADDRESS_LABELS[0]);
+  const [custom, setCustom] = useState(initial && !known ? initial.label : '');
+  const [query, setQuery] = useState(initial?.line ?? '');
   const [results, setResults] = useState<Place[] | null>(null);
+  const [place, setPlace] = useState<Place | null>(initial ? { line: initial.line, area: initial.area, lat: initial.lat, lng: initial.lng } : null);
+  const [method, setMethod] = useState<Method | null>(null);
+  const [pinned, setPinned] = useState(false);
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const busy = status.kind === 'busy';
   const name = (label === 'Otra' ? custom.trim() : label) || 'Otra';
+  // The place as of now, for answers that arrive after the pin moved again.
+  const latest = useRef(place);
+  useEffect(() => {
+    latest.current = place;
+  }, [place]);
 
-  function finish(place: Place, method: 'search' | 'location') {
-    onSaved({ id: newAddressId(), label: name, line: place.line, area: place.area, lat: place.lat, lng: place.lng, updatedAt: Date.now() }, method);
+  function choose(found: Place, how: Method) {
+    setPlace(found);
+    setQuery(found.line);
+    setResults(null);
+    setMethod(how);
+    setPinned(false);
+    setStatus({ kind: 'idle' });
   }
 
   async function search(event: FormEvent) {
@@ -266,8 +280,8 @@ function NewAddress({ canCancel, onCancel, onSaved }: { canCancel: boolean; onCa
         const lat = position.coords.latitude;
         const lng = position.coords.longitude;
         try {
-          const [place] = await lookup(new URLSearchParams({ lat: lat.toFixed(5), lng: lng.toFixed(5) }).toString());
-          finish(place ?? { line: 'Mi ubicación', lat, lng }, 'location');
+          const [found] = await lookup(new URLSearchParams({ lat: lat.toFixed(5), lng: lng.toFixed(5) }).toString());
+          choose({ ...(found ?? { line: 'Mi ubicación' }), lat, lng }, 'location');
         } catch (error) {
           setStatus({ kind: 'error', text: (error as Error).message });
         }
@@ -275,6 +289,39 @@ function NewAddress({ canCancel, onCancel, onSaved }: { canCancel: boolean; onCa
       () => setStatus({ kind: 'error', text: 'No pudimos usar tu ubicación. Escribí la dirección.' }),
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
     );
+  }
+
+  // The pin was dropped: the point is the visitor's; the street name comes from the map, the door number stays theirs.
+  const onMove = useCallback(async (point: { lat: number; lng: number }) => {
+    const current = latest.current;
+    if (!current) return;
+    const moved = { ...current, lat: Number(point.lat.toFixed(6)), lng: Number(point.lng.toFixed(6)) };
+    latest.current = moved;
+    setPlace(moved);
+    setPinned(true);
+    try {
+      const [found] = await lookup(new URLSearchParams({ lat: moved.lat.toFixed(5), lng: moved.lng.toFixed(5) }).toString());
+      // A later drop wins: only apply the answer if the pin is still where it was asked about.
+      if (latest.current !== moved) return;
+      const next = { ...moved, ...lineAfterMove(moved, found ?? null) };
+      latest.current = next;
+      setPlace(next);
+      setQuery(next.line);
+    } catch {
+      // The name of the street is a nicety: the point is what searches use.
+    }
+  }, []);
+
+  function submit() {
+    if (!place) return;
+    const typed = query.trim().slice(0, 120);
+    // A new door number on the same street is kept as typed; another street has to be found first, or the pin would not match it.
+    if (typed && !sameStreet(typed, place.line)) {
+      setStatus({ kind: 'error', text: 'Buscá la calle nueva para ubicarla en el mapa.' });
+      return;
+    }
+    const line = typed || place.line;
+    onSaved({ id: initial?.id ?? newAddressId(), label: name, line, area: place.area, lat: place.lat, lng: place.lng, updatedAt: Date.now() }, { method, pinned });
   }
 
   return (
@@ -324,28 +371,29 @@ function NewAddress({ canCancel, onCancel, onSaved }: { canCancel: boolean; onCa
             maxLength={120}
             className="h-10 flex-1"
           />
-          <Button type="submit" disabled={busy} aria-label="Buscar dirección">
+          <Button type="submit" variant={place ? 'outline' : 'default'} disabled={busy} aria-label="Buscar dirección">
             <Search aria-hidden="true" />
             <span className="hidden sm:inline">Buscar</span>
           </Button>
         </div>
+        {place ? <p className="text-xs text-muted-foreground">Para cambiar la calle, buscala de nuevo. Para corregir solo el número, escribilo y guardá.</p> : null}
       </form>
 
       {results && results.length > 0 ? (
         <div className="space-y-2">
           <p className="text-sm text-muted-foreground">Elegí la de tu barrio:</p>
           <ul className="space-y-2" aria-label="Direcciones encontradas">
-            {results.map((place) => (
-              <li key={`${place.lat},${place.lng}`}>
+            {results.map((found) => (
+              <li key={`${found.lat},${found.lng}`}>
                 <button
                   type="button"
-                  onClick={() => finish(place, 'search')}
+                  onClick={() => choose(found, 'search')}
                   className="flex min-h-12 w-full items-center gap-3 rounded-xl border border-border px-3 py-2 text-left transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                 >
                   <MapPin className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
                   <span className="min-w-0">
-                    <span className="block font-medium">{place.line}</span>
-                    {place.area ? <span className="block text-muted-foreground">{place.area}</span> : null}
+                    <span className="block font-medium">{found.line}</span>
+                    {found.area ? <span className="block text-muted-foreground">{found.area}</span> : null}
                   </span>
                 </button>
               </li>
@@ -354,14 +402,30 @@ function NewAddress({ canCancel, onCancel, onSaved }: { canCancel: boolean; onCa
         </div>
       ) : null}
 
+      {place ? (
+        <div className="space-y-2">
+          <PinMap point={place} onMove={onMove} className="h-52" />
+          <p className="text-sm text-muted-foreground">
+            {pinned ? 'Listo: usamos el punto que marcaste.' : '¿No quedó en tu puerta? Arrastrá el punto o tocá el mapa donde queda.'}
+            {place.area ? ` ${place.area}.` : ''}
+          </p>
+        </div>
+      ) : null}
+
       <div className="flex flex-wrap items-center gap-2">
+        {place ? (
+          <Button type="button" onClick={submit} disabled={busy}>
+            <Check aria-hidden="true" />
+            {initial ? 'Guardar cambios' : 'Guardar dirección'}
+          </Button>
+        ) : null}
         <Button type="button" variant="outline" onClick={locate} disabled={busy}>
           {busy ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <LocateFixed aria-hidden="true" />}
           Usar mi ubicación
         </Button>
         {canCancel ? (
           <Button type="button" variant="ghost" onClick={onCancel}>
-            Volver
+            {initial ? 'Cancelar' : 'Volver'}
           </Button>
         ) : null}
       </div>
@@ -369,7 +433,7 @@ function NewAddress({ canCancel, onCancel, onSaved }: { canCancel: boolean; onCa
       <p role="status" className={cn('text-sm empty:hidden', status.kind === 'error' ? 'text-destructive' : 'text-muted-foreground')}>
         {status.kind === 'idle' ? '' : status.text}
       </p>
-      <p className="text-xs text-muted-foreground">Direcciones de OpenStreetMap.</p>
+      <p className="text-xs text-muted-foreground">Direcciones y mapa de OpenStreetMap.</p>
     </div>
   );
 }

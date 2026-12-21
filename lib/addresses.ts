@@ -86,14 +86,39 @@ export function saveAddress(book: AddressBook, address: Address): AddressBook {
 }
 
 /**
- * Gives an address a new name, in place: order and selection stay, and the
- * edit time moves so the new name wins when two books merge. A blank name
+ * Replaces an edited address where it was: order and selection stay, unlike
+ * saveAddress (which puts a new one first and selects it). An unknown id
  * changes nothing.
  */
-export function renameAddress(book: AddressBook, id: string, label: string, now: number = Date.now()): AddressBook {
-  const name = label.trim().slice(0, MAX_LABEL_LENGTH);
-  if (!name) return book;
-  return { ...book, items: book.items.map((item) => (item.id === id && item.label !== name ? { ...item, label: name, updatedAt: now } : item)) };
+export function updateAddress(book: AddressBook, address: Address): AddressBook {
+  if (!book.items.some((item) => item.id === address.id)) return book;
+  return { ...book, items: book.items.map((item) => (item.id === address.id ? address : item)) };
+}
+
+/** A street line without the door number at its end ("Julián Laguna 4658" → "julián laguna"). */
+function streetOf(line: string): string {
+  return line
+    .trim()
+    .replace(/\s+\d{1,5}\s*$/, '')
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
+}
+
+/** True when two lines name the same street, whatever their door numbers. */
+export function sameStreet(a: string, b: string): boolean {
+  return streetOf(a) === streetOf(b);
+}
+
+/**
+ * The line to show after the pin moved to `found` (what the map says is
+ * there). OpenStreetMap rarely knows door numbers in Uruguay, so on the same
+ * street the visitor's own line (with their number) stays; on another street
+ * the map's line wins. No answer keeps the line.
+ */
+export function lineAfterMove(current: { line: string; area?: string }, found: { line: string; area?: string } | null): { line: string; area?: string } {
+  if (!found) return current;
+  if (sameStreet(found.line, current.line)) return { line: current.line, area: found.area ?? current.area };
+  return { line: found.line, area: found.area };
 }
 
 export function removeAddress(book: AddressBook, id: string): AddressBook {
