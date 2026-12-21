@@ -20,7 +20,7 @@ import { z } from 'zod';
 import { CURATED } from '../../lib/dishes';
 import { CATEGORIES, UNINDEXED_CATEGORIES, isDrinkCategory, type CategorySlug, type Classification } from '../../lib/taxonomy/schema';
 import { normalize, productKey, slugify } from '../../lib/text';
-import { MODEL, mapLimit, withClaude } from './claude';
+import { mapLimit, withClaude } from './claude';
 import { ALIASES_FILE, NAMES_FILE, PRODUCTS_FILE, REVIEWS_FILE, readJson, stableJson, type DumpedProduct } from './common';
 import { GLOSSARY } from './guide';
 import { aliasesFromGroups, emptyReviews, mergeComponents, refineNames, signatureGroups, type Aliases, type Reviews } from './refine';
@@ -65,9 +65,9 @@ interface Candidate {
 
 async function judge(batch: Candidate[], usage: ReadonlyMap<string, number>): Promise<string[][]> {
   const text = batch.map((group, g) => `Grupo ${g}:\n${group.names.map((name, index) => `  ${index}. ${name} (${usage.get(name) ?? 0})`).join('\n')}`).join('\n\n');
-  const response = await withClaude((client) =>
+  const response = await withClaude((client, model) =>
     client.messages.parse({
-      model: MODEL,
+      model,
       max_tokens: 16000,
       system: SYSTEM,
       output_config: { effort: 'medium', format: zodOutputFormat(Answer) },
@@ -98,9 +98,9 @@ ${GLOSSARY}`;
 /** Second look at each merged group: splits wrong merges and picks the name to show. */
 async function verify(batch: string[][], usage: ReadonlyMap<string, number>): Promise<{ groups: string[][]; best: string[] }> {
   const text = batch.map((group, g) => `Grupo ${g}:\n${group.map((name, index) => `  ${index}. ${name} (${usage.get(name) ?? 0})`).join('\n')}`).join('\n\n');
-  const response = await withClaude((client) =>
+  const response = await withClaude((client, model) =>
     client.messages.parse({
-      model: MODEL,
+      model,
       max_tokens: 16000,
       system: VERIFY_SYSTEM,
       output_config: { effort: 'medium', format: zodOutputFormat(Verdict) },

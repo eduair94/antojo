@@ -23,7 +23,7 @@ import { thumbnail } from '../../lib/format';
 import { PHOTO_KINDS, PHOTO_PORTIONS, PHOTO_SERVINGS, photoId, type PhotoInsight } from '../../lib/photo-insight';
 import { productKey } from '../../lib/text';
 import type { Classification } from '../../lib/taxonomy/schema';
-import { MODEL, mapLimit, withClaude } from './claude';
+import { mapLimit, withClaude } from './claude';
 import { NAMES_FILE, PRODUCTS_FILE, ROOT, readJson, stableJson, type DumpedProduct } from './common';
 
 export const PHOTOS_FILE = join(ROOT, 'data', 'taxonomy', 'photos.json');
@@ -80,9 +80,9 @@ async function lookBatch(batch: PhotoTask[], usage: Usage): Promise<Map<string, 
     content.push({ type: 'text', text: `Foto ${index}. Producto: ${names}. Plato asignado: ${task.dish ?? 'sin plato'}.` });
     content.push({ type: 'image', source: { type: 'url', url: thumbnail(task.url, WIDTH / 2) } });
   });
-  const response = await withClaude((client) =>
+  const response = await withClaude((client, model) =>
     client.messages.parse({
-      model: MODEL,
+      model,
       max_tokens: 4000,
       system: SYSTEM,
       thinking: { type: 'disabled' },

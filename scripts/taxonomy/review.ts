@@ -24,7 +24,7 @@ import { z } from 'zod';
 import { CATEGORY_SLUGS, CUISINE_SLUGS, DRINK_TYPE_SLUGS, isDrinkCategory, type Classification, type DishEntry, type DrinkTypeSlug } from '../../lib/taxonomy/schema';
 import { productKey } from '../../lib/text';
 import { buildIndex } from './build-index';
-import { MODEL, mapLimit, withClaude } from './claude';
+import { mapLimit, withClaude } from './claude';
 import { ALIASES_FILE, NAMES_FILE, OVERRIDES_FILE, PRODUCTS_FILE, REVIEWS_FILE, SUMMARIES_FILE, readJson, type DumpedProduct } from './common';
 import { CATEGORY_GUIDE, CUISINE_GUIDE, DRINK_RARITY_GUIDE, DRINK_TYPE_GUIDE, GLOSSARY, RARITY_GUIDE } from './guide';
 import { emptyReviews, refineNames, type Aliases, type Reviews } from './refine';
@@ -106,9 +106,9 @@ const isDrinkItem = (item: Item) => isDrinkCategory(item.dish.category);
 
 async function reviewBatch(batch: Item[], reviews: Reviews): Promise<void> {
   const drinks = isDrinkItem(batch[0]);
-  const response = await withClaude((client) =>
+  const response = await withClaude((client, model) =>
     client.messages.parse({
-      model: MODEL,
+      model,
       max_tokens: 16000,
       system: drinks ? DRINK_SYSTEM : SYSTEM,
       output_config: { effort: 'medium', format: zodOutputFormat(Answer) },

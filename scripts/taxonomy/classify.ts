@@ -15,7 +15,7 @@ import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod';
 import { CATEGORY_SLUGS, CUISINE_SLUGS, type Classification } from '../../lib/taxonomy/schema';
 import { productKey } from '../../lib/text';
-import { MODEL, mapLimit, withClaude } from './claude';
+import { mapLimit, withClaude } from './claude';
 import { CATEGORY_GUIDE, CUISINE_GUIDE, GLOSSARY, RARITY_GUIDE } from './guide';
 import { NAMES_FILE, PRODUCTS_FILE, readJson, stableJson, type DumpedProduct } from './common';
 
@@ -47,9 +47,9 @@ function describe(product: DumpedProduct): string {
 
 async function classifyBatch(batch: { key: string; product: DumpedProduct }[]): Promise<Map<string, Classification>> {
   const lines = batch.map((entry, index) => `${index}. ${describe(entry.product)}`).join('\n');
-  const response = await withClaude((client) =>
+  const response = await withClaude((client, model) =>
     client.messages.parse({
-      model: MODEL,
+      model,
       max_tokens: 16000,
       system: SYSTEM,
       output_config: { effort: 'low', format: zodOutputFormat(Answer) },

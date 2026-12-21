@@ -10,7 +10,7 @@ import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod';
 import { CUISINES, type DishEntry } from '../../lib/taxonomy/schema';
 import { writeIndex } from './build-index';
-import { MODEL, mapLimit, withClaude } from './claude';
+import { mapLimit, withClaude } from './claude';
 import { DISHES_FILE, SUMMARIES_FILE, readJson, stableJson } from './common';
 
 const BATCH = 40;
@@ -36,9 +36,9 @@ async function main() {
   await mapLimit(batches, CONCURRENCY, async (batch) => {
     const lines = batch.map((dish, index) => `${index}. ${dish.name} (cocina ${CUISINES[dish.cuisine]}; así aparece en cartas: ${dish.names.slice(0, 3).join(' / ')})`).join('\n');
     try {
-      const response = await withClaude((client) =>
+      const response = await withClaude((client, model) =>
         client.messages.parse({
-          model: MODEL,
+          model,
           max_tokens: 8000,
           system: SYSTEM,
           output_config: { effort: 'low', format: zodOutputFormat(Answer) },

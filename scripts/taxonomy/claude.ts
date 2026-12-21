@@ -1,12 +1,13 @@
 import Anthropic from '@anthropic-ai/sdk';
+import { withClaudeModel } from './claudeModels';
 import { env } from './common';
 
 /**
- * Claude Haiku: the cheapest model, enough for labelling menu items.
+ * The newest Claude Haiku: the cheapest model, enough for labelling menu items.
  * Keys come from a pool ("label=key,label=key" in CLAUDE_CREDIT_KEYS, or a
  * single ANTHROPIC_API_KEY); a key out of credits or rejected is skipped.
  */
-export const MODEL = 'claude-haiku-5-5';
+const MODEL = 'haiku';
 
 interface PooledKey {
   label: string;
@@ -38,12 +39,12 @@ function keyIsDead(error: unknown): boolean {
   return false;
 }
 
-/** Runs a request with the current key; on a dead key moves to the next one. */
-export async function withClaude<T>(work: (client: Anthropic) => Promise<T>): Promise<T> {
+/** Runs a request with the current key and the model to send; on a dead key moves to the next one. */
+export async function withClaude<T>(work: (client: Anthropic, model: string) => Promise<T>): Promise<T> {
   for (const key of keys) {
     if (dead.has(key.label)) continue;
     try {
-      return await work(key.client);
+      return await withClaudeModel(key.client, MODEL, (model) => work(key.client, model));
     } catch (error) {
       if (!keyIsDead(error)) throw error;
       if (!dead.has(key.label)) console.warn(`[claude] key "${key.label}" unusable (${(error as Error).message.slice(0, 80)}), skipping it`);
