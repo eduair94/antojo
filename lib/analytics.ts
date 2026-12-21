@@ -31,6 +31,8 @@ export type AnalyticsEvent =
   /** A place's line opened in the quick view of a dish page (`index` = its position in the filtered list). */
   | { name: 'quick_view_open'; params: { context: string; index: number; total: number } }
   | { name: 'quick_view_navigate'; params: { context: string; direction: 'prev' | 'next' } }
+  /** The cards / list switch of place lists (one preference for the whole site); `context` = the list it was used on. */
+  | { name: 'view_mode'; params: { mode: 'tarjetas' | 'lista'; context: string } }
   | { name: 'outbound_menu'; params: { vendor_id: string } }
   | { name: 'outbound_place'; params: { place_id: string; target: 'maps' | 'reservation' | 'order' | 'menu' } }
   | { name: 'direct_contact'; params: { vendor_id: string; channel: 'phone' | 'whatsapp' | 'website' | 'instagram' } }

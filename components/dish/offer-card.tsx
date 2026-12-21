@@ -4,46 +4,48 @@ import { cn } from '@/lib/utils';
 import { OfferMeta, OfferPhoto, OfferPrice } from './offer-parts';
 
 /**
- * One line of a dish's list: a card led by the photo across its whole width,
- * the place as the title, the line and its price under it, and where it is.
- * One per row on phones, a grid from md (cards fill the grid cell's height).
- * The whole card is one button that opens the quick view (the place's page is
- * one tap further, from there).
+ * One line of a dish's list. In the cards view (the default): the photo
+ * across the card's whole width, the place as the title, the line and its
+ * price under it, and where it is. In the list view (`view-list:`, the
+ * site-wide switch of `lib/view-mode.ts`) the same markup becomes a row: a
+ * square photo on the left, the text beside it. The whole card is one button
+ * that opens the quick view (the place's page is one tap further, from there).
  */
 export function OfferCard({ row, rank, best, place, onOpen }: { row: OfferRow; rank: number; best: boolean; place: string | null; onOpen: () => void }) {
   return (
-    <article className={cn('h-full overflow-hidden rounded-2xl border border-border bg-card shadow-xs transition-shadow hover:shadow-md', best && 'border-gilt bg-gilt/10')}>
+    <article className={cn('overflow-hidden rounded-2xl border border-border bg-card shadow-xs', best && 'border-gilt bg-gilt/10')}>
       <button
         type="button"
         data-offer-key={row.key}
         onClick={onOpen}
         aria-haspopup="dialog"
-        className="flex h-full w-full flex-col text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:ring-inset [&_img]:transition-transform [&_img]:duration-300 hover:[&_img]:scale-[1.03]"
+        className="block w-full text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:ring-inset view-list:flex view-list:items-center view-list:gap-4 view-list:p-3 view-list:sm:p-4"
       >
-        <span className="relative block overflow-hidden">
-          <OfferPhoto row={row} width={420} className={cn('block w-full', row.image ? 'aspect-[16/10]' : 'aspect-[16/7] md:aspect-[16/10]')} />
+        <span className="relative block view-list:size-24 view-list:shrink-0 view-list:overflow-hidden view-list:rounded-xl view-list:sm:size-28">
+          <OfferPhoto row={row} width={420} className={cn('block w-full view-list:aspect-square view-list:h-full', row.image ? 'aspect-[16/10]' : 'aspect-[16/7]')} />
           <span
             className={cn(
-              'tabular absolute top-3 left-3 flex h-8 min-w-8 items-center justify-center rounded-full px-2.5 text-sm font-semibold shadow-sm',
+              'tabular absolute top-3 left-3 flex h-8 min-w-8 items-center justify-center rounded-full px-2.5 text-sm font-semibold shadow-sm view-list:top-1.5 view-list:left-1.5 view-list:h-7 view-list:min-w-7 view-list:px-2 view-list:text-xs',
               best ? 'bg-ember text-ember-foreground' : 'bg-card text-foreground',
             )}
           >
             <span className="sr-only">Puesto </span>
             {rank}
-            {best ? <span className="ml-1.5 font-medium">· el más barato</span> : null}
+            {/* A list row has no room on the photo for the words: the gilt card and the ember price still say it. */}
+            {best ? <span className="ml-1.5 font-medium view-list:sr-only">· el más barato</span> : null}
           </span>
         </span>
-        <span className="flex flex-1 flex-col gap-3 p-4">
+        <span className="block space-y-3 p-4 view-list:min-w-0 view-list:flex-1 view-list:space-y-1.5 view-list:p-0">
           <span className="flex items-start justify-between gap-4">
             <span className="min-w-0 space-y-1">
               <span className="block font-heading text-lg leading-snug font-bold text-foreground">{row.vendor ?? 'Local sin nombre'}</span>
-              <span className="line-clamp-2 text-base text-muted-foreground">{row.product}</span>
+              <span className="line-clamp-2 block text-base text-muted-foreground">{row.product}</span>
             </span>
             <OfferPrice row={row} best={best} size="lg" className="shrink-0 text-right" />
           </span>
           <OfferMeta row={row} place={place} className="text-sm" />
           {row.observedAt ? (
-            <span className="mt-auto block text-xs text-muted-foreground" suppressHydrationWarning>
+            <span className="block text-xs text-muted-foreground" suppressHydrationWarning>
               {seen(row.observedAt).replace(/^visto/, 'Precio visto')} en la carta online
             </span>
           ) : null}

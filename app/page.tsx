@@ -7,6 +7,7 @@ import { OfferList } from '@/components/dish/offer-list';
 import { ChipList } from '@/components/layout/chip-list';
 import { JsonLd } from '@/components/layout/json-ld';
 import { Notice, SectionHeading } from '@/components/layout/page-header';
+import { ViewToggle } from '@/components/layout/view-toggle';
 import { SearchBox } from '@/components/search/search-box';
 import { Button } from '@/components/ui/button';
 import { overview } from '@/lib/catalog';
@@ -123,11 +124,14 @@ export default async function Home() {
           title={`${featured.name} más barata en Montevideo`}
           lede="Del más barato al más caro. Elegí tu barrio en el buscador para ver distancias."
           action={
-            <Button variant="outline" asChild>
-              <Link href={`/plato/${featured.slug}`}>
-                Ver todos los lugares <ArrowRight />
-              </Link>
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              {hits.length > 0 ? <ViewToggle context="home-featured" /> : null}
+              <Button variant="outline" asChild>
+                <Link href={`/plato/${featured.slug}`}>
+                  Ver todos los lugares <ArrowRight />
+                </Link>
+              </Button>
+            </div>
           }
         />
         {hits.length > 0 ? (

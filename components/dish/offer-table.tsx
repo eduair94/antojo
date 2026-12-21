@@ -7,6 +7,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'rea
 import { useAddressUi } from '@/components/address/address-provider';
 import { useAddressBook } from '@/components/address/address-store';
 import { LoadMore } from '@/components/layout/load-more';
+import { ViewToggle } from '@/components/layout/view-toggle';
 import { EASE_OUT } from '@/components/motion/reveal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -47,7 +48,8 @@ function Check({ id, checked, onChange, children }: { id: string; checked: boole
 }
 
 /**
- * Every place and line selling a dish, as photo-led cards (a grid from md).
+ * Every place and line selling a dish, as photo-led cards (a grid from md)
+ * or, with the site-wide "Lista" switch at the top, a compact list.
  * Sorts (price both ways, by piece, discount, distance, rating, freshness, name), filters (words,
  * city, price range, photo, direct orders, discounts) and one line per place
  * or all of them. With a saved address, every place is measured from it in
@@ -175,6 +177,7 @@ export function OfferTable({ rows, caption, fallbackSort, context }: { rows: Off
               Quitar filtros
             </Button>
           ) : null}
+          <ViewToggle context={context} className="ml-auto" />
         </div>
 
         <AnimatePresence initial={false}>
@@ -277,8 +280,8 @@ export function OfferTable({ rows, caption, fallbackSort, context }: { rows: Off
         </div>
       ) : (
         <>
-          {/* One card per line, the photo leading: a column on phones, a grid from md. */}
-          <ol className="grid gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3" aria-label={caption}>
+          {/* One card per line, the photo leading: a column on phones, a grid from md. The list view is one column of rows. */}
+          <ol className="grid gap-4 view-list:gap-3 view-cards:md:grid-cols-2 view-cards:md:gap-5 view-cards:lg:grid-cols-3" aria-label={caption}>
             {visible.map((row, index) => (
               <li key={row.key}>
                 <OfferCard row={row} rank={index + 1} best={cheapestFirst && index === 0} place={placeOf(row)} onOpen={() => openQuick(index)} />

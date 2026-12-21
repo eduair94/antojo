@@ -13,6 +13,7 @@ import { AuthBoot } from '@/components/auth/account';
 import { FeedbackHost } from '@/components/feedback/feedback-host';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { SITE } from '@/lib/site';
+import { VIEW_BOOT_SCRIPT } from '@/lib/view-mode';
 import './globals.css';
 
 // Sign-painter display for the wordmark only; a calligraphic serif for headings; its sans for reading.
@@ -38,8 +39,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es-UY" className={`${display.variable} ${serif.variable} ${sans.variable}`}>
+    // The view script writes `data-view` on <html> before React hydrates: React must not complain about it.
+    <html lang="es-UY" className={`${display.variable} ${serif.variable} ${sans.variable}`} suppressHydrationWarning>
       <body className="min-h-dvh pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
+        {/*
+          Cards or list (lib/view-mode.ts): runs before anything below it is parsed, so cached pages paint
+          in the visitor's view. First in <body>, not in <head>: AdSense inserts its scripts into <head>
+          before hydration, and React would then find them where this one was.
+        */}
+        <script dangerouslySetInnerHTML={{ __html: VIEW_BOOT_SCRIPT }} />
         {/* Folded pill rows (CollapsibleRow) unfold only with JavaScript: without it, show them whole. */}
         <noscript>
           <style>{'.collapsible-row{max-height:none!important;overflow:visible!important}.collapsible-row-toggle{display:none!important}'}</style>

@@ -5,6 +5,9 @@
 @custom-variant dark (&:is(.dark *));
 /* While a page change is on its way (components/layout/navigation-progress.tsx sets `data-navigating` on <html>). */
 @custom-variant navigating (&:where([data-navigating] *));
+/* Lists of places as cards (default) or a compact list: `data-view` on <html>, set before paint (lib/view-mode.ts). */
+@custom-variant view-cards (&:where(:root:not([data-view='lista']) *));
+@custom-variant view-list (&:where(:root[data-view='lista'] *));
 
 @theme {
   --animate-nav-progress: nav-progress 1.1s ease-in-out infinite;

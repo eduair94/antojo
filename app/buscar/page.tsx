@@ -8,6 +8,7 @@ import { OfferList } from '@/components/dish/offer-list';
 import { PlaceProductList } from '@/components/place/place-product-list';
 import { Notice, SectionHeading } from '@/components/layout/page-header';
 import { Pager } from '@/components/layout/pager';
+import { ViewToggle } from '@/components/layout/view-toggle';
 import { RevealItem } from '@/components/motion/reveal';
 import { FilterSheet } from '@/components/search/filter-sheet';
 import { QuickFilters } from '@/components/search/quick-filters';
@@ -149,6 +150,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                 ? `Hasta dos por local en ${place.label}, de las cartas que leímos más recientemente.`
                 : `Hasta dos por local en ${place.label}.`
         }
+        action={hits.length > 0 ? <ViewToggle context="search" /> : undefined}
       />
       {!result.ok ? (
         <Notice report>{result.error}</Notice>
@@ -174,7 +176,6 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           highlightFirst={Boolean(state.q) && sort === 'price_asc' && !state.max && !state.min}
           caption={state.q ? `Resultados para ${state.q} en ${place.label}` : `Productos de las cartas en ${place.label}`}
           context="search"
-          layout="cards"
           ranked={sort !== 'newest'}
         />
       )}
