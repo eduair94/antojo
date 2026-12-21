@@ -1,10 +1,11 @@
-import { MapPin, Phone, UtensilsCrossed } from 'lucide-react';
+import { MapPin, Phone, PhoneOff, UtensilsCrossed } from 'lucide-react';
 import Link from 'next/link';
 import { GalleryRoot, GalleryThumb, type GalleryPhoto } from '@/components/gallery/photo-gallery';
 import type { ProductHit } from '@/lib/catalog';
-import { acceptsDirectOrders } from '@/lib/contacts';
+import { acceptsDirectOrders, phoneSearch } from '@/lib/contacts';
 import { distance, perUnit, price, seen, thumbnail } from '@/lib/format';
 import { lowestPrice, saving } from '@/lib/own-price';
+import { NO_PHONE_LABEL } from '@/lib/phone-search';
 import { cn } from '@/lib/utils';
 
 /** What the place's own menu charges for a row, and where that menu is on this site; by row key ("<vendor id>-<product id>"). */
@@ -33,7 +34,8 @@ function where(hit: ProductHit): string | null {
 /**
  * Places for a dish, ranked as the query ranked them. Every product photo
  * opens the gallery, which then pages through all the photos of the list.
- * Places with a phone or WhatsApp to order from say "Pedido directo".
+ * Places with a phone or WhatsApp to order from say "Pedido directo"; the ones Google Maps was searched for without
+ * finding a phone say so.
  *
  * One markup, two views, picked by the site-wide switch (`ViewToggle`,
  * `lib/view-mode.ts`): `view-cards:` (the default) is a grid of cards with
@@ -73,6 +75,7 @@ export function OfferList({ hits, own, caption, startRank = 1, highlightFirst = 
           const photo = photoIndex.get(key);
           const place = where(hit);
           const direct = acceptsDirectOrders(hit.vendor);
+          const noPhone = !direct && Boolean(phoneSearch(hit.vendor));
           const discounted = hit.product.originalPrice != null && hit.product.originalPrice > (hit.product.price ?? 0);
           const twoPrices = { price: hit.product.price ?? 0, ownPrice: own?.[key]?.price ?? null };
           const saved = saving(twoPrices);
@@ -151,8 +154,8 @@ export function OfferList({ hits, own, caption, startRank = 1, highlightFirst = 
                   {hit.product.name}
                   <span className="text-muted-foreground view-cards:hidden"> · {seen(hit.product.observedAt)}</span>
                 </p>
-                {place || direct ? (
-                  <p className="mt-0.5 flex items-center gap-3 truncate text-xs text-muted-foreground">
+                {place || direct || noPhone ? (
+                  <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
                     {place ? (
                       <span className="flex min-w-0 items-center gap-1">
                         <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
@@ -163,6 +166,11 @@ export function OfferList({ hits, own, caption, startRank = 1, highlightFirst = 
                       <span className="flex shrink-0 items-center gap-1 font-medium text-primary">
                         <Phone className="size-3.5" aria-hidden="true" />
                         Pedido directo
+                      </span>
+                    ) : noPhone ? (
+                      <span className="flex shrink-0 items-center gap-1">
+                        <PhoneOff className="size-3.5" aria-hidden="true" />
+                        {NO_PHONE_LABEL}
                       </span>
                     ) : null}
                   </p>

@@ -1,9 +1,10 @@
 'use client';
 
-import { Bike, Phone, ShoppingBag, Star, Store } from 'lucide-react';
+import { Bike, Phone, PhoneOff, ShoppingBag, Star, Store } from 'lucide-react';
 import Link from 'next/link';
 import { distance, price, thumbnail } from '@/lib/format';
 import type { MapPin } from '@/lib/map';
+import { NO_PHONE_LABEL } from '@/lib/phone-search';
 import { cn } from '@/lib/utils';
 
 export type OpenAnswer = boolean | null | undefined;
@@ -73,7 +74,7 @@ export function PinCard({
           {open === true ? <span className="font-medium text-primary">Abierto</span> : open === false ? <span>Cerrado</span> : null}
           {pin.delivery ? <Fact icon={Bike}>Delivery</Fact> : null}
           {pin.pickup ? <Fact icon={ShoppingBag}>Retiro</Fact> : null}
-          {pin.direct ? <Fact icon={Phone}>Pedido directo</Fact> : null}
+          {pin.direct ? <Fact icon={Phone}>Pedido directo</Fact> : pin.noPhone ? <Fact icon={PhoneOff}>{NO_PHONE_LABEL}</Fact> : null}
           {pin.discount ? <span className="rounded-full bg-ember px-2 py-0.5 font-medium text-ember-foreground">-{Math.round(pin.discount)} %</span> : null}
           {pin.source === 'carta' ? <span>Carta del local</span> : null}
           {pin.appPrice ? (

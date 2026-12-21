@@ -64,6 +64,8 @@ export interface MapPin {
   image: string | null;
   /** Takes orders by phone or WhatsApp. */
   direct: boolean;
+  /** Google Maps was searched for the place and has no phone for it; absent otherwise. */
+  noPhone?: true;
   /** The app lists a delivery mode; null when no source says. */
   delivery: boolean | null;
   /** The app lists pickup; null when no source says. */
@@ -147,7 +149,12 @@ export function isPlainMap(params: Params): boolean {
 export function pinsFromHits(
   hits: ProductHit[],
   placeHits: PlaceProductHit[],
-  { direct, placeHref, ownPrice }: { direct: (vendor: Vendor) => boolean; placeHref: (place: Place) => string; ownPrice?: (hit: ProductHit) => number | null },
+  {
+    direct,
+    noPhone,
+    placeHref,
+    ownPrice,
+  }: { direct: (vendor: Vendor) => boolean; noPhone?: (vendor: Vendor) => boolean; placeHref: (place: Place) => string; ownPrice?: (hit: ProductHit) => number | null },
 ): MapPin[] {
   const pins = new Map<string, MapPin>();
   const keep = (next: MapPin) => {
@@ -176,6 +183,7 @@ export function pinsFromHits(
       href: `/local/${vendor.id}`,
       image: product.image ?? vendor.logo,
       direct: direct(vendor),
+      ...(noPhone?.(vendor) ? { noPhone: true as const } : {}),
       delivery: handover?.delivery ?? null,
       pickup: handover?.pickup ?? null,
       discount: product.discountPct && product.discountPct > 0 ? product.discountPct : null,
@@ -197,6 +205,7 @@ export function pinsFromHits(
       href: placeHref(place),
       image: product.image ?? null,
       direct: Boolean(place.phone),
+      ...(place.phone ? {} : { noPhone: true as const }),
       delivery: null,
       pickup: null,
       discount: null,

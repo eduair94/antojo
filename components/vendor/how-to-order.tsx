@@ -3,10 +3,12 @@ import type { ReactNode } from 'react';
 import type { DirectOrder as DirectOrderInfo } from '@/lib/contacts';
 import type { DeliveryArea, Handover } from '@/lib/delivery';
 import type { WeeklyHours } from '@/lib/opening';
+import type { PhoneSearch } from '@/lib/phone-search';
 import { cn } from '@/lib/utils';
 import { DeliveryCheck } from './delivery-check';
 import { DirectOrder } from './direct-order';
 import { OpenNow } from './open-now';
+import { PhoneSearchNote } from './phone-search-note';
 
 /** Id of the week's opening hours on a vendor page; the open-now badge links to it. */
 export const HOURS_ID = 'horario';
@@ -23,8 +25,8 @@ function Fact({ icon, children, muted = false }: { icon: ReactNode; children: Re
 /**
  * Everything a visitor needs to order from one place, in one card: open or
  * closed right now, delivery and pickup, the order buttons (delivery app,
- * phone, WhatsApp, web, Instagram) and whether it reaches their address, on a
- * map. Used by a catalog branch (/local) and a Google Maps place (/restaurante).
+ * phone, WhatsApp, web, Instagram), a note when Google Maps was searched and
+ * has no phone for it, and whether it reaches their address, on a map. Used by a catalog branch (/local) and a Google Maps place (/restaurante).
  */
 export function HowToOrder({
   contactId,
@@ -35,6 +37,7 @@ export function HowToOrder({
   handover,
   area,
   order,
+  phoneSearch = null,
   actions,
 }: {
   /** Id for the contact analytics events. */
@@ -47,6 +50,8 @@ export function HowToOrder({
   handover: Handover | null;
   area: DeliveryArea | null;
   order: DirectOrderInfo;
+  /** Google Maps was searched and has no phone for the place (lib/contacts.ts `phoneSearch`). */
+  phoneSearch?: PhoneSearch | null;
   /** Order buttons that come first (delivery app, online ordering links). */
   actions?: ReactNode;
 }) {
@@ -73,6 +78,7 @@ export function HowToOrder({
 
       {actions ? <div className="mt-4 flex flex-wrap gap-2">{actions}</div> : null}
       <DirectOrder vendorId={contactId} order={order} headingLevel={3} />
+      <PhoneSearchNote search={phoneSearch} />
 
       {point ? (
         <div className="mt-6 border-t border-border pt-5">

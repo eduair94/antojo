@@ -1,7 +1,8 @@
-import { MapPin, Phone, Star, UtensilsCrossed } from 'lucide-react';
+import { MapPin, Phone, PhoneOff, Star, UtensilsCrossed } from 'lucide-react';
 import Link from 'next/link';
 import type { Place } from '@/lib/catalog';
 import { cityName, distance } from '@/lib/format';
+import { NO_PHONE_LABEL } from '@/lib/phone-search';
 import { kindInfo, placePath, ratingText } from '@/lib/places';
 
 function where(place: Place): string | null {
@@ -13,8 +14,8 @@ function where(place: Place): string | null {
 
 /**
  * Places to eat as Google Maps lists them, each linking to its own page.
- * Says when the place also has a menu with prices here and when it has a
- * phone to order from.
+ * Says when the place also has a menu with prices here, and whether it has a
+ * phone to order from or Google Maps lists none for it.
  */
 export function PlaceList({ places, caption }: { places: Place[]; caption: string }) {
   if (places.length === 0) return null;
@@ -38,22 +39,25 @@ export function PlaceList({ places, caption }: { places: Place[]; caption: strin
                     <span className="truncate">{location}</span>
                   </p>
                 ) : null}
-                {place.vendorIds.length > 0 || place.menuItems || place.phone ? (
-                  <p className="flex flex-wrap gap-x-3 gap-y-1 pt-0.5 text-xs font-medium">
-                    {place.vendorIds.length > 0 || place.menuItems ? (
-                      <span className="inline-flex items-center gap-1 text-primary">
-                        <UtensilsCrossed className="size-3.5" aria-hidden="true" />
-                        Carta con precios
-                      </span>
-                    ) : null}
-                    {place.phone ? (
-                      <span className="inline-flex items-center gap-1 text-foreground">
-                        <Phone className="size-3.5" aria-hidden="true" />
-                        Pedido por teléfono
-                      </span>
-                    ) : null}
-                  </p>
-                ) : null}
+                <p className="flex flex-wrap gap-x-3 gap-y-1 pt-0.5 text-xs font-medium">
+                  {place.vendorIds.length > 0 || place.menuItems ? (
+                    <span className="inline-flex items-center gap-1 text-primary">
+                      <UtensilsCrossed className="size-3.5" aria-hidden="true" />
+                      Carta con precios
+                    </span>
+                  ) : null}
+                  {place.phone ? (
+                    <span className="inline-flex items-center gap-1 text-foreground">
+                      <Phone className="size-3.5" aria-hidden="true" />
+                      Pedido por teléfono
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 font-normal text-muted-foreground">
+                      <PhoneOff className="size-3.5" aria-hidden="true" />
+                      {NO_PHONE_LABEL}
+                    </span>
+                  )}
+                </p>
               </div>
               {rating ? (
                 <span className="tabular inline-flex shrink-0 items-center gap-1 text-sm">

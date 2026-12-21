@@ -17,7 +17,14 @@ const config: NextConfig = {
   staticPageGenerationTimeout: 300,
   // The dish index and the direct-order contacts are read from disk at request time (lib/taxonomy/index.ts, lib/contacts.ts).
   outputFileTracingIncludes: {
-    '/**': ['./data/taxonomy/dishes.json', './data/taxonomy/names.json', './data/taxonomy/redirects.json', './data/contacts.json', './data/app-only.json'],
+    '/**': [
+      './data/taxonomy/dishes.json',
+      './data/taxonomy/names.json',
+      './data/taxonomy/redirects.json',
+      './data/contacts.json',
+      './data/google-phones.json',
+      './data/app-only.json',
+    ],
   },
   // The site moved from digitalshopuy.com; old links keep working.
   async redirects() {

@@ -84,13 +84,22 @@ export function DirectOrder({ vendorId, order, headingLevel = 2 }: { vendorId: s
           </ContactLink>
         ) : null}
       </div>
+      {contact.host ? (
+        <p className="mt-3 text-sm text-muted-foreground">
+          Son los datos de «{contact.osmName}», el local que Google Maps ubica en esta misma dirección: preguntá ahí por «{contact.branch}».
+        </p>
+      ) : null}
       {contact.source === 'google' ? (
         <p className="mt-3 text-xs text-muted-foreground">
           Datos de{' '}
-          <a href={contact.mapsUrl} rel="nofollow noopener" target="_blank" className="underline underline-offset-2">
-            Google Maps
-          </a>
-          , donde figura como «{contact.osmName}». ¿Están mal? El local los corrige en su perfil de Google.
+          {contact.mapsUrl ? (
+            <a href={contact.mapsUrl} rel="nofollow noopener" target="_blank" className="underline underline-offset-2">
+              Google Maps
+            </a>
+          ) : (
+            'Google Maps'
+          )}
+          {contact.host ? '.' : <>, donde figura como «{contact.osmName}».</>} ¿Están mal? El local los corrige en su perfil de Google.
         </p>
       ) : (
         <p className="mt-3 text-xs text-muted-foreground">

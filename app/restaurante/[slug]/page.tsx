@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { HOURS_ID, HowToOrder } from '@/components/vendor/how-to-order';
 import { MenuBrowser } from '@/components/vendor/menu-browser';
 import { CatalogError, place as getPlace, searchPlaces, type PlaceDetail, type PlaceKind } from '@/lib/catalog';
-import { placeDirectOrder } from '@/lib/contacts';
+import { placeDirectOrder, placePhoneSearch } from '@/lib/contacts';
 import { attempt } from '@/lib/data';
 import { deliveryArea, googleHandover, type Handover } from '@/lib/delivery';
 import { cityName, count, seen } from '@/lib/format';
@@ -259,6 +259,7 @@ export default async function PlacePage({ params }: { params: Params }) {
           handover={placeHandover(detail)}
           area={deliveryArea(detail)}
           order={order}
+          phoneSearch={placePhoneSearch(detail)}
           actions={
             detail.orderOnline.length
               ? detail.orderOnline.map((link) => (

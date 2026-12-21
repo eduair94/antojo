@@ -49,6 +49,8 @@ export interface OfferRow {
   rating: number | null;
   /** Takes orders by phone or WhatsApp. */
   direct: boolean;
+  /** Google Maps was searched for the place and has no phone for it (lib/phone-search.ts); absent otherwise. */
+  noPhone?: true;
 }
 
 export const OFFER_SORTS = {

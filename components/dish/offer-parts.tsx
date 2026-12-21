@@ -1,7 +1,8 @@
-import { Bike, MapPin, Phone, ShoppingBag, Star, Store, UtensilsCrossed } from 'lucide-react';
+import { Bike, MapPin, Phone, PhoneOff, ShoppingBag, Star, Store, UtensilsCrossed } from 'lucide-react';
 import { price, thumbnail } from '@/lib/format';
 import { discountPct, lowestUnitPrice, type OfferRow } from '@/lib/offer-table';
 import { lowestPrice, priceVerdict, saving } from '@/lib/own-price';
+import { NO_PHONE_LABEL } from '@/lib/phone-search';
 import { cn } from '@/lib/utils';
 
 /**
@@ -91,7 +92,7 @@ function handover(row: Pick<OfferRow, 'delivers' | 'source'>): { icon: typeof Bi
   return { icon: Store, label: row.source === 'carta' ? 'Fuera de PedidosYa: consultá el envío' : 'Envío sin confirmar' };
 }
 
-/** Where it is, its rating, whether it delivers and "Pedido directo", in one wrapping row. */
+/** Where it is, its rating, whether it delivers, and "Pedido directo" or that Google Maps has no phone for it, in one wrapping row. */
 export function OfferMeta({ row, place, className }: { row: OfferRow; place: string | null; className?: string }) {
   const { icon: HandoverIcon, label: handoverLabel } = handover(row);
   return (
@@ -117,6 +118,11 @@ export function OfferMeta({ row, place, className }: { row: OfferRow; place: str
         <span className="flex items-center gap-1.5 font-medium text-primary">
           <Phone className="size-4" aria-hidden="true" />
           Pedido directo
+        </span>
+      ) : row.noPhone ? (
+        <span className="flex items-center gap-1.5">
+          <PhoneOff className="size-4 shrink-0" aria-hidden="true" />
+          {NO_PHONE_LABEL}
         </span>
       ) : null}
     </span>

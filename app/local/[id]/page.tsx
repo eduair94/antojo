@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { HOURS_ID, HowToOrder } from '@/components/vendor/how-to-order';
 import { MenuBrowser } from '@/components/vendor/menu-browser';
 import { CatalogError, fullMenu, vendor, vendorPriceChanges, type VendorDetail } from '@/lib/catalog';
-import { directOrder } from '@/lib/contacts';
+import { directOrder, phoneSearch } from '@/lib/contacts';
 import { attempt, comparableChanges } from '@/lib/data';
 import { appHandover, deliveryArea, googleHandover } from '@/lib/delivery';
 import { cityName, count, price, seen, thumbnail, weekdays } from '@/lib/format';
@@ -204,6 +204,7 @@ export default async function VendorPage({ params }: { params: Params }) {
         handover={handover}
         area={point ? deliveryArea(point) : null}
         order={order}
+        phoneSearch={phoneSearch(detail)}
         actions={
           detail.url ? (
             <Button variant="ember" size="lg" className="w-full sm:w-auto" asChild>

@@ -1,12 +1,13 @@
 'use client';
 
-import { ArrowRight, ChevronLeft, ChevronRight, Clock, Truck, X } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Clock, PhoneOff, Truck, X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { count, seen } from '@/lib/format';
 import { offerPlace, type OfferRow } from '@/lib/offer-table';
+import { NO_PHONE_DETAIL } from '@/lib/phone-search';
 import { useOverlayBack } from '@/lib/use-overlay-back';
 import { OfferMeta, OfferPhoto, OfferPrice, OfferTwoPrices } from './offer-parts';
 
@@ -146,6 +147,12 @@ export function OfferQuickView({
                 <li className="flex items-start gap-2">
                   <Truck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                   {delivery}
+                </li>
+              ) : null}
+              {row.noPhone ? (
+                <li className="flex items-start gap-2">
+                  <PhoneOff className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                  {NO_PHONE_DETAIL}
                 </li>
               ) : null}
             </ul>

@@ -25,13 +25,20 @@ const GENERIC = new Set([
   'cafe',
   'cafeteria',
   'parrilla',
+  'parrillada',
   'pizzeria',
+  'pizza',
+  'pizzas',
+  'chiviteria',
+  'empanadas',
+  'pastas',
   'rotiseria',
   'panaderia',
   'confiteria',
   'heladeria',
   'sushi',
   'burger',
+  'burgers',
   'de',
   'del',
   'la',
@@ -43,19 +50,50 @@ const GENERIC = new Set([
   'the',
 ]);
 
+/** Letters that Unicode does not split into a base letter and an accent ("Grøt" is searched as "Grot"). */
+const WHOLE_LETTERS: Record<string, string> = { ø: 'o', æ: 'ae', œ: 'oe', ß: 'ss', ł: 'l', đ: 'd' };
+
 /** Lowercase words without accents or punctuation; "McDonald's" → ["mcdonalds"]. */
 export function nameWords(name: string): string[] {
   return fixMojibake(name)
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
+    .replace(/[øæœßłđ]/g, (letter) => WHOLE_LETTERS[letter])
     .replace(/['’`´]/g, '')
     .split(/[^a-z0-9]+/)
     .filter(Boolean);
 }
 
-function distinctive(words: string[]): string[] {
-  return words.filter((word) => !GENERIC.has(word) && word.length > 1);
+/** The words that say which place it is: no kinds of place, no articles, no single letters. */
+export function distinctiveWords(name: string): string[] {
+  return nameWords(name).filter((word) => !GENERIC.has(word) && word.length > 1);
+}
+
+/**
+ * `same`: the same words. `prefix`: the shorter name is the start of the
+ * longer one. `inside`: its words are all in the longer one, elsewhere or in
+ * another order ("Settebello" in "Pizzetería Settebello").
+ */
+export type NameFit = 'same' | 'prefix' | 'inside';
+
+/**
+ * How two names fit, word by word, or null when they do not. Words that only
+ * say the kind of place are ignored, and the shorter name needs at least 4
+ * letters, so "Bar" alone never fits. `words` are the shorter name's: the
+ * ones both share. Names that differ only in their spaces are the same name
+ * ("Pide House", "PideHouse").
+ */
+export function nameFit(a: string, b: string): { fit: NameFit; words: string[] } | null {
+  const glued = nameWords(a).join('');
+  if (glued.length >= 4 && glued === nameWords(b).join('')) return { fit: 'same', words: [glued] };
+  const left = distinctiveWords(a);
+  const right = distinctiveWords(b);
+  if (!left.length || !right.length) return null;
+  const [shorter, longer] = left.length <= right.length ? [left, right] : [right, left];
+  if (shorter.join('').length < 4 || !shorter.every((word) => longer.includes(word))) return null;
+  if (shorter.length === longer.length) return { fit: 'same', words: shorter };
+  return { fit: shorter.every((word, index) => longer[index] === word) ? 'prefix' : 'inside', words: shorter };
 }
 
 /**
@@ -64,18 +102,11 @@ function distinctive(words: string[]): string[] {
  * so the shorter name must be the same words or the start of the longer one:
  * "Fellini" ~ "Fellini Pocitos", but "Palmar" (a place on the map) is not
  * "McDonald's Boulevard Y Palmar" and "Mercado Ferrando" is not "Ola Poke
- * Mercado Ferrando". Words that only say the kind of place are ignored, and
- * at least 4 letters must match so "Bar" alone never does.
+ * Mercado Ferrando".
  */
 export function namesMatch(a: string, b: string): boolean {
-  const left = distinctive(nameWords(a));
-  const right = distinctive(nameWords(b));
-  if (!left.length || !right.length) return false;
-  const [shorter, longer] = left.length <= right.length ? [left, right] : [right, left];
-  if (shorter.join('').length < 4) return false;
-  const sameWords = shorter.length === longer.length && shorter.every((word) => longer.includes(word));
-  const prefix = shorter.every((word, index) => longer[index] === word);
-  return sameWords || prefix;
+  const fit = nameFit(a, b);
+  return fit !== null && fit.fit !== 'inside';
 }
 
 export function distanceMeters(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {

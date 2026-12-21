@@ -12,9 +12,10 @@
  */
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { cleanWebsite, distanceMeters, fixMojibake, instagramHandle, namesMatch, normalizePhone } from '../../lib/contact-match';
+import { cleanWebsite, distanceMeters, instagramHandle, namesMatch, normalizePhone } from '../../lib/contact-match';
 import type { ContactsFile, VendorContact } from '../../lib/contacts';
-import { ROOT, env } from '../taxonomy/common';
+import { ROOT } from '../taxonomy/common';
+import { branches } from './branches';
 
 /** Main server first, then a mirror; both are public and ask for occasional use. */
 const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
@@ -24,14 +25,6 @@ const CACHE_MS = 86_400_000;
 const OUTPUT = join(ROOT, 'data', 'contacts.json');
 /** Branch coordinates are the delivery app's; OSM nodes sit on the building. 150 m covers both on one block. */
 const MAX_METERS = 150;
-const PAGE_SIZE = 100;
-
-interface Branch {
-  id: string;
-  name: string;
-  lat: number;
-  lng: number;
-}
 
 interface OsmPlace {
   id: string;
@@ -39,22 +32,6 @@ interface OsmPlace {
   lat: number;
   lng: number;
   tags: Record<string, string>;
-}
-
-async function branches(): Promise<Branch[]> {
-  const base = env('CATALOG_API_URL', 'https://menuapi.digitalshopuy.com').replace(/\/+$/, '');
-  const key = env('CATALOG_API_KEY');
-  const result: Branch[] = [];
-  for (let page = 1; ; page++) {
-    const response = await fetch(`${base}/v1/vendors?limit=${PAGE_SIZE}&page=${page}&sort=name`, { headers: { 'X-API-Key': key, Accept: 'application/json' } });
-    if (!response.ok) throw new Error(`catalog ${response.status} on vendors page ${page}`);
-    const body = (await response.json()) as { items: Array<{ id: string; name: string | null; lat: number | null; lng: number | null }>; total: number };
-    for (const item of body.items) {
-      if (item.name && item.lat !== null && item.lng !== null) result.push({ id: item.id, name: fixMojibake(item.name), lat: item.lat, lng: item.lng });
-    }
-    if (page * PAGE_SIZE >= body.total || !body.items.length) break;
-  }
-  return result;
 }
 
 interface OverpassAnswer {

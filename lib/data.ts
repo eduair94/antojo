@@ -14,7 +14,7 @@ import {
   type ProductQuery,
   type ProductSearch,
 } from './catalog';
-import { acceptsDirectOrders } from './contacts';
+import { acceptsDirectOrders, phoneSearch } from './contacts';
 import { appHandover } from './delivery';
 import { productIsDish, type Dish } from './dish';
 import type { MenuLine } from './dish-rule';
@@ -257,6 +257,7 @@ export function offerRows(lines: ProductHit[], own?: OwnMenus): OfferRow[] {
       city: vendor.city,
       rating: vendor.rating && vendor.ratingCount ? vendor.rating : null,
       direct: acceptsDirectOrders(vendor),
+      ...(phoneSearch(vendor) ? { noPhone: true as const } : {}),
     };
   });
 }
@@ -293,6 +294,8 @@ export function cartaRows(lines: PlaceProductHit[]): OfferRow[] {
             city: place.city,
             rating: place.rating && place.ratingCount ? place.rating : null,
             direct: Boolean(place.phone),
+            // The place comes from Google Maps itself: no phone here means it lists none.
+            ...(place.phone ? {} : { noPhone: true as const }),
           },
         ]
       : [],

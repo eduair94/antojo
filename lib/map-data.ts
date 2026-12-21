@@ -1,6 +1,6 @@
 import 'server-only';
 import { place as readPlace, searchPlaceProducts, searchProducts, vendor as readVendor, type PlaceProductHit, type ProductHit, type ProductQuery } from './catalog';
-import { acceptsDirectOrders } from './contacts';
+import { acceptsDirectOrders, phoneSearch } from './contacts';
 import { attempt, cartaIsDish, menuLine, onlyPriced, type Result } from './data';
 import { dishPath } from './dish-path';
 import { getDish, getDrink, productIsDish, type Dish } from './dish';
@@ -91,6 +91,7 @@ export async function mapPins(state: MapState): Promise<Result<MapResult>> {
     const placeHits = carta.items.filter((hit) => cartaIsDish(dish, hit));
     const pins = pinsFromHits(hits, placeHits, {
       direct: acceptsDirectOrders,
+      noPhone: (vendor) => Boolean(phoneSearch(vendor)),
       placeHref: placePath,
       ownPrice: ({ product, vendor }) => ownPriceOf(own.get(vendor.id)?.prices, product),
     });
