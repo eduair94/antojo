@@ -11,11 +11,14 @@ import {
   type PriceGroup,
   type PriceSummary,
   type ProductHit,
+  type ProductQuery,
+  type ProductSearch,
 } from './catalog';
 import { acceptsDirectOrders } from './contacts';
 import { appHandover } from './delivery';
 import { productIsDish, type Dish } from './dish';
 import type { MenuLine } from './dish-rule';
+import { lineOrder as catalogOrder, mergeLines } from './line-order';
 import type { OfferRow } from './offer-table';
 import { ownMenus, type OwnMenus } from './own-menus';
 import { ownPriceOf } from './own-price';
@@ -77,9 +80,7 @@ type OfferSort = 'price_asc' | 'distance';
 
 /** Cheapest first (by piece for dishes sold by the unit), or nearest first. */
 function lineOrder(sort: OfferSort, byUnit: boolean): (a: ProductHit, b: ProductHit) => number {
-  if (sort === 'distance') return (a, b) => (a.vendor.distanceMeters ?? Infinity) - (b.vendor.distanceMeters ?? Infinity);
-  const value = (hit: ProductHit) => (byUnit ? (hit.product.unitPrice ?? hit.product.price!) : hit.product.price!);
-  return (a, b) => value(a) - value(b);
+  return catalogOrder(sort === 'distance' ? 'distance' : byUnit ? 'unit_price_asc' : 'price_asc');
 }
 
 /** The first line of each place, in the order given. */
@@ -138,6 +139,30 @@ export const dishOffers = cache(async (dish: Dish, location: Location, sort: Off
     return { hits: dishHits(dish, search.items), summary: stats.overall };
   });
 });
+
+/** Lines each dish adds to a search by type: one catalog page. */
+const KIND_POOL = 40;
+
+/**
+ * Menu lines of several dishes as one search: each dish's main search with
+ * the same filters, only the rows that are that dish, merged in the order
+ * asked, at most `perVendor` per place. What /buscar lists for a type of food
+ * or drink with no words, where the catalog's own search has nothing to look
+ * for. One failed search leaves the others; all failing is an error.
+ */
+export async function kindLines(
+  dishes: readonly Dish[],
+  query: Omit<ProductQuery, 'q' | 'match' | 'exclude' | 'perVendor' | 'limit' | 'page'>,
+  perVendor: number,
+): Promise<Result<ProductSearch>> {
+  const reads = await Promise.allSettled(
+    dishes.map(async (dish) => dishHits(dish, (await searchProducts({ ...query, q: dish.query, match: 'name', exclude: dish.exclude, perVendor, limit: KIND_POOL })).items)),
+  );
+  const lists = reads.flatMap((read) => (read.status === 'fulfilled' ? [read.value] : []));
+  if (dishes.length > 0 && lists.length === 0) return attempt(() => Promise.reject((reads[0] as PromiseRejectedResult).reason));
+  const items = mergeLines(lists, query.sort ?? 'price_asc', perVendor);
+  return { ok: true, value: { items, total: items.length, page: 1, limit: items.length } };
+}
 
 /** The catalog's statistics over the query would count rows that are not the dish: summarize the dish's own rows. */
 function countsOwnRows(dish: Dish): boolean {

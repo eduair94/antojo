@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activeFilters, advancedCount, effectiveSort, hasDishFilters, manyOf, parseSearch, searchHref, toggled } from '@/lib/search';
+import { activeFilters, advancedCount, effectiveSort, hasDishFilters, manyOf, parseSearch, searchesByKind, searchHref, toggled } from '@/lib/search';
 import { DRINK_TYPES } from '@/lib/taxonomy/schema';
 
 describe('parseSearch', () => {
@@ -110,5 +110,18 @@ describe('manyOf / toggled', () => {
   it('adds a missing value and removes a present one', () => {
     expect(toggled(['vinos'], 'cervezas')).toEqual(['vinos', 'cervezas']);
     expect(toggled(['vinos', 'cervezas'], 'vinos')).toEqual(['cervezas']);
+  });
+});
+
+describe('searchesByKind', () => {
+  it('reads dishes by type only when there are no words to search', () => {
+    expect(searchesByKind(parseSearch({ cat: 'pizzas' }))).toBe(true);
+    expect(searchesByKind(parseSearch({ bebida: 'cervezas,vinos' }))).toBe(true);
+    expect(searchesByKind(parseSearch({ cocina: 'japonesa' }))).toBe(true);
+    expect(searchesByKind(parseSearch({ rareza: '3' }))).toBe(true);
+    expect(searchesByKind(parseSearch({ q: 'pizza', cat: 'pizzas' }))).toBe(false);
+    expect(searchesByKind(parseSearch({ dieta: 'vegano' }))).toBe(true);
+    expect(searchesByKind(parseSearch({ directo: '1' }))).toBe(false);
+    expect(searchesByKind(parseSearch({}))).toBe(false);
   });
 });

@@ -160,6 +160,15 @@ export function hasDishFilters(state: SearchState): boolean {
   return Boolean(state.cat.length || state.bebida.length || state.cocina.length || state.rareza || state.dieta);
 }
 
+/**
+ * A search with no words but a type of food or drink, a cuisine, a rarity or a diet:
+ * the catalog has no words to look for, so the lines come from the matching
+ * dishes' own searches (kindLines), not from the newest lines filtered after.
+ */
+export function searchesByKind(state: SearchState): boolean {
+  return !state.q && hasDishFilters(state);
+}
+
 /** Filters applied to the rows after the search (dish index, direct-order contacts): results are not paged then. */
 export function hasPostFilters(state: SearchState): boolean {
   return hasDishFilters(state) || state.directo;
