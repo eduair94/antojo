@@ -21,6 +21,7 @@ const config: NextConfig = {
       './data/taxonomy/dishes.json',
       './data/taxonomy/names.json',
       './data/taxonomy/redirects.json',
+      './data/taxonomy/photos.json',
       './data/contacts.json',
       './data/google-phones.json',
       './data/app-only.json',

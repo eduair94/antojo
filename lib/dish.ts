@@ -3,7 +3,8 @@ import type { ExplorerDish } from './dish-filter';
 import { CURATED, curatedDish, dishImage, type CuratedDish } from './dishes';
 import { dishQueries } from './dish-query';
 import { lineMatchesRule, type DishRule, type MenuLine } from './dish-rule';
-import { catalogWordFrequency, dishRedirect, isDishProduct, taxonomyDish, taxonomyDishes } from './taxonomy';
+import { photoContradicts } from './photo-insight';
+import { catalogWordFrequency, dishRedirect, isDishProduct, photoInsight, taxonomyDish, taxonomyDishes } from './taxonomy';
 import { hasPage, isDrinkCategory, type CategorySlug, type CuisineSlug, type DietSlug, type DishEntry, type DrinkTypeSlug, type Rarity } from './taxonomy/schema';
 import { productKey } from './text';
 
@@ -174,12 +175,13 @@ export function allDrinkPages(): Dish[] {
 /**
  * True when a menu line is this dish: one of its product names (taxonomy
  * dishes), or a real dish that meets the dish's rule when it has one (curated
- * dishes: "roll" keeps sushi rolls, not cheese rolls).
+ * dishes: "roll" keeps sushi rolls, not cheese rolls). Either way, not when
+ * its photo plainly shows another dish ("Pizzeta cheddar + tiramisú" is a
+ * pizza, whatever its name says).
  */
 export function productIsDish(dish: Dish, line: MenuLine): boolean {
-  if (dish.keys) return dish.keys.has(productKey(line.name));
-  if (!isDishProduct(line.name)) return false;
-  return !dish.rule || lineMatchesRule(dish.rule, line);
+  const byText = dish.keys ? dish.keys.has(productKey(line.name)) : isDishProduct(line.name) && (!dish.rule || lineMatchesRule(dish.rule, line));
+  return byText && !photoContradicts(photoInsight(line.image), dish.name);
 }
 
 /** Same category (or kind of drink) first, then same cuisine; most places first. Dishes relate to dishes, drinks to drinks. */

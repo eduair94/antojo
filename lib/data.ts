@@ -22,8 +22,9 @@ import { lineOrder as catalogOrder, mergeLines } from './line-order';
 import type { OfferRow } from './offer-table';
 import { ownMenus, type OwnMenus } from './own-menus';
 import { ownPriceOf } from './own-price';
+import { offerLook, showsFood } from './photo-insight';
 import { placePath } from './places';
-import { isDishProduct, isDrinkProduct } from './taxonomy';
+import { isDishProduct, isDrinkProduct, photoInsight } from './taxonomy';
 
 /** Menus older than this are not shown as current prices. */
 export const FRESH_DAYS = 30;
@@ -175,7 +176,7 @@ function dishFilters(dish: Dish, location: Location, q: string) {
 
 /** What a catalog row says about itself, for productIsDish. */
 export function menuLine({ product, vendor }: ProductHit): MenuLine {
-  return { name: product.name, section: product.section, description: product.description, place: vendor.name };
+  return { name: product.name, section: product.section, description: product.description, place: vendor.name, image: product.image };
 }
 
 /** The rows of a dish search that really are the dish (or drink). */
@@ -190,7 +191,7 @@ const CARTA_PAGE = 100;
 /** A line of a place's own menu that is the dish, in pesos, with a known place. */
 export function cartaIsDish(dish: Dish | undefined, { product, place }: PlaceProductHit): boolean {
   if (!place || product.currency !== 'UYU' || !(product.price > 0)) return false;
-  return !dish || productIsDish(dish, { name: product.name, section: product.section, description: product.description, place: place.name });
+  return !dish || productIsDish(dish, { name: product.name, section: product.section, description: product.description, place: place.name, image: product.image });
 }
 
 /** One search of own menus, its first `pages` pages (the rest read together once the first says how many there are). */
@@ -229,6 +230,12 @@ export const dishRows = cache(async (dish: Dish, location: Location): Promise<Of
   return [...offerRows(app, own), ...cartaRows(carta)];
 });
 
+/** A row's photo and what the photo model saw in it: a logo or a picture without food does not count as the line's photo. */
+function photoFields(image: string | null): Pick<OfferRow, 'image' | 'look'> {
+  const insight = photoInsight(image);
+  return { image: showsFood(insight) ? image : null, look: offerLook(insight) };
+}
+
 /** Table rows as the browser needs them (lib/offer-table.ts): no descriptions; direct orders and own-menu prices worked out here. */
 export function offerRows(lines: ProductHit[], own?: OwnMenus): OfferRow[] {
   return lines.map(({ product, vendor }) => {
@@ -247,7 +254,7 @@ export function offerRows(lines: ProductHit[], own?: OwnMenus): OfferRow[] {
       originalPrice: product.originalPrice != null && product.originalPrice > product.price! ? product.originalPrice : null,
       units: product.units && product.units > 1 ? product.units : null,
       unitPrice: product.units && product.units > 1 ? (product.unitPrice ?? null) : null,
-      image: product.image,
+      ...photoFields(product.image),
       observedAt: product.observedAt,
       street: vendor.address?.street ?? null,
       distanceMeters: vendor.distanceMeters,
@@ -284,7 +291,7 @@ export function cartaRows(lines: PlaceProductHit[]): OfferRow[] {
             originalPrice: null,
             units: product.units && product.units > 1 ? product.units : null,
             unitPrice: product.units && product.units > 1 ? (product.unitPrice ?? null) : null,
-            image: product.image ?? null,
+            ...photoFields(product.image ?? null),
             observedAt: product.seenAt,
             street: place.street,
             distanceMeters: place.distanceMeters,

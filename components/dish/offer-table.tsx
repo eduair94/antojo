@@ -8,6 +8,7 @@ import { useAddressUi } from '@/components/address/address-provider';
 import { useAddressBook } from '@/components/address/address-store';
 import { LoadMore } from '@/components/layout/load-more';
 import { ViewToggle } from '@/components/layout/view-toggle';
+import { MultiSelect } from '@/components/search/multi-select';
 import { EASE_OUT } from '@/components/motion/reveal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,6 +27,7 @@ import {
   offerCities,
   offerDeliveries,
   offerFilterNames,
+  offerIngredients,
   offerPlace,
   offerQuery,
   offerSorts,
@@ -76,7 +78,19 @@ export function OfferTable({ rows, caption, fallbackSort, context }: { rows: Off
     const initial = parseOfferFilters(new URLSearchParams(window.location.search));
     setFilters(initial);
     // "Con delivery" has its own button in the bar; the other delivery choice lives in the panel.
-    if (initial.ciudad || initial.min || initial.max || initial.entrega === 'sin' || initial.foto || initial.directo || initial.oferta || initial.variantes) setPanelOpen(true);
+    if (
+      initial.ciudad ||
+      initial.min ||
+      initial.max ||
+      initial.entrega === 'sin' ||
+      initial.foto ||
+      initial.directo ||
+      initial.oferta ||
+      initial.variantes ||
+      initial.compartir ||
+      initial.con.length > 0
+    )
+      setPanelOpen(true);
     loaded.current = true;
   }, []);
 
@@ -102,6 +116,10 @@ export function OfferTable({ rows, caption, fallbackSort, context }: { rows: Off
   const anyDirect = rows.some((row) => row.direct);
   const anyDiscount = rows.some((row) => row.originalPrice != null);
   const anyPhoto = rows.some((row) => row.image);
+  // What the photo model saw (scripts/taxonomy/photos.ts): only offered when some photo says it.
+  const anyLook = rows.some((row) => row.look);
+  const anyShared = rows.some((row) => row.look?.shared);
+  const ingredients = useMemo(() => offerIngredients(rows), [rows]);
   const places = useMemo(() => new Set(rows.map((row) => row.vendorId)).size, [rows]);
 
   const base = sorts.includes(fallbackSort) ? fallbackSort : 'precio';
@@ -128,7 +146,9 @@ export function OfferTable({ rows, caption, fallbackSort, context }: { rows: Off
   const update = (patch: Partial<OfferFilters>) => setFilters((current) => ({ ...current, ...patch }));
   const clear = () => setFilters({ ...EMPTY_OFFER_FILTERS, orden: filters.orden, variantes: filters.variantes });
   const active = activeOfferCount(filters);
-  const panelCount = [filters.ciudad, filters.min, filters.max, filters.entrega === 'sin', filters.foto, filters.directo, filters.oferta, filters.variantes].filter(Boolean).length;
+  const panelCount =
+    [filters.ciudad, filters.min, filters.max, filters.entrega === 'sin', filters.foto, filters.directo, filters.oferta, filters.variantes, filters.compartir].filter(Boolean)
+      .length + filters.con.length;
   const cheapestFirst = (sort === 'precio' || sort === 'unidad') && active === 0;
   const noun = filters.variantes ? 'opciones' : 'lugares';
   const total = filters.variantes ? rows.length : places;
@@ -273,6 +293,16 @@ export function OfferTable({ rows, caption, fallbackSort, context }: { rows: Off
                     </NativeSelect>
                   </div>
                 ) : null}
+                {ingredients.length > 0 ? (
+                  <MultiSelect
+                    id={`${id}-con`}
+                    label="Se ve en la foto"
+                    allLabel="Cualquier ingrediente"
+                    options={ingredients}
+                    value={filters.con}
+                    onChange={(values) => update({ con: values })}
+                  />
+                ) : null}
                 <div className="space-y-0.5 sm:col-span-2">
                   {variants ? (
                     <Check id={`${id}-variantes`} checked={filters.variantes} onChange={(checked) => update({ variantes: checked })}>
@@ -281,7 +311,12 @@ export function OfferTable({ rows, caption, fallbackSort, context }: { rows: Off
                   ) : null}
                   {anyPhoto ? (
                     <Check id={`${id}-foto`} checked={filters.foto} onChange={(checked) => update({ foto: checked })}>
-                      Solo con foto
+                      {anyLook ? 'Solo con foto real del plato (sin imágenes de marca ni dibujos)' : 'Solo con foto'}
+                    </Check>
+                  ) : null}
+                  {anyShared ? (
+                    <Check id={`${id}-compartir`} checked={filters.compartir} onChange={(checked) => update({ compartir: checked })}>
+                      Para compartir (la foto muestra una porción grande o varias)
                     </Check>
                   ) : null}
                   {anyDirect ? (

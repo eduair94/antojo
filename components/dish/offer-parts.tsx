@@ -3,6 +3,7 @@ import { price, thumbnail } from '@/lib/format';
 import { discountPct, lowestUnitPrice, type OfferRow } from '@/lib/offer-table';
 import { lowestPrice, priceVerdict, saving } from '@/lib/own-price';
 import { NO_PHONE_LABEL } from '@/lib/phone-search';
+import { photoNote } from '@/lib/photo-insight';
 import { cn } from '@/lib/utils';
 
 /**
@@ -155,4 +156,11 @@ export function OfferPhoto({ row, width, eager = false, className }: { row: Offe
       className={cn('bg-muted object-cover', className)}
     />
   );
+}
+
+/** "Imagen de marca" / "Imagen ilustrativa" over a photo that is not the place's own; nothing for a real photo. Place it with `className`. */
+export function PhotoNote({ row, className }: { row: OfferRow; className?: string }) {
+  const note = row.image ? photoNote(row.look) : null;
+  if (!note) return null;
+  return <span className={cn('rounded-full bg-background/90 px-2.5 py-1 text-xs font-medium text-foreground shadow-sm backdrop-blur-sm', className)}>{note}</span>;
 }

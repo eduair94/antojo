@@ -10,10 +10,13 @@ import {
   offerCities,
   offerDeliveries,
   offerFilterNames,
+  offerIngredients,
   offerPlace,
   offerQuery,
   offerSorts,
   parseOfferFilters,
+  photoScore,
+  realPhoto,
   stepIndex,
   type OfferRow,
 } from '@/lib/offer-table';
@@ -41,6 +44,7 @@ const row = (vendorId: string, price: number, extra: Partial<OfferRow> = {}): Of
   city: 'montevideo',
   rating: null,
   direct: false,
+  look: null,
   ...extra,
 });
 
@@ -151,7 +155,17 @@ describe('offer table helpers', () => {
   });
 
   it('round-trips the URL query and ignores unknown values', () => {
-    const filters = { ...EMPTY_OFFER_FILTERS, orden: 'descuento' as const, texto: 'kina', ciudad: 'montevideo', min: 100, max: 900, foto: true };
+    const filters = {
+      ...EMPTY_OFFER_FILTERS,
+      orden: 'descuento' as const,
+      texto: 'kina',
+      ciudad: 'montevideo',
+      min: 100,
+      max: 900,
+      foto: true,
+      compartir: true,
+      con: ['palta', 'salmon'],
+    };
     expect(parseOfferFilters(new URLSearchParams(offerQuery(filters)))).toEqual(filters);
     expect(parseOfferFilters(new URLSearchParams('orden=nada&min=-3'))).toEqual(EMPTY_OFFER_FILTERS);
     expect(offerQuery(EMPTY_OFFER_FILTERS)).toBe('');
@@ -219,5 +233,48 @@ describe('stepIndex', () => {
     expect(stepIndex(2, 1, 3)).toBeNull();
     expect(stepIndex(0, -1, 3)).toBeNull();
     expect(stepIndex(2, -1, 3)).toBe(1);
+  });
+});
+
+describe('what the photo shows', () => {
+  const look = (kind: 'foto' | 'generica' | 'ilustracion', appeal: number, ingredients: string[] = [], shared = false) => ({ kind, appeal, shared, ingredients });
+  const photos = [
+    row('real', 400, { image: 'https://img/r.jpg', look: look('foto', 4, ['salmón', 'palta', 'queso crema']) }),
+    row('marca', 300, { image: 'https://img/m.jpg', look: look('generica', 5, ['salmón']) }),
+    row('compartir', 900, { image: 'https://img/c.jpg', look: look('foto', 3, ['salmón', 'palta'], true) }),
+    row('sin-mirar', 350, { image: 'https://img/s.jpg' }),
+    row('sin-foto', 200),
+  ];
+  const keys = (patch: Partial<typeof EMPTY_OFFER_FILTERS>) => filterOffers(photos, { ...EMPTY_OFFER_FILTERS, ...patch }, 'precio').map((r) => r.vendorId);
+
+  it('scores the photo: a real one gets half a point over a brand picture, unseen is average, none is last', () => {
+    expect(photoScore(photos[0])).toBe(4.5);
+    expect(photoScore(photos[1])).toBe(5);
+    expect(photoScore(photos[3])).toBe(3);
+    expect(photoScore(photos[4])).toBe(0);
+    expect(keys({ orden: 'foto' })).toEqual(['marca', 'real', 'compartir', 'sin-mirar', 'sin-foto']);
+  });
+
+  it('"Solo con foto" keeps real photos and photos not looked at yet, not brand pictures', () => {
+    expect(realPhoto(photos[1])).toBe(false);
+    expect(keys({ foto: true })).toEqual(['sin-mirar', 'real', 'compartir']);
+  });
+
+  it('filters portions to share and ingredients in sight, accents aside', () => {
+    expect(keys({ compartir: true })).toEqual(['compartir']);
+    expect(keys({ con: ['salmon', 'palta'] })).toEqual(['real', 'compartir']);
+    expect(activeOfferCount({ ...EMPTY_OFFER_FILTERS, con: ['salmon', 'palta'], compartir: true })).toBe(3);
+  });
+
+  it('offers ingredients seen at two places or more, most places first', () => {
+    expect(offerIngredients(photos)).toEqual([
+      { value: 'salmon', label: 'Salmón', count: 3 },
+      { value: 'palta', label: 'Palta', count: 2 },
+    ]);
+  });
+
+  it('offers "Mejor foto primero" only when some photo was looked at', () => {
+    expect(offerSorts(photos)).toContain('foto');
+    expect(offerSorts([row('a', 1, { image: 'https://img/a.jpg' })])).not.toContain('foto');
   });
 });

@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, ChevronLeft, ChevronRight, Clock, PhoneOff, Truck, X } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Clock, Eye, PhoneOff, Truck, X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
@@ -9,7 +9,7 @@ import { count, seen } from '@/lib/format';
 import { offerPlace, type OfferRow } from '@/lib/offer-table';
 import { NO_PHONE_DETAIL } from '@/lib/phone-search';
 import { useOverlayBack } from '@/lib/use-overlay-back';
-import { OfferMeta, OfferPhoto, OfferPrice, OfferTwoPrices } from './offer-parts';
+import { OfferMeta, OfferPhoto, OfferPrice, OfferTwoPrices, PhotoNote } from './offer-parts';
 
 /**
  * One line of a dish's list at a time, without leaving the list, with
@@ -114,6 +114,7 @@ export function OfferQuickView({
           <div className="relative bg-muted md:h-full">
             <OfferPhoto key={row.key} row={row} width={640} eager className="aspect-[4/3] w-full md:aspect-auto md:h-full" />
             {best ? <span className="absolute top-3 left-3 rounded-full bg-ember px-3 py-1 text-sm font-semibold text-ember-foreground shadow-sm">El más barato</span> : null}
+            <PhotoNote row={row} className="absolute bottom-3 left-3" />
           </div>
 
           {/* Every gap is set here, small and on purpose: on a phone the button to the place has to show without scrolling. */}
@@ -154,6 +155,12 @@ export function OfferQuickView({
                   <li className="flex items-start gap-1.5">
                     <PhoneOff className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                     {NO_PHONE_DETAIL}
+                  </li>
+                ) : null}
+                {row.image && row.look?.ingredients.length ? (
+                  <li className="flex items-start gap-1.5">
+                    <Eye className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                    <span>En la foto se ve: {row.look.ingredients.join(', ')}</span>
                   </li>
                 ) : null}
               </ul>

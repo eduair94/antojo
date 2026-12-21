@@ -1,7 +1,7 @@
 import { seen } from '@/lib/format';
 import type { OfferRow } from '@/lib/offer-table';
 import { cn } from '@/lib/utils';
-import { OfferMeta, OfferPhoto, OfferPrice, OfferTwoPrices } from './offer-parts';
+import { OfferMeta, OfferPhoto, OfferPrice, OfferTwoPrices, PhotoNote } from './offer-parts';
 
 /**
  * One line of a dish's list. In the cards view (the default): the photo
@@ -41,6 +41,7 @@ export function OfferCard({ row, rank, best, place, onOpen }: { row: OfferRow; r
             {/* A list row has no room on the photo for the words: the gilt card and the ember price still say it. */}
             {best ? <span className="ml-1.5 font-medium view-list:sr-only">· el más barato</span> : null}
           </span>
+          <PhotoNote row={row} className="absolute bottom-3 left-3 view-list:hidden" />
         </span>
         <span className="flex flex-1 flex-col gap-3 p-4 view-list:min-w-0 view-list:gap-1.5 view-list:p-0">
           <span className="flex items-start justify-between gap-4">

@@ -8,6 +8,8 @@ export interface MenuLine {
   description?: string | null;
   /** Name of the place that sells it ("Sushi Go", "Ikigai Nikkei"). */
   place?: string | null;
+  /** The line's photo, checked against what the photo model saw in it (lib/photo-insight.ts). */
+  image?: string | null;
 }
 
 /**

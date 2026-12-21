@@ -9,6 +9,7 @@ import { DELIVERY_RADIUS_KM } from './addresses';
 import { distanceMeters } from './contact-match';
 import { cityName, distance } from './format';
 import { lowestPrice } from './own-price';
+import type { OfferLook } from './photo-insight';
 
 /** One line of a place's menu, as the table shows it. */
 export interface OfferRow {
@@ -51,6 +52,8 @@ export interface OfferRow {
   direct: boolean;
   /** Google Maps was searched for the place and has no phone for it (lib/phone-search.ts); absent otherwise. */
   noPhone?: true;
+  /** What the photo model saw in `image`; null when it has not looked at it yet (or there is no photo). */
+  look: OfferLook | null;
 }
 
 export const OFFER_SORTS = {
@@ -60,6 +63,7 @@ export const OFFER_SORTS = {
   descuento: 'Mayor descuento',
   cerca: 'Más cerca',
   puntaje: 'Mejor puntuados',
+  foto: 'Mejor foto primero',
   reciente: 'Precio más reciente',
   local: 'Local (A a Z)',
 } as const;
@@ -85,11 +89,15 @@ export interface OfferFilters {
   oferta: boolean;
   /** Only places within DELIVERY_RADIUS_KM of the visitor's address that are not pickup only. */
   cerca: boolean;
+  /** Only lines whose photo shows a portion to share (a big tray, a whole pizza for several). */
+  compartir: boolean;
+  /** Ingredients that must be in sight in the photo (plain, accent-free: "palta", "salmon"). */
+  con: string[];
 }
 
-export const EMPTY_OFFER_FILTERS: OfferFilters = { texto: '', variantes: false, foto: false, directo: false, oferta: false, cerca: false };
+export const EMPTY_OFFER_FILTERS: OfferFilters = { texto: '', variantes: false, foto: false, directo: false, oferta: false, cerca: false, compartir: false, con: [] };
 
-const FLAGS = ['variantes', 'foto', 'directo', 'oferta', 'cerca'] as const;
+const FLAGS = ['variantes', 'foto', 'directo', 'oferta', 'cerca', 'compartir'] as const;
 
 function plain(value: string): string {
   return value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -115,6 +123,8 @@ export function parseOfferFilters(params: URLSearchParams): OfferFilters {
     directo: params.get('directo') === '1',
     oferta: params.get('oferta') === '1',
     cerca: params.get('cerca') === '1',
+    compartir: params.get('compartir') === '1',
+    con: [...new Set((params.get('con') ?? '').split(',').map(plain).filter(Boolean))].slice(0, 6),
   };
 }
 
@@ -128,12 +138,17 @@ export function offerQuery(filters: OfferFilters): string {
   if (filters.max) params.set('max', String(filters.max));
   if (filters.entrega) params.set('entrega', filters.entrega);
   for (const flag of FLAGS) if (filters[flag]) params.set(flag, '1');
+  if (filters.con.length > 0) params.set('con', filters.con.join(','));
   return params.toString();
 }
 
 /** How many filters narrow the list (order and "every line" do not). */
 export function activeOfferCount(filters: OfferFilters): number {
-  return [filters.texto.trim(), filters.ciudad, filters.min, filters.max, filters.entrega, filters.foto, filters.directo, filters.oferta, filters.cerca].filter(Boolean).length;
+  return (
+    [filters.texto.trim(), filters.ciudad, filters.min, filters.max, filters.entrega, filters.foto, filters.directo, filters.oferta, filters.cerca, filters.compartir].filter(
+      Boolean,
+    ).length + filters.con.length
+  );
 }
 
 /** Names of the parameters in use, for analytics (never the words typed). */
@@ -165,6 +180,40 @@ export function stepIndex(index: number, step: -1 | 1, total: number): number | 
   return next >= 0 && next < total ? next : null;
 }
 
+/**
+ * How good the line's photo is, for "Mejor foto primero": the model's 1-5
+ * appeal, half a point more for a photo of the prepared dish over a brand's
+ * or a drawing; a photo not looked at yet counts as average, no photo as 0.
+ */
+export function photoScore(row: Pick<OfferRow, 'image' | 'look'>): number {
+  if (!row.image) return 0;
+  if (!row.look) return 3;
+  return row.look.appeal + (row.look.kind === 'foto' ? 0.5 : 0);
+}
+
+/** A photo of the dish itself: a brand's picture or a drawing does not count; one not looked at yet does. */
+export function realPhoto(row: Pick<OfferRow, 'image' | 'look'>): boolean {
+  return row.image != null && (row.look == null || row.look.kind === 'foto');
+}
+
+/** Ingredients seen in the photos of at least two places, most places first: the options of "Con". */
+export function offerIngredients(rows: OfferRow[], limit = 24): { value: string; label: string; count: number }[] {
+  const places = new Map<string, { label: string; vendors: Set<string> }>();
+  for (const row of rows) {
+    for (const ingredient of row.look?.ingredients ?? []) {
+      const value = plain(ingredient);
+      const entry = places.get(value) ?? { label: ingredient.charAt(0).toUpperCase() + ingredient.slice(1), vendors: new Set<string>() };
+      entry.vendors.add(row.vendorId);
+      places.set(value, entry);
+    }
+  }
+  return [...places]
+    .map(([value, { label, vendors }]) => ({ value, label, count: vendors.size }))
+    .filter((option) => option.count >= 2)
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'es'))
+    .slice(0, limit);
+}
+
 export function discountPct(row: Pick<OfferRow, 'price' | 'originalPrice'>): number {
   return row.originalPrice ? Math.round((1 - row.price / row.originalPrice) * 100) : 0;
 }
@@ -189,6 +238,7 @@ const ORDERS: Record<OfferSort, (a: OfferRow, b: OfferRow) => number> = {
   descuento: (a, b) => discountPct(b) - discountPct(a) || cheaper(a, b),
   cerca: (a, b) => (a.distanceMeters ?? Infinity) - (b.distanceMeters ?? Infinity) || cheaper(a, b),
   puntaje: (a, b) => (b.rating ?? -1) - (a.rating ?? -1) || cheaper(a, b),
+  foto: (a, b) => photoScore(b) - photoScore(a) || cheaper(a, b),
   reciente: (a, b) => b.observedAt.localeCompare(a.observedAt) || cheaper(a, b),
   local: byName,
 };
@@ -200,6 +250,7 @@ export function offerSorts(rows: OfferRow[]): OfferSort[] {
     if (sort === 'descuento') return rows.some((row) => row.originalPrice != null);
     if (sort === 'cerca') return rows.some((row) => row.distanceMeters != null);
     if (sort === 'puntaje') return rows.some((row) => row.rating != null);
+    if (sort === 'foto') return rows.some((row) => row.look != null);
     return true;
   });
 }
@@ -249,7 +300,9 @@ export function filterOffers(rows: OfferRow[], filters: OfferFilters, fallback: 
     if (filters.max && lowestPrice(row) > filters.max) return false;
     if (filters.entrega === 'delivery' && row.delivers !== true) return false;
     if (filters.entrega === 'sin' && row.delivers === true) return false;
-    if (filters.foto && !row.image) return false;
+    if (filters.foto && !realPhoto(row)) return false;
+    if (filters.compartir && !row.look?.shared) return false;
+    if (filters.con.length > 0 && !filters.con.every((wanted) => row.look?.ingredients.some((seen) => plain(seen) === wanted))) return false;
     if (filters.directo && !row.direct) return false;
     if (filters.oferta && !row.originalPrice) return false;
     if (filters.cerca && !nearEnough(row)) return false;

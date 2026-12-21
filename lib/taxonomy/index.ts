@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { matchesCuisine, matchesKinds } from '../dish-filter';
 import { wordFrequency } from '../dish-query';
 import { buildVocabulary, correctQuery, type Vocabulary } from '../spelling';
+import { photoId, type PhotoInsight } from '../photo-insight';
 import { normalize, productKey } from '../text';
 import {
   DRINK_CATEGORIES,
@@ -52,6 +53,17 @@ function names(): Record<string, Classification> {
 export function taxonomyDish(slug: string): DishEntry | undefined {
   bySlugCache ??= new Map(taxonomyDishes().map((dish) => [dish.slug, dish]));
   return bySlugCache.get(slug);
+}
+
+let photosCache: Record<string, PhotoInsight> | null = null;
+
+/** What the photo model saw in a product photo (data/taxonomy/photos.json, written by scripts/taxonomy/photos.ts); undefined if not looked at yet. */
+export function photoInsight(url: string | null | undefined): PhotoInsight | undefined {
+  if (!url) return undefined;
+  const id = photoId(url);
+  if (!id) return undefined;
+  photosCache ??= load<Record<string, PhotoInsight>>('photos.json', {});
+  return photosCache[id];
 }
 
 let redirectsCache: DishRedirects | null = null;
