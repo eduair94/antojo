@@ -7,6 +7,7 @@ import { TrackLink } from '@/components/analytics/track-link';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { JsonLd } from '@/components/layout/json-ld';
 import { Notice, SectionHeading } from '@/components/layout/page-header';
+import { MenuResearchNote } from '@/components/place/menu-research-note';
 import { PlaceList } from '@/components/place/place-list';
 import { Button } from '@/components/ui/button';
 import { HOURS_ID, HowToOrder } from '@/components/vendor/how-to-order';
@@ -17,6 +18,7 @@ import { attempt } from '@/lib/data';
 import { deliveryArea, googleHandover, type Handover } from '@/lib/delivery';
 import { cityName, count, seen } from '@/lib/format';
 import { bySection } from '@/lib/menu';
+import { menuFromPictures, menuSourceText } from '@/lib/menu-research';
 import { weeklyHours } from '@/lib/opening';
 import { hoursRows, kindInfo, placeIdFromSlug, placePath } from '@/lib/places';
 import { absolute } from '@/lib/site';
@@ -277,8 +279,13 @@ export default async function PlacePage({ params }: { params: Params }) {
           <SectionHeading
             id="carta"
             title="Carta y precios"
-            lede={`Del sitio del propio local, ${seen(menu.checkedAt).replace('visto', 'leída')}. Son los precios que el local publica (en el salón suelen ser menores que en las apps); pueden haber cambiado.`}
+            lede={`${menuSourceText(menu)}, ${seen(menu.checkedAt).replace('visto', 'leída')}. Son los precios que el local publica (en el salón suelen ser menores que en las apps); pueden haber cambiado.`}
           />
+          {menuFromPictures(menu) ? (
+            <p className="mb-3 rounded-lg bg-muted/60 px-3 py-2 text-sm">
+              Estos precios salen de fotos de la carta, leídas con IA: pueden tener errores. Confirmalos con el local antes de pedir.
+            </p>
+          ) : null}
           <MenuBrowser vendorId={`g${detail.id}`} vendorName={detail.name} sections={sections} />
           {menu.url ? (
             <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
@@ -295,6 +302,22 @@ export default async function PlacePage({ params }: { params: Params }) {
               </TrackLink>
             </p>
           ) : null}
+          {detail.menuResearch && detail.menuResearch.sources.length > 1 ? (
+            <details className="mt-3 text-sm">
+              <summary className="cursor-pointer text-muted-foreground">Dónde buscamos esta carta</summary>
+              <MenuResearchNote research={detail.menuResearch} placeId={detail.id} className="mt-2 space-y-2" />
+            </details>
+          ) : null}
+        </section>
+      ) : !detail.vendorIds.length && detail.menuResearch ? (
+        <section aria-labelledby="carta" className="mb-10">
+          <SectionHeading
+            id="carta"
+            title="Carta"
+            lede={`Todavía no encontramos su carta con precios. La buscamos ${seen(detail.menuResearch.checkedAt).replace('visto ', '')}${detail.menuResearch.sources.length ? ' en:' : ', pero no tiene sitio web ni Instagram que podamos confirmar como suyos.'}`}
+          />
+          <MenuResearchNote research={detail.menuResearch} placeId={detail.id} />
+          <p className="mt-3 text-sm text-muted-foreground">Mientras tanto, pedile la carta por teléfono o WhatsApp. La volvemos a buscar cada tanto.</p>
         </section>
       ) : null}
 

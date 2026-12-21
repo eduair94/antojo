@@ -1,15 +1,25 @@
 import 'server-only';
-import { place as readPlace, searchPlaceProducts, searchProducts, vendor as readVendor, type PlaceProductHit, type ProductHit, type ProductQuery } from './catalog';
+import {
+  place as readPlace,
+  searchPlaceProducts,
+  searchPlaces,
+  searchProducts,
+  vendor as readVendor,
+  type Place,
+  type PlaceProductHit,
+  type ProductHit,
+  type ProductQuery,
+} from './catalog';
 import { acceptsDirectOrders, phoneSearch } from './contacts';
 import { attempt, cartaIsDish, menuLine, onlyPriced, type Result } from './data';
 import { dishPath } from './dish-path';
 import { getDish, getDrink, productIsDish, type Dish } from './dish';
 import { limitConcurrency } from './limit';
-import { HOURS_BATCH, pinsFromHits, type MapPin, type MapState } from './map';
+import { HOURS_BATCH, pinsFromHits, pinsFromPlaces, type MapPin, type MapState } from './map';
 import { weeklyHours, type Interval } from './opening';
 import { ownMenus } from './own-menus';
 import { ownPriceOf } from './own-price';
-import { placePath } from './places';
+import { kindInfo, placePath } from './places';
 
 /**
  * Catalog reads behind /mapa. Measured 2026-12-20 on the live catalog:
@@ -67,16 +77,37 @@ async function readLines(queries: ProductQuery[]): Promise<{ items: ProductHit[]
 }
 
 /**
+ * Every place to eat around the point, nearest first, up to MAX_PAGES pages.
+ * Measured 2026-12-21 on the live catalog: 10 km around Montevideo's centre
+ * holds 4,033 places (5 km: 2,696; the map shows the nearest 400), 10 km
+ * around Canelón Chico 19. One page of 100 takes 0.35-0.55 s.
+ */
+async function readPlaces(location: { lat: number; lng: number; radiusKm: number }): Promise<{ items: Place[]; total: number; truncated: boolean }> {
+  const first = await searchPlaces({ ...location, sort: 'distance', limit: PAGE_SIZE, page: 1 });
+  const pages = Math.min(MAX_PAGES, Math.ceil(first.total / PAGE_SIZE));
+  const rest = await Promise.all(Array.from({ length: Math.max(0, pages - 1) }, (_, index) => searchPlaces({ ...location, sort: 'distance', limit: PAGE_SIZE, page: index + 2 })));
+  return { items: [first, ...rest].flatMap((page) => page.items), total: first.total, truncated: first.total > pages * PAGE_SIZE };
+}
+
+/**
  * The pins for a map state: every place around the point that sells the dish
  * (a dish page's searches when `plato` names one, else the typed words), one
  * pin each with its cheapest line, plus places whose own menu lists it.
- * Without a dish there is nothing to search: no pins.
+ * Without a dish, `lugares` shows every place around the point, with a menu
+ * or without one; otherwise there is nothing to search: no pins.
  */
 export async function mapPins(state: MapState): Promise<Result<MapResult>> {
   const dish = dishOf(state);
   const words = dish ? dish.queries : state.q ? [state.q] : [];
-  if (words.length === 0) return { ok: true, value: { pins: [], total: 0, truncated: false, dish: null } };
   const location = { lat: state.lat, lng: state.lng, radiusKm: state.radio };
+  if (words.length === 0 && state.lugares) {
+    return attempt(async () => {
+      const places = await readPlaces(location);
+      const pins = pinsFromPlaces(places.items, { placeHref: placePath, kindLabel: (place) => kindInfo(place.kind).one });
+      return { pins, total: places.total, truncated: places.truncated, dish: null };
+    });
+  }
+  if (words.length === 0) return { ok: true, value: { pins: [], total: 0, truncated: false, dish: null } };
   return attempt(async () => {
     const queries: ProductQuery[] = words.map((q) => ({ q, match: 'name', exclude: dish?.exclude, ...location, perVendor: 1, sort: 'price_asc', limit: PAGE_SIZE }));
     const [lines, own, carta] = await Promise.all([

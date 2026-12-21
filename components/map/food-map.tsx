@@ -1,6 +1,6 @@
 'use client';
 
-import { LoaderCircle, LocateFixed, RotateCw, Search, X } from 'lucide-react';
+import { LoaderCircle, LocateFixed, RotateCw, Search, Store, X } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { addressStore, useAddressBook } from '@/components/address/address-store';
@@ -84,7 +84,8 @@ function useMinute(): Date {
 }
 
 /**
- * /mapa in the browser: the dish search, the filters, the map and the list
+ * /mapa in the browser: the dish search (or every place around, with a menu
+ * or without one), the filters, the map and the list
  * (a sheet on phones, a column on desktop). The page renders the first
  * search; later ones go through /api/mapa without leaving the page, and the
  * URL follows (history.replaceState). Filters other than the dish, the point
@@ -148,7 +149,7 @@ export function FoodMap({
       // The map frames the new circle at once, with or without a dish, before the pins arrive.
       setFitKey(`${next.lat},${next.lng},${next.radio}`);
       request.current?.abort();
-      if (!next.q && !next.plato) {
+      if (!next.q && !next.plato && !next.lugares) {
         setResult(null);
         setError(null);
         setLoading(false);
@@ -164,7 +165,7 @@ export function FoodMap({
         if (!response.ok || !body?.pins) throw new Error(body?.error ?? SEARCH_FAILED);
         setResult(body);
         setError(null);
-        track({ name: 'map_search', params: { search_term: body.dish?.name ?? next.q ?? '', results: body.pins.length, radius: next.radio } });
+        track({ name: 'map_search', params: { search_term: body.dish?.name ?? next.q ?? (next.lugares ? 'lugares' : ''), results: body.pins.length, radius: next.radio } });
       } catch (caught) {
         if (controller.signal.aborted) return;
         // The old dish's pins would answer a question nobody asked any more.
@@ -321,12 +322,16 @@ export function FoodMap({
   }
 
   const dishName = result?.dish?.name ?? state.q;
-  const hasSearch = Boolean(state.q || state.plato);
+  const hasSearch = Boolean(state.q || state.plato || state.lugares);
   const summary = (() => {
     if (!hasSearch) return '¿Qué tenés ganas de comer?';
     if (loading) return 'Buscando…';
     if (error) return error;
     const places = shownPins.length;
+    if (state.lugares) {
+      const withMenu = shownPins.filter((pin) => pin.hasMenu).length;
+      return `${count(places)} ${places === 1 ? 'lugar' : 'lugares'} a ${state.radio} km · ${count(withMenu)} con carta`;
+    }
     const what = dishName ? ` con ${dishName.toLowerCase()}` : '';
     return `${count(places)} ${places === 1 ? 'lugar' : 'lugares'}${what} a ${state.radio} km`;
   })();
@@ -390,7 +395,7 @@ export function FoodMap({
           onSubmit={(event) => {
             event.preventDefault();
             const q = text.trim();
-            search({ ...state, q: q.length >= 2 ? q : undefined, plato: undefined });
+            search({ ...state, q: q.length >= 2 ? q : undefined, plato: undefined, lugares: false });
             (document.activeElement as HTMLElement | null)?.blur();
           }}
           className="flex items-center gap-2 rounded-full border border-border bg-card p-1 pl-4 shadow-md lg:shadow-none"
@@ -477,29 +482,45 @@ export function FoodMap({
         className="absolute inset-x-0 bottom-0 z-30 h-[calc(100%-4.5rem)] lg:static lg:z-auto lg:col-start-1 lg:row-start-2 lg:h-auto lg:min-h-0"
       >
         {!hasSearch ? (
-          <ul aria-label="Platos para buscar" className="flex flex-wrap gap-2">
-            {suggestions.map((dish) => (
-              <li key={dish.slug}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setText('');
-                    search({ ...state, plato: dish.slug, q: undefined });
-                  }}
-                  className="inline-flex h-10 items-center rounded-full border border-border bg-card px-4 text-sm font-medium transition-colors hover:border-primary/40 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-                >
-                  {dish.name}
-                </button>
-              </li>
-            ))}
-          </ul>
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setText('');
+                search({ ...state, lugares: true, q: undefined, plato: undefined });
+              }}
+              className="mb-3 h-10 w-full justify-start"
+            >
+              <Store aria-hidden="true" />
+              Ver todos los lugares de la zona, con carta o sin carta
+            </Button>
+            <ul aria-label="Platos para buscar" className="flex flex-wrap gap-2">
+              {suggestions.map((dish) => (
+                <li key={dish.slug}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setText('');
+                      search({ ...state, plato: dish.slug, q: undefined, lugares: false });
+                    }}
+                    className="inline-flex h-10 items-center rounded-full border border-border bg-card px-4 text-sm font-medium transition-colors hover:border-primary/40 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                  >
+                    {dish.name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
         ) : shownPins.length === 0 && !loading && !error ? (
           <p className="text-sm text-muted-foreground">
             {result && result.pins.length > 0
               ? state.abierto && hoursLoading
                 ? 'Revisando qué lugares están abiertos…'
                 : 'Ningún lugar cumple todos los filtros. Probá sacar alguno.'
-              : `No vimos ${dishName ? dishName.toLowerCase() : 'ese plato'} a menos de ${state.radio} km. Probá con más distancia o mové el mapa.`}
+              : state.lugares
+                ? `No vimos lugares para comer a menos de ${state.radio} km. Probá con más distancia o mové el mapa.`
+                : `No vimos ${dishName ? dishName.toLowerCase() : 'ese plato'} a menos de ${state.radio} km. Probá con más distancia o mové el mapa.`}
           </p>
         ) : (
           <>

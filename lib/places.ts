@@ -97,8 +97,10 @@ export interface DirectorySearch {
   offApp: boolean;
   /** Only places known to deliver: the ones with a delivery-app branch (no source says so for the rest). Loses to `offApp`. */
   delivery: boolean;
-  /** Only places whose own website publishes a priced menu. */
+  /** Only places whose own website or Instagram publishes a priced menu. */
   withMenu: boolean;
+  /** Only places with no menu here yet: none of their own and not on a delivery app. Loses to `withMenu`; beats `delivery`. */
+  withoutMenu: boolean;
   sort: Extract<PlaceSort, 'score' | 'reviews' | 'name'>;
   page: number;
 }
@@ -116,14 +118,18 @@ export function parseDirectorySearch(params: Params): DirectorySearch {
   const page = Number(first(params.pagina));
   const sort = first(params.orden) as SortWord | undefined;
   const offApp = first(params.fuera) === '1';
+  const withMenu = first(params.carta) === '1';
+  const withoutMenu = !withMenu && first(params.sincarta) === '1';
   return {
     q: q && q.length >= 2 ? q : undefined,
     city: city && /^[a-z0-9-]{2,60}$/.test(city) ? city : undefined,
     kind: kindBySlug(first(params.tipo)),
     offApp,
     // Both ticked would match nothing: "not on the apps" is the narrower wish.
-    delivery: !offApp && first(params.envio) === '1',
-    withMenu: first(params.carta) === '1',
+    // A place on a delivery app has its menu there: "without a menu" leaves those out.
+    delivery: !offApp && !withoutMenu && first(params.envio) === '1',
+    withMenu,
+    withoutMenu,
     sort: sort && sort in SORTS ? SORTS[sort] : 'score',
     page: Number.isInteger(page) && page >= 1 && page <= 200 ? page : 1,
   };
@@ -137,6 +143,7 @@ export function directoryHref(search: Partial<DirectorySearch>): string {
   if (search.offApp) params.set('fuera', '1');
   else if (search.delivery) params.set('envio', '1');
   if (search.withMenu) params.set('carta', '1');
+  else if (search.withoutMenu) params.set('sincarta', '1');
   if (search.sort && search.sort !== 'score') params.set('orden', SORT_WORDS[search.sort]);
   if (search.page && search.page > 1) params.set('pagina', String(search.page));
   const query = params.toString();
@@ -148,8 +155,8 @@ export function directoryQuery(search: DirectorySearch, limit: number): PlaceQue
     q: search.q,
     city: search.city,
     kinds: search.kind ? [search.kind.kind] : undefined,
-    onApp: search.offApp ? false : search.delivery ? true : undefined,
-    hasMenu: search.withMenu || undefined,
+    onApp: search.offApp || search.withoutMenu ? false : search.delivery ? true : undefined,
+    hasMenu: search.withMenu ? true : search.withoutMenu ? false : undefined,
     sort: search.sort,
     page: search.page,
     limit,

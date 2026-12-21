@@ -45,6 +45,7 @@ describe('directory search', () => {
       offApp: false,
       delivery: false,
       withMenu: false,
+      withoutMenu: false,
       sort: 'score',
       page: 1,
     });
@@ -57,6 +58,21 @@ describe('directory search', () => {
     expect(directoryHref({})).toBe('/restaurantes');
     expect(directoryQuery(search, 24)).toEqual({ q: undefined, city: 'salto', kinds: ['bar'], onApp: false, hasMenu: true, sort: 'name', page: 2, limit: 24 });
     expect(kindBySlug('heladerias')?.label).toBe('Heladerías');
+  });
+});
+
+describe('directory menu filter', () => {
+  it('asks for places with no menu here: none of their own and not on the apps', () => {
+    const search = parseDirectorySearch({ sincarta: '1', envio: '1', ciudad: 'juanico' });
+    expect(search).toMatchObject({ withMenu: false, withoutMenu: true, delivery: false });
+    expect(directoryHref(search)).toBe('/restaurantes?ciudad=juanico&sincarta=1');
+    expect(directoryQuery(search, 24)).toMatchObject({ onApp: false, hasMenu: false });
+  });
+
+  it('lets "with a menu" win when both are asked', () => {
+    const search = parseDirectorySearch({ carta: '1', sincarta: '1' });
+    expect(search).toMatchObject({ withMenu: true, withoutMenu: false });
+    expect(directoryQuery(search, 24).hasMenu).toBe(true);
   });
 });
 

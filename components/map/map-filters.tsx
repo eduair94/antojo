@@ -25,29 +25,38 @@ const selectClass =
  * The map's filters as one row of pills that wraps and folds to `rows` lines
  * (never scrolls sideways): open now, price ceiling, delivery or pickup,
  * direct orders, discounts, then radius and order. Each tap applies at once.
+ * Places shown for themselves (no dish) carry no price: the price, handover
+ * and discount pills and the order are left out then.
  */
 export function MapFilters({ state, onChange, rows = 1 }: { state: MapState; onChange: (change: FilterChange) => void; rows?: number }) {
+  const priced = !state.lugares;
   return (
     <CollapsibleRow label="Filtros del mapa" rows={rows} openClassName="max-h-[45dvh] overflow-y-auto lg:max-h-none">
       <Pill active={state.abierto} onClick={() => onChange({ abierto: !state.abierto })}>
         Abierto ahora
       </Pill>
-      {MAP_MAX_PRICES.map((max) => (
-        <Pill key={max} active={state.max === max} onClick={() => onChange({ max: state.max === max ? undefined : max })}>
-          Hasta ${max}
-        </Pill>
-      ))}
-      {(Object.keys(MAP_MODES) as MapMode[]).map((mode) => (
-        <Pill key={mode} active={state.modo === mode} onClick={() => onChange({ modo: state.modo === mode ? undefined : mode })}>
-          {MAP_MODES[mode]}
-        </Pill>
-      ))}
+      {priced
+        ? MAP_MAX_PRICES.map((max) => (
+            <Pill key={max} active={state.max === max} onClick={() => onChange({ max: state.max === max ? undefined : max })}>
+              Hasta ${max}
+            </Pill>
+          ))
+        : null}
+      {priced
+        ? (Object.keys(MAP_MODES) as MapMode[]).map((mode) => (
+            <Pill key={mode} active={state.modo === mode} onClick={() => onChange({ modo: state.modo === mode ? undefined : mode })}>
+              {MAP_MODES[mode]}
+            </Pill>
+          ))
+        : null}
       <Pill active={state.directo} onClick={() => onChange({ directo: !state.directo })}>
         Pedido directo
       </Pill>
-      <Pill active={state.oferta} onClick={() => onChange({ oferta: !state.oferta })}>
-        Con descuento
-      </Pill>
+      {priced ? (
+        <Pill active={state.oferta} onClick={() => onChange({ oferta: !state.oferta })}>
+          Con descuento
+        </Pill>
+      ) : null}
       <li>
         <label className="sr-only" htmlFor="mapa-radio">
           Distancia
@@ -60,18 +69,20 @@ export function MapFilters({ state, onChange, rows = 1 }: { state: MapState; onC
           ))}
         </select>
       </li>
-      <li>
-        <label className="sr-only" htmlFor="mapa-orden">
-          Orden
-        </label>
-        <select id="mapa-orden" value={state.orden} onChange={(event) => onChange({ orden: event.target.value as MapOrder })} className={selectClass}>
-          {(Object.keys(MAP_ORDERS) as MapOrder[]).map((order) => (
-            <option key={order} value={order}>
-              {MAP_ORDERS[order]}
-            </option>
-          ))}
-        </select>
-      </li>
+      {priced ? (
+        <li>
+          <label className="sr-only" htmlFor="mapa-orden">
+            Orden
+          </label>
+          <select id="mapa-orden" value={state.orden} onChange={(event) => onChange({ orden: event.target.value as MapOrder })} className={selectClass}>
+            {(Object.keys(MAP_ORDERS) as MapOrder[]).map((order) => (
+              <option key={order} value={order}>
+                {MAP_ORDERS[order]}
+              </option>
+            ))}
+          </select>
+        </li>
+      ) : null}
     </CollapsibleRow>
   );
 }

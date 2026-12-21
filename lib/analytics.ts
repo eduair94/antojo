@@ -20,7 +20,7 @@ export type AnalyticsEvent =
   /** A search on /mapa: the words or dish, how many places it put on the map and the radius (never the point). */
   | { name: 'map_search'; params: { search_term: string; results: number; radius: number } }
   | { name: 'map_filter'; params: { filters: string } }
-  | { name: 'map_select'; params: { source: 'app' | 'carta'; from: 'map' | 'list' } }
+  | { name: 'map_select'; params: { source: 'app' | 'carta' | 'lugar'; from: 'map' | 'list' } }
   | { name: 'locate'; params: { result: 'granted' | 'denied' | 'unsupported' } }
   | { name: 'address_add'; params: { kind: AddressKind; method: 'search' | 'location'; pinned: 0 | 1 } }
   | { name: 'address_select'; params: { kind: AddressKind } }

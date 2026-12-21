@@ -91,8 +91,27 @@ export interface Place {
   /** Catalog branches (with menus) that are this place. */
   vendorIds: string[];
   closed: 'permanent' | 'temporary' | null;
-  /** Priced items read from the place's own website (0 when none). */
+  /** Priced items read from the place's own menu (its website or its Instagram pictures; 0 when none). */
   menuItems?: number;
+  /** When the menu was last looked for (website, Instagram, link pages) and whether it turned up; null before the first look. */
+  menuSearch?: { status: MenuResearch['status']; checkedAt: string } | null;
+}
+
+/** Where a place's menu was looked for: one entry per page or account tried. */
+export interface MenuResearchSource {
+  kind: 'website' | 'google_menu' | 'menu_platform' | 'link_page' | 'pdf' | 'instagram' | 'facebook' | 'delivery_app' | 'other';
+  url: string;
+  /** menu: priced items read; no_menu: read, no prices; unreadable: could not be read; not_read: known but not read (Facebook). */
+  outcome: 'menu' | 'no_menu' | 'unreadable' | 'not_read';
+  items: number;
+  /** How an Instagram account found by searching was confirmed as this place's own. */
+  proof?: 'google' | 'phone' | 'website' | 'locality';
+}
+
+export interface MenuResearch {
+  status: 'found' | 'none';
+  checkedAt: string;
+  sources: MenuResearchSource[];
 }
 
 /** An item on a restaurant's own menu (its website or PDF), usually the dine-in price. */
@@ -105,7 +124,7 @@ export interface PlaceProduct {
   currency: 'UYU' | 'USD';
   units: number | null;
   unitPrice: number | null;
-  /** The price was found written on the source page (false only for scanned PDFs). */
+  /** The price was found written on the source page (false for scanned PDFs and menu photos, read with AI). */
   verified: boolean;
   /** The dish's own photo on the restaurant's site; show it with referrerPolicy="no-referrer" (checked that way). */
   image?: string | null;
@@ -159,8 +178,10 @@ export interface PlaceDetail extends Place {
   mapsUrl: string;
   firstSeenAt: string;
   lastSeenAt: string;
-  /** Menu read from its own website, in the order it lists it; null when it publishes none. */
+  /** Menu read from its own website or Instagram, in the order it lists it; null when it publishes none. */
   menu?: PlaceMenu | null;
+  /** Where its menu was looked for; null before the first look. */
+  menuResearch?: MenuResearch | null;
 }
 
 export interface PlaceFacets {
@@ -180,7 +201,7 @@ export interface PlaceQuery extends Location {
   onApp?: boolean;
   minRating?: number;
   hasPhone?: boolean;
-  /** Only places whose own website publishes a menu with prices. */
+  /** true: only places whose own menu (website, Instagram) has prices; false: only places without one. */
   hasMenu?: boolean;
   sort?: PlaceSort;
   page?: number;

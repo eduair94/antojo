@@ -4,7 +4,7 @@ import type { GeoJSONSource, Map as MapLibreMap, MapLayerMouseEvent, Marker } fr
 import { useEffect, useRef, useState } from 'react';
 import { circleRing } from '@/lib/delivery';
 import { price } from '@/lib/format';
-import { radiusForView, type MapPin, type Radius } from '@/lib/map';
+import { pinLabel, radiusForView, type MapPin, type Radius } from '@/lib/map';
 import { cn } from '@/lib/utils';
 import { MAP_FONT_BOLD, MAP_LOCALE, STYLE_URL, loadMapLibre, pin as roundPin, themeColor } from './maplibre';
 
@@ -52,7 +52,8 @@ function toFeatures(pins: MapPin[]) {
     type: 'FeatureCollection' as const,
     features: pins.map((item) => ({
       type: 'Feature' as const,
-      properties: { id: item.id, label: price(item.price), price: item.price },
+      // Crowded tags give way by `rank`: the cheapest, or a place with a menu before one without.
+      properties: { id: item.id, label: pinLabel(item, price), rank: item.price ?? (item.hasMenu ? 0 : 1) },
       geometry: { type: 'Point' as const, coordinates: [item.lng, item.lat] },
     })),
   };
@@ -165,7 +166,7 @@ export function MapCanvas({
             layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': MAP_FONT_BOLD, 'text-size': 13, 'text-allow-overlap': true },
             paint: { 'text-color': palette.onPrimary },
           });
-          // Crowded tags give way to the cheapest one (sort key); hover and selection always draw.
+          // Crowded tags give way by rank (sort key); hover and selection always draw.
           const tag = (id: string, fill: string, text: string, filter: unknown[], overlap: boolean) =>
             instance!.addLayer({
               id,
@@ -181,7 +182,7 @@ export function MapCanvas({
                 'text-field': ['get', 'label'],
                 'text-font': MAP_FONT_BOLD,
                 'text-size': 13,
-                'symbol-sort-key': ['get', 'price'],
+                'symbol-sort-key': ['get', 'rank'],
               },
               paint: { 'icon-color': fill, 'icon-halo-color': palette.border, 'icon-halo-width': 1, 'text-color': text },
             });

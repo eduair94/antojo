@@ -1,6 +1,6 @@
 'use client';
 
-import { Bike, Phone, PhoneOff, ShoppingBag, Star, Store } from 'lucide-react';
+import { Bike, Phone, PhoneOff, SearchX, ShoppingBag, Star, Store, UtensilsCrossed } from 'lucide-react';
 import Link from 'next/link';
 import { distance, price, thumbnail } from '@/lib/format';
 import type { MapPin } from '@/lib/map';
@@ -19,8 +19,9 @@ function Fact({ icon: Icon, children }: { icon: typeof Bike; children: React.Rea
 }
 
 /**
- * One place on the map: what it sells of the dish and for how much, how far,
- * how it hands food over, and whether it is open (when the hours were read).
+ * One place on the map: what it sells of the dish and for how much (or, shown
+ * for itself, what kind of place it is and whether it has a menu here), how
+ * far, how it hands food over, and whether it is open (when the hours were read).
  * The whole card links to the place's page.
  */
 export function PinCard({
@@ -65,7 +66,7 @@ export function PinCard({
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline justify-between gap-2">
           <span className="truncate font-heading font-semibold">{pin.name}</span>
-          <span className="shrink-0 font-semibold tabular-nums">{price(pin.price)}</span>
+          {pin.price != null ? <span className="shrink-0 font-semibold tabular-nums">{price(pin.price)}</span> : null}
         </span>
         <span className="block truncate text-sm text-muted-foreground">{pin.product}</span>
         <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
@@ -77,7 +78,17 @@ export function PinCard({
           {pin.direct ? <Fact icon={Phone}>Pedido directo</Fact> : pin.noPhone ? <Fact icon={PhoneOff}>{NO_PHONE_LABEL}</Fact> : null}
           {pin.discount ? <span className="rounded-full bg-ember px-2 py-0.5 font-medium text-ember-foreground">-{Math.round(pin.discount)} %</span> : null}
           {pin.source === 'carta' ? <span>Carta del local</span> : null}
-          {pin.appPrice ? (
+          {pin.source === 'lugar' ? (
+            pin.hasMenu ? (
+              <span className="inline-flex items-center gap-1 font-medium text-primary">
+                <UtensilsCrossed className="size-3.5" aria-hidden="true" />
+                Carta con precios
+              </span>
+            ) : (
+              <Fact icon={SearchX}>Sin carta todavía</Fact>
+            )
+          ) : null}
+          {pin.appPrice && pin.price != null ? (
             <span className="tabular-nums">
               En su carta · <span className="font-medium text-primary">{price(pin.appPrice - pin.price)} menos</span> que en PedidosYa ({price(pin.appPrice)})
             </span>

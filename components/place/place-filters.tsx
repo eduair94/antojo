@@ -57,6 +57,7 @@ export function PlaceFilters({ search, cities: all }: { search: DirectorySearch;
         <Check id="lugar-envio" name="envio" label="Solo con delivery (los que están en PedidosYa)" checked={search.delivery} />
         <Check id="lugar-fuera" name="fuera" label="Solo los que no están en apps de delivery" checked={search.offApp} />
         <Check id="lugar-carta" name="carta" label="Solo los que publican su carta con precios" checked={search.withMenu} />
+        <Check id="lugar-sincarta" name="sincarta" label="Solo los que todavía no tienen carta acá" checked={search.withoutMenu} />
         <Button type="submit" className="h-10">
           <Search aria-hidden="true" />
           Buscar lugares

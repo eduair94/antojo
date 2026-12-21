@@ -11,7 +11,8 @@ import { appHandover } from './delivery';
 
 type Params = Record<string, string | string[] | undefined>;
 
-export const MAP_RADII = [1, 2, 3, 5, 10] as const;
+/** 20 km is for the countryside, where the nearest places are far apart (10 km around Canelón Chico holds 19 places, 20 km 592). */
+export const MAP_RADII = [1, 2, 3, 5, 10, 20] as const;
 export type Radius = (typeof MAP_RADII)[number];
 
 /** Where the map opens without a point: Montevideo's centre (Plaza Independencia, a little east). */
@@ -31,6 +32,8 @@ export interface MapState {
   q?: string;
   /** A dish or drink page slug: the map searches that dish the way its page does. */
   plato?: string;
+  /** No dish: every place to eat around the point, with a menu or without one. */
+  lugares: boolean;
   lat: number;
   lng: number;
   /** The point came from the link (the visitor's location, address or a moved map), not the default. */
@@ -45,18 +48,21 @@ export interface MapState {
 }
 
 export interface MapPin {
-  /** 'app:<branch id>' for a delivery-app branch, 'carta:<Google id>' for a place's own menu. */
+  /** 'app:<branch id>' for a delivery-app branch, 'carta:<Google id>' for a place on Google Maps (its own menu, or none). */
   id: string;
-  source: 'app' | 'carta';
+  /** 'lugar': a place shown for itself (no dish searched), priced or not. */
+  source: 'app' | 'carta' | 'lugar';
   name: string;
   lat: number;
   lng: number;
-  /** Cheapest price of the dish at this place (UYU): the lower of the app's and its own menu's. */
-  price: number;
+  /** Cheapest price of the dish at this place (UYU): the lower of the app's and its own menu's. Null for a 'lugar' pin. */
+  price: number | null;
   /** The app's price for that line, when `price` is the lower one from the place's own menu; null otherwise. */
   appPrice: number | null;
-  /** The menu line that has that price. */
+  /** The menu line that has that price; for a 'lugar' pin, what kind of place it is. */
   product: string;
+  /** A 'lugar' pin's place has a menu with prices here (its own or on a delivery app). */
+  hasMenu?: boolean;
   /** Metres from the searched point, when known. */
   distance: number | null;
   rating: number | null;
@@ -90,6 +96,8 @@ function round4(value: number): number {
 export function parseMapState(params: Params): MapState {
   const q = one(params, 'q')?.replace(/\s+/g, ' ').slice(0, 80);
   const plato = one(params, 'plato');
+  const words = q && q.length >= 2 ? q : undefined;
+  const dish = plato && /^[a-z0-9-]{1,100}$/.test(plato) ? plato : undefined;
   const lat = Number(one(params, 'lat'));
   const lng = Number(one(params, 'lng'));
   const located = Number.isFinite(lat) && Number.isFinite(lng) && one(params, 'lat') !== undefined && one(params, 'lng') !== undefined && inUruguay(lat, lng);
@@ -98,8 +106,10 @@ export function parseMapState(params: Params): MapState {
   const modo = one(params, 'modo');
   const max = Number(one(params, 'max'));
   return {
-    q: q && q.length >= 2 ? q : undefined,
-    plato: plato && /^[a-z0-9-]{1,100}$/.test(plato) ? plato : undefined,
+    q: words,
+    plato: dish,
+    // A dish asked for wins: the map shows what sells it.
+    lugares: !words && !dish && one(params, 'lugares') === '1',
     // About 10 m: nearby searches share the catalog cache, and the link stays short.
     lat: located ? round4(lat) : MONTEVIDEO_POINT.lat,
     lng: located ? round4(lng) : MONTEVIDEO_POINT.lng,
@@ -119,6 +129,7 @@ export function mapHref(state: Partial<MapState>, base = '/mapa'): string {
   const params = new URLSearchParams();
   if (state.plato) params.set('plato', state.plato);
   else if (state.q) params.set('q', state.q);
+  else if (state.lugares) params.set('lugares', '1');
   if (state.located && state.lat !== undefined && state.lng !== undefined) {
     params.set('lat', state.lat.toFixed(4).replace(/\.?0+$/, ''));
     params.set('lng', state.lng.toFixed(4).replace(/\.?0+$/, ''));
@@ -161,7 +172,7 @@ export function pinsFromHits(
     const current = pins.get(next.id);
     if (!current) return pins.set(next.id, next);
     const discount = Math.max(current.discount ?? 0, next.discount ?? 0) || null;
-    pins.set(next.id, next.price < current.price ? { ...next, discount } : { ...current, discount });
+    pins.set(next.id, (next.price ?? Infinity) < (current.price ?? Infinity) ? { ...next, discount } : { ...current, discount });
   };
   for (const hit of hits) {
     const { product, vendor } = hit;
@@ -215,6 +226,40 @@ export function pinsFromHits(
 }
 
 /**
+ * One pin per place to eat around the point, with a menu or without one (the
+ * map without a dish). Its tag says whether the place has a menu with prices
+ * here: on a delivery app or its own (website, Instagram).
+ */
+export function pinsFromPlaces(places: Place[], { placeHref, kindLabel }: { placeHref: (place: Place) => string; kindLabel: (place: Place) => string }): MapPin[] {
+  return places.map((place) => ({
+    id: `carta:${place.id}`,
+    source: 'lugar' as const,
+    name: place.name,
+    lat: place.lat,
+    lng: place.lng,
+    price: null,
+    appPrice: null,
+    product: place.category ?? kindLabel(place),
+    hasMenu: place.vendorIds.length > 0 || (place.menuItems ?? 0) > 0,
+    distance: place.distanceMeters,
+    rating: place.rating,
+    href: placeHref(place),
+    image: null,
+    direct: Boolean(place.phone),
+    ...(place.phone ? {} : { noPhone: true as const }),
+    delivery: null,
+    pickup: null,
+    discount: null,
+  }));
+}
+
+/** A pin's tag on the map: its price, or for a place shown for itself whether it has a menu. */
+export function pinLabel(pin: Pick<MapPin, 'price' | 'hasMenu'>, formatPrice: (value: number) => string): string {
+  if (pin.price != null) return formatPrice(pin.price);
+  return pin.hasMenu ? 'Carta' : 'Sin carta';
+}
+
+/**
  * The pins that pass the browser-side filters. With "abierto" on, `open`
  * answers per pin id: true, false, null when the place publishes no hours,
  * absent when its hours were not read (yet, or beyond the nearest the map
@@ -224,7 +269,8 @@ export function filterPins(pins: MapPin[], state: MapState, open?: ReadonlyMap<s
   let unknownHours = 0;
   let unread = 0;
   const kept = pins.filter((pin) => {
-    if (state.max && pin.price > state.max) return false;
+    // A 'lugar' pin has no price: price filters do not apply to it.
+    if (state.max && pin.price != null && pin.price > state.max) return false;
     if (state.oferta && !pin.discount) return false;
     if (state.directo && !pin.direct) return false;
     if (state.modo === 'delivery' && pin.delivery !== true) return false;
@@ -248,13 +294,14 @@ export function filterPins(pins: MapPin[], state: MapState, open?: ReadonlyMap<s
 
 export function sortPins(pins: MapPin[], orden: MapOrder): MapPin[] {
   const byDistance = (a: MapPin, b: MapPin) => (a.distance ?? Infinity) - (b.distance ?? Infinity);
-  return [...pins].sort(orden === 'barato' ? (a, b) => a.price - b.price || byDistance(a, b) : (a, b) => byDistance(a, b) || a.price - b.price);
+  const byPrice = (a: MapPin, b: MapPin) => (a.price ?? Infinity) - (b.price ?? Infinity);
+  return [...pins].sort(orden === 'barato' ? (a, b) => byPrice(a, b) || byDistance(a, b) : (a, b) => byDistance(a, b) || byPrice(a, b));
 }
 
-/** The search radius for a map view: the smallest that covers most of it (70 % of centre-to-corner), at most 10 km. */
+/** The search radius for a map view: the smallest that covers most of it (70 % of centre-to-corner), at most 10 km (20 only when picked). */
 export function radiusForView(center: { lat: number; lng: number }, corner: { lat: number; lng: number }): Radius {
   const km = (distanceMeters(center, corner) / 1000) * 0.7;
-  return MAP_RADII.find((radius) => radius >= km) ?? 10;
+  return MAP_RADII.find((radius) => radius >= km && radius <= 10) ?? 10;
 }
 
 /** Names of the filters in use, for analytics (never values). */

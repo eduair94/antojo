@@ -1,6 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import type { Place, PlaceProductHit, ProductHit, Vendor } from '@/lib/catalog';
-import { MONTEVIDEO_POINT, activeFilters, addressMove, filterPins, mapHref, parseMapState, pinsFromHits, radiusForView, sortPins, type MapPin } from '@/lib/map';
+import {
+  MONTEVIDEO_POINT,
+  activeFilters,
+  addressMove,
+  filterPins,
+  mapHref,
+  parseMapState,
+  pinLabel,
+  pinsFromHits,
+  pinsFromPlaces,
+  radiusForView,
+  sortPins,
+  type MapPin,
+} from '@/lib/map';
 
 const vendor = (id: string, extra: Partial<Vendor> = {}): Vendor => ({
   id,
@@ -130,6 +143,7 @@ describe('parseMapState', () => {
     });
     expect(state).toEqual({
       q: 'milanesa',
+      lugares: false,
       lat: -34.88,
       lng: -56.1,
       located: true,
@@ -277,5 +291,43 @@ describe('addressMove', () => {
   it('stays put for the same address and when the address is cleared', () => {
     expect(addressMove('casa', home, false)).toEqual({ move: false, seen: 'casa' });
     expect(addressMove('casa', null, false)).toEqual({ move: false, seen: null });
+  });
+});
+
+describe('places shown for themselves (lugares)', () => {
+  it('parses and links the mode, and a dish wins over it', () => {
+    const state = parseMapState({ lugares: '1', lat: '-34.569', lng: '-56.177', radio: '20' });
+    expect(state).toMatchObject({ lugares: true, radio: 20, located: true });
+    expect(mapHref(state)).toBe('/mapa?lugares=1&lat=-34.569&lng=-56.177&radio=20');
+    expect(parseMapState({ lugares: '1', plato: 'pizza-muzzarella' }).lugares).toBe(false);
+    expect(parseMapState({ lugares: '1', q: 'sushi' }).lugares).toBe(false);
+  });
+
+  it('makes one unpriced pin per place, saying whether it has a menu', () => {
+    const withMenu = { ...place('1'), menuItems: 12, phone: '+59899111222' };
+    const onApp = { ...place('2'), vendorIds: ['77'] };
+    const bare = { ...place('3'), category: 'Pizzería' };
+    const pins = pinsFromPlaces([withMenu, onApp, bare], { placeHref: (p) => `/restaurante/${p.id}`, kindLabel: () => 'Restaurante' });
+    expect(pins.map((p) => [p.id, p.source, p.price, p.hasMenu, p.product, p.direct])).toEqual([
+      ['carta:1', 'lugar', null, true, 'Restaurante', true],
+      ['carta:2', 'lugar', null, true, 'Restaurante', false],
+      ['carta:3', 'lugar', null, false, 'Pizzería', false],
+    ]);
+    expect(pins[2].noPhone).toBe(true);
+    const format = (value: number) => `$ ${value}`;
+    expect(pins.map((p) => pinLabel(p, format))).toEqual(['Carta', 'Carta', 'Sin carta']);
+    expect(pinLabel({ price: 450, hasMenu: undefined }, format)).toBe('$ 450');
+  });
+
+  it('keeps unpriced pins through price filters and sorts them after priced ones', () => {
+    const unpriced = pin('carta:9', { source: 'lugar', price: null, distance: 100 });
+    const priced = pin('app:1', { price: 400, distance: 900 });
+    const state = parseMapState({ max: '300' });
+    expect(filterPins([unpriced, priced], state).pins.map((p) => p.id)).toEqual(['carta:9']);
+    expect(sortPins([unpriced, priced], 'barato').map((p) => p.id)).toEqual(['app:1', 'carta:9']);
+  });
+
+  it('never widens a moved map past 10 km by itself', () => {
+    expect(radiusForView({ lat: -34.9, lng: -56.16 }, { lat: -34.9 - 0.5, lng: -56.16 })).toBe(10);
   });
 });
