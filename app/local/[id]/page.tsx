@@ -11,6 +11,7 @@ import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { JsonLd } from '@/components/layout/json-ld';
 import { Notice, SectionHeading } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
+import { HeadlinePhone } from '@/components/vendor/direct-order';
 import { HOURS_ID, HowToOrder } from '@/components/vendor/how-to-order';
 import { MenuBrowser } from '@/components/vendor/menu-browser';
 import { CatalogError, fullMenu, vendor, vendorPriceChanges, type VendorDetail } from '@/lib/catalog';
@@ -166,6 +167,7 @@ export default async function VendorPage({ params }: { params: Params }) {
                 </Link>
               </p>
             ) : null}
+            <HeadlinePhone vendorId={detail.id} order={order} />
           </div>
         </div>
 

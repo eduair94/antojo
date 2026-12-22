@@ -10,6 +10,7 @@ import { Notice, SectionHeading } from '@/components/layout/page-header';
 import { MenuResearchNote } from '@/components/place/menu-research-note';
 import { PlaceList } from '@/components/place/place-list';
 import { Button } from '@/components/ui/button';
+import { HeadlinePhone } from '@/components/vendor/direct-order';
 import { HOURS_ID, HowToOrder } from '@/components/vendor/how-to-order';
 import { MenuBrowser } from '@/components/vendor/menu-browser';
 import { CatalogError, place as getPlace, searchPlaces, type PlaceDetail, type PlaceKind } from '@/lib/catalog';
@@ -190,6 +191,7 @@ export default async function PlacePage({ params }: { params: Params }) {
               <span className="text-muted-foreground">en Google Maps</span>
             </p>
           ) : null}
+          {detail.closed === 'permanent' ? null : <HeadlinePhone vendorId={`g${detail.id}`} order={order} />}
         </div>
 
         {detail.closed ? (

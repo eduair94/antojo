@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { appOnlyBrand, cleanWebsite, distanceMeters, fixMojibake, formatPhone, instagramHandle, isMobile, namesMatch, normalizePhone } from '@/lib/contact-match';
+import { headlinePhone, type VendorContact } from '@/lib/contacts';
 
 describe('names', () => {
   it('repairs text read twice and leaves good text alone', () => {
@@ -56,5 +57,20 @@ describe('contacts', () => {
     const brands = [{ brand: 'Starbucks', match: ['starbucks'] }];
     expect(appOnlyBrand('Starbucks Punta Carretas', brands)?.brand).toBe('Starbucks');
     expect(appOnlyBrand('Café Starbuck', brands)).toBeNull();
+  });
+});
+
+describe('headlinePhone', () => {
+  const contact: VendorContact = { branch: 'La Pasiva', osmName: 'La Pasiva', phone: '+59824001234' };
+
+  it("gives the place's own phone", () => {
+    expect(headlinePhone({ kind: 'direct', contact })).toBe('+59824001234');
+  });
+
+  it('gives none for a shared kitchen, a brand sold only through apps or a place without a phone', () => {
+    expect(headlinePhone({ kind: 'direct', contact: { ...contact, host: true } })).toBeNull();
+    expect(headlinePhone({ kind: 'app-only', brand: 'x', note: 'y' })).toBeNull();
+    expect(headlinePhone({ kind: 'direct', contact: { ...contact, phone: undefined } })).toBeNull();
+    expect(headlinePhone(null)).toBeNull();
   });
 });

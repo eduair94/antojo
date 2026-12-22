@@ -47,6 +47,15 @@ interface AppOnlyFile {
   brands: Array<AppOnlyBrand & { note: string }>;
 }
 
+/**
+ * The phone shown beside the name of a place: only the place's own. The phone
+ * of the kitchen a virtual brand works in (`host`) needs the explanation the
+ * "Cómo pedir" card gives, so it stays there.
+ */
+export function headlinePhone(order: DirectOrder): string | null {
+  return order?.kind === 'direct' && !order.contact.host ? (order.contact.phone ?? null) : null;
+}
+
 export type DirectOrder = { kind: 'direct'; contact: VendorContact } | { kind: 'app-only'; brand: string; note: string } | null;
 
 const DIR = join(process.cwd(), 'data');

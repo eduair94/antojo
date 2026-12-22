@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { TrackLink } from '@/components/analytics/track-link';
 import { Notice } from '@/components/layout/page-header';
 import { formatPhone, isMobile } from '@/lib/contact-match';
-import { hasOrderLine, type DirectOrder as DirectOrderInfo } from '@/lib/contacts';
+import { hasOrderLine, headlinePhone, type DirectOrder as DirectOrderInfo } from '@/lib/contacts';
 
 type Channel = 'phone' | 'whatsapp' | 'website' | 'instagram';
 
@@ -19,6 +19,32 @@ function ContactLink({ vendorId, channel, href, icon, children }: { vendorId: st
       {icon}
       {children}
       {external ? <span className="sr-only">(se abre en otra pestaña)</span> : null}
+    </TrackLink>
+  );
+}
+
+function PhoneIcon({ phone }: { phone: string }) {
+  const Icon = isMobile(phone) ? Smartphone : Phone;
+  return <Icon className="size-4 shrink-0" aria-hidden="true" />;
+}
+
+/**
+ * The place's phone under its name. People reach these pages from Google by
+ * the place's name and most leave without a tap (Clarity, 2026-12-21), and on
+ * a phone the number in the "Cómo pedir" card starts below the first screen.
+ */
+export function HeadlinePhone({ vendorId, order }: { vendorId: string; order: DirectOrderInfo }) {
+  const phone = headlinePhone(order);
+  if (!phone) return null;
+  return (
+    <TrackLink
+      href={`tel:${phone}`}
+      event={{ name: 'direct_contact', params: { vendor_id: vendorId, channel: 'phone' } }}
+      className="flex h-10 w-fit items-center gap-1.5 font-medium text-primary underline underline-offset-4"
+    >
+      <PhoneIcon phone={phone} />
+      <span className="sr-only">Llamar al</span>
+      <span className="tabular">{formatPhone(phone)}</span>
     </TrackLink>
   );
 }
@@ -43,7 +69,6 @@ export function DirectOrder({ vendorId, order, headingLevel = 2 }: { vendorId: s
   const { contact } = order;
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
   const callable = hasOrderLine(contact);
-  const mobile = contact.phone ? isMobile(contact.phone) : false;
   return (
     <section aria-labelledby="pedir-directo" className="mt-5 rounded-xl border border-primary/25 bg-primary/5 p-4">
       <Heading id="pedir-directo" className="font-heading text-lg font-bold">
@@ -54,12 +79,7 @@ export function DirectOrder({ vendorId, order, headingLevel = 2 }: { vendorId: s
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         {contact.phone ? (
-          <ContactLink
-            vendorId={vendorId}
-            channel="phone"
-            href={`tel:${contact.phone}`}
-            icon={mobile ? <Smartphone className="size-4" aria-hidden="true" /> : <Phone className="size-4" aria-hidden="true" />}
-          >
+          <ContactLink vendorId={vendorId} channel="phone" href={`tel:${contact.phone}`} icon={<PhoneIcon phone={contact.phone} />}>
             <span className="tabular">{formatPhone(contact.phone)}</span>
           </ContactLink>
         ) : null}
