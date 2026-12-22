@@ -447,6 +447,11 @@ export function priceStats(query: ProductQuery, groupBy: 'none' | 'city' | 'vend
   });
 }
 
+/** Branches of the delivery app whose menu the catalog holds, by name. */
+export function vendorsWithMenu(query: { page?: number; limit?: number } = {}): Promise<Page<Vendor>> {
+  return get('/v1/vendors', { has_menu: true, sort: 'name', page: query.page, limit: query.limit });
+}
+
 export function vendor(id: string): Promise<VendorDetail> {
   return get(`/v1/vendors/${encodeURIComponent(id)}`);
 }
