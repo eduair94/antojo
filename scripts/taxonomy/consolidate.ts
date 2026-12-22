@@ -29,7 +29,7 @@ import { aliasesFromGroups, emptyReviews, mergeComponents, refineNames, signatur
 const CHUNK = 150;
 /** Same-words groups per request. */
 const GROUPS_PER_CALL = 40;
-const CONCURRENCY = 6;
+const CONCURRENCY = 12;
 
 const Answer = z.object({ groups: z.array(z.object({ g: z.number().int(), same: z.array(z.array(z.number().int())) })) });
 const Verdict = z.object({ groups: z.array(z.object({ g: z.number().int(), parts: z.array(z.object({ names: z.array(z.number().int()), best: z.number().int() })) })) });

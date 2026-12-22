@@ -28,6 +28,8 @@ export interface DumpedProduct {
   section: string | null;
   price: number | null;
   image: string | null;
+  /** Read from the restaurant's own menu, not from the delivery app (own-menus.ts). */
+  ownMenu?: true;
 }
 
 /** Loads KEY=VALUE lines from .env.local and .env.taxonomy (git-ignored) without overriding the environment. */

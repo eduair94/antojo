@@ -14,7 +14,7 @@ import { mapLimit, withClaude } from './claude';
 import { DISHES_FILE, SUMMARIES_FILE, readJson, stableJson } from './common';
 
 const BATCH = 40;
-const CONCURRENCY = 4;
+const CONCURRENCY = 12;
 
 const Answer = z.object({ items: z.array(z.object({ i: z.number().int(), summary: z.string() })) });
 

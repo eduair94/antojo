@@ -32,7 +32,7 @@ import { emptyReviews, refineNames, type Aliases, type Reviews } from './refine'
 /** Menu lines shown per item; a dish with more names is sent in several items. */
 const LINES = 12;
 const ITEMS_PER_CALL = 30;
-const CONCURRENCY = 6;
+const CONCURRENCY = 12;
 
 const category = z.enum(CATEGORY_SLUGS as [string, ...string[]]);
 const cuisine = z.enum(CUISINE_SLUGS as [string, ...string[]]);
@@ -50,9 +50,12 @@ const Answer = z.object({
   ),
 });
 
-const SYSTEM = `Revisás el índice de platos de un directorio de comida de Uruguay, armado por una clasificación automática de los productos de las cartas de delivery.
+/** `sellers`: how many places the dump holds, what "3 places sell it" is measured against. */
+const dishSystem = (
+  sellers: number,
+) => `Revisás el índice de platos de un directorio de comida de Uruguay, armado por una clasificación automática de los productos de las cartas de restaurantes (las de delivery y las propias de cada local).
 
-Para cada plato te paso: su nombre, la etiqueta actual (categoría, cocina, rareza), cuántos locales de Uruguay lo venden (de unos 6.000 del catálogo) y líneas reales de las cartas agrupadas bajo ese plato, numeradas (nombre [sección]).
+Para cada plato te paso: su nombre, la etiqueta actual (categoría, cocina, rareza), cuántos locales de Uruguay lo venden (de ${sellers} del catálogo) y líneas reales de las cartas agrupadas bajo ese plato, numeradas (nombre [sección]).
 
 Devolvé la etiqueta correcta del plato:
 ${CATEGORY_GUIDE}
@@ -67,9 +70,11 @@ Y en outliers, las líneas (por su número m) que no son ese plato: pertenecen a
 En drinkType devolvé null. Respondé un item por plato, con el mismo número i.`;
 
 /** The same review for drinks: their own rarity scale and their kind of drink. */
-const DRINK_SYSTEM = `Revisás las bebidas del índice de un directorio de comida de Uruguay, armado por una clasificación automática de los productos de las cartas de delivery.
+const drinkSystem = (
+  sellers: number,
+) => `Revisás las bebidas del índice de un directorio de comida de Uruguay, armado por una clasificación automática de los productos de las cartas de restaurantes (las de delivery y las propias de cada local).
 
-Para cada bebida te paso: su nombre, la etiqueta actual (categoría, cocina, rareza), cuántos locales de Uruguay la venden (de unos 6.000 del catálogo) y líneas reales de las cartas agrupadas bajo ella, numeradas (nombre [sección]).
+Para cada bebida te paso: su nombre, la etiqueta actual (categoría, cocina, rareza), cuántos locales de Uruguay la venden (de ${sellers} del catálogo) y líneas reales de las cartas agrupadas bajo ella, numeradas (nombre [sección]).
 
 Devolvé la etiqueta correcta de la bebida:
 - category: "bebidas" si no tiene alcohol (también la cerveza sin alcohol), "bebidas-alcoholicas" si tiene. Si en realidad no es una bebida (un postre, un helado, un combo), su categoría de comida: ${CATEGORY_GUIDE.slice(2)}
@@ -104,13 +109,13 @@ function describe(item: Item, index: number): string {
 /** Drinks and dishes go in separate requests: each has its own prompt. */
 const isDrinkItem = (item: Item) => isDrinkCategory(item.dish.category);
 
-async function reviewBatch(batch: Item[], reviews: Reviews): Promise<void> {
+async function reviewBatch(batch: Item[], reviews: Reviews, sellers: number): Promise<void> {
   const drinks = isDrinkItem(batch[0]);
   const response = await withClaude((client, model) =>
     client.messages.parse({
       model,
       max_tokens: 16000,
-      system: drinks ? DRINK_SYSTEM : SYSTEM,
+      system: drinks ? drinkSystem(sellers) : dishSystem(sellers),
       output_config: { effort: 'medium', format: zodOutputFormat(Answer) },
       messages: [{ role: 'user', content: `${drinks ? 'Bebidas' : 'Platos'}:\n${batch.map(describe).join('\n')}` }],
     }),
@@ -168,6 +173,7 @@ async function main() {
     if (!known || (!known.section && product.section)) example.set(key, product);
   }
 
+  const sellers = new Set(products.map((product) => product.vendorId)).size;
   const checked = new Set(reviews.checked);
   const items: Item[] = [];
   for (const dish of dishes) {
@@ -187,7 +193,7 @@ async function main() {
   let failed = 0;
   await mapLimit(batches, CONCURRENCY, async (batch) => {
     try {
-      await reviewBatch(batch, reviews);
+      await reviewBatch(batch, reviews, sellers);
     } catch (error) {
       failed++;
       console.warn(`[review] request failed: ${(error as Error).message.slice(0, 160)}`);

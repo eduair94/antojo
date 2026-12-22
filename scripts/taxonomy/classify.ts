@@ -20,7 +20,7 @@ import { CATEGORY_GUIDE, CUISINE_GUIDE, GLOSSARY, RARITY_GUIDE } from './guide';
 import { NAMES_FILE, PRODUCTS_FILE, readJson, stableJson, type DumpedProduct } from './common';
 
 const BATCH = 60;
-const CONCURRENCY = 6;
+const CONCURRENCY = 12;
 
 const Item = z.object({
   i: z.number().int(),
@@ -31,7 +31,7 @@ const Item = z.object({
 });
 const Answer = z.object({ items: z.array(Item) });
 
-const SYSTEM = `Clasificás productos de cartas de restaurantes de Uruguay (delivery). Para cada producto devolvés:
+const SYSTEM = `Clasificás productos de cartas de restaurantes de Uruguay (las de delivery y las propias de cada local). Para cada producto devolvés:
 
 - dish: el nombre genérico del plato en español rioplatense, al nivel en que alguien lo buscaría para comer: sin marca, sin tamaño, sin cantidad, sin "promo", sin nombre del local. Ejemplos: "Milanesa napolitana", "Chivito al pan", "Pizza muzzarella", "Empanada de carne", "Ramen", "Pad thai", "Roll Philadelphia", "Ceviche", "Shawarma de pollo", "Arepa reina pepiada", "Chajá", "Bao de cerdo". Primera letra en mayúscula, el resto en minúscula salvo nombres propios. Usá el mismo nombre para el mismo plato aunque esté escrito distinto. null si no es un plato ni algo de comer o tomar (bolsa, envío, cubiertos, propina, cupón, aderezo suelto sin plato también puede ir con su nombre: "Salsa de ajo").
 ${CATEGORY_GUIDE}

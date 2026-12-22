@@ -39,12 +39,22 @@ function keyIsDead(error: unknown): boolean {
   return false;
 }
 
+/** What this run asked for, printed when it ends: the cost of a step is these tokens at the model's price. */
+const used = { calls: 0, input: 0, output: 0 };
+process.on('exit', () => {
+  if (used.calls > 0) console.log(`[claude] ${used.calls} answers, ${used.input} input tokens, ${used.output} output tokens`);
+});
+
 /** Runs a request with the current key and the model to send; on a dead key moves to the next one. */
-export async function withClaude<T>(work: (client: Anthropic, model: string) => Promise<T>): Promise<T> {
+export async function withClaude<T extends { usage: Anthropic.Usage }>(work: (client: Anthropic, model: string) => Promise<T>): Promise<T> {
   for (const key of keys) {
     if (dead.has(key.label)) continue;
     try {
-      return await withClaudeModel(key.client, MODEL, (model) => work(key.client, model));
+      const answer = await withClaudeModel(key.client, MODEL, (model) => work(key.client, model));
+      used.calls++;
+      used.input += answer.usage.input_tokens;
+      used.output += answer.usage.output_tokens;
+      return answer;
     } catch (error) {
       if (!keyIsDead(error)) throw error;
       if (!dead.has(key.label)) console.warn(`[claude] key "${key.label}" unusable (${(error as Error).message.slice(0, 80)}), skipping it`);

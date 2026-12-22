@@ -151,7 +151,8 @@ async function main() {
 
   const byPhoto = new Map<string, PhotoTask>();
   for (const product of products) {
-    if (!product.image) continue;
+    // Photos of restaurants' own sites have no stable id: two sites can both have a "muzza.jpg".
+    if (!product.image || product.ownMenu) continue;
     const id = photoId(product.image);
     if (!id || photos[id] || (only && !only.has(id))) continue;
     const task = byPhoto.get(id) ?? { id, url: product.image, names: [], dish: names[productKey(product.name)]?.dish ?? null };
