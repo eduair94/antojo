@@ -136,10 +136,28 @@ export interface PlaceProduct {
   previousPrice: number | null;
 }
 
+/** One difference between two readings of a restaurant's own menu. */
+export interface PlaceMenuChange {
+  kind: 'price' | 'added' | 'removed';
+  at: string;
+  previousObservedAt: string | null;
+  product: { id: string; name: string; section: string | null };
+  currency: 'UYU' | 'USD';
+  /** Null when the dish left the menu. */
+  price: number | null;
+  /** Null when the dish is new. */
+  previousPrice: number | null;
+  changePct: number | null;
+}
+
 export interface PlaceMenu {
   url: string | null;
   checkedAt: string | null;
+  /** When the place published the pictures the menu was read from (Instagram only). */
+  publishedAt?: string | null;
   items: PlaceProduct[];
+  /** Newest first, the last 100. */
+  changes?: PlaceMenuChange[];
 }
 
 export interface PlaceProductHit {

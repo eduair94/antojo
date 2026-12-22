@@ -51,6 +51,21 @@ export function monthYear(iso: string | null | undefined): string {
   return new Date(iso).toLocaleDateString('es-UY', { month: 'short', year: 'numeric', timeZone: 'America/Montevideo' }).replace('.', '');
 }
 
+/** "17 dic 2026": a day, on Uruguay's clock. */
+export function shortDate(iso: string): string {
+  return `${new Date(iso).toLocaleDateString('es-UY', { day: 'numeric', timeZone: 'America/Montevideo' })} ${monthYear(iso)}`;
+}
+
+/**
+ * When two readings were made: "en jul 2022" and "en dic 2026", or the days
+ * ("el 17 dic 2026", "el 22 dic 2026") when both fall in the same month.
+ */
+export function readingDates(before: string | null | undefined, after: string): { before: string | null; after: string } {
+  if (!before) return { before: null, after: `en ${monthYear(after)}` };
+  if (monthYear(before) === monthYear(after)) return { before: `el ${shortDate(before)}`, after: `el ${shortDate(after)}` };
+  return { before: `en ${monthYear(before)}`, after: `en ${monthYear(after)}` };
+}
+
 const CITY_NAMES: Record<string, string> = {
   montevideo: 'Montevideo',
   'ciudad-de-la-costa': 'Ciudad de la Costa',

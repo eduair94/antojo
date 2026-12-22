@@ -4,6 +4,7 @@
  * from. Pure, tested in tests/menu-research.test.ts.
  */
 import type { MenuResearch, MenuResearchSource, PlaceMenu } from './catalog';
+import { monthYear } from './format';
 
 function host(url: string): string {
   try {
@@ -86,11 +87,11 @@ export function menuFromPictures(menu: Pick<PlaceMenu, 'url' | 'items'>): boolea
 }
 
 /** Where the menu shown on the page came from, for its lede. */
-export function menuSourceText(menu: Pick<PlaceMenu, 'url' | 'items'>): string {
+export function menuSourceText(menu: Pick<PlaceMenu, 'url' | 'items' | 'publishedAt'>): string {
   if (!menu.url) return 'Del propio local';
   if (/(^|\.)instagram\.com$/.test(host(menu.url))) {
     const handle = instagramHandle(menu.url);
-    return `De las fotos de su Instagram${handle ? ` (@${handle})` : ''}`;
+    return `De las fotos de su Instagram${handle ? ` (@${handle})` : ''}${menu.publishedAt ? `, publicadas en ${monthYear(menu.publishedAt)}` : ''}`;
   }
   return menuFromPictures(menu) ? 'De la carta escaneada del propio local' : 'Del sitio del propio local';
 }

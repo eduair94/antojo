@@ -7,6 +7,7 @@ import { TrackLink } from '@/components/analytics/track-link';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { JsonLd } from '@/components/layout/json-ld';
 import { Notice, SectionHeading } from '@/components/layout/page-header';
+import { MenuHistoryList } from '@/components/place/menu-history';
 import { MenuResearchNote } from '@/components/place/menu-research-note';
 import { PlaceList } from '@/components/place/place-list';
 import { Button } from '@/components/ui/button';
@@ -19,6 +20,7 @@ import { attempt } from '@/lib/data';
 import { deliveryArea, googleHandover, type Handover } from '@/lib/delivery';
 import { cityName, count, seen } from '@/lib/format';
 import { bySection } from '@/lib/menu';
+import { menuHistory, menuHistoryLede } from '@/lib/menu-history';
 import { menuFromPictures, menuSearchLede, menuSourceText } from '@/lib/menu-research';
 import { weeklyHours } from '@/lib/opening';
 import { hoursRows, kindInfo, placeIdFromSlug, placePath } from '@/lib/places';
@@ -137,6 +139,7 @@ export default async function PlacePage({ params }: { params: Params }) {
   const kind = kindInfo(detail.kind);
   const menu = detail.menu ?? null;
   const sections = menu ? bySection(menu.items) : [];
+  const history = menuHistory(menu?.changes);
 
   return (
     <>
@@ -316,6 +319,13 @@ export default async function PlacePage({ params }: { params: Params }) {
           <SectionHeading id="carta" title="Carta" lede={menuSearchLede(detail.menuResearch, seen(detail.menuResearch.checkedAt).replace('visto ', ''))} />
           <MenuResearchNote research={detail.menuResearch} placeId={detail.id} />
           <p className="mt-3 text-sm text-muted-foreground">Mientras tanto, pedile la carta por teléfono o WhatsApp. La volvemos a buscar cada tanto.</p>
+        </section>
+      ) : null}
+
+      {history ? (
+        <section aria-labelledby="cambios" className="mb-10">
+          <SectionHeading id="cambios" title="Cambios de la carta" lede={`${menuHistoryLede(history)} Volvemos a leer la carta cada tanto y guardamos cada cambio.`} />
+          <MenuHistoryList history={history} />
         </section>
       ) : null}
 

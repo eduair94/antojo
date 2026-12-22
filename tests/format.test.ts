@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { perUnit, thumbnail } from '@/lib/format';
+import { perUnit, readingDates, thumbnail } from '@/lib/format';
 
 describe('perUnit', () => {
   it('is empty for single items', () => {
@@ -34,5 +34,13 @@ describe('thumbnail', () => {
   it('leaves local paths and plain-http URLs alone', () => {
     expect(thumbnail('/platos/ramen.webp', 160)).toBe('/platos/ramen.webp');
     expect(thumbnail('http://example.com/a.jpg', 160)).toBe('http://example.com/a.jpg');
+  });
+});
+
+describe('readingDates', () => {
+  it('uses months, and days when both readings fall in the same month', () => {
+    expect(readingDates('2022-07-10T12:00:00Z', '2026-12-10T12:00:00Z')).toEqual({ before: 'en jul 2022', after: 'en dic 2026' });
+    expect(readingDates('2026-12-17T18:47:00Z', '2026-12-22T18:26:00Z')).toEqual({ before: 'el 17 dic 2026', after: 'el 22 dic 2026' });
+    expect(readingDates(null, '2026-12-10T12:00:00Z')).toEqual({ before: null, after: 'en dic 2026' });
   });
 });

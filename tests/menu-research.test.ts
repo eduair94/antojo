@@ -61,6 +61,9 @@ describe('menu source', () => {
 
   it('says where the menu came from', () => {
     expect(menuSourceText({ url: 'https://www.instagram.com/nostre_mamme/', items: [item(false)] })).toBe('De las fotos de su Instagram (@nostre_mamme)');
+    expect(menuSourceText({ url: 'https://www.instagram.com/nostre_mamme/', items: [item(false)], publishedAt: '2026-07-25T12:00:00.000Z' })).toBe(
+      'De las fotos de su Instagram (@nostre_mamme), publicadas en jul 2026',
+    );
     expect(menuSourceText({ url: 'https://lagruta.uy/carta.pdf', items: [item(false)] })).toBe('De la carta escaneada del propio local');
     expect(menuSourceText({ url: 'https://lagruta.uy/carta', items: [item(true)] })).toBe('Del sitio del propio local');
   });
