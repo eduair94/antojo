@@ -1,6 +1,6 @@
 'use client';
 
-import { SlidersHorizontal, X } from 'lucide-react';
+import { Bike, SlidersHorizontal, Store, X } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import { useEffect, useId, useMemo, useState } from 'react';
@@ -12,15 +12,18 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import {
   EMPTY_FILTERS,
+  EXPLORER_CHANNELS,
   EXPLORER_KINDS,
   EXPLORER_RARITIES,
   EXPLORER_SORTS,
   activeExplorerCount,
   advancedExplorerCount,
+  channelChoices,
   explorerQuery,
   facetValues,
   filterDishes,
   parseExplorer,
+  type ExplorerChannel,
   type ExplorerDish,
   type ExplorerFilters,
   type ExplorerKind,
@@ -35,6 +38,9 @@ import { cn } from '@/lib/utils';
 import { DishCard } from './dish-card';
 
 const PAGE = 24;
+
+/** Same icons as on the cards (DishChannels). */
+const CHANNEL_ICON: Record<ExplorerChannel, typeof Bike> = { delivery: Bike, fuera: Store };
 
 type Facet = 'cocina' | 'cat' | 'rareza' | 'bebida';
 
@@ -57,9 +63,10 @@ function Pill({ active, onClick, children }: { active: boolean; onClick: () => v
 /**
  * A long dish list with filters, for pages that already hold every dish
  * (exotic, a category, a cuisine, the drinks). Dishes or drinks (when the
- * list holds both), kind of drink (when it holds drinks), cuisine, rarity and
- * order are always in view; kind of drink, cuisine and type of food take
- * several values each, folded in one list (`MultiSelect`); type of food, diet, price and photo wait behind
+ * list holds both), kind of drink (when it holds drinks), cuisine, rarity,
+ * how to get it (delivered, off PedidosYa) and order are always in view; kind
+ * of drink, cuisine and type of food take several values each, folded in one
+ * list (`MultiSelect`); type of food, diet, price and photo wait behind
  * "Filtros avanzados".
  * The server renders the first cards of the unfiltered list (indexable,
  * works without JavaScript); filters run in the browser and mirror into the
@@ -118,6 +125,7 @@ export function DishExplorer({
   const showDrinkTypes = !hide.includes('bebida') && drinkTypes.length > 1 && filters.que !== 'platos';
   const showCuisines = !hide.includes('cocina') && cuisines.length > 1 && filters.que !== 'bebidas';
   const rarities = useMemo(() => (Object.keys(EXPLORER_RARITIES) as ExplorerRarity[]).filter((value) => dishes.some((dish) => dish.rarity === Number(value))), [dishes]);
+  const channels = useMemo(() => channelChoices(dishes), [dishes]);
 
   const update = (patch: Partial<ExplorerFilters>) => {
     setFilters((current) => ({ ...current, ...patch }));
@@ -187,6 +195,20 @@ export function DishExplorer({
               </Pill>
             ))}
           </CollapsibleRow>
+        ) : null}
+
+        {channels.length > 0 ? (
+          <div role="group" aria-label="Cómo pedirlo" className="flex flex-wrap gap-2">
+            {channels.map((value) => {
+              const Icon = CHANNEL_ICON[value];
+              return (
+                <Pill key={value} active={filters.pedir === value} onClick={() => update({ pedir: filters.pedir === value ? undefined : value })}>
+                  <Icon className="size-4" aria-hidden="true" />
+                  {EXPLORER_CHANNELS[value]}
+                </Pill>
+              );
+            })}
+          </div>
         ) : null}
 
         {showDrinkTypes || showCuisines ? (

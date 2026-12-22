@@ -3,6 +3,7 @@ import {
   EMPTY_FILTERS,
   activeExplorerCount,
   advancedExplorerCount,
+  channelChoices,
   explorerQuery,
   facetValues,
   filterDishes,
@@ -41,7 +42,18 @@ const LIST = [
 describe('parseExplorer / explorerQuery', () => {
   it('reads known values, drops unknown ones and writes a stable query', () => {
     const filters = parseExplorer(new URLSearchParams('cocina=peruana&rareza=9&max=600.4&foto=1&orden=precio&cat=nada'));
-    expect(filters).toEqual({ que: undefined, bebida: [], cocina: ['peruana'], cat: [], rareza: undefined, dieta: undefined, max: 600, foto: true, orden: 'precio' });
+    expect(filters).toEqual({
+      que: undefined,
+      bebida: [],
+      cocina: ['peruana'],
+      cat: [],
+      rareza: undefined,
+      pedir: undefined,
+      dieta: undefined,
+      max: 600,
+      foto: true,
+      orden: 'precio',
+    });
     expect(explorerQuery(filters)).toBe('cocina=peruana&max=600&orden=precio&foto=1');
     expect(explorerQuery({ foto: false })).toBe('');
   });
@@ -69,6 +81,30 @@ describe('filterDishes', () => {
   it('does not reorder the input list', () => {
     filterDishes(LIST, f({ foto: false, orden: 'nombre' }), 'lugares');
     expect(LIST.map((d) => d.slug)).toEqual(['ceviche', 'ramen', 'bao']);
+  });
+});
+
+describe('how to get it', () => {
+  const OWN = dish('bibimbap', { appVendors: 0, delivers: null });
+  const PICKUP = dish('sushi', { delivers: false });
+
+  it('keeps what somebody delivers, or what is off PedidosYa', () => {
+    expect(filterDishes([...LIST, OWN, PICKUP], f({ pedir: 'delivery' }), 'lugares').map((d) => d.slug)).toEqual(['ramen', 'bao', 'ceviche']);
+    expect(filterDishes([...LIST, OWN, PICKUP], f({ pedir: 'fuera' }), 'lugares').map((d) => d.slug)).toEqual(['bibimbap']);
+  });
+
+  it('goes in the link and counts as a filter in view', () => {
+    const filters = parseExplorer(new URLSearchParams('pedir=fuera&rareza=3'));
+    expect(explorerQuery(filters)).toBe('rareza=3&pedir=fuera');
+    expect(activeExplorerCount(filters)).toBe(2);
+    expect(advancedExplorerCount(filters)).toBe(0);
+    expect(parseExplorer(new URLSearchParams('pedir=paloma')).pedir).toBeUndefined();
+  });
+
+  it('offers only the choices that change the list', () => {
+    expect(channelChoices(LIST)).toEqual([]);
+    expect(channelChoices([...LIST, OWN])).toEqual(['delivery', 'fuera']);
+    expect(channelChoices([...LIST, PICKUP])).toEqual(['delivery']);
   });
 });
 
