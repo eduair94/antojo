@@ -31,7 +31,7 @@ export default function ExoticPage() {
       />
       <PageHeader
         title="Exóticos y poco comunes"
-        lede="Leímos miles de cartas y clasificamos cada plato y cada bebida. Estos son los que casi nadie vende en Uruguay: buenos para salir de la milanesa y la Coca."
+        lede="Leímos miles de cartas, las de PedidosYa y las que los locales publican en su web o su Instagram, y clasificamos cada plato y cada bebida. Estos son los que casi nadie vende en Uruguay: buenos para salir de la milanesa y la Coca."
       />
 
       {rare.length === 0 ? (

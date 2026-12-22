@@ -7,6 +7,7 @@ import { SectionHeading } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { dishOffers, dishRows } from '@/lib/data';
 import { dishShareImage, getDish, movedDishPath } from '@/lib/dish';
+import { dishNumbers } from '@/lib/dish-places';
 import { count, price } from '@/lib/format';
 import { keepLastGood } from '@/lib/keep-last-good';
 import { montevideoBarrios, zoneBySlug, zoneLabel, zoneLocation, zonePath, zoneSlug } from '@/lib/location';
@@ -29,22 +30,21 @@ async function resolve(params: Params) {
   const zone = dish ? await zoneBySlug(zona) : undefined;
   if (!dish || !zone) return null;
   const location = zoneLocation(zone);
-  const offers = await dishOffers(dish, location);
-  return { dish, zone, location, offers };
+  const [offers, rows] = await Promise.all([dishOffers(dish, location), dishRows(dish, location)]);
+  return { dish, zone, offers, rows };
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const found = await resolve(params);
   if (!found) return {};
-  const { dish, zone, offers } = found;
-  const summary = offers.ok ? offers.value.summary : null;
-  const places = summary?.vendors ?? 0;
+  const { dish, zone, offers, rows } = found;
+  const { places, from } = dishNumbers(offers.ok ? offers.value.summary : null, rows);
   const image = dishShareImage(dish);
   return {
     title: `${dish.name} en ${zone.name}: dónde comer y precios`,
     description:
       places > 0
-        ? `${count(places)} ${places === 1 ? 'lugar vende' : 'lugares venden'} ${dish.name.toLowerCase()} en ${zoneLabel(zone)}, desde ${price(summary?.min)}. Ordenado por precio.`
+        ? `${count(places)} ${places === 1 ? 'lugar vende' : 'lugares venden'} ${dish.name.toLowerCase()} en ${zoneLabel(zone)}, desde ${price(from)}. Ordenado por precio.`
         : `Dónde comer ${dish.name.toLowerCase()} en ${zoneLabel(zone)}.`,
     alternates: { canonical: `/plato/${dish.slug}/${zoneSlug(zone)}` },
     robots: places >= MIN_PLACES ? undefined : { index: false, follow: true },
@@ -60,9 +60,8 @@ export default async function DishInZonePage({ params }: { params: Params }) {
     if (moved) permanentRedirect(moved);
     notFound();
   }
-  const { dish, zone, location, offers } = found;
+  const { dish, zone, offers, rows } = found;
   keepLastGood(offers);
-  const rows = await dishRows(dish, location);
   const path = `/plato/${dish.slug}/${zoneSlug(zone)}`;
   const isBarrio = zone.kind !== 'city';
   const scope = isBarrio ? `a 2 km de ${zone.name}` : `en ${zone.name}`;

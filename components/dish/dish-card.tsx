@@ -36,6 +36,7 @@ export function DishCard({ dish, href, headingLevel: Heading = 'h3', priority = 
             src={thumbnail(photo, 320)}
             alt=""
             loading={priority ? 'eager' : 'lazy'}
+            referrerPolicy="no-referrer"
             className="size-full object-cover transition-transform duration-300 group-hover/card:scale-105"
           />
         ) : (

@@ -1,0 +1,37 @@
+import { describe, expect, it } from 'vitest';
+import { buildIndex } from '../scripts/taxonomy/build-index';
+import type { DumpedProduct } from '../scripts/taxonomy/common';
+import { ownMenuProducts, type OwnMenuItem } from '../scripts/taxonomy/own-menus';
+import { hasPage } from '@/lib/taxonomy/schema';
+
+const item = (name: string, places: Partial<OwnMenuItem['places'][number]>[], product: Partial<OwnMenuItem['product']> = {}): OwnMenuItem => ({
+  product: { id: name, name, description: null, section: null, price: 500, currency: 'UYU', image: null, ...product },
+  places: places.map((place, index) => ({ id: String(index + 1), city: 'montevideo', vendorIds: [], closed: null, ...place })),
+});
+const app = (vendorId: string, name: string): DumpedProduct => ({ id: name, vendorId, city: 'montevideo', name, description: null, section: null, price: 450, image: null });
+
+describe('own menus in the taxonomy', () => {
+  it('adds every open place that shares the menu, off the app under its own id', () => {
+    const rows = ownMenuProducts([item('Dorayaki', [{ id: '9' }, { id: '10', city: 'maldonado' }, { id: '11', closed: 'permanent' }])], []);
+    expect(rows.map((row) => [row.vendorId, row.city, row.price, row.ownMenu])).toEqual([
+      ['carta:9', 'montevideo', 500, true],
+      ['carta:10', 'maldonado', 500, true],
+    ]);
+  });
+
+  it('adds to a place on the app only what its app menu does not list', () => {
+    const rows = ownMenuProducts([item('Bibimbap', [{ vendorIds: ['v1', 'v2'] }]), item('Ramén', [{ vendorIds: ['v1', 'v2'] }])], [app('v2', 'Ramen')]);
+    expect(rows.map((row) => [row.name, row.vendorId])).toEqual([['Bibimbap', 'v1']]);
+  });
+
+  it('keeps a dollar price out of the peso numbers', () => {
+    expect(ownMenuProducts([item('Pulpo', [{}], { price: 25, currency: 'USD' })], [])[0].price).toBeNull();
+  });
+
+  it('gives a rare dish only an own menu sells its page', () => {
+    const products = ownMenuProducts([item('Shio pan', [{ id: '9' }])], []);
+    const [dish] = buildIndex(products, { 'shio pan': { dish: 'Shio pan', category: 'panaderia', cuisine: 'japonesa', rarity: 3 } }, {});
+    expect(dish).toMatchObject({ slug: 'shio-pan', vendors: 1, rarity: 3, min: 500 });
+    expect(hasPage(dish)).toBe(true);
+  });
+});

@@ -17,6 +17,7 @@ import {
 import { acceptsDirectOrders, phoneSearch } from './contacts';
 import { appHandover } from './delivery';
 import { productIsDish, type Dish } from './dish';
+import { linesOffApp } from './dish-places';
 import type { MenuLine } from './dish-rule';
 import { lineOrder as catalogOrder, mergeLines } from './line-order';
 import type { OfferRow } from './offer-table';
@@ -90,34 +91,48 @@ function onePerVendor(lines: ProductHit[]): ProductHit[] {
   return lines.filter((hit) => !vendors.has(hit.vendor.id) && vendors.add(hit.vendor.id));
 }
 
+/** Every app line of a dish the page budget allows, and whether that was all of them. */
+interface DishReading {
+  lines: ProductHit[];
+  complete: boolean;
+}
+
 /**
  * Every line of a dish in a location: up to five per place (sizes and
  * variants), from each of the dish's searches, without repeats, cheapest
  * first. Each search reads its first page; the pages left go to the searches
  * that have more. This is what the dish page's table lists.
  */
-export const dishLines = cache(async (dish: Dish, location: Location): Promise<Result<ProductHit[]>> =>
+const readDish = cache(async (dish: Dish, location: Location): Promise<Result<DishReading>> =>
   attempt(async () => {
     const sort = dish.byUnit ? 'unit_price_asc' : 'price_asc';
     const read = (q: string, page: number) => searchProducts({ ...dishFilters(dish, location, q), perVendor: LINES_PER_VENDOR, sort, limit: OFFER_POOL, page });
     const firsts = await Promise.all(dish.queries.map((q) => read(q, 1)));
     const items = firsts.flatMap((search) => search.items);
     let budget = MAX_LINE_PAGES - firsts.length;
+    let complete = true;
     for (const [index, first] of firsts.entries()) {
       let last = first;
       for (let page = 2; budget > 0 && last.items.length === OFFER_POOL; page++, budget--) {
         last = await read(dish.queries[index], page);
         items.push(...last.items);
       }
+      if (last.items.length === OFFER_POOL) complete = false;
     }
     const keys = new Set<string>();
     const lines = dishHits(dish, items).filter((hit) => {
       const key = `${hit.vendor.id}|${hit.product.id}`;
       return !keys.has(key) && keys.add(key);
     });
-    return lines.sort(lineOrder('price_asc', dish.byUnit));
+    return { lines: lines.sort(lineOrder('price_asc', dish.byUnit)), complete };
   }),
 );
+
+/** The app lines of a dish in a location (see readDish). */
+export async function dishLines(dish: Dish, location: Location): Promise<Result<ProductHit[]>> {
+  const reading = await readDish(dish, location);
+  return reading.ok ? { ok: true, value: reading.value.lines } : reading;
+}
 
 /**
  * Places that sell a dish in a location, one row each. Curated dishes keep
@@ -203,16 +218,19 @@ export async function cartaLines(query: Omit<PlaceProductQuery, 'page' | 'limit'
 }
 
 /**
- * The dish on the own menus of places that are NOT on the delivery app (the
- * ones on it are already rows, with both prices). Read with the dish's first
- * search, like the map does. A failure is no rows, not an error: the app
- * rows still make the page.
+ * The dish on places' own menus, on the delivery app or not, from each of
+ * the dish's searches (the first one read deeper). A failure is no rows, not
+ * an error: the app rows still make the page.
  */
 export const dishCartaLines = cache(async (dish: Dish, location: Location): Promise<PlaceProductHit[]> => {
   try {
-    const lines = await cartaLines({ q: dish.queries[0], match: 'name', exclude: dish.exclude, ...location, sort: 'price_asc' }, CARTA_PAGES);
+    const searches = dish.queries.map((q, index) => cartaLines({ q, match: 'name', exclude: dish.exclude, ...location, sort: 'price_asc' }, index === 0 ? CARTA_PAGES : 1));
+    const lines = (await Promise.all(searches)).flat();
     const seen = new Set<string>();
-    return lines.filter((hit) => cartaIsDish(dish, hit) && hit.place!.vendorIds.length === 0 && !seen.has(hit.product.id) && seen.add(hit.product.id));
+    return lines.filter((hit) => {
+      const key = `${hit.place?.id}|${hit.product.id}`;
+      return cartaIsDish(dish, hit) && !seen.has(key) && seen.add(key);
+    });
   } catch (error) {
     console.error('[catalog] own menus:', error instanceof Error ? error.message : JSON.stringify(error));
     return [];
@@ -222,12 +240,14 @@ export const dishCartaLines = cache(async (dish: Dish, location: Location): Prom
 /**
  * The table of a dish page: every app line of the dish (dishLines; the
  * one-per-place offers when that read fails) with the price on the place's
- * own menu when it lists the same line, plus the lines of places off the app.
+ * own menu when it lists the same line, plus the own-menu lines of places
+ * whose app menu does not show the dish or that are not on the app.
  */
 export const dishRows = cache(async (dish: Dish, location: Location): Promise<OfferRow[]> => {
-  const [lines, offers, own, carta] = await Promise.all([dishLines(dish, location), dishOffers(dish, location), ownMenus(), dishCartaLines(dish, location)]);
-  const app = lines.ok ? lines.value : offers.ok ? offers.value.hits : [];
-  return [...offerRows(app, own), ...cartaRows(carta)];
+  const [reading, offers, own, carta] = await Promise.all([readDish(dish, location), dishOffers(dish, location), ownMenus(), dishCartaLines(dish, location)]);
+  const app = reading.ok ? reading.value.lines : offers.ok ? offers.value.hits : [];
+  const sellers = new Set(app.map((hit) => hit.vendor.id));
+  return [...offerRows(app, own), ...cartaRows(linesOffApp(carta, sellers, reading.ok && reading.value.complete))];
 });
 
 /** A row's photo and what the photo model saw in it: a logo or a picture without food does not count as the line's photo. */
@@ -270,9 +290,9 @@ export function offerRows(lines: ProductHit[], own?: OwnMenus): OfferRow[] {
 }
 
 /**
- * Rows for lines of places' own menus. No source says whether such a place
- * delivers (Google lists no services for them), so `delivers` stays null;
- * a phone is a way to ask and to order.
+ * Rows for lines of places' own menus. No source says whether the place
+ * delivers what is only there, so `delivers` stays null; a phone is a way to
+ * ask and to order.
  */
 export function cartaRows(lines: PlaceProductHit[]): OfferRow[] {
   return lines.flatMap(({ product, place }) =>
@@ -281,6 +301,7 @@ export function cartaRows(lines: PlaceProductHit[]): OfferRow[] {
           {
             key: `carta-${place.id}-${product.id}`,
             source: 'carta' as const,
+            ...(place.vendorIds.length > 0 ? { onApp: true as const } : {}),
             href: `${placePath(place)}#carta`,
             vendorId: `carta:${place.id}`,
             vendor: place.name,

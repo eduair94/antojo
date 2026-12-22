@@ -1,19 +1,10 @@
 import 'server-only';
-import {
-  place as readPlace,
-  searchPlaceProducts,
-  searchPlaces,
-  searchProducts,
-  vendor as readVendor,
-  type Place,
-  type PlaceProductHit,
-  type ProductHit,
-  type ProductQuery,
-} from './catalog';
+import { place as readPlace, searchPlaces, searchProducts, vendor as readVendor, type Place, type ProductHit, type ProductQuery } from './catalog';
 import { acceptsDirectOrders, phoneSearch } from './contacts';
-import { attempt, cartaIsDish, menuLine, onlyPriced, type Result } from './data';
+import { attempt, cartaIsDish, cartaLines, menuLine, onlyPriced, type Result } from './data';
 import { dishPath } from './dish-path';
 import { getDish, getDrink, productIsDish, type Dish } from './dish';
+import { linesOffApp } from './dish-places';
 import { limitConcurrency } from './limit';
 import { HOURS_BATCH, pinsFromHits, pinsFromPlaces, type MapPin, type MapState } from './map';
 import { weeklyHours, type Interval } from './opening';
@@ -29,8 +20,6 @@ import { kindInfo, placePath } from './places';
  */
 const PAGE_SIZE = 100;
 const MAX_PAGES = 4;
-/** Own-site menus (dine-in) around the point: far fewer than app lines (69 milanesa lines in 3 km). */
-const CARTA_LIMIT = 50;
 
 export interface MapDish {
   slug: string;
@@ -113,13 +102,17 @@ export async function mapPins(state: MapState): Promise<Result<MapResult>> {
     const [lines, own, carta] = await Promise.all([
       readLines(queries),
       ownMenus(),
-      searchPlaceProducts({ q: words[0], match: 'name', exclude: dish?.exclude, ...location, sort: 'price_asc', limit: CARTA_LIMIT }).catch(() => ({
-        items: [] as PlaceProductHit[],
-      })),
+      // The first page of each search of own menus: far fewer lines than the app's (69 of milanesa in 3 km).
+      Promise.all(words.map((q) => cartaLines({ q, match: 'name', exclude: dish?.exclude, ...location, sort: 'price_asc' }))).catch(() => []),
     ]);
     const isDrinkSearch = dish ? dish.drinkType !== null : true;
     const hits = onlyPriced(lines.items, { drinks: isDrinkSearch }).filter((hit) => !dish || productIsDish(dish, menuLine(hit)));
-    const placeHits = carta.items.filter((hit) => cartaIsDish(dish, hit));
+    const sellers = new Set(hits.map((hit) => hit.vendor.id));
+    const placeHits = linesOffApp(
+      carta.flat().filter((hit) => cartaIsDish(dish, hit)),
+      sellers,
+      !lines.truncated,
+    );
     const pins = pinsFromHits(hits, placeHits, {
       direct: acceptsDirectOrders,
       noPhone: (vendor) => Boolean(phoneSearch(vendor)),

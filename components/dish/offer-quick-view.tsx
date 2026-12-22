@@ -70,7 +70,11 @@ export function OfferQuickView({
   const label = noun === 'lugar' ? 'Lugar' : 'Opción';
   const onOwnMenu = row.source === 'carta';
   // The meta row already says "Delivery" or "Solo retiro"; only the unknown case needs the longer words.
-  const delivery = onOwnMenu ? 'No está en PedidosYa y no sabemos si hace envíos: preguntalo al llamar' : null;
+  const delivery = !onOwnMenu
+    ? null
+    : row.onApp
+      ? 'Lo leímos en su propia carta. El local también está en PedidosYa: preguntale si lo manda'
+      : 'No está en PedidosYa y no sabemos si hace envíos: preguntalo al llamar';
 
   return (
     <Dialog open={shown} onOpenChange={(next) => (next ? null : onClose())}>
@@ -143,7 +147,7 @@ export function OfferQuickView({
               <ul className="flex flex-col gap-1.5">
                 <li className="flex items-center gap-1.5" suppressHydrationWarning>
                   <Clock className="size-4 shrink-0" aria-hidden="true" />
-                  Precio {seen(row.observedAt)} en {onOwnMenu ? 'la carta de su sitio, por lo general para comer ahí' : 'la carta online'}
+                  Precio {seen(row.observedAt)} en {onOwnMenu ? 'su propia carta, por lo general para comer ahí' : 'la carta online'}
                 </li>
                 {delivery ? (
                   <li className="flex items-start gap-1.5">

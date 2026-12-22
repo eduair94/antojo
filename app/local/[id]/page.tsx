@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { ExternalLink, Star } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache, type ReactNode } from 'react';
@@ -10,7 +9,10 @@ import { PhotoStrip } from '@/components/dish/photo-strip';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { JsonLd } from '@/components/layout/json-ld';
 import { Notice, SectionHeading } from '@/components/layout/page-header';
+import { MenuProfile } from '@/components/place/menu-profile';
+import { PlaceLogo } from '@/components/place/place-logo';
 import { Button } from '@/components/ui/button';
+import { ClientReviews } from '@/components/vendor/client-reviews';
 import { HeadlinePhone } from '@/components/vendor/direct-order';
 import { HOURS_ID, HowToOrder } from '@/components/vendor/how-to-order';
 import { MenuBrowser } from '@/components/vendor/menu-browser';
@@ -18,9 +20,10 @@ import { CatalogError, fullMenu, vendor, vendorPriceChanges, type VendorDetail }
 import { directOrder, phoneSearch } from '@/lib/contacts';
 import { attempt, comparableChanges } from '@/lib/data';
 import { appHandover, deliveryArea, googleHandover } from '@/lib/delivery';
-import { cityName, count, price, seen, thumbnail, weekdays } from '@/lib/format';
+import { cityName, count, seen, weekdays } from '@/lib/format';
 import { keepLastGood } from '@/lib/keep-last-good';
 import { bySection } from '@/lib/menu';
+import { menuPhotos } from '@/lib/menu-photos';
 import { ownMenuOf } from '@/lib/own-menus';
 import { menuSavings, ownPriceOf } from '@/lib/own-price';
 import { weeklyHours } from '@/lib/opening';
@@ -64,12 +67,6 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
-/** Review dates come as ISO dates or as words relative to when we read them ("Hoy"); only real dates are shown. */
-function reviewDate(value: string | null): string | null {
-  if (!value || !/^\d{4}-\d{2}-\d{2}/.test(value)) return null;
-  return new Date(value).toLocaleDateString('es-UY', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Montevideo' });
-}
-
 function Fact({ label, id, children }: { label: string; id?: string; children: ReactNode }) {
   return (
     <div id={id} className="scroll-mt-24 space-y-0.5">
@@ -94,9 +91,7 @@ export default async function VendorPage({ params }: { params: Params }) {
   const priced = menu.ok ? menu.value.items.filter((item) => item.price != null) : [];
   const sections = bySection(priced, own ? (item) => ownPriceOf(own.prices, item) : undefined);
   const savings = own ? menuSavings(priced.map((item) => ({ price: item.price!, ownPrice: ownPriceOf(own.prices, item) }))) : null;
-  const photos = sections.flatMap(([, items]) =>
-    items.filter((item) => item.image).map((item) => ({ src: item.image!, alt: item.name, title: item.name, detail: price(item.price) })),
-  );
+  const photos = menuPhotos(priced);
   const priceMoves = changes.ok ? comparableChanges(changes.value.items).slice(0, 12) : [];
   const name = detail.name ?? 'Local sin nombre';
   const hours = detail.openingHours.filter((slot) => slot.opens && slot.closes);
@@ -133,16 +128,7 @@ export default async function VendorPage({ params }: { params: Params }) {
 
       <header className="mb-8 rounded-2xl border border-border bg-card p-5 sm:p-6">
         <div className="flex items-start gap-4">
-          {detail.logo ? (
-            <Image
-              src={thumbnail(detail.logo, 88)}
-              alt=""
-              width={72}
-              height={72}
-              unoptimized
-              className="size-16 shrink-0 rounded-xl border border-border object-cover sm:size-[72px]"
-            />
-          ) : null}
+          {detail.logo ? <PlaceLogo src={detail.logo} /> : null}
           <div className="min-w-0 space-y-1">
             <h1 className="text-2xl leading-tight font-extrabold tracking-tight break-words sm:text-3xl">{name}</h1>
             {address ? <p className="text-muted-foreground">{address}</p> : null}
@@ -199,6 +185,13 @@ export default async function VendorPage({ params }: { params: Params }) {
         </dl>
       </header>
 
+      {photos.length > 1 ? (
+        <section aria-labelledby="fotos" className="mb-10">
+          <SectionHeading id="fotos" title="Fotos" lede="Las que el local publica en su carta. Tocá una para verlas una por una." />
+          <PhotoStrip photos={photos} label={`Fotos de ${name}`} context={`vendor-strip:${detail.id}`} />
+        </section>
+      ) : null}
+
       <HowToOrder
         contactId={detail.id}
         name={name}
@@ -222,12 +215,7 @@ export default async function VendorPage({ params }: { params: Params }) {
         }
       />
 
-      {photos.length > 1 ? (
-        <section aria-labelledby="fotos" className="mb-10">
-          <SectionHeading id="fotos" title="Fotos" lede="Las que el local publica en su carta. Tocá una para verlas una por una." />
-          <PhotoStrip photos={photos} label={`Fotos de ${name}`} context={`vendor-strip:${detail.id}`} />
-        </section>
-      ) : null}
+      <MenuProfile lines={priced} name={name} />
 
       <section aria-labelledby="carta" className="mb-10">
         <SectionHeading
@@ -263,19 +251,7 @@ export default async function VendorPage({ params }: { params: Params }) {
         )}
       </section>
 
-      {detail.reviews.length > 0 ? (
-        <section aria-labelledby="opiniones" className="mb-10">
-          <SectionHeading id="opiniones" title="Lo que dicen los clientes" lede="Opiniones publicadas en la app de delivery, sin editar." />
-          <ul className="grid gap-3 md:grid-cols-3">
-            {detail.reviews.slice(0, 3).map((review, index) => (
-              <li key={index} className="rounded-xl border border-border bg-card p-4">
-                <blockquote className="text-pretty">“{review.text}”</blockquote>
-                {reviewDate(review.date) ? <p className="mt-2 text-xs text-muted-foreground">{reviewDate(review.date)}</p> : null}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+      <ClientReviews reviews={detail.reviews} />
 
       {priceMoves.length > 0 ? (
         <section aria-labelledby="cambios" className="mb-10">

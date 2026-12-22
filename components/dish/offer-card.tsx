@@ -55,7 +55,7 @@ export function OfferCard({ row, rank, best, place, onOpen }: { row: OfferRow; r
           <OfferMeta row={row} place={place} className="text-sm" />
           {row.observedAt ? (
             <span className="mt-auto block text-xs text-muted-foreground" suppressHydrationWarning>
-              {seen(row.observedAt).replace(/^visto/, 'Precio visto')} en {row.source === 'carta' ? 'la carta de su sitio' : 'la carta online'}
+              {seen(row.observedAt).replace(/^visto/, 'Precio visto')} en {row.source === 'carta' ? 'su propia carta' : 'la carta online'}
             </span>
           ) : null}
         </span>

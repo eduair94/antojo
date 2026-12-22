@@ -15,7 +15,7 @@ import { CATEGORIES, CUISINES, NON_DISH_CATEGORIES } from './taxonomy/schema';
  * 2026-12-21 against production: four aggregate catalog reads that the API
  * answers in 0.4-0.9 s each (stats, place facets, cities, zones; they run in
  * parallel and share Next's data cache with the other pages) plus the dish
- * index already in memory (7,043 entries, about 0.1 s to load). No call walks
+ * index already in memory (17,104 entries, about 0.2 s to load). No call walks
  * the menus or the places.
  */
 

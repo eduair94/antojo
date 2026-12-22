@@ -6,6 +6,7 @@ import { SectionHeading } from '@/components/layout/page-header';
 import { NATIONWIDE, dishByCity, dishOffers, dishRows } from '@/lib/data';
 import { dishShareImage, getDrink, movedDishPath } from '@/lib/dish';
 import { drinksPath } from '@/lib/dish-path';
+import { dishNumbers } from '@/lib/dish-places';
 import { cityName, count, price } from '@/lib/format';
 import { keepLastGood } from '@/lib/keep-last-good';
 import { DRINK_TYPES } from '@/lib/taxonomy/schema';
@@ -22,9 +23,9 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const drink = getDrink((await params).slug);
   if (!drink) return {};
-  const offers = await dishOffers(drink, NATIONWIDE);
-  const summary = offers.ok ? offers.value.summary : null;
-  const numbers = summary && summary.vendors > 0 ? ` ${count(summary.vendors)} lugares en Uruguay, desde ${price(summary.min)}.` : '';
+  const [offers, rows] = await Promise.all([dishOffers(drink, NATIONWIDE), dishRows(drink, NATIONWIDE)]);
+  const { places, from } = dishNumbers(offers.ok ? offers.value.summary : null, rows);
+  const numbers = places > 0 ? ` ${count(places)} ${places === 1 ? 'lugar' : 'lugares'} en Uruguay, desde ${price(from)}.` : '';
   const image = dishShareImage(drink);
   return {
     title: `${drink.name}: dónde pedir y a qué precio`,

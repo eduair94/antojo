@@ -4,7 +4,8 @@ import { DishView, dishSearchHref } from '@/components/dish/dish-view';
 import { ChipList } from '@/components/layout/chip-list';
 import { SectionHeading } from '@/components/layout/page-header';
 import { NATIONWIDE, dishByCity, dishOffers, dishRows } from '@/lib/data';
-import { curatedDishes, dishShareImage, getDish, getDrink, movedDishPath } from '@/lib/dish';
+import { curatedDishes, dishShareImage, getDish, getDrink, movedDishPath, type Dish } from '@/lib/dish';
+import { dishNumbers } from '@/lib/dish-places';
 import { cityName, count, price } from '@/lib/format';
 import { keepLastGood } from '@/lib/keep-last-good';
 import { montevideoBarrios, zoneSlug } from '@/lib/location';
@@ -20,12 +21,19 @@ export function generateStaticParams() {
 
 type Params = Promise<{ slug: string }>;
 
+/**
+ * Curated dishes are everyday food: Montevideo is the useful default. Rare
+ * dishes are sold in a handful of places, so the whole country is shown.
+ */
+const everyday = (dish: Dish) => dish.curated && dish.rarity < 2;
+
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const dish = getDish((await params).slug);
   if (!dish) return {};
-  const offers = await dishOffers(dish, NATIONWIDE);
-  const summary = offers.ok ? offers.value.summary : null;
-  const numbers = summary && summary.vendors > 0 ? ` ${count(summary.vendors)} lugares en Uruguay, desde ${price(summary.min)}.` : '';
+  // An everyday dish's page reads Montevideo only: its country numbers stay the app's own.
+  const [offers, rows] = await Promise.all([dishOffers(dish, NATIONWIDE), everyday(dish) ? [] : dishRows(dish, NATIONWIDE)]);
+  const { places, from } = dishNumbers(offers.ok ? offers.value.summary : null, rows);
+  const numbers = places > 0 ? ` ${count(places)} ${places === 1 ? 'lugar' : 'lugares'} en Uruguay, desde ${price(from)}.` : '';
   const image = dishShareImage(dish);
   return {
     title: `${dish.name}: dónde comer y a qué precio`,
@@ -45,9 +53,7 @@ export default async function DishPage({ params }: { params: Params }) {
     notFound();
   }
 
-  // Curated dishes are everyday food: Montevideo is the useful default. Rare
-  // dishes are sold in a handful of places, so the whole country is shown.
-  const local = dish.curated && dish.rarity < 2;
+  const local = everyday(dish);
   const scope = local ? 'en Montevideo' : 'en Uruguay';
   const location = local ? MONTEVIDEO : NATIONWIDE;
   const [offers, rows, byCity, barrios] = await Promise.all([dishOffers(dish, location), dishRows(dish, location), dishByCity(dish), local ? montevideoBarrios() : []]);

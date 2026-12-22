@@ -15,11 +15,13 @@ import type { OfferLook } from './photo-insight';
 export interface OfferRow {
   /** Unique per line: vendor and product ids. */
   key: string;
-  /** 'app': a branch on the delivery app. 'carta': a place that is not on it, read from the menu on its own website. */
+  /** 'app': a line of a branch's menu on the delivery app. 'carta': a line of a place's own menu (its website or Instagram) that the app does not have. */
   source: 'app' | 'carta';
+  /** A 'carta' row of a place that is also on the app, whose menu there does not show the dish; absent otherwise. */
+  onApp?: true;
   /** The place's page on this site (/local/… or /restaurante/…). */
   href: string;
-  /** The place: the app branch id, or 'carta:<Google id>' for a place off the app. */
+  /** The place: the app branch id, or 'carta:<Google id>' for a row of its own menu. */
   vendorId: string;
   vendor: string | null;
   product: string;
@@ -43,7 +45,7 @@ export interface OfferRow {
   /** The branch, so the browser can measure it against the visitor's address. */
   lat: number | null;
   lng: number | null;
-  /** True when the app lists a delivery mode, false when pickup only; null when no source says (every place off the app). */
+  /** True when the app lists a delivery mode, false when pickup only; null when no source says (every own-menu row). */
   delivers: boolean | null;
   city: string | null;
   /** The app's rating (0-5), only when it has votes. */

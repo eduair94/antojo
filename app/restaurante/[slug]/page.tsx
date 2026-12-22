@@ -4,22 +4,28 @@ import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { cache, type ReactNode } from 'react';
 import { TrackLink } from '@/components/analytics/track-link';
+import { PhotoStrip } from '@/components/dish/photo-strip';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { JsonLd } from '@/components/layout/json-ld';
 import { Notice, SectionHeading } from '@/components/layout/page-header';
 import { MenuHistoryList } from '@/components/place/menu-history';
 import { MenuResearchNote } from '@/components/place/menu-research-note';
+import { MenuPreview } from '@/components/place/menu-preview';
+import { MenuProfile } from '@/components/place/menu-profile';
 import { PlaceList } from '@/components/place/place-list';
+import { PlaceLogo } from '@/components/place/place-logo';
 import { Button } from '@/components/ui/button';
+import { ClientReviews } from '@/components/vendor/client-reviews';
 import { HeadlinePhone } from '@/components/vendor/direct-order';
 import { HOURS_ID, HowToOrder } from '@/components/vendor/how-to-order';
 import { MenuBrowser } from '@/components/vendor/menu-browser';
-import { CatalogError, place as getPlace, searchPlaces, type PlaceDetail, type PlaceKind } from '@/lib/catalog';
+import { CatalogError, fullMenu, place as getPlace, searchPlaces, vendor, type PlaceDetail, type PlaceKind } from '@/lib/catalog';
 import { placeDirectOrder, placePhoneSearch } from '@/lib/contacts';
 import { attempt } from '@/lib/data';
 import { deliveryArea, googleHandover, type Handover } from '@/lib/delivery';
 import { cityName, count, seen } from '@/lib/format';
 import { bySection } from '@/lib/menu';
+import { menuPhotos } from '@/lib/menu-photos';
 import { menuHistory, menuHistoryLede } from '@/lib/menu-history';
 import { menuFromPictures, menuSearchLede, menuSourceText } from '@/lib/menu-research';
 import { weeklyHours } from '@/lib/opening';
@@ -61,6 +67,14 @@ const loadPlace = cache(async (slug: string): Promise<PlaceDetail | null> => {
     throw error;
   }
 });
+
+/** The place's branch on the delivery app (the first one) and its menu: logo, photos and reviews come from there. */
+async function loadBranch(detail: PlaceDetail) {
+  const id = detail.vendorIds[0];
+  if (!id) return null;
+  const [branch, menu] = await Promise.all([attempt(() => vendor(id)), attempt(() => fullMenu(id))]);
+  return { detail: branch.ok ? branch.value : null, lines: menu.ok ? menu.value.items.filter((item) => item.price != null) : [] };
+}
 
 function cityLabel(detail: PlaceDetail): string {
   return detail.cityName ?? cityName(detail.city);
@@ -131,7 +145,7 @@ export default async function PlacePage({ params }: { params: Params }) {
   // The name in the URL follows the place's current name.
   if (`/restaurante/${slug}` !== path) permanentRedirect(path);
 
-  const nearby = await attempt(() => searchPlaces({ lat: detail.lat, lng: detail.lng, radiusKm: 1, sort: 'distance', limit: 9 }));
+  const [nearby, branch] = await Promise.all([attempt(() => searchPlaces({ lat: detail.lat, lng: detail.lng, radiusKm: 1, sort: 'distance', limit: 9 })), loadBranch(detail)]);
   const neighbours = nearby.ok ? nearby.value.items.filter((item) => item.id !== detail.id).slice(0, 8) : [];
   const city = cityLabel(detail);
   const hours = hoursRows(detail.openingHours);
@@ -140,6 +154,10 @@ export default async function PlacePage({ params }: { params: Params }) {
   const menu = detail.menu ?? null;
   const sections = menu ? bySection(menu.items) : [];
   const history = menuHistory(menu?.changes);
+  const logo = branch?.detail?.logo ?? null;
+  // Its own menu says what it charges at the place; the app's stands in when it publishes none.
+  const lines = menu?.items.length ? menu.items : (branch?.lines ?? []);
+  const photos = menuPhotos([...(menu?.items ?? []), ...(branch?.lines ?? [])]);
 
   return (
     <>
@@ -157,6 +175,8 @@ export default async function PlacePage({ params }: { params: Params }) {
           '@type': SCHEMA_TYPE[detail.kind],
           name: detail.name,
           url: absolute(path),
+          ...(logo ? { logo } : {}),
+          ...(photos.length ? { image: photos.slice(0, 3).map((photo) => photo.src) } : {}),
           ...(detail.phone ? { telephone: detail.phone } : {}),
           address: {
             '@type': 'PostalAddress',
@@ -175,26 +195,29 @@ export default async function PlacePage({ params }: { params: Params }) {
       />
 
       <header className="mb-8 rounded-2xl border border-border bg-card p-5 sm:p-6">
-        <div className="space-y-1">
-          <p className="text-sm font-medium text-primary">{detail.category ?? kind.one}</p>
-          <h1 className="text-2xl leading-tight font-extrabold tracking-tight break-words sm:text-3xl">{detail.name}</h1>
-          {detail.address ? (
-            <p className="flex items-start gap-1.5 text-muted-foreground">
-              <MapPin className="mt-1 size-4 shrink-0" aria-hidden="true" />
-              {detail.address}
-            </p>
-          ) : null}
-          {detail.rating != null ? (
-            <p className="tabular inline-flex items-center gap-1 text-sm">
-              <Star className="size-4 fill-gilt text-gilt" aria-hidden="true" />
-              <span>
-                {detail.rating.toLocaleString('es-UY', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} / 5
-                {detail.ratingCount ? ` · ${count(detail.ratingCount)} opiniones` : ''}
-              </span>
-              <span className="text-muted-foreground">en Google Maps</span>
-            </p>
-          ) : null}
-          {detail.closed === 'permanent' ? null : <HeadlinePhone vendorId={`g${detail.id}`} order={order} />}
+        <div className="flex items-start gap-4">
+          {logo ? <PlaceLogo src={logo} /> : null}
+          <div className="min-w-0 space-y-1">
+            <p className="text-sm font-medium text-primary">{detail.category ?? kind.one}</p>
+            <h1 className="text-2xl leading-tight font-extrabold tracking-tight break-words sm:text-3xl">{detail.name}</h1>
+            {detail.address ? (
+              <p className="flex items-start gap-1.5 text-muted-foreground">
+                <MapPin className="mt-1 size-4 shrink-0" aria-hidden="true" />
+                {detail.address}
+              </p>
+            ) : null}
+            {detail.rating != null ? (
+              <p className="tabular flex flex-wrap items-center gap-x-1 text-sm">
+                <Star className="size-4 fill-gilt text-gilt" aria-hidden="true" />
+                <span>
+                  {detail.rating.toLocaleString('es-UY', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} / 5
+                  {detail.ratingCount ? ` · ${count(detail.ratingCount)} opiniones` : ''}
+                </span>
+                <span className="text-muted-foreground">en Google Maps</span>
+              </p>
+            ) : null}
+            {detail.closed === 'permanent' ? null : <HeadlinePhone vendorId={`g${detail.id}`} order={order} />}
+          </div>
         </div>
 
         {detail.closed ? (
@@ -256,6 +279,13 @@ export default async function PlacePage({ params }: { params: Params }) {
         </p>
       </header>
 
+      {photos.length > 1 ? (
+        <section aria-labelledby="fotos" className="mb-10">
+          <SectionHeading id="fotos" title="Fotos" lede="Las que el local publica en su carta. Tocá una para verlas una por una." />
+          <PhotoStrip photos={photos} label={`Fotos de ${detail.name}`} context={`place-strip:${detail.id}`} />
+        </section>
+      ) : null}
+
       {detail.closed === 'permanent' ? null : (
         <HowToOrder
           contactId={`g${detail.id}`}
@@ -278,6 +308,10 @@ export default async function PlacePage({ params }: { params: Params }) {
           }
         />
       )}
+
+      {branch && !menu?.items.length ? <MenuPreview lines={branch.lines} href={`/local/${detail.vendorIds[0]}#carta`} name={detail.name} /> : null}
+
+      <MenuProfile lines={lines} name={detail.name} />
 
       {menu && sections.length > 0 ? (
         <section aria-labelledby="carta" className="mb-10">
@@ -328,6 +362,8 @@ export default async function PlacePage({ params }: { params: Params }) {
           <MenuHistoryList history={history} />
         </section>
       ) : null}
+
+      <ClientReviews reviews={branch?.detail?.reviews ?? []} />
 
       {neighbours.length > 0 ? (
         <section aria-labelledby="cerca" className="mb-10">

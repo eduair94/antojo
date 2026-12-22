@@ -15,7 +15,7 @@ export function PhotoStrip({ photos, label, context, visible = 6 }: { photos: Ga
             <li key={`${photo.src}-${index}`}>
               <GalleryThumb index={index} label={more ? `+${more}: ver las ${photos.length} fotos` : `Ver foto: ${photo.title}`} className="aspect-square w-full">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={thumbnail(photo.src, 180)} alt="" loading="lazy" className="size-full object-cover" />
+                <img src={thumbnail(photo.src, 180)} alt="" loading="lazy" referrerPolicy="no-referrer" className="size-full object-cover" />
                 {more ? (
                   <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/55 text-sm font-semibold text-white">
                     <Images className="size-5" aria-hidden="true" />+{more}

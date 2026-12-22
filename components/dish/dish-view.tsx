@@ -7,12 +7,12 @@ import { JsonLd } from '@/components/layout/json-ld';
 import { Notice, SectionHeading, Stat } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import type { GalleryPhoto } from '@/components/gallery/photo-gallery';
-import type { PriceSummary, ProductHit } from '@/lib/catalog';
+import type { ProductHit } from '@/lib/catalog';
 import type { DishOffers, Result } from '@/lib/data';
 import { relatedDishes, type Dish } from '@/lib/dish';
+import { dishNumbers } from '@/lib/dish-places';
 import { count, price, seen } from '@/lib/format';
 import type { OfferRow } from '@/lib/offer-table';
-import { lowestPrice } from '@/lib/own-price';
 import { absolute } from '@/lib/site';
 import { drinksPath } from '@/lib/dish-path';
 import { CATEGORIES, DRINK_TYPES } from '@/lib/taxonomy/schema';
@@ -31,7 +31,7 @@ interface Props {
   path: string;
   crumbs: { name: string; href: string }[];
   offers: Result<DishOffers>;
-  /** The table's rows (dishRows): every line of the dish in the place, own-menu prices and places off the app included. */
+  /** The table's rows (dishRows): every line of the dish in the place, own-menu prices and own-menu lines the app lacks included. */
   rows: OfferRow[];
   /** Opens the same search on /buscar with filters. */
   searchHref: string;
@@ -40,8 +40,8 @@ interface Props {
   children?: ReactNode;
 }
 
-/** Photos for the gallery: live rows first (they carry place and price), then the index's photos. */
-function galleryPhotos(dish: Dish, hits: ProductHit[]): GalleryPhoto[] {
+/** Photos for the gallery: live lines first (they carry place and price), the app's and then own menus'; else the index's photos. */
+function galleryPhotos(dish: Dish, hits: ProductHit[], rows: OfferRow[]): GalleryPhoto[] {
   const photos: GalleryPhoto[] = hits
     .filter((hit) => hit.product.image)
     .map((hit) => ({
@@ -50,21 +50,42 @@ function galleryPhotos(dish: Dish, hits: ProductHit[]): GalleryPhoto[] {
       title: hit.product.name,
       detail: [hit.vendor.name, price(hit.product.price), seen(hit.product.observedAt)].filter(Boolean).join(' · '),
     }));
+  for (const row of rows) {
+    if (row.source !== 'carta' || !row.image) continue;
+    photos.push({
+      src: row.image,
+      alt: `${row.product}, foto publicada por ${row.vendor ?? 'el local'}`,
+      title: row.product,
+      detail: [row.vendor, price(row.price), seen(row.observedAt)].filter(Boolean).join(' · '),
+    });
+  }
   if (photos.length === 0) {
     dish.photos.forEach((src, index) => photos.push({ src, alt: `${dish.name}, foto de un local (${index + 1})`, title: dish.name }));
   }
   return photos.slice(0, 24);
 }
 
+interface ListedPlace {
+  name: string;
+  /** Its page on this site. */
+  path: string;
+  street: string | null;
+}
+
+/** The first places of the list, for the page's structured data: the app's, or the own menus' when the app has none. */
+function listedPlaces(hits: ProductHit[], rows: OfferRow[], limit: number): ListedPlace[] {
+  if (hits.length > 0) return hits.slice(0, limit).map(({ vendor }) => ({ name: vendor.name ?? 'Local', path: `/local/${vendor.id}`, street: vendor.address?.street ?? null }));
+  const places = new Map(rows.map((row) => [row.vendorId, { name: row.vendor ?? 'Local', path: row.href.split('#')[0], street: row.street }]));
+  return [...places.values()].slice(0, limit);
+}
+
 /** A dish in one place: what it is, its numbers, real photos, and the places ranked by price. */
 export function DishView({ dish, place, scope, path, crumbs, offers, rows, searchHref, shown = 12, children }: Props) {
-  const hits = offers.ok ? offers.value.hits.slice(0, shown) : [];
-  const summary: PriceSummary | null = offers.ok ? offers.value.summary : null;
-  const photos = galleryPhotos(dish, offers.ok ? offers.value.hits : []);
-  // The header counts what the table lists: places off the app add to the app's count, and "Desde" is the lowest price shown.
-  const offApp = new Set(rows.filter((row) => row.source === 'carta').map((row) => row.vendorId)).size;
-  const places = (summary?.vendors ?? 0) + offApp;
-  const from = rows.reduce<number | null>((lowest, row) => (lowest == null || lowestPrice(row) < lowest ? lowestPrice(row) : lowest), summary?.min ?? null);
+  const hits = offers.ok ? offers.value.hits : [];
+  const photos = galleryPhotos(dish, hits, rows);
+  const listed = listedPlaces(hits, rows, shown);
+  // The header counts what the table lists, the app's places and the own menus'.
+  const { places, from, median } = dishNumbers(offers.ok ? offers.value.summary : null, rows);
   const related = relatedDishes(dish, 8);
   // Drinks come with a meal or on their own: "pedir" fits both.
   const verb = dish.drinkType ? 'pedir' : 'comer';
@@ -74,21 +95,21 @@ export function DishView({ dish, place, scope, path, crumbs, offers, rows, searc
   return (
     <>
       <Breadcrumbs items={crumbs} />
-      {hits.length > 0 ? (
+      {listed.length > 0 ? (
         <JsonLd
           data={{
             '@context': 'https://schema.org',
             '@type': 'ItemList',
             name: caption,
             url: absolute(path),
-            itemListElement: hits.map((hit, index) => ({
+            itemListElement: listed.map((found, index) => ({
               '@type': 'ListItem',
               position: index + 1,
               item: {
                 '@type': 'Restaurant',
-                name: hit.vendor.name ?? 'Local',
-                url: absolute(`/local/${hit.vendor.id}`),
-                ...(hit.vendor.address?.street ? { address: { '@type': 'PostalAddress', streetAddress: hit.vendor.address.street, addressCountry: 'UY' } } : {}),
+                name: found.name,
+                url: absolute(found.path),
+                ...(found.street ? { address: { '@type': 'PostalAddress', streetAddress: found.street, addressCountry: 'UY' } } : {}),
               },
             })),
           }}
@@ -110,11 +131,11 @@ export function DishView({ dish, place, scope, path, crumbs, offers, rows, searc
               ) : null}
             </div>
           ) : null}
-          {summary && places > 0 ? (
+          {places > 0 ? (
             <dl className="grid max-w-xl grid-cols-3 gap-2 sm:gap-3">
               <Stat label={places === 1 ? 'Lugar' : 'Lugares'} value={count(places)} />
               <Stat label="Desde" value={price(from)} accent />
-              <Stat label="Mediana" value={price(summary.median)} />
+              <Stat label="Mediana" value={price(median)} />
             </dl>
           ) : null}
         </div>
@@ -132,7 +153,7 @@ export function DishView({ dish, place, scope, path, crumbs, offers, rows, searc
               />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={hero} alt={photos[0]?.alt ?? dish.name} className="aspect-[4/3] w-full object-cover" />
+              <img src={hero} alt={photos[0]?.alt ?? dish.name} referrerPolicy="no-referrer" className="aspect-[4/3] w-full object-cover" />
             )}
             <figcaption className="px-3 py-2 text-xs text-muted-foreground">{dish.illustration ? 'Imagen ilustrativa' : 'Foto publicada por un local'}</figcaption>
           </figure>

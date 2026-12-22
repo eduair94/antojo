@@ -87,10 +87,11 @@ export function OfferTwoPrices({ row, className }: { row: OfferRow; className?: 
 }
 
 /** Whether the place is known to deliver, in a few words with its icon. */
-function handover(row: Pick<OfferRow, 'delivers' | 'source'>): { icon: typeof Bike; label: string } {
+function handover(row: Pick<OfferRow, 'delivers' | 'source' | 'onApp'>): { icon: typeof Bike; label: string } {
   if (row.delivers) return { icon: Bike, label: 'Delivery' };
   if (row.delivers === false) return { icon: ShoppingBag, label: 'Solo retiro' };
-  return { icon: Store, label: row.source === 'carta' ? 'Fuera de PedidosYa: consultá el envío' : 'Envío sin confirmar' };
+  if (row.source === 'app') return { icon: Store, label: 'Envío sin confirmar' };
+  return { icon: Store, label: row.onApp ? 'De su propia carta: consultá el envío' : 'Fuera de PedidosYa: consultá el envío' };
 }
 
 /** Where it is, its rating, whether it delivers, and "Pedido directo" or that Google Maps has no phone for it, in one wrapping row. */

@@ -45,7 +45,7 @@ export default async function AnalyticsPage() {
           '@type': 'Dataset',
           name: 'Precios de la comida en las cartas de restaurantes de Uruguay',
           description:
-            'Agregados de precios de platos y bebidas en las cartas de delivery de restaurantes de Uruguay: precio típico por tipo de plato, cocina y bebida, índice de precios por barrio, competencia por barrio, cambios de precio y lugares para comer por ciudad.',
+            'Agregados de precios de platos y bebidas en las cartas de restaurantes de Uruguay (PedidosYa y las propias de cada local): precio típico por tipo de plato, cocina y bebida, índice de precios por barrio, competencia por barrio, cambios de precio y lugares para comer por ciudad.',
           url: absolute('/analiticas'),
           isAccessibleForFree: true,
           creator: { '@type': 'Organization', name: SITE.name, url: SITE.url },

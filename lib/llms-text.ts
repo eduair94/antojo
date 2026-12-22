@@ -141,7 +141,7 @@ const HUBS = `## Páginas principales
 
 - ${link('Todos los platos', '/platos')}: agrupados por tipo de comida, con cuántos lugares los venden y la mediana del precio.
 - ${link('Bebidas', '/bebidas')}: gaseosas, jugos, café, cervezas, vinos y tragos, con su precio de mercado.
-- ${link('Exóticos y poco comunes', '/exoticos')}: platos y bebidas que casi nadie vende en Uruguay.
+- ${link('Exóticos y poco comunes', '/exoticos')}: platos y bebidas que casi nadie vende en Uruguay, también los que no están en PedidosYa y salen de la carta propia de un local.
 - Por tipo de comida (\`/categoria/<tipo>\`), por ejemplo ${link('milanesas', '/categoria/milanesas')}, ${link('pizzas', '/categoria/pizzas')} o ${link('sushi', '/categoria/sushi')}.
 - Por cocina del mundo (\`/cocina/<cocina>\`), por ejemplo ${link('uruguaya', '/cocina/uruguaya')}, ${link('peruana', '/cocina/peruana')} o ${link('japonesa', '/cocina/japonesa')}.
 - ${link('Barrios y ciudades', '/barrios')}: qué cuesta cada plato en un barrio de Montevideo (\`/barrio/<barrio>\`) o en una ciudad (\`/ciudad/<ciudad>\`).
@@ -152,7 +152,7 @@ const HUBS = `## Páginas principales
 
 const SOURCES = `## De dónde salen los datos
 
-- Precios: las cartas que los restaurantes publican en PedidosYa, leídas de nuevo más o menos una vez por semana, y las cartas que algunos publican en su propia web (por lo general el precio en el local). Cada precio muestra la fecha en que se leyó. Son precios base en pesos uruguayos, antes del envío y de los agregados.
+- Precios: las cartas que los restaurantes publican en PedidosYa, leídas de nuevo más o menos una vez por semana, y las cartas que algunos publican en su propia web o Instagram (por lo general el precio en el local). Cada precio muestra la fecha en que se leyó. Son precios base en pesos uruguayos, antes del envío y de los agregados.
 - Lugares para comer: Google Maps (nombre, tipo, dirección, teléfono, horario y puntaje). No se copian reseñas ni fotos de Google.
 - Contactos para pedir directo: OpenStreetMap (ODbL) y Google Maps, asociados a cada local por nombre y distancia.
 - Platos: un modelo de IA (Claude Haiku) clasifica cada nombre de producto en un plato, un tipo de comida, una cocina y una rareza; las descripciones escritas así lo dicen en la página. Las ilustraciones de los platos destacados son hechas con IA y lo indican; las fotos de las cartas son de cada restaurante.
