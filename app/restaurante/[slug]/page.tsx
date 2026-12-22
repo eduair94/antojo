@@ -12,6 +12,7 @@ import { MenuHistoryList } from '@/components/place/menu-history';
 import { MenuResearchNote } from '@/components/place/menu-research-note';
 import { MenuPreview } from '@/components/place/menu-preview';
 import { MenuProfile } from '@/components/place/menu-profile';
+import { PlaceBio } from '@/components/place/place-bio';
 import { PlaceList } from '@/components/place/place-list';
 import { PlaceLogo } from '@/components/place/place-logo';
 import { Button } from '@/components/ui/button';
@@ -25,7 +26,7 @@ import { attempt } from '@/lib/data';
 import { deliveryArea, googleHandover, type Handover } from '@/lib/delivery';
 import { cityName, count, seen } from '@/lib/format';
 import { bySection } from '@/lib/menu';
-import { menuPhotos } from '@/lib/menu-photos';
+import { menuPhotos, ownPhotos } from '@/lib/menu-photos';
 import { menuHistory, menuHistoryLede } from '@/lib/menu-history';
 import { menuFromPictures, menuSearchLede, menuSourceText } from '@/lib/menu-research';
 import { weeklyHours } from '@/lib/opening';
@@ -154,10 +155,11 @@ export default async function PlacePage({ params }: { params: Params }) {
   const menu = detail.menu ?? null;
   const sections = menu ? bySection(menu.items) : [];
   const history = menuHistory(menu?.changes);
-  const logo = branch?.detail?.logo ?? null;
+  const media = detail.media ?? null;
+  const logo = media?.logo ?? branch?.detail?.logo ?? null;
   // Its own menu says what it charges at the place; the app's stands in when it publishes none.
   const lines = menu?.items.length ? menu.items : (branch?.lines ?? []);
-  const photos = menuPhotos([...(menu?.items ?? []), ...(branch?.lines ?? [])]);
+  const photos = [...ownPhotos(media), ...menuPhotos([...(menu?.items ?? []), ...(branch?.lines ?? [])])];
 
   return (
     <>
@@ -206,7 +208,7 @@ export default async function PlacePage({ params }: { params: Params }) {
                 {detail.address}
               </p>
             ) : null}
-            {detail.rating != null ? (
+            {detail.rating ? (
               <p className="tabular flex flex-wrap items-center gap-x-1 text-sm">
                 <Star className="size-4 fill-gilt text-gilt" aria-hidden="true" />
                 <span>
@@ -279,10 +281,17 @@ export default async function PlacePage({ params }: { params: Params }) {
         </p>
       </header>
 
-      {photos.length > 1 ? (
+      <PlaceBio media={media} placeId={detail.id} />
+
+      {photos.length > 0 ? (
         <section aria-labelledby="fotos" className="mb-10">
-          <SectionHeading id="fotos" title="Fotos" lede="Las que el local publica en su carta. Tocá una para verlas una por una." />
+          <SectionHeading id="fotos" title="Fotos" lede={`Las que el local publica en su ${media?.photos.length ? 'Instagram' : 'carta'}. Tocá una para verlas una por una.`} />
           <PhotoStrip photos={photos} label={`Fotos de ${detail.name}`} context={`place-strip:${detail.id}`} />
+          {media?.photos.length ? (
+            <p className="mt-2 text-xs text-muted-foreground">
+              Las fotos son del local. ¿Es el tuyo y querés cambiarlas o sacarlas? Escribinos desde «Enviar una sugerencia», al pie de la página.
+            </p>
+          ) : null}
         </section>
       ) : null}
 

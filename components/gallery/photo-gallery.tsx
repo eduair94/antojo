@@ -16,6 +16,8 @@ export interface GalleryPhoto {
   title: string;
   /** Second line: place, price, when it was seen. */
   detail?: string;
+  /** Where the photo was published, linked under the caption. */
+  source?: { href: string; label: string };
 }
 
 interface GalleryContextValue {
@@ -167,6 +169,17 @@ function Lightbox({ photos, label, context, start, onClose }: { photos: GalleryP
           <div className="px-5 pt-3 pb-5 text-center" aria-live="polite">
             <p className="font-medium">{photo.title}</p>
             {photo.detail ? <p className="mt-0.5 text-sm text-white/70">{photo.detail}</p> : null}
+            {photo.source ? (
+              <a
+                href={photo.source.href}
+                target="_blank"
+                rel="nofollow noopener"
+                className="inline-flex min-h-10 items-center text-sm text-white/80 underline underline-offset-2 hover:text-white"
+              >
+                {photo.source.label}
+                <span className="sr-only"> (se abre en otra pestaña)</span>
+              </a>
+            ) : null}
           </div>
         ) : null}
       </DialogContent>

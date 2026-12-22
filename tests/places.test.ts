@@ -97,5 +97,6 @@ describe('ratingText', () => {
     expect(ratingText(4.6, 1835)).toBe('4,6 (1.835)');
     expect(ratingText(4, null)).toBe('4,0');
     expect(ratingText(null, 10)).toBeNull();
+    expect(ratingText(0, 0)).toBeNull();
   });
 });

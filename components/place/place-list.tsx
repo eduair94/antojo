@@ -2,6 +2,7 @@ import { MapPin, Phone, PhoneOff, SearchX, Star, UtensilsCrossed } from 'lucide-
 import Link from 'next/link';
 import type { Place } from '@/lib/catalog';
 import { cityName, distance } from '@/lib/format';
+import { PlaceLogo } from './place-logo';
 import { menuNotFound } from '@/lib/menu-research';
 import { NO_PHONE_LABEL } from '@/lib/phone-search';
 import { kindInfo, placePath, ratingText } from '@/lib/places';
@@ -32,7 +33,8 @@ export function PlaceList({ places, caption }: { places: Place[]; caption: strin
               href={placePath(place)}
               className="flex items-start justify-between gap-4 px-4 py-3.5 transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none sm:px-5"
             >
-              <div className="min-w-0 space-y-1">
+              {place.logo ? <PlaceLogo src={place.logo} size="small" /> : null}
+              <div className="min-w-0 flex-1 space-y-1">
                 <p className="leading-snug font-bold break-words">{place.name}</p>
                 <p className="text-sm text-muted-foreground">{place.category ?? kindInfo(place.kind).one}</p>
                 {location ? (

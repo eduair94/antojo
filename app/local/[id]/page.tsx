@@ -132,7 +132,7 @@ export default async function VendorPage({ params }: { params: Params }) {
           <div className="min-w-0 space-y-1">
             <h1 className="text-2xl leading-tight font-extrabold tracking-tight break-words sm:text-3xl">{name}</h1>
             {address ? <p className="text-muted-foreground">{address}</p> : null}
-            {detail.rating != null ? (
+            {detail.rating ? (
               <p className="tabular inline-flex items-center gap-1 text-sm">
                 <Star className="size-4 fill-gilt text-gilt" aria-hidden="true" />
                 <span>
@@ -141,7 +141,7 @@ export default async function VendorPage({ params }: { params: Params }) {
                 <span className="text-muted-foreground">en la app de delivery</span>
               </p>
             ) : null}
-            {google?.rating != null ? (
+            {google?.rating ? (
               <p className="tabular flex items-center gap-1 text-sm">
                 <Star className="size-4 fill-gilt text-gilt" aria-hidden="true" />
                 <span>

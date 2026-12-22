@@ -1,5 +1,6 @@
 import type { GalleryPhoto } from '@/components/gallery/photo-gallery';
-import { amount } from './format';
+import type { PlaceMedia } from './catalog';
+import { amount, monthYear } from './format';
 import type { MenuLine } from './menu';
 import { offerLook, showsFood } from './photo-insight';
 import { photoInsight } from './taxonomy';
@@ -21,4 +22,15 @@ export function menuPhotos(lines: readonly MenuLine[]): GalleryPhoto[] {
     .sort((a, b) => b.appeal - a.appeal)
     .slice(0, LIMIT)
     .map(({ photo }) => photo);
+}
+
+/** The photos a place posts on its Instagram, each credited with a link to its post. */
+export function ownPhotos(media: PlaceMedia | null | undefined): GalleryPhoto[] {
+  return (media?.photos ?? []).map((photo) => ({
+    src: photo.url,
+    alt: photo.alt,
+    title: photo.alt,
+    detail: monthYear(photo.takenAt),
+    source: { href: photo.postUrl, label: 'Ver la publicación en Instagram' },
+  }));
 }

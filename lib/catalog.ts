@@ -88,6 +88,8 @@ export interface Place {
   phone: string | null;
   website: string | null;
   instagram: string | null;
+  /** Profile picture of its Instagram. */
+  logo?: string | null;
   /** Catalog branches (with menus) that are this place. */
   vendorIds: string[];
   closed: 'permanent' | 'temporary' | null;
@@ -202,6 +204,18 @@ export interface PlaceDetail extends Place {
   menu?: PlaceMenu | null;
   /** Where its menu was looked for; null before the first look. */
   menuResearch?: MenuResearch | null;
+  /** What it shows of itself on Instagram; null when it has no account or it was not read yet. */
+  media?: PlaceMedia | null;
+}
+
+export interface PlaceMedia {
+  /** The Instagram account. */
+  url: string;
+  bio: string | null;
+  logo: string | null;
+  /** Its best photos of food and premises, best first. */
+  photos: { url: string; shows: 'food' | 'place'; alt: string; width: number; height: number; postUrl: string; takenAt: string }[];
+  checkedAt: string;
 }
 
 export interface PlaceFacets {

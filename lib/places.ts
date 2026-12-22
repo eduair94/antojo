@@ -83,7 +83,8 @@ export function hoursRows(hours: Record<string, string[]> | null | undefined): {
 
 /** "4,6 (1.835)" pieces for a rating, or null without one. */
 export function ratingText(rating: number | null, count: number | null): string | null {
-  if (rating == null) return null;
+  // Google sends 0 for a place nobody has rated.
+  if (!rating) return null;
   const value = rating.toLocaleString('es-UY', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   return count ? `${value} (${count.toLocaleString('es-UY')})` : value;
 }
