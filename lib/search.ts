@@ -1,5 +1,6 @@
 import type { ProductSort } from './catalog';
 import { CATEGORIES, CUISINES, DIETS, DRINK_TYPES, type CategorySlug, type CuisineSlug, type DietSlug, type DrinkTypeSlug } from './taxonomy/schema';
+import { priceFilter, searchWords } from './text';
 
 /**
  * The /buscar URL model: every filter is a query parameter, so a search is a
@@ -83,17 +84,6 @@ function one(params: Params, key: string): string | undefined {
   return (Array.isArray(value) ? value[0] : value)?.trim() || undefined;
 }
 
-function money(value: string | undefined): number | undefined {
-  const number = Number(value);
-  return Number.isFinite(number) && number > 0 ? Math.round(number) : undefined;
-}
-
-/** Search words; one letter is not a search (the catalog asks for two), so it reads as none. */
-function words(value: string | undefined): string | undefined {
-  const text = value?.slice(0, 80).trim();
-  return text && [...text].length >= 2 ? text : undefined;
-}
-
 /** A price range typed the wrong way round (min above max) is read the right way. */
 function priceRange(min: number | undefined, max: number | undefined): { min?: number; max?: number } {
   return min !== undefined && max !== undefined && min > max ? { min: max, max: min } : { min, max };
@@ -130,9 +120,9 @@ export function parseSearch(params: Params): SearchState {
   const zona = one(params, 'zona');
   const lat = zona ? undefined : one(params, 'lat');
   const lng = zona ? undefined : one(params, 'lng');
-  const price = priceRange(money(one(params, 'min')), money(one(params, 'max')));
+  const price = priceRange(priceFilter(one(params, 'min')), priceFilter(one(params, 'max')));
   return {
-    q: words(one(params, 'q')),
+    q: searchWords(one(params, 'q')),
     zona,
     lat,
     lng,

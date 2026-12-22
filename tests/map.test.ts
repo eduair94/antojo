@@ -118,6 +118,13 @@ const pin = (id: string, extra: Partial<MapPin> = {}): MapPin => ({
 });
 
 describe('parseMapState', () => {
+  it('reads words the catalog cannot search, and prices it cannot read, as it does on /buscar', () => {
+    expect(parseMapState({ q: '%%%' }).q).toBeUndefined();
+    expect(parseMapState({ q: 'de la' }).q).toBeUndefined();
+    expect(parseMapState({ q: 'pizza  con   queso' }).q).toBe('pizza con queso');
+    expect(parseMapState({ max: '1e99' }).max).toBe(1_000_000);
+  });
+
   it('defaults to Montevideo, 3 km, nearest first', () => {
     const state = parseMapState({});
     expect(state).toMatchObject({ lat: MONTEVIDEO_POINT.lat, lng: MONTEVIDEO_POINT.lng, located: false, radio: 3, orden: 'cerca', oferta: false, directo: false, abierto: false });

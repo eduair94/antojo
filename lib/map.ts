@@ -8,6 +8,7 @@ import { DELIVERY_RADIUS_KM, inUruguay } from './addresses';
 import type { Place, PlaceProductHit, ProductHit, Vendor } from './catalog';
 import { distanceMeters, fixMojibake } from './contact-match';
 import { appHandover } from './delivery';
+import { priceFilter, searchWords } from './text';
 
 type Params = Record<string, string | string[] | undefined>;
 
@@ -94,9 +95,8 @@ function round4(value: number): number {
 }
 
 export function parseMapState(params: Params): MapState {
-  const q = one(params, 'q')?.replace(/\s+/g, ' ').slice(0, 80);
   const plato = one(params, 'plato');
-  const words = q && q.length >= 2 ? q : undefined;
+  const words = searchWords(one(params, 'q')?.replace(/\s+/g, ' '));
   const dish = plato && /^[a-z0-9-]{1,100}$/.test(plato) ? plato : undefined;
   const lat = Number(one(params, 'lat'));
   const lng = Number(one(params, 'lng'));
@@ -104,7 +104,6 @@ export function parseMapState(params: Params): MapState {
   const radio = Number(one(params, 'radio'));
   const orden = one(params, 'orden');
   const modo = one(params, 'modo');
-  const max = Number(one(params, 'max'));
   return {
     q: words,
     plato: dish,
@@ -116,7 +115,7 @@ export function parseMapState(params: Params): MapState {
     located,
     radio: isRadius(radio) ? radio : (DELIVERY_RADIUS_KM as Radius),
     orden: orden && orden in MAP_ORDERS ? (orden as MapOrder) : 'cerca',
-    max: Number.isFinite(max) && max > 0 ? Math.round(max) : undefined,
+    max: priceFilter(one(params, 'max')),
     modo: modo && modo in MAP_MODES ? (modo as MapMode) : undefined,
     oferta: one(params, 'oferta') === '1',
     directo: one(params, 'directo') === '1',

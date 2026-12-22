@@ -9,6 +9,16 @@ describe('parseSearch', () => {
     expect(parseSearch({ q: 'té' }).q).toBe('té');
   });
 
+  it('reads only symbols or skipped words as no search words, since the catalog answers an error to them', () => {
+    for (const q of ['%%%', '.*[(', 'a\u0000b', '🍕🍕', 'de la', 'para', '¿?']) expect(parseSearch({ q }).q, q).toBeUndefined();
+    for (const q of ['7 up', 'ñoquis', 'pan de queso', 'x2 empanadas', 'sin tacc', '100%']) expect(parseSearch({ q }).q, q).toBe(q);
+  });
+
+  it('caps an absurd price at a number the catalog reads', () => {
+    expect(parseSearch({ min: '1e99' }).min).toBe(1_000_000);
+    expect(parseSearch({ max: '350.4' }).max).toBe(350);
+  });
+
   it('reads a price range typed the wrong way round the right way', () => {
     const state = parseSearch({ q: 'milanesa', min: '900', max: '100' });
     expect([state.min, state.max]).toEqual([100, 900]);
