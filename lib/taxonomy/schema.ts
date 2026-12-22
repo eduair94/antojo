@@ -152,6 +152,10 @@ export interface DishEntry {
   /** One factual sentence: what the dish is. Empty until described. */
   summary: string;
   vendors: number;
+  /** How many of `vendors` sell it on PedidosYa; the rest only list it on their own menu. */
+  appVendors: number;
+  /** Somebody delivers it; false: every place is pickup only; null: no source says (own menus). */
+  delivers: boolean | null;
   products: number;
   cities: string[];
   min: number | null;

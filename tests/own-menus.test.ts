@@ -31,7 +31,7 @@ describe('own menus in the taxonomy', () => {
   it('gives a rare dish only an own menu sells its page', () => {
     const products = ownMenuProducts([item('Shio pan', [{ id: '9' }])], []);
     const [dish] = buildIndex(products, { 'shio pan': { dish: 'Shio pan', category: 'panaderia', cuisine: 'japonesa', rarity: 3 } }, {});
-    expect(dish).toMatchObject({ slug: 'shio-pan', vendors: 1, rarity: 3, min: 500 });
+    expect(dish).toMatchObject({ slug: 'shio-pan', vendors: 1, appVendors: 0, delivers: null, rarity: 3, min: 500 });
     expect(hasPage(dish)).toBe(true);
   });
 });

@@ -17,6 +17,10 @@ export interface ExplorerDish {
   rarity: Rarity;
   diets: DietSlug[];
   vendors: number;
+  /** How many of `vendors` sell it on PedidosYa; the rest only list it on their own menu. */
+  appVendors: number;
+  /** Somebody delivers it; false: every place is pickup only; null: no source says (own menus). */
+  delivers: boolean | null;
   median: number | null;
   illustration: string | null;
   photos: string[];

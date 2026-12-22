@@ -35,6 +35,10 @@ export interface Dish {
   photos: string[];
   /** Nationwide numbers from the last taxonomy build; live numbers come from the catalog. */
   vendors: number;
+  /** How many of `vendors` sell it on PedidosYa; the rest only list it on their own menu. */
+  appVendors: number;
+  /** Somebody delivers it; false: every place is pickup only; null: no source says (own menus). */
+  delivers: boolean | null;
   min: number | null;
   median: number | null;
   curated: boolean;
@@ -71,6 +75,8 @@ function fromCurated(curated: CuratedDish, entry: DishEntry | undefined): Dish {
     illustration: dishImage(curated.slug),
     photos: entry?.photos ?? [],
     vendors: entry?.vendors ?? 0,
+    appVendors: entry?.appVendors ?? 0,
+    delivers: entry?.delivers ?? null,
     min: entry?.min ?? null,
     median: entry?.median ?? null,
     curated: true,
@@ -97,6 +103,8 @@ function fromEntry(entry: DishEntry): Dish {
     illustration: null,
     photos: entry.photos,
     vendors: entry.vendors,
+    appVendors: entry.appVendors,
+    delivers: entry.delivers,
     min: entry.min,
     median: entry.median,
     curated: false,
@@ -212,6 +220,8 @@ export function toExplorer(dish: Dish): ExplorerDish {
     rarity: dish.rarity,
     diets: dish.diets,
     vendors: dish.vendors,
+    appVendors: dish.appVendors,
+    delivers: dish.delivers,
     median: dish.median,
     illustration: dish.illustration,
     photos: dish.photos.slice(0, 1),

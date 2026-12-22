@@ -30,6 +30,8 @@ export interface DumpedProduct {
   image: string | null;
   /** Read from the restaurant's own menu, not from the delivery app (own-menus.ts). */
   ownMenu?: true;
+  /** Whether the place delivers, as the delivery app says; null or absent when no source does. */
+  delivers?: boolean | null;
 }
 
 /** Loads KEY=VALUE lines from .env.local and .env.taxonomy (git-ignored) without overriding the environment. */

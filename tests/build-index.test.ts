@@ -42,6 +42,14 @@ describe('buildIndex', () => {
     expect(dishes[0]).toMatchObject({ vendors: 2, min: 480, rarity: 3, cuisine: 'armenia', summary: 'Carne curada armenia.', photos: ['https://img/1.jpg', 'https://img/2.jpg'] });
   });
 
+  it('counts the places that sell it on the app and says whether anybody delivers', () => {
+    const [dish] = buildIndex([product('v1', 'Basterma', 520, { delivers: false }), product('carta:9', 'Basterma', 500, { ownMenu: true })], names, {});
+    // One place is pickup only and nobody knows about the other.
+    expect(dish).toMatchObject({ vendors: 2, appVendors: 1, delivers: null });
+    expect(buildIndex([product('v1', 'Basterma', 520, { delivers: false })], names, {})[0].delivers).toBe(false);
+    expect(buildIndex([product('v1', 'Basterma', 520, { delivers: false }), product('v2', 'Basterma', 500, { delivers: true })], names, {})[0].delivers).toBe(true);
+  });
+
   it('applies hand overrides', () => {
     const [dish] = buildIndex(products, names, {}, { basterma: { rarity: 2, category: 'pollo' } });
     expect(dish).toMatchObject({ rarity: 2, category: 'pollo' });

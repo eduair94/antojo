@@ -79,6 +79,12 @@ export function bestQuery(name: string, keys: Map<string, number>): string {
   return named[0]?.[0] ?? ranked[0]?.[0] ?? normalize(name);
 }
 
+/** One place that delivers is enough; "no" needs every place to say so. */
+function anyDelivers(products: DumpedProduct[]): boolean | null {
+  if (products.some((product) => product.delivers)) return true;
+  return products.every((product) => product.delivers === false) ? false : null;
+}
+
 /** Hand fixes for what the classifier got wrong, keyed by dish slug (data/taxonomy/overrides.json). */
 export type Overrides = Record<string, Partial<Pick<DishEntry, 'name' | 'category' | 'cuisine' | 'rarity' | 'query' | 'summary' | 'drinkType'>>>;
 
@@ -143,6 +149,8 @@ export function buildIndex(
       query: bestQuery(name, group.keys),
       summary: summaries[slug] ?? '',
       vendors: vendors.size,
+      appVendors: new Set(group.products.filter((product) => !product.ownMenu).map((product) => product.vendorId)).size,
+      delivers: anyDelivers(group.products),
       products: group.products.length,
       cities: [...cityCounts.entries()].sort((a, b) => b[1] - a[1]).map(([city]) => city),
       min: prices.length ? Math.min(...prices) : null,

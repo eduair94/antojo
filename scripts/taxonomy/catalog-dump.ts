@@ -11,6 +11,7 @@
  * on 2026-12-21, and it stops at page 1000 anyway (143k products then).
  */
 import { mkdir, writeFile } from 'node:fs/promises';
+import { appHandover } from '../../lib/delivery';
 import { CACHE_DIR, PRODUCTS_FILE, env, type DumpedProduct } from './common';
 import { ownMenuProducts, type OwnMenuItem } from './own-menus';
 
@@ -19,7 +20,7 @@ const RETRIES = 5;
 
 interface Hit {
   product: { id: string; name: string; description: string | null; section: string | null; price: number | null; image: string | null; observedAt: string };
-  vendor: { id: string; city: string | null };
+  vendor: { id: string; city: string | null; deliveryMethods: string[] };
 }
 
 interface ExportPage<T> {
@@ -76,6 +77,7 @@ async function main() {
       section: product.section,
       price: product.price,
       image: product.image,
+      delivers: appHandover(vendor.deliveryMethods)?.delivery ?? null,
     });
   }
   const items: OwnMenuItem[] = [];

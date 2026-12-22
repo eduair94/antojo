@@ -20,6 +20,8 @@ const dish = (slug: string, extra: Partial<ExplorerDish>): ExplorerDish => ({
   rarity: 2,
   diets: [],
   vendors: 1,
+  appVendors: 1,
+  delivers: true,
   median: 500,
   illustration: null,
   photos: [],

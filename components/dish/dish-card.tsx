@@ -7,9 +7,10 @@ import { CUISINES, DRINK_TYPES } from '@/lib/taxonomy/schema';
 import { RevealItem } from '@/components/motion/reveal';
 import { cn } from '@/lib/utils';
 import { RarityBadge } from './dish-badges';
+import { DishChannels } from './dish-channels';
 
 /** What a card shows; a plain object, so client components (filtered lists) can render cards too. */
-export type DishCardData = Pick<Dish, 'slug' | 'name' | 'cuisine' | 'rarity' | 'vendors' | 'median' | 'illustration' | 'photos' | 'drinkType'>;
+export type DishCardData = Pick<Dish, 'slug' | 'name' | 'cuisine' | 'rarity' | 'vendors' | 'appVendors' | 'delivers' | 'median' | 'illustration' | 'photos' | 'drinkType'>;
 
 /**
  * A dish in a grid: its painted illustration or the first real photo, name,
@@ -60,7 +61,8 @@ export function DishCard({ dish, href, headingLevel: Heading = 'h3', priority = 
         ) : dish.cuisine !== 'internacional' && dish.cuisine !== 'uruguaya' ? (
           <p className="text-xs text-muted-foreground">Cocina {CUISINES[dish.cuisine].toLowerCase()}</p>
         ) : null}
-        <p className="tabular mt-auto pt-1 text-sm text-muted-foreground">
+        <DishChannels dish={dish} className="mt-auto pt-1" />
+        <p className="tabular text-sm text-muted-foreground">
           {dish.vendors > 0 ? (
             <>
               {count(dish.vendors)} {dish.vendors === 1 ? 'lugar' : 'lugares'}
