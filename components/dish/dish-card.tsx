@@ -15,9 +15,23 @@ export type DishCardData = Pick<Dish, 'slug' | 'name' | 'cuisine' | 'rarity' | '
 /**
  * A dish in a grid: its painted illustration or the first real photo, name,
  * cuisine (kind of drink, for a drink) and nationwide numbers from the last
- * catalog read.
+ * catalog read. On a page about one place pass `zone`: the card then points to
+ * the prices there, because a nationwide count under "a 2 km de Pocitos" reads
+ * as the count of Pocitos.
  */
-export function DishCard({ dish, href, headingLevel: Heading = 'h3', priority = false }: { dish: DishCardData; href?: string; headingLevel?: 'h2' | 'h3'; priority?: boolean }) {
+export function DishCard({
+  dish,
+  href,
+  zone,
+  headingLevel: Heading = 'h3',
+  priority = false,
+}: {
+  dish: DishCardData;
+  href?: string;
+  zone?: string;
+  headingLevel?: 'h2' | 'h3';
+  priority?: boolean;
+}) {
   const photo = dish.photos[0];
   return (
     <article className="group/card relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-[box-shadow,translate] duration-200 hover:-translate-y-0.5 hover:shadow-md focus-within:ring-3 focus-within:ring-ring/50 active:translate-y-0">
@@ -63,7 +77,9 @@ export function DishCard({ dish, href, headingLevel: Heading = 'h3', priority = 
         ) : null}
         <DishChannels dish={dish} className="mt-auto pt-1" />
         <p className="tabular text-sm text-muted-foreground">
-          {dish.vendors > 0 ? (
+          {zone ? (
+            `Precios en ${zone}`
+          ) : dish.vendors > 0 ? (
             <>
               {count(dish.vendors)} {dish.vendors === 1 ? 'lugar' : 'lugares'}
               {dish.median != null ? (
