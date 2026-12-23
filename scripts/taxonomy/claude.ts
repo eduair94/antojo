@@ -85,16 +85,17 @@ type Ask<T> = Omit<Anthropic.MessageCreateParamsNonStreaming, 'model' | 'output_
  * The one way these scripts ask Claude (tests/answer-journal.test.ts checks
  * it): the parsed answer is on disk before anybody uses it, and a request
  * answered in an earlier run is not paid again. Tokens are 0 for those.
- * `tier` is for the few questions Haiku gets wrong.
+ * `tier` is for the few questions Haiku gets wrong; `lane` keeps a job off
+ * the paid credits (scripts/tops/ask.ts).
  */
-export async function askClaude<T>(request: Ask<T>, tier: ClaudeTier = MODEL): Promise<{ answer: T | null; input: number; output: number }> {
+export async function askClaude<T>(request: Ask<T>, tier: ClaudeTier = MODEL, lane: Lane = 'any'): Promise<{ answer: T | null; input: number; output: number }> {
   const key = AnswerJournal.key({ tier, request });
   const known = journal.get(key);
   if (known !== undefined) {
     used.saved++;
     return { answer: known as T, input: 0, output: 0 };
   }
-  const response = await withClaude(tier, (client, model) => client.messages.parse({ ...request, model }));
+  const response = await withClaude(tier, lane, (client, model) => client.messages.parse({ ...request, model }));
   const answer = response.parsed_output as T | null;
   if (answer !== null) journal.add(key, answer);
   const { input_tokens, cache_read_input_tokens, cache_creation_input_tokens, output_tokens } = response.usage;
@@ -104,11 +105,14 @@ export async function askClaude<T>(request: Ask<T>, tier: ClaudeTier = MODEL): P
 /** No key of the pool took the request, and not because of the request: the only case a later fallback should take. */
 class NoClaude extends Error {}
 
+/** Which keys a job may use: every one, credits first, or only the owner's subscription. */
+export type Lane = 'any' | 'subscription';
+
 /** Runs a request with each credit key, then the Claude subscription; on an unusable key moves to the next one. */
-async function withClaude<T extends { usage: Anthropic.Usage }>(tier: ClaudeTier, work: (client: Anthropic, model: string) => Promise<T>): Promise<T> {
+async function withClaude<T extends { usage: Anthropic.Usage }>(tier: ClaudeTier, lane: Lane, work: (client: Anthropic, model: string) => Promise<T>): Promise<T> {
   let away: Error | undefined;
   for (const key of keys) {
-    if (dead.has(key.label)) continue;
+    if (dead.has(key.label) || (lane === 'subscription' && key.label !== SUBSCRIPTION_LABEL)) continue;
     try {
       const answer = await withClaudeModel(key.client, tier, (model) => work(key.client, model));
       if (key.label === SUBSCRIPTION_LABEL && (answer as { parsed_output?: unknown }).parsed_output === null) {

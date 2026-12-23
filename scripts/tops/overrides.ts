@@ -43,5 +43,6 @@ export const NOT_RANKED: Record<string, Record<string, string>> = {
     Yoyo: 'a kind of alfajor that Juanito, Salvador and many bakeries make',
     'Yo-Yo': 'a kind of alfajor that Juanito, Salvador and many bakeries make',
   },
+  cafe: { 'Museo Casapueblo': 'Google has it as a café, and its score is the museum’s' },
   pancho: { 'Montevideo Bakery': 'sells the bun, not the hot dog' },
 };

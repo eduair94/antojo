@@ -4,16 +4,16 @@ import { count, price, thumbnail } from '@/lib/format';
 import { ratingText } from '@/lib/places';
 import type { TopLine } from '@/lib/tops/menu';
 import type { TopEntry } from '@/lib/tops/schema';
-import { opinionsText } from '@/lib/tops/text';
+import { opinionsText, sourcesText } from '@/lib/tops/text';
 import { EntryMark } from './entry-mark';
 import { SourceList } from './source-list';
 import { TierBadge } from './tier-badge';
 import { CardReach } from './top-reach';
 
-/** One place of a ranking: how many recommend it, what they say, what to order and what it costs today. */
+/** One place of a ranking: how many recommend it (none, in the ranking of every source, when nobody named it), what they say, what to order and what it costs today. */
 export function TopCard({ entry, position, lines, buyHref }: { entry: TopEntry; position: number; lines: readonly TopLine[]; buyHref: string | null }) {
-  const rating = ratingText(entry.google?.rating ?? null, entry.google?.count ?? null);
-  const share = Math.round((100 * entry.inFavour) / entry.people);
+  // In the ranking of every source the score has its own line, for all its places.
+  const rating = entry.reviews ? null : ratingText(entry.google?.rating ?? null, entry.google?.count ?? null);
   const href = entry.href ?? buyHref;
   return (
     <li id={entry.slug} className="scroll-mt-[calc(var(--header-h)+1rem)] rounded-2xl border border-border bg-card p-4 target:border-primary sm:p-5">
@@ -58,13 +58,7 @@ export function TopCard({ entry, position, lines, buyHref }: { entry: TopEntry; 
       <div className="mt-3 space-y-3 sm:pl-10">
         {entry.why ? <p className="max-w-2xl">{entry.why}.</p> : null}
 
-        <div>
-          {/* The words below say the same. */}
-          <div className="h-1.5 max-w-md overflow-hidden rounded-full bg-muted" aria-hidden="true">
-            <div className="h-full rounded-full bg-primary" style={{ width: `${share}%` }} />
-          </div>
-          <p className="tabular mt-1.5 text-sm text-muted-foreground">{opinionsText(entry)}</p>
-        </div>
+        {entry.reviews ? <SourceScores entry={entry} reviews={entry.reviews} /> : <Approval entry={entry} />}
 
         {entry.products.length > 0 ? (
           <p className="text-sm">
@@ -107,12 +101,42 @@ export function TopCard({ entry, position, lines, buyHref }: { entry: TopEntry; 
               {entry.href ? (lines.length > 0 ? 'Ver la carta y cómo pedir' : 'Ver el local') : 'Dónde comprarlo'}
             </Link>
           ) : null}
-          <details className="open:basis-full">
-            <summary className="min-h-10 cursor-pointer py-2.5 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">Dónde lo dicen</summary>
-            <SourceList links={entry.links} className="pt-1 pb-2" />
-          </details>
+          {entry.links.length > 0 ? (
+            <details className="open:basis-full">
+              <summary className="min-h-10 cursor-pointer py-2.5 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">Dónde lo dicen</summary>
+              <SourceList links={entry.links} className="pt-1 pb-2" />
+            </details>
+          ) : null}
         </div>
       </div>
     </li>
+  );
+}
+
+/** How many are in favour, as a bar and in words. */
+function Approval({ entry }: { entry: TopEntry }) {
+  return (
+    <div>
+      {/* The words below say the same. */}
+      <div className="h-1.5 max-w-md overflow-hidden rounded-full bg-muted" aria-hidden="true">
+        <div className="h-full rounded-full bg-primary" style={{ width: `${Math.round((100 * entry.inFavour) / entry.people)}%` }} />
+      </div>
+      <p className="tabular mt-1.5 text-sm text-muted-foreground">{opinionsText(entry)}</p>
+    </div>
+  );
+}
+
+/** What each source says of it, one per line. */
+function SourceScores({ entry, reviews }: { entry: TopEntry; reviews: NonNullable<TopEntry['reviews']> }) {
+  return (
+    <dl className="tabular grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
+      <dt className="font-semibold">Google Maps</dt>
+      <dd className="inline-flex items-center gap-1 text-muted-foreground max-sm:mb-1">
+        <Star className="size-3.5 fill-gilt text-gilt" aria-hidden="true" />
+        {ratingText(reviews.rating, null)} en {count(reviews.count)} reseñas
+      </dd>
+      <dt className="font-semibold">Internet y prensa</dt>
+      <dd className="text-muted-foreground">{entry.people > 0 ? `${sourcesText(entry.sources)}: ${opinionsText(entry)}` : 'Nadie lo nombró en lo que leímos.'}</dd>
+    </dl>
   );
 }

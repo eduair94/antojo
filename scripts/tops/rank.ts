@@ -88,17 +88,20 @@ export interface Ranked extends Tally {
 /** Fewer people than this naming a place is an anecdote, not a ranking. */
 export const MIN_PEOPLE = 3;
 /** More against than this, and it does not belong in a list of recommendations. */
-const MIN_APPROVAL = 0.45;
+export const MIN_APPROVAL = 0.45;
 
 /**
- * The index: how much of the leader's support a place has (in logarithm: from
- * 5 to 10 recommendations says more than from 50 to 55) times its approval.
+ * How much of the leader's support a place has (in logarithm: from 5 to 10
+ * recommendations says more than from 50 to 55) times its approval, 0-1.
  */
+export const support = (row: Pick<Tally, 'support' | 'approval'>, leader: number): number =>
+  leader > 0 ? (Math.log1p(row.support) / Math.log1p(leader)) ** 0.75 * row.approval : 0;
+
 export function rank(tallies: readonly Tally[]): Ranked[] {
   const leader = Math.max(0, ...tallies.map((row) => row.support));
   return tallies
     .filter((row) => row.people >= MIN_PEOPLE && row.approval >= MIN_APPROVAL)
-    .map((row) => ({ ...row, index: Math.round(100 * (Math.log1p(row.support) / Math.log1p(leader)) ** 0.75 * row.approval) }))
+    .map((row) => ({ ...row, index: Math.round(100 * support(row, leader)) }))
     .sort((a, b) => b.index - a.index || b.people - a.people || a.entity.localeCompare(b.entity))
     .map((row, _, rows) => ({ ...row, tier: tierOf(row.index / rows[0].index, row.people) }))
     .sort((a, b) => TOP_TIER_ORDER.indexOf(a.tier) - TOP_TIER_ORDER.indexOf(b.tier)); // Few people keep a high index in a lower tier.
@@ -106,7 +109,7 @@ export function rank(tallies: readonly Tally[]): Ranked[] {
 
 /** The people a place needs to be in a tier, however well they speak of it: three fans do not make a favourite. */
 const PEOPLE_FOR: Record<TopTier, number> = { S: 6, A: 4, B: MIN_PEOPLE, C: MIN_PEOPLE };
-const SHARE_FOR: Record<TopTier, number> = { S: 0.88, A: 0.7, B: 0.5, C: 0 };
+export const SHARE_FOR: Record<TopTier, number> = { S: 0.88, A: 0.7, B: 0.5, C: 0 };
 
 /** Tiers are cut against the first place (`share` of its index), so a food few talk about has them too. */
 export function tierOf(share: number, people: number): TopTier {

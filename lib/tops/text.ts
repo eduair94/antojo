@@ -1,5 +1,5 @@
 import { count } from '../format';
-import type { TopEntry, TopList } from './schema';
+import type { BroadList, TopEntry, TopList, TopSource } from './schema';
 
 /** What the counts of a ranking say, in words. Pure, tested in tests/tops-menu.test.ts. */
 
@@ -15,3 +15,16 @@ export function opinionsText(entry: Pick<TopEntry, 'people' | 'inFavour' | 'favo
 /** "938 opiniones de 612 personas en 140 fuentes". */
 export const listText = (list: Pick<TopList, 'opinions' | 'people' | 'threads'>): string =>
   `${plural(list.opinions, 'opinión', 'opiniones')} de ${plural(list.people, 'persona', 'personas')} en ${plural(list.threads, 'fuente', 'fuentes')}`;
+
+/** "429.796 reseñas de Google Maps y 822 opiniones de Reddit, YouTube y la prensa, sobre 306 lugares". */
+export const broadText = (broad: Pick<BroadList, 'reviews' | 'places'>, opinions: number): string =>
+  `${count(broad.reviews)} reseñas de Google Maps y ${plural(opinions, 'opinión', 'opiniones')} de Reddit, YouTube y la prensa, sobre ${count(broad.places)} lugares`;
+
+const SOURCE_NAMES: Record<TopSource, string> = { reddit: 'Reddit', youtube: 'YouTube', press: 'prensa' };
+
+/** "Reddit 14, prensa 3": who gave the opinions of a place, the most first. */
+export const sourcesText = (sources: TopEntry['sources']): string =>
+  (Object.entries(sources) as [TopSource, number][])
+    .sort((a, b) => b[1] - a[1])
+    .map(([source, people]) => `${SOURCE_NAMES[source]} ${count(people)}`)
+    .join(', ');

@@ -12,13 +12,13 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod';
-import { askClaude, mapLimit } from '../taxonomy/claude';
+import { mapLimit } from '../taxonomy/claude';
+import { IN_FLIGHT, ask } from './ask';
 import { TOPS_CACHE, allVotes, nameId, type CatalogPlaces, type ResolvedName } from './common';
 import { NameIndex, nameGroups, nameKey, type NameGroup } from './names';
 
 const FILE = join(TOPS_CACHE, 'names.json');
 const BATCH = 12;
-const CONCURRENCY = 16;
 
 const Answer = z.object({
   names: z.array(z.object({ i: z.number().int(), options: z.array(z.number().int()), name: z.string(), status: z.enum(['local', 'marca', 'ninguno']) })),
@@ -81,7 +81,7 @@ async function main() {
 
   const batches = Array.from({ length: Math.ceil(todo.length / BATCH) }, (_, batch) => todo.slice(batch * BATCH, (batch + 1) * BATCH));
   let failed = 0;
-  await mapLimit(batches, CONCURRENCY, async (batch) => {
+  await mapLimit(batches, IN_FLIGHT, async (batch) => {
     const options = batch.map((entry) => index.candidates(entry.name, 14));
     const text = batch
       .map((entry, i) => {
@@ -93,7 +93,7 @@ async function main() {
       })
       .join('\n\n');
     try {
-      const { answer } = await askClaude(
+      const { answer } = await ask(
         { max_tokens: 8000, system: SYSTEM, output_config: { effort: 'low', format: zodOutputFormat(Answer) }, messages: [{ role: 'user', content: text }] },
         'sonnet',
       );

@@ -21,6 +21,17 @@ const words = (name: string) =>
     .split(/[^a-z0-9ñ&]+/)
     .filter(Boolean);
 
+const LINKING = new Set(['the', 'el', 'la', 'los', 'las', 'lo', 'le', 'de', 'del', 'da', 'di', 'y', 'e', 'en', 'al', 'a', 'con']);
+
+/** Says what it is and nothing else: "Fábrica de pastas". Two places called so are not the same business. */
+export const isGenericName = (name: string): boolean => words(name).every((word) => GENERIC.has(word));
+
+/** A branch adds its street or neighbourhood to the name: "Makai Helados Gorlero", of "Makai Helados". One word in common is not enough. */
+export function isBranchName(name: string, of: string): boolean {
+  const [long, short] = [name, of].map((text) => words(text).filter((word) => !LINKING.has(word)));
+  return short.length >= 2 && long.length > short.length && !isGenericName(of) && short.every((word, index) => long[index] === word);
+}
+
 /** The words that tell a place from the others; all of them when every word is generic ("La Parrilla"). */
 export function ownWords(name: string): string[] {
   const all = words(name);

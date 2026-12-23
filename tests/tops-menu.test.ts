@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isNamed, isOfBrand, pickLines } from '@/lib/tops/menu';
-import { listText, opinionsText } from '@/lib/tops/text';
+import { broadText, listText, opinionsText, sourcesText } from '@/lib/tops/text';
 
 const line = (name: string, price: number, extra: { image?: string; popular?: boolean } = {}) => ({ name, price, image: extra.image ?? null, popular: extra.popular });
 
@@ -28,6 +28,12 @@ describe('the menu lines shown', () => {
 });
 
 describe('the counts in words', () => {
+  it('say where the ranking of every source comes from', () => {
+    expect(broadText({ reviews: 422155, places: 301 }, 822)).toBe('422.155 reseñas de Google Maps y 822 opiniones de Reddit, YouTube y la prensa, sobre 301 lugares');
+    expect(sourcesText({ press: 3, reddit: 14 })).toBe('Reddit 14, prensa 3');
+    expect(sourcesText({})).toBe('');
+  });
+
   it('say how many are in favour and who puts it first', () => {
     expect(opinionsText({ people: 110, inFavour: 100, favourite: 34 })).toBe('110 opiniones, 91 % a favor. 34 lo ponen primero.');
     expect(opinionsText({ people: 3, inFavour: 3, favourite: 0 })).toBe('3 opiniones, 100 % a favor.');

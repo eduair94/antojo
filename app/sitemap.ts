@@ -52,7 +52,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry('/platos', 0.9),
     entry('/exoticos', 0.9),
     entry('/tops', 0.9, 'weekly'),
-    ...allTops().map((top) => entry(topPath(top), 0.9, 'weekly')),
+    ...allTops().flatMap((top) => [entry(topPath(top), 0.9, 'weekly'), ...(top.list.broad ? [entry(topPath(top, { view: 'fuentes' }), 0.8, 'weekly')] : [])]),
     entry('/bebidas', 0.8),
     entry('/barrios', 0.8),
     entry('/subas', 0.7),

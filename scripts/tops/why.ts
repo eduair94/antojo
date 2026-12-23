@@ -2,7 +2,8 @@
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod';
 import type { TopEntry } from '../../lib/tops/schema';
-import { askClaude, mapLimit } from '../taxonomy/claude';
+import { mapLimit } from '../taxonomy/claude';
+import { IN_FLIGHT, ask } from './ask';
 import type { RawVote } from './common';
 import { printable } from './sentence';
 
@@ -13,10 +14,16 @@ export interface Quote {
   text: string;
 }
 
+/** A business and its entries: one in each ranking it is in. */
+export interface Described {
+  food: string;
+  entries: TopEntry[];
+  quotes: Quote[];
+}
+
 /** Fewer than this and a sentence would be one person's comment. */
 const MIN_QUOTES = 3;
 const BATCH = 6;
-const CONCURRENCY = 12;
 
 const Answer = z.object({ places: z.array(z.object({ i: z.number().int(), why: z.string().nullable() })) });
 
@@ -31,22 +38,23 @@ Reglas:
 - Nunca higiene, salud, intoxicaciones, problemas legales, empleados, dueños, precios en pesos ni promociones viejas.
 - Sin nombre del local, sin citas textuales, sin nombres de usuarios, sin comillas, sin signos de exclamación, sin punto final.`;
 
-export async function describe(wanted: readonly { entry: TopEntry; food: string; quotes: Quote[] }[]): Promise<void> {
+export async function describe(wanted: readonly Described[]): Promise<void> {
   const todo = wanted.filter(({ quotes }) => quotes.length >= MIN_QUOTES);
   const batches = Array.from({ length: Math.ceil(todo.length / BATCH) }, (_, batch) => todo.slice(batch * BATCH, (batch + 1) * BATCH));
   let failed = 0;
-  await mapLimit(batches, CONCURRENCY, async (batch) => {
+  await mapLimit(batches, IN_FLIGHT, async (batch) => {
     const content = batch
       .map(
-        ({ entry, food, quotes }, i) => `[${i}] ${entry.name} · ${food}\n${quotes.map(({ stance, at, text }) => `- (${stance}, ${at}) ${text.replace(/\s+/g, ' ')}`).join('\n')}`,
+        ({ entries, food, quotes }, i) =>
+          `[${i}] ${entries[0].name} · ${food}\n${quotes.map(({ stance, at, text }) => `- (${stance}, ${at}) ${text.replace(/\s+/g, ' ')}`).join('\n')}`,
       )
       .join('\n\n');
     try {
-      const { answer } = await askClaude(
+      const { answer } = await ask(
         { max_tokens: 6000, system: SYSTEM, output_config: { effort: 'low', format: zodOutputFormat(Answer) }, messages: [{ role: 'user', content }] },
         'sonnet',
       );
-      for (const { i, why } of answer?.places ?? []) if (batch[i]) batch[i].entry.why = printable(why);
+      for (const { i, why } of answer?.places ?? []) for (const entry of batch[i]?.entries ?? []) entry.why = printable(why);
     } catch (error) {
       failed++;
       console.warn((error as Error).message.slice(0, 160));

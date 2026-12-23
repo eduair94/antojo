@@ -1,6 +1,6 @@
 /**
- * Counts every opinion and writes data/tops/tops.json: one ranked list per
- * food. Run after extract.ts and resolve.ts; it only pays Claude for the
+ * Counts every opinion and writes data/tops/tops.json: two ranked lists per
+ * food, what people say and every source (broad.ts). Run after extract.ts and resolve.ts; it only pays Claude for the
  * sentence about each place, and only when its opinions changed.
  *
  *   npx tsx scripts/tops/build.ts [--no-why]
@@ -8,23 +8,25 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { placePath } from '../../lib/places';
-import { TOP_TIER_ORDER, type TopEntry, type TopLink, type TopList, type TopSource, type TopsData } from '../../lib/tops/schema';
+import { TOP_TIER_ORDER, type BroadList, type TopEntry, type TopLink, type TopList, type TopSource, type TopsData } from '../../lib/tops/schema';
 import { slugify } from '../../lib/text';
 import { ROOT } from '../taxonomy/common';
 import { TOPS_CACHE, allVotes, nameId, type CatalogBranch, type CatalogPlace, type CatalogPlaces, type RawVote, type ResolvedName, type Thread, type ThreadVotes } from './common';
+import { pooled, rankBroad, type Candidate } from './broad';
 import { entities, withoutNamesakes, type Entity } from './entities';
 import { FOOD_SEARCHES } from './foods';
 import { points } from './points';
 import { products } from './products';
-import { onePerPerson, rank, tally, type Opinion } from './rank';
+import { onePerPerson, rank, tally, type Opinion, type Tally } from './rank';
 import { NOT_RANKED, OVERRIDES } from './overrides';
-import { describe, type Quote } from './why';
+import { PACKAGED, isSpecialist, unnamedSpecialists } from './specialists';
+import { describe, type Described, type Quote } from './why';
 
 const OUT = join(ROOT, 'data', 'tops', 'tops.json');
 /** A shorter list, or one out of fewer opinions, says nothing: the food has no page. */
 const MIN_ENTRIES = 5;
 const MIN_OPINIONS = 75;
-const MAX_ENTRIES = 30;
+const MAX_ENTRIES = 60;
 const LINKS = { entry: 4, list: 12 };
 /** Foods that are also bought packaged. In the others a brand is not a place to eat. */
 const BRAND_FOODS = new Set(['alfajor', 'helado', 'choripan', 'pancho']);
@@ -71,6 +73,25 @@ function links(votes: readonly Vote[], limit: number): TopLink[] {
 /** What they praise there. */
 const praised = (votes: readonly Vote[]) =>
   votes.flatMap((vote) => (vote.product && (vote.stance === 'mejor' || vote.stance === 'bueno') ? [{ product: vote.product, person: person(vote) }] : []));
+
+/** Two businesses of a list may be called the same: their anchors may not. */
+function uniqueSlugs(entries: TopEntry[]): TopEntry[] {
+  const used = new Set<string>();
+  for (const entry of entries) {
+    while (used.has(entry.slug)) entry.slug += '-2';
+    used.add(entry.slug);
+  }
+  return entries;
+}
+
+const tiersText = (entries: readonly TopEntry[]) =>
+  TOP_TIER_ORDER.map(
+    (tier) =>
+      `${tier}: ${entries
+        .filter((entry) => entry.tier === tier)
+        .map((entry) => `${entry.name} ${entry.index}/${entry.people}-${entry.against}${entry.reviews ? ` (${entry.reviews.rating}, ${entry.reviews.count})` : ''}`)
+        .join(', ')}`,
+  ).join('\n  ');
 
 const threadCache = new Map<string, Map<string, string>>();
 /** The words of an opinion, for Claude to sum up. Never published. */
@@ -132,8 +153,75 @@ async function main() {
     return known.every((place) => place.closed === 'permanent') ? 'closed' : 'open';
   };
 
+  /** Its places in the catalog, the best known first and the closed ones last. */
+  const listedOf = (entity: Entity): CatalogPlace[] =>
+    withoutNamesakes(entity.placeIds.flatMap((id) => places.get(id) ?? [])).sort((a, b) => Number(!!a.closed) - Number(!!b.closed) || (b.ratingCount ?? 0) - (a.ratingCount ?? 0));
+
+  /** What Claude sums up, by food and business: a place in both rankings is asked once. */
+  const wanted = new Map<string, Described>();
+
+  /** One place of a ranking, with the opinions of that food about it (`own`, none for a place nobody named). */
+  const toEntry = (food: string, entity: Entity, own: readonly Vote[], row: Pick<TopEntry, 'tier' | 'index' | 'reviews'> & { tally: Tally | null }): TopEntry => {
+    const listed = listedOf(entity);
+    const onApp = entity.vendorIds.flatMap((id) => branches.get(id) ?? []).sort((a, b) => (b.ratingCount ?? 0) - (a.ratingCount ?? 0));
+    const best = listed.find((place) => !place.closed);
+    const isBrand = entity.kind === 'marca';
+    const { people, inFavour, against, favourite } = row.tally ?? { people: 0, inFavour: 0, against: 0, favourite: 0 };
+    const entry: TopEntry = {
+      slug: slugify(entity.name),
+      name: entity.name,
+      kind: entity.kind,
+      tier: row.tier,
+      index: row.index,
+      people,
+      inFavour,
+      against,
+      favourite,
+      sources: Object.fromEntries(countBy(onePerPerson(own.map(opinion)), (item) => item.source)) as Partial<Record<TopSource, number>>,
+      products: products(praised(own), food),
+      why: null,
+      links: links(own, LINKS.entry),
+      href: isBrand ? null : page(listed, onApp),
+      placeIds: isBrand ? [] : listed.map((place) => place.id),
+      vendorIds: isBrand ? [] : onApp.map((branch) => branch.id),
+      points: isBrand ? [] : points(listed, onApp),
+      cities: byCount(
+        countBy(
+          listed.flatMap((place) => place.city ?? []),
+          (city) => city,
+        ),
+      )
+        .map(([city]) => city)
+        .slice(0, 4),
+      logo: isBrand ? null : (listed.find((place) => place.logo)?.logo ?? onApp.find((branch) => branch.logo)?.logo ?? null),
+      google: !isBrand && best?.rating && best.ratingCount ? { rating: best.rating, count: best.ratingCount } : null,
+      ...(row.reviews ? { reviews: row.reviews } : {}),
+    };
+    const key = `${food}:${entity.id}`;
+    const described = wanted.get(key);
+    if (described) described.entries.push(entry);
+    else wanted.set(key, { food, entries: [entry], quotes: quotes(own) });
+    return entry;
+  };
+
+  const open = [...new Set(business.values())].filter((entity) => entity.kind === 'local' && state(entity) === 'open');
+  const unnamed = unnamedSpecialists(catalog, open);
+  /** Every source: the places people name for this food, and the ones that are about it although nobody does. */
+  const broadList = (food: string, about: readonly Vote[], byEntity: ReadonlyMap<string, Vote[]>): BroadList | null => {
+    if (PACKAGED.has(food)) return null;
+    const all = new Map([...open, ...unnamed(food)].filter(({ name }) => !NOT_RANKED[food]?.[name]).map((entity) => [entity.id, entity]));
+    const candidates = [...all.values()].flatMap((entity): Candidate[] => {
+      const listed = listedOf(entity).filter((place) => !place.closed);
+      const specialist = listed.some((place) => isSpecialist(food, place));
+      return specialist || byEntity.has(entity.id) ? [{ entity: entity.id, reviews: pooled(listed), specialist }] : [];
+    });
+    const ranked = rankBroad(candidates, about.map(opinion), today);
+    if (ranked.length < MIN_ENTRIES) return null;
+    const entries = ranked.slice(0, MAX_ENTRIES).map((row) => toEntry(food, all.get(row.entity)!, byEntity.get(row.entity) ?? [], row));
+    return { reviews: ranked.reduce((sum, { reviews }) => sum + reviews.count, 0), places: ranked.length, entries: uniqueSlugs(entries) };
+  };
+
   const lists: TopList[] = [];
-  const wanted: { entry: TopEntry; food: string; quotes: Quote[] }[] = [];
   const left = new Map<string, { name: string; why: 'closed' | 'unknown'; people: number; foods: string[] }>();
   for (const { slug: food } of FOOD_SEARCHES) {
     const named = votes.filter((vote) => vote.food === food && (vote.entity.kind === 'local' || BRAND_FOODS.has(food)) && !NOT_RANKED[food]?.[vote.entity.name]);
@@ -150,54 +238,8 @@ async function main() {
       console.log(`${food}: ${opinions.length} opinions, ${ranked.length} places with enough people, left out`);
       continue;
     }
-    const used = new Set<string>();
-    const entries = ranked.map((row): TopEntry => {
-      const own = byEntity.get(row.entity)!;
-      const { entity } = own[0];
-      const listed = withoutNamesakes(entity.placeIds.flatMap((id) => places.get(id) ?? [])).sort(
-        (a, b) => Number(!!a.closed) - Number(!!b.closed) || (b.ratingCount ?? 0) - (a.ratingCount ?? 0),
-      );
-      const onApp = entity.vendorIds.flatMap((id) => branches.get(id) ?? []).sort((a, b) => (b.ratingCount ?? 0) - (a.ratingCount ?? 0));
-      const best = listed.find((place) => !place.closed);
-      let slug = slugify(entity.name);
-      while (used.has(slug)) slug += '-2';
-      used.add(slug);
-      const sources = countBy(
-        opinions.filter((item) => item.entity === row.entity),
-        (item) => item.source,
-      );
-      const entry: TopEntry = {
-        slug,
-        name: entity.name,
-        kind: entity.kind,
-        tier: row.tier,
-        index: row.index,
-        people: row.people,
-        inFavour: row.inFavour,
-        against: row.against,
-        favourite: row.favourite,
-        sources: Object.fromEntries(sources) as Partial<Record<TopSource, number>>,
-        products: products(praised(own), food),
-        why: null,
-        links: links(own, LINKS.entry),
-        href: entity.kind === 'marca' ? null : page(listed, onApp),
-        placeIds: entity.kind === 'marca' ? [] : listed.map((place) => place.id),
-        vendorIds: entity.kind === 'marca' ? [] : onApp.map((branch) => branch.id),
-        points: entity.kind === 'marca' ? [] : points(listed, onApp),
-        cities: byCount(
-          countBy(
-            listed.flatMap((place) => place.city ?? []),
-            (city) => city,
-          ),
-        )
-          .map(([city]) => city)
-          .slice(0, 4),
-        logo: entity.kind === 'marca' ? null : (listed.find((place) => place.logo)?.logo ?? onApp.find((branch) => branch.logo)?.logo ?? null),
-        google: entity.kind === 'local' && best?.rating && best.ratingCount ? { rating: best.rating, count: best.ratingCount } : null,
-      };
-      wanted.push({ entry, food, quotes: quotes(own) });
-      return entry;
-    });
+    const entries = uniqueSlugs(ranked.map((row) => toEntry(food, byEntity.get(row.entity)![0].entity, byEntity.get(row.entity)!, { ...row, tally: row })));
+    const broad = broadList(food, about, byEntity);
     const dates = opinions.map((item) => item.at).sort();
     lists.push({
       food,
@@ -208,25 +250,20 @@ async function main() {
       to: dates[dates.length - 1],
       entries,
       links: links(about, LINKS.list),
+      broad,
     });
-    const tiers = TOP_TIER_ORDER.map(
-      (tier) =>
-        `${tier}: ${entries
-          .filter((entry) => entry.tier === tier)
-          .map((entry) => `${entry.name} ${entry.index}/${entry.people}-${entry.against}`)
-          .join(', ')}`,
-    );
-    console.log(`\n${food} (${opinions.length} opinions)\n  ${tiers.join('\n  ')}`);
+    console.log(`\n${food} (${opinions.length} opinions)\n  ${tiersText(entries)}`);
+    if (broad) console.log(`${food}, every source (${broad.places} places, ${broad.reviews} reviews)\n  ${tiersText(broad.entries)}`);
   }
 
-  if (!process.argv.includes('--no-why')) await describe(wanted);
+  if (!process.argv.includes('--no-why')) await describe([...wanted.values()]);
   const data: TopsData = { updated: today, lists: lists.sort((a, b) => b.opinions - a.opinions) };
   mkdirSync(join(ROOT, 'data', 'tops'), { recursive: true });
   writeFileSync(OUT, `${JSON.stringify(data, null, 1)}\n`);
   // For `places find` of the catalog: the unknown ones may exist and be missing there.
   const out = [...left.values()].sort((a, b) => b.people - a.people);
   writeFileSync(join(TOPS_CACHE, 'left-out.json'), JSON.stringify(out, null, 1));
-  console.log(`\n${lists.length} lists, ${wanted.length} entries`);
+  console.log(`\n${lists.length} lists, ${lists.reduce((sum, { entries, broad }) => sum + entries.length + (broad?.entries.length ?? 0), 0)} entries`);
   for (const why of ['closed', 'unknown'] as const)
     console.log(`left out, ${why}: ${out.flatMap((item) => (item.why === why ? `${item.name} (${item.people})` : [])).join(', ') || 'none'}`);
 }

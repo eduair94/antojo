@@ -4,23 +4,29 @@
  * A thread already read is sent again only when it has new comments.
  *
  *   npx tsx scripts/tops/extract.ts [--limit 20] [--only <regex on the title>]
+ *
+ * Then a second look at the answers that only name a place and got no opinion
+ * (unread.ts), on their own: among forty comments they are easy to skip.
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod';
-import { askClaude, mapLimit } from '../taxonomy/claude';
-import { TOPS_CACHE, type RawVote, type Thread, type ThreadComment, type ThreadVotes } from './common';
+import { mapLimit } from '../taxonomy/claude';
+import { IN_FLIGHT, ask } from './ask';
+import { TOPS_CACHE, type RawVote, type ResolvedName, type Thread, type ThreadComment, type ThreadVotes } from './common';
 import { FOOD_SEARCHES } from './foods';
+import { nameSet, unread } from './unread';
 
 const OUT = join(TOPS_CACHE, 'votes');
-const CONCURRENCY = 12;
 /** Comments in one request: more, and Haiku starts to mix them up. */
 const CHUNK = 40;
 const MAX_COMMENT = 900;
 const MAX_POST = 6000;
 /** An hour of talk: the verdict comes at the end. */
 const MAX_VIDEO = 60_000;
+/** In the second look the post only says what was asked. */
+const MAX_QUESTION = 800;
 
 const FOOD_SLUGS: [string, ...string[]] = ['otra', ...FOOD_SEARCHES.map((food) => food.slug)];
 const STANCES = ['mejor', 'bueno', 'regular', 'malo'] as const;
@@ -55,7 +61,8 @@ Reglas:
 - Una lista ordenada ("1. X 2. Y 3. Z"): el primero es "mejor", los demás "bueno".
 - Una tier list: S o "Dios" = "mejor"; A y B = "bueno"; C = "regular"; D, E, F = "malo".
 - Una respuesta que apoya sin repetir el nombre ("+1", "esta", "totalmente", "la mejor lejos") opina del local del mensaje al que responde. Si lo contradice, igual, con la postura contraria.
-- Preguntar por un local, contar que existe o nombrarlo sin opinar no cuenta. Quien pregunta "¿cuál es mejor, X o Y?" no opina.
+- Si la publicación pide recomendaciones o pregunta cuál es el mejor, contestar con un nombre o una lista de nombres ya es recomendarlos, aunque el mensaje no diga nada más: una opinión por cada nombre, "mejor" si preguntan por el mejor y contesta uno solo, "bueno" si son varios. No los saltees por ser cortos.
+- En cualquier otro caso, preguntar por un local, contar que existe o nombrarlo sin opinar no cuenta. Tampoco los que dice que todavía no probó. Quien pregunta "¿cuál es mejor, X o Y?" no opina.
 - Dudá de la ironía: si es un chiste, no lo anotes.
 - Críticas a la atención, la higiene, el precio de envío o los dueños no son sobre la comida: no las anotes, salvo que diga que la comida es mala.
 - "Trabajo ahí", "es mi local", "seguinos": no lo anotes.
@@ -68,10 +75,12 @@ function chunks(comments: ThreadComment[]): ThreadComment[][] {
   return result.length ? result : [[]];
 }
 
-async function readThread(thread: Thread): Promise<RawVote[]> {
+/** The opinions of a thread, or of some of its comments (`only`), without the post's own. */
+async function readThread(thread: Thread, only?: ReadonlySet<string>): Promise<RawVote[]> {
   const byId = new Map(thread.comments.map((comment) => [comment.id, comment]));
   const votes: RawVote[] = [];
-  for (const [part, group] of chunks(thread.comments).entries()) {
+  const maxPost = only ? MAX_QUESTION : thread.source === 'youtube' ? MAX_VIDEO : MAX_POST;
+  for (const [part, group] of chunks(only ? thread.comments.filter(({ id }) => only.has(id)) : thread.comments).entries()) {
     const number = new Map<string, number>();
     const listed: ThreadComment[] = [];
     const list = (comment: ThreadComment) => {
@@ -90,21 +99,22 @@ async function readThread(thread: Thread): Promise<RawVote[]> {
       const parent = comment.parent ? number.get(comment.parent) : undefined;
       return `[${number.get(comment.id)}${parent ? ` → ${parent}` : ''}] ${comment.text.slice(0, MAX_COMMENT).replace(/\s*\n+\s*/g, ' / ')}`;
     });
-    const { answer } = await askClaude({
+    const { answer } = await ask({
       max_tokens: 16000,
       system: SYSTEM,
       output_config: { effort: 'low', format: zodOutputFormat(Answer) },
       messages: [
         {
           role: 'user',
-          content: `${thread.channel} · ${thread.at.slice(0, 4)}\nTítulo: ${thread.title}\n\n[0] ${thread.text.slice(0, thread.source === 'youtube' ? MAX_VIDEO : MAX_POST).trim() || '(sin texto)'}\n\n${lines.join('\n')}`,
+          content:
+            `${thread.channel} · ${thread.at.slice(0, 4)}\nTítulo: ${thread.title}\n\n[0] ${thread.text.slice(0, maxPost).trim() || '(sin texto)'}\n\n${lines.join('\n')}`.toWellFormed(), // A cut may leave half an emoji, which the API refuses.
         },
       ],
     });
     for (const { n, name, ...rest } of answer?.opinions ?? []) {
       const comment = n === 0 ? null : listed[n - 1];
       // The post is read with every part and a parent with two: each counts once.
-      if (comment === undefined || !name.trim() || (n === 0 ? part > 0 : !own.has(comment!.id))) continue;
+      if (comment === undefined || !name.trim() || (n === 0 ? part > 0 || only : !own.has(comment!.id))) continue;
       votes.push({
         ...rest,
         name: name.trim(),
@@ -129,19 +139,25 @@ function threads(): Thread[] {
   });
 }
 
+/** Every written name resolve.ts knows to be a place or a brand. */
+function knownNames(): Set<string> {
+  const decided = join(TOPS_CACHE, 'names.json');
+  const names = existsSync(decided) ? (JSON.parse(readFileSync(decided, 'utf8')) as Record<string, ResolvedName>) : {};
+  return nameSet(Object.entries(names).flatMap(([key, { status }]) => (status === 'ninguno' ? [] : key.split('|')[0])));
+}
+
 async function main() {
   const flag = (name: string) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined);
   const only = flag('--only') ? new RegExp(flag('--only')!, 'i') : null;
   mkdirSync(OUT, { recursive: true });
   const file = (thread: Thread) => join(OUT, `${thread.id.replace(':', '-')}.json`);
-  const todo = threads()
-    .filter((thread) => !only || only.test(thread.title))
-    .filter((thread) => !existsSync(file(thread)) || (JSON.parse(readFileSync(file(thread), 'utf8')) as ThreadVotes).comments < thread.comments.length)
-    .slice(0, Number(flag('--limit') ?? Infinity));
+  const known = (thread: Thread) => JSON.parse(readFileSync(file(thread), 'utf8')) as ThreadVotes;
+  const wanted = threads().filter((thread) => !only || only.test(thread.title));
+  const todo = wanted.filter((thread) => !existsSync(file(thread)) || known(thread).comments < thread.comments.length).slice(0, Number(flag('--limit') ?? Infinity));
   console.log(`${todo.length} threads to read, ${todo.reduce((sum, thread) => sum + thread.comments.length, 0)} comments`);
   let done = 0;
   let failed = 0;
-  await mapLimit(todo, CONCURRENCY, async (thread) => {
+  await mapLimit(todo, IN_FLIGHT, async (thread) => {
     try {
       const votes = await readThread(thread);
       const { id, source, channel, url, title, at } = thread;
@@ -154,6 +170,30 @@ async function main() {
     if (++done % 50 === 0) console.log(`${done}/${todo.length}`);
   });
   console.log(`${done - failed} threads read, ${failed} failed (run again to retry them)`);
+
+  const names = knownNames();
+  const again = wanted.flatMap((thread) => {
+    if (!existsSync(file(thread))) return [];
+    const skipped = unread(thread, known(thread), names);
+    return skipped.length > 0 ? [{ thread, skipped: new Set(skipped) }] : [];
+  });
+  let found = 0;
+  let lost = 0;
+  await mapLimit(again, IN_FLIGHT, async ({ thread, skipped }) => {
+    try {
+      const votes = await readThread(thread, skipped);
+      if (votes.length === 0) return;
+      const read = known(thread);
+      writeFileSync(file(thread), JSON.stringify({ ...read, votes: [...read.votes, ...votes] } satisfies ThreadVotes));
+      found += votes.length;
+    } catch (error) {
+      lost++;
+      console.warn(`${thread.id}: ${(error as Error).message.slice(0, 120)}`);
+    }
+  });
+  console.log(
+    `second look: ${again.reduce((sum, { skipped }) => sum + skipped.size, 0)} answers that only name a place in ${again.length} threads, ${found} opinions found, ${lost} failed`,
+  );
 }
 
 main().catch((error) => {

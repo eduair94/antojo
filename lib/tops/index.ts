@@ -2,7 +2,7 @@ import 'server-only';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TOP_FOODS, type TopFood } from './foods';
-import type { TopEntry, TopList, TopsData } from './schema';
+import type { TopEntry, TopList, TopsData, TopView } from './schema';
 
 /** The rankings in data/tops/tops.json, read once per server process (next.config.ts ships the file with every route). */
 
@@ -24,7 +24,9 @@ function read(): { updated: string; tops: Top[] } {
 export const allTops = (): Top[] => read().tops;
 export const topsUpdated = (): string => read().updated;
 export const topBySlug = (slug: string): Top | undefined => read().tops.find((top) => top.slug === slug);
-export const topPath = ({ slug }: Pick<TopFood, 'slug'>, entry?: Pick<TopEntry, 'slug'>): string => `/tops/${slug}${entry ? `#${entry.slug}` : ''}`;
+/** The page of a ranking, or of one of its places. Both views have their own: they can be shared. */
+export const topPath = ({ slug }: Pick<TopFood, 'slug'>, { view = 'gente', entry }: { view?: TopView; entry?: Pick<TopEntry, 'slug'> } = {}): string =>
+  `/tops/${slug}${view === 'fuentes' ? '/todas-las-fuentes' : ''}${entry ? `#${entry.slug}` : ''}`;
 
 /** The ranking a dish page points to: the one about that dish, or about its category. */
 export function topOfDish(dish: { slug: string; category: string }): Top | undefined {
@@ -34,16 +36,22 @@ export function topOfDish(dish: { slug: string; category: string }): Top | undef
 
 export interface Placing {
   top: Top;
+  view: TopView;
   entry: TopEntry;
   position: number;
 }
 
-/** The rankings a place or a branch is in, the best placed first. */
+/** The rankings a place or a branch is in, the best placed first: by what people say or, when that has little of it, by every source. */
 export function placings({ placeId, vendorIds = [] }: { placeId?: string; vendorIds?: readonly string[] }): Placing[] {
+  const isIt = (entry: TopEntry) => (placeId !== undefined && entry.placeIds.includes(placeId)) || vendorIds.some((id) => entry.vendorIds.includes(id));
   return read()
     .tops.flatMap((top) => {
-      const index = top.list.entries.findIndex((entry) => (placeId && entry.placeIds.includes(placeId)) || vendorIds.some((id) => entry.vendorIds.includes(id)));
-      return index < 0 ? [] : [{ top, entry: top.list.entries[index], position: index + 1 }];
+      const found = (['gente', 'fuentes'] as const).flatMap((view): Placing[] => {
+        const entries = view === 'gente' ? top.list.entries : (top.list.broad?.entries ?? []);
+        const index = entries.findIndex(isIt);
+        return index < 0 ? [] : [{ top, view, entry: entries[index], position: index + 1 }];
+      });
+      return found.find(({ entry }) => entry.tier !== 'C') ?? found[0] ?? [];
     })
     .sort((a, b) => a.position - b.position);
 }

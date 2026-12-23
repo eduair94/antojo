@@ -9,11 +9,17 @@ export const TOP_TIERS = {
   S: { name: 'Los favoritos', about: 'Los más recomendados, con muy pocas opiniones en contra.' },
   A: { name: 'Muy recomendados', about: 'Aparecen seguido entre las respuestas.' },
   B: { name: 'Recomendados', about: 'Tienen su gente, con menos menciones.' },
-  C: { name: 'También nombrados', about: 'Pocas menciones u opiniones divididas.' },
+  C: { name: 'Para tener en cuenta', about: 'Pocas menciones u opiniones divididas.' },
 } as const;
 
 export type TopTier = keyof typeof TOP_TIERS;
 export const TOP_TIER_ORDER = Object.keys(TOP_TIERS) as TopTier[];
+
+/**
+ * The two rankings of a food: what people say on the Internet (`gente`), and
+ * every source with Google Maps' scores (`fuentes`). The visitor switches.
+ */
+export type TopView = 'gente' | 'fuentes';
 
 /** Where opinions come from. */
 export type TopSource = 'reddit' | 'youtube' | 'press';
@@ -70,6 +76,20 @@ export interface TopEntry {
   logo: string | null;
   /** Its best known place on Google Maps. */
   google: { rating: number; count: number } | null;
+  /** All its open places on Google Maps together. Only in the ranking of every source. */
+  reviews?: { rating: number; count: number };
+}
+
+/**
+ * The ranking of every source: Google Maps' reviewers, what people say and the
+ * press. Its entries may have no opinions (`people` 0): well scored places
+ * nobody named.
+ */
+export interface BroadList {
+  /** Reviews on Google Maps of all the places compared, and how many places. */
+  reviews: number;
+  places: number;
+  entries: TopEntry[];
 }
 
 export interface TopList {
@@ -83,6 +103,8 @@ export interface TopList {
   entries: TopEntry[];
   /** Threads and articles with the most opinions. */
   links: TopLink[];
+  /** Null for a food people buy packaged: Google Maps scores places, not brands. */
+  broad: BroadList | null;
 }
 
 export interface TopsData {

@@ -167,6 +167,15 @@ describe('Claude provider routing', () => {
     expect(keysAsked()).toEqual(['one', 'two', 'subscription']);
   });
 
+  it('a job of the subscription lane never spends credits, not even when the subscription fails', async () => {
+    replies.one = claudeSays('{"n":1}');
+    const ask = await load();
+    expect((await ask(request(), 'haiku', 'subscription')).answer).toEqual({ n: 7 });
+    replies.subscription = claudeError(429, 'rate limited');
+    await expect(ask({ ...request(), system: 'other rules' }, 'haiku', 'subscription')).rejects.toThrow(/Claude did not answer/);
+    expect(keysAsked()).toEqual(['subscription', 'subscription']);
+  });
+
   it('a malformed credit request keeps its own error and does not call the subscription', async () => {
     replies.one = claudeError(400, 'max_tokens: must be positive');
     const ask = await load();
