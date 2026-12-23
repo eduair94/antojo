@@ -1,4 +1,4 @@
-import { CalendarCheck, ExternalLink, MapPin, ShoppingBag, Star, UtensilsCrossed } from 'lucide-react';
+import { CalendarCheck, ExternalLink, MapPin, ShoppingBag, UtensilsCrossed } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -14,7 +14,7 @@ import { MenuPreview } from '@/components/place/menu-preview';
 import { MenuProfile } from '@/components/place/menu-profile';
 import { PlaceBio } from '@/components/place/place-bio';
 import { PlaceList } from '@/components/place/place-list';
-import { PlaceLogo } from '@/components/place/place-logo';
+import { HoursTable, PlaceHeader, PlaceRating, type PlaceFact } from '@/components/place/place-header';
 import { Button } from '@/components/ui/button';
 import { ClientReviews } from '@/components/vendor/client-reviews';
 import { HeadlinePhone } from '@/components/vendor/direct-order';
@@ -97,15 +97,6 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
-function Fact({ label, id, children }: { label: string; id?: string; children: ReactNode }) {
-  return (
-    <div id={id} className="scroll-mt-24 space-y-0.5">
-      <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{label}</dt>
-      <dd>{children}</dd>
-    </div>
-  );
-}
-
 function OutLink({
   href,
   placeId,
@@ -163,6 +154,13 @@ export default async function PlacePage({ params }: { params: Params }) {
   const lines = menu?.items.length ? menu.items : (branch?.lines ?? []);
   const photos = [...ownPhotos(media), ...menuPhotos([...(menu?.items ?? []), ...(branch?.lines ?? [])])];
 
+  const facts: PlaceFact[] = [
+    ...(hours.length ? [{ label: 'Horario', id: HOURS_ID, value: <HoursTable rows={hours} /> }] : []),
+    ...(detail.services.length ? [{ label: 'Servicios', value: detail.services.join(', ') }] : []),
+    ...(detail.priceRange ? [{ label: 'Precios', value: detail.priceRange }] : []),
+    ...(detail.description ? [{ label: 'Según Google', value: detail.description }] : []),
+  ];
+
   return (
     <>
       <Breadcrumbs
@@ -200,59 +198,42 @@ export default async function PlacePage({ params }: { params: Params }) {
         }}
       />
 
-      <header className="mb-8 rounded-2xl border border-border bg-card p-5 sm:p-6">
-        <div className="flex items-start gap-4">
-          {logo ? <PlaceLogo src={logo} /> : null}
-          <div className="min-w-0 space-y-1">
-            <p className="text-sm font-medium text-primary">{detail.category ?? kind.one}</p>
-            <h1 className="text-2xl leading-tight font-extrabold tracking-tight break-words sm:text-3xl">{detail.name}</h1>
-            {detail.address ? (
-              <p className="flex items-start gap-1.5 text-muted-foreground">
-                <MapPin className="mt-1 size-4 shrink-0" aria-hidden="true" />
-                {detail.address}
-              </p>
-            ) : null}
-            {detail.rating ? (
-              <p className="tabular flex flex-wrap items-center gap-x-1 text-sm">
-                <Star className="size-4 fill-gilt text-gilt" aria-hidden="true" />
-                <span>
-                  {detail.rating.toLocaleString('es-UY', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} / 5
-                  {detail.ratingCount ? ` · ${count(detail.ratingCount)} opiniones` : ''}
-                </span>
-                <span className="text-muted-foreground">en Google Maps</span>
-              </p>
-            ) : null}
-            {detail.closed === 'permanent' ? null : <HeadlinePhone vendorId={`g${detail.id}`} order={order} />}
-            {detail.closed === 'permanent' ? null : <PlacingLinks placings={placings({ placeId: detail.id, vendorIds: detail.vendorIds })} />}
-          </div>
-        </div>
-
+      <PlaceHeader
+        name={detail.name}
+        logo={logo}
+        category={detail.category ?? kind.one}
+        address={
+          detail.address ? (
+            <p className="flex items-start gap-1.5">
+              <MapPin className="mt-1 size-4 shrink-0" aria-hidden="true" />
+              {detail.address}
+            </p>
+          ) : null
+        }
+        ratings={detail.rating ? <PlaceRating value={detail.rating} ratings={detail.ratingCount} source="en Google Maps" /> : null}
+        contact={
+          detail.closed === 'permanent' ? null : (
+            <>
+              <HeadlinePhone vendorId={`g${detail.id}`} order={order} />
+              <PlacingLinks placings={placings({ placeId: detail.id, vendorIds: detail.vendorIds })} />
+            </>
+          )
+        }
+        facts={facts}
+      >
         {detail.closed ? (
           <div className="mt-4">
             <Notice>{detail.closed === 'permanent' ? 'Google Maps lo marca como cerrado definitivamente.' : 'Google Maps lo marca como cerrado temporalmente.'}</Notice>
           </div>
         ) : null}
 
-        <dl className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {hours.length ? (
-            <Fact label="Horario" id={HOURS_ID}>
-              {hours.map((row) => (
-                <span key={row.days} className="tabular block">
-                  {row.days}: {row.times}
-                </span>
-              ))}
-            </Fact>
-          ) : null}
-          {detail.services.length ? <Fact label="Servicios">{detail.services.join(', ')}</Fact> : null}
-          {detail.priceRange ? <Fact label="Precios">{detail.priceRange}</Fact> : null}
-          {detail.description ? <Fact label="Según Google">{detail.description}</Fact> : null}
-        </dl>
-
         {detail.vendorIds.length ? (
-          <div className="mt-5 rounded-xl border border-primary/25 bg-primary/5 p-4">
-            <p className="font-heading text-lg font-bold">También está en una app de delivery</p>
-            <p className="mt-1 text-sm text-muted-foreground">Mirá su carta con precios, fotos y cambios de precio.</p>
-            <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-5 rounded-xl border border-primary/25 bg-primary/5 p-4 sm:flex sm:items-center sm:justify-between sm:gap-6">
+            <div>
+              <p className="font-heading text-lg font-bold">También está en una app de delivery</p>
+              <p className="mt-1 text-sm text-muted-foreground">Mirá su carta con precios, fotos y cambios de precio.</p>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2 sm:mt-0 sm:justify-end">
               {detail.vendorIds.map((id, index) => (
                 <Button key={id} asChild>
                   <Link href={`/local/${id}`}>
@@ -284,7 +265,7 @@ export default async function PlacePage({ params }: { params: Params }) {
           <ExternalLink className="size-3.5" aria-hidden="true" />
           Datos de Google Maps, {seen(detail.lastSeenAt)}. Confirmá horario y envío con el local.
         </p>
-      </header>
+      </PlaceHeader>
 
       <PlaceBio media={media} placeId={detail.id} />
 

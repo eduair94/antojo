@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
-import { ExternalLink, Star } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import type { ReactNode } from 'react';
 import { TrackLink } from '@/components/analytics/track-link';
 import { ChangeList } from '@/components/dish/change-list';
 import { PhotoStrip } from '@/components/dish/photo-strip';
@@ -10,7 +9,7 @@ import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { JsonLd } from '@/components/layout/json-ld';
 import { Notice, SectionHeading } from '@/components/layout/page-header';
 import { MenuProfile } from '@/components/place/menu-profile';
-import { PlaceLogo } from '@/components/place/place-logo';
+import { HoursTable, PlaceHeader, PlaceRating, type PlaceFact } from '@/components/place/place-header';
 import { Button } from '@/components/ui/button';
 import { ClientReviews } from '@/components/vendor/client-reviews';
 import { HeadlinePhone } from '@/components/vendor/direct-order';
@@ -59,15 +58,6 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
-function Fact({ label, id, children }: { label: string; id?: string; children: ReactNode }) {
-  return (
-    <div id={id} className="scroll-mt-24 space-y-0.5">
-      <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{label}</dt>
-      <dd>{children}</dd>
-    </div>
-  );
-}
-
 export default async function VendorPage({ params }: { params: Params }) {
   const found = await branchReads((await params).id);
   if (!found) notFound();
@@ -93,6 +83,22 @@ export default async function VendorPage({ params }: { params: Params }) {
   const point = detail.lat != null && detail.lng != null ? { lat: detail.lat, lng: detail.lng } : null;
   const handover = appHandover(detail.deliveryMethods) ?? (google ? googleHandover(google.services) : null);
 
+  const facts: PlaceFact[] = [
+    ...(detail.cuisines.length ? [{ label: 'Cocina', value: detail.cuisines.join(', ') }] : []),
+    {
+      label: 'Carta',
+      value: (
+        <span className="tabular">
+          {count(detail.menuProducts)} productos · {seen(detail.menuObservedAt)}
+        </span>
+      ),
+    },
+    ...(hours.length
+      ? [{ label: 'Horario', id: HOURS_ID, value: <HoursTable rows={hours.map((slot) => ({ days: weekdays(slot.days), times: `${slot.opens} a ${slot.closes}` }))} /> }]
+      : []),
+    ...(googleHours.length ? [{ label: 'Horario', source: 'Google Maps', id: HOURS_ID, value: <HoursTable rows={googleHours} /> }] : []),
+  ];
+
   return (
     <>
       <Breadcrumbs items={[{ name: 'Inicio', href: '/' }, ...(detail.city ? [{ name: cityName(detail.city), href: `/ciudad/${detail.city}` }] : []), { name, href: path }]} />
@@ -115,65 +121,34 @@ export default async function VendorPage({ params }: { params: Params }) {
         }}
       />
 
-      <header className="mb-8 rounded-2xl border border-border bg-card p-5 sm:p-6">
-        <div className="flex items-start gap-4">
-          {detail.logo ? <PlaceLogo src={detail.logo} /> : null}
-          <div className="min-w-0 space-y-1">
-            <h1 className="text-2xl leading-tight font-extrabold tracking-tight break-words sm:text-3xl">{name}</h1>
-            {address ? <p className="text-muted-foreground">{address}</p> : null}
-            {detail.rating ? (
-              <p className="tabular inline-flex items-center gap-1 text-sm">
-                <Star className="size-4 fill-gilt text-gilt" aria-hidden="true" />
-                <span>
-                  {detail.rating.toLocaleString('es-UY', { maximumFractionDigits: 1 })} / 5{detail.ratingCount ? ` · ${count(detail.ratingCount)} opiniones` : ''}
-                </span>
-                <span className="text-muted-foreground">en la app de delivery</span>
-              </p>
-            ) : null}
+      <PlaceHeader
+        name={name}
+        logo={detail.logo}
+        address={address}
+        ratings={
+          <>
+            {detail.rating ? <PlaceRating value={detail.rating} ratings={detail.ratingCount} source="en la app de delivery" /> : null}
             {google?.rating ? (
-              <p className="tabular flex items-center gap-1 text-sm">
-                <Star className="size-4 fill-gilt text-gilt" aria-hidden="true" />
-                <span>
-                  {google.rating.toLocaleString('es-UY', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} / 5
-                  {google.ratingCount ? ` · ${count(google.ratingCount)} opiniones` : ''}
-                </span>
-                <Link href={placePath(google)} className="text-muted-foreground underline underline-offset-2">
-                  en Google Maps
-                </Link>
-              </p>
+              <PlaceRating
+                value={google.rating}
+                ratings={google.ratingCount}
+                source={
+                  <Link href={placePath(google)} className="underline underline-offset-2">
+                    en Google Maps
+                  </Link>
+                }
+              />
             ) : null}
+          </>
+        }
+        contact={
+          <>
             <HeadlinePhone vendorId={detail.id} order={order} />
             <PlacingLinks placings={placings({ placeId: google?.id, vendorIds: [detail.id] })} />
-          </div>
-        </div>
-
-        <dl className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {detail.cuisines.length ? <Fact label="Cocina">{detail.cuisines.join(', ')}</Fact> : null}
-          <Fact label="Carta">
-            <span className="tabular">
-              {count(detail.menuProducts)} productos · {seen(detail.menuObservedAt)}
-            </span>
-          </Fact>
-          {hours.length ? (
-            <Fact label="Horario" id={HOURS_ID}>
-              {hours.map((slot, index) => (
-                <span key={index} className="tabular block">
-                  {weekdays(slot.days)}: {slot.opens} a {slot.closes}
-                </span>
-              ))}
-            </Fact>
-          ) : null}
-          {googleHours.length ? (
-            <Fact label="Horario (Google Maps)" id={HOURS_ID}>
-              {googleHours.map((row) => (
-                <span key={row.days} className="tabular block">
-                  {row.days}: {row.times}
-                </span>
-              ))}
-            </Fact>
-          ) : null}
-        </dl>
-      </header>
+          </>
+        }
+        facts={facts}
+      />
 
       {photos.length > 1 ? (
         <section aria-labelledby="fotos" className="mb-10">

@@ -7,7 +7,7 @@ export function PlacingLinks({ placings }: { placings: readonly Placing[] }) {
   const shown = placings.filter(({ entry }) => entry.tier !== 'C');
   if (shown.length === 0) return null;
   return (
-    <ul aria-label="En los tops de la gente" className="flex flex-wrap gap-2 pt-1">
+    <ul aria-label="En los tops de la gente" className="flex flex-wrap gap-2">
       {shown.map(({ top, entry, position }) => (
         <li key={top.slug}>
           <Link
