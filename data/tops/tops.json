@@ -18471,7 +18471,7 @@
       "press": 1
      },
      "products": [],
-     "why": "Los fideos caseros y al dente se llevan elogios, aunque varios le encuentran puntos flojos al caldo",
+     "why": "Los fideos caseros y al dente son lo más destacado, aunque algunos notan el caldo flojo o desparejo",
      "links": [
       {
        "title": "Comida del lejano oriente",
@@ -18711,7 +18711,7 @@
       "press": 1
      },
      "products": [],
-     "why": "El ramen gusta a varios como opción clásica, aunque otros notan porciones más chicas, menor calidad y critican los fideos",
+     "why": "Las porciones y la calidad bajaron según varios, que también cuestionan los fideos, aunque otros disfrutan su ramen",
      "links": [
       {
        "title": "¿Alguien sabe donde venden comida japonesa en Montevideo?",
@@ -18832,7 +18832,7 @@
       "reddit": 9
      },
      "products": [],
-     "why": "Destacan un ramen rico, para algunos entre las buenas opciones, aunque hay quienes critican porciones chicas",
+     "why": "El ramen gusta y algunos lo comparan bien con otros, aunque hay quienes notan porciones más chicas",
      "links": [
       {
        "title": "Lugar para comer RAMEN",
@@ -19837,7 +19837,7 @@
        "people": 3
       }
      ],
-     "why": "El shawarma, grande y muy llenador, es para muchos el mejor de Montevideo por lejos",
+     "why": "El shawarma, enorme y muy llenador, es para muchos el mejor de Montevideo por lejos",
      "links": [
       {
        "title": "Mejor shawarma?",
@@ -19998,7 +19998,7 @@
       "press": 1
      },
      "products": [],
-     "why": "El tamaño y la relación entre precio y calidad son lo que más destacan de su shawarma",
+     "why": "El tamaño y la relación calidad-precio de los shawarmas suman elogios, y varios lo ven como buen competidor",
      "links": [
       {
        "title": "Mejores lugares para comer shawarma?",
@@ -20106,7 +20106,7 @@
       "reddit": 4
      },
      "products": [],
-     "why": "El precio es su gran punto a favor: lo eligen por un shawarma rico, barato y rendidor para el bolsillo",
+     "why": "El precio es su gran argumento: la eligen por un shawarma rico y barato, con buena relación calidad-precio",
      "links": [
       {
        "title": "Mejor shawarma?",
@@ -20154,7 +20154,7 @@
       "press": 1
      },
      "products": [],
-     "why": "Algunos notan caro el shawarma, aunque también destacan que es muy bueno",
+     "why": "Gigantesco y muy bueno según destacan, aunque algunos lo notan caro",
      "links": [
       {
        "title": "Mejor shawarma?",
@@ -20201,7 +20201,7 @@
       "reddit": 4
      },
      "products": [],
-     "why": "La carne blandita y el tamaño contundente son lo que más destacan de su shawarma",
+     "why": "La carne blandita y el tamaño contundente del shawarma aparecen entre los elogios",
      "links": [
       {
        "title": "Mejores lugares para comer shawarma?",
@@ -20326,9 +20326,9 @@
   },
   {
    "food": "torta",
-   "people": 79,
-   "opinions": 88,
-   "threads": 62,
+   "people": 77,
+   "opinions": 85,
+   "threads": 61,
    "from": "2012-08-15",
    "to": "2026-12-11",
    "entries": [
@@ -20546,58 +20546,6 @@
      }
     },
     {
-     "slug": "casa-masini",
-     "name": "Casa Masini",
-     "kind": "local",
-     "tier": "C",
-     "index": 42,
-     "people": 4,
-     "inFavour": 4,
-     "against": 0,
-     "favourite": 1,
-     "sources": {
-      "youtube": 4
-     },
-     "products": [],
-     "why": null,
-     "links": [
-      {
-       "title": "UN CHIVITO URUGUAYO 🇺🇾 EN LA PASIVA (MONTEVIDEO)",
-       "url": "https://www.youtube.com/watch?v=OzWHRqR-fWI",
-       "channel": "Sir Chandler",
-       "source": "youtube",
-       "at": "2024-01-29"
-      },
-      {
-       "title": "48 Horas en Montevideo, Uruguay - Todo para Comer, Ver y Hacer 🇺🇾",
-       "url": "https://www.youtube.com/watch?v=5evMGLQuilk",
-       "channel": "Bitácora de viajero",
-       "source": "youtube",
-       "at": "2024-07-28"
-      },
-      {
-       "title": "ASADO 🍖 EN EL MERCADO DEL PUERTO EL clásico URUGUAYO",
-       "url": "https://www.youtube.com/watch?v=N_eGvvywwec",
-       "channel": "Iraxuma Vlog",
-       "source": "youtube",
-       "at": "2022-09-12"
-      }
-     ],
-     "href": "/restaurante/casa-masini-7212835103921669434",
-     "placeIds": [
-      "7212835103921669434"
-     ],
-     "vendorIds": [],
-     "cities": [
-      "Montevideo"
-     ],
-     "logo": null,
-     "google": {
-      "rating": 4.4,
-      "count": 165
-     }
-    },
-    {
      "slug": "parrillada-2-patos",
      "name": "Parrillada 2 Patos",
      "kind": "local",
@@ -20616,7 +20564,7 @@
        "people": 3
       }
      ],
-     "why": "El flan casero es el postre que algunos recomiendan y recuerdan con entusiasmo",
+     "why": "El flan casero es lo que varios recomiendan a la hora del postre",
      "links": [
       {
        "title": "Donde comer la mejor comida",
@@ -20660,7 +20608,7 @@
        "people": 2
       }
      ],
-     "why": "La cantidad de dulce de leche es lo que más destacan, aunque puede empalagar",
+     "why": "La cantidad de dulce de leche es lo que más destacan de sus brownies",
      "links": [
       {
        "title": "PROBANDO los MEJORES BROWNIES de MONTEVIDEO @Brownies Luis",
@@ -20707,7 +20655,7 @@
       "reddit": 3
      },
      "products": [],
-     "why": "La variedad y calidad de las tortas es lo que la vuelve una opción recomendada",
+     "why": null,
      "links": [
       {
        "title": "Lugar lindo/romántico para comer",
@@ -20761,7 +20709,7 @@
       "reddit": 3
      },
      "products": [],
-     "why": "Destacan las porciones enormes y las bombas, aunque son contundentes para comer seguido",
+     "why": "Porciones grandes y contundentes, ricas pero tan pesadas que conviene darse el gusto cada tanto",
      "links": [
       {
        "title": "Torta de crema pastelera (Brecha)",

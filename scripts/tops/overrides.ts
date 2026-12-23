@@ -24,6 +24,8 @@ export const OVERRIDES: Record<string, ResolvedName> = {
   'la perdiz': { name: 'La Perdiz', status: 'local', placeIds: [LA_PERDIZ], vendorIds: [] },
   // Three pizzerias of La Floresta, Montevideo and Maldonado, and a grill, each named by one to three people.
   'la barra': { name: 'La Barra', status: 'ninguno', placeIds: [], vendorIds: [] },
+  // The dessert ("el masini de Carrera"), not the shop Casa Masini.
+  'masini|dulce': { name: 'Massini', status: 'ninguno', placeIds: [], vendorIds: [] },
   // Lines of a brand, sold with both names ("Alfajor Portezuelo Black 3 Deseos", "Alfajor Surprise Punta Ballena").
   'black|dulce': { ...PORTEZUELO, line: 'Black' },
   'black de nieve|dulce': { ...PORTEZUELO, line: 'Black' },
