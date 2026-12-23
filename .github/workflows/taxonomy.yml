@@ -5,7 +5,8 @@ name: Taxonomy refresh
 # new product photos, up to a limit per run, and commit those too. Each part is
 # saved as soon as it ends (on 2026-12-22 a run stopped at its time limit with
 # 61,634 photos to look at, and lost the dishes with them). Then CI deploys. Needs the repository secrets CATALOG_API_KEY and
-# CLAUDE_CREDIT_KEYS (`label=key,...`); without them the job skips.
+# CLAUDE_CREDIT_KEYS (`label=key,...`) or CLAUDE_CLI_API_KEY; without them the job skips.
+# Credit keys go first, then the owner's Claude subscription (scripts/taxonomy/claude.ts).
 
 on:
   schedule:
@@ -32,11 +33,12 @@ jobs:
     env:
       CATALOG_API_KEY: ${{ secrets.CATALOG_API_KEY }}
       CLAUDE_CREDIT_KEYS: ${{ secrets.CLAUDE_CREDIT_KEYS }}
+      CLAUDE_CLI_API_KEY: ${{ secrets.CLAUDE_CLI_API_KEY }}
     steps:
       - name: Check secrets
         id: secrets
         run: |
-          if [ -z "$CATALOG_API_KEY" ] || [ -z "$CLAUDE_CREDIT_KEYS" ]; then
+          if [ -z "$CATALOG_API_KEY" ] || [ -z "$CLAUDE_CREDIT_KEYS$CLAUDE_CLI_API_KEY" ]; then
             echo "Secrets missing: skipping the refresh." >> "$GITHUB_STEP_SUMMARY"
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else

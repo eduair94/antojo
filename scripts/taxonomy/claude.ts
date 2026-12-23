@@ -9,6 +9,8 @@ import { CACHE_DIR, env } from './common';
  * The newest Claude Haiku: the cheapest model, enough for labelling menu items.
  * Keys come from a pool ("label=key,label=key" in CLAUDE_CREDIT_KEYS, or a
  * single ANTHROPIC_API_KEY); a key out of credits or rejected is skipped.
+ * CLAUDE_CLI_API_KEY then uses the owner's Claude subscription, before any
+ * non-Claude fallback, with no retries and no paid-credit monthly cap.
  */
 const MODEL: ClaudeTier = 'haiku';
 
@@ -17,19 +19,37 @@ interface PooledKey {
   client: Anthropic;
 }
 
+const SUBSCRIPTION_LABEL = 'claude-cli-subscription';
+
 function pool(): PooledKey[] {
   const raw = process.env.CLAUDE_CREDIT_KEYS;
+  const keys: PooledKey[] = [];
   if (raw) {
-    return raw
-      .split(',')
-      .map((entry) => entry.trim())
-      .filter(Boolean)
-      .map((entry, index) => {
-        const [label, key] = entry.includes('=') ? [entry.slice(0, entry.indexOf('=')), entry.slice(entry.indexOf('=') + 1)] : [`key${index}`, entry];
-        return { label, client: new Anthropic({ apiKey: key, maxRetries: 4 }) };
-      });
+    keys.push(
+      ...raw
+        .split(',')
+        .map((entry) => entry.trim())
+        .filter(Boolean)
+        .map((entry, index) => {
+          const [label, key] = entry.includes('=') ? [entry.slice(0, entry.indexOf('=')), entry.slice(entry.indexOf('=') + 1)] : [`key${index}`, entry];
+          return { label, client: new Anthropic({ apiKey: key, maxRetries: 4 }) };
+        }),
+    );
+  } else if (process.env.ANTHROPIC_API_KEY) {
+    keys.push({ label: 'default', client: new Anthropic({ apiKey: env('ANTHROPIC_API_KEY'), maxRetries: 4 }) });
   }
-  return [{ label: 'default', client: new Anthropic({ apiKey: env('ANTHROPIC_API_KEY'), maxRetries: 4 }) }];
+  // The owner's Claude subscription comes after every paid credit key and before any non-Claude fallback.
+  if (process.env.CLAUDE_CLI_API_KEY) {
+    keys.push({
+      label: SUBSCRIPTION_LABEL,
+      client: new Anthropic({
+        baseURL: process.env.CLAUDE_CLI_API_BASE_URL || 'https://claude-api.checkleaked.com',
+        apiKey: process.env.CLAUDE_CLI_API_KEY,
+        maxRetries: 0,
+      }),
+    });
+  }
+  return keys;
 }
 
 const keys = pool();
@@ -38,8 +58,14 @@ const dead = new Set<string>();
 /** True when the key itself cannot be used (no credits, revoked): try the next one. */
 function keyIsDead(error: unknown): boolean {
   if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError) return true;
-  if (error instanceof Anthropic.APIError && (error.status === 402 || (error.status === 400 && /credit balance/i.test(error.message)))) return true;
+  if (error instanceof Anthropic.APIError && (error.status === 402 || (error.status === 400 && /credit balance|usage limits/i.test(error.message)))) return true;
   return false;
+}
+
+/** True when Claude did not take this request now (rate limit, outage, timeout): the key may answer the next one. */
+function claudeIsAway(error: unknown): boolean {
+  if (error instanceof Anthropic.APIConnectionError) return true;
+  return error instanceof Anthropic.APIError && error.status !== undefined && (error.status === 408 || error.status === 429 || error.status >= 500);
 }
 
 /** What this run asked for, printed when it ends: the cost of a step is these tokens at the model's price. */
@@ -75,23 +101,39 @@ export async function askClaude<T>(request: Ask<T>, tier: ClaudeTier = MODEL): P
   return { answer, input: input_tokens + (cache_read_input_tokens ?? 0) + (cache_creation_input_tokens ?? 0), output: output_tokens };
 }
 
-/** Runs a request with the current key and the model to send; on a dead key moves to the next one. */
+/** No key of the pool took the request, and not because of the request: the only case a later fallback should take. */
+class NoClaude extends Error {}
+
+/** Runs a request with each credit key, then the Claude subscription; on an unusable key moves to the next one. */
 async function withClaude<T extends { usage: Anthropic.Usage }>(tier: ClaudeTier, work: (client: Anthropic, model: string) => Promise<T>): Promise<T> {
+  let away: Error | undefined;
   for (const key of keys) {
     if (dead.has(key.label)) continue;
     try {
       const answer = await withClaudeModel(key.client, tier, (model) => work(key.client, model));
+      if (key.label === SUBSCRIPTION_LABEL && (answer as { parsed_output?: unknown }).parsed_output === null) {
+        throw new Error('The Claude subscription returned no parsed answer');
+      }
       used.calls++;
       used.input += answer.usage.input_tokens;
       used.output += answer.usage.output_tokens;
       return answer;
     } catch (error) {
-      if (!keyIsDead(error)) throw error;
-      if (!dead.has(key.label)) console.warn(`[claude] key "${key.label}" unusable (${(error as Error).message.slice(0, 80)}), skipping it`);
-      dead.add(key.label);
+      if (keyIsDead(error)) {
+        if (!dead.has(key.label)) console.warn(`[claude] key "${key.label}" unusable (${(error as Error).message.slice(0, 80)}), skipping it`);
+        dead.add(key.label);
+      } else if (claudeIsAway(error)) {
+        away = error as Error;
+      } else if (key.label === SUBSCRIPTION_LABEL) {
+        // A blank, cut off or otherwise unusable subscription answer also goes to the next provider.
+        away = error as Error;
+        console.warn(`[claude] subscription did not answer (${(error as Error).message.slice(0, 80)}), skipping it`);
+      } else {
+        throw error;
+      }
     }
   }
-  throw new Error('No Claude key in the pool can answer');
+  throw new NoClaude(away ? `Claude did not answer (${away.message.slice(0, 120)})` : 'No Claude key in the pool can answer');
 }
 
 /** Runs `work` over `items` with at most `limit` in flight. */

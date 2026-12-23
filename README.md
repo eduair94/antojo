@@ -49,6 +49,7 @@ npm run dev
 | `CATALOG_API_KEY`    | API key, sent as `X-API-Key`. Server-side only: it never reaches the browser.                                                |
 | `SITE_URL`           | Public URL, used for canonicals, the sitemap and Open Graph.                                                                 |
 | `CLAUDE_CREDIT_KEYS` | Only for the taxonomy scripts: `label=key,label=key` (or `ANTHROPIC_API_KEY`). Put it in `.env.taxonomy`, which git ignores. |
+| `CLAUDE_CLI_API_KEY` | Optional, same scripts and file: after the credit keys, uses the owner's Claude subscription through the project's api-only gateway key. |
 
 Without a catalog key the site still builds: pages render a "no pudimos leer los precios" notice and revalidate later.
 
