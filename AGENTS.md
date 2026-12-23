@@ -74,14 +74,14 @@ Read `README.md` for what the site is and how it runs. This file is the short li
 
 ## Tops (tier lists by people's opinions)
 
-- `/tops` and `/tops/<food>` read `data/tops/tops.json` (`lib/tops/index.ts`), written by `npm run tops`: reddit (threads of the Uruguayan communities, app-only API) → extract (Haiku: who recommends which place for which food) → catalog (every place and branch, closed ones included) → resolve (Sonnet: which of ours each written name is) → build (counts, ranks, one sentence per place). Each step keeps what it paid for in `.cache/tops` and only sends what is new.
+- `/tops` and `/tops/<food>` read `data/tops/tops.json` (`lib/tops/index.ts`), written by `npm run tops`: reddit (threads of the Uruguayan communities, app-only API) → youtube (what is said in videos about eating here and their comments, with `yt-dlp`: the API's daily quota belongs to other jobs; it stops when YouTube refuses, never insist) → extract (Haiku: who recommends which place for which food) → catalog (every place and branch, closed ones included) → resolve (Sonnet: which of ours each written name is) → build (counts, ranks, one sentence per place). Each step keeps what it paid for in `.cache/tops` and only sends what is new.
 - **This repository is public.** Comments, user names and quotes stay in `.cache/tops` (git-ignored). The site shows counts, a sentence in our words and links to the conversations.
 - Rules of the ranking: `scripts/tops/rank.ts` (tested). They are written for readers in `components/tops/top-method.tsx`: change both.
 - A place enters only while people can go: listed by Google Maps or the delivery app, and not closed for good. `.cache/tops/left-out.json` says who was left out and why. An `unknown` one with many people may be missing from the catalog: `places find --names <file>` in the catalog's repository looks it up on Google Maps by name and adds it, with its closed mark; then `tops:catalog`, `tops:resolve -- --missing` and `tops:build`.
 - A name matched to the wrong place: `scripts/tops/overrides.ts`, with the reason. What people named but is not that food, or is no longer made, goes in `NOT_RANKED` of the same file. Never edit `tops.json` by hand.
 - Prices in the cards are today's (`lib/tops/live.ts`), read from the catalog when the page is rendered. When the catalog fails, the page keeps its last good render (`keepLastGood`).
 - A food's public slug lives in `lib/tops/foods.ts`: add, do not rename. A food with fewer than 5 places or 75 opinions has no page.
-- Every 28 days the task `Antojo-Tops` on the owner's OMEN 15 runs these steps in a clone of its own and pushes `tops.json`. YouTube is not in it: its videos are read by hand (`.cache/tops/youtube/<id>.json`, the `Thread` shape of `scripts/tops/common.ts`), because the API's daily quota belongs to other jobs.
+- Every 28 days the task `Antojo-Tops` on the owner's OMEN 15 runs these steps in a clone of its own and pushes `tops.json`.
 
 ## Before shipping
 

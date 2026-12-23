@@ -19,6 +19,8 @@ const CONCURRENCY = 12;
 const CHUNK = 40;
 const MAX_COMMENT = 900;
 const MAX_POST = 6000;
+/** An hour of talk: the verdict comes at the end. */
+const MAX_VIDEO = 60_000;
 
 const FOOD_SLUGS: [string, ...string[]] = ['otra', ...FOOD_SEARCHES.map((food) => food.slug)];
 const STANCES = ['mejor', 'bueno', 'regular', 'malo'] as const;
@@ -95,7 +97,7 @@ async function readThread(thread: Thread): Promise<RawVote[]> {
       messages: [
         {
           role: 'user',
-          content: `${thread.channel} · ${thread.at.slice(0, 4)}\nTítulo: ${thread.title}\n\n[0] ${thread.text.slice(0, thread.source === 'youtube' ? 24_000 : MAX_POST).trim() || '(sin texto)'}\n\n${lines.join('\n')}`,
+          content: `${thread.channel} · ${thread.at.slice(0, 4)}\nTítulo: ${thread.title}\n\n[0] ${thread.text.slice(0, thread.source === 'youtube' ? MAX_VIDEO : MAX_POST).trim() || '(sin texto)'}\n\n${lines.join('\n')}`,
         },
       ],
     });
