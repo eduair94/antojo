@@ -28,7 +28,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
     env:
       CATALOG_API_KEY: ${{ secrets.CATALOG_API_KEY }}
       CLAUDE_CREDIT_KEYS: ${{ secrets.CLAUDE_CREDIT_KEYS }}
@@ -51,29 +51,55 @@ jobs:
           cache: npm
       - if: steps.secrets.outputs.ready == 'true'
         run: npm ci
+      # Every answer paid for (scripts/taxonomy/answers.ts). Saved below whatever happens, so running again after a failure pays only for the rest.
+      - name: Answers of earlier runs
+        if: steps.secrets.outputs.ready == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/taxonomy/answers.jsonl
+          key: taxonomy-answers-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: taxonomy-answers-
       - name: Dishes
         if: steps.secrets.outputs.ready == 'true'
+        timeout-minutes: 45
         run: npm run taxonomy:dishes
+      - name: Keep the answers
+        if: always() && steps.secrets.outputs.ready == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/taxonomy/answers.jsonl
+          key: taxonomy-answers-${{ github.run_id }}-${{ github.run_attempt }}-dishes
       - name: Save the dishes
         id: dishes
         if: steps.secrets.outputs.ready == 'true'
         run: >-
           bash scripts/taxonomy/commit.sh "chore(taxonomy): refresh of the dishes"
       - name: Photos
+        id: photos
         if: steps.secrets.outputs.ready == 'true'
-        # Photos read before a failure or the time limit are kept; the next run goes on from there.
+        # In slices, each pushed when it ends (~6 minutes, ~USD 0.45): losing the machine costs one slice at most.
         continue-on-error: true
-        timeout-minutes: 45
-        run: npm run taxonomy:photos -- --limit "$PHOTOS"
+        timeout-minutes: 120
+        run: |
+          for ((left = PHOTOS; left > 0; left -= 5000)); do
+            npm run taxonomy:photos -- --limit $((left < 5000 ? left : 5000))
+            bash scripts/taxonomy/commit.sh "chore(taxonomy): new photos looked at"
+          done
         env:
           PHOTOS: ${{ inputs.photos || '12000' }}
-      - name: Save the photos
-        id: photos
+      - name: Keep the answers of the photos
+        if: always() && steps.secrets.outputs.ready == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/taxonomy/answers.jsonl
+          key: taxonomy-answers-${{ github.run_id }}-${{ github.run_attempt }}-photos
+      - name: Save the photos of an unfinished slice
+        id: rest
         if: steps.secrets.outputs.ready == 'true'
         run: >-
           bash scripts/taxonomy/commit.sh "chore(taxonomy): new photos looked at"
       - name: Deploy
-        if: "!cancelled() && (steps.dishes.outputs.pushed == 'true' || steps.photos.outputs.pushed == 'true')"
+        if: "!cancelled() && (steps.dishes.outputs.pushed == 'true' || steps.photos.outputs.pushed == 'true' || steps.rest.outputs.pushed == 'true')"
         run: gh workflow run ci.yml --ref main
         env:
           GH_TOKEN: ${{ github.token }}
