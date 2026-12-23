@@ -15,7 +15,7 @@
  * line), after a prompt change.
  */
 import { readFileSync } from 'node:fs';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod';
@@ -214,7 +214,9 @@ let saving: Promise<void> = Promise.resolve();
 function save(photos: Record<string, PhotoInsight>): Promise<void> {
   saving = saving.then(async () => {
     await mkdir(dirname(PHOTOS_FILE), { recursive: true });
-    await writeFile(PHOTOS_FILE, stableJson(photos as unknown as Record<string, unknown>));
+    // Swapped in whole: a run stopped halfway leaves the last complete file, which is still worth keeping.
+    await writeFile(`${PHOTOS_FILE}.part`, stableJson(photos as unknown as Record<string, unknown>));
+    await rename(`${PHOTOS_FILE}.part`, PHOTOS_FILE);
   });
   return saving;
 }

@@ -28,3 +28,6 @@ assets/plates/*.png
 .env.taxonomy
 __pycache__/
 *.pyc
+
+# A photo file being written (scripts/taxonomy/photos.ts)
+data/taxonomy/*.part

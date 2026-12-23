@@ -1,14 +1,20 @@
 name: Taxonomy refresh
 
 # Weekly: dump the catalog, label the product names that are new since last
-# week with Claude Haiku, rebuild data/taxonomy and commit it (a push to main
-# deploys). Needs the repository secrets CATALOG_API_KEY and
+# week with Claude Haiku, rebuild data/taxonomy and commit it; then look at
+# new product photos, up to a limit per run, and commit those too. Each part is
+# saved as soon as it ends (on 2026-12-22 a run stopped at its time limit with
+# 61,634 photos to look at, and lost the dishes with them). Then CI deploys. Needs the repository secrets CATALOG_API_KEY and
 # CLAUDE_CREDIT_KEYS (`label=key,...`); without them the job skips.
 
 on:
   schedule:
     - cron: '17 6 * * 1'
   workflow_dispatch:
+    inputs:
+      photos:
+        description: New photos to look at (about 780 a minute, USD 0.09 per 1000)
+        default: '12000'
 
 permissions:
   contents: write
@@ -22,7 +28,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       CATALOG_API_KEY: ${{ secrets.CATALOG_API_KEY }}
       CLAUDE_CREDIT_KEYS: ${{ secrets.CLAUDE_CREDIT_KEYS }}
@@ -45,20 +51,27 @@ jobs:
           cache: npm
       - if: steps.secrets.outputs.ready == 'true'
         run: npm ci
-      - if: steps.secrets.outputs.ready == 'true'
-        run: npm run taxonomy
-      - name: Commit the new index
+      - name: Dishes
         if: steps.secrets.outputs.ready == 'true'
-        run: |
-          git add data/taxonomy
-          if git diff --cached --quiet; then
-            echo "No taxonomy changes." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore(taxonomy): weekly refresh"
-          git push
-          gh workflow run ci.yml --ref main
+        run: npm run taxonomy:dishes
+      - name: Save the dishes
+        id: dishes
+        if: steps.secrets.outputs.ready == 'true'
+        run: bash scripts/taxonomy/commit.sh "chore(taxonomy): refresh of the dishes"
+      - name: Photos
+        if: steps.secrets.outputs.ready == 'true'
+        # Photos read before a failure or the time limit are kept; the next run goes on from there.
+        continue-on-error: true
+        timeout-minutes: 45
+        run: npm run taxonomy:photos -- --limit "$PHOTOS"
+        env:
+          PHOTOS: ${{ inputs.photos || '12000' }}
+      - name: Save the photos
+        id: photos
+        if: steps.secrets.outputs.ready == 'true'
+        run: bash scripts/taxonomy/commit.sh "chore(taxonomy): new photos looked at"
+      - name: Deploy
+        if: "!cancelled() && (steps.dishes.outputs.pushed == 'true' || steps.photos.outputs.pushed == 'true')"
+        run: gh workflow run ci.yml --ref main
         env:
           GH_TOKEN: ${{ github.token }}
