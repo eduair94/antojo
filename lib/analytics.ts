@@ -38,6 +38,8 @@ export type AnalyticsEvent =
   | { name: 'outbound_place'; params: { place_id: string; target: 'maps' | 'reservation' | 'order' | 'menu' } }
   | { name: 'direct_contact'; params: { vendor_id: string; channel: 'phone' | 'whatsapp' | 'website' | 'instagram' } }
   | { name: 'menu_filter'; params: { vendor_id: string } }
+  /** A creator's video on a place's page: played here, or opened on its platform. */
+  | { name: 'creator_video'; params: { vendor_id: string; platform: 'tiktok' | 'instagram' | 'youtube'; action: 'play' | 'open' } }
   | { name: 'delivery_check'; params: { verdict: 'inside' | 'edge' | 'outside'; kind: AddressKind } }
   | { name: 'snippet_copy'; params: { snippet: string } }
   | { name: 'login'; params: { method: 'google' } }

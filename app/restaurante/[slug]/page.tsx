@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { cache, type ReactNode } from 'react';
 import { TrackLink } from '@/components/analytics/track-link';
+import { CreatorVideos } from '@/components/creators/creator-videos';
 import { PhotoStrip } from '@/components/dish/photo-strip';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { JsonLd } from '@/components/layout/json-ld';
@@ -22,6 +23,7 @@ import { HOURS_ID, HowToOrder } from '@/components/vendor/how-to-order';
 import { MenuBrowser } from '@/components/vendor/menu-browser';
 import { CatalogError, fullMenu, place as getPlace, searchPlaces, vendor, type PlaceDetail, type PlaceKind } from '@/lib/catalog';
 import { placeDirectOrder, placePhoneSearch } from '@/lib/contacts';
+import { creatorVideos } from '@/lib/creators';
 import { attempt } from '@/lib/data';
 import { deliveryArea, googleHandover, type Handover } from '@/lib/delivery';
 import { cityName, count, seen } from '@/lib/format';
@@ -303,6 +305,8 @@ export default async function PlacePage({ params }: { params: Params }) {
           }
         />
       )}
+
+      <CreatorVideos videos={creatorVideos({ placeId: detail.id, vendorIds: detail.vendorIds })} placeName={detail.name} contextId={`g${detail.id}`} />
 
       {branch && !menu?.items.length ? <MenuPreview lines={branch.lines} href={`/local/${detail.vendorIds[0]}#carta`} name={detail.name} /> : null}
 

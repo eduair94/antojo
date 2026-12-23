@@ -1,0 +1,37 @@
+/**
+ * Writes data/creators/videos.json, what the site shows, from the answers in
+ * .cache/creators.
+ *
+ *   npx tsx scripts/creators/build.ts
+ */
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { ROOT } from '../taxonomy/common';
+import { TOPS_CACHE, type CatalogPlaces } from '../tops/common';
+import { allVideos, oldest } from './common';
+import { allLinks, linkKey } from './link';
+import { publish, type Found } from './publish';
+import { allRead } from './read';
+
+const DIR = join(ROOT, 'data', 'creators');
+
+const { places } = JSON.parse(readFileSync(join(TOPS_CACHE, 'places.json'), 'utf8')) as CatalogPlaces;
+const videos = new Map(allVideos().map((video) => [`${video.platform}-${video.id}`, video]));
+const links = allLinks();
+const found = allRead().flatMap((read) => {
+  const video = videos.get(`${read.platform}-${read.id}`);
+  if (!video || video.at < oldest()) return [];
+  return read.opinions.flatMap((opinion): Found[] => {
+    const link = links[linkKey(read, opinion)];
+    return link ? [{ video, opinion, link }] : [];
+  });
+});
+const data = publish(found, new Set(places.flatMap(({ id, closed }) => (closed === 'permanent' ? [id] : []))), new Date().toISOString().slice(0, 10));
+mkdirSync(DIR, { recursive: true });
+writeFileSync(join(DIR, 'videos.json'), `${JSON.stringify(data)}\n`);
+
+const count = (values: string[]) => Object.entries(Object.groupBy(values, (value) => value)).map(([value, all]) => `${value} ${all!.length}`);
+console.log(`${data.videos.length} videos (${count(data.videos.map(({ platform }) => platform)).join(', ')}), ${data.videos.filter(({ ad }) => ad).length} paid`);
+console.log(
+  `${data.opinions.length} opinions (${count(data.opinions.map(({ verdict }) => verdict)).join(', ')}) of ${new Set(data.opinions.flatMap(({ placeIds }) => placeIds)).size} places`,
+);

@@ -3,6 +3,7 @@ import { ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { TrackLink } from '@/components/analytics/track-link';
+import { CreatorVideos } from '@/components/creators/creator-videos';
 import { ChangeList } from '@/components/dish/change-list';
 import { PhotoStrip } from '@/components/dish/photo-strip';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
@@ -18,6 +19,7 @@ import { MenuBrowser } from '@/components/vendor/menu-browser';
 import { branchReads, loadVendor } from '@/lib/branch-reads';
 import type { VendorDetail } from '@/lib/catalog';
 import { directOrder, phoneSearch } from '@/lib/contacts';
+import { creatorVideos } from '@/lib/creators';
 import { comparableChanges } from '@/lib/data';
 import { appHandover, deliveryArea, googleHandover } from '@/lib/delivery';
 import { cityName, count, seen, weekdays } from '@/lib/format';
@@ -179,6 +181,8 @@ export default async function VendorPage({ params }: { params: Params }) {
           ) : null
         }
       />
+
+      <CreatorVideos videos={creatorVideos({ placeId: google?.id, vendorIds: [detail.id] })} placeName={name} contextId={detail.id} />
 
       <MenuProfile lines={priced} name={name} />
 

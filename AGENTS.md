@@ -88,6 +88,15 @@ Read `README.md` for what the site is and how it runs. This file is the short li
 - A food's public slug lives in `lib/tops/foods.ts`: add, do not rename. A food with fewer than 5 places or 75 opinions has no page.
 - Every 28 days the task `Antojo-Tops` on the owner's OMEN 15 runs these steps in a clone of its own and pushes `tops.json`.
 
+## Creator videos (what influencers say of each place)
+
+- `/restaurante/...` and `/local/...` show the TikTok, Instagram and YouTube videos in which a food creator gives an opinion of that place (`components/creators`, `lib/creators`), from `data/creators/videos.json`, written by `npm run creators`: tiktok (`yt-dlp`, captions and TikTok's own transcript) → instagram (reels' captions through the owner's Instagram API, one read every 25 s: its accounts are few and shared) → youtube (the videos `tops:youtube` read, asked again for the second of each phrase) → read (Haiku, one video per request) → link (the place whose Instagram the video names, or Sonnet among similar names; in doubt, none) → build. It needs `.cache/tops/places.json` (`tops:catalog`). Every answer stays in `.cache/creators` and only what is new is asked, through the subscription (`scripts/tops/ask.ts`).
+- Creators are listed by hand in `scripts/creators/accounts.ts`: look at the account first. Search engines list people from other countries and the places' own accounts.
+- The creator is named, because they published it under that name and the card links to it. Nobody else is: comments are not read here.
+- Good and bad opinions are both shown (`publish.ts`, tested). "Publicidad" only when the video declares it: a guess would be an accusation. Suspicions about hygiene, health or staff never pass (`printable`).
+- Do not copy videos, covers or quotes: the text is ours and the platform's own player opens on a tap (`video-player.tsx`). Before the tap the page asks nothing of those platforms.
+- Somebody asks to take a video out: add it to `HIDDEN` in `scripts/creators/publish.ts` with the reason and run `creators:build`.
+
 ## Before shipping
 
 ```bash

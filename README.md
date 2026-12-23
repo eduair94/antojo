@@ -65,6 +65,7 @@ Without a catalog key the site still builds: pages render a "no pudimos leer los
 | `npm run taxonomy:review -- --recheck-rare`     | Judge again only the dishes rated rare or exotic (after a change to the rarity rules).                                                                                                                                                                                                                                     |
 | `npm run taxonomy:classify -- --redo "<regex>"` | Re-label known names after a prompt fix.                                                                                                                                                                                                                                                                                   |
 | `npm run tops`                                  | Refresh the rankings of `/tops`: read new Reddit threads, extract opinions, match names with the catalog, count. Needs `.env.tops` and `.env.taxonomy`; only new comments and names are asked, through the owner's Claude subscription (`CLAUDE_CLI_API_KEY`), never paid credits.                                         |
+| `npm run creators`                              | Refresh the videos of food creators shown on each place's page: read new TikTok, Instagram and YouTube videos, extract opinions, match them with the catalog. Needs `yt-dlp`, `.env.tops` (`IGAPI_URL`, `IGAPI_ANTOJO_KEY`), `.env.taxonomy` and a recent `npm run tops:catalog`; same Claude subscription.                |
 | `npm run contacts`                              | Rebuild `data/contacts.json` from OpenStreetMap (one Overpass query, cached a day in `.cache/contacts`). Commit the result.                                                                                                                                                                                                |
 | `npm run indexnow`                              | Tell Bing and the other IndexNow engines about every URL of the live sitemap (key in `lib/indexnow.ts`, served from `public/<key>.txt`). `-- --dry-run` only counts. Run it after a deploy that adds pages.                                                                                                                |
 
@@ -87,6 +88,7 @@ components/dish      dish cards, dish explorer (in-page filters), offer list, di
 components/gallery   photo lightbox (one photo at a time, swipe/arrows/keys)
 components/search    search box with suggestions, filters form (basic + advanced), quick filter pills, filter sheet, locate button
 components/tops      the rankings of /tops: tier board, cards, sources, and the links to them from dishes and places
+components/creators  videos of food creators on a place's page: cards and the platform's player
 components/vendor    menu browser (sections, filter, photos), direct-order contacts
 components/place     places to eat from Google Maps: list rows and the directory's filter form
 components/analytics analytics loader, page views, tracked links
@@ -97,6 +99,8 @@ lib/                 catalog client (server-only), dish model, search URL model,
 scripts/taxonomy     catalog dump → classify → consolidate → review → index → describe
 scripts/tops         people's opinions → rankings: reddit → extract → catalog → resolve → build
 data/tops            tops.json: two rankings per food, by what people say and by every source (counts and links to the sources, never who said what)
+scripts/creators     food creators' videos → opinions per place: tiktok, instagram, youtube → read → link → build
+data/creators        videos.json: which videos talk about each place and what they say, in our words
 data/taxonomy        names.json (refined label per product name), dishes.json (index of dishes and drinks), summaries.json,
                      aliases.json (merged dish names), reviews.json (Haiku review), redirects.json
                      (merged dish slugs, 301), overrides.json (hand fixes, win over everything)
