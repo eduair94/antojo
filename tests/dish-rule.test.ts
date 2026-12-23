@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lineMatchesRule, type DishRule } from '@/lib/dish-rule';
+import { isBreadOrDough, lineMatchesRule, type DishRule } from '@/lib/dish-rule';
 import { CURATED } from '@/lib/dishes';
 
 const rolls = CURATED.find((dish) => dish.slug === 'rolls-de-sushi')!.only!;
@@ -60,4 +60,22 @@ describe('lineMatchesRule', () => {
   it('matches phrases across accents, case and spacing', () => {
     expect(lineMatchesRule(rule, { name: 'Combo', section: 'HOT  ROLL' })).toBe(true);
   });
+});
+
+describe('the bread or dough of a dish, sold alone', () => {
+  it.each([
+    'Pan casero para hamburguesa',
+    'Pan de papa hamburguesa',
+    'Pan para panchos x 6',
+    'Pan pancho',
+    'Tapas de empanada hojaldradas',
+    'Masa para pizza',
+    'Masa brisa para tartas y quiches',
+    'Tortugón redondo para chivito',
+  ])('%s is not the dish', (name) => expect(isBreadOrDough(name)).toBe(true));
+
+  it.each(['Hamburguesa con pan de papa', 'Panchos con papas', 'Pancho al pan', 'Milanesa al pan', 'Tortugón de milanesa', 'Panqueques', 'Pizza a la masa madre'])(
+    '%s is',
+    (name) => expect(isBreadOrDough(name)).toBe(false),
+  );
 });

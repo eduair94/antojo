@@ -2,7 +2,7 @@ import 'server-only';
 import type { ExplorerDish } from './dish-filter';
 import { CURATED, curatedDish, dishImage, type CuratedDish } from './dishes';
 import { dishQueries } from './dish-query';
-import { lineMatchesRule, type DishRule, type MenuLine } from './dish-rule';
+import { isBreadOrDough, lineMatchesRule, type DishRule, type MenuLine } from './dish-rule';
 import { photoContradicts } from './photo-insight';
 import { catalogWordFrequency, dishRedirect, isDishProduct, photoInsight, taxonomyDish, taxonomyDishes } from './taxonomy';
 import { hasPage, isDrinkCategory, type CategorySlug, type CuisineSlug, type DietSlug, type DishEntry, type DrinkTypeSlug, type Rarity } from './taxonomy/schema';
@@ -183,12 +183,13 @@ export function allDrinkPages(): Dish[] {
 /**
  * True when a menu line is this dish: one of its product names (taxonomy
  * dishes), or a real dish that meets the dish's rule when it has one (curated
- * dishes: "roll" keeps sushi rolls, not cheese rolls). Either way, not when
+ * dishes: "roll" keeps sushi rolls, not cheese rolls; a bun for burgers is not
+ * a burger). Either way, not when
  * its photo plainly shows another dish ("Pizzeta cheddar + tiramisú" is a
  * pizza, whatever its name says).
  */
 export function productIsDish(dish: Dish, line: MenuLine): boolean {
-  const byText = dish.keys ? dish.keys.has(productKey(line.name)) : isDishProduct(line.name) && (!dish.rule || lineMatchesRule(dish.rule, line));
+  const byText = dish.keys ? dish.keys.has(productKey(line.name)) : isDishProduct(line.name) && !isBreadOrDough(line.name) && (!dish.rule || lineMatchesRule(dish.rule, line));
   return byText && !photoContradicts(photoInsight(line.image), dish.name);
 }
 

@@ -49,3 +49,10 @@ export function lineMatchesRule(rule: DishRule, line: MenuLine): boolean {
   const text = normalize([line.name, line.section, line.description, line.place].filter(Boolean).join(' \n '));
   return pattern(rule).test(text);
 }
+
+const BREAD_OR_DOUGH = /^(?:\d+ )?(?:pan|panes|masas?|tapas?|tortugon redondo) (?:.* )?(?:hamburguesas?|panchos?|chivitos?|empanadas?|tartas?|pizzas?)\b/;
+
+/** The bread or the dough of a dish, sold alone: "Pan para panchos x 6", "Tapas de empanada". Not the dish. */
+export function isBreadOrDough(name: string): boolean {
+  return BREAD_OR_DOUGH.test(normalize(name));
+}
