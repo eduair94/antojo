@@ -7,8 +7,8 @@ export function TopMethod({ brands = false }: { brands?: boolean }) {
       <SectionHeading id="metodo" title="Cómo lo hacemos" />
       <div className="max-w-2xl space-y-3 text-muted-foreground">
         <p>
-          Juntamos conversaciones públicas donde la gente de Uruguay discute dónde comer, más concursos y notas de prensa. Un modelo de IA lee cada comentario y anota qué local
-          recomienda o critica, y para qué comida. Nosotros contamos.
+          Juntamos conversaciones públicas donde la gente de Uruguay discute dónde comer, videos de quienes salen a probar, concursos y notas de prensa. Un modelo de IA lee cada
+          comentario y lo que se dice en cada video, y anota qué local recomienda o critica y para qué comida. Nosotros contamos.
         </p>
         <ul className="list-disc space-y-1.5 pl-5">
           <li>Cada persona cuenta una vez por local, aunque lo repita en diez conversaciones.</li>

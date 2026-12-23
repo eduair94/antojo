@@ -32,7 +32,7 @@ describe('the counts in words', () => {
     expect(opinionsText({ people: 110, inFavour: 100, favourite: 34 })).toBe('110 opiniones, 91 % a favor. 34 lo ponen primero.');
     expect(opinionsText({ people: 3, inFavour: 3, favourite: 0 })).toBe('3 opiniones, 100 % a favor.');
   });
-  it('and where they come from', () => expect(listText({ opinions: 1938, people: 612, threads: 140 })).toBe('1.938 opiniones de 612 personas en 140 conversaciones y notas'));
+  it('and where they come from', () => expect(listText({ opinions: 1938, people: 612, threads: 140 })).toBe('1.938 opiniones de 612 personas en 140 fuentes'));
 });
 
 it('knows a product by its brand, not by a word of it', () => {

@@ -12,6 +12,6 @@ export function opinionsText(entry: Pick<TopEntry, 'people' | 'inFavour' | 'favo
   return `${plural(entry.people, 'opinión', 'opiniones')}, ${share} % a favor.${best}`;
 }
 
-/** "938 opiniones de 612 personas en 140 conversaciones y notas". */
+/** "938 opiniones de 612 personas en 140 fuentes". */
 export const listText = (list: Pick<TopList, 'opinions' | 'people' | 'threads'>): string =>
-  `${plural(list.opinions, 'opinión', 'opiniones')} de ${plural(list.people, 'persona', 'personas')} en ${plural(list.threads, 'conversación o nota', 'conversaciones y notas')}`;
+  `${plural(list.opinions, 'opinión', 'opiniones')} de ${plural(list.people, 'persona', 'personas')} en ${plural(list.threads, 'fuente', 'fuentes')}`;

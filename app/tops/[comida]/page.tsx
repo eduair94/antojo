@@ -107,7 +107,7 @@ export default async function TopPage({ params }: { params: Params }) {
       <TopMethod brands={list.entries.some(({ kind }) => kind === 'marca')} />
 
       <section aria-labelledby="fuentes" className="mb-12">
-        <SectionHeading id="fuentes" title="De dónde salen" lede={`Las conversaciones y notas con más opiniones, de las ${list.threads} que leímos.`} />
+        <SectionHeading id="fuentes" title="De dónde salen" lede={`Las conversaciones, los videos y las notas con más opiniones, de las ${list.threads} fuentes que leímos.`} />
         <SourceList links={list.links} />
       </section>
 
