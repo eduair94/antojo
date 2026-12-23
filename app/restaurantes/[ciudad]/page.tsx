@@ -1,17 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { cache } from 'react';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { ChipList } from '@/components/layout/chip-list';
 import { Notice, PageHeader, SectionHeading } from '@/components/layout/page-header';
 import { PlaceList } from '@/components/place/place-list';
 import { Button } from '@/components/ui/button';
-import { CatalogError, cities, placeFacets, searchPlaces } from '@/lib/catalog';
+import { cities, searchPlaces } from '@/lib/catalog';
+import { cityPlaces } from '@/lib/city-places';
 import { attempt } from '@/lib/data';
 import { count } from '@/lib/format';
 import { keepLastGood } from '@/lib/keep-last-good';
-import { directoryHref, kindInfo } from '@/lib/places';
+import { directoryHref, kindChipHref, kindInfo } from '@/lib/places';
 
 export const revalidate = 1800;
 
@@ -21,21 +21,8 @@ export function generateStaticParams() {
 
 type Params = Promise<{ ciudad: string }>;
 
-/** The city's counts, or null when no place lists that city. Catalog outages propagate to the error page. */
-const loadCity = cache(async (slug: string) => {
-  if (!/^[a-z0-9-]{2,60}$/.test(slug)) return null;
-  try {
-    const facets = await placeFacets({ city: slug });
-    const city = facets.cities.find((row) => row.city === slug);
-    return facets.total > 0 && city ? { facets, name: city.name, department: city.department } : null;
-  } catch (error) {
-    if (error instanceof CatalogError && error.status === 400) return null;
-    throw error;
-  }
-});
-
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const city = await loadCity((await params).ciudad);
+  const city = await cityPlaces((await params).ciudad);
   if (!city) return {};
   return {
     title: `Restaurantes en ${city.name}: dónde comer y cómo pedir`,
@@ -46,7 +33,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function CityPlacesPage({ params }: { params: Params }) {
   const slug = (await params).ciudad;
-  const city = await loadCity(slug);
+  const city = await cityPlaces(slug);
   if (!city) notFound();
   const { facets, name } = city;
 
@@ -88,7 +75,7 @@ export default async function CityPlacesPage({ params }: { params: Params }) {
         <ChipList
           className="mb-10"
           label={`Tipos de lugar en ${name}`}
-          items={facets.kinds.map((row) => ({ href: directoryHref({ city: slug, kind: kindInfo(row.kind) }), label: kindInfo(row.kind).label, meta: count(row.places) }))}
+          items={facets.kinds.map((row) => ({ href: kindChipHref(slug, row.kind, row.places), label: kindInfo(row.kind).label, meta: count(row.places) }))}
         />
       ) : null}
 

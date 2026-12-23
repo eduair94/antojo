@@ -40,6 +40,11 @@ describe('sitemap', () => {
     expect((await paths()).filter((path) => path.startsWith('/local/'))).toEqual(['/local/2']);
   });
 
+  it('lists a kind of place in a city once it has enough places', async () => {
+    mocked.searchPlaces.mockResolvedValue(listing(Array.from({ length: 5 }, (_, id) => ({ id: `${id + 1}`, name: 'Bar', city: 'salto', kind: 'bar' }) as catalog.Place)));
+    expect(await paths()).toContain('/restaurantes/salto/bares');
+  });
+
   it('keeps the places to eat', async () => {
     expect(await paths()).toContain('/restaurante/panificadora-de-vila-12298617630734394155');
   });

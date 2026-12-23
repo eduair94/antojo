@@ -30,7 +30,7 @@ import { menuPhotos, ownPhotos } from '@/lib/menu-photos';
 import { menuHistory, menuHistoryLede } from '@/lib/menu-history';
 import { menuFromPictures, menuSearchLede, menuSourceText } from '@/lib/menu-research';
 import { weeklyHours } from '@/lib/opening';
-import { hoursRows, kindInfo, placeIdFromSlug, placePath } from '@/lib/places';
+import { hoursRows, kindInfo, kindPath, placeIdFromSlug, placePath } from '@/lib/places';
 import { absolute } from '@/lib/site';
 import { AdSlot } from '@/components/ads/ad-slot';
 
@@ -168,6 +168,8 @@ export default async function PlacePage({ params }: { params: Params }) {
           { name: 'Inicio', href: '/' },
           { name: 'Restaurantes', href: '/restaurantes' },
           ...(detail.city && city ? [{ name: city, href: `/restaurantes/${detail.city}` }] : []),
+          // A closed place is not counted in its city, so that page may not exist.
+          ...(detail.city && detail.kind !== 'restaurant' && !detail.closed ? [{ name: kind.label, href: kindPath(detail.city, detail.kind) }] : []),
           { name: detail.name, href: path },
         ]}
       />

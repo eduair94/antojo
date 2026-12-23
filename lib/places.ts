@@ -14,21 +14,34 @@ export interface KindInfo {
   label: string;
   /** Singular, for a card. */
   one: string;
+  /** Heading of its page in a city, when the plural label does not read well there ("Sushi en Montevideo"). */
+  heading?: string;
+  /** The other word people search for the same thing, said once on that page. */
+  also?: string;
+  /** Curated dishes (lib/dishes.ts) whose price in the city that page shows. */
+  dishes: string[];
 }
 
 /** Display order: what people look for first. */
 export const KINDS: KindInfo[] = [
-  { kind: 'restaurant', slug: 'restaurantes', label: 'Restaurantes', one: 'Restaurante' },
-  { kind: 'parrilla', slug: 'parrillas', label: 'Parrillas', one: 'Parrilla' },
-  { kind: 'pizzeria', slug: 'pizzerias', label: 'Pizzerías', one: 'Pizzería' },
-  { kind: 'burger', slug: 'hamburgueserias', label: 'Hamburgueserías', one: 'Hamburguesería' },
-  { kind: 'sushi', slug: 'sushi', label: 'Sushi y japonesa', one: 'Sushi' },
-  { kind: 'takeaway', slug: 'para-llevar', label: 'Rotiserías y para llevar', one: 'Para llevar' },
-  { kind: 'fast_food', slug: 'comida-rapida', label: 'Comida rápida', one: 'Comida rápida' },
-  { kind: 'cafe', slug: 'cafeterias', label: 'Cafeterías', one: 'Cafetería' },
-  { kind: 'bar', slug: 'bares', label: 'Bares', one: 'Bar' },
-  { kind: 'bakery', slug: 'panaderias', label: 'Panaderías y confiterías', one: 'Panadería' },
-  { kind: 'ice_cream', slug: 'heladerias', label: 'Heladerías', one: 'Heladería' },
+  { kind: 'restaurant', slug: 'restaurantes', label: 'Restaurantes', one: 'Restaurante', dishes: ['milanesa-napolitana', 'chivito-al-plato', 'ravioles'] },
+  { kind: 'parrilla', slug: 'parrillas', label: 'Parrillas', one: 'Parrilla', also: 'parrilladas', dishes: ['asado', 'entrecot', 'bondiola'] },
+  { kind: 'pizzeria', slug: 'pizzerias', label: 'Pizzerías', one: 'Pizzería', dishes: ['pizza-muzzarella', 'pizzeta', 'faina'] },
+  { kind: 'burger', slug: 'hamburgueserias', label: 'Hamburgueserías', one: 'Hamburguesería', dishes: ['hamburguesa', 'papas-fritas', 'nuggets'] },
+  { kind: 'sushi', slug: 'sushi', label: 'Sushi y japonesa', one: 'Sushi', heading: 'Sushi', also: 'comida japonesa', dishes: ['rolls-de-sushi', 'poke'] },
+  {
+    kind: 'takeaway',
+    slug: 'para-llevar',
+    label: 'Rotiserías y para llevar',
+    one: 'Para llevar',
+    heading: 'Rotiserías y comida para llevar',
+    dishes: ['milanesa-al-pan', 'tortilla-de-papas', 'canelones'],
+  },
+  { kind: 'fast_food', slug: 'comida-rapida', label: 'Comida rápida', one: 'Comida rápida', dishes: ['pancho', 'hamburguesa', 'papas-fritas'] },
+  { kind: 'cafe', slug: 'cafeterias', label: 'Cafeterías', one: 'Cafetería', also: 'cafés', dishes: ['medialunas', 'sandwich-caliente', 'tiramisu'] },
+  { kind: 'bar', slug: 'bares', label: 'Bares', one: 'Bar', dishes: ['chivito-al-pan', 'hamburguesa', 'papas-fritas'] },
+  { kind: 'bakery', slug: 'panaderias', label: 'Panaderías y confiterías', one: 'Panadería', dishes: ['medialunas', 'alfajor'] },
+  { kind: 'ice_cream', slug: 'heladerias', label: 'Heladerías', one: 'Heladería', dishes: ['helado'] },
 ];
 
 const BY_KIND = new Map(KINDS.map((info) => [info.kind, info]));
@@ -40,6 +53,33 @@ export function kindInfo(kind: PlaceKind): KindInfo {
 
 export function kindBySlug(slug: string | undefined): KindInfo | undefined {
   return slug ? BY_SLUG.get(slug) : undefined;
+}
+
+/** Fewer places of a kind than this in a city, and its page is too thin to index or to list in the sitemap. */
+export const MIN_KIND_PLACES = 5;
+
+/**
+ * "/restaurantes/montevideo/parrillas": the page of one kind of place in a
+ * city. Plain restaurants have none: the city's own page is theirs.
+ */
+export function kindPath(city: string, kind: PlaceKind): string {
+  return kind === 'restaurant' ? `/restaurantes/${city}` : `/restaurantes/${city}/${kindInfo(kind).slug}`;
+}
+
+/** Where a kind's chip goes on a city's page: its own page when that is worth reading, else the filtered directory. */
+export function kindChipHref(city: string, kind: PlaceKind, places: number): string {
+  return kind !== 'restaurant' && places >= MIN_KIND_PLACES ? kindPath(city, kind) : directoryHref({ city, kind: kindInfo(kind) });
+}
+
+/** The kind pages worth listing in the sitemap, counted from the places themselves. */
+export function kindPages(places: Pick<Place, 'city' | 'kind'>[]): string[] {
+  const counts = new Map<string, number>();
+  for (const { city, kind } of places) {
+    if (!city || kind === 'restaurant') continue;
+    const path = kindPath(city, kind);
+    counts.set(path, (counts.get(path) ?? 0) + 1);
+  }
+  return [...counts].filter(([, total]) => total >= MIN_KIND_PLACES).map(([path]) => path);
 }
 
 /** "/restaurante/tsubo-cafe-y-bar-asiatico-1234567890": a readable name, then the Google id. */

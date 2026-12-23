@@ -145,7 +145,7 @@ const HUBS = `## Páginas principales
 - Por tipo de comida (\`/categoria/<tipo>\`), por ejemplo ${link('milanesas', '/categoria/milanesas')}, ${link('pizzas', '/categoria/pizzas')} o ${link('sushi', '/categoria/sushi')}.
 - Por cocina del mundo (\`/cocina/<cocina>\`), por ejemplo ${link('uruguaya', '/cocina/uruguaya')}, ${link('peruana', '/cocina/peruana')} o ${link('japonesa', '/cocina/japonesa')}.
 - ${link('Barrios y ciudades', '/barrios')}: qué cuesta cada plato en un barrio de Montevideo (\`/barrio/<barrio>\`) o en una ciudad (\`/ciudad/<ciudad>\`).
-- ${link('Restaurantes', '/restaurantes')}: todos los lugares para comer de Uruguay, con o sin delivery, por ciudad (\`/restaurantes/<ciudad>\`) y tipo. Cada lugar (\`/restaurante/<nombre>-<id>\`) tiene dirección, teléfono, horario, puntaje de Google y cómo pedir; cada local de delivery (\`/local/<id>\`) tiene su carta con precios y fotos.
+- ${link('Restaurantes', '/restaurantes')}: todos los lugares para comer de Uruguay, con o sin delivery, por ciudad (\`/restaurantes/<ciudad>\`) y tipo (\`/restaurantes/<ciudad>/<tipo>\`), por ejemplo ${link('parrillas en Montevideo', '/restaurantes/montevideo/parrillas')}. Cada lugar (\`/restaurante/<nombre>-<id>\`) tiene dirección, teléfono, horario, puntaje de Google y cómo pedir; cada local de delivery (\`/local/<id>\`) tiene su carta con precios y fotos.
 - ${link('Subas de precio', '/subas')}: qué platos subieron o bajaron, con el precio anterior, el nuevo y las fechas.
 - ${link('La comida en números', '/analiticas')}: precio típico de los platos de todos los días, barrios más baratos y más caros, competencia por barrio y subas.
 - ${link('Para negocios', '/negocios')}: precio de mercado de cada plato cerca de un local.`;
