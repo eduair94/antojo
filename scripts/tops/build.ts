@@ -14,6 +14,7 @@ import { ROOT } from '../taxonomy/common';
 import { TOPS_CACHE, allVotes, nameId, type CatalogBranch, type CatalogPlace, type CatalogPlaces, type RawVote, type ResolvedName, type Thread, type ThreadVotes } from './common';
 import { entities, withoutNamesakes, type Entity } from './entities';
 import { FOOD_SEARCHES } from './foods';
+import { points } from './points';
 import { products } from './products';
 import { onePerPerson, rank, tally, type Opinion } from './rank';
 import { NOT_RANKED, OVERRIDES } from './overrides';
@@ -182,6 +183,7 @@ async function main() {
         href: entity.kind === 'marca' ? null : page(listed, onApp),
         placeIds: entity.kind === 'marca' ? [] : listed.map((place) => place.id),
         vendorIds: entity.kind === 'marca' ? [] : onApp.map((branch) => branch.id),
+        points: entity.kind === 'marca' ? [] : points(listed, onApp),
         cities: byCount(
           countBy(
             listed.flatMap((place) => place.city ?? []),

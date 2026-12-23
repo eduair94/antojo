@@ -36,7 +36,7 @@ async function main() {
   const places = await all<Place>('/v1/places?sort=name&include_closed=true');
   const vendors = await all<Vendor>('/v1/vendors?sort=name');
   const result: CatalogPlaces = {
-    places: places.map(({ id, name, kind, cityName, street, rating, ratingCount, vendorIds, closed, menuItems, instagram, logo, menuSearch }) => ({
+    places: places.map(({ id, name, kind, cityName, street, rating, ratingCount, vendorIds, closed, menuItems, instagram, logo, menuSearch, lat, lng }) => ({
       id,
       name,
       kind,
@@ -50,8 +50,21 @@ async function main() {
       instagram,
       logo,
       menuSearch: menuSearch?.status ?? null,
+      lat,
+      lng,
     })),
-    vendors: vendors.map(({ id, name, city, rating, ratingCount, menuProducts, logo }) => ({ id, name: name ?? '', city, rating, ratingCount, menuProducts, logo })),
+    vendors: vendors.map(({ id, name, city, rating, ratingCount, menuProducts, logo, lat, lng, deliveryMethods }) => ({
+      id,
+      name: name ?? '',
+      city,
+      rating,
+      ratingCount,
+      menuProducts,
+      logo,
+      lat,
+      lng,
+      deliveryMethods,
+    })),
   };
   mkdirSync(TOPS_CACHE, { recursive: true });
   writeFileSync(join(TOPS_CACHE, 'places.json'), JSON.stringify(result));

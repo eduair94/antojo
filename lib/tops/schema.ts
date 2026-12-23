@@ -28,6 +28,16 @@ export interface TopLink {
   at: string;
 }
 
+/** Where one of its places or branches is, to tell how far it is from a delivery address. */
+export interface TopPoint {
+  lat: number;
+  lng: number;
+  /** The page of that place or branch here. */
+  href: string;
+  /** Whether it takes orders to an address, as the delivery app says. Null: no source says (a place off the app). */
+  delivers: true | null;
+}
+
 export interface TopEntry {
   slug: string;
   name: string;
@@ -52,6 +62,8 @@ export interface TopEntry {
   /** Its places and its branches on the delivery app, the best known first. Both empty: not in the catalog. */
   placeIds: string[];
   vendorIds: string[];
+  /** Its open places, one per address: the branches that deliver, then the places off the app. */
+  points: TopPoint[];
   /** Cities it is in, the main one first. */
   cities: string[];
   /** Profile picture of its Instagram or its delivery page. */

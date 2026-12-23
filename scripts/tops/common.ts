@@ -67,7 +67,7 @@ export interface ThreadVotes extends Pick<Thread, 'id' | 'source' | 'channel' | 
   votes: RawVote[];
 }
 
-export interface CatalogPlace extends Pick<Place, 'id' | 'name' | 'kind' | 'street' | 'rating' | 'ratingCount' | 'vendorIds' | 'closed' | 'instagram' | 'logo'> {
+export interface CatalogPlace extends Pick<Place, 'id' | 'name' | 'kind' | 'street' | 'rating' | 'ratingCount' | 'vendorIds' | 'closed' | 'instagram' | 'logo' | 'lat' | 'lng'> {
   city: string | null;
   /** Priced items of its own menu. */
   menuItems: number;
@@ -75,7 +75,7 @@ export interface CatalogPlace extends Pick<Place, 'id' | 'name' | 'kind' | 'stre
   menuSearch: 'found' | 'none' | null;
 }
 
-export type CatalogBranch = Pick<Vendor, 'id' | 'city' | 'rating' | 'ratingCount' | 'menuProducts' | 'logo'> & { name: string };
+export type CatalogBranch = Pick<Vendor, 'id' | 'city' | 'rating' | 'ratingCount' | 'menuProducts' | 'logo' | 'lat' | 'lng' | 'deliveryMethods'> & { name: string };
 
 export interface CatalogPlaces {
   places: CatalogPlace[];

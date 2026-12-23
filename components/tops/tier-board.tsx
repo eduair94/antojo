@@ -1,5 +1,6 @@
 import { TOP_TIER_ORDER, TOP_TIERS, type TopEntry } from '@/lib/tops/schema';
 import { EntryMark } from './entry-mark';
+import { TileReach } from './top-reach';
 import { TierBadge } from './tier-badge';
 
 /** The tier list at a glance: a row per tier with its places, each leading to its card further down. */
@@ -21,10 +22,13 @@ export function TierBoard({ entries, label }: { entries: readonly TopEntry[]; la
                 <li key={entry.slug}>
                   <a
                     href={`#${entry.slug}`}
-                    className="flex h-full min-h-11 items-center gap-2 rounded-xl border border-border bg-background p-1.5 text-sm leading-tight font-medium transition-colors hover:border-primary/40 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                    className="flex h-full min-h-11 items-center gap-2 rounded-xl border border-border bg-background p-1.5 text-sm leading-tight font-medium transition-colors has-data-[reach=likely]:border-primary/60 hover:border-primary/40 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                   >
                     <EntryMark entry={entry} size="tiny" />
-                    <span className="min-w-0 break-words">{entry.name}</span>
+                    <span className="min-w-0 break-words">
+                      {entry.name}
+                      <TileReach points={entry.points} />
+                    </span>
                   </a>
                 </li>
               ))}

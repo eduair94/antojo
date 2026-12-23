@@ -8,6 +8,7 @@ import { SourceList } from '@/components/tops/source-list';
 import { TierBoard } from '@/components/tops/tier-board';
 import { TopCard } from '@/components/tops/top-card';
 import { TopMethod } from '@/components/tops/top-method';
+import { TopReachBar } from '@/components/tops/top-reach';
 import { attempt } from '@/lib/data';
 import { getDish } from '@/lib/dish';
 import { shortDate } from '@/lib/format';
@@ -79,6 +80,7 @@ export default async function TopPage({ params }: { params: Params }) {
       </PageHeader>
 
       <section aria-label="Tier list" className="mb-12">
+        <TopReachBar places={list.entries.flatMap(({ points }) => (points.length > 0 ? [points] : []))} />
         <TierBoard entries={list.entries} label={`Tier list: ${top.name.toLowerCase()}`} />
       </section>
 

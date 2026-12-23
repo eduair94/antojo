@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { CatalogPlace, CatalogPlaces, ResolvedName } from '../scripts/tops/common';
+import type { CatalogBranch, CatalogPlace, CatalogPlaces, ResolvedName } from '../scripts/tops/common';
 import { nameId } from '../scripts/tops/common';
 import { entities, entityKey, withoutNamesakes } from '../scripts/tops/entities';
 import { NameIndex, nameGroups } from '../scripts/tops/names';
@@ -18,7 +18,21 @@ const place = (id: string, name: string, extra: Partial<CatalogPlace> = {}): Cat
   logo: null,
   menuItems: 0,
   menuSearch: null,
+  lat: -34.9,
+  lng: -56.16,
   ...extra,
+});
+const branch = (id: string, name: string, menuProducts: number): CatalogBranch => ({
+  id,
+  name,
+  city: 'montevideo',
+  rating: null,
+  ratingCount: null,
+  menuProducts,
+  logo: null,
+  lat: null,
+  lng: null,
+  deliveryMethods: [],
 });
 const catalog: CatalogPlaces = {
   places: [
@@ -27,10 +41,7 @@ const catalog: CatalogPlaces = {
     place('3', 'TBV - The Burger Vilas Pocitos'),
     place('4', 'Panadería Rudio', { kind: 'bakery' }),
   ],
-  vendors: [
-    { id: 'r1', name: 'Rudy Burgers Pocitos', city: 'montevideo', rating: null, ratingCount: null, menuProducts: 20, logo: null },
-    { id: 'h1', name: 'Hdp - Casa Central', city: 'montevideo', rating: null, ratingCount: null, menuProducts: 6, logo: null },
-  ],
+  vendors: [branch('r1', 'Rudy Burgers Pocitos', 20), branch('h1', 'Hdp - Casa Central', 6)],
 };
 const index = new NameIndex(nameGroups(catalog));
 const proposed = (name: string) => index.candidates(name, 10).flatMap((group) => [...group.placeIds, ...group.vendorIds]);

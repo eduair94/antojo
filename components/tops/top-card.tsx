@@ -8,6 +8,7 @@ import { opinionsText } from '@/lib/tops/text';
 import { EntryMark } from './entry-mark';
 import { SourceList } from './source-list';
 import { TierBadge } from './tier-badge';
+import { CardReach } from './top-reach';
 
 /** One place of a ranking: how many recommend it, what they say, what to order and what it costs today. */
 export function TopCard({ entry, position, lines, buyHref }: { entry: TopEntry; position: number; lines: readonly TopLine[]; buyHref: string | null }) {
@@ -49,6 +50,7 @@ export function TopCard({ entry, position, lines, buyHref }: { entry: TopEntry; 
               </span>
             ) : null}
           </p>
+          <CardReach points={entry.points} />
         </div>
         <TierBadge tier={entry.tier} className="size-10 rounded-lg text-xl" />
       </div>

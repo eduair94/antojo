@@ -72,6 +72,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [
       "Minas"
      ],
@@ -140,6 +141,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -207,6 +209,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -273,6 +276,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -339,6 +343,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -401,6 +406,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -467,6 +473,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -525,6 +532,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -588,6 +596,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -640,6 +649,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -706,6 +716,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -769,6 +780,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -831,6 +843,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -883,6 +896,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [
       "Montevideo"
      ],
@@ -935,6 +949,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -1001,6 +1016,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -1051,6 +1067,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [
       "La Floresta"
      ],
@@ -1111,6 +1128,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -1165,6 +1183,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -1226,6 +1245,32 @@
       "556791",
       "556724"
      ],
+     "points": [
+      {
+       "lat": -34.90636,
+       "lng": -56.18682,
+       "href": "/local/560120",
+       "delivers": true
+      },
+      {
+       "lat": -34.90241,
+       "lng": -56.13447,
+       "href": "/local/556878",
+       "delivers": true
+      },
+      {
+       "lat": -34.91539,
+       "lng": -56.15623,
+       "href": "/local/556791",
+       "delivers": true
+      },
+      {
+       "lat": -34.89009,
+       "lng": -56.05739,
+       "href": "/local/556724",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -1276,6 +1321,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [
       "Montevideo"
      ],
@@ -1344,6 +1390,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -1397,6 +1444,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -1455,6 +1503,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -1508,6 +1557,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -1570,6 +1620,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -1623,6 +1674,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -1676,6 +1728,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -1734,6 +1787,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -1787,6 +1841,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -1948,6 +2003,20 @@
       "53766",
       "534722"
      ],
+     "points": [
+      {
+       "lat": -34.90964,
+       "lng": -56.14901,
+       "href": "/local/53766",
+       "delivers": true
+      },
+      {
+       "lat": -34.90821,
+       "lng": -56.16077,
+       "href": "/local/534722",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -2011,6 +2080,20 @@
      "vendorIds": [
       "340612",
       "493230"
+     ],
+     "points": [
+      {
+       "lat": -34.8861,
+       "lng": -56.1076,
+       "href": "/local/340612",
+       "delivers": true
+      },
+      {
+       "lat": -34.90663,
+       "lng": -56.13617,
+       "href": "/local/493230",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -2081,6 +2164,14 @@
       "16042745685436298675"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90497,
+       "lng": -56.1609,
+       "href": "/restaurante/oso-pardo-16042745685436298675",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -2144,6 +2235,20 @@
      "vendorIds": [
       "458399",
       "634413"
+     ],
+     "points": [
+      {
+       "lat": -34.9201,
+       "lng": -56.1608,
+       "href": "/local/458399",
+       "delivers": true
+      },
+      {
+       "lat": -34.87484,
+       "lng": -56.19686,
+       "href": "/local/634413",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -2225,6 +2330,50 @@
       "630355",
       "343691"
      ],
+     "points": [
+      {
+       "lat": -34.92519,
+       "lng": -56.15703,
+       "href": "/local/116103",
+       "delivers": true
+      },
+      {
+       "lat": -34.90636,
+       "lng": -56.18683,
+       "href": "/local/483273",
+       "delivers": true
+      },
+      {
+       "lat": -34.90587,
+       "lng": -56.1378,
+       "href": "/local/44388",
+       "delivers": true
+      },
+      {
+       "lat": -34.83986,
+       "lng": -56.22139,
+       "href": "/local/656065",
+       "delivers": true
+      },
+      {
+       "lat": -34.83988,
+       "lng": -55.99166,
+       "href": "/local/656075",
+       "delivers": true
+      },
+      {
+       "lat": -34.85833,
+       "lng": -56.19658,
+       "href": "/local/630355",
+       "delivers": true
+      },
+      {
+       "lat": -34.887,
+       "lng": -56.0595,
+       "href": "/local/343691",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo",
       "Canelones"
@@ -2297,6 +2446,50 @@
       "490418",
       "318360",
       "313620"
+     ],
+     "points": [
+      {
+       "lat": -34.86492,
+       "lng": -56.19622,
+       "href": "/local/497013",
+       "delivers": true
+      },
+      {
+       "lat": -34.9051,
+       "lng": -56.1374,
+       "href": "/local/115221",
+       "delivers": true
+      },
+      {
+       "lat": -34.83617,
+       "lng": -55.98345,
+       "href": "/local/260434",
+       "delivers": true
+      },
+      {
+       "lat": -34.94042,
+       "lng": -54.93521,
+       "href": "/local/490418",
+       "delivers": true
+      },
+      {
+       "lat": -34.8882,
+       "lng": -56.0573,
+       "href": "/local/318360",
+       "delivers": true
+      },
+      {
+       "lat": -34.9617,
+       "lng": -54.9432,
+       "href": "/local/313620",
+       "delivers": true
+      },
+      {
+       "lat": -34.96171,
+       "lng": -54.94315,
+       "href": "/restaurante/burger-time-gorlero-16577093580066463108",
+       "delivers": null
+      }
      ],
      "cities": [
       "Montevideo",
@@ -2372,6 +2565,20 @@
       "141767",
       "394299"
      ],
+     "points": [
+      {
+       "lat": -34.90107,
+       "lng": -56.13776,
+       "href": "/local/141767",
+       "delivers": true
+      },
+      {
+       "lat": -34.90274,
+       "lng": -56.1755,
+       "href": "/local/394299",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -2438,6 +2645,26 @@
       "651387",
       "297736"
      ],
+     "points": [
+      {
+       "lat": -34.8863,
+       "lng": -56.0572,
+       "href": "/local/121697",
+       "delivers": true
+      },
+      {
+       "lat": -34.47066,
+       "lng": -57.84736,
+       "href": "/local/651387",
+       "delivers": true
+      },
+      {
+       "lat": -34.92465,
+       "lng": -56.1608,
+       "href": "/local/297736",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo",
       "Colonia del Sacramento"
@@ -2500,6 +2727,20 @@
       "18010505201543170755"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.8767,
+       "lng": -56.14416,
+       "href": "/restaurante/el-galleguito-11783626502769841393",
+       "delivers": null
+      },
+      {
+       "lat": -34.87175,
+       "lng": -56.11678,
+       "href": "/restaurante/galleguito-18010505201543170755",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -2562,6 +2803,14 @@
      "vendorIds": [
       "502330"
      ],
+     "points": [
+      {
+       "lat": -34.91512,
+       "lng": -56.15071,
+       "href": "/local/502330",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -2623,6 +2872,14 @@
      ],
      "vendorIds": [
       "478019"
+     ],
+     "points": [
+      {
+       "lat": -34.90981,
+       "lng": -56.15932,
+       "href": "/local/478019",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -2687,6 +2944,20 @@
       "162446",
       "496622"
      ],
+     "points": [
+      {
+       "lat": -34.88708,
+       "lng": -56.12616,
+       "href": "/local/162446",
+       "delivers": true
+      },
+      {
+       "lat": -34.9059,
+       "lng": -56.17735,
+       "href": "/local/496622",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -2747,6 +3018,14 @@
       "5658400879057960282"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90498,
+       "lng": -56.19392,
+       "href": "/restaurante/macanudo-5658400879057960282",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -2808,6 +3087,14 @@
      "vendorIds": [
       "468232"
      ],
+     "points": [
+      {
+       "lat": -34.88939,
+       "lng": -56.15611,
+       "href": "/local/468232",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -2868,6 +3155,14 @@
       "13903783239034745468"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.87737,
+       "lng": -56.14397,
+       "href": "/restaurante/el-carro-de-pernas-13903783239034745468",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -2928,6 +3223,14 @@
       "12151262558615762417"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.85854,
+       "lng": -56.21767,
+       "href": "/restaurante/vanessa-denis-12151262558615762417",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -3007,6 +3310,86 @@
       "443797",
       "396736"
      ],
+     "points": [
+      {
+       "lat": -34.9087,
+       "lng": -56.1458,
+       "href": "/local/185310",
+       "delivers": true
+      },
+      {
+       "lat": -34.9088,
+       "lng": -56.1457,
+       "href": "/local/185313",
+       "delivers": true
+      },
+      {
+       "lat": -34.7281,
+       "lng": -56.2231,
+       "href": "/local/112013",
+       "delivers": true
+      },
+      {
+       "lat": -34.7281,
+       "lng": -56.22315,
+       "href": "/local/425934",
+       "delivers": true
+      },
+      {
+       "lat": -34.9073,
+       "lng": -56.17031,
+       "href": "/local/502952",
+       "delivers": true
+      },
+      {
+       "lat": -34.9073,
+       "lng": -56.17031,
+       "href": "/local/503640",
+       "delivers": true
+      },
+      {
+       "lat": -34.94107,
+       "lng": -54.93009,
+       "href": "/local/606301",
+       "delivers": true
+      },
+      {
+       "lat": -34.94104,
+       "lng": -54.93002,
+       "href": "/local/606663",
+       "delivers": true
+      },
+      {
+       "lat": -33.37803,
+       "lng": -56.52372,
+       "href": "/local/610359",
+       "delivers": true
+      },
+      {
+       "lat": -34.84144,
+       "lng": -55.99313,
+       "href": "/local/605406",
+       "delivers": true
+      },
+      {
+       "lat": -34.84144,
+       "lng": -55.99313,
+       "href": "/local/510225",
+       "delivers": true
+      },
+      {
+       "lat": -34.86264,
+       "lng": -56.18378,
+       "href": "/local/443797",
+       "delivers": true
+      },
+      {
+       "lat": -34.86264,
+       "lng": -56.18378,
+       "href": "/local/396736",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo",
       "Las Piedras",
@@ -3069,6 +3452,14 @@
       "14948973044893044876"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90273,
+       "lng": -56.1755,
+       "href": "/restaurante/west-14948973044893044876",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -3129,6 +3520,14 @@
       "4861608211985341828"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.91337,
+       "lng": -56.1711,
+       "href": "/restaurante/grasa-burger-club-4861608211985341828",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -3190,6 +3589,14 @@
      "vendorIds": [
       "416219"
      ],
+     "points": [
+      {
+       "lat": -34.907,
+       "lng": -56.1822,
+       "href": "/local/416219",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -3249,6 +3656,14 @@
       "18264465634821480536"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.87612,
+       "lng": -56.18001,
+       "href": "/restaurante/trap-burger-street-food-18264465634821480536",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -3309,6 +3724,14 @@
      ],
      "vendorIds": [
       "409226"
+     ],
+     "points": [
+      {
+       "lat": -34.91519,
+       "lng": -56.15515,
+       "href": "/local/409226",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -3420,6 +3843,158 @@
       "531713",
       "119023",
       "173677"
+     ],
+     "points": [
+      {
+       "lat": -34.881,
+       "lng": -56.0813,
+       "href": "/local/131560",
+       "delivers": true
+      },
+      {
+       "lat": -34.9058,
+       "lng": -56.187,
+       "href": "/local/45465",
+       "delivers": true
+      },
+      {
+       "lat": -34.9237,
+       "lng": -56.1582,
+       "href": "/local/104",
+       "delivers": true
+      },
+      {
+       "lat": -34.85581,
+       "lng": -56.2203,
+       "href": "/local/128881",
+       "delivers": true
+      },
+      {
+       "lat": -34.90398,
+       "lng": -56.13779,
+       "href": "/local/17061",
+       "delivers": true
+      },
+      {
+       "lat": -31.3841,
+       "lng": -57.9442,
+       "href": "/local/119022",
+       "delivers": true
+      },
+      {
+       "lat": -34.9618,
+       "lng": -54.943,
+       "href": "/local/65028",
+       "delivers": true
+      },
+      {
+       "lat": -34.36871,
+       "lng": -55.23779,
+       "href": "/local/392702",
+       "delivers": true
+      },
+      {
+       "lat": -34.89463,
+       "lng": -56.16655,
+       "href": "/local/390979",
+       "delivers": true
+      },
+      {
+       "lat": -30.90069,
+       "lng": -55.52469,
+       "href": "/local/177341",
+       "delivers": true
+      },
+      {
+       "lat": -34.94051,
+       "lng": -54.9353,
+       "href": "/local/129021",
+       "delivers": true
+      },
+      {
+       "lat": -34.9004,
+       "lng": -56.164,
+       "href": "/local/51432",
+       "delivers": true
+      },
+      {
+       "lat": -34.8771,
+       "lng": -56.1438,
+       "href": "/local/66679",
+       "delivers": true
+      },
+      {
+       "lat": -34.91603,
+       "lng": -54.96132,
+       "href": "/local/474725",
+       "delivers": true
+      },
+      {
+       "lat": -34.8416,
+       "lng": -55.9932,
+       "href": "/local/65387",
+       "delivers": true
+      },
+      {
+       "lat": -34.8903,
+       "lng": -56.1525,
+       "href": "/local/55238",
+       "delivers": true
+      },
+      {
+       "lat": -34.8876,
+       "lng": -56.1804,
+       "href": "/local/330512",
+       "delivers": true
+      },
+      {
+       "lat": -34.90641,
+       "lng": -56.19411,
+       "href": "/local/364439",
+       "delivers": true
+      },
+      {
+       "lat": -34.88753,
+       "lng": -56.11472,
+       "href": "/local/531713",
+       "delivers": true
+      },
+      {
+       "lat": -32.32161,
+       "lng": -58.07009,
+       "href": "/local/119023",
+       "delivers": true
+      },
+      {
+       "lat": -34.7253,
+       "lng": -56.203,
+       "href": "/local/173677",
+       "delivers": true
+      },
+      {
+       "lat": -34.08466,
+       "lng": -56.21375,
+       "href": "/restaurante/burger-king-4248180061320845644",
+       "delivers": null
+      },
+      {
+       "lat": -34.4654,
+       "lng": -57.83452,
+       "href": "/restaurante/burger-king-7467888475395402871",
+       "delivers": null
+      },
+      {
+       "lat": -34.91741,
+       "lng": -56.16883,
+       "href": "/restaurante/burger-king-2027216294054195633",
+       "delivers": null
+      },
+      {
+       "lat": -34.86833,
+       "lng": -56.1706,
+       "href": "/restaurante/burger-king-nuevocentro-shopping-5978108432916635515",
+       "delivers": null
+      }
      ],
      "cities": [
       "Montevideo",
@@ -3571,6 +4146,272 @@
       "199799",
       "105868"
      ],
+     "points": [
+      {
+       "lat": -34.90712,
+       "lng": -56.20361,
+       "href": "/local/60779",
+       "delivers": true
+      },
+      {
+       "lat": -34.81741,
+       "lng": -55.97996,
+       "href": "/local/355569",
+       "delivers": true
+      },
+      {
+       "lat": -34.9034,
+       "lng": -56.1375,
+       "href": "/local/128592",
+       "delivers": true
+      },
+      {
+       "lat": -34.90279,
+       "lng": -56.13714,
+       "href": "/local/53508",
+       "delivers": true
+      },
+      {
+       "lat": -34.84128,
+       "lng": -55.99349,
+       "href": "/local/60780",
+       "delivers": true
+      },
+      {
+       "lat": -34.9163,
+       "lng": -56.16848,
+       "href": "/local/103913",
+       "delivers": true
+      },
+      {
+       "lat": -34.857,
+       "lng": -56.2191,
+       "href": "/local/131332",
+       "delivers": true
+      },
+      {
+       "lat": -34.90299,
+       "lng": -56.17842,
+       "href": "/local/53717",
+       "delivers": true
+      },
+      {
+       "lat": -34.90098,
+       "lng": -56.16391,
+       "href": "/local/53023",
+       "delivers": true
+      },
+      {
+       "lat": -34.92354,
+       "lng": -56.15915,
+       "href": "/local/107276",
+       "delivers": true
+      },
+      {
+       "lat": -30.90109,
+       "lng": -55.52454,
+       "href": "/local/224523",
+       "delivers": true
+      },
+      {
+       "lat": -34.9092,
+       "lng": -54.9576,
+       "href": "/local/63082",
+       "delivers": true
+      },
+      {
+       "lat": -34.90537,
+       "lng": -56.18686,
+       "href": "/local/114937",
+       "delivers": true
+      },
+      {
+       "lat": -34.90621,
+       "lng": -56.19365,
+       "href": "/local/105638",
+       "delivers": true
+      },
+      {
+       "lat": -34.91911,
+       "lng": -56.15601,
+       "href": "/local/52256",
+       "delivers": true
+      },
+      {
+       "lat": -34.86834,
+       "lng": -56.17055,
+       "href": "/local/57926",
+       "delivers": true
+      },
+      {
+       "lat": -34.86977,
+       "lng": -56.16987,
+       "href": "/local/103971",
+       "delivers": true
+      },
+      {
+       "lat": -34.8661,
+       "lng": -56.0246,
+       "href": "/local/61077",
+       "delivers": true
+      },
+      {
+       "lat": -34.85886,
+       "lng": -56.19622,
+       "href": "/local/61078",
+       "delivers": true
+      },
+      {
+       "lat": -34.87928,
+       "lng": -56.14814,
+       "href": "/local/61076",
+       "delivers": true
+      },
+      {
+       "lat": -34.94117,
+       "lng": -54.9332,
+       "href": "/local/63238",
+       "delivers": true
+      },
+      {
+       "lat": -34.94052,
+       "lng": -54.93523,
+       "href": "/local/128591",
+       "delivers": true
+      },
+      {
+       "lat": -34.91506,
+       "lng": -54.96157,
+       "href": "/local/474858",
+       "delivers": true
+      },
+      {
+       "lat": -34.88767,
+       "lng": -56.11834,
+       "href": "/local/245457",
+       "delivers": true
+      },
+      {
+       "lat": -34.9618,
+       "lng": -54.94271,
+       "href": "/local/63226",
+       "delivers": true
+      },
+      {
+       "lat": -34.773,
+       "lng": -55.76058,
+       "href": "/local/131277",
+       "delivers": true
+      },
+      {
+       "lat": -34.91374,
+       "lng": -56.14923,
+       "href": "/local/525989",
+       "delivers": true
+      },
+      {
+       "lat": -34.88042,
+       "lng": -54.9513,
+       "href": "/local/579952",
+       "delivers": true
+      },
+      {
+       "lat": -34.87888,
+       "lng": -55.05288,
+       "href": "/local/652142",
+       "delivers": true
+      },
+      {
+       "lat": -34.8939,
+       "lng": -56.1665,
+       "href": "/local/351027",
+       "delivers": true
+      },
+      {
+       "lat": -34.72542,
+       "lng": -56.2035,
+       "href": "/local/106407",
+       "delivers": true
+      },
+      {
+       "lat": -34.88099,
+       "lng": -56.0797,
+       "href": "/local/102236",
+       "delivers": true
+      },
+      {
+       "lat": -34.88092,
+       "lng": -56.08142,
+       "href": "/local/170684",
+       "delivers": true
+      },
+      {
+       "lat": -34.83936,
+       "lng": -55.99118,
+       "href": "/local/651963",
+       "delivers": true
+      },
+      {
+       "lat": -34.83947,
+       "lng": -56.22117,
+       "href": "/local/652099",
+       "delivers": true
+      },
+      {
+       "lat": -34.96187,
+       "lng": -54.94274,
+       "href": "/local/199799",
+       "delivers": true
+      },
+      {
+       "lat": -34.72545,
+       "lng": -56.20351,
+       "href": "/local/105868",
+       "delivers": true
+      },
+      {
+       "lat": -34.86879,
+       "lng": -55.27511,
+       "href": "/restaurante/mcdonald-s-14805110265638529437",
+       "delivers": null
+      },
+      {
+       "lat": -34.85894,
+       "lng": -56.19633,
+       "href": "/restaurante/mccafe-10801041455593714023",
+       "delivers": null
+      },
+      {
+       "lat": -34.90344,
+       "lng": -56.13731,
+       "href": "/restaurante/mccafe-16818672066366937809",
+       "delivers": null
+      },
+      {
+       "lat": -34.86899,
+       "lng": -56.16971,
+       "href": "/restaurante/mc-cafe-857682949214975209",
+       "delivers": null
+      },
+      {
+       "lat": -34.89389,
+       "lng": -56.16629,
+       "href": "/restaurante/mc-cafe-7186853021196503413",
+       "delivers": null
+      },
+      {
+       "lat": -34.91607,
+       "lng": -56.16896,
+       "href": "/restaurante/mc-donalds-13327686418255757026",
+       "delivers": null
+      },
+      {
+       "lat": -34.84091,
+       "lng": -56.21883,
+       "href": "/restaurante/mcdonald-s-17099426199478542938",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo",
       "Punta del Este",
@@ -3643,6 +4484,38 @@
       "591289",
       "623967"
      ],
+     "points": [
+      {
+       "lat": -34.92377,
+       "lng": -56.15836,
+       "href": "/local/593782",
+       "delivers": true
+      },
+      {
+       "lat": -34.89435,
+       "lng": -56.16653,
+       "href": "/local/609543",
+       "delivers": true
+      },
+      {
+       "lat": -34.84156,
+       "lng": -56.21837,
+       "href": "/local/655334",
+       "delivers": true
+      },
+      {
+       "lat": -34.86871,
+       "lng": -56.17007,
+       "href": "/local/591289",
+       "delivers": true
+      },
+      {
+       "lat": -34.72536,
+       "lng": -56.20342,
+       "href": "/local/623967",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -3703,6 +4576,14 @@
       "15662144388363873452"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.91112,
+       "lng": -56.13679,
+       "href": "/restaurante/el-condor-hamburgueseria-15662144388363873452",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -3743,6 +4624,20 @@
      "vendorIds": [
       "254263",
       "378078"
+     ],
+     "points": [
+      {
+       "lat": -34.9116,
+       "lng": -56.185,
+       "href": "/local/254263",
+       "delivers": true
+      },
+      {
+       "lat": -34.91155,
+       "lng": -56.18496,
+       "href": "/local/378078",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -3804,6 +4699,14 @@
       "13464451653530592054"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90221,
+       "lng": -56.13775,
+       "href": "/restaurante/rosita-13464451653530592054",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -3842,6 +4745,14 @@
       "5810179573371234248"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90389,
+       "lng": -56.14498,
+       "href": "/restaurante/fergus-5810179573371234248",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -3902,6 +4813,14 @@
       "4069787850827816359"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.86233,
+       "lng": -56.23117,
+       "href": "/restaurante/ragnar-burgers-4069787850827816359",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -4062,6 +4981,14 @@
       "1921025948033176681"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.89975,
+       "lng": -56.17002,
+       "href": "/restaurante/papiros-1921025948033176681",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -4130,6 +5057,14 @@
      "vendorIds": [
       "187417"
      ],
+     "points": [
+      {
+       "lat": -34.9044,
+       "lng": -56.1729,
+       "href": "/local/187417",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -4190,6 +5125,14 @@
      ],
      "vendorIds": [
       "46161"
+     ],
+     "points": [
+      {
+       "lat": -34.91119,
+       "lng": -56.16619,
+       "href": "/local/46161",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -4258,6 +5201,26 @@
       "15565031335173898089"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90255,
+       "lng": -56.17031,
+       "href": "/restaurante/fundamento-pizza-cordon-13597732458381604206",
+       "delivers": null
+      },
+      {
+       "lat": -34.91679,
+       "lng": -56.15655,
+       "href": "/restaurante/fundamento-pizza-pocitos-12250028814670821878",
+       "delivers": null
+      },
+      {
+       "lat": -34.90804,
+       "lng": -56.19974,
+       "href": "/restaurante/fundamento-pizza-ciudad-vieja-15565031335173898089",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -4325,6 +5288,20 @@
      "vendorIds": [
       "249109",
       "395314"
+     ],
+     "points": [
+      {
+       "lat": -34.90695,
+       "lng": -56.19277,
+       "href": "/local/249109",
+       "delivers": true
+      },
+      {
+       "lat": -34.90597,
+       "lng": -56.15344,
+       "href": "/local/395314",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -4395,6 +5372,44 @@
       "59360",
       "491294",
       "540809"
+     ],
+     "points": [
+      {
+       "lat": -34.88687,
+       "lng": -56.18386,
+       "href": "/local/505435",
+       "delivers": true
+      },
+      {
+       "lat": -34.83805,
+       "lng": -55.98702,
+       "href": "/local/542969",
+       "delivers": true
+      },
+      {
+       "lat": -34.9102,
+       "lng": -56.14966,
+       "href": "/local/59359",
+       "delivers": true
+      },
+      {
+       "lat": -34.8836,
+       "lng": -56.085,
+       "href": "/local/59360",
+       "delivers": true
+      },
+      {
+       "lat": -34.95477,
+       "lng": -54.93829,
+       "href": "/local/491294",
+       "delivers": true
+      },
+      {
+       "lat": -34.77409,
+       "lng": -55.76216,
+       "href": "/local/540809",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo",
@@ -4467,6 +5482,44 @@
       "572030",
       "459702",
       "596963"
+     ],
+     "points": [
+      {
+       "lat": -34.9057,
+       "lng": -56.1981,
+       "href": "/local/196355",
+       "delivers": true
+      },
+      {
+       "lat": -34.9191,
+       "lng": -56.1577,
+       "href": "/local/230121",
+       "delivers": true
+      },
+      {
+       "lat": -34.89596,
+       "lng": -56.12202,
+       "href": "/local/576961",
+       "delivers": true
+      },
+      {
+       "lat": -34.72765,
+       "lng": -56.21496,
+       "href": "/local/572030",
+       "delivers": true
+      },
+      {
+       "lat": -34.8891,
+       "lng": -56.05788,
+       "href": "/local/459702",
+       "delivers": true
+      },
+      {
+       "lat": -34.90713,
+       "lng": -56.17318,
+       "href": "/local/596963",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo",
@@ -4560,6 +5613,98 @@
       "575878",
       "655199"
      ],
+     "points": [
+      {
+       "lat": -34.9238,
+       "lng": -56.1584,
+       "href": "/local/210180",
+       "delivers": true
+      },
+      {
+       "lat": -34.91602,
+       "lng": -54.96121,
+       "href": "/local/475268",
+       "delivers": true
+      },
+      {
+       "lat": -34.90284,
+       "lng": -56.13717,
+       "href": "/local/457840",
+       "delivers": true
+      },
+      {
+       "lat": -34.86566,
+       "lng": -56.02413,
+       "href": "/local/362910",
+       "delivers": true
+      },
+      {
+       "lat": -34.8685,
+       "lng": -56.1705,
+       "href": "/local/58998",
+       "delivers": true
+      },
+      {
+       "lat": -34.89536,
+       "lng": -56.18867,
+       "href": "/local/581193",
+       "delivers": true
+      },
+      {
+       "lat": -34.8878,
+       "lng": -56.1179,
+       "href": "/local/291411",
+       "delivers": true
+      },
+      {
+       "lat": -34.8811,
+       "lng": -56.0813,
+       "href": "/local/121720",
+       "delivers": true
+      },
+      {
+       "lat": -34.8946,
+       "lng": -56.1666,
+       "href": "/local/63445",
+       "delivers": true
+      },
+      {
+       "lat": -34.85821,
+       "lng": -56.19657,
+       "href": "/local/598490",
+       "delivers": true
+      },
+      {
+       "lat": -34.8927,
+       "lng": -56.05835,
+       "href": "/local/653655",
+       "delivers": true
+      },
+      {
+       "lat": -34.78715,
+       "lng": -55.99996,
+       "href": "/local/641422",
+       "delivers": true
+      },
+      {
+       "lat": -34.8416,
+       "lng": -55.99318,
+       "href": "/local/575878",
+       "delivers": true
+      },
+      {
+       "lat": -34.8411,
+       "lng": -56.21859,
+       "href": "/local/655199",
+       "delivers": true
+      },
+      {
+       "lat": -34.89279,
+       "lng": -56.05824,
+       "href": "/restaurante/sbarro-axion-energy-carrasco-7337543274668833406",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo",
       "Punta del Este",
@@ -4624,6 +5769,14 @@
      ],
      "vendorIds": [
       "18301"
+     ],
+     "points": [
+      {
+       "lat": -34.9061,
+       "lng": -56.1869,
+       "href": "/local/18301",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -4690,6 +5843,14 @@
       "6026943054811930571"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90203,
+       "lng": -56.14215,
+       "href": "/restaurante/pizza-boutique-venecia-6026943054811930571",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -4752,6 +5913,20 @@
      ],
      "vendorIds": [
       "39697"
+     ],
+     "points": [
+      {
+       "lat": -34.9093,
+       "lng": -56.1484,
+       "href": "/local/39697",
+       "delivers": true
+      },
+      {
+       "lat": -34.87064,
+       "lng": -56.11089,
+       "href": "/restaurante/pizzeria-la-redonda-7539485642679221043",
+       "delivers": null
+      }
      ],
      "cities": [
       "Montevideo"
@@ -4819,6 +5994,14 @@
       "13102510487291146006"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90754,
+       "lng": -56.19958,
+       "href": "/restaurante/bar-tasende-13102510487291146006",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -4879,6 +6062,14 @@
       "13650516366598884330"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.91321,
+       "lng": -56.16235,
+       "href": "/restaurante/bar-y-pizzeria-sporting-13650516366598884330",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -4938,6 +6129,14 @@
       "16534527393532906209"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.81714,
+       "lng": -56.13901,
+       "href": "/restaurante/pizzeria-mediterranea-16534527393532906209",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -5004,6 +6203,14 @@
      "vendorIds": [
       "59516"
      ],
+     "points": [
+      {
+       "lat": -34.9066,
+       "lng": -56.1519,
+       "href": "/local/59516",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -5064,6 +6271,14 @@
      ],
      "vendorIds": [
       "18170"
+     ],
+     "points": [
+      {
+       "lat": -34.9009,
+       "lng": -56.1783,
+       "href": "/local/18170",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -5127,6 +6342,14 @@
      "vendorIds": [
       "67672"
      ],
+     "points": [
+      {
+       "lat": -34.94226,
+       "lng": -54.93164,
+       "href": "/local/67672",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Punta del Este"
      ],
@@ -5174,6 +6397,14 @@
      ],
      "vendorIds": [
       "45786"
+     ],
+     "points": [
+      {
+       "lat": -34.89087,
+       "lng": -56.15622,
+       "href": "/local/45786",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -5236,6 +6467,14 @@
      ],
      "vendorIds": [
       "16986"
+     ],
+     "points": [
+      {
+       "lat": -34.90976,
+       "lng": -56.15533,
+       "href": "/local/16986",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -5300,6 +6539,20 @@
      "vendorIds": [
       "17504",
       "585969"
+     ],
+     "points": [
+      {
+       "lat": -34.9204,
+       "lng": -56.1504,
+       "href": "/local/17504",
+       "delivers": true
+      },
+      {
+       "lat": -34.90662,
+       "lng": -56.13954,
+       "href": "/local/585969",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -5368,6 +6621,38 @@
       "306459",
       "162413"
      ],
+     "points": [
+      {
+       "lat": -34.90246,
+       "lng": -56.1801,
+       "href": "/local/162410",
+       "delivers": true
+      },
+      {
+       "lat": -34.9237,
+       "lng": -56.1585,
+       "href": "/local/162414",
+       "delivers": true
+      },
+      {
+       "lat": -34.9026,
+       "lng": -56.1366,
+       "href": "/local/162411",
+       "delivers": true
+      },
+      {
+       "lat": -34.88802,
+       "lng": -56.11837,
+       "href": "/local/306459",
+       "delivers": true
+      },
+      {
+       "lat": -34.8658,
+       "lng": -56.0241,
+       "href": "/local/162413",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo",
       "Ciudad de la Costa"
@@ -5430,6 +6715,20 @@
       "3745757874069692237"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.86784,
+       "lng": -56.17066,
+       "href": "/restaurante/pizzeria-continental-7221589432237789186",
+       "delivers": null
+      },
+      {
+       "lat": -34.87304,
+       "lng": -56.1767,
+       "href": "/restaurante/pizzeria-continental-2-3745757874069692237",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -5515,6 +6814,92 @@
       "33706",
       "652828"
      ],
+     "points": [
+      {
+       "lat": -34.91582,
+       "lng": -56.16761,
+       "href": "/local/16800",
+       "delivers": true
+      },
+      {
+       "lat": -34.94505,
+       "lng": -54.93564,
+       "href": "/local/474367",
+       "delivers": true
+      },
+      {
+       "lat": -32.31705,
+       "lng": -58.08387,
+       "href": "/local/306678",
+       "delivers": true
+      },
+      {
+       "lat": -34.87178,
+       "lng": -56.19929,
+       "href": "/local/374454",
+       "delivers": true
+      },
+      {
+       "lat": -34.90624,
+       "lng": -56.13652,
+       "href": "/local/276606",
+       "delivers": true
+      },
+      {
+       "lat": -31.38416,
+       "lng": -57.94502,
+       "href": "/local/400392",
+       "delivers": true
+      },
+      {
+       "lat": -34.88994,
+       "lng": -56.16029,
+       "href": "/local/523598",
+       "delivers": true
+      },
+      {
+       "lat": -34.88878,
+       "lng": -56.05747,
+       "href": "/local/586463",
+       "delivers": true
+      },
+      {
+       "lat": -34.81702,
+       "lng": -55.98124,
+       "href": "/local/591967",
+       "delivers": true
+      },
+      {
+       "lat": -34.86988,
+       "lng": -56.07215,
+       "href": "/local/398382",
+       "delivers": true
+      },
+      {
+       "lat": -34.87062,
+       "lng": -56.11588,
+       "href": "/local/33706",
+       "delivers": true
+      },
+      {
+       "lat": -34.36877,
+       "lng": -55.23784,
+       "href": "/local/652828",
+       "delivers": true
+      },
+      {
+       "lat": -34.87099,
+       "lng": -56.11594,
+       "href": "/restaurante/pizzeria-rodelu-17962449421168226382",
+       "delivers": null
+      },
+      {
+       "lat": -34.88294,
+       "lng": -56.17438,
+       "href": "/restaurante/rodelu-planta-de-elaboracion-13336153003784894940",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo",
       "Punta del Este",
@@ -5581,6 +6966,20 @@
       "623086",
       "624815"
      ],
+     "points": [
+      {
+       "lat": -34.88381,
+       "lng": -56.08734,
+       "href": "/local/623086",
+       "delivers": true
+      },
+      {
+       "lat": -34.88381,
+       "lng": -56.08734,
+       "href": "/local/624815",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -5629,6 +7028,20 @@
      "vendorIds": [
       "269610",
       "474459"
+     ],
+     "points": [
+      {
+       "lat": -34.903,
+       "lng": -56.1509,
+       "href": "/local/269610",
+       "delivers": true
+      },
+      {
+       "lat": -34.8957,
+       "lng": -56.09567,
+       "href": "/local/474459",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -5691,6 +7104,14 @@
      "vendorIds": [
       "106105"
      ],
+     "points": [
+      {
+       "lat": -34.90259,
+       "lng": -56.1832,
+       "href": "/local/106105",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -5751,6 +7172,14 @@
       "5757732136086724998"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90789,
+       "lng": -56.1718,
+       "href": "/restaurante/bar-las-flores-5757732136086724998",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -5812,6 +7241,20 @@
      ],
      "vendorIds": [
       "124493"
+     ],
+     "points": [
+      {
+       "lat": -34.8544,
+       "lng": -56.1582,
+       "href": "/local/124493",
+       "delivers": true
+      },
+      {
+       "lat": -34.88437,
+       "lng": -56.16179,
+       "href": "/restaurante/pizzeria-braga-la-blanqueada-16932953874993255981",
+       "delivers": null
+      }
      ],
      "cities": [
       "Montevideo"
@@ -5885,6 +7328,56 @@
       "16971",
       "17496"
      ],
+     "points": [
+      {
+       "lat": -34.8581,
+       "lng": -56.1959,
+       "href": "/local/7428",
+       "delivers": true
+      },
+      {
+       "lat": -34.8791,
+       "lng": -56.14791,
+       "href": "/local/33074",
+       "delivers": true
+      },
+      {
+       "lat": -34.90641,
+       "lng": -56.19643,
+       "href": "/local/17285",
+       "delivers": true
+      },
+      {
+       "lat": -34.96008,
+       "lng": -54.94134,
+       "href": "/local/16971",
+       "delivers": true
+      },
+      {
+       "lat": -34.91774,
+       "lng": -56.15741,
+       "href": "/local/17496",
+       "delivers": null
+      },
+      {
+       "lat": -34.96007,
+       "lng": -54.94144,
+       "href": "/restaurante/il-mondo-della-pizza-8116363292318215325",
+       "delivers": null
+      },
+      {
+       "lat": -34.90282,
+       "lng": -56.13728,
+       "href": "/restaurante/il-mondo-della-pizza-3620373244039323535",
+       "delivers": null
+      },
+      {
+       "lat": -34.89455,
+       "lng": -56.16658,
+       "href": "/restaurante/il-mondo-della-pizza-5651682670961325101",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo",
       "Punta del Este"
@@ -5948,6 +7441,20 @@
      "vendorIds": [
       "17616",
       "17983"
+     ],
+     "points": [
+      {
+       "lat": -34.91105,
+       "lng": -56.1593,
+       "href": "/local/17616",
+       "delivers": true
+      },
+      {
+       "lat": -34.9046,
+       "lng": -56.1428,
+       "href": "/local/17983",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -6118,6 +7625,14 @@
       "14087362593133998378"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90225,
+       "lng": -56.16764,
+       "href": "/restaurante/seis-montes-tostadores-de-cafe-14087362593133998378",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -6184,6 +7699,14 @@
      "vendorIds": [
       "560253"
      ],
+     "points": [
+      {
+       "lat": -34.90831,
+       "lng": -56.17057,
+       "href": "/local/560253",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -6246,6 +7769,14 @@
      ],
      "vendorIds": [
       "319402"
+     ],
+     "points": [
+      {
+       "lat": -34.9047,
+       "lng": -56.2053,
+       "href": "/local/319402",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -6324,6 +7855,32 @@
       "2343055076804440889"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90716,
+       "lng": -56.16846,
+       "href": "/restaurante/culto-cafe-5056119393873990883",
+       "delivers": null
+      },
+      {
+       "lat": -34.90748,
+       "lng": -56.205,
+       "href": "/restaurante/culto-cafe-cv-1111447625378082573",
+       "delivers": null
+      },
+      {
+       "lat": -34.91393,
+       "lng": -56.18207,
+       "href": "/restaurante/culto-cafe-epa-2759358806110775089",
+       "delivers": null
+      },
+      {
+       "lat": -34.92188,
+       "lng": -56.15933,
+       "href": "/restaurante/culto-cafe-punta-carretas-2343055076804440889",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -6384,6 +7941,14 @@
       "9349487513114588642"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90654,
+       "lng": -56.17112,
+       "href": "/restaurante/escaramuza-9349487513114588642",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -6460,6 +8025,50 @@
       "10357028036520443612"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90753,
+       "lng": -56.13652,
+       "href": "/restaurante/the-lab-coffee-roasters-pocitos-18408658984699374129",
+       "delivers": null
+      },
+      {
+       "lat": -34.92713,
+       "lng": -56.15978,
+       "href": "/restaurante/the-lab-coffee-roasters-16624614935386516103",
+       "delivers": null
+      },
+      {
+       "lat": -34.91382,
+       "lng": -56.16465,
+       "href": "/restaurante/the-lab-coffee-roasters-museo-nacional-de-artes-visuales-12536739396023421259",
+       "delivers": null
+      },
+      {
+       "lat": -34.90718,
+       "lng": -56.20997,
+       "href": "/restaurante/mapi-cafe-13747950329233119529",
+       "delivers": null
+      },
+      {
+       "lat": -34.90434,
+       "lng": -56.19876,
+       "href": "/restaurante/the-lab-coffee-roasters-sodre-5447177654209304353",
+       "delivers": null
+      },
+      {
+       "lat": -34.90714,
+       "lng": -56.21008,
+       "href": "/restaurante/the-lab-coffee-roasters-mapi-6359746752683695691",
+       "delivers": null
+      },
+      {
+       "lat": -34.91283,
+       "lng": -56.15682,
+       "href": "/restaurante/the-lab-coffee-roasters-ort-pocitos-10357028036520443612",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -6521,6 +8130,14 @@
       "15240253978459328432"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90567,
+       "lng": -56.20466,
+       "href": "/restaurante/cafe-brasilero-15240253978459328432",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -6598,6 +8215,32 @@
       "6240345783934709872"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.88703,
+       "lng": -56.18375,
+       "href": "/restaurante/el-palacio-del-cafe-646114078964082920",
+       "delivers": null
+      },
+      {
+       "lat": -34.90714,
+       "lng": -56.20153,
+       "href": "/restaurante/el-palacio-del-cafe-6389849171219201274",
+       "delivers": null
+      },
+      {
+       "lat": -34.72527,
+       "lng": -56.20269,
+       "href": "/restaurante/el-palacio-del-cafe-16497073424121588604",
+       "delivers": null
+      },
+      {
+       "lat": -34.88884,
+       "lng": -56.05841,
+       "href": "/restaurante/el-palacio-del-cafe-carrasco-6240345783934709872",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo",
       "Las Piedras"
@@ -6658,6 +8301,14 @@
       "10179476205803137953"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90323,
+       "lng": -56.1583,
+       "href": "/restaurante/cafe-dore-10179476205803137953",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -6719,6 +8370,14 @@
       "16395071004856709180"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90791,
+       "lng": -56.17256,
+       "href": "/restaurante/cafe-gourmand-16395071004856709180",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -6782,6 +8441,14 @@
      "vendorIds": [
       "618679"
      ],
+     "points": [
+      {
+       "lat": -34.90644,
+       "lng": -56.21101,
+       "href": "/local/618679",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -6834,6 +8501,14 @@
       "16653003915736105593"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.88887,
+       "lng": -56.15734,
+       "href": "/restaurante/casa-berracos-16653003915736105593",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -6877,6 +8552,14 @@
       "1700270789817890511"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90657,
+       "lng": -56.17315,
+       "href": "/restaurante/nudo-escudo-1700270789817890511",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -6939,6 +8622,20 @@
      "vendorIds": [
       "551442"
      ],
+     "points": [
+      {
+       "lat": -34.96697,
+       "lng": -54.94924,
+       "href": "/local/551442",
+       "delivers": true
+      },
+      {
+       "lat": -34.96697,
+       "lng": -54.94924,
+       "href": "/restaurante/fok-focaccias-y-cafe-de-especialidad-10971217781684147985",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Punta del Este"
      ],
@@ -6999,6 +8696,14 @@
       "9745279476820287158"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.86125,
+       "lng": -56.19626,
+       "href": "/restaurante/cafetto-prado-9745279476820287158",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -7060,6 +8765,20 @@
      "vendorIds": [
       "302188",
       "302949"
+     ],
+     "points": [
+      {
+       "lat": -34.90409,
+       "lng": -56.16771,
+       "href": "/local/302188",
+       "delivers": null
+      },
+      {
+       "lat": -34.9041,
+       "lng": -56.1677,
+       "href": "/local/302949",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -7123,6 +8842,14 @@
      ],
      "vendorIds": [
       "153780"
+     ],
+     "points": [
+      {
+       "lat": -34.8872,
+       "lng": -56.0592,
+       "href": "/local/153780",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -7191,6 +8918,32 @@
       "117550",
       "508407"
      ],
+     "points": [
+      {
+       "lat": -34.9052,
+       "lng": -56.1972,
+       "href": "/local/117550",
+       "delivers": true
+      },
+      {
+       "lat": -34.91937,
+       "lng": -56.1543,
+       "href": "/local/508407",
+       "delivers": true
+      },
+      {
+       "lat": -34.92406,
+       "lng": -56.15933,
+       "href": "/restaurante/oro-del-rhin-punta-carretas-shopping-1717997637925519027",
+       "delivers": null
+      },
+      {
+       "lat": -33.76495,
+       "lng": -53.40441,
+       "href": "/restaurante/oro-del-rhin-1558341156038966537",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -7245,6 +8998,14 @@
      ],
      "vendorIds": [
       "1616"
+     ],
+     "points": [
+      {
+       "lat": -34.8723,
+       "lng": -56.1359,
+       "href": "/local/1616",
+       "delivers": null
+      }
      ],
      "cities": [
       "Montevideo"
@@ -7306,6 +9067,14 @@
       "7647896281770459872"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90632,
+       "lng": -56.17834,
+       "href": "/restaurante/necio-tienda-de-cafe-multitostaduria-de-especialidad-7647896281770459872",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -7367,6 +9136,14 @@
      "vendorIds": [
       "252203"
      ],
+     "points": [
+      {
+       "lat": -34.9004,
+       "lng": -56.1598,
+       "href": "/local/252203",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -7427,6 +9204,14 @@
       "6437900974009583990"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90787,
+       "lng": -56.1933,
+       "href": "/restaurante/ritual-cafe-6437900974009583990",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -7486,6 +9271,14 @@
       "435230732878716702"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90679,
+       "lng": -56.18805,
+       "href": "/restaurante/atorrante-cafe-435230732878716702",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -7547,6 +9340,14 @@
      "vendorIds": [
       "440733"
      ],
+     "points": [
+      {
+       "lat": -34.91295,
+       "lng": -56.15661,
+       "href": "/local/440733",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -7600,6 +9401,14 @@
       "7426609751756693893"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.91033,
+       "lng": -56.15276,
+       "href": "/restaurante/la-latina-cafe-7426609751756693893",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -7654,6 +9463,14 @@
      "vendorIds": [
       "160362"
      ],
+     "points": [
+      {
+       "lat": -34.9087,
+       "lng": -56.2099,
+       "href": "/local/160362",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -7706,6 +9523,14 @@
       "5445607382343692040"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90833,
+       "lng": -56.20685,
+       "href": "/restaurante/che-co-ffee-5445607382343692040",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -7765,6 +9590,14 @@
       "6303680918975942800"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90452,
+       "lng": -56.15397,
+       "href": "/restaurante/templo-tostadores-de-cafe-6303680918975942800",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -7825,6 +9658,14 @@
       "12019410417563386799"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.8601,
+       "lng": -56.19626,
+       "href": "/restaurante/cafe-suarez-12019410417563386799",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -7919,6 +9760,158 @@
       "31379",
       "28141",
       "152684"
+     ],
+     "points": [
+      {
+       "lat": -34.90552,
+       "lng": -56.1891,
+       "href": "/local/21184",
+       "delivers": true
+      },
+      {
+       "lat": -34.90559,
+       "lng": -56.13529,
+       "href": "/local/17105",
+       "delivers": true
+      },
+      {
+       "lat": -34.90624,
+       "lng": -56.19425,
+       "href": "/local/31545",
+       "delivers": true
+      },
+      {
+       "lat": -34.8875,
+       "lng": -56.0579,
+       "href": "/local/5748",
+       "delivers": true
+      },
+      {
+       "lat": -34.8877,
+       "lng": -56.1174,
+       "href": "/local/289340",
+       "delivers": true
+      },
+      {
+       "lat": -34.8944,
+       "lng": -56.1661,
+       "href": "/local/18213",
+       "delivers": true
+      },
+      {
+       "lat": -34.881,
+       "lng": -56.0815,
+       "href": "/local/18142",
+       "delivers": true
+      },
+      {
+       "lat": -34.72553,
+       "lng": -56.20311,
+       "href": "/local/110185",
+       "delivers": true
+      },
+      {
+       "lat": -34.8055,
+       "lng": -56.2221,
+       "href": "/local/3144",
+       "delivers": true
+      },
+      {
+       "lat": -34.9062,
+       "lng": -56.1972,
+       "href": "/local/50380",
+       "delivers": true
+      },
+      {
+       "lat": -34.9145,
+       "lng": -56.1494,
+       "href": "/local/31379",
+       "delivers": true
+      },
+      {
+       "lat": -34.95925,
+       "lng": -54.94049,
+       "href": "/local/28141",
+       "delivers": true
+      },
+      {
+       "lat": -34.84152,
+       "lng": -55.99317,
+       "href": "/local/152684",
+       "delivers": true
+      },
+      {
+       "lat": -34.86757,
+       "lng": -56.17254,
+       "href": "/restaurante/la-pasiva-de-general-flores-1469300653333357038",
+       "delivers": null
+      },
+      {
+       "lat": -34.86654,
+       "lng": -55.27683,
+       "href": "/restaurante/la-pasiva-15586773841663580525",
+       "delivers": null
+      },
+      {
+       "lat": -34.90695,
+       "lng": -56.20289,
+       "href": "/restaurante/la-pasiva-plaza-matriz-4825134601484051663",
+       "delivers": null
+      },
+      {
+       "lat": -34.90274,
+       "lng": -56.13735,
+       "href": "/restaurante/la-pasiva-2801490026332313577",
+       "delivers": null
+      },
+      {
+       "lat": -34.91958,
+       "lng": -54.95603,
+       "href": "/restaurante/la-pasiva-de-roosvelt-1006741167138410962",
+       "delivers": null
+      },
+      {
+       "lat": -34.8939,
+       "lng": -56.16672,
+       "href": "/restaurante/la-pasiva-13880126294810046887",
+       "delivers": null
+      },
+      {
+       "lat": -34.92363,
+       "lng": -56.15811,
+       "href": "/restaurante/la-pasiva-5614923702048562622",
+       "delivers": null
+      },
+      {
+       "lat": -34.86894,
+       "lng": -56.1698,
+       "href": "/restaurante/la-pasiva-nuevocentro-shopping-16379753146397248531",
+       "delivers": null
+      },
+      {
+       "lat": -34.88174,
+       "lng": -55.04763,
+       "href": "/restaurante/la-pasiva-solanas-4116689026895268689",
+       "delivers": null
+      },
+      {
+       "lat": -34.90584,
+       "lng": -56.19383,
+       "href": "/restaurante/la-pasiva-4409835702139971020",
+       "delivers": null
+      },
+      {
+       "lat": -34.87076,
+       "lng": -56.19678,
+       "href": "/restaurante/la-pasiva-prado-4252394640491821195",
+       "delivers": null
+      },
+      {
+       "lat": -34.85692,
+       "lng": -56.21875,
+       "href": "/restaurante/la-pasiva-9557496023184432622",
+       "delivers": null
+      }
      ],
      "cities": [
       "Montevideo",
@@ -8088,6 +10081,32 @@
       "349869",
       "423645"
      ],
+     "points": [
+      {
+       "lat": -34.91995,
+       "lng": -56.15216,
+       "href": "/local/589380",
+       "delivers": true
+      },
+      {
+       "lat": -34.88985,
+       "lng": -56.05656,
+       "href": "/local/45143",
+       "delivers": true
+      },
+      {
+       "lat": -34.9536,
+       "lng": -54.9382,
+       "href": "/local/349869",
+       "delivers": true
+      },
+      {
+       "lat": -34.79155,
+       "lng": -55.9769,
+       "href": "/local/423645",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo",
       "Punta del Este",
@@ -8158,6 +10177,14 @@
      "vendorIds": [
       "31686"
      ],
+     "points": [
+      {
+       "lat": -34.9136,
+       "lng": -56.1748,
+       "href": "/local/31686",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -8224,6 +10251,32 @@
       "489093",
       "653025"
      ],
+     "points": [
+      {
+       "lat": -34.90602,
+       "lng": -56.1367,
+       "href": "/local/36736",
+       "delivers": true
+      },
+      {
+       "lat": -34.86926,
+       "lng": -56.18931,
+       "href": "/local/624208",
+       "delivers": true
+      },
+      {
+       "lat": -34.88912,
+       "lng": -56.18335,
+       "href": "/local/489093",
+       "delivers": true
+      },
+      {
+       "lat": -34.84771,
+       "lng": -55.99518,
+       "href": "/local/653025",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -8285,6 +10338,14 @@
       "5810179573371234248"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90389,
+       "lng": -56.14498,
+       "href": "/restaurante/fergus-5810179573371234248",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -8349,6 +10410,20 @@
      "vendorIds": [
       "555330"
      ],
+     "points": [
+      {
+       "lat": -34.91555,
+       "lng": -56.15885,
+       "href": "/local/555330",
+       "delivers": true
+      },
+      {
+       "lat": -34.89321,
+       "lng": -56.08024,
+       "href": "/restaurante/el-rey-del-chivito-10124222674495043112",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -8411,6 +10486,20 @@
       "155965",
       "253839"
      ],
+     "points": [
+      {
+       "lat": -34.8865,
+       "lng": -56.18364,
+       "href": "/local/155965",
+       "delivers": true
+      },
+      {
+       "lat": -34.8415,
+       "lng": -55.9932,
+       "href": "/local/253839",
+       "delivers": true
+      }
+     ],
      "cities": [],
      "logo": "https://pedidosya.dhmedia.io/image/pedidosya/restaurants/faa85855-6374-4407-bebe-8ca7182cbb01.jpg",
      "google": null
@@ -8467,6 +10556,14 @@
       "1374204136483605593"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.33628,
+       "lng": -57.25827,
+       "href": "/restaurante/american-bar-1374204136483605593",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Colonia Valdense"
      ],
@@ -8528,6 +10625,14 @@
       "4808698524811484505"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.89587,
+       "lng": -56.07278,
+       "href": "/restaurante/los-francesitos-4808698524811484505",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -8583,6 +10688,14 @@
      "vendorIds": [
       "325472"
      ],
+     "points": [
+      {
+       "lat": -34.87831,
+       "lng": -56.02991,
+       "href": "/local/325472",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Ciudad de la Costa"
      ],
@@ -8636,6 +10749,14 @@
       "7662304050022586979"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.88897,
+       "lng": -56.18661,
+       "href": "/restaurante/nuevo-alcala-7662304050022586979",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -8698,6 +10819,14 @@
      "vendorIds": [
       "17996"
      ],
+     "points": [
+      {
+       "lat": -34.9141,
+       "lng": -56.1492,
+       "href": "/local/17996",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -8743,6 +10872,14 @@
       "8610225624775107185"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.7678,
+       "lng": -56.39072,
+       "href": "/restaurante/el-barcia-8610225624775107185",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Ciudad del Plata"
      ],
@@ -8782,6 +10919,14 @@
      ],
      "vendorIds": [
       "30"
+     ],
+     "points": [
+      {
+       "lat": -34.9188,
+       "lng": -56.1561,
+       "href": "/local/30",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -8859,6 +11004,56 @@
       "102892",
       "654694"
      ],
+     "points": [
+      {
+       "lat": -34.7254,
+       "lng": -56.2033,
+       "href": "/local/102895",
+       "delivers": true
+      },
+      {
+       "lat": -34.8877,
+       "lng": -56.118,
+       "href": "/local/298195",
+       "delivers": true
+      },
+      {
+       "lat": -34.91601,
+       "lng": -54.96133,
+       "href": "/local/487875",
+       "delivers": true
+      },
+      {
+       "lat": -34.8685,
+       "lng": -56.1704,
+       "href": "/local/160493",
+       "delivers": true
+      },
+      {
+       "lat": -34.84141,
+       "lng": -55.99317,
+       "href": "/local/226763",
+       "delivers": true
+      },
+      {
+       "lat": -34.8865,
+       "lng": -56.1836,
+       "href": "/local/102892",
+       "delivers": true
+      },
+      {
+       "lat": -34.84109,
+       "lng": -56.2185,
+       "href": "/local/654694",
+       "delivers": true
+      },
+      {
+       "lat": -34.89454,
+       "lng": -56.16669,
+       "href": "/restaurante/chivitos-lo-de-pepe-3380943483008127703",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo",
       "Ciudad de la Costa",
@@ -8914,6 +11109,14 @@
       "7283493947697952451"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.8819,
+       "lng": -56.18218,
+       "href": "/restaurante/bar-caballero-7283493947697952451",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -8976,6 +11179,20 @@
       "113321",
       "51605"
      ],
+     "points": [
+      {
+       "lat": -34.9055,
+       "lng": -56.1892,
+       "href": "/local/113321",
+       "delivers": true
+      },
+      {
+       "lat": -34.90555,
+       "lng": -56.18918,
+       "href": "/local/51605",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -9037,6 +11254,14 @@
       "13650516366598884330"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.91321,
+       "lng": -56.16235,
+       "href": "/restaurante/bar-y-pizzeria-sporting-13650516366598884330",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -9082,6 +11307,14 @@
       "6026943054811930571"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90203,
+       "lng": -56.14215,
+       "href": "/restaurante/pizza-boutique-venecia-6026943054811930571",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -9128,6 +11361,14 @@
      ],
      "vendorIds": [
       "1576"
+     ],
+     "points": [
+      {
+       "lat": -34.9657,
+       "lng": -54.9471,
+       "href": "/local/1576",
+       "delivers": true
+      }
      ],
      "cities": [
       "Punta del Este"
@@ -9177,6 +11418,14 @@
      "vendorIds": [
       "18301"
      ],
+     "points": [
+      {
+       "lat": -34.9061,
+       "lng": -56.1869,
+       "href": "/local/18301",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -9223,6 +11472,14 @@
       "16393942438351826362"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.95971,
+       "lng": -54.94155,
+       "href": "/restaurante/el-chivito-de-oro-16393942438351826362",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Punta del Este"
      ],
@@ -9386,6 +11643,20 @@
       "290404283936897751"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.8894,
+       "lng": -56.05714,
+       "href": "/restaurante/garcia-8540878177911424299",
+       "delivers": null
+      },
+      {
+       "lat": -34.92488,
+       "lng": -56.15716,
+       "href": "/restaurante/garcia-290404283936897751",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -9446,6 +11717,14 @@
       "9323555669509940536"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.91253,
+       "lng": -56.16089,
+       "href": "/restaurante/once-catorce-9323555669509940536",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -9508,6 +11787,20 @@
       "7158558893828669103"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.92107,
+       "lng": -56.16016,
+       "href": "/restaurante/la-pulperia-4294389058391439709",
+       "delivers": null
+      },
+      {
+       "lat": -34.8042,
+       "lng": -56.21937,
+       "href": "/restaurante/la-pulperia-7158558893828669103",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -9571,6 +11864,20 @@
      ],
      "vendorIds": [
       "158294"
+     ],
+     "points": [
+      {
+       "lat": -34.90698,
+       "lng": -56.19288,
+       "href": "/local/158294",
+       "delivers": true
+      },
+      {
+       "lat": -34.9237,
+       "lng": -56.15834,
+       "href": "/restaurante/el-fogon-6217445262997229443",
+       "delivers": null
+      }
      ],
      "cities": [
       "Montevideo"
@@ -9639,6 +11946,20 @@
       "698396131093530465"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90564,
+       "lng": -56.21148,
+       "href": "/restaurante/el-palenque-741715072207092021",
+       "delivers": null
+      },
+      {
+       "lat": -34.94071,
+       "lng": -54.93229,
+       "href": "/restaurante/el-palenque-698396131093530465",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo",
       "Punta del Este"
@@ -9700,6 +12021,14 @@
       "2606189888611562803"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.9057,
+       "lng": -56.21189,
+       "href": "/restaurante/cabana-veronica-2606189888611562803",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -9767,6 +12096,14 @@
      "vendorIds": [
       "18199"
      ],
+     "points": [
+      {
+       "lat": -34.9025,
+       "lng": -56.169,
+       "href": "/local/18199",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -9830,6 +12167,14 @@
      "vendorIds": [
       "585668"
      ],
+     "points": [
+      {
+       "lat": -34.9174,
+       "lng": -56.15242,
+       "href": "/local/585668",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -9891,6 +12236,14 @@
       "6521080010262265178"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.92499,
+       "lng": -56.15689,
+       "href": "/restaurante/la-perdiz-6521080010262265178",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -9951,6 +12304,14 @@
       "4477848591832541014"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.86406,
+       "lng": -56.20252,
+       "href": "/restaurante/don-andres-4477848591832541014",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -10012,6 +12373,14 @@
       "11767028031716986993"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.86644,
+       "lng": -56.17279,
+       "href": "/restaurante/parrillada-2-patos-11767028031716986993",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -10055,6 +12424,14 @@
       "4766635131227147037"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90279,
+       "lng": -56.14449,
+       "href": "/restaurante/parrillada-club-social-y-pesca-independiente-4766635131227147037",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -10100,6 +12477,14 @@
       "12406181457666566490"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.95897,
+       "lng": -54.94102,
+       "href": "/restaurante/el-viejo-tonel-12406181457666566490",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Punta del Este"
      ],
@@ -10152,6 +12537,14 @@
       "3525067351785356252"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.88658,
+       "lng": -56.18376,
+       "href": "/restaurante/pellicer-parrilla-gourmet-3525067351785356252",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -10211,6 +12604,14 @@
      "vendorIds": [
       "67144"
      ],
+     "points": [
+      {
+       "lat": -34.93608,
+       "lng": -54.93724,
+       "href": "/local/67144",
+       "delivers": true
+      }
+     ],
      "cities": [],
      "logo": "https://pedidosya.dhmedia.io/image/pedidosya/restaurants/parrillada-el-novillo-alegre.jpg",
      "google": null
@@ -10251,6 +12652,14 @@
       "17181733559102991822"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.8704,
+       "lng": -56.06943,
+       "href": "/restaurante/bar-cooper-17181733559102991822",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -10312,6 +12721,14 @@
       "4849974217984019946"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.89705,
+       "lng": -56.14708,
+       "href": "/restaurante/lo-de-silverio-4849974217984019946",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -10367,6 +12784,14 @@
      ],
      "vendorIds": [
       "42549"
+     ],
+     "points": [
+      {
+       "lat": -34.92491,
+       "lng": -56.16083,
+       "href": "/local/42549",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -10430,6 +12855,14 @@
      "vendorIds": [
       "203843"
      ],
+     "points": [
+      {
+       "lat": -34.91899,
+       "lng": -56.15752,
+       "href": "/local/203843",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -10484,6 +12917,20 @@
       "13458180083187020052"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.9056,
+       "lng": -56.13511,
+       "href": "/restaurante/la-vaca-parrilla-gourmet-11670708387757645501",
+       "delivers": null
+      },
+      {
+       "lat": -34.84089,
+       "lng": -56.12201,
+       "href": "/restaurante/la-vaca-13458180083187020052",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -10546,6 +12993,14 @@
      "vendorIds": [
       "625863"
      ],
+     "points": [
+      {
+       "lat": -34.90954,
+       "lng": -56.17821,
+       "href": "/local/625863",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -10600,6 +13055,14 @@
       "16273500504110541135"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.89959,
+       "lng": -56.15317,
+       "href": "/restaurante/parrillada-feliciano-16273500504110541135",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -10653,6 +13116,14 @@
       "7692788478836711102"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90582,
+       "lng": -56.21166,
+       "href": "/restaurante/la-maestranza-7692788478836711102",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -10706,6 +13177,14 @@
       "8810644742082432040"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.88724,
+       "lng": -56.05883,
+       "href": "/restaurante/el-puesto-8810644742082432040",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -10756,6 +13235,14 @@
       "6395180593071348133"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90555,
+       "lng": -56.21184,
+       "href": "/restaurante/don-garcia-6395180593071348133",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -10818,6 +13305,20 @@
       "370460",
       "500063"
      ],
+     "points": [
+      {
+       "lat": -34.91782,
+       "lng": -56.15774,
+       "href": "/local/370460",
+       "delivers": true
+      },
+      {
+       "lat": -34.91782,
+       "lng": -56.15774,
+       "href": "/local/500063",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -10870,6 +13371,14 @@
       "362611346949817779"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90677,
+       "lng": -56.16583,
+       "href": "/restaurante/parrillada-el-aleman-362611346949817779",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -10918,6 +13427,20 @@
      "vendorIds": [
       "549097",
       "42081"
+     ],
+     "points": [
+      {
+       "lat": -34.90588,
+       "lng": -56.19224,
+       "href": "/local/549097",
+       "delivers": true
+      },
+      {
+       "lat": -34.90592,
+       "lng": -56.13699,
+       "href": "/local/42081",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -10971,6 +13494,14 @@
       "5100562373676299781"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.86574,
+       "lng": -56.17055,
+       "href": "/restaurante/parrillada-el-viejo-telurio-5100562373676299781",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -11023,6 +13554,14 @@
       "5083969209187176383"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.85897,
+       "lng": -56.1909,
+       "href": "/restaurante/restaurante-los-yuyos-5083969209187176383",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -11189,6 +13728,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [
       "José Pedro Varela"
      ],
@@ -11333,6 +13873,272 @@
       "199799",
       "105868"
      ],
+     "points": [
+      {
+       "lat": -34.90712,
+       "lng": -56.20361,
+       "href": "/local/60779",
+       "delivers": true
+      },
+      {
+       "lat": -34.81741,
+       "lng": -55.97996,
+       "href": "/local/355569",
+       "delivers": true
+      },
+      {
+       "lat": -34.9034,
+       "lng": -56.1375,
+       "href": "/local/128592",
+       "delivers": true
+      },
+      {
+       "lat": -34.90279,
+       "lng": -56.13714,
+       "href": "/local/53508",
+       "delivers": true
+      },
+      {
+       "lat": -34.84128,
+       "lng": -55.99349,
+       "href": "/local/60780",
+       "delivers": true
+      },
+      {
+       "lat": -34.9163,
+       "lng": -56.16848,
+       "href": "/local/103913",
+       "delivers": true
+      },
+      {
+       "lat": -34.857,
+       "lng": -56.2191,
+       "href": "/local/131332",
+       "delivers": true
+      },
+      {
+       "lat": -34.90299,
+       "lng": -56.17842,
+       "href": "/local/53717",
+       "delivers": true
+      },
+      {
+       "lat": -34.90098,
+       "lng": -56.16391,
+       "href": "/local/53023",
+       "delivers": true
+      },
+      {
+       "lat": -34.92354,
+       "lng": -56.15915,
+       "href": "/local/107276",
+       "delivers": true
+      },
+      {
+       "lat": -30.90109,
+       "lng": -55.52454,
+       "href": "/local/224523",
+       "delivers": true
+      },
+      {
+       "lat": -34.9092,
+       "lng": -54.9576,
+       "href": "/local/63082",
+       "delivers": true
+      },
+      {
+       "lat": -34.90537,
+       "lng": -56.18686,
+       "href": "/local/114937",
+       "delivers": true
+      },
+      {
+       "lat": -34.90621,
+       "lng": -56.19365,
+       "href": "/local/105638",
+       "delivers": true
+      },
+      {
+       "lat": -34.91911,
+       "lng": -56.15601,
+       "href": "/local/52256",
+       "delivers": true
+      },
+      {
+       "lat": -34.86834,
+       "lng": -56.17055,
+       "href": "/local/57926",
+       "delivers": true
+      },
+      {
+       "lat": -34.86977,
+       "lng": -56.16987,
+       "href": "/local/103971",
+       "delivers": true
+      },
+      {
+       "lat": -34.8661,
+       "lng": -56.0246,
+       "href": "/local/61077",
+       "delivers": true
+      },
+      {
+       "lat": -34.85886,
+       "lng": -56.19622,
+       "href": "/local/61078",
+       "delivers": true
+      },
+      {
+       "lat": -34.87928,
+       "lng": -56.14814,
+       "href": "/local/61076",
+       "delivers": true
+      },
+      {
+       "lat": -34.94117,
+       "lng": -54.9332,
+       "href": "/local/63238",
+       "delivers": true
+      },
+      {
+       "lat": -34.94052,
+       "lng": -54.93523,
+       "href": "/local/128591",
+       "delivers": true
+      },
+      {
+       "lat": -34.91506,
+       "lng": -54.96157,
+       "href": "/local/474858",
+       "delivers": true
+      },
+      {
+       "lat": -34.88767,
+       "lng": -56.11834,
+       "href": "/local/245457",
+       "delivers": true
+      },
+      {
+       "lat": -34.9618,
+       "lng": -54.94271,
+       "href": "/local/63226",
+       "delivers": true
+      },
+      {
+       "lat": -34.773,
+       "lng": -55.76058,
+       "href": "/local/131277",
+       "delivers": true
+      },
+      {
+       "lat": -34.91374,
+       "lng": -56.14923,
+       "href": "/local/525989",
+       "delivers": true
+      },
+      {
+       "lat": -34.88042,
+       "lng": -54.9513,
+       "href": "/local/579952",
+       "delivers": true
+      },
+      {
+       "lat": -34.87888,
+       "lng": -55.05288,
+       "href": "/local/652142",
+       "delivers": true
+      },
+      {
+       "lat": -34.8939,
+       "lng": -56.1665,
+       "href": "/local/351027",
+       "delivers": true
+      },
+      {
+       "lat": -34.72542,
+       "lng": -56.2035,
+       "href": "/local/106407",
+       "delivers": true
+      },
+      {
+       "lat": -34.88099,
+       "lng": -56.0797,
+       "href": "/local/102236",
+       "delivers": true
+      },
+      {
+       "lat": -34.88092,
+       "lng": -56.08142,
+       "href": "/local/170684",
+       "delivers": true
+      },
+      {
+       "lat": -34.83936,
+       "lng": -55.99118,
+       "href": "/local/651963",
+       "delivers": true
+      },
+      {
+       "lat": -34.83947,
+       "lng": -56.22117,
+       "href": "/local/652099",
+       "delivers": true
+      },
+      {
+       "lat": -34.96187,
+       "lng": -54.94274,
+       "href": "/local/199799",
+       "delivers": true
+      },
+      {
+       "lat": -34.72545,
+       "lng": -56.20351,
+       "href": "/local/105868",
+       "delivers": true
+      },
+      {
+       "lat": -34.86879,
+       "lng": -55.27511,
+       "href": "/restaurante/mcdonald-s-14805110265638529437",
+       "delivers": null
+      },
+      {
+       "lat": -34.85894,
+       "lng": -56.19633,
+       "href": "/restaurante/mccafe-10801041455593714023",
+       "delivers": null
+      },
+      {
+       "lat": -34.90344,
+       "lng": -56.13731,
+       "href": "/restaurante/mccafe-16818672066366937809",
+       "delivers": null
+      },
+      {
+       "lat": -34.86899,
+       "lng": -56.16971,
+       "href": "/restaurante/mc-cafe-857682949214975209",
+       "delivers": null
+      },
+      {
+       "lat": -34.89389,
+       "lng": -56.16629,
+       "href": "/restaurante/mc-cafe-7186853021196503413",
+       "delivers": null
+      },
+      {
+       "lat": -34.91607,
+       "lng": -56.16896,
+       "href": "/restaurante/mc-donalds-13327686418255757026",
+       "delivers": null
+      },
+      {
+       "lat": -34.84091,
+       "lng": -56.21883,
+       "href": "/restaurante/mcdonald-s-17099426199478542938",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo",
       "Punta del Este",
@@ -11402,6 +14208,14 @@
       "10217740938668482142"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.8678,
+       "lng": -56.19218,
+       "href": "/restaurante/heladeria-garcia-10217740938668482142",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -11473,6 +14287,50 @@
       "564837",
       "565200",
       "655451"
+     ],
+     "points": [
+      {
+       "lat": -34.90497,
+       "lng": -56.1832,
+       "href": "/local/562264",
+       "delivers": true
+      },
+      {
+       "lat": -34.77369,
+       "lng": -55.76131,
+       "href": "/local/563876",
+       "delivers": true
+      },
+      {
+       "lat": -34.86577,
+       "lng": -55.27726,
+       "href": "/local/564837",
+       "delivers": true
+      },
+      {
+       "lat": -34.96064,
+       "lng": -54.94216,
+       "href": "/local/565200",
+       "delivers": true
+      },
+      {
+       "lat": -34.4728,
+       "lng": -57.85065,
+       "href": "/local/655451",
+       "delivers": true
+      },
+      {
+       "lat": -34.86181,
+       "lng": -55.28133,
+       "href": "/restaurante/heladeria-el-faro-16679503529499119922",
+       "delivers": null
+      },
+      {
+       "lat": -34.86749,
+       "lng": -55.27527,
+       "href": "/restaurante/el-faro-15914221635897432309",
+       "delivers": null
+      }
      ],
      "cities": [
       "Piriápolis",
@@ -11573,6 +14431,122 @@
       "532852",
       "655100"
      ],
+     "points": [
+      {
+       "lat": -34.88517,
+       "lng": -56.16532,
+       "href": "/local/123825",
+       "delivers": true
+      },
+      {
+       "lat": -34.90222,
+       "lng": -56.14105,
+       "href": "/local/88448",
+       "delivers": true
+      },
+      {
+       "lat": -34.773,
+       "lng": -55.76075,
+       "href": "/local/590668",
+       "delivers": true
+      },
+      {
+       "lat": -34.9059,
+       "lng": -56.187,
+       "href": "/local/53892",
+       "delivers": true
+      },
+      {
+       "lat": -34.91578,
+       "lng": -56.15094,
+       "href": "/local/53702",
+       "delivers": true
+      },
+      {
+       "lat": -34.8999,
+       "lng": -56.1696,
+       "href": "/local/106440",
+       "delivers": true
+      },
+      {
+       "lat": -34.8811,
+       "lng": -56.0815,
+       "href": "/local/53915",
+       "delivers": true
+      },
+      {
+       "lat": -34.72537,
+       "lng": -56.20341,
+       "href": "/local/168987",
+       "delivers": true
+      },
+      {
+       "lat": -34.8957,
+       "lng": -56.1019,
+       "href": "/local/56270",
+       "delivers": true
+      },
+      {
+       "lat": -34.8684,
+       "lng": -56.1706,
+       "href": "/local/172334",
+       "delivers": true
+      },
+      {
+       "lat": -34.88722,
+       "lng": -56.05718,
+       "href": "/local/654594",
+       "delivers": true
+      },
+      {
+       "lat": -34.94505,
+       "lng": -54.93564,
+       "href": "/local/532852",
+       "delivers": true
+      },
+      {
+       "lat": -34.84107,
+       "lng": -56.21847,
+       "href": "/local/655100",
+       "delivers": true
+      },
+      {
+       "lat": -34.90567,
+       "lng": -56.1907,
+       "href": "/restaurante/la-cigale-10411003057761688883",
+       "delivers": null
+      },
+      {
+       "lat": -34.91089,
+       "lng": -56.14516,
+       "href": "/restaurante/la-cigale-2755095644121877532",
+       "delivers": null
+      },
+      {
+       "lat": -34.90697,
+       "lng": -56.20353,
+       "href": "/restaurante/la-cigale-4556741507828002549",
+       "delivers": null
+      },
+      {
+       "lat": -34.92348,
+       "lng": -56.15826,
+       "href": "/restaurante/la-cigale-1904772229347194662",
+       "delivers": null
+      },
+      {
+       "lat": -34.90271,
+       "lng": -56.13725,
+       "href": "/restaurante/la-cigale-398837059719753126",
+       "delivers": null
+      },
+      {
+       "lat": -34.89441,
+       "lng": -56.16672,
+       "href": "/restaurante/la-cigale-11510368982352049886",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo",
       "Atlántida",
@@ -11644,6 +14618,32 @@
       "483069",
       "593483"
      ],
+     "points": [
+      {
+       "lat": -34.89593,
+       "lng": -56.0994,
+       "href": "/local/16999",
+       "delivers": true
+      },
+      {
+       "lat": -34.90862,
+       "lng": -56.1747,
+       "href": "/local/63663",
+       "delivers": true
+      },
+      {
+       "lat": -34.80389,
+       "lng": -55.91003,
+       "href": "/local/483069",
+       "delivers": true
+      },
+      {
+       "lat": -34.87479,
+       "lng": -55.27817,
+       "href": "/local/593483",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo",
       "Ciudad de la Costa",
@@ -11710,6 +14710,26 @@
      "vendorIds": [
       "592022",
       "592035"
+     ],
+     "points": [
+      {
+       "lat": -34.90823,
+       "lng": -54.9578,
+       "href": "/local/592022",
+       "delivers": true
+      },
+      {
+       "lat": -34.96444,
+       "lng": -54.94595,
+       "href": "/local/592035",
+       "delivers": true
+      },
+      {
+       "lat": -34.96444,
+       "lng": -54.94595,
+       "href": "/restaurante/gelateria-arlecchino-15393059614625227027",
+       "delivers": null
+      }
      ],
      "cities": [
       "Punta del Este",
@@ -11782,6 +14802,38 @@
       "539006",
       "576060"
      ],
+     "points": [
+      {
+       "lat": -34.87676,
+       "lng": -56.1846,
+       "href": "/local/143867",
+       "delivers": true
+      },
+      {
+       "lat": -34.88808,
+       "lng": -56.11102,
+       "href": "/local/400517",
+       "delivers": true
+      },
+      {
+       "lat": -34.9139,
+       "lng": -56.1545,
+       "href": "/local/158884",
+       "delivers": true
+      },
+      {
+       "lat": -34.90731,
+       "lng": -56.196,
+       "href": "/local/539006",
+       "delivers": true
+      },
+      {
+       "lat": -34.90793,
+       "lng": -56.17271,
+       "href": "/local/576060",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -11846,6 +14898,20 @@
      "vendorIds": [
       "16649",
       "18313"
+     ],
+     "points": [
+      {
+       "lat": -34.8876,
+       "lng": -56.0576,
+       "href": "/local/16649",
+       "delivers": true
+      },
+      {
+       "lat": -34.91691,
+       "lng": -56.1579,
+       "href": "/local/18313",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -11951,6 +15017,158 @@
       "655809",
       "142939"
      ],
+     "points": [
+      {
+       "lat": -34.92286,
+       "lng": -56.15931,
+       "href": "/local/60931",
+       "delivers": true
+      },
+      {
+       "lat": -34.91509,
+       "lng": -54.96094,
+       "href": "/local/479500",
+       "delivers": true
+      },
+      {
+       "lat": -34.90648,
+       "lng": -56.20199,
+       "href": "/local/632291",
+       "delivers": true
+      },
+      {
+       "lat": -34.89463,
+       "lng": -56.1665,
+       "href": "/local/559692",
+       "delivers": true
+      },
+      {
+       "lat": -34.4727,
+       "lng": -57.852,
+       "href": "/local/180806",
+       "delivers": true
+      },
+      {
+       "lat": -34.87014,
+       "lng": -56.03127,
+       "href": "/local/569685",
+       "delivers": true
+      },
+      {
+       "lat": -34.91151,
+       "lng": -56.17011,
+       "href": "/local/628008",
+       "delivers": true
+      },
+      {
+       "lat": -34.89595,
+       "lng": -56.10234,
+       "href": "/local/545097",
+       "delivers": true
+      },
+      {
+       "lat": -34.96139,
+       "lng": -54.94293,
+       "href": "/local/50576",
+       "delivers": true
+      },
+      {
+       "lat": -34.9041,
+       "lng": -56.13728,
+       "href": "/local/142386",
+       "delivers": true
+      },
+      {
+       "lat": -34.9197,
+       "lng": -56.1523,
+       "href": "/local/6418",
+       "delivers": true
+      },
+      {
+       "lat": -34.91778,
+       "lng": -56.15747,
+       "href": "/local/606705",
+       "delivers": true
+      },
+      {
+       "lat": -34.84136,
+       "lng": -55.99319,
+       "href": "/local/60781",
+       "delivers": true
+      },
+      {
+       "lat": -34.95374,
+       "lng": -54.93665,
+       "href": "/local/347277",
+       "delivers": true
+      },
+      {
+       "lat": -34.77261,
+       "lng": -55.76093,
+       "href": "/local/589378",
+       "delivers": true
+      },
+      {
+       "lat": -34.91524,
+       "lng": -54.85926,
+       "href": "/local/50794",
+       "delivers": true
+      },
+      {
+       "lat": -34.88892,
+       "lng": -56.05768,
+       "href": "/local/44769",
+       "delivers": true
+      },
+      {
+       "lat": -34.85895,
+       "lng": -56.19592,
+       "href": "/local/655809",
+       "delivers": true
+      },
+      {
+       "lat": -34.9422,
+       "lng": -54.9317,
+       "href": "/local/142939",
+       "delivers": true
+      },
+      {
+       "lat": -34.95878,
+       "lng": -54.94169,
+       "href": "/restaurante/freddo-7840108322008912106",
+       "delivers": null
+      },
+      {
+       "lat": -34.91491,
+       "lng": -56.14889,
+       "href": "/restaurante/freddo-14527628111248477928",
+       "delivers": null
+      },
+      {
+       "lat": -34.96556,
+       "lng": -54.94939,
+       "href": "/restaurante/freddo-8009441957076757366",
+       "delivers": null
+      },
+      {
+       "lat": -34.87884,
+       "lng": -55.0518,
+       "href": "/restaurante/freddo-16612085822892370180",
+       "delivers": null
+      },
+      {
+       "lat": -34.94206,
+       "lng": -54.93184,
+       "href": "/restaurante/freddo-lafayette-8534262801547837266",
+       "delivers": null
+      },
+      {
+       "lat": -34.87178,
+       "lng": -55.27526,
+       "href": "/restaurante/freddo-12789227072743477557",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo",
       "Punta del Este",
@@ -12024,6 +15242,32 @@
       "652214",
       "286828"
      ],
+     "points": [
+      {
+       "lat": -34.9031,
+       "lng": -56.1594,
+       "href": "/local/16992",
+       "delivers": true
+      },
+      {
+       "lat": -34.90314,
+       "lng": -56.15945,
+       "href": "/local/570658",
+       "delivers": true
+      },
+      {
+       "lat": -34.85156,
+       "lng": -56.21151,
+       "href": "/local/652214",
+       "delivers": true
+      },
+      {
+       "lat": -34.90312,
+       "lng": -56.15947,
+       "href": "/local/286828",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -12082,6 +15326,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [
       "Montevideo",
       "Ejido de Treinta y Tres"
@@ -12140,6 +15385,14 @@
      ],
      "vendorIds": [
       "1616"
+     ],
+     "points": [
+      {
+       "lat": -34.8723,
+       "lng": -56.1359,
+       "href": "/local/1616",
+       "delivers": null
+      }
      ],
      "cities": [
       "Montevideo"
@@ -12201,6 +15454,26 @@
       "147053",
       "191875",
       "357113"
+     ],
+     "points": [
+      {
+       "lat": -34.90554,
+       "lng": -56.19716,
+       "href": "/local/147053",
+       "delivers": true
+      },
+      {
+       "lat": -34.8736,
+       "lng": -56.1394,
+       "href": "/local/191875",
+       "delivers": true
+      },
+      {
+       "lat": -34.89,
+       "lng": -56.0565,
+       "href": "/local/357113",
+       "delivers": true
+      }
      ],
      "cities": [],
      "logo": "https://pedidosya.dhmedia.io/image/pedidosya/restaurants/grot-srl.jpg",
@@ -12270,6 +15543,62 @@
       "120217",
       "144734"
      ],
+     "points": [
+      {
+       "lat": -34.95912,
+       "lng": -54.94011,
+       "href": "/local/90540",
+       "delivers": true
+      },
+      {
+       "lat": -34.8575,
+       "lng": -56.1968,
+       "href": "/local/90408",
+       "delivers": true
+      },
+      {
+       "lat": -34.9084,
+       "lng": -56.1433,
+       "href": "/local/133411",
+       "delivers": true
+      },
+      {
+       "lat": -34.72726,
+       "lng": -56.21715,
+       "href": "/local/120217",
+       "delivers": true
+      },
+      {
+       "lat": -34.7927,
+       "lng": -54.91192,
+       "href": "/local/144734",
+       "delivers": true
+      },
+      {
+       "lat": -34.91585,
+       "lng": -54.9562,
+       "href": "/restaurante/pecas-cafe-maldonado-10356123997677230603",
+       "delivers": null
+      },
+      {
+       "lat": -34.34009,
+       "lng": -56.71445,
+       "href": "/restaurante/pecas-san-jose-10236197286411520622",
+       "delivers": null
+      },
+      {
+       "lat": -34.90822,
+       "lng": -54.95694,
+       "href": "/restaurante/pecas-centro-maldonado-12853490381077338209",
+       "delivers": null
+      },
+      {
+       "lat": -34.93606,
+       "lng": -54.93781,
+       "href": "/restaurante/pecas-6376876605671657512",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Punta del Este",
       "Montevideo",
@@ -12336,6 +15665,20 @@
      "vendorIds": [
       "65258"
      ],
+     "points": [
+      {
+       "lat": -34.9066,
+       "lng": -54.9577,
+       "href": "/local/65258",
+       "delivers": true
+      },
+      {
+       "lat": -34.66423,
+       "lng": -54.15547,
+       "href": "/restaurante/heladeria-popi-12279598642229523360",
+       "delivers": null
+      }
+     ],
      "cities": [
       "La Paloma",
       "Maldonado"
@@ -12373,6 +15716,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -12418,6 +15762,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -12558,6 +15903,446 @@
       "600027",
       "583027"
      ],
+     "points": [
+      {
+       "lat": -34.78721,
+       "lng": -56.00032,
+       "href": "/local/644518",
+       "delivers": true
+      },
+      {
+       "lat": -34.8337,
+       "lng": -56.2163,
+       "href": "/local/24610",
+       "delivers": true
+      },
+      {
+       "lat": -34.96059,
+       "lng": -54.94162,
+       "href": "/local/575965",
+       "delivers": true
+      },
+      {
+       "lat": -34.8043,
+       "lng": -56.22357,
+       "href": "/local/547660",
+       "delivers": true
+      },
+      {
+       "lat": -34.90981,
+       "lng": -54.95753,
+       "href": "/local/65510",
+       "delivers": true
+      },
+      {
+       "lat": -34.84343,
+       "lng": -55.97657,
+       "href": "/local/7329",
+       "delivers": true
+      },
+      {
+       "lat": -34.88445,
+       "lng": -56.17849,
+       "href": "/local/561094",
+       "delivers": true
+      },
+      {
+       "lat": -32.30187,
+       "lng": -58.08083,
+       "href": "/local/583600",
+       "delivers": true
+      },
+      {
+       "lat": -34.9015,
+       "lng": -56.1776,
+       "href": "/local/337277",
+       "delivers": true
+      },
+      {
+       "lat": -34.87866,
+       "lng": -56.14732,
+       "href": "/local/600027",
+       "delivers": true
+      },
+      {
+       "lat": -34.69769,
+       "lng": -56.21548,
+       "href": "/local/583027",
+       "delivers": true
+      },
+      {
+       "lat": -34.77308,
+       "lng": -55.7612,
+       "href": "/restaurante/grido-helado-9467965025080228678",
+       "delivers": null
+      },
+      {
+       "lat": -34.80083,
+       "lng": -55.91881,
+       "href": "/restaurante/grido-helado-4075994534908325122",
+       "delivers": null
+      },
+      {
+       "lat": -34.88452,
+       "lng": -56.08252,
+       "href": "/restaurante/grido-helado-6128606016991755753",
+       "delivers": null
+      },
+      {
+       "lat": -34.85519,
+       "lng": -56.22226,
+       "href": "/restaurante/grido-helado-11561441923975413362",
+       "delivers": null
+      },
+      {
+       "lat": -34.87106,
+       "lng": -56.18252,
+       "href": "/restaurante/grido-helado-15769410068357698712",
+       "delivers": null
+      },
+      {
+       "lat": -34.72398,
+       "lng": -55.95869,
+       "href": "/restaurante/grido-pando-8617790939004660951",
+       "delivers": null
+      },
+      {
+       "lat": -34.87623,
+       "lng": -56.15789,
+       "href": "/restaurante/grido-helado-18043391439192206531",
+       "delivers": null
+      },
+      {
+       "lat": -34.88299,
+       "lng": -56.24965,
+       "href": "/restaurante/grido-helado-12175101949089411361",
+       "delivers": null
+      },
+      {
+       "lat": -34.89304,
+       "lng": -56.1885,
+       "href": "/restaurante/grido-helado-271795744970875390",
+       "delivers": null
+      },
+      {
+       "lat": -34.90449,
+       "lng": -56.18686,
+       "href": "/restaurante/grido-helado-14156127040179155677",
+       "delivers": null
+      },
+      {
+       "lat": -33.99649,
+       "lng": -58.28325,
+       "href": "/restaurante/grido-helado-6542925550025132225",
+       "delivers": null
+      },
+      {
+       "lat": -34.91178,
+       "lng": -56.17021,
+       "href": "/restaurante/grido-helado-18106401440213921239",
+       "delivers": null
+      },
+      {
+       "lat": -34.862,
+       "lng": -55.2811,
+       "href": "/restaurante/grido-helado-1333567114607517092",
+       "delivers": null
+      },
+      {
+       "lat": -34.46087,
+       "lng": -57.83839,
+       "href": "/restaurante/grido-helado-9623736752716311844",
+       "delivers": null
+      },
+      {
+       "lat": -34.09497,
+       "lng": -56.21784,
+       "href": "/restaurante/grido-helado-16152316908679353152",
+       "delivers": null
+      },
+      {
+       "lat": -34.37666,
+       "lng": -55.23681,
+       "href": "/restaurante/grido-helado-4070864766752303998",
+       "delivers": null
+      },
+      {
+       "lat": -34.87101,
+       "lng": -56.1159,
+       "href": "/restaurante/grido-helado-4485268594157893761",
+       "delivers": null
+      },
+      {
+       "lat": -34.90427,
+       "lng": -54.96313,
+       "href": "/restaurante/grido-helado-8081319281925185488",
+       "delivers": null
+      },
+      {
+       "lat": -33.87315,
+       "lng": -57.36734,
+       "href": "/restaurante/heladeria-grido-811392550944503655",
+       "delivers": null
+      },
+      {
+       "lat": -31.71331,
+       "lng": -55.98039,
+       "href": "/restaurante/grido-helado-12071333948395522254",
+       "delivers": null
+      },
+      {
+       "lat": -32.58718,
+       "lng": -53.37715,
+       "href": "/restaurante/grido-helado-3349271120230436952",
+       "delivers": null
+      },
+      {
+       "lat": -34.77745,
+       "lng": -55.8393,
+       "href": "/restaurante/grido-helado-7205752149434694551",
+       "delivers": null
+      },
+      {
+       "lat": -33.23333,
+       "lng": -54.38661,
+       "href": "/restaurante/grido-treinta-y-tres-15662231737453146307",
+       "delivers": null
+      },
+      {
+       "lat": -33.3797,
+       "lng": -56.52495,
+       "href": "/restaurante/grido-helado-4691940722283402780",
+       "delivers": null
+      },
+      {
+       "lat": -34.79426,
+       "lng": -54.92135,
+       "href": "/restaurante/grido-helado-10109434017774124211",
+       "delivers": null
+      },
+      {
+       "lat": -34.90189,
+       "lng": -56.14052,
+       "href": "/restaurante/grido-helado-412586765905924907",
+       "delivers": null
+      },
+      {
+       "lat": -34.52377,
+       "lng": -56.28105,
+       "href": "/restaurante/grido-helado-12666347160828751222",
+       "delivers": null
+      },
+      {
+       "lat": -34.45376,
+       "lng": -56.39134,
+       "href": "/restaurante/grido-helado-6834886572203688057",
+       "delivers": null
+      },
+      {
+       "lat": -34.75356,
+       "lng": -56.00236,
+       "href": "/restaurante/grido-barros-blancos-10769877538380141149",
+       "delivers": null
+      },
+      {
+       "lat": -34.89142,
+       "lng": -56.16489,
+       "href": "/restaurante/grido-helado-3658398346925530023",
+       "delivers": null
+      },
+      {
+       "lat": -34.81722,
+       "lng": -56.13956,
+       "href": "/restaurante/grido-helado-2197699717031373963",
+       "delivers": null
+      },
+      {
+       "lat": -34.29002,
+       "lng": -57.23486,
+       "href": "/restaurante/grido-helado-15478570374575884045",
+       "delivers": null
+      },
+      {
+       "lat": -34.63214,
+       "lng": -56.61674,
+       "href": "/restaurante/grido-helado-14416732695021292736",
+       "delivers": null
+      },
+      {
+       "lat": -34.82689,
+       "lng": -56.20064,
+       "href": "/restaurante/grido-helado-17893308990836480778",
+       "delivers": null
+      },
+      {
+       "lat": -32.81266,
+       "lng": -56.50674,
+       "href": "/restaurante/grido-helado-2624814487870326032",
+       "delivers": null
+      },
+      {
+       "lat": -34.64606,
+       "lng": -56.0676,
+       "href": "/restaurante/grido-helado-11142479061181189239",
+       "delivers": null
+      },
+      {
+       "lat": -34.88641,
+       "lng": -56.13023,
+       "href": "/restaurante/grido-helado-2772452222856803983",
+       "delivers": null
+      },
+      {
+       "lat": -33.69334,
+       "lng": -53.45552,
+       "href": "/restaurante/grido-helado-8502040931449751306",
+       "delivers": null
+      },
+      {
+       "lat": -33.51682,
+       "lng": -56.89749,
+       "href": "/restaurante/grido-helado-6419778919019599562",
+       "delivers": null
+      },
+      {
+       "lat": -34.66689,
+       "lng": -56.21824,
+       "href": "/restaurante/grido-helado-17426880732891943667",
+       "delivers": null
+      },
+      {
+       "lat": -34.79682,
+       "lng": -56.24711,
+       "href": "/restaurante/grido-helado-2439492252261089050",
+       "delivers": null
+      },
+      {
+       "lat": -34.33974,
+       "lng": -56.713,
+       "href": "/restaurante/grido-helado-874077781986939660",
+       "delivers": null
+      },
+      {
+       "lat": -34.82481,
+       "lng": -56.10265,
+       "href": "/restaurante/grido-helado-14732001554694954946",
+       "delivers": null
+      },
+      {
+       "lat": -34.76324,
+       "lng": -56.22787,
+       "href": "/restaurante/grido-helado-3037494419327592973",
+       "delivers": null
+      },
+      {
+       "lat": -34.86471,
+       "lng": -56.23415,
+       "href": "/restaurante/grido-helado-14681359966490297410",
+       "delivers": null
+      },
+      {
+       "lat": -34.7496,
+       "lng": -56.45503,
+       "href": "/restaurante/grido-helado-3030518785760643687",
+       "delivers": null
+      },
+      {
+       "lat": -32.37314,
+       "lng": -54.16846,
+       "href": "/restaurante/grido-helado-2035898769095750988",
+       "delivers": null
+      },
+      {
+       "lat": -34.83672,
+       "lng": -56.27013,
+       "href": "/restaurante/grido-helado-6850829415691404164",
+       "delivers": null
+      },
+      {
+       "lat": -34.43506,
+       "lng": -57.43812,
+       "href": "/restaurante/grido-helado-11736796282610579746",
+       "delivers": null
+      },
+      {
+       "lat": -34.90707,
+       "lng": -56.16026,
+       "href": "/restaurante/grido-helado-11888565384764007839",
+       "delivers": null
+      },
+      {
+       "lat": -34.8657,
+       "lng": -56.17115,
+       "href": "/restaurante/grido-helado-2031897411828849088",
+       "delivers": null
+      },
+      {
+       "lat": -34.84195,
+       "lng": -56.20936,
+       "href": "/restaurante/grido-helado-16013336063459825216",
+       "delivers": null
+      },
+      {
+       "lat": -34.90571,
+       "lng": -56.19893,
+       "href": "/restaurante/grido-helado-4086156945955920034",
+       "delivers": null
+      },
+      {
+       "lat": -31.38691,
+       "lng": -57.97025,
+       "href": "/restaurante/grido-helado-5006904381303515627",
+       "delivers": null
+      },
+      {
+       "lat": -34.87025,
+       "lng": -56.13517,
+       "href": "/restaurante/grido-helado-14208431425629343106",
+       "delivers": null
+      },
+      {
+       "lat": -34.72797,
+       "lng": -56.22356,
+       "href": "/restaurante/grido-helado-10695552128423745072",
+       "delivers": null
+      },
+      {
+       "lat": -34.84659,
+       "lng": -56.1258,
+       "href": "/restaurante/grido-helado-12229393355842073364",
+       "delivers": null
+      },
+      {
+       "lat": -32.3178,
+       "lng": -58.08279,
+       "href": "/restaurante/grido-helado-13483200381356548182",
+       "delivers": null
+      },
+      {
+       "lat": -34.89539,
+       "lng": -56.16499,
+       "href": "/restaurante/grido-helado-68932815375056961",
+       "delivers": null
+      },
+      {
+       "lat": -31.3858,
+       "lng": -57.94535,
+       "href": "/restaurante/grido-helado-12485836444804652988",
+       "delivers": null
+      },
+      {
+       "lat": -34.84649,
+       "lng": -56.24339,
+       "href": "/restaurante/grido-helado-9963231522310148559",
+       "delivers": null
+      },
+      {
+       "lat": -34.87253,
+       "lng": -56.2023,
+       "href": "/restaurante/grido-helado-12363274024630906762",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo",
       "Ciudad de la Costa",
@@ -12624,6 +16409,14 @@
      "vendorIds": [
       "5761"
      ],
+     "points": [
+      {
+       "lat": -34.91,
+       "lng": -56.1475,
+       "href": "/local/5761",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -12682,6 +16475,26 @@
       "530945",
       "34649"
      ],
+     "points": [
+      {
+       "lat": -34.91511,
+       "lng": -54.85991,
+       "href": "/local/530945",
+       "delivers": true
+      },
+      {
+       "lat": -34.96425,
+       "lng": -54.95202,
+       "href": "/local/34649",
+       "delivers": true
+      },
+      {
+       "lat": -34.96177,
+       "lng": -54.9432,
+       "href": "/restaurante/gelateria-il-porto-gorlero-9322194942390955714",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Punta del Este",
       "La Barra"
@@ -12730,6 +16543,20 @@
      "vendorIds": [
       "407609",
       "657558"
+     ],
+     "points": [
+      {
+       "lat": -34.90502,
+       "lng": -56.18684,
+       "href": "/local/407609",
+       "delivers": true
+      },
+      {
+       "lat": -34.37575,
+       "lng": -55.23824,
+       "href": "/local/657558",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -12794,6 +16621,20 @@
      "vendorIds": [
       "43013"
      ],
+     "points": [
+      {
+       "lat": -34.87524,
+       "lng": -56.19876,
+       "href": "/local/43013",
+       "delivers": true
+      },
+      {
+       "lat": -34.85924,
+       "lng": -56.21608,
+       "href": "/restaurante/chentola-16741616530102919963",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -12850,6 +16691,20 @@
      "vendorIds": [
       "380495"
      ],
+     "points": [
+      {
+       "lat": -34.79087,
+       "lng": -54.9159,
+       "href": "/local/380495",
+       "delivers": true
+      },
+      {
+       "lat": -34.88745,
+       "lng": -56.0568,
+       "href": "/restaurante/messano-helados-waffle-house-10195059406099439784",
+       "delivers": null
+      }
+     ],
      "cities": [
       "San Carlos",
       "Montevideo"
@@ -12896,6 +16751,14 @@
       "1443825742574110076"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -31.71326,
+       "lng": -55.98174,
+       "href": "/restaurante/heladeria-bora-bora-1443825742574110076",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Tacuarembó"
      ],
@@ -12951,6 +16814,14 @@
      "vendorIds": [
       "117212"
      ],
+     "points": [
+      {
+       "lat": -34.8999,
+       "lng": -56.1656,
+       "href": "/local/117212",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -13000,6 +16871,32 @@
       "183504",
       "183552",
       "183505"
+     ],
+     "points": [
+      {
+       "lat": -34.90862,
+       "lng": -56.20809,
+       "href": "/local/183504",
+       "delivers": true
+      },
+      {
+       "lat": -34.90862,
+       "lng": -56.20809,
+       "href": "/local/183552",
+       "delivers": true
+      },
+      {
+       "lat": -34.9086,
+       "lng": -56.2081,
+       "href": "/local/183505",
+       "delivers": true
+      },
+      {
+       "lat": -34.90216,
+       "lng": -56.14514,
+       "href": "/restaurante/piwo-cafeteria-y-heladeria-15113136021971873001",
+       "delivers": null
+      }
      ],
      "cities": [
       "Montevideo"
@@ -13163,6 +17060,26 @@
       "616093",
       "17515"
      ],
+     "points": [
+      {
+       "lat": -34.90805,
+       "lng": -56.19526,
+       "href": "/local/385800",
+       "delivers": true
+      },
+      {
+       "lat": -34.8956,
+       "lng": -56.10248,
+       "href": "/local/616093",
+       "delivers": true
+      },
+      {
+       "lat": -34.9085,
+       "lng": -56.1481,
+       "href": "/local/17515",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -13224,6 +17141,14 @@
       "15156931395711511429"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90602,
+       "lng": -56.21153,
+       "href": "/restaurante/empanadas-carolina-15156931395711511429",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -13286,6 +17211,14 @@
      ],
      "vendorIds": [
       "31714"
+     ],
+     "points": [
+      {
+       "lat": -34.90606,
+       "lng": -56.18906,
+       "href": "/local/31714",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -13352,6 +17285,20 @@
       "455567",
       "455570"
      ],
+     "points": [
+      {
+       "lat": -34.9071,
+       "lng": -56.17563,
+       "href": "/local/455567",
+       "delivers": true
+      },
+      {
+       "lat": -34.92395,
+       "lng": -56.15601,
+       "href": "/local/455570",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -13412,6 +17359,14 @@
       "11336027710714922294"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90509,
+       "lng": -56.20124,
+       "href": "/restaurante/empanadas-9-reinas-11336027710714922294",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -13472,6 +17427,14 @@
       "1324027487290566959"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.86186,
+       "lng": -56.1847,
+       "href": "/restaurante/rodeo-1324027487290566959",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -13576,6 +17539,158 @@
       "605004",
       "604992"
      ],
+     "points": [
+      {
+       "lat": -34.95386,
+       "lng": -54.93606,
+       "href": "/local/604367",
+       "delivers": true
+      },
+      {
+       "lat": -34.91708,
+       "lng": -56.15898,
+       "href": "/local/603941",
+       "delivers": true
+      },
+      {
+       "lat": -34.80481,
+       "lng": -55.90331,
+       "href": "/local/605388",
+       "delivers": true
+      },
+      {
+       "lat": -34.90698,
+       "lng": -56.19589,
+       "href": "/local/603421",
+       "delivers": true
+      },
+      {
+       "lat": -34.72763,
+       "lng": -56.21474,
+       "href": "/local/605097",
+       "delivers": true
+      },
+      {
+       "lat": -34.52602,
+       "lng": -56.2825,
+       "href": "/local/614807",
+       "delivers": true
+      },
+      {
+       "lat": -34.90007,
+       "lng": -56.17125,
+       "href": "/local/603437",
+       "delivers": true
+      },
+      {
+       "lat": -34.87045,
+       "lng": -56.0314,
+       "href": "/local/603898",
+       "delivers": true
+      },
+      {
+       "lat": -34.89686,
+       "lng": -56.12108,
+       "href": "/local/604035",
+       "delivers": true
+      },
+      {
+       "lat": -34.33872,
+       "lng": -56.71187,
+       "href": "/local/612575",
+       "delivers": true
+      },
+      {
+       "lat": -31.38648,
+       "lng": -57.96449,
+       "href": "/local/606304",
+       "delivers": true
+      },
+      {
+       "lat": -34.91097,
+       "lng": -56.152,
+       "href": "/local/604192",
+       "delivers": true
+      },
+      {
+       "lat": -32.31576,
+       "lng": -58.08596,
+       "href": "/local/606313",
+       "delivers": true
+      },
+      {
+       "lat": -34.89321,
+       "lng": -56.06513,
+       "href": "/local/603908",
+       "delivers": true
+      },
+      {
+       "lat": -34.83641,
+       "lng": -55.98388,
+       "href": "/local/606333",
+       "delivers": true
+      },
+      {
+       "lat": -34.71827,
+       "lng": -55.95936,
+       "href": "/local/606367",
+       "delivers": true
+      },
+      {
+       "lat": -34.90868,
+       "lng": -54.95657,
+       "href": "/local/606278",
+       "delivers": true
+      },
+      {
+       "lat": -34.37699,
+       "lng": -55.23858,
+       "href": "/local/605004",
+       "delivers": true
+      },
+      {
+       "lat": -34.87857,
+       "lng": -56.19643,
+       "href": "/local/604992",
+       "delivers": true
+      },
+      {
+       "lat": -34.88252,
+       "lng": -56.15181,
+       "href": "/restaurante/bocatti-empanadas-union-8829884563167410534",
+       "delivers": null
+      },
+      {
+       "lat": -33.25109,
+       "lng": -58.02769,
+       "href": "/restaurante/bocatti-empanadas-320921040277764143",
+       "delivers": null
+      },
+      {
+       "lat": -34.47151,
+       "lng": -57.84508,
+       "href": "/restaurante/bocatti-empanadas-mercatto-helados-artesanales-5906675299501536357",
+       "delivers": null
+      },
+      {
+       "lat": -34.87857,
+       "lng": -56.19646,
+       "href": "/restaurante/bocatti-prado-11199392142919260640",
+       "delivers": null
+      },
+      {
+       "lat": -34.77472,
+       "lng": -55.76028,
+       "href": "/restaurante/bocatti-18064251505017485420",
+       "delivers": null
+      },
+      {
+       "lat": -34.09813,
+       "lng": -56.21421,
+       "href": "/restaurante/bocatti-florida-3575899647944087454",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo",
       "Ciudad de la Costa",
@@ -13655,6 +17770,68 @@
       "272596",
       "652141"
      ],
+     "points": [
+      {
+       "lat": -34.76829,
+       "lng": -55.7474,
+       "href": "/local/595385",
+       "delivers": true
+      },
+      {
+       "lat": -34.8164,
+       "lng": -55.9468,
+       "href": "/local/8334",
+       "delivers": true
+      },
+      {
+       "lat": -34.91534,
+       "lng": -56.14931,
+       "href": "/local/103664",
+       "delivers": true
+      },
+      {
+       "lat": -34.91628,
+       "lng": -54.95772,
+       "href": "/local/532230",
+       "delivers": true
+      },
+      {
+       "lat": -34.95256,
+       "lng": -54.93654,
+       "href": "/local/652583",
+       "delivers": true
+      },
+      {
+       "lat": -34.9071,
+       "lng": -56.1797,
+       "href": "/local/272596",
+       "delivers": true
+      },
+      {
+       "lat": -34.83041,
+       "lng": -56.21283,
+       "href": "/local/652141",
+       "delivers": true
+      },
+      {
+       "lat": -34.81636,
+       "lng": -55.94669,
+       "href": "/restaurante/restaurante-don-pedro-9948102601187608620",
+       "delivers": null
+      },
+      {
+       "lat": -34.88858,
+       "lng": -56.1039,
+       "href": "/restaurante/empanadas-don-pedro-malvin-11644640726593432489",
+       "delivers": null
+      },
+      {
+       "lat": -34.86476,
+       "lng": -56.16719,
+       "href": "/restaurante/empanadas-don-pedro-jacinto-vera-4835640320484470588",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo",
       "Ciudad de la Costa",
@@ -13722,6 +17899,20 @@
       "514242",
       "178054"
      ],
+     "points": [
+      {
+       "lat": -34.8964,
+       "lng": -56.16619,
+       "href": "/local/514242",
+       "delivers": true
+      },
+      {
+       "lat": -34.9069,
+       "lng": -56.1878,
+       "href": "/local/178054",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -13784,6 +17975,14 @@
      "vendorIds": [
       "16616"
      ],
+     "points": [
+      {
+       "lat": -34.8797,
+       "lng": -56.1471,
+       "href": "/local/16616",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -13844,6 +18043,14 @@
       "7515520666897794288"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.85088,
+       "lng": -55.99485,
+       "href": "/restaurante/empanadas-tunquelen-7515520666897794288",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Ciudad de la Costa"
      ],
@@ -13899,6 +18106,14 @@
      "vendorIds": [
       "28184"
      ],
+     "points": [
+      {
+       "lat": -34.88945,
+       "lng": -56.17901,
+       "href": "/local/28184",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -13951,6 +18166,14 @@
       "9776712936869529927"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.91135,
+       "lng": -56.18636,
+       "href": "/restaurante/el-picoton-9776712936869529927",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -14013,6 +18236,26 @@
      "vendorIds": [
       "1318",
       "466250"
+     ],
+     "points": [
+      {
+       "lat": -34.83784,
+       "lng": -55.98651,
+       "href": "/local/1318",
+       "delivers": true
+      },
+      {
+       "lat": -34.80286,
+       "lng": -55.90963,
+       "href": "/local/466250",
+       "delivers": true
+      },
+      {
+       "lat": -34.80286,
+       "lng": -55.90963,
+       "href": "/restaurante/empanadas-de-la-espiga-pinar-12832709881285301711",
+       "delivers": null
+      }
      ],
      "cities": [
       "Ciudad de la Costa"
@@ -14090,6 +18333,62 @@
       "186827",
       "283739"
      ],
+     "points": [
+      {
+       "lat": -34.8589,
+       "lng": -56.1956,
+       "href": "/local/16991",
+       "delivers": true
+      },
+      {
+       "lat": -34.8959,
+       "lng": -56.1259,
+       "href": "/local/17856",
+       "delivers": true
+      },
+      {
+       "lat": -34.9034,
+       "lng": -56.1808,
+       "href": "/local/28200",
+       "delivers": true
+      },
+      {
+       "lat": -34.87008,
+       "lng": -56.16657,
+       "href": "/local/620743",
+       "delivers": true
+      },
+      {
+       "lat": -34.89326,
+       "lng": -56.07953,
+       "href": "/local/373410",
+       "delivers": true
+      },
+      {
+       "lat": -34.8945,
+       "lng": -56.1889,
+       "href": "/local/41249",
+       "delivers": true
+      },
+      {
+       "lat": -34.9032,
+       "lng": -56.1569,
+       "href": "/local/18311",
+       "delivers": true
+      },
+      {
+       "lat": -34.8712,
+       "lng": -56.1159,
+       "href": "/local/186827",
+       "delivers": true
+      },
+      {
+       "lat": -34.79426,
+       "lng": -54.92134,
+       "href": "/local/283739",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -14137,6 +18436,50 @@
       "181086",
       "639605",
       "613790"
+     ],
+     "points": [
+      {
+       "lat": -34.90099,
+       "lng": -56.16402,
+       "href": "/local/552508",
+       "delivers": true
+      },
+      {
+       "lat": -34.88895,
+       "lng": -56.05796,
+       "href": "/local/466073",
+       "delivers": true
+      },
+      {
+       "lat": -34.916,
+       "lng": -56.1509,
+       "href": "/local/181086",
+       "delivers": true
+      },
+      {
+       "lat": -34.95275,
+       "lng": -54.93646,
+       "href": "/local/639605",
+       "delivers": true
+      },
+      {
+       "lat": -34.83597,
+       "lng": -55.98482,
+       "href": "/local/613790",
+       "delivers": true
+      },
+      {
+       "lat": -34.95276,
+       "lng": -54.93659,
+       "href": "/restaurante/madre-mia-empanadas-punta-del-este-6883757151217065169",
+       "delivers": null
+      },
+      {
+       "lat": -34.83597,
+       "lng": -55.98481,
+       "href": "/restaurante/madre-mia-lagomar-13811609618913460806",
+       "delivers": null
+      }
      ],
      "cities": [
       "Montevideo",
@@ -14197,6 +18540,44 @@
       "356619",
       "448799"
      ],
+     "points": [
+      {
+       "lat": -34.801,
+       "lng": -55.91817,
+       "href": "/local/49379",
+       "delivers": true
+      },
+      {
+       "lat": -34.8519,
+       "lng": -55.98357,
+       "href": "/local/505214",
+       "delivers": true
+      },
+      {
+       "lat": -34.91805,
+       "lng": -56.15033,
+       "href": "/local/356619",
+       "delivers": true
+      },
+      {
+       "lat": -34.8519,
+       "lng": -55.98357,
+       "href": "/local/448799",
+       "delivers": true
+      },
+      {
+       "lat": -34.85191,
+       "lng": -55.98345,
+       "href": "/restaurante/dona-martina-9861088538150146477",
+       "delivers": null
+      },
+      {
+       "lat": -34.80095,
+       "lng": -55.91812,
+       "href": "/restaurante/dona-martina-pinar-3237602683858673222",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Ciudad de la Costa",
       "Montevideo"
@@ -14252,6 +18633,20 @@
      "vendorIds": [
       "12"
      ],
+     "points": [
+      {
+       "lat": -34.8957,
+       "lng": -56.10211,
+       "href": "/local/12",
+       "delivers": true
+      },
+      {
+       "lat": -34.89561,
+       "lng": -56.10226,
+       "href": "/restaurante/la-barca-empanadas-y-pastas-5660929254297170311",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -14291,6 +18686,14 @@
      ],
      "vendorIds": [
       "546871"
+     ],
+     "points": [
+      {
+       "lat": -34.877,
+       "lng": -56.17996,
+       "href": "/local/546871",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -14353,6 +18756,20 @@
       "615044",
       "382631"
      ],
+     "points": [
+      {
+       "lat": -34.87062,
+       "lng": -56.19712,
+       "href": "/local/615044",
+       "delivers": true
+      },
+      {
+       "lat": -34.912,
+       "lng": -56.1758,
+       "href": "/local/382631",
+       "delivers": true
+      }
+     ],
      "cities": [],
      "logo": "https://pedidosya.dhmedia.io/image/pedidosya/restaurants/ed7f262c-3f78-471b-8ab7-762f690d7a2b.jpg",
      "google": null
@@ -14395,6 +18812,20 @@
       "17055065763182705782"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.77513,
+       "lng": -55.83904,
+       "href": "/restaurante/empanadas-santa-fe-14097477585350390595",
+       "delivers": null
+      },
+      {
+       "lat": -34.76807,
+       "lng": -55.76604,
+       "href": "/restaurante/empanadas-santa-fe-17055065763182705782",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Salinas",
       "Atlántida"
@@ -14470,6 +18901,68 @@
       "204295",
       "173514",
       "240041"
+     ],
+     "points": [
+      {
+       "lat": -34.89963,
+       "lng": -56.1334,
+       "href": "/local/17509",
+       "delivers": true
+      },
+      {
+       "lat": -34.9153,
+       "lng": -56.1584,
+       "href": "/local/355404",
+       "delivers": true
+      },
+      {
+       "lat": -34.8437,
+       "lng": -56.1549,
+       "href": "/local/174387",
+       "delivers": true
+      },
+      {
+       "lat": -34.84461,
+       "lng": -56.15363,
+       "href": "/local/415528",
+       "delivers": true
+      },
+      {
+       "lat": -34.89963,
+       "lng": -56.1334,
+       "href": "/local/464854",
+       "delivers": true
+      },
+      {
+       "lat": -34.90911,
+       "lng": -56.19905,
+       "href": "/local/239514",
+       "delivers": true
+      },
+      {
+       "lat": -34.73069,
+       "lng": -56.21393,
+       "href": "/local/627937",
+       "delivers": true
+      },
+      {
+       "lat": -34.82675,
+       "lng": -56.20074,
+       "href": "/local/204295",
+       "delivers": true
+      },
+      {
+       "lat": -34.91529,
+       "lng": -56.15838,
+       "href": "/local/173514",
+       "delivers": true
+      },
+      {
+       "lat": -34.8886,
+       "lng": -56.0845,
+       "href": "/local/240041",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -14628,6 +19121,14 @@
      "vendorIds": [
       "23536"
      ],
+     "points": [
+      {
+       "lat": -34.9086,
+       "lng": -56.1786,
+       "href": "/local/23536",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -14694,6 +19195,14 @@
      "vendorIds": [
       "194844"
      ],
+     "points": [
+      {
+       "lat": -34.9054,
+       "lng": -56.1986,
+       "href": "/local/194844",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -14754,6 +19263,14 @@
       "177905935339865994"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.89931,
+       "lng": -56.16896,
+       "href": "/restaurante/bar-castrobo-177905935339865994",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -14820,6 +19337,14 @@
      ],
      "vendorIds": [
       "614367"
+     ],
+     "points": [
+      {
+       "lat": -34.90763,
+       "lng": -56.16104,
+       "href": "/local/614367",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -14888,6 +19413,14 @@
      "vendorIds": [
       "16827"
      ],
+     "points": [
+      {
+       "lat": -34.8946,
+       "lng": -56.1675,
+       "href": "/local/16827",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -14947,6 +19480,14 @@
      "vendorIds": [
       "67144"
      ],
+     "points": [
+      {
+       "lat": -34.93608,
+       "lng": -54.93724,
+       "href": "/local/67144",
+       "delivers": true
+      }
+     ],
      "cities": [],
      "logo": "https://pedidosya.dhmedia.io/image/pedidosya/restaurants/parrillada-el-novillo-alegre.jpg",
      "google": null
@@ -14984,6 +19525,32 @@
      "vendorIds": [
       "539540",
       "552054"
+     ],
+     "points": [
+      {
+       "lat": -34.91418,
+       "lng": -56.15895,
+       "href": "/local/539540",
+       "delivers": true
+      },
+      {
+       "lat": -34.83521,
+       "lng": -55.98165,
+       "href": "/local/552054",
+       "delivers": true
+      },
+      {
+       "lat": -34.85337,
+       "lng": -56.04593,
+       "href": "/restaurante/larry-s-burger-7817440488485481694",
+       "delivers": null
+      },
+      {
+       "lat": -34.84295,
+       "lng": -55.99702,
+       "href": "/restaurante/larry-s-burger-9323484193164510869",
+       "delivers": null
+      }
      ],
      "cities": [
       "Ciudad de la Costa",
@@ -15047,6 +19614,14 @@
      "vendorIds": [
       "237919"
      ],
+     "points": [
+      {
+       "lat": -34.91259,
+       "lng": -56.1747,
+       "href": "/local/237919",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -15108,6 +19683,32 @@
      ],
      "vendorIds": [
       "49250"
+     ],
+     "points": [
+      {
+       "lat": -34.9051,
+       "lng": -56.1476,
+       "href": "/local/49250",
+       "delivers": true
+      },
+      {
+       "lat": -34.79727,
+       "lng": -56.24685,
+       "href": "/restaurante/la-barbacoa-5239290263883881161",
+       "delivers": null
+      },
+      {
+       "lat": -34.85576,
+       "lng": -56.12996,
+       "href": "/restaurante/la-barbacoa-uy-17354508933249948294",
+       "delivers": null
+      },
+      {
+       "lat": -34.90113,
+       "lng": -56.16543,
+       "href": "/restaurante/la-barbacoa-18377383761228638067",
+       "delivers": null
+      }
      ],
      "cities": [
       "Montevideo"
@@ -15200,6 +19801,158 @@
       "28141",
       "152684"
      ],
+     "points": [
+      {
+       "lat": -34.90552,
+       "lng": -56.1891,
+       "href": "/local/21184",
+       "delivers": true
+      },
+      {
+       "lat": -34.90559,
+       "lng": -56.13529,
+       "href": "/local/17105",
+       "delivers": true
+      },
+      {
+       "lat": -34.90624,
+       "lng": -56.19425,
+       "href": "/local/31545",
+       "delivers": true
+      },
+      {
+       "lat": -34.8875,
+       "lng": -56.0579,
+       "href": "/local/5748",
+       "delivers": true
+      },
+      {
+       "lat": -34.8877,
+       "lng": -56.1174,
+       "href": "/local/289340",
+       "delivers": true
+      },
+      {
+       "lat": -34.8944,
+       "lng": -56.1661,
+       "href": "/local/18213",
+       "delivers": true
+      },
+      {
+       "lat": -34.881,
+       "lng": -56.0815,
+       "href": "/local/18142",
+       "delivers": true
+      },
+      {
+       "lat": -34.72553,
+       "lng": -56.20311,
+       "href": "/local/110185",
+       "delivers": true
+      },
+      {
+       "lat": -34.8055,
+       "lng": -56.2221,
+       "href": "/local/3144",
+       "delivers": true
+      },
+      {
+       "lat": -34.9062,
+       "lng": -56.1972,
+       "href": "/local/50380",
+       "delivers": true
+      },
+      {
+       "lat": -34.9145,
+       "lng": -56.1494,
+       "href": "/local/31379",
+       "delivers": true
+      },
+      {
+       "lat": -34.95925,
+       "lng": -54.94049,
+       "href": "/local/28141",
+       "delivers": true
+      },
+      {
+       "lat": -34.84152,
+       "lng": -55.99317,
+       "href": "/local/152684",
+       "delivers": true
+      },
+      {
+       "lat": -34.86757,
+       "lng": -56.17254,
+       "href": "/restaurante/la-pasiva-de-general-flores-1469300653333357038",
+       "delivers": null
+      },
+      {
+       "lat": -34.86654,
+       "lng": -55.27683,
+       "href": "/restaurante/la-pasiva-15586773841663580525",
+       "delivers": null
+      },
+      {
+       "lat": -34.90695,
+       "lng": -56.20289,
+       "href": "/restaurante/la-pasiva-plaza-matriz-4825134601484051663",
+       "delivers": null
+      },
+      {
+       "lat": -34.90274,
+       "lng": -56.13735,
+       "href": "/restaurante/la-pasiva-2801490026332313577",
+       "delivers": null
+      },
+      {
+       "lat": -34.91958,
+       "lng": -54.95603,
+       "href": "/restaurante/la-pasiva-de-roosvelt-1006741167138410962",
+       "delivers": null
+      },
+      {
+       "lat": -34.8939,
+       "lng": -56.16672,
+       "href": "/restaurante/la-pasiva-13880126294810046887",
+       "delivers": null
+      },
+      {
+       "lat": -34.92363,
+       "lng": -56.15811,
+       "href": "/restaurante/la-pasiva-5614923702048562622",
+       "delivers": null
+      },
+      {
+       "lat": -34.86894,
+       "lng": -56.1698,
+       "href": "/restaurante/la-pasiva-nuevocentro-shopping-16379753146397248531",
+       "delivers": null
+      },
+      {
+       "lat": -34.88174,
+       "lng": -55.04763,
+       "href": "/restaurante/la-pasiva-solanas-4116689026895268689",
+       "delivers": null
+      },
+      {
+       "lat": -34.90584,
+       "lng": -56.19383,
+       "href": "/restaurante/la-pasiva-4409835702139971020",
+       "delivers": null
+      },
+      {
+       "lat": -34.87076,
+       "lng": -56.19678,
+       "href": "/restaurante/la-pasiva-prado-4252394640491821195",
+       "delivers": null
+      },
+      {
+       "lat": -34.85692,
+       "lng": -56.21875,
+       "href": "/restaurante/la-pasiva-9557496023184432622",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo",
       "Piriápolis",
@@ -15253,6 +20006,26 @@
       "17665",
       "18151",
       "414456"
+     ],
+     "points": [
+      {
+       "lat": -34.90569,
+       "lng": -56.18278,
+       "href": "/local/17665",
+       "delivers": true
+      },
+      {
+       "lat": -34.9157,
+       "lng": -56.1498,
+       "href": "/local/18151",
+       "delivers": true
+      },
+      {
+       "lat": -34.90637,
+       "lng": -56.14084,
+       "href": "/local/414456",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -15416,6 +20189,14 @@
      "vendorIds": [
       "142160"
      ],
+     "points": [
+      {
+       "lat": -34.9069,
+       "lng": -56.1909,
+       "href": "/local/142160",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -15480,6 +20261,26 @@
       "605488",
       "605505"
      ],
+     "points": [
+      {
+       "lat": -34.9082,
+       "lng": -56.1574,
+       "href": "/local/45699",
+       "delivers": true
+      },
+      {
+       "lat": -34.90822,
+       "lng": -56.15737,
+       "href": "/local/605488",
+       "delivers": true
+      },
+      {
+       "lat": -34.90822,
+       "lng": -56.15737,
+       "href": "/local/605505",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -15540,6 +20341,14 @@
       "86132693468829228"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90622,
+       "lng": -56.17072,
+       "href": "/restaurante/pulpo-bar-de-pastas-86132693468829228",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -15604,6 +20413,20 @@
      "vendorIds": [
       "18196"
      ],
+     "points": [
+      {
+       "lat": -34.91102,
+       "lng": -56.17146,
+       "href": "/local/18196",
+       "delivers": true
+      },
+      {
+       "lat": -34.91115,
+       "lng": -56.17176,
+       "href": "/restaurante/restaurante-blanes-10897513382683796844",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -15667,6 +20490,20 @@
       "43917",
       "152244"
      ],
+     "points": [
+      {
+       "lat": -34.907,
+       "lng": -56.151,
+       "href": "/local/43917",
+       "delivers": true
+      },
+      {
+       "lat": -34.90703,
+       "lng": -56.15104,
+       "href": "/local/152244",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -15728,6 +20565,14 @@
      "vendorIds": [
       "42807"
      ],
+     "points": [
+      {
+       "lat": -34.90544,
+       "lng": -56.13491,
+       "href": "/local/42807",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -15779,6 +20624,14 @@
       "13405111266083694512"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.92762,
+       "lng": -56.16012,
+       "href": "/restaurante/baco-vino-y-bistro-13405111266083694512",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -15824,6 +20677,14 @@
       "12553836568830174195"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90844,
+       "lng": -56.20686,
+       "href": "/restaurante/avanti-12553836568830174195",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -15871,6 +20732,14 @@
      ],
      "vendorIds": [
       "546871"
+     ],
+     "points": [
+      {
+       "lat": -34.877,
+       "lng": -56.17996,
+       "href": "/local/546871",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -15934,6 +20803,14 @@
      "vendorIds": [
       "42429"
      ],
+     "points": [
+      {
+       "lat": -34.9133,
+       "lng": -56.1484,
+       "href": "/local/42429",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -15992,6 +20869,20 @@
       "3479134369055405926"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.8751,
+       "lng": -56.05134,
+       "href": "/restaurante/dei-vila-7498905468658748884",
+       "delivers": null
+      },
+      {
+       "lat": -34.88679,
+       "lng": -56.18337,
+       "href": "/restaurante/dei-vila-3479134369055405926",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -16048,6 +20939,26 @@
      "vendorIds": [
       "331403",
       "615021"
+     ],
+     "points": [
+      {
+       "lat": -34.9069,
+       "lng": -56.1508,
+       "href": "/local/331403",
+       "delivers": true
+      },
+      {
+       "lat": -34.8748,
+       "lng": -56.03502,
+       "href": "/local/615021",
+       "delivers": true
+      },
+      {
+       "lat": -34.89709,
+       "lng": -56.16729,
+       "href": "/restaurante/la-domenica-4673743604301924130",
+       "delivers": null
+      }
      ],
      "cities": [
       "Montevideo",
@@ -16113,6 +21024,26 @@
       "65268",
       "542972"
      ],
+     "points": [
+      {
+       "lat": -34.8991,
+       "lng": -56.1346,
+       "href": "/local/65268",
+       "delivers": true
+      },
+      {
+       "lat": -34.91107,
+       "lng": -56.18392,
+       "href": "/local/542972",
+       "delivers": true
+      },
+      {
+       "lat": -34.81086,
+       "lng": -56.22784,
+       "href": "/restaurante/pastas-y-salsas-amore-1198240476156930767",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -16166,6 +21097,14 @@
      ],
      "vendorIds": [
       "3801"
+     ],
+     "points": [
+      {
+       "lat": -34.9194,
+       "lng": -56.16,
+       "href": "/local/3801",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -16250,6 +21189,158 @@
       "31379",
       "28141",
       "152684"
+     ],
+     "points": [
+      {
+       "lat": -34.90552,
+       "lng": -56.1891,
+       "href": "/local/21184",
+       "delivers": true
+      },
+      {
+       "lat": -34.90559,
+       "lng": -56.13529,
+       "href": "/local/17105",
+       "delivers": true
+      },
+      {
+       "lat": -34.90624,
+       "lng": -56.19425,
+       "href": "/local/31545",
+       "delivers": true
+      },
+      {
+       "lat": -34.8875,
+       "lng": -56.0579,
+       "href": "/local/5748",
+       "delivers": true
+      },
+      {
+       "lat": -34.8877,
+       "lng": -56.1174,
+       "href": "/local/289340",
+       "delivers": true
+      },
+      {
+       "lat": -34.8944,
+       "lng": -56.1661,
+       "href": "/local/18213",
+       "delivers": true
+      },
+      {
+       "lat": -34.881,
+       "lng": -56.0815,
+       "href": "/local/18142",
+       "delivers": true
+      },
+      {
+       "lat": -34.72553,
+       "lng": -56.20311,
+       "href": "/local/110185",
+       "delivers": true
+      },
+      {
+       "lat": -34.8055,
+       "lng": -56.2221,
+       "href": "/local/3144",
+       "delivers": true
+      },
+      {
+       "lat": -34.9062,
+       "lng": -56.1972,
+       "href": "/local/50380",
+       "delivers": true
+      },
+      {
+       "lat": -34.9145,
+       "lng": -56.1494,
+       "href": "/local/31379",
+       "delivers": true
+      },
+      {
+       "lat": -34.95925,
+       "lng": -54.94049,
+       "href": "/local/28141",
+       "delivers": true
+      },
+      {
+       "lat": -34.84152,
+       "lng": -55.99317,
+       "href": "/local/152684",
+       "delivers": true
+      },
+      {
+       "lat": -34.86757,
+       "lng": -56.17254,
+       "href": "/restaurante/la-pasiva-de-general-flores-1469300653333357038",
+       "delivers": null
+      },
+      {
+       "lat": -34.86654,
+       "lng": -55.27683,
+       "href": "/restaurante/la-pasiva-15586773841663580525",
+       "delivers": null
+      },
+      {
+       "lat": -34.90695,
+       "lng": -56.20289,
+       "href": "/restaurante/la-pasiva-plaza-matriz-4825134601484051663",
+       "delivers": null
+      },
+      {
+       "lat": -34.90274,
+       "lng": -56.13735,
+       "href": "/restaurante/la-pasiva-2801490026332313577",
+       "delivers": null
+      },
+      {
+       "lat": -34.91958,
+       "lng": -54.95603,
+       "href": "/restaurante/la-pasiva-de-roosvelt-1006741167138410962",
+       "delivers": null
+      },
+      {
+       "lat": -34.8939,
+       "lng": -56.16672,
+       "href": "/restaurante/la-pasiva-13880126294810046887",
+       "delivers": null
+      },
+      {
+       "lat": -34.92363,
+       "lng": -56.15811,
+       "href": "/restaurante/la-pasiva-5614923702048562622",
+       "delivers": null
+      },
+      {
+       "lat": -34.86894,
+       "lng": -56.1698,
+       "href": "/restaurante/la-pasiva-nuevocentro-shopping-16379753146397248531",
+       "delivers": null
+      },
+      {
+       "lat": -34.88174,
+       "lng": -55.04763,
+       "href": "/restaurante/la-pasiva-solanas-4116689026895268689",
+       "delivers": null
+      },
+      {
+       "lat": -34.90584,
+       "lng": -56.19383,
+       "href": "/restaurante/la-pasiva-4409835702139971020",
+       "delivers": null
+      },
+      {
+       "lat": -34.87076,
+       "lng": -56.19678,
+       "href": "/restaurante/la-pasiva-prado-4252394640491821195",
+       "delivers": null
+      },
+      {
+       "lat": -34.85692,
+       "lng": -56.21875,
+       "href": "/restaurante/la-pasiva-9557496023184432622",
+       "delivers": null
+      }
      ],
      "cities": [
       "Montevideo",
@@ -16419,6 +21510,20 @@
       "5083666364770569100"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.91857,
+       "lng": -56.16547,
+       "href": "/restaurante/panaderia-panes-5733594340769413929",
+       "delivers": null
+      },
+      {
+       "lat": -34.9213,
+       "lng": -56.15988,
+       "href": "/restaurante/panaderia-panes-5083666364770569100",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -16479,6 +21584,20 @@
       "10847589548204268354"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.77062,
+       "lng": -55.76273,
+       "href": "/restaurante/baipa-17716680390926204543",
+       "delivers": null
+      },
+      {
+       "lat": -34.93769,
+       "lng": -54.93655,
+       "href": "/restaurante/baipa-10847589548204268354",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Atlántida",
       "Punta del Este"
@@ -16539,6 +21658,14 @@
       "6818540174640445397"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.80263,
+       "lng": -55.93111,
+       "href": "/restaurante/biscocheria-martin-fierro-6818540174640445397",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Ciudad de la Costa"
      ],
@@ -16593,6 +21720,20 @@
      "vendorIds": [
       "572080",
       "138803"
+     ],
+     "points": [
+      {
+       "lat": -34.90474,
+       "lng": -56.20246,
+       "href": "/local/572080",
+       "delivers": true
+      },
+      {
+       "lat": -34.90476,
+       "lng": -56.20245,
+       "href": "/local/138803",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -16665,6 +21806,32 @@
       "474145",
       "482223"
      ],
+     "points": [
+      {
+       "lat": -34.88561,
+       "lng": -56.05584,
+       "href": "/local/474145",
+       "delivers": true
+      },
+      {
+       "lat": -34.91145,
+       "lng": -56.15914,
+       "href": "/local/482223",
+       "delivers": true
+      },
+      {
+       "lat": -34.91768,
+       "lng": -56.15604,
+       "href": "/restaurante/la-resistance-boulangerie-11213356439313871777",
+       "delivers": null
+      },
+      {
+       "lat": -34.90981,
+       "lng": -56.14763,
+       "href": "/restaurante/la-resistance-7283963305535898823",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -16734,6 +21901,38 @@
       "5879642379574126882"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.92406,
+       "lng": -56.15933,
+       "href": "/restaurante/saint-germain-4620049897418341009",
+       "delivers": null
+      },
+      {
+       "lat": -34.90508,
+       "lng": -56.16421,
+       "href": "/restaurante/saint-germain-alianza-francesa-12975473454063676521",
+       "delivers": null
+      },
+      {
+       "lat": -34.90589,
+       "lng": -56.15344,
+       "href": "/restaurante/saint-germain-pocitos-17621340573255309591",
+       "delivers": null
+      },
+      {
+       "lat": -34.88599,
+       "lng": -56.13543,
+       "href": "/restaurante/saint-germain-divino-13396755278072661413",
+       "delivers": null
+      },
+      {
+       "lat": -34.89285,
+       "lng": -56.16337,
+       "href": "/restaurante/saint-germain-planta-elaboracion-5879642379574126882",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -16795,6 +21994,14 @@
      ],
      "vendorIds": [
       "596681"
+     ],
+     "points": [
+      {
+       "lat": -34.90707,
+       "lng": -56.18897,
+       "href": "/local/596681",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -16865,6 +22072,38 @@
       "306459",
       "162413"
      ],
+     "points": [
+      {
+       "lat": -34.90246,
+       "lng": -56.1801,
+       "href": "/local/162410",
+       "delivers": true
+      },
+      {
+       "lat": -34.9237,
+       "lng": -56.1585,
+       "href": "/local/162414",
+       "delivers": true
+      },
+      {
+       "lat": -34.9026,
+       "lng": -56.1366,
+       "href": "/local/162411",
+       "delivers": true
+      },
+      {
+       "lat": -34.88802,
+       "lng": -56.11837,
+       "href": "/local/306459",
+       "delivers": true
+      },
+      {
+       "lat": -34.8658,
+       "lng": -56.0241,
+       "href": "/local/162413",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo",
       "Ciudad de la Costa"
@@ -16912,6 +22151,14 @@
      ],
      "vendorIds": [
       "238667"
+     ],
+     "points": [
+      {
+       "lat": -34.9084,
+       "lng": -56.1878,
+       "href": "/local/238667",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -16965,6 +22212,14 @@
       "8244501814465616586"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.88901,
+       "lng": -56.16092,
+       "href": "/restaurante/panaderia-plus-ultra-8244501814465616586",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -17019,6 +22274,26 @@
       "4214536679503007985"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90016,
+       "lng": -56.17106,
+       "href": "/restaurante/bizcocheria-punto-dulce-10334819324990177940",
+       "delivers": null
+      },
+      {
+       "lat": -34.89315,
+       "lng": -56.24963,
+       "href": "/restaurante/panaderia-y-confiteria-punto-dulce-8397556301621984506",
+       "delivers": null
+      },
+      {
+       "lat": -34.83183,
+       "lng": -56.22672,
+       "href": "/restaurante/punto-dulce-rf-4214536679503007985",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -17058,6 +22333,14 @@
      ],
      "vendorIds": [
       "349995"
+     ],
+     "points": [
+      {
+       "lat": -34.9009,
+       "lng": -56.1376,
+       "href": "/local/349995",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -17113,6 +22396,14 @@
      "vendorIds": [
       "482482"
      ],
+     "points": [
+      {
+       "lat": -34.86181,
+       "lng": -56.19369,
+       "href": "/local/482482",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -17159,6 +22450,14 @@
      ],
      "vendorIds": [
       "545292"
+     ],
+     "points": [
+      {
+       "lat": -34.9182,
+       "lng": -56.157,
+       "href": "/local/545292",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -17319,6 +22618,20 @@
       "4898",
       "634142"
      ],
+     "points": [
+      {
+       "lat": -34.9209,
+       "lng": -56.1526,
+       "href": "/local/4898",
+       "delivers": true
+      },
+      {
+       "lat": -34.86831,
+       "lng": -56.16919,
+       "href": "/local/634142",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -17380,6 +22693,14 @@
      ],
      "vendorIds": [
       "619"
+     ],
+     "points": [
+      {
+       "lat": -34.916,
+       "lng": -56.1652,
+       "href": "/local/619",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -17445,6 +22766,20 @@
       "43489",
       "442937"
      ],
+     "points": [
+      {
+       "lat": -34.90846,
+       "lng": -56.14552,
+       "href": "/local/43489",
+       "delivers": true
+      },
+      {
+       "lat": -34.89312,
+       "lng": -56.06521,
+       "href": "/local/442937",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -17504,6 +22839,14 @@
       "16982371164116246807"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.89523,
+       "lng": -56.09948,
+       "href": "/restaurante/jellyfish-sushi-16982371164116246807",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -17566,6 +22909,20 @@
      ],
      "vendorIds": [
       "18165"
+     ],
+     "points": [
+      {
+       "lat": -34.9089,
+       "lng": -56.1484,
+       "href": "/local/18165",
+       "delivers": true
+      },
+      {
+       "lat": -34.89279,
+       "lng": -56.0686,
+       "href": "/restaurante/miyagui-sushi-8218668202131975894",
+       "delivers": null
+      }
      ],
      "cities": [
       "Montevideo"
@@ -17637,6 +22994,38 @@
       "17489",
       "392590"
      ],
+     "points": [
+      {
+       "lat": -34.86104,
+       "lng": -56.18678,
+       "href": "/local/516019",
+       "delivers": true
+      },
+      {
+       "lat": -34.96187,
+       "lng": -54.94254,
+       "href": "/local/477544",
+       "delivers": true
+      },
+      {
+       "lat": -34.8201,
+       "lng": -55.98125,
+       "href": "/local/543489",
+       "delivers": true
+      },
+      {
+       "lat": -34.91883,
+       "lng": -56.15092,
+       "href": "/local/17489",
+       "delivers": true
+      },
+      {
+       "lat": -34.89357,
+       "lng": -56.06533,
+       "href": "/local/392590",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo",
       "Punta del Este",
@@ -17699,6 +23088,14 @@
       "7710129132602498346"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.94098,
+       "lng": -54.93037,
+       "href": "/restaurante/casa-magnum-7710129132602498346",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Punta del Este"
      ],
@@ -17761,6 +23158,20 @@
      "vendorIds": [
       "451744",
       "633575"
+     ],
+     "points": [
+      {
+       "lat": -34.92824,
+       "lng": -56.16031,
+       "href": "/local/451744",
+       "delivers": true
+      },
+      {
+       "lat": -34.92824,
+       "lng": -56.16031,
+       "href": "/local/633575",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -17825,6 +23236,14 @@
      "vendorIds": [
       "3596"
      ],
+     "points": [
+      {
+       "lat": -34.91016,
+       "lng": -56.16079,
+       "href": "/local/3596",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -17885,6 +23304,14 @@
      ],
      "vendorIds": [
       "144776"
+     ],
+     "points": [
+      {
+       "lat": -34.903,
+       "lng": -56.1511,
+       "href": "/local/144776",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -17947,6 +23374,14 @@
      "vendorIds": [
       "31590"
      ],
+     "points": [
+      {
+       "lat": -34.92002,
+       "lng": -56.16248,
+       "href": "/local/31590",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -18000,6 +23435,14 @@
      ],
      "vendorIds": [
       "182241"
+     ],
+     "points": [
+      {
+       "lat": -34.9017,
+       "lng": -56.1785,
+       "href": "/local/182241",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -18065,6 +23508,26 @@
       "59278",
       "61886"
      ],
+     "points": [
+      {
+       "lat": -34.9202,
+       "lng": -56.15047,
+       "href": "/local/52130",
+       "delivers": true
+      },
+      {
+       "lat": -34.9016,
+       "lng": -56.1402,
+       "href": "/local/59278",
+       "delivers": true
+      },
+      {
+       "lat": -34.90165,
+       "lng": -56.14023,
+       "href": "/local/61886",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -18116,6 +23579,26 @@
       "200149",
       "56059"
      ],
+     "points": [
+      {
+       "lat": -34.9094,
+       "lng": -56.1484,
+       "href": "/local/200149",
+       "delivers": true
+      },
+      {
+       "lat": -34.90393,
+       "lng": -56.19372,
+       "href": "/local/56059",
+       "delivers": true
+      },
+      {
+       "lat": -34.90393,
+       "lng": -56.19394,
+       "href": "/restaurante/sushi-gooo-8002351206104182699",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -18162,6 +23645,20 @@
       "3766382241197791793"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.83534,
+       "lng": -55.98369,
+       "href": "/restaurante/26-sushi-6379387892975241401",
+       "delivers": null
+      },
+      {
+       "lat": -34.90939,
+       "lng": -56.14844,
+       "href": "/restaurante/26-sushi-co-3766382241197791793",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Ciudad de la Costa",
       "Montevideo"
@@ -18325,6 +23822,26 @@
       "377414",
       "458832"
      ],
+     "points": [
+      {
+       "lat": -34.95378,
+       "lng": -54.9364,
+       "href": "/local/391265",
+       "delivers": true
+      },
+      {
+       "lat": -34.92297,
+       "lng": -56.16036,
+       "href": "/local/377414",
+       "delivers": true
+      },
+      {
+       "lat": -34.88052,
+       "lng": -56.06122,
+       "href": "/local/458832",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo",
       "Punta del Este"
@@ -18386,6 +23903,14 @@
       "15390831826666501970"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90548,
+       "lng": -56.19994,
+       "href": "/restaurante/arariyo-15390831826666501970",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -18446,6 +23971,14 @@
      ],
      "vendorIds": [
       "176288"
+     ],
+     "points": [
+      {
+       "lat": -34.9018,
+       "lng": -56.1777,
+       "href": "/local/176288",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -18509,6 +24042,14 @@
      "vendorIds": [
       "619"
      ],
+     "points": [
+      {
+       "lat": -34.916,
+       "lng": -56.1652,
+       "href": "/local/619",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -18571,6 +24112,14 @@
      "vendorIds": [
       "507946"
      ],
+     "points": [
+      {
+       "lat": -34.90668,
+       "lng": -56.1904,
+       "href": "/local/507946",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -18632,6 +24181,20 @@
      "vendorIds": [
       "552938"
      ],
+     "points": [
+      {
+       "lat": -34.92253,
+       "lng": -56.16016,
+       "href": "/local/552938",
+       "delivers": true
+      },
+      {
+       "lat": -34.92256,
+       "lng": -56.16017,
+       "href": "/restaurante/restaurant-hongkong-17886454901228408319",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -18686,6 +24249,14 @@
      ],
      "vendorIds": [
       "241978"
+     ],
+     "points": [
+      {
+       "lat": -34.9071,
+       "lng": -56.1932,
+       "href": "/local/241978",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -18749,6 +24320,14 @@
      "vendorIds": [
       "558515"
      ],
+     "points": [
+      {
+       "lat": -34.89538,
+       "lng": -56.14763,
+       "href": "/local/558515",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -18809,6 +24388,14 @@
       "251882612477189462"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90421,
+       "lng": -56.1973,
+       "href": "/restaurante/kaya-korean-restaurant-251882612477189462",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -18868,6 +24455,14 @@
       "15416688018096769785"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.87049,
+       "lng": -56.19697,
+       "href": "/restaurante/cantina-asiatica-15416688018096769785",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -18922,6 +24517,20 @@
      "vendorIds": [
       "35476"
      ],
+     "points": [
+      {
+       "lat": -34.9073,
+       "lng": -56.1569,
+       "href": "/local/35476",
+       "delivers": true
+      },
+      {
+       "lat": -34.90733,
+       "lng": -56.15689,
+       "href": "/restaurante/asianfood-5469507920889613392",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -18968,6 +24577,20 @@
      ],
      "vendorIds": [
       "339159"
+     ],
+     "points": [
+      {
+       "lat": -34.8897,
+       "lng": -56.0558,
+       "href": "/local/339159",
+       "delivers": true
+      },
+      {
+       "lat": -34.88978,
+       "lng": -56.05566,
+       "href": "/restaurante/restaurant-shang-hai-12250188370908560052",
+       "delivers": null
+      }
      ],
      "cities": [
       "Montevideo"
@@ -19125,6 +24748,20 @@
       "14011397564101360466"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.79386,
+       "lng": -54.93184,
+       "href": "/restaurante/cero-stress-12969382988302050380",
+       "delivers": null
+      },
+      {
+       "lat": -34.90771,
+       "lng": -54.94578,
+       "href": "/restaurante/carrito-cero-stress-14011397564101360466",
+       "delivers": null
+      }
+     ],
      "cities": [
       "San Carlos",
       "Maldonado"
@@ -19192,6 +24829,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -19290,6 +24928,158 @@
       "28141",
       "152684"
      ],
+     "points": [
+      {
+       "lat": -34.90552,
+       "lng": -56.1891,
+       "href": "/local/21184",
+       "delivers": true
+      },
+      {
+       "lat": -34.90559,
+       "lng": -56.13529,
+       "href": "/local/17105",
+       "delivers": true
+      },
+      {
+       "lat": -34.90624,
+       "lng": -56.19425,
+       "href": "/local/31545",
+       "delivers": true
+      },
+      {
+       "lat": -34.8875,
+       "lng": -56.0579,
+       "href": "/local/5748",
+       "delivers": true
+      },
+      {
+       "lat": -34.8877,
+       "lng": -56.1174,
+       "href": "/local/289340",
+       "delivers": true
+      },
+      {
+       "lat": -34.8944,
+       "lng": -56.1661,
+       "href": "/local/18213",
+       "delivers": true
+      },
+      {
+       "lat": -34.881,
+       "lng": -56.0815,
+       "href": "/local/18142",
+       "delivers": true
+      },
+      {
+       "lat": -34.72553,
+       "lng": -56.20311,
+       "href": "/local/110185",
+       "delivers": true
+      },
+      {
+       "lat": -34.8055,
+       "lng": -56.2221,
+       "href": "/local/3144",
+       "delivers": true
+      },
+      {
+       "lat": -34.9062,
+       "lng": -56.1972,
+       "href": "/local/50380",
+       "delivers": true
+      },
+      {
+       "lat": -34.9145,
+       "lng": -56.1494,
+       "href": "/local/31379",
+       "delivers": true
+      },
+      {
+       "lat": -34.95925,
+       "lng": -54.94049,
+       "href": "/local/28141",
+       "delivers": true
+      },
+      {
+       "lat": -34.84152,
+       "lng": -55.99317,
+       "href": "/local/152684",
+       "delivers": true
+      },
+      {
+       "lat": -34.86757,
+       "lng": -56.17254,
+       "href": "/restaurante/la-pasiva-de-general-flores-1469300653333357038",
+       "delivers": null
+      },
+      {
+       "lat": -34.86654,
+       "lng": -55.27683,
+       "href": "/restaurante/la-pasiva-15586773841663580525",
+       "delivers": null
+      },
+      {
+       "lat": -34.90695,
+       "lng": -56.20289,
+       "href": "/restaurante/la-pasiva-plaza-matriz-4825134601484051663",
+       "delivers": null
+      },
+      {
+       "lat": -34.90274,
+       "lng": -56.13735,
+       "href": "/restaurante/la-pasiva-2801490026332313577",
+       "delivers": null
+      },
+      {
+       "lat": -34.91958,
+       "lng": -54.95603,
+       "href": "/restaurante/la-pasiva-de-roosvelt-1006741167138410962",
+       "delivers": null
+      },
+      {
+       "lat": -34.8939,
+       "lng": -56.16672,
+       "href": "/restaurante/la-pasiva-13880126294810046887",
+       "delivers": null
+      },
+      {
+       "lat": -34.92363,
+       "lng": -56.15811,
+       "href": "/restaurante/la-pasiva-5614923702048562622",
+       "delivers": null
+      },
+      {
+       "lat": -34.86894,
+       "lng": -56.1698,
+       "href": "/restaurante/la-pasiva-nuevocentro-shopping-16379753146397248531",
+       "delivers": null
+      },
+      {
+       "lat": -34.88174,
+       "lng": -55.04763,
+       "href": "/restaurante/la-pasiva-solanas-4116689026895268689",
+       "delivers": null
+      },
+      {
+       "lat": -34.90584,
+       "lng": -56.19383,
+       "href": "/restaurante/la-pasiva-4409835702139971020",
+       "delivers": null
+      },
+      {
+       "lat": -34.87076,
+       "lng": -56.19678,
+       "href": "/restaurante/la-pasiva-prado-4252394640491821195",
+       "delivers": null
+      },
+      {
+       "lat": -34.85692,
+       "lng": -56.21875,
+       "href": "/restaurante/la-pasiva-9557496023184432622",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo",
       "Piriápolis",
@@ -19343,6 +25133,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -19400,6 +25191,14 @@
      "vendorIds": [
       "183848"
      ],
+     "points": [
+      {
+       "lat": -34.9088,
+       "lng": -56.1699,
+       "href": "/local/183848",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -19453,6 +25252,14 @@
       "16325394918657733535"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90029,
+       "lng": -56.13884,
+       "href": "/restaurante/el-lider-16325394918657733535",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -19514,6 +25321,20 @@
       "18010505201543170755"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.8767,
+       "lng": -56.14416,
+       "href": "/restaurante/el-galleguito-11783626502769841393",
+       "delivers": null
+      },
+      {
+       "lat": -34.87175,
+       "lng": -56.11678,
+       "href": "/restaurante/galleguito-18010505201543170755",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -19564,6 +25385,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -19609,6 +25431,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -19647,6 +25470,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -19685,6 +25509,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -19716,6 +25541,7 @@
      "href": null,
      "placeIds": [],
      "vendorIds": [],
+     "points": [],
      "cities": [],
      "logo": null,
      "google": null
@@ -19874,6 +25700,20 @@
       "3031678671615996599"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90698,
+       "lng": -56.19026,
+       "href": "/restaurante/ashot-shawarma-4421827288467879194",
+       "delivers": null
+      },
+      {
+       "lat": -34.90693,
+       "lng": -56.19683,
+       "href": "/restaurante/ashot-shawarma-3031678671615996599",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -19912,6 +25752,14 @@
       "13588330562474108788"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.84539,
+       "lng": -56.15618,
+       "href": "/restaurante/shawarma-barquisimeto-13588330562474108788",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -19973,6 +25821,14 @@
      ],
      "vendorIds": [
       "17626"
+     ],
+     "points": [
+      {
+       "lat": -34.90749,
+       "lng": -56.14934,
+       "href": "/local/17626",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -20036,6 +25892,14 @@
      "vendorIds": [
       "65456"
      ],
+     "points": [
+      {
+       "lat": -34.88624,
+       "lng": -56.16566,
+       "href": "/local/65456",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -20083,6 +25947,14 @@
      "vendorIds": [
       "554683"
      ],
+     "points": [
+      {
+       "lat": -34.865,
+       "lng": -56.23449,
+       "href": "/local/554683",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -20129,6 +26001,14 @@
      ],
      "vendorIds": [
       "295358"
+     ],
+     "points": [
+      {
+       "lat": -34.9069,
+       "lng": -56.1928,
+       "href": "/local/295358",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -20178,6 +26058,14 @@
      "vendorIds": [
       "120914"
      ],
+     "points": [
+      {
+       "lat": -34.90936,
+       "lng": -56.14775,
+       "href": "/local/120914",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -20226,6 +26114,20 @@
      "vendorIds": [
       "237581",
       "338591"
+     ],
+     "points": [
+      {
+       "lat": -34.8706,
+       "lng": -56.197,
+       "href": "/local/237581",
+       "delivers": true
+      },
+      {
+       "lat": -34.88393,
+       "lng": -56.05915,
+       "href": "/local/338591",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -20398,6 +26300,38 @@
       "306459",
       "162413"
      ],
+     "points": [
+      {
+       "lat": -34.90246,
+       "lng": -56.1801,
+       "href": "/local/162410",
+       "delivers": true
+      },
+      {
+       "lat": -34.9237,
+       "lng": -56.1585,
+       "href": "/local/162414",
+       "delivers": true
+      },
+      {
+       "lat": -34.9026,
+       "lng": -56.1366,
+       "href": "/local/162411",
+       "delivers": true
+      },
+      {
+       "lat": -34.88802,
+       "lng": -56.11837,
+       "href": "/local/306459",
+       "delivers": true
+      },
+      {
+       "lat": -34.8658,
+       "lng": -56.0241,
+       "href": "/local/162413",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo",
       "Ciudad de la Costa"
@@ -20465,6 +26399,32 @@
       "462155",
       "462260",
       "462168"
+     ],
+     "points": [
+      {
+       "lat": -34.92459,
+       "lng": -56.15848,
+       "href": "/local/462155",
+       "delivers": true
+      },
+      {
+       "lat": -34.91666,
+       "lng": -56.15099,
+       "href": "/local/462260",
+       "delivers": true
+      },
+      {
+       "lat": -34.89017,
+       "lng": -56.05671,
+       "href": "/local/462168",
+       "delivers": true
+      },
+      {
+       "lat": -34.79066,
+       "lng": -56.06955,
+       "href": "/restaurante/la-dulceria-de-xime-torres-7849818124234123270",
+       "delivers": null
+      }
      ],
      "cities": [
       "Montevideo"
@@ -20536,6 +26496,44 @@
       "184012",
       "349891"
      ],
+     "points": [
+      {
+       "lat": -34.88105,
+       "lng": -56.08151,
+       "href": "/local/575409",
+       "delivers": true
+      },
+      {
+       "lat": -34.9044,
+       "lng": -56.1815,
+       "href": "/local/52690",
+       "delivers": true
+      },
+      {
+       "lat": -34.91592,
+       "lng": -56.15887,
+       "href": "/local/562505",
+       "delivers": true
+      },
+      {
+       "lat": -34.8957,
+       "lng": -56.144,
+       "href": "/local/318501",
+       "delivers": true
+      },
+      {
+       "lat": -34.9102,
+       "lng": -56.1965,
+       "href": "/local/184012",
+       "delivers": true
+      },
+      {
+       "lat": -34.9044,
+       "lng": -56.1815,
+       "href": "/local/349891",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -20579,6 +26577,14 @@
       "11767028031716986993"
      ],
      "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.86644,
+       "lng": -56.17279,
+       "href": "/restaurante/parrillada-2-patos-11767028031716986993",
+       "delivers": null
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -20631,6 +26637,14 @@
      ],
      "vendorIds": [
       "391023"
+     ],
+     "points": [
+      {
+       "lat": -34.91937,
+       "lng": -56.16039,
+       "href": "/local/391023",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
@@ -20686,6 +26700,14 @@
      "vendorIds": [
       "99154"
      ],
+     "points": [
+      {
+       "lat": -34.91134,
+       "lng": -56.15308,
+       "href": "/local/99154",
+       "delivers": true
+      }
+     ],
      "cities": [
       "Montevideo"
      ],
@@ -20732,6 +26754,14 @@
      ],
      "vendorIds": [
       "238667"
+     ],
+     "points": [
+      {
+       "lat": -34.9084,
+       "lng": -56.1878,
+       "href": "/local/238667",
+       "delivers": true
+      }
      ],
      "cities": [
       "Montevideo"
