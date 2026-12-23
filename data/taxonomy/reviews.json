@@ -2688,6 +2688,11 @@
    "cuisine": "uruguaya",
    "rarity": 0
   },
+  "arrollados-de-primavera": {
+   "category": "minutas",
+   "cuisine": "china",
+   "rarity": 1
+  },
   "arrollados-de-repollo-y-zanahoria": {
    "category": "empanadas",
    "cuisine": "internacional",
@@ -3279,6 +3284,11 @@
   "avotoast": {
    "category": "sandwiches",
    "cuisine": "internacional",
+   "rarity": 1
+  },
+  "baba-ganoush": {
+   "category": "ensaladas-y-bowls",
+   "cuisine": "arabe-y-medio-oriente",
    "rarity": 1
   },
   "babaganoush": {
@@ -9956,6 +9966,11 @@
    "cuisine": "uruguaya",
    "rarity": 0
   },
+  "caliente-de-jamon-y-queso": {
+   "category": "sandwiches",
+   "cuisine": "uruguaya",
+   "rarity": 0
+  },
   "caliente-de-jamon-y-quesos": {
    "category": "sandwiches",
    "cuisine": "uruguaya",
@@ -10447,6 +10462,11 @@
    "rarity": 1
   },
   "camarones-crocantes": {
+   "category": "pescados-y-mariscos",
+   "cuisine": "internacional",
+   "rarity": 1
+  },
+  "camarones-empanados": {
    "category": "pescados-y-mariscos",
    "cuisine": "internacional",
    "rarity": 1
@@ -13722,6 +13742,11 @@
    "cuisine": "india",
    "rarity": 2
   },
+  "chicken-fingers": {
+   "category": "pollo",
+   "cuisine": "estadounidense",
+   "rarity": 1
+  },
   "chicken-korma": {
    "category": "curry-e-india",
    "cuisine": "india",
@@ -14101,6 +14126,11 @@
    "category": "chivitos",
    "cuisine": "uruguaya",
    "rarity": 0
+  },
+  "chivito-al-pan-de-pita": {
+   "category": "chivitos",
+   "cuisine": "uruguaya",
+   "rarity": 1
   },
   "chivito-al-pan-de-pollo": {
    "category": "chivitos",
@@ -27546,6 +27576,12 @@
    "rarity": 1,
    "drinkType": "tragos"
   },
+  "fernet-con-coca-cola": {
+   "category": "bebidas-alcoholicas",
+   "cuisine": "argentina",
+   "rarity": 1,
+   "drinkType": "tragos"
+  },
   "fernet-con-cola": {
    "category": "bebidas-alcoholicas",
    "cuisine": "argentina",
@@ -29076,6 +29112,12 @@
    "rarity": 1,
    "drinkType": "licuados"
   },
+  "frappe-de-oreo": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 1,
+   "drinkType": "licuados"
+  },
   "frappe-de-pistacho": {
    "category": "bebidas",
    "cuisine": "internacional",
@@ -29758,6 +29800,11 @@
    "cuisine": "estadounidense",
    "rarity": 0
   },
+  "galleta-de-chocolate": {
+   "category": "postres",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
   "galleta-de-chocolate-con-nutella": {
    "category": "postres",
    "cuisine": "internacional",
@@ -29781,6 +29828,11 @@
   "galleta-de-guayaba": {
    "category": "postres",
    "cuisine": "venezolana",
+   "rarity": 1
+  },
+  "galleta-de-jengibre": {
+   "category": "postres",
+   "cuisine": "internacional",
    "rarity": 1
   },
   "galleta-de-limon": {
@@ -30427,6 +30479,12 @@
    "drinkType": "gaseosas"
   },
   "gaseosa-7-up": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "gaseosa-7up": {
    "category": "bebidas",
    "cuisine": "internacional",
    "rarity": 0,
@@ -31351,6 +31409,11 @@
    "rarity": 1,
    "drinkType": "gaseosas"
   },
+  "guarnicion": {
+   "category": "guarniciones",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
   "guarnicion-de-verduras-al-wok": {
    "category": "guarniciones",
    "cuisine": "china",
@@ -31448,6 +31511,11 @@
   },
   "gyozas-de-cerdo-y-camaron": {
    "category": "wok-y-salteados",
+   "cuisine": "japonesa",
+   "rarity": 2
+  },
+  "gyozas-de-salmon": {
+   "category": "sushi",
    "cuisine": "japonesa",
    "rarity": 2
   },
@@ -31556,10 +31624,20 @@
    "cuisine": "estadounidense",
    "rarity": 0
   },
+  "hamburguesa-a-la-mexicana": {
+   "category": "hamburguesas",
+   "cuisine": "estadounidense",
+   "rarity": 0
+  },
   "hamburguesa-a-la-milanesa": {
    "category": "hamburguesas",
    "cuisine": "uruguaya",
    "rarity": 1
+  },
+  "hamburguesa-a-la-napolitana": {
+   "category": "hamburguesas",
+   "cuisine": "estadounidense",
+   "rarity": 0
   },
   "hamburguesa-a-la-par": {
    "category": "hamburguesas",
@@ -41026,6 +41104,11 @@
    "cuisine": "armenia",
    "rarity": 1
   },
+  "lemeyun": {
+   "category": "panaderia",
+   "cuisine": "arabe-y-medio-oriente",
+   "rarity": 1
+  },
   "lemeyun-clasico": {
    "category": "tartas-y-tortillas",
    "cuisine": "armenia",
@@ -42721,6 +42804,11 @@
    "cuisine": "japonesa",
    "rarity": 1
   },
+  "maki-de-langostinos": {
+   "category": "sushi",
+   "cuisine": "japonesa",
+   "rarity": 1
+  },
   "maki-de-mango": {
    "category": "sushi",
    "cuisine": "japonesa",
@@ -44073,6 +44161,11 @@
    "cuisine": "uruguaya",
    "rarity": 1
   },
+  "medialuna-de-manteca": {
+   "category": "panaderia",
+   "cuisine": "argentina",
+   "rarity": 0
+  },
   "medialuna-de-manteca-con-jalea": {
    "category": "desayunos-y-meriendas",
    "cuisine": "argentina",
@@ -44188,12 +44281,22 @@
    "cuisine": "uruguaya",
    "rarity": 0
   },
+  "medialuna-planchada": {
+   "category": "sandwiches",
+   "cuisine": "uruguaya",
+   "rarity": 0
+  },
   "medialuna-planchada-de-jamon-y-queso": {
    "category": "desayunos-y-meriendas",
    "cuisine": "francesa",
    "rarity": 0
   },
   "medialuna-prensada-de-jamon-y-queso": {
+   "category": "desayunos-y-meriendas",
+   "cuisine": "argentina",
+   "rarity": 0
+  },
+  "medialuna-rellena": {
    "category": "desayunos-y-meriendas",
    "cuisine": "argentina",
    "rarity": 0
@@ -44593,6 +44696,11 @@
    "category": "milanesas",
    "cuisine": "uruguaya",
    "rarity": 0
+  },
+  "megaboston": {
+   "category": "sandwiches",
+   "cuisine": "estadounidense",
+   "rarity": 1
   },
   "meganapolitana-de-bondiola": {
    "category": "sandwiches",
@@ -55272,6 +55380,11 @@
    "cuisine": "italiana",
    "rarity": 1
   },
+  "panzottis-de-ricota-y-espinaca": {
+   "category": "pastas",
+   "cuisine": "italiana",
+   "rarity": 1
+  },
   "panzottis-de-ricota-y-mozzarella": {
    "category": "pastas",
    "cuisine": "italiana",
@@ -55830,6 +55943,11 @@
   "papas-fritas-con-bacon": {
    "category": "guarniciones",
    "cuisine": "internacional",
+   "rarity": 0
+  },
+  "papas-fritas-con-bacon-y-cheddar": {
+   "category": "guarniciones",
+   "cuisine": "estadounidense",
    "rarity": 0
   },
   "papas-fritas-con-bacon-y-huevo": {
@@ -58068,6 +58186,11 @@
    "rarity": 1
   },
   "pescado-al-champinon": {
+   "category": "pescados-y-mariscos",
+   "cuisine": "uruguaya",
+   "rarity": 0
+  },
+  "pescado-al-dorado": {
    "category": "pescados-y-mariscos",
    "cuisine": "uruguaya",
    "rarity": 0
@@ -66499,6 +66622,11 @@
    "cuisine": "internacional",
    "rarity": 0
   },
+  "pollo-crispy": {
+   "category": "pollo",
+   "cuisine": "estadounidense",
+   "rarity": 1
+  },
   "pollo-crispy-con-doritos": {
    "category": "pollo",
    "cuisine": "estadounidense",
@@ -69129,6 +69257,11 @@
    "cuisine": "italiana",
    "rarity": 1
   },
+  "ravioles-de-verdura-al-fileto": {
+   "category": "pastas",
+   "cuisine": "italiana",
+   "rarity": 1
+  },
   "ravioles-de-verdura-al-natural": {
    "category": "pastas",
    "cuisine": "italiana",
@@ -70781,6 +70914,11 @@
    "cuisine": "japonesa",
    "rarity": 1
   },
+  "roll-capri": {
+   "category": "sushi",
+   "cuisine": "japonesa",
+   "rarity": 1
+  },
   "roll-caribe": {
    "category": "sushi",
    "cuisine": "japonesa",
@@ -71616,6 +71754,11 @@
    "cuisine": "japonesa",
    "rarity": 1
   },
+  "roll-dragon": {
+   "category": "sushi",
+   "cuisine": "japonesa",
+   "rarity": 1
+  },
   "roll-dreamland": {
    "category": "sushi",
    "cuisine": "fusion",
@@ -71757,6 +71900,11 @@
    "rarity": 1
   },
   "roll-funky": {
+   "category": "sushi",
+   "cuisine": "japonesa",
+   "rarity": 1
+  },
+  "roll-funsen": {
    "category": "sushi",
    "cuisine": "japonesa",
    "rarity": 1
@@ -72731,6 +72879,11 @@
    "cuisine": "japonesa",
    "rarity": 1
   },
+  "roll-spicy-de-salmon": {
+   "category": "sushi",
+   "cuisine": "japonesa",
+   "rarity": 1
+  },
   "roll-spicy-shrimp": {
    "category": "sushi",
    "cuisine": "japonesa",
@@ -72756,6 +72909,11 @@
    "cuisine": "fusion",
    "rarity": 1
   },
+  "roll-summer": {
+   "category": "sushi",
+   "cuisine": "vietnamita",
+   "rarity": 1
+  },
   "roll-summer-time": {
    "category": "sushi",
    "cuisine": "japonesa",
@@ -72767,6 +72925,11 @@
    "rarity": 1
   },
   "roll-suzuka": {
+   "category": "sushi",
+   "cuisine": "japonesa",
+   "rarity": 1
+  },
+  "roll-sweet": {
    "category": "sushi",
    "cuisine": "japonesa",
    "rarity": 1
@@ -72805,6 +72968,11 @@
    "category": "sushi",
    "cuisine": "fusion",
    "rarity": 2
+  },
+  "roll-tamago": {
+   "category": "sushi",
+   "cuisine": "japonesa",
+   "rarity": 1
   },
   "roll-tango": {
    "category": "sushi",
@@ -72894,6 +73062,11 @@
   "roll-tres-quesos": {
    "category": "sushi",
    "cuisine": "fusion",
+   "rarity": 1
+  },
+  "roll-tropic": {
+   "category": "sushi",
+   "cuisine": "japonesa",
    "rarity": 1
   },
   "roll-tropical": {
@@ -73780,6 +73953,11 @@
   "salmon-ahumado": {
    "category": "pescados-y-mariscos",
    "cuisine": "internacional",
+   "rarity": 1
+  },
+  "salmon-al-panko": {
+   "category": "sushi",
+   "cuisine": "japonesa",
    "rarity": 1
   },
   "salmon-al-roquefort": {
@@ -75898,6 +76076,11 @@
    "cuisine": "internacional",
    "rarity": 0
   },
+  "sandwich-de-pollo-palta-y-limon": {
+   "category": "sandwiches",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
   "sandwich-de-pollo-ranch": {
    "category": "sandwiches",
    "cuisine": "estadounidense",
@@ -75907,6 +76090,11 @@
    "category": "sandwiches",
    "cuisine": "fusion",
    "rarity": 1
+  },
+  "sandwich-de-pollo-y-cebollin": {
+   "category": "sandwiches",
+   "cuisine": "internacional",
+   "rarity": 0
   },
   "sandwich-de-pollo-y-cerdo": {
    "category": "sandwiches",
@@ -103578,6 +103766,7 @@
   "azul pizzeta",
   "azul roquefort y aceitunas negras",
   "azulado",
+  "b tarta jyq",
   "babagannuch",
   "babaganoush",
   "babaganoush con pan de pita",
@@ -143227,10 +143416,12 @@
   "sandw de ave de copetin",
   "sandw de choclo y queso",
   "sandw de p nuez relleno de jyq",
+  "sandw jyq",
   "sandw jyq integ uni",
   "sandw jyq pan de nuez",
   "sandw lomito cheddar y huevo",
   "sandw mixtos de copetin",
+  "sandw olimpicos",
   "sandw olimpicos de copetin",
   "sandw surtidos de copetin",
   "sandwich",
@@ -143860,6 +144051,8 @@
   "sandwich pollo crispy",
   "sandwich pollo en pan de pita",
   "sandwich pollo grillado",
+  "sandwich pollo palta y limon",
+  "sandwich pollo y ciboullet",
   "sandwich pollo y palta",
   "sandwich pollo y queso azul",
   "sandwich porteno",
