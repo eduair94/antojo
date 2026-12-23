@@ -8,8 +8,10 @@ import { SourceList } from '@/components/tops/source-list';
 import { TierBoard } from '@/components/tops/tier-board';
 import { TopCard } from '@/components/tops/top-card';
 import { TopMethod } from '@/components/tops/top-method';
+import { attempt } from '@/lib/data';
 import { getDish } from '@/lib/dish';
 import { shortDate } from '@/lib/format';
+import { keepLastGood } from '@/lib/keep-last-good';
 import { absolute } from '@/lib/site';
 import { allTops, topBySlug, topPath, topsUpdated } from '@/lib/tops';
 import { brandLines, foodLines } from '@/lib/tops/live';
@@ -47,7 +49,11 @@ export default async function TopPage({ params }: { params: Params }) {
   const path = topPath(top);
   // A brand has no page here: its products are found by searching for it.
   const brandQuery = (name: string) => (BRAND_WORD[top.food] ? `${BRAND_WORD[top.food]} ${name}` : name);
-  const lines = await Promise.all(list.entries.map((entry) => (entry.kind === 'marca' ? brandLines(entry.name, brandQuery(entry.name)) : foodLines(entry, top.categories))));
+  const reads = await Promise.all(
+    list.entries.map((entry) => attempt(() => (entry.kind === 'marca' ? brandLines(entry.name, brandQuery(entry.name)) : foodLines(entry, top.categories)))),
+  );
+  keepLastGood(...reads);
+  const lines = reads.map((read) => (read.ok ? read.value : []));
 
   return (
     <>
