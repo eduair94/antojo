@@ -44,6 +44,9 @@ jobs:
           fi
       - uses: actions/checkout@v4
         if: steps.secrets.outputs.ready == 'true'
+        with:
+          # The newest data, not the commit it was asked on: a run that waited for another would pay again for what that one saved.
+          ref: main
       - uses: actions/setup-node@v4
         if: steps.secrets.outputs.ready == 'true'
         with:
