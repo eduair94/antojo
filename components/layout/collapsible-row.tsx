@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronDown } from 'lucide-react';
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Children, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 // useLayoutEffect warns on the server; the measurement only matters in the browser.
@@ -50,6 +50,7 @@ export function CollapsibleRow({
   listClassName?: string;
 }) {
   const listId = useId();
+  const items = Children.count(children);
   const listRef = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
   // null until measured: the button stays (folded rows are the common case) so nothing moves on load.
@@ -58,17 +59,17 @@ export function CollapsibleRow({
   const measure = useCallback(() => {
     const list = listRef.current;
     if (!list) return;
-    const items = Array.from(list.children) as HTMLElement[];
+    const pills = Array.from(list.children) as HTMLElement[];
     if (open) {
-      for (const item of items) item.inert = false;
+      for (const pill of pills) pill.inert = false;
       return;
     }
     // The list is the items' offsetParent (relative): an item starting below the fold is hidden.
     const fold = list.clientHeight;
     let count = 0;
-    for (const item of items) {
-      const out = item.offsetTop >= fold;
-      item.inert = out;
+    for (const pill of pills) {
+      const out = pill.offsetTop >= fold;
+      pill.inert = out;
       if (out) count += 1;
     }
     setHidden(count);
@@ -81,7 +82,8 @@ export function CollapsibleRow({
     const observer = new ResizeObserver(measure);
     observer.observe(list);
     return () => observer.disconnect();
-  }, [measure]);
+    // Items added below the fold leave the folded row the same size, so the observer alone would miss them.
+  }, [measure, items]);
 
   const showButton = open || hidden === null || hidden > 0;
   // Pills have a 3px focus ring: the 0.25rem padding (p-1) keeps it inside the clipped box.

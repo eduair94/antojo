@@ -1,5 +1,17 @@
+import { price } from './format';
 import { manyOf, readableQuery } from './search';
-import { CATEGORIES, CUISINES, DIETS, DRINK_TYPES, type CategorySlug, type CuisineSlug, type DietSlug, type DrinkTypeSlug, type Rarity } from './taxonomy/schema';
+import {
+  CATEGORIES,
+  CUISINES,
+  DIETS,
+  DRINK_TYPES,
+  NON_DISH_CATEGORIES,
+  type CategorySlug,
+  type CuisineSlug,
+  type DietSlug,
+  type DrinkTypeSlug,
+  type Rarity,
+} from './taxonomy/schema';
 
 /**
  * Filters for a list of dishes already on the page (exotic, a category, a
@@ -97,9 +109,6 @@ export interface ExplorerFilters {
   orden?: ExplorerSort;
 }
 
-/** Filters behind "Filtros avanzados"; cuisine, rarity, how to get it and order stay in view. */
-export const EXPLORER_ADVANCED = ['cat', 'dieta', 'max', 'foto'] as const;
-
 export const EMPTY_FILTERS: ExplorerFilters = { bebida: [], cocina: [], cat: [], foto: false };
 
 const LIST_KEYS = ['bebida', 'cocina', 'cat'] as const;
@@ -144,12 +153,38 @@ function applied(filters: ExplorerFilters, key: keyof ExplorerFilters): boolean 
   return (LIST_KEYS as readonly string[]).includes(key) ? (value as readonly string[]).length > 0 : value !== undefined;
 }
 
-export function advancedExplorerCount(filters: ExplorerFilters): number {
-  return EXPLORER_ADVANCED.filter((key) => applied(filters, key)).length;
+export function activeExplorerCount(filters: ExplorerFilters): number {
+  return (['que', 'bebida', 'cocina', 'cat', 'rareza', 'pedir', 'dieta', 'max', 'foto'] as const).filter((key) => applied(filters, key)).length;
 }
 
-export function activeExplorerCount(filters: ExplorerFilters): number {
-  return advancedExplorerCount(filters) + (['que', 'bebida', 'cocina', 'rareza', 'pedir'] as const).filter((key) => applied(filters, key)).length;
+/** The filters with nothing applied and the order kept. Replace the state with it: merged over it, the choices EMPTY_FILTERS leaves out would stay. */
+export function withoutFilters(filters: ExplorerFilters): ExplorerFilters {
+  return { ...EMPTY_FILTERS, orden: filters.orden };
+}
+
+export interface ExplorerChip {
+  key: string;
+  label: string;
+  /** One of the quick pills shows it too, where they are in view. */
+  quick: boolean;
+  /** What to change to take this value out and keep the rest. */
+  remove: Partial<ExplorerFilters>;
+}
+
+/** Everything chosen, one removable chip per value, so the page says what narrows the list with the panel closed. */
+export function explorerChips(filters: ExplorerFilters): ExplorerChip[] {
+  const chips: ExplorerChip[] = [];
+  const add = (key: string, label: string, remove: Partial<ExplorerFilters>, quick = false) => chips.push({ key, label, quick, remove });
+  if (filters.que) add('que', `Solo ${EXPLORER_KINDS[filters.que].toLowerCase()}`, { que: undefined }, true);
+  if (filters.rareza) add('rareza', EXPLORER_RARITIES[filters.rareza], { rareza: undefined }, true);
+  if (filters.pedir) add('pedir', EXPLORER_CHANNELS[filters.pedir], { pedir: undefined }, true);
+  for (const value of filters.cat) add(`cat-${value}`, CATEGORIES[value], { cat: filters.cat.filter((item) => item !== value) });
+  for (const value of filters.cocina) add(`cocina-${value}`, CUISINES[value], { cocina: filters.cocina.filter((item) => item !== value) });
+  for (const value of filters.bebida) add(`bebida-${value}`, DRINK_TYPES[value], { bebida: filters.bebida.filter((item) => item !== value) });
+  if (filters.max) add('max', `Hasta ${price(filters.max)}`, { max: undefined });
+  if (filters.dieta) add('dieta', DIETS[filters.dieta], { dieta: undefined });
+  if (filters.foto) add('foto', 'Con foto', { foto: false });
+  return chips;
 }
 
 const COMPARE: Record<ExplorerSort, (a: ExplorerDish, b: ExplorerDish) => number> = {
@@ -184,4 +219,37 @@ export function facetValues<K extends 'cuisine' | 'category' | 'drinkType'>(dish
     if (value != null) counts.set(value as NonNullable<ExplorerDish[K]>, (counts.get(value as NonNullable<ExplorerDish[K]>) ?? 0) + 1);
   }
   return [...counts].map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count);
+}
+
+/** A filter a page can leave out because the page itself already fixes it. */
+export type ExplorerFacet = 'cocina' | 'cat' | 'rareza' | 'bebida';
+
+/** The choices worth offering for a list; an empty one means the filter is not shown. */
+export interface ExplorerFacets {
+  kinds: ExplorerKind[];
+  rarities: ExplorerRarity[];
+  channels: ExplorerChannel[];
+  categories: { value: CategorySlug; count: number }[];
+  cuisines: { value: CuisineSlug; count: number }[];
+  drinkTypes: { value: DrinkTypeSlug; count: number }[];
+}
+
+export function explorerFacets(dishes: readonly ExplorerDish[], hide: readonly ExplorerFacet[] = []): ExplorerFacets {
+  /** One value is no choice: everything on the list has it. */
+  const choice = <T>(facet: ExplorerFacet, values: T[]): T[] => (hide.includes(facet) || values.length < 2 ? [] : values);
+  const food = dishes.filter((dish) => dish.drinkType === null);
+  return {
+    kinds: food.length > 0 && food.length < dishes.length ? (Object.keys(EXPLORER_KINDS) as ExplorerKind[]) : [],
+    rarities: choice(
+      'rareza',
+      (Object.keys(EXPLORER_RARITIES) as ExplorerRarity[]).filter((value) => dishes.some((dish) => dish.rarity === Number(value))),
+    ),
+    channels: channelChoices(dishes),
+    categories: choice(
+      'cat',
+      facetValues(dishes, 'category').filter(({ value }) => !NON_DISH_CATEGORIES.has(value)),
+    ),
+    cuisines: choice('cocina', facetValues(food, 'cuisine')),
+    drinkTypes: choice('bebida', facetValues(dishes, 'drinkType')),
+  };
 }

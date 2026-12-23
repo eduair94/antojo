@@ -29,10 +29,7 @@ export default function ExoticPage() {
           { name: 'Exóticos', href: '/exoticos' },
         ]}
       />
-      <PageHeader
-        title="Exóticos y poco comunes"
-        lede="Leímos miles de cartas, las de PedidosYa y las que los locales publican en su web o su Instagram, y clasificamos cada plato y cada bebida. Estos son los que casi nadie vende en Uruguay: buenos para salir de la milanesa y la Coca."
-      />
+      <PageHeader title="Exóticos y poco comunes" lede="Lo que casi nadie vende en Uruguay, sacado de miles de cartas. Bueno para salir de la milanesa y la Coca." />
 
       {rare.length === 0 ? (
         <Notice>Todavía estamos clasificando las cartas. Volvé en un rato.</Notice>

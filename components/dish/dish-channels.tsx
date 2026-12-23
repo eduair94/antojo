@@ -1,6 +1,10 @@
 import { Bike, CircleHelp, ShoppingBag, Smartphone, Store, type LucideIcon } from 'lucide-react';
 import type { Dish } from '@/lib/dish';
+import type { ExplorerChannel } from '@/lib/dish-filter';
 import { cn } from '@/lib/utils';
+
+/** The same icons for the filters that choose by channel. */
+export const CHANNEL_ICON: Record<ExplorerChannel, LucideIcon> = { delivery: Bike, fuera: Store };
 
 function Channel({ icon: Icon, label, on }: { icon: LucideIcon; label: string; on: boolean }) {
   return (

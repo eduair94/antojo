@@ -2,13 +2,15 @@ import { describe, expect, it } from 'vitest';
 import {
   EMPTY_FILTERS,
   activeExplorerCount,
-  advancedExplorerCount,
   channelChoices,
+  explorerChips,
+  explorerFacets,
   explorerQuery,
   facetValues,
   filterDishes,
   matchesKinds,
   parseExplorer,
+  withoutFilters,
   type ExplorerDish,
   type ExplorerFilters,
 } from '@/lib/dish-filter';
@@ -58,9 +60,8 @@ describe('parseExplorer / explorerQuery', () => {
     expect(explorerQuery({ foto: false })).toBe('');
   });
 
-  it('counts advanced filters apart from the ones always in view', () => {
+  it('counts what is applied', () => {
     const filters = parseExplorer(new URLSearchParams('cocina=peruana&max=600&foto=1'));
-    expect(advancedExplorerCount(filters)).toBe(2);
     expect(activeExplorerCount(filters)).toBe(3);
   });
 });
@@ -97,7 +98,6 @@ describe('how to get it', () => {
     const filters = parseExplorer(new URLSearchParams('pedir=fuera&rareza=3'));
     expect(explorerQuery(filters)).toBe('rareza=3&pedir=fuera');
     expect(activeExplorerCount(filters)).toBe(2);
-    expect(advancedExplorerCount(filters)).toBe(0);
     expect(parseExplorer(new URLSearchParams('pedir=paloma')).pedir).toBeUndefined();
   });
 
@@ -105,6 +105,55 @@ describe('how to get it', () => {
     expect(channelChoices(LIST)).toEqual([]);
     expect(channelChoices([...LIST, OWN])).toEqual(['delivery', 'fuera']);
     expect(channelChoices([...LIST, PICKUP])).toEqual(['delivery']);
+  });
+});
+
+describe('explorerChips', () => {
+  it('names every value chosen, and each chip takes out only its own', () => {
+    const filters = parseExplorer(new URLSearchParams('que=platos&rareza=3&pedir=fuera&cocina=peruana,china&max=600&foto=1'));
+    const chips = explorerChips(filters);
+    expect(chips.map((chip) => chip.label)).toEqual([
+      'Solo platos',
+      'Exóticos',
+      'Fuera de PedidosYa',
+      expect.any(String),
+      expect.any(String),
+      expect.stringContaining('600'),
+      'Con foto',
+    ]);
+    expect(chips.filter((chip) => chip.quick).map((chip) => chip.key)).toEqual(['que', 'rareza', 'pedir']);
+    expect(chips.find((chip) => chip.key === 'cocina-peruana')?.remove).toEqual({ cocina: ['china'] });
+    // Taking them all out, one by one, leaves nothing applied.
+    let left = filters;
+    while (explorerChips(left).length > 0) left = { ...left, ...explorerChips(left)[0].remove };
+    expect(activeExplorerCount(left)).toBe(0);
+  });
+
+  it('clearing takes out every filter and keeps the order', () => {
+    const cleared = withoutFilters(parseExplorer(new URLSearchParams('que=platos&rareza=3&pedir=fuera&cocina=peruana&dieta=vegano&max=600&foto=1&orden=precio')));
+    expect(explorerQuery(cleared)).toBe('orden=precio');
+  });
+
+  it('says nothing for the order, which narrows nothing', () => {
+    expect(explorerChips(f({ orden: 'precio' }))).toEqual([]);
+  });
+});
+
+describe('explorerFacets', () => {
+  it('offers a filter only when the list gives a choice', () => {
+    const facets = explorerFacets(LIST);
+    expect(facets).toMatchObject({ kinds: [], channels: [], categories: [], drinkTypes: [] });
+    expect(facets.cuisines).toHaveLength(3);
+    expect(facets.rarities).toEqual(['2', '3']);
+  });
+
+  it('leaves out what the page already fixes', () => {
+    expect(explorerFacets(LIST, ['cocina', 'rareza'])).toMatchObject({ cuisines: [], rarities: [] });
+  });
+
+  it('offers dishes or drinks only on a list with both', () => {
+    expect(explorerFacets([...LIST, dish('grappamiel', { drinkType: 'destilados' })]).kinds).toEqual(['platos', 'bebidas']);
+    expect(explorerFacets([dish('grappamiel', { drinkType: 'destilados' })]).kinds).toEqual([]);
   });
 });
 

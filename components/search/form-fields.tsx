@@ -23,15 +23,41 @@ export function Check({ id, name, label, checked }: { id: string; name: string; 
   );
 }
 
-/** On/off option as a switch row (label left, switch right), sending name=1 when on. */
-export function Toggle({ id, name, label, hint, checked }: { id: string; name: string; label: string; hint?: string; checked: boolean }) {
+/**
+ * On/off option as a switch row (label left, switch right), sending name=1
+ * when on. With `onCheckedChange` it is controlled by `checked` (lists
+ * filtered in the browser).
+ */
+export function Toggle({
+  id,
+  name,
+  label,
+  hint,
+  checked,
+  onCheckedChange,
+}: {
+  id: string;
+  name?: string;
+  label: string;
+  hint?: string;
+  checked: boolean;
+  onCheckedChange?: (checked: boolean) => void;
+}) {
   return (
     <label htmlFor={id} className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm">
       <span>
         <span className="font-medium">{label}</span>
         {hint ? <span className="block text-xs text-muted-foreground">{hint}</span> : null}
       </span>
-      <input id={id} type="checkbox" role="switch" name={name} value="1" defaultChecked={checked} className="peer sr-only" />
+      <input
+        id={id}
+        type="checkbox"
+        role="switch"
+        name={name}
+        value="1"
+        {...(onCheckedChange ? { checked, onChange: (event) => onCheckedChange(event.target.checked) } : { defaultChecked: checked })}
+        className="peer sr-only"
+      />
       <span
         aria-hidden="true"
         className="relative h-6 w-10 shrink-0 rounded-full bg-input transition-colors peer-checked:bg-primary peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50 after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:bg-card after:shadow-sm after:transition-transform peer-checked:after:translate-x-4"
@@ -75,7 +101,7 @@ export function ChoicePills({
         {options.map((option) => (
           <label
             key={option.value}
-            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-sm font-medium transition-colors hover:border-primary/40 hover:bg-muted has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50 [&_svg]:size-4 [&_svg]:shrink-0"
+            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-sm font-medium transition-colors hover:border-primary/40 hover:bg-muted has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50 [&_svg]:size-4 [&_svg]:shrink-0"
           >
             <input
               type="radio"
