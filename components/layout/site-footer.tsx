@@ -33,6 +33,7 @@ export function SiteFooter() {
           <p className="mb-2 font-semibold">Más</p>
           <ul className="space-y-1.5 text-sm">
             {[
+              { href: '/tops', label: 'Tops de comida según la gente' },
               { href: '/exoticos', label: 'Platos exóticos y poco comunes' },
               { href: '/barrios', label: 'Barrios y ciudades' },
               { href: '/subas', label: 'Subas de precio' },

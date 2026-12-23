@@ -141,6 +141,7 @@ const HUBS = `## Páginas principales
 
 - ${link('Todos los platos', '/platos')}: agrupados por tipo de comida, con cuántos lugares los venden y la mediana del precio.
 - ${link('Bebidas', '/bebidas')}: gaseosas, jugos, café, cervezas, vinos y tragos, con su precio de mercado.
+- ${link('Tops de comida según la gente', '/tops')}: una tier list por comida (hamburguesas, pizzas, chivitos, empanadas y más) armada contando opiniones públicas de Internet, con la carta de cada lugar y las fuentes.
 - ${link('Exóticos y poco comunes', '/exoticos')}: platos y bebidas que casi nadie vende en Uruguay, también los que no están en PedidosYa y salen de la carta propia de un local.
 - Por tipo de comida (\`/categoria/<tipo>\`), por ejemplo ${link('milanesas', '/categoria/milanesas')}, ${link('pizzas', '/categoria/pizzas')} o ${link('sushi', '/categoria/sushi')}.
 - Por cocina del mundo (\`/cocina/<cocina>\`), por ejemplo ${link('uruguaya', '/cocina/uruguaya')}, ${link('peruana', '/cocina/peruana')} o ${link('japonesa', '/cocina/japonesa')}.

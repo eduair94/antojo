@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import Anthropic from '@anthropic-ai/sdk';
 import type { AutoParseableOutputFormat } from '@anthropic-ai/sdk/lib/parser';
 import { AnswerJournal } from './answers';
-import { withClaudeModel } from './claudeModels';
+import { withClaudeModel, type ClaudeTier } from './claudeModels';
 import { CACHE_DIR, env } from './common';
 
 /**
@@ -10,7 +10,7 @@ import { CACHE_DIR, env } from './common';
  * Keys come from a pool ("label=key,label=key" in CLAUDE_CREDIT_KEYS, or a
  * single ANTHROPIC_API_KEY); a key out of credits or rejected is skipped.
  */
-const MODEL = 'haiku';
+const MODEL: ClaudeTier = 'haiku';
 
 interface PooledKey {
   label: string;
@@ -59,15 +59,16 @@ type Ask<T> = Omit<Anthropic.MessageCreateParamsNonStreaming, 'model' | 'output_
  * The one way these scripts ask Claude (tests/answer-journal.test.ts checks
  * it): the parsed answer is on disk before anybody uses it, and a request
  * answered in an earlier run is not paid again. Tokens are 0 for those.
+ * `tier` is for the few questions Haiku gets wrong.
  */
-export async function askClaude<T>(request: Ask<T>): Promise<{ answer: T | null; input: number; output: number }> {
-  const key = AnswerJournal.key({ tier: MODEL, request });
+export async function askClaude<T>(request: Ask<T>, tier: ClaudeTier = MODEL): Promise<{ answer: T | null; input: number; output: number }> {
+  const key = AnswerJournal.key({ tier, request });
   const known = journal.get(key);
   if (known !== undefined) {
     used.saved++;
     return { answer: known as T, input: 0, output: 0 };
   }
-  const response = await withClaude((client, model) => client.messages.parse({ ...request, model }));
+  const response = await withClaude(tier, (client, model) => client.messages.parse({ ...request, model }));
   const answer = response.parsed_output as T | null;
   if (answer !== null) journal.add(key, answer);
   const { input_tokens, cache_read_input_tokens, cache_creation_input_tokens, output_tokens } = response.usage;
@@ -75,11 +76,11 @@ export async function askClaude<T>(request: Ask<T>): Promise<{ answer: T | null;
 }
 
 /** Runs a request with the current key and the model to send; on a dead key moves to the next one. */
-async function withClaude<T extends { usage: Anthropic.Usage }>(work: (client: Anthropic, model: string) => Promise<T>): Promise<T> {
+async function withClaude<T extends { usage: Anthropic.Usage }>(tier: ClaudeTier, work: (client: Anthropic, model: string) => Promise<T>): Promise<T> {
   for (const key of keys) {
     if (dead.has(key.label)) continue;
     try {
-      const answer = await withClaudeModel(key.client, MODEL, (model) => work(key.client, model));
+      const answer = await withClaudeModel(key.client, tier, (model) => work(key.client, model));
       used.calls++;
       used.input += answer.usage.input_tokens;
       used.output += answer.usage.output_tokens;

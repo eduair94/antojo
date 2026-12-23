@@ -7,6 +7,7 @@ import { allZones, montevideoBarrios, zoneSlug } from '@/lib/location';
 import { kindPages, placePath } from '@/lib/places';
 import { absolute } from '@/lib/site';
 import { NON_DISH_CATEGORIES } from '@/lib/taxonomy/schema';
+import { allTops, topPath } from '@/lib/tops';
 
 export const revalidate = 86400;
 
@@ -50,6 +51,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry('/', 1),
     entry('/platos', 0.9),
     entry('/exoticos', 0.9),
+    entry('/tops', 0.9, 'weekly'),
+    ...allTops().map((top) => entry(topPath(top), 0.9, 'weekly')),
     entry('/bebidas', 0.8),
     entry('/barrios', 0.8),
     entry('/subas', 0.7),

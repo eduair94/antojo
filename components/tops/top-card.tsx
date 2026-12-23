@@ -1,0 +1,116 @@
+import { MapPin, Star, UtensilsCrossed } from 'lucide-react';
+import Link from 'next/link';
+import { count, price, thumbnail } from '@/lib/format';
+import { ratingText } from '@/lib/places';
+import type { TopLine } from '@/lib/tops/menu';
+import type { TopEntry } from '@/lib/tops/schema';
+import { opinionsText } from '@/lib/tops/text';
+import { EntryMark } from './entry-mark';
+import { SourceList } from './source-list';
+import { TierBadge } from './tier-badge';
+
+/** One place of a ranking: how many recommend it, what they say, what to order and what it costs today. */
+export function TopCard({ entry, position, lines, buyHref }: { entry: TopEntry; position: number; lines: readonly TopLine[]; buyHref: string | null }) {
+  const rating = ratingText(entry.google?.rating ?? null, entry.google?.count ?? null);
+  const share = Math.round((100 * entry.inFavour) / entry.people);
+  const href = entry.href ?? buyHref;
+  return (
+    <li id={entry.slug} className="scroll-mt-[calc(var(--header-h)+1rem)] rounded-2xl border border-border bg-card p-4 target:border-primary sm:p-5">
+      <div className="flex items-start gap-3">
+        <span className="tabular w-7 shrink-0 pt-2.5 text-center text-xl font-bold text-muted-foreground">
+          <span className="sr-only">Puesto </span>
+          {position}
+        </span>
+        <EntryMark entry={entry} />
+        <div className="min-w-0 flex-1">
+          <h3 className="text-lg leading-snug font-bold break-words">
+            {href ? (
+              <Link href={href} className="underline-offset-4 hover:underline focus-visible:rounded focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+                {entry.name}
+              </Link>
+            ) : (
+              entry.name
+            )}
+          </h3>
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-muted-foreground">
+            {entry.cities.length > 0 ? (
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="size-3.5" aria-hidden="true" />
+                {entry.cities.slice(0, 3).join(', ')}
+                {entry.placeIds.length > 1 ? ` · ${count(entry.placeIds.length)} locales` : ''}
+              </span>
+            ) : entry.kind === 'marca' ? (
+              'Marca envasada'
+            ) : null}
+            {rating ? (
+              <span className="tabular inline-flex items-center gap-1">
+                <Star className="size-3.5 fill-gilt text-gilt" aria-hidden="true" />
+                {rating} en Google
+              </span>
+            ) : null}
+          </p>
+        </div>
+        <TierBadge tier={entry.tier} className="size-10 rounded-lg text-xl" />
+      </div>
+
+      <div className="mt-3 space-y-3 sm:pl-10">
+        {entry.why ? <p className="max-w-2xl">{entry.why}.</p> : null}
+
+        <div>
+          {/* The words below say the same. */}
+          <div className="h-1.5 max-w-md overflow-hidden rounded-full bg-muted" aria-hidden="true">
+            <div className="h-full rounded-full bg-primary" style={{ width: `${share}%` }} />
+          </div>
+          <p className="tabular mt-1.5 text-sm text-muted-foreground">{opinionsText(entry)}</p>
+        </div>
+
+        {entry.products.length > 0 ? (
+          <p className="text-sm">
+            <span className="font-semibold">Nombran:</span> {entry.products.map(({ name, people }) => (people > 1 ? `${name} (${people})` : name)).join(', ')}
+          </p>
+        ) : null}
+
+        {lines.length > 0 ? (
+          <ul className="grid grid-cols-3 gap-2" aria-label={`En la carta de ${entry.name}`}>
+            {lines.map((line) => (
+              <li key={line.name} className="flex gap-x-3 gap-y-1.5 rounded-xl bg-muted/60 p-2 max-sm:flex-col sm:items-center">
+                {line.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={thumbnail(line.image, 56)}
+                    alt=""
+                    width={56}
+                    height={56}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    className="size-14 shrink-0 rounded-lg object-cover"
+                  />
+                ) : (
+                  <span aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground/60">
+                    <UtensilsCrossed className="size-5" />
+                  </span>
+                )}
+                <span className="min-w-0">
+                  <span className="line-clamp-2 text-sm leading-snug break-words">{line.name}</span>
+                  <span className="tabular text-sm font-bold text-ember">{price(line.price)}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        <div className="flex flex-wrap items-center gap-x-5">
+          {href ? (
+            <Link href={href} className="inline-flex min-h-10 items-center text-sm font-semibold text-primary underline underline-offset-4 hover:decoration-2">
+              {entry.href ? (lines.length > 0 ? 'Ver la carta y cómo pedir' : 'Ver el local') : 'Dónde comprarlo'}
+            </Link>
+          ) : null}
+          <details className="open:basis-full">
+            <summary className="min-h-10 cursor-pointer py-2.5 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">Dónde lo dicen</summary>
+            <SourceList links={entry.links} className="pt-1 pb-2" />
+          </details>
+        </div>
+      </div>
+    </li>
+  );
+}

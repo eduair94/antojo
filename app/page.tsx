@@ -18,6 +18,8 @@ import { keepLastGood } from '@/lib/keep-last-good';
 import { SITE, absolute } from '@/lib/site';
 import { CATEGORIES, CUISINES, NON_DISH_CATEGORIES } from '@/lib/taxonomy/schema';
 import { AdSlot } from '@/components/ads/ad-slot';
+import { TopIndexCard } from '@/components/tops/top-index-card';
+import { topBySlug } from '@/lib/tops';
 
 export const revalidate = 1800;
 
@@ -26,6 +28,8 @@ export const metadata: Metadata = { alternates: { canonical: '/' } };
 const FEATURED = 'milanesa-napolitana';
 const POPULAR = ['milanesa-napolitana', 'chivito-al-pan', 'pizza-muzzarella', 'hamburguesa', 'empanadas', 'rolls-de-sushi', 'ravioles', 'asado'];
 const CLASSICS = ['chivito-al-pan', 'pizza-muzzarella', 'hamburguesa', 'empanadas', 'milanesa-al-pan', 'ravioles', 'faina', 'chaja'];
+
+const HOME_TOPS = ['hamburguesas', 'pizzas', 'chivitos'];
 
 const MORE = [
   {
@@ -119,6 +123,28 @@ export default async function Home() {
           <DishRail dishes={exotic} priorityCount={2} label="Platos exóticos" />
         </section>
       ) : null}
+
+      <section aria-labelledby="tops" className="mb-12">
+        <SectionHeading
+          id="tops"
+          title="Los mejores, según la gente"
+          lede="Contamos miles de opiniones publicadas en Internet y armamos una tier list por comida."
+          action={
+            <Button variant="outline" asChild>
+              <Link href="/tops">
+                Todos los tops <ArrowRight />
+              </Link>
+            </Button>
+          }
+        />
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {HOME_TOPS.flatMap((slug) => topBySlug(slug) ?? []).map((top, index) => (
+            <li key={top.slug} className={index > 0 ? 'max-sm:hidden' : undefined}>
+              <TopIndexCard top={top} heading="h3" />
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section aria-labelledby="destacado" className="mb-12">
         <SectionHeading

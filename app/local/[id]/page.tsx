@@ -31,6 +31,8 @@ import { weeklyHours } from '@/lib/opening';
 import { hoursRows, placePath } from '@/lib/places';
 import { absolute } from '@/lib/site';
 import { AdSlot } from '@/components/ads/ad-slot';
+import { PlacingLinks } from '@/components/tops/placing-links';
+import { placings } from '@/lib/tops';
 
 export const revalidate = 1800;
 
@@ -141,6 +143,7 @@ export default async function VendorPage({ params }: { params: Params }) {
               </p>
             ) : null}
             <HeadlinePhone vendorId={detail.id} order={order} />
+            <PlacingLinks placings={placings({ placeId: google?.id, vendorIds: [detail.id] })} />
           </div>
         </div>
 

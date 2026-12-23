@@ -15,7 +15,7 @@ const config: NextConfig = {
   agentRules: false,
   // Pages wait out the catalog's rate limit during the build instead of failing.
   staticPageGenerationTimeout: 300,
-  // The dish index and the direct-order contacts are read from disk at request time (lib/taxonomy/index.ts, lib/contacts.ts).
+  // The dish index and the direct-order contacts are read from disk at request time (lib/taxonomy/index.ts, lib/contacts.ts, lib/tops/index.ts).
   outputFileTracingIncludes: {
     '/**': [
       './data/taxonomy/dishes.json',
@@ -25,6 +25,7 @@ const config: NextConfig = {
       './data/contacts.json',
       './data/google-phones.json',
       './data/app-only.json',
+      './data/tops/tops.json',
     ],
   },
   // The site moved from digitalshopuy.com; old links keep working.

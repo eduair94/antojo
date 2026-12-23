@@ -33,6 +33,8 @@ import { weeklyHours } from '@/lib/opening';
 import { hoursRows, kindInfo, kindPath, placeIdFromSlug, placePath } from '@/lib/places';
 import { absolute } from '@/lib/site';
 import { AdSlot } from '@/components/ads/ad-slot';
+import { PlacingLinks } from '@/components/tops/placing-links';
+import { placings } from '@/lib/tops';
 
 export const revalidate = 1800;
 
@@ -221,6 +223,7 @@ export default async function PlacePage({ params }: { params: Params }) {
               </p>
             ) : null}
             {detail.closed === 'permanent' ? null : <HeadlinePhone vendorId={`g${detail.id}`} order={order} />}
+            {detail.closed === 'permanent' ? null : <PlacingLinks placings={placings({ placeId: detail.id, vendorIds: detail.vendorIds })} />}
           </div>
         </div>
 

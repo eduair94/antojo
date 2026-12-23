@@ -62,13 +62,14 @@ Without a catalog key the site still builds: pages render a "no pudimos leer los
 | `npm run taxonomy:review -- --only-drinks`      | Review only the drinks (same flag on `taxonomy:consolidate`); dishes keep their verdicts and merges.                                                                                                                                                                                                                       |
 | `npm run taxonomy:review -- --recheck-rare`     | Judge again only the dishes rated rare or exotic (after a change to the rarity rules).                                                                                                                                                                                                                                     |
 | `npm run taxonomy:classify -- --redo "<regex>"` | Re-label known names after a prompt fix.                                                                                                                                                                                                                                                                                   |
+| `npm run tops`                                  | Refresh the rankings of `/tops`: read new Reddit threads, extract opinions, match names with the catalog, count. Needs `.env.tops` and `.env.taxonomy`; only new comments and names are paid (cents per month).                                                                                                            |
 | `npm run contacts`                              | Rebuild `data/contacts.json` from OpenStreetMap (one Overpass query, cached a day in `.cache/contacts`). Commit the result.                                                                                                                                                                                                |
 | `npm run indexnow`                              | Tell Bing and the other IndexNow engines about every URL of the live sitemap (key in `lib/indexnow.ts`, served from `public/<key>.txt`). `-- --dry-run` only counts. Run it after a deploy that adds pages.                                                                                                                |
 
 ## Layout
 
 ```
-app/                 routes: /, /buscar, /platos, /exoticos, /bebidas, /categoria/[slug], /cocina/[slug],
+app/                 routes: /, /buscar, /platos, /tops, /tops/[comida], /exoticos, /bebidas, /categoria/[slug], /cocina/[slug],
                      /plato/[slug], /plato/[slug]/[zona], /bebida/[slug], /local/[id], /barrios, /barrio/[slug],
                      /ciudad/[slug], /restaurantes, /restaurantes/[ciudad], /restaurantes/[ciudad]/[tipo],
                      /restaurante/[slug], /mapa, /subas, /analiticas, /negocios, /desarrolladores, /llms.txt, /llms-full.txt, /sugerencias.json, /api/direcciones,
@@ -83,6 +84,7 @@ components/feedback  "¿Algo para mejorar?": the footer and menu entries, the pa
 components/dish      dish cards, dish explorer (in-page filters), offer list, dish and zone views, photo strip, price changes
 components/gallery   photo lightbox (one photo at a time, swipe/arrows/keys)
 components/search    search box with suggestions, filters form (basic + advanced), quick filter pills, filter sheet, locate button
+components/tops      the rankings of /tops: tier board, cards, sources, and the links to them from dishes and places
 components/vendor    menu browser (sections, filter, photos), direct-order contacts
 components/place     places to eat from Google Maps: list rows and the directory's filter form
 components/analytics analytics loader, page views, tracked links
@@ -91,6 +93,8 @@ components/insights  charts of /analiticas (bar lists, ranges, diverging bars, h
 lib/                 catalog client (server-only), dish model, search URL model, dish list filters, addresses, geocoding,
                      data helpers, taxonomy reader, formatting, locations, analytics events
 scripts/taxonomy     catalog dump → classify → consolidate → review → index → describe
+scripts/tops         people's opinions → rankings: reddit → extract → catalog → resolve → build
+data/tops            tops.json: one ranking per food (counts and links to the sources, never who said what)
 data/taxonomy        names.json (refined label per product name), dishes.json (index of dishes and drinks), summaries.json,
                      aliases.json (merged dish names), reviews.json (Haiku review), redirects.json
                      (merged dish slugs, 301), overrides.json (hand fixes, win over everything)

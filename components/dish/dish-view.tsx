@@ -21,6 +21,8 @@ import { DishGrid } from './dish-card';
 import { OfferTable } from './offer-table';
 import { PhotoStrip } from './photo-strip';
 import { AdSlot } from '@/components/ads/ad-slot';
+import { TopTeaser } from '@/components/tops/top-teaser';
+import { topOfDish } from '@/lib/tops';
 
 interface Props {
   dish: Dish;
@@ -90,6 +92,7 @@ export function DishView({ dish, place, scope, path, crumbs, offers, rows, searc
   // Drinks come with a meal or on their own: "pedir" fits both.
   const verb = dish.drinkType ? 'pedir' : 'comer';
   const caption = `Dónde ${verb} ${dish.name.toLowerCase()} ${scope}, del más barato al más caro`;
+  const top = dish.drinkType ? undefined : topOfDish(dish);
   const hero = dish.illustration ?? photos[0]?.src ?? null;
 
   return (
@@ -138,6 +141,7 @@ export function DishView({ dish, place, scope, path, crumbs, offers, rows, searc
               <Stat label="Mediana" value={price(median)} />
             </dl>
           ) : null}
+          {top ? <TopTeaser top={top} /> : null}
         </div>
         {hero ? (
           <figure className="overflow-hidden rounded-2xl border border-border bg-muted">

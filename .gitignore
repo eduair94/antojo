@@ -26,6 +26,7 @@ assets/plates/*.png
 # Taxonomy pipeline: catalog dump with prices stays local; secrets for the classifier.
 .cache/
 .env.taxonomy
+.env.tops
 __pycache__/
 *.pyc
 
