@@ -53,7 +53,7 @@ beforeAll(async () => {
       asked.push({ key, url: request.url!, body: JSON.parse(raw) });
       const reply = replies[key ?? ''] ?? NO_CREDIT;
       // Do not make the credit-key SDK wait through its own retries in these routing tests.
-      response.writeHead(reply.status, { 'x-should-retry': 'false' }).end(JSON.stringify(reply.body));
+      response.writeHead(reply.status, { 'x-should-retry': 'false' }).end(typeof reply.body === 'string' ? reply.body : JSON.stringify(reply.body));
     });
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -102,48 +102,30 @@ const request = (): Parameters<Ask>[0] => ({
 const keysAsked = () => asked.map(({ key }) => key);
 
 describe('Claude provider routing', () => {
-  it('a credit key wins and the subscription is not called', async () => {
+  it('the subscription answers first and no credit is spent', async () => {
     replies.one = claudeSays('{"n":1}');
-    const ask = await load();
-    expect(await ask(request())).toEqual({ answer: { n: 1 }, input: 1000, output: 100 });
-    expect(keysAsked()).toEqual(['one']);
-  });
-
-  it('the next credit key wins before the subscription', async () => {
-    replies.two = claudeSays('{"n":2}');
-    const ask = await load();
-    expect((await ask(request())).answer).toEqual({ n: 2 });
-    expect(keysAsked()).toEqual(['one', 'two']);
-  });
-
-  it('after credit exhaustion the subscription gives the same structured answer, and later providers are skipped', async () => {
     const ask = await load({ GEMINI_API_KEY: 'later-provider', OPENAI_API_KEY: 'later-provider' });
     expect(await ask(request())).toEqual({ answer: { n: 7 }, input: 1000, output: 100 });
-    expect(keysAsked()).toEqual(['one', 'two', 'subscription']);
-  });
-
-  it('a subscription answer is journaled and not requested again', async () => {
-    const ask = await load();
-    await ask(request());
-    expect(await ask(request())).toEqual({ answer: { n: 7 }, input: 0, output: 0 });
-    expect(keysAsked()).toEqual(['one', 'two', 'subscription']);
-  });
-
-  it('the subscription works without any credit key', async () => {
-    const ask = await load({ CLAUDE_CREDIT_KEYS: '' });
-    expect((await ask(request())).answer).toEqual({ n: 7 });
     expect(keysAsked()).toEqual(['subscription']);
   });
 
-  it.each([
-    ['rate limit', claudeError(429, 'rate limited')],
-    ['overload', claudeError(529, 'overloaded')],
-  ])('a credit-key %s falls through to the subscription', async (_name, reply) => {
-    replies.one = reply;
-    replies.two = reply;
+  it('an answer is journaled and not requested again', async () => {
     const ask = await load();
+    await ask(request());
+    expect(await ask(request())).toEqual({ answer: { n: 7 }, input: 0, output: 0 });
+    expect(keysAsked()).toEqual(['subscription']);
+  });
+
+  it('works without any credit key, and without the subscription', async () => {
+    const ask = await load({ CLAUDE_CREDIT_KEYS: '' });
     expect((await ask(request())).answer).toEqual({ n: 7 });
-    expect(keysAsked()).toEqual(['one', 'two', 'subscription']);
+    expect(keysAsked()).toEqual(['subscription']);
+
+    asked = [];
+    replies.one = claudeSays('{"n":1}');
+    const credits = await load({ CLAUDE_CLI_API_KEY: '' });
+    expect((await credits({ ...request(), system: 'other rules' })).answer).toEqual({ n: 1 });
+    expect(keysAsked()).toEqual(['one']);
   });
 
   it('uses the latest model listed by the subscription gateway', async () => {
@@ -160,12 +142,27 @@ describe('Claude provider routing', () => {
     ['server failure', claudeError(500, 'down')],
     ['truncated answer', claudeSays('{"n":', 'max_tokens')],
     ['empty answer', claudeSays('')],
-  ])('a subscription %s resumes the normal failure path', async (_name, reply) => {
+  ])('after a subscription %s a credit key answers, and with none the normal failure path runs', async (_name, reply) => {
     replies.subscription = reply;
+    replies.two = claudeSays('{"n":2}');
     const ask = await load({ GEMINI_API_KEY: 'later-provider', OPENAI_API_KEY: 'later-provider' });
-    await expect(ask(request())).rejects.toThrow(/No Claude key|Claude did not answer/);
-    expect(keysAsked()).toEqual(['one', 'two', 'subscription']);
+    expect((await ask(request())).answer).toEqual({ n: 2 });
+    expect(keysAsked()).toEqual(['subscription', 'one', 'two']);
+
+    replies.two = NO_CREDIT;
+    await expect(ask({ ...request(), system: 'other rules' })).rejects.toThrow(/No Claude key|Claude did not answer/);
   });
+
+  it('waits when the gateway asks to slow down, instead of spending credits', async () => {
+    replies.one = claudeSays('{"n":1}');
+    replies.subscription = { status: 429, body: '<html>429 Too Many Requests</html>' };
+    const ask = await load();
+    const answer = ask(request());
+    await vi.waitFor(() => expect(keysAsked()).toEqual(['subscription']), { timeout: 4_000 });
+    replies.subscription = claudeSays('{"n":7}');
+    expect((await answer).answer).toEqual({ n: 7 });
+    expect(keysAsked()).toEqual(['subscription', 'subscription']);
+  }, 15_000);
 
   it('a job of the subscription lane never spends credits, not even when the subscription fails', async () => {
     replies.one = claudeSays('{"n":1}');
@@ -176,10 +173,11 @@ describe('Claude provider routing', () => {
     expect(keysAsked()).toEqual(['subscription', 'subscription']);
   });
 
-  it('a malformed credit request keeps its own error and does not call the subscription', async () => {
+  it('a malformed credit request keeps its own error and does not go on to the next key', async () => {
+    replies.subscription = claudeError(503, 'down');
     replies.one = claudeError(400, 'max_tokens: must be positive');
     const ask = await load();
     await expect(ask(request())).rejects.toThrow(/max_tokens/);
-    expect(keysAsked()).toEqual(['one']);
+    expect(keysAsked()).toEqual(['subscription', 'one']);
   });
 });
