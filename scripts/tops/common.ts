@@ -137,6 +137,8 @@ export interface ResolvedName {
   status: 'local' | 'marca' | 'ninguno';
   placeIds: string[];
   vendorIds: string[];
+  /** The written name is one of the brand's products ("Black", of Portezuelo). */
+  line?: string;
 }
 
 const SWEET = new Set(['helado', 'alfajor', 'torta', 'bizcochos', 'cafe', 'tortas-fritas']);

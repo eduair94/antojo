@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { TopEntry } from '../../lib/tops/schema';
 import { askClaude, mapLimit } from '../taxonomy/claude';
 import type { RawVote } from './common';
+import { printable } from './sentence';
 
 export interface Quote {
   stance: RawVote['stance'];
@@ -45,7 +46,7 @@ export async function describe(wanted: readonly { entry: TopEntry; food: string;
         { max_tokens: 6000, system: SYSTEM, output_config: { effort: 'low', format: zodOutputFormat(Answer) }, messages: [{ role: 'user', content }] },
         'sonnet',
       );
-      for (const { i, why } of answer?.places ?? []) if (batch[i]) batch[i].entry.why = why?.trim().replace(/\.$/, '') || null;
+      for (const { i, why } of answer?.places ?? []) if (batch[i]) batch[i].entry.why = printable(why);
     } catch (error) {
       failed++;
       console.warn((error as Error).message.slice(0, 160));

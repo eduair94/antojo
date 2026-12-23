@@ -9,11 +9,12 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { placePath } from '../../lib/places';
 import { TOP_TIER_ORDER, type TopEntry, type TopLink, type TopList, type TopSource, type TopsData } from '../../lib/tops/schema';
-import { productKey, slugify } from '../../lib/text';
+import { slugify } from '../../lib/text';
 import { ROOT } from '../taxonomy/common';
 import { TOPS_CACHE, allVotes, nameId, type CatalogBranch, type CatalogPlace, type CatalogPlaces, type RawVote, type ResolvedName, type Thread, type ThreadVotes } from './common';
 import { entities, withoutNamesakes, type Entity } from './entities';
 import { FOOD_SEARCHES } from './foods';
+import { products } from './products';
 import { onePerPerson, rank, tally, type Opinion } from './rank';
 import { NOT_RANKED, OVERRIDES } from './overrides';
 import { describe, type Quote } from './why';
@@ -24,7 +25,6 @@ const MIN_ENTRIES = 5;
 const MIN_OPINIONS = 75;
 const MAX_ENTRIES = 30;
 const LINKS = { entry: 4, list: 12 };
-const PRODUCTS = 3;
 /** Foods that are also bought packaged. In the others a brand is not a place to eat. */
 const BRAND_FOODS = new Set(['alfajor', 'helado', 'choripan', 'pancho']);
 /** Titles we do not print; their opinions count the same. */
@@ -67,48 +67,9 @@ function links(votes: readonly Vote[], limit: number): TopLink[] {
     .map(([thread]) => link(thread));
 }
 
-/** What at least two people order there. "Hamburguesa" at a hamburger place says nothing. */
-function products(votes: readonly Vote[], food: string): TopEntry['products'] {
-  const plain = new Set([
-    food,
-    ...food.split('-'),
-    `${food}s`,
-    'hamburguesas',
-    'pizza',
-    'muzzarella',
-    'burger',
-    'smash',
-    'asado',
-    'carne',
-    'pastas',
-    'cafe',
-    'helados',
-    'postres',
-    'torta',
-  ]);
-  const seen = new Map<string, { names: string[]; people: Set<string> }>();
-  for (const vote of votes) {
-    if (!vote.product || vote.stance === 'malo' || vote.stance === 'regular') continue;
-    const key = productKey(vote.product)
-      .replace(/^(la|el|los|las|una?|de) /, '')
-      .replace(/s$/, '');
-    if (key.length < 3 || plain.has(key) || plain.has(`${key}s`) || key.split(' ').length > 6) continue;
-    const entry = seen.get(key) ?? { names: [], people: new Set() };
-    entry.names.push(vote.product);
-    entry.people.add(person(vote));
-    seen.set(key, entry);
-  }
-  return [...seen.values()]
-    .filter(({ people }) => people.size > 1)
-    .sort((a, b) => b.people.size - a.people.size)
-    .slice(0, PRODUCTS)
-    .map(({ names, people }) => {
-      const name = byCount(countBy(names, (value) => value))[0][0]
-        .replace(/^(la|el|los|las|una?) /i, '')
-        .trim();
-      return { name: name[0].toUpperCase() + name.slice(1), people: people.size };
-    });
-}
+/** What they praise there. */
+const praised = (votes: readonly Vote[]) =>
+  votes.flatMap((vote) => (vote.product && (vote.stance === 'mejor' || vote.stance === 'bueno') ? [{ product: vote.product, person: person(vote) }] : []));
 
 const threadCache = new Map<string, Map<string, string>>();
 /** The words of an opinion, for Claude to sum up. Never published. */
@@ -157,7 +118,7 @@ async function main() {
   const votes: Vote[] = threads.flatMap((thread) =>
     thread.votes.flatMap((vote) => {
       const entity = business.get(nameId(vote));
-      return entity ? [{ ...vote, thread, entity }] : [];
+      return entity ? [{ ...vote, product: names[nameId(vote)]?.line ?? vote.product, thread, entity }] : [];
     }),
   );
   console.log(`${threads.length} threads and articles, ${votes.length} opinions about ${new Set(business.values()).size} businesses`);
@@ -215,7 +176,7 @@ async function main() {
         against: row.against,
         favourite: row.favourite,
         sources: Object.fromEntries(sources) as Partial<Record<TopSource, number>>,
-        products: products(own, food),
+        products: products(praised(own), food),
         why: null,
         links: links(own, LINKS.entry),
         href: entity.kind === 'marca' ? null : page(listed, onApp),

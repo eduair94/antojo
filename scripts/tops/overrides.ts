@@ -7,6 +7,8 @@ import type { ResolvedName } from './common';
 const MAYO: ResolvedName = { name: '25 de Mayo', status: 'local', placeIds: ['13244226578095142245'], vendorIds: ['572080', '138803'] };
 const LA_PERDIZ = '6521080010262265178';
 const ONCE_CATORCE: ResolvedName = { name: 'Once Catorce', status: 'local', placeIds: ['9323555669509940536'], vendorIds: [] };
+const PORTEZUELO: ResolvedName = { name: 'Portezuelo', status: 'marca', placeIds: [], vendorIds: [] };
+const PUNTA_BALLENA: ResolvedName = { name: 'Punta Ballena', status: 'marca', placeIds: [], vendorIds: [] };
 
 export const OVERRIDES: Record<string, ResolvedName> = {
   // The bakery of Ciudad Vieja, read as the date.
@@ -22,6 +24,12 @@ export const OVERRIDES: Record<string, ResolvedName> = {
   'la perdiz': { name: 'La Perdiz', status: 'local', placeIds: [LA_PERDIZ], vendorIds: [] },
   // Three pizzerias of La Floresta, Montevideo and Maldonado, and a grill, each named by one to three people.
   'la barra': { name: 'La Barra', status: 'ninguno', placeIds: [], vendorIds: [] },
+  // Lines of a brand, sold with both names ("Alfajor Portezuelo Black 3 Deseos", "Alfajor Surprise Punta Ballena").
+  'black|dulce': { ...PORTEZUELO, line: 'Black' },
+  'black de nieve|dulce': { ...PORTEZUELO, line: 'Black' },
+  'surprise|dulce': { ...PUNTA_BALLENA, line: 'Surprise' },
+  'surprise negro|dulce': { ...PUNTA_BALLENA, line: 'Surprise' },
+  'triple de punta ballena|dulce': { ...PUNTA_BALLENA, line: 'Triple' },
 };
 
 /** Opinions that are true and do not belong in a list: food, then the name as names.json writes it. */
@@ -30,6 +38,8 @@ export const NOT_RANKED: Record<string, Record<string, string>> = {
     Vascolet: 'no longer made: people miss it',
     'Alejandro Vascolet': 'no longer made: people miss it',
     Conaprole: 'no longer made: people miss it',
+    Yoyo: 'a kind of alfajor that Juanito, Salvador and many bakeries make',
+    'Yo-Yo': 'a kind of alfajor that Juanito, Salvador and many bakeries make',
   },
   pancho: { 'Montevideo Bakery': 'sells the bun, not the hot dog' },
 };
