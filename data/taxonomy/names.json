@@ -138,7 +138,7 @@
   "rarity": 0
  },
  "1 1 hot skin premium": {
-  "dish": "Hot roll Skin hot",
+  "dish": "Roll hot skin",
   "category": "sushi",
   "cuisine": "japonesa",
   "rarity": 1
@@ -402,7 +402,7 @@
   "rarity": 0
  },
  "1 5 pepsi light": {
-  "dish": "Pepsi light",
+  "dish": "Pepsi Black",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -6744,7 +6744,7 @@
   "rarity": 1
  },
  "alfa pro blanco": {
-  "dish": "Alfajor blanco",
+  "dish": "Alfajor de chocolate blanco",
   "category": "postres",
   "cuisine": "argentina",
   "rarity": 0
@@ -9900,7 +9900,7 @@
   "rarity": 0
  },
  "alfajor relleno de ganache de chocolate": {
-  "dish": "Alfajor de ganache de chocolate",
+  "dish": "Alfajor de ganache",
   "category": "postres",
   "cuisine": "argentina",
   "rarity": 1
@@ -10254,7 +10254,7 @@
   "rarity": 0
  },
  "alfajor tri shot blanco": {
-  "dish": "Alfajor blanco",
+  "dish": "Alfajor de chocolate blanco",
   "category": "almacen",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -10644,7 +10644,7 @@
   "rarity": 0
  },
  "alfajores blancos": {
-  "dish": "Alfajor blanco",
+  "dish": "Alfajor de chocolate blanco",
   "category": "almacen",
   "cuisine": "argentina",
   "rarity": 0
@@ -13824,7 +13824,7 @@
   "rarity": 2
  },
  "arepa mechada": {
-  "dish": "Arepa mechada",
+  "dish": "Arepa de carne mechada",
   "category": "arepas-y-latinas",
   "cuisine": "venezolana",
   "rarity": 2
@@ -15168,7 +15168,7 @@
   "rarity": 1
  },
  "arrolladito primavera veggie": {
-  "dish": "Arrollado primavera vegetariano",
+  "dish": "Arrolladito primavera de verdura",
   "category": "wok-y-salteados",
   "cuisine": "china",
   "rarity": 1
@@ -24108,7 +24108,7 @@
   "rarity": 1
  },
  "bayles moca": {
-  "dish": "Café mocha",
+  "dish": "Café moca",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -24792,7 +24792,7 @@
   "rarity": 0
  },
  "bebida guarana antartica zero azucar lata": {
-  "dish": "Guaraná Antarctica Sin Azúcares",
+  "dish": "Guaraná zero",
   "category": "bebidas",
   "cuisine": "brasilera",
   "rarity": 0
@@ -27954,7 +27954,7 @@
   "rarity": 1
  },
  "blanco y mani": {
-  "dish": "Alfajor blanco y maní",
+  "dish": "Alfajor de chocolate blanco y maní",
   "category": "postres",
   "cuisine": "argentina",
   "rarity": 0
@@ -29370,7 +29370,7 @@
   "rarity": 1
  },
  "bocata serrano": {
-  "dish": "Bocata serrano",
+  "dish": "Bocata serrana",
   "category": "sandwiches",
   "cuisine": "espanola",
   "rarity": 1
@@ -29658,7 +29658,7 @@
   "rarity": 1
  },
  "bocatta de vegetales asados": {
-  "dish": "Bocata de vegetales asados",
+  "dish": "Bocata de verduras asadas",
   "category": "sandwiches",
   "cuisine": "espanola",
   "rarity": 1
@@ -30378,7 +30378,7 @@
   "rarity": 0
  },
  "bombitas": {
-  "dish": "Bombitas de dulce de leche",
+  "dish": "Bombitas rellenas de dulce de leche",
   "category": "postres",
   "cuisine": "argentina",
   "rarity": 0
@@ -33018,7 +33018,7 @@
   "rarity": 0
  },
  "box medialunas sencillas": {
-  "dish": "Medialuna simple",
+  "dish": "Medialunas",
   "category": "desayunos-y-meriendas",
   "cuisine": "argentina",
   "rarity": 0
@@ -40062,7 +40062,7 @@
   "rarity": 0
  },
  "burger para celiacos sin papas": {
-  "dish": "Hamburguesa sin papas",
+  "dish": "Hamburguesa sin fritas",
   "category": "hamburguesas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -40260,7 +40260,7 @@
   "rarity": 0
  },
  "burger sencilla": {
-  "dish": "Hamburguesa sencilla",
+  "dish": "Hamburguesa simple",
   "category": "hamburguesas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -40644,13 +40644,13 @@
   "rarity": 1
  },
  "burger veggie de remolacha con guarnicion": {
-  "dish": "Hamburguesa veggie de remolacha",
+  "dish": "Hamburguesa vegetariana de remolacha",
   "category": "hamburguesas",
   "cuisine": "estadounidense",
   "rarity": 1
  },
  "burger veggie egg papas": {
-  "dish": "Hamburguesa veggie egg",
+  "dish": "Hamburguesa veggie con huevo",
   "category": "hamburguesas",
   "cuisine": "estadounidense",
   "rarity": 1
@@ -41232,7 +41232,7 @@
   "rarity": 0
  },
  "burguer pork": {
-  "dish": "Hamburguesa pork",
+  "dish": "Hamburguesa Puerco",
   "category": "hamburguesas",
   "cuisine": "estadounidense",
   "rarity": 1
@@ -44112,25 +44112,25 @@
   "rarity": 0
  },
  "cafe mocca": {
-  "dish": "Café mocha",
+  "dish": "Café moca",
   "category": "bebidas",
   "cuisine": "italiana",
   "rarity": 0
  },
  "cafe moccha": {
-  "dish": "Café mocha",
+  "dish": "Café moca",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
  },
  "cafe mocha": {
-  "dish": "Café mocha",
+  "dish": "Café moca",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
  },
  "cafe moka": {
-  "dish": "Café mocha",
+  "dish": "Café moca",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -44148,7 +44148,7 @@
   "rarity": 0
  },
  "cafe mokka": {
-  "dish": "Café mocha",
+  "dish": "Café moca",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -47448,7 +47448,7 @@
   "rarity": 0
  },
  "calzone veggie": {
-  "dish": "Calzone veggie",
+  "dish": "Calzone vegetariano",
   "category": "pizzas",
   "cuisine": "italiana",
   "rarity": 1
@@ -49806,7 +49806,7 @@
   "rarity": 1
  },
  "capelletis a la caruso": {
-  "dish": "Capelletti a la crema",
+  "dish": "Capeletis con salsa crema",
   "category": "pastas",
   "cuisine": "italiana",
   "rarity": 1
@@ -50196,19 +50196,19 @@
   "rarity": 0
  },
  "cappuccino moca vaso de 12 oz": {
-  "dish": "Cappuccino mocha",
+  "dish": "Capuchino moca",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
  },
  "cappuccino mocca mediano": {
-  "dish": "Cappuccino mocha",
+  "dish": "Capuchino moca",
   "category": "bebidas",
   "cuisine": "italiana",
   "rarity": 0
  },
  "cappuccino mocha": {
-  "dish": "Cappuccino mocha",
+  "dish": "Capuchino moca",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -51000,13 +51000,13 @@
   "rarity": 0
  },
  "capuccino mocca": {
-  "dish": "Cappuccino mocha",
+  "dish": "Capuchino moca",
   "category": "bebidas",
   "cuisine": "italiana",
   "rarity": 0
  },
  "capuccino moka": {
-  "dish": "Cappuccino mocha",
+  "dish": "Capuchino moca",
   "category": "bebidas",
   "cuisine": "italiana",
   "rarity": 0
@@ -51312,7 +51312,7 @@
   "rarity": 0
  },
  "capuchino moca": {
-  "dish": "Cappuccino mocha",
+  "dish": "Capuchino moca",
   "category": "bebidas",
   "cuisine": "italiana",
   "rarity": 0
@@ -53454,7 +53454,7 @@
   "rarity": 1
  },
  "catalanas": {
-  "dish": "Catalana",
+  "dish": "Catalanes",
   "category": "panaderia",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -53820,7 +53820,7 @@
   "rarity": 1
  },
  "cazuela de mondongo": {
-  "dish": "Mondongo",
+  "dish": "Sopa de mondongo",
   "category": "ramen-y-sopas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -56202,7 +56202,7 @@
   "rarity": 1
  },
  "cerveza volcanica honey": {
-  "dish": "Cerveza honey",
+  "dish": "Cerveza de miel",
   "category": "bebidas-alcoholicas",
   "cuisine": "internacional",
   "rarity": 1
@@ -56238,7 +56238,7 @@
   "rarity": 0
  },
  "cerveza zillertal 1 litro": {
-  "dish": "Cerveza Zillertal 1 L",
+  "dish": "Cerveza Zillertal 1 litro",
   "category": "bebidas-alcoholicas",
   "cuisine": "internacional",
   "rarity": 0
@@ -57378,7 +57378,7 @@
   "rarity": 2
  },
  "chaomin vegetales": {
-  "dish": "Chaomín de vegetales",
+  "dish": "Chow mein de verduras",
   "category": "wok-y-salteados",
   "cuisine": "china",
   "rarity": 2
@@ -60138,13 +60138,13 @@
   "rarity": 0
  },
  "chicken fingers adulto": {
-  "dish": "Chicken fingers",
+  "dish": "Fingers de pollo",
   "category": "pollo",
   "cuisine": "estadounidense",
   "rarity": 1
  },
  "chicken fingers infantil": {
-  "dish": "Chicken fingers",
+  "dish": "Fingers de pollo",
   "category": "pollo",
   "cuisine": "estadounidense",
   "rarity": 1
@@ -72210,7 +72210,7 @@
   "rarity": 1
  },
  "clasico veggie": {
-  "dish": "Wok vegetariano",
+  "dish": "Wok de vegetales",
   "category": "wok-y-salteados",
   "cuisine": "china",
   "rarity": 1
@@ -75552,7 +75552,7 @@
   "rarity": 2
  },
  "combo 13": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "combos",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -80034,7 +80034,7 @@
   "rarity": 0
  },
  "combo n 4 pizzeta": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "combos",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -92334,7 +92334,7 @@
   "rarity": 1
  },
  "croquetas de vegetales": {
-  "dish": "Croquetas de vegetales",
+  "dish": "Croquetas de verduras",
   "category": "guarniciones",
   "cuisine": "internacional",
   "rarity": 1
@@ -92370,7 +92370,7 @@
   "rarity": 1
  },
  "croquetas el rastro de gambas": {
-  "dish": "Croquetas de gambas",
+  "dish": "Croquetas de camarones",
   "category": "guarniciones",
   "cuisine": "espanola",
   "rarity": 1
@@ -92826,25 +92826,25 @@
   "rarity": 1
  },
  "crumble cookie": {
-  "dish": "Crumble cookie",
+  "dish": "Cookie de crumble",
   "category": "postres",
   "cuisine": "estadounidense",
   "rarity": 1
  },
  "crumble cookie bon o bon": {
-  "dish": "Crumble cookie",
+  "dish": "Cookie de crumble",
   "category": "postres",
   "cuisine": "estadounidense",
   "rarity": 1
  },
  "crumble cookie capuccina": {
-  "dish": "Crumble cookie",
+  "dish": "Cookie de crumble",
   "category": "postres",
   "cuisine": "estadounidense",
   "rarity": 1
  },
  "crumble cookie chocotorta": {
-  "dish": "Crumble cookie",
+  "dish": "Cookie de crumble",
   "category": "postres",
   "cuisine": "estadounidense",
   "rarity": 1
@@ -93108,7 +93108,7 @@
   "rarity": 1
  },
  "crunchy roll": {
-  "dish": "Roll crocante de salmón",
+  "dish": "Roll de salmón crunchy",
   "category": "sushi",
   "cuisine": "japonesa",
   "rarity": 1
@@ -94278,7 +94278,7 @@
   "rarity": 0
  },
  "cucurucho relleno de dulce de leche": {
-  "dish": "Cucurucho de dulce de leche",
+  "dish": "Cucurucho relleno de dulce de leche",
   "category": "helados",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -96804,7 +96804,7 @@
   "rarity": 1
  },
  "desayuno o merienda para 1 sin harina de trigo sin azucar": {
-  "dish": "Desayuno para 1",
+  "dish": "Desayuno individual",
   "category": "desayunos-y-meriendas",
   "cuisine": "uruguaya",
   "rarity": 1
@@ -96840,13 +96840,13 @@
   "rarity": 1
  },
  "desayuno para 1": {
-  "dish": "Desayuno para 1",
+  "dish": "Desayuno individual",
   "category": "combos",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "desayuno para 1 sin harina de trigo": {
-  "dish": "Desayuno para 1",
+  "dish": "Desayuno individual",
   "category": "desayunos-y-meriendas",
   "cuisine": "uruguaya",
   "rarity": 1
@@ -99858,7 +99858,7 @@
   "rarity": 0
  },
  "dos pizzetas familiares coca": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "combos",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -100920,7 +100920,7 @@
   "rarity": 0
  },
  "duo queen": {
-  "dish": "Milanesa de palta y huevo frito",
+  "dish": "Milanesa con palta y huevo frito",
   "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -102108,7 +102108,7 @@
   "rarity": 0
  },
  "emp cerdo en salsa ciruelas": {
-  "dish": "Empanada de cerdo en salsa de ciruelas",
+  "dish": "Empanada de cerdo con ciruelas",
   "category": "empanadas",
   "cuisine": "uruguaya",
   "rarity": 1
@@ -118032,7 +118032,7 @@
   "rarity": 0
  },
  "fainazetta": {
-  "dish": "Fainazetta",
+  "dish": "Fainaceta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 1
@@ -120906,7 +120906,7 @@
   "rarity": 0
  },
  "flan casero": {
-  "dish": "Flan casero",
+  "dish": "Flan",
   "category": "postres",
   "cuisine": "internacional",
   "rarity": 0
@@ -120918,7 +120918,7 @@
   "rarity": 0
  },
  "flan casero comun o para diabeticos": {
-  "dish": "Flan casero",
+  "dish": "Flan",
   "category": "postres",
   "cuisine": "espanola",
   "rarity": 0
@@ -120930,13 +120930,13 @@
   "rarity": 0
  },
  "flan casero con crema o dulce": {
-  "dish": "Flan casero",
+  "dish": "Flan",
   "category": "postres",
   "cuisine": "argentina",
   "rarity": 0
  },
  "flan casero con ddl o crema": {
-  "dish": "Flan casero",
+  "dish": "Flan",
   "category": "postres",
   "cuisine": "internacional",
   "rarity": 0
@@ -120954,31 +120954,31 @@
   "rarity": 0
  },
  "flan casero con dulce o crema": {
-  "dish": "Flan casero",
+  "dish": "Flan",
   "category": "postres",
   "cuisine": "espanola",
   "rarity": 0
  },
  "flan casero con o sin dulce de leche": {
-  "dish": "Flan casero",
+  "dish": "Flan",
   "category": "postres",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "flan casero dulce": {
-  "dish": "Flan casero",
+  "dish": "Flan",
   "category": "postres",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "flan casero dulce de leche": {
-  "dish": "Flan casero",
+  "dish": "Flan",
   "category": "postres",
   "cuisine": "espanola",
   "rarity": 0
  },
  "flan casero mixto": {
-  "dish": "Flan casero",
+  "dish": "Flan",
   "category": "postres",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -122052,7 +122052,7 @@
   "rarity": 1
  },
  "focaccia grande con cherry": {
-  "dish": "Focaccia con cherry",
+  "dish": "Focaccia con tomate cherry",
   "category": "panaderia",
   "cuisine": "italiana",
   "rarity": 1
@@ -122796,7 +122796,7 @@
   "rarity": 1
  },
  "frank panceta y mozzarella": {
-  "dish": "Frankfurt con mozzarella y panceta",
+  "dish": "Frankfurter panceta y mozzarella",
   "category": "sandwiches",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -122898,7 +122898,7 @@
   "rarity": 0
  },
  "frankfurt con mozzarella y panceta": {
-  "dish": "Frankfurt con mozzarella y panceta",
+  "dish": "Frankfurter panceta y mozzarella",
   "category": "sandwiches",
   "cuisine": "alemana",
   "rarity": 1
@@ -128940,7 +128940,7 @@
   "rarity": 0
  },
  "gaseosa 7up": {
-  "dish": "Gaseosa 7up",
+  "dish": "Gaseosa 7 Up",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -129294,7 +129294,7 @@
   "rarity": 0
  },
  "gaseosa pepsi light": {
-  "dish": "Pepsi light",
+  "dish": "Pepsi Black",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -129348,7 +129348,7 @@
   "rarity": 0
  },
  "gaseosa schweppes pomelo sin azucar": {
-  "dish": "Schweppes pomelo zero",
+  "dish": "Schweppes Pomelo Zero",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -129360,7 +129360,7 @@
   "rarity": 0
  },
  "gaseosa schweppes pomelo sin azucares sin azucar": {
-  "dish": "Schweppes pomelo zero",
+  "dish": "Schweppes Pomelo Zero",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -130776,7 +130776,7 @@
   "rarity": 1
  },
  "gnocchi caseros de espinaca": {
-  "dish": "Gnocchi de espinaca",
+  "dish": "Ñoquis de espinaca",
   "category": "pastas",
   "cuisine": "italiana",
   "rarity": 1
@@ -130806,7 +130806,7 @@
   "rarity": 0
  },
  "gnocchi de papa sellados al hierro vegetales": {
-  "dish": "Gnocchi de papa",
+  "dish": "Ñoquis",
   "category": "pastas",
   "cuisine": "italiana",
   "rarity": 1
@@ -132798,7 +132798,7 @@
   "rarity": 1
  },
  "grappamiel": {
-  "dish": "Grappa de miel",
+  "dish": "Grappamiel",
   "category": "bebidas-alcoholicas",
   "cuisine": "italiana",
   "rarity": 1
@@ -133734,7 +133734,7 @@
   "rarity": 0
  },
  "guarana antarctica sin azucares": {
-  "dish": "Guaraná Antarctica Sin Azúcares",
+  "dish": "Guaraná zero",
   "category": "bebidas",
   "cuisine": "brasilera",
   "rarity": 0
@@ -135966,7 +135966,7 @@
   "rarity": 0
  },
  "hamburguesa american style": {
-  "dish": "Hamburguesa american style",
+  "dish": "Hamburguesa americana",
   "category": "hamburguesas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -139932,7 +139932,7 @@
   "rarity": 0
  },
  "hamburguesa gaucho": {
-  "dish": "Hamburguesa gaucho",
+  "dish": "Hamburguesa gaucha",
   "category": "hamburguesas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -140268,7 +140268,7 @@
   "rarity": 1
  },
  "hamburguesa house con papas fritas": {
-  "dish": "Hamburguesa House",
+  "dish": "Hamburguesa House Burger",
   "category": "hamburguesas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -144030,7 +144030,7 @@
   "rarity": 0
  },
  "hamburguesas sencillas": {
-  "dish": "Hamburguesa sencilla",
+  "dish": "Hamburguesa simple",
   "category": "hamburguesas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -145140,7 +145140,7 @@
   "rarity": 0
  },
  "helado barrita bombon": {
-  "dish": "Helado barrita",
+  "dish": "Barrita helada",
   "category": "helados",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -147000,7 +147000,7 @@
   "rarity": 1
  },
  "honey": {
-  "dish": "Cerveza honey",
+  "dish": "Cerveza de miel",
   "category": "bebidas-alcoholicas",
   "cuisine": "internacional",
   "rarity": 0
@@ -148050,7 +148050,7 @@
   "rarity": 1
  },
  "hot roll skin hot": {
-  "dish": "Hot roll Skin hot",
+  "dish": "Roll hot skin",
   "category": "sushi",
   "cuisine": "japonesa",
   "rarity": 1
@@ -148104,7 +148104,7 @@
   "rarity": 1
  },
  "hot roll veggie": {
-  "dish": "Hot roll veggie",
+  "dish": "Hot roll vegetariano",
   "category": "sushi",
   "cuisine": "japonesa",
   "rarity": 1
@@ -150666,7 +150666,7 @@
   "rarity": 0
  },
  "individual muzzarella": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -157326,7 +157326,7 @@
   "rarity": 0
  },
  "la pizzetta con muzzarella": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "italiana",
   "rarity": 0
@@ -157398,7 +157398,7 @@
   "rarity": 0
  },
  "la queen": {
-  "dish": "Milanesa de palta y huevo frito",
+  "dish": "Milanesa con palta y huevo frito",
   "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -159366,7 +159366,7 @@
   "rarity": 0
  },
  "lata alfajor blanco": {
-  "dish": "Alfajor blanco",
+  "dish": "Alfajor de chocolate blanco",
   "category": "almacen",
   "cuisine": "uruguaya",
   "rarity": 1
@@ -160092,7 +160092,7 @@
   "rarity": 1
  },
  "latte moka": {
-  "dish": "Café mocha",
+  "dish": "Café moca",
   "category": "bebidas",
   "cuisine": "italiana",
   "rarity": 1
@@ -162186,7 +162186,7 @@
   "rarity": 1
  },
  "lenguado grillado": {
-  "dish": "Lenguado grillado",
+  "dish": "Lenguado a la parrilla",
   "category": "pescados-y-mariscos",
   "cuisine": "internacional",
   "rarity": 1
@@ -166710,7 +166710,7 @@
   "rarity": 1
  },
  "maki roll": {
-  "dish": "Maki roll",
+  "dish": "Rolls makis",
   "category": "sushi",
   "cuisine": "japonesa",
   "rarity": 1
@@ -169746,7 +169746,7 @@
   "rarity": 1
  },
  "matambrito con guarnicion": {
-  "dish": "Matambrito de cerdo",
+  "dish": "Matambrito",
   "category": "carnes-y-parrilla",
   "cuisine": "argentina",
   "rarity": 1
@@ -169770,13 +169770,13 @@
   "rarity": 1
  },
  "matambrito de cerdo al spiedo": {
-  "dish": "Matambrito de cerdo",
+  "dish": "Matambrito",
   "category": "carnes-y-parrilla",
   "cuisine": "uruguaya",
   "rarity": 1
  },
  "matambrito de cerdo c boniatos": {
-  "dish": "Matambrito de cerdo",
+  "dish": "Matambrito",
   "category": "carnes-y-parrilla",
   "cuisine": "argentina",
   "rarity": 0
@@ -171162,7 +171162,7 @@
   "rarity": 0
  },
  "media lunas x": {
-  "dish": "Media lunas de manteca",
+  "dish": "Medialuna de manteca",
   "category": "panaderia",
   "cuisine": "venezolana",
   "rarity": 1
@@ -171384,7 +171384,7 @@
   "rarity": 0
  },
  "media pulpa": {
-  "dish": "Pulpa a la parrilla",
+  "dish": "Pulpón a la parrilla",
   "category": "carnes-y-parrilla",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -172788,7 +172788,7 @@
   "rarity": 0
  },
  "medialuna sencilla": {
-  "dish": "Medialuna simple",
+  "dish": "Medialunas",
   "category": "desayunos-y-meriendas",
   "cuisine": "argentina",
   "rarity": 0
@@ -172800,7 +172800,7 @@
   "rarity": 1
  },
  "medialuna simple": {
-  "dish": "Medialuna simple",
+  "dish": "Medialunas",
   "category": "desayunos-y-meriendas",
   "cuisine": "argentina",
   "rarity": 0
@@ -173916,7 +173916,7 @@
   "rarity": 2
  },
  "medio metro de milanesa": {
-  "dish": "Milanesa de jamón y queso",
+  "dish": "Milanesa",
   "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -176880,7 +176880,7 @@
   "rarity": 0
  },
  "merengue relleno ddl": {
-  "dish": "Merengue relleno de dulce de leche",
+  "dish": "Merengue con dulce de leche",
   "category": "postres",
   "cuisine": "internacional",
   "rarity": 0
@@ -181584,7 +181584,7 @@
   "rarity": 0
  },
  "mila completa de carne para 2": {
-  "dish": "Milanesa completa de carne para 2",
+  "dish": "Milanesa completa para 2",
   "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -182184,13 +182184,13 @@
   "rarity": 0
  },
  "mila de jamon y queso al pan": {
-  "dish": "Milanesa de jamón y queso",
+  "dish": "Milanesa con jamón y queso",
   "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "mila de jamon yqueso al plato": {
-  "dish": "Milanesa de jamón y queso",
+  "dish": "Milanesa con jamón y queso",
   "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -182544,7 +182544,7 @@
   "rarity": 1
  },
  "mila doha": {
-  "dish": "Milanesa de jamón y queso",
+  "dish": "Milanesa con jamón y queso",
   "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -183918,7 +183918,7 @@
   "rarity": 0
  },
  "mila new york 2 panes c fritas": {
-  "dish": "Milanesa con queso cheddar y panceta",
+  "dish": "Milanesa con cheddar y panceta",
   "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -185934,7 +185934,7 @@
   "rarity": 0
  },
  "milanesa al plato con jamon y queso": {
-  "dish": "Milanesa de jamón y queso",
+  "dish": "Milanesa con jamón y queso",
   "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -187062,7 +187062,7 @@
   "rarity": 0
  },
  "milanesa carne 4 quesos": {
-  "dish": "Milanesa de carne 4 quesos",
+  "dish": "Milanesa cuatro quesos de carne",
   "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -188850,7 +188850,7 @@
   "rarity": 0
  },
  "milanesa con j y queso c guarn": {
-  "dish": "Milanesa de jamón y queso",
+  "dish": "Milanesa con jamón y queso",
   "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -190338,13 +190338,13 @@
   "rarity": 1
  },
  "milanesa de j y q c guarnicion": {
-  "dish": "Milanesa de jamón y queso",
+  "dish": "Milanesa con jamón y queso",
   "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "milanesa de jamon y queso": {
-  "dish": "Milanesa de jamón y queso",
+  "dish": "Milanesa con jamón y queso",
   "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -190362,19 +190362,19 @@
   "rarity": 0
  },
  "milanesa de jamon y queso con ensalada": {
-  "dish": "Milanesa de jamón y queso",
+  "dish": "Milanesa con jamón y queso",
   "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "milanesa de jamon y queso con papa frita dos": {
-  "dish": "Milanesa de jamón y queso",
+  "dish": "Milanesa con jamón y queso",
   "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "milanesa de jamon y queso frita": {
-  "dish": "Milanesa de jamón y queso",
+  "dish": "Milanesa con jamón y queso",
   "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -193482,7 +193482,7 @@
   "rarity": 0
  },
  "milanesa jamon y muzzarella": {
-  "dish": "Milanesa de jamón y queso",
+  "dish": "Milanesa con jamón y queso",
   "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -193518,7 +193518,7 @@
   "rarity": 0
  },
  "milanesa jyq con fritas": {
-  "dish": "Milanesa de jamón y queso",
+  "dish": "Milanesa con jamón y queso",
   "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -194010,7 +194010,7 @@
   "rarity": 0
  },
  "milanesa milonesa": {
-  "dish": "Milanesa a la milanesa",
+  "dish": "Milanesa",
   "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -195408,7 +195408,7 @@
   "rarity": 0
  },
  "milanesa palta huevo frito": {
-  "dish": "Milanesa de palta y huevo frito",
+  "dish": "Milanesa con palta y huevo frito",
   "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 1
@@ -195540,7 +195540,7 @@
   "rarity": 0
  },
  "milanesa para 2 de la casa": {
-  "dish": "Milanesa completa de carne para 2",
+  "dish": "Milanesa completa para 2",
   "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -197406,19 +197406,19 @@
   "rarity": 1
  },
  "milanesas de jamon y queso 2 paquetes": {
-  "dish": "Milanesa de jamón y queso",
+  "dish": "Milanesa con jamón y queso",
   "category": "almacen",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "milanesas de jyq c pure": {
-  "dish": "Milanesa de jamón y queso",
+  "dish": "Milanesa con jamón y queso",
   "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "milanesas de jyq c rusa": {
-  "dish": "Milanesa de jamón y queso",
+  "dish": "Milanesa con jamón y queso",
   "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -201108,7 +201108,7 @@
   "rarity": 1
  },
  "mister maki roll": {
-  "dish": "Maki roll",
+  "dish": "Rolls makis",
   "category": "sushi",
   "cuisine": "japonesa",
   "rarity": 1
@@ -201960,7 +201960,7 @@
   "rarity": 0
  },
  "mocaccino cafe moca": {
-  "dish": "Café mocha",
+  "dish": "Café moca",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -202206,7 +202206,7 @@
   "rarity": 0
  },
  "moka": {
-  "dish": "Café mocha",
+  "dish": "Café moca",
   "category": "bebidas",
   "cuisine": "italiana",
   "rarity": 0
@@ -202224,7 +202224,7 @@
   "rarity": 1
  },
  "moka doble vaso 12 oz": {
-  "dish": "Café mocha",
+  "dish": "Café moca",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -203832,7 +203832,7 @@
   "rarity": 0
  },
  "mozzarella con gusto": {
-  "dish": "Pizza muzzarella con un gusto",
+  "dish": "Pizza muzzarella con gusto",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -206514,7 +206514,7 @@
   "rarity": 0
  },
  "muzzarella 1 gusto": {
-  "dish": "Pizza muzzarella con un gusto",
+  "dish": "Pizza muzzarella con gusto",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -207282,7 +207282,7 @@
   "rarity": 1
  },
  "muzzarella y 2 gustos porcion": {
-  "dish": "Pizza muzzarella con un gusto",
+  "dish": "Pizza muzzarella con gusto",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -211662,7 +211662,7 @@
   "rarity": 2
  },
  "noodles estilo chino": {
-  "dish": "Noodles salteados",
+  "dish": "Tallarines salteados",
   "category": "wok-y-salteados",
   "cuisine": "china",
   "rarity": 1
@@ -212052,7 +212052,7 @@
   "rarity": 0
  },
  "noquis con pomodoro": {
-  "dish": "Ñoquis con pomodoro",
+  "dish": "Ñoquis con salsa de tomate",
   "category": "pastas",
   "cuisine": "italiana",
   "rarity": 0
@@ -212790,7 +212790,7 @@
   "rarity": 0
  },
  "noquis solo con salsa pomodoro": {
-  "dish": "Ñoquis con pomodoro",
+  "dish": "Ñoquis con salsa de tomate",
   "category": "pastas",
   "cuisine": "italiana",
   "rarity": 0
@@ -213258,7 +213258,7 @@
   "rarity": 0
  },
  "nuggetas": {
-  "dish": "Nuggets veganas",
+  "dish": "Nuggets veganos",
   "category": "pollo",
   "cuisine": "internacional",
   "rarity": 1
@@ -213276,7 +213276,7 @@
   "rarity": 1
  },
  "nuggetas veganas": {
-  "dish": "Nuggets veganas",
+  "dish": "Nuggets veganos",
   "category": "guarniciones",
   "cuisine": "internacional",
   "rarity": 1
@@ -213792,7 +213792,7 @@
   "rarity": 0
  },
  "nuggets veganas sabor pollo": {
-  "dish": "Nuggets veganas",
+  "dish": "Nuggets veganos",
   "category": "pollo",
   "cuisine": "estadounidense",
   "rarity": 1
@@ -217542,7 +217542,7 @@
   "rarity": 1
  },
  "pain de campagne": {
-  "dish": "Pan de campaña",
+  "dish": "Pan de campo",
   "category": "panaderia",
   "cuisine": "francesa",
   "rarity": 0
@@ -231240,7 +231240,7 @@
   "rarity": 0
  },
  "pasta di mare": {
-  "dish": "Pasta di mare",
+  "dish": "Pasta con salsa de mar",
   "category": "pastas",
   "cuisine": "italiana",
   "rarity": 1
@@ -234360,7 +234360,7 @@
   "rarity": 0
  },
  "pepsi 1 5 zero": {
-  "dish": "Pepsi light",
+  "dish": "Pepsi Black",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -234570,13 +234570,13 @@
   "rarity": 0
  },
  "pepsi light": {
-  "dish": "Pepsi light",
+  "dish": "Pepsi Black",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
  },
  "pepsi light 1 5": {
-  "dish": "Pepsi light",
+  "dish": "Pepsi Black",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -234588,13 +234588,13 @@
   "rarity": 0
  },
  "pepsi light delivery": {
-  "dish": "Pepsi light",
+  "dish": "Pepsi Black",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
  },
  "pepsi ligth": {
-  "dish": "Pepsi light",
+  "dish": "Pepsi Black",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -234642,7 +234642,7 @@
   "rarity": 0
  },
  "pepsi sin azucar": {
-  "dish": "Pepsi light",
+  "dish": "Pepsi Black",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -244824,13 +244824,13 @@
   "rarity": 1
  },
  "pizza mozzarella cebolla al oregano": {
-  "dish": "Pizza mozzarella sin gluten",
+  "dish": "Pizza muzzarella sin TACC",
   "category": "pizzas",
   "cuisine": "italiana",
   "rarity": 1
  },
  "pizza mozzarella cebolla caramelizada": {
-  "dish": "Pizza mozzarella sin gluten",
+  "dish": "Pizza muzzarella sin TACC",
   "category": "pizzas",
   "cuisine": "italiana",
   "rarity": 1
@@ -244914,7 +244914,7 @@
   "rarity": 1
  },
  "pizza mozzarella de masa madre": {
-  "dish": "Pizza mozzarella sin gluten",
+  "dish": "Pizza muzzarella sin TACC",
   "category": "pizzas",
   "cuisine": "italiana",
   "rarity": 1
@@ -245784,7 +245784,7 @@
   "rarity": 0
  },
  "pizza muzzarella familiar apta celiacos": {
-  "dish": "Pizza mozzarella sin gluten",
+  "dish": "Pizza muzzarella sin TACC",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -248460,7 +248460,7 @@
   "rarity": 0
  },
  "pizzeta 4 o gustos": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -248562,7 +248562,7 @@
   "rarity": 0
  },
  "pizzeta a la piedra con muzza": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "italiana",
   "rarity": 0
@@ -248670,7 +248670,7 @@
   "rarity": 0
  },
  "pizzeta al tacho artesanal con muzzarella": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -248916,7 +248916,7 @@
   "rarity": 0
  },
  "pizzeta artesanal c muzarella": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "italiana",
   "rarity": 0
@@ -249330,7 +249330,7 @@
   "rarity": 0
  },
  "pizzeta buffon": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -249414,7 +249414,7 @@
   "rarity": 0
  },
  "pizzeta c muzza 2 gustos": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -249444,7 +249444,7 @@
   "rarity": 0
  },
  "pizzeta c muzzarella": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -250020,7 +250020,7 @@
   "rarity": 0
  },
  "pizzeta clasica con muzzarella": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -250194,7 +250194,7 @@
   "rarity": 0
  },
  "pizzeta con 2 gustos mediana": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -250638,7 +250638,7 @@
   "rarity": 0
  },
  "pizzeta con muza y oregano": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -250686,13 +250686,13 @@
   "rarity": 0
  },
  "pizzeta con muzza 1 gusto": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "italiana",
   "rarity": 0
  },
  "pizzeta con muzza 1 gusto a eleccion": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -250722,7 +250722,7 @@
   "rarity": 0
  },
  "pizzeta con muzza 2 gustos a eleccion": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -250752,7 +250752,7 @@
   "rarity": 0
  },
  "pizzeta con muzza 3 gustos a eleccion": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -250776,7 +250776,7 @@
   "rarity": 0
  },
  "pizzeta con muzza bebida": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "combos",
   "cuisine": "italiana",
   "rarity": 0
@@ -250788,7 +250788,7 @@
   "rarity": 0
  },
  "pizzeta con muzza coca": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "combos",
   "cuisine": "italiana",
   "rarity": 0
@@ -250932,7 +250932,7 @@
   "rarity": 0
  },
  "pizzeta con muzza y gustos": {
-  "dish": "Pizzeta de muzzarella con gustos",
+  "dish": "Pizzeta con gustos",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -250986,7 +250986,7 @@
   "rarity": 0
  },
  "pizzeta con muzzarela 2": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -250998,25 +250998,25 @@
   "rarity": 0
  },
  "pizzeta con muzzarella": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "pizzeta con muzzarella 1": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "pizzeta con muzzarella 1 gusto": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "pizzeta con muzzarella 1 gusto a eleccion": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -251034,13 +251034,13 @@
   "rarity": 0
  },
  "pizzeta con muzzarella 2 gustos": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "italiana",
   "rarity": 0
  },
  "pizzeta con muzzarella 2 gustos a eleccion": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "italiana",
   "rarity": 0
@@ -251052,7 +251052,7 @@
   "rarity": 0
  },
  "pizzeta con muzzarella 2 o 3 gustos": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -251094,7 +251094,7 @@
   "rarity": 0
  },
  "pizzeta con muzzarella 4gustos": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -251190,7 +251190,7 @@
   "rarity": 0
  },
  "pizzeta con muzzarella gigante": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -251214,7 +251214,7 @@
   "rarity": 0
  },
  "pizzeta con muzzarella ind": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -251340,7 +251340,7 @@
   "rarity": 0
  },
  "pizzeta con muzzarella reforzada": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -251364,13 +251364,13 @@
   "rarity": 0
  },
  "pizzeta con muzzarella xl": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "pizzeta con muzzarella y 1 gusto": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -251382,13 +251382,13 @@
   "rarity": 0
  },
  "pizzeta con muzzarella y 2 fainas": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "pizzeta con muzzarella y 2 gustos": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -251430,7 +251430,7 @@
   "rarity": 0
  },
  "pizzeta con muzzarella y gustos": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -251490,7 +251490,7 @@
   "rarity": 0
  },
  "pizzeta con muzzarella y un gusto": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -251592,7 +251592,7 @@
   "rarity": 0
  },
  "pizzeta con papas y huevo frito": {
-  "dish": "Pizzeta con papas y huevo frito",
+  "dish": "Pizzeta con papas fritas y huevo frito",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 1
@@ -251652,19 +251652,19 @@
   "rarity": 1
  },
  "pizzeta con queso mozzarella 1 gusto": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "pizzeta con queso mozzarella 2 gustos": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "pizzeta con queso mozzarella de": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -251922,7 +251922,7 @@
   "rarity": 0
  },
  "pizzeta de 3 gustos": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -252192,7 +252192,7 @@
   "rarity": 0
  },
  "pizzeta de muzzarella": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -252204,7 +252204,7 @@
   "rarity": 0
  },
  "pizzeta de muzzarella con gusto": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -252474,7 +252474,7 @@
   "rarity": 0
  },
  "pizzeta don pablo": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -252798,7 +252798,7 @@
   "rarity": 0
  },
  "pizzeta familiar c muzzarella": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -252888,7 +252888,7 @@
   "rarity": 0
  },
  "pizzeta familiar con muzzarella": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -252918,7 +252918,7 @@
   "rarity": 0
  },
  "pizzeta familiar con muzzarella y un gusto": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -253080,7 +253080,7 @@
   "rarity": 0
  },
  "pizzeta familiar solo muzzarella": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -253386,7 +253386,7 @@
   "rarity": 0
  },
  "pizzeta gigante muzzarella": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -253758,7 +253758,7 @@
   "rarity": 0
  },
  "pizzeta individual con muzzarella": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -254700,7 +254700,7 @@
   "rarity": 0
  },
  "pizzeta mitad con 1 sabor": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -254814,31 +254814,31 @@
   "rarity": 0
  },
  "pizzeta mozzarella": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "italiana",
   "rarity": 0
  },
  "pizzeta mozzarella 3 gustos": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "pizzeta mozzarella con 1 gusto": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "pizzeta mozzarella con 2 gustos": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "pizzeta mozzarella individual": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "italiana",
   "rarity": 0
@@ -254970,7 +254970,7 @@
   "rarity": 0
  },
  "pizzeta muzza con 1 gusto": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -254982,7 +254982,7 @@
   "rarity": 0
  },
  "pizzeta muzza con 3 gustos": {
-  "dish": "Pizzeta de muzzarella con gustos",
+  "dish": "Pizzeta con gustos",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -255018,7 +255018,7 @@
   "rarity": 0
  },
  "pizzeta muzza gusto 2 faina": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -255096,7 +255096,7 @@
   "rarity": 0
  },
  "pizzeta muzzarela 1 faina": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "combos",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -255114,7 +255114,7 @@
   "rarity": 0
  },
  "pizzeta muzzarella": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -255150,13 +255150,13 @@
   "rarity": 0
  },
  "pizzeta muzzarella 3 gustos": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "pizzeta muzzarella 42": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -255168,7 +255168,7 @@
   "rarity": 0
  },
  "pizzeta muzzarella bebida": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "combos",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -255204,7 +255204,7 @@
   "rarity": 0
  },
  "pizzeta muzzarella con 1 gusto": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -255258,7 +255258,7 @@
   "rarity": 0
  },
  "pizzeta muzzarella con dos gustos": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -255342,7 +255342,7 @@
   "rarity": 0
  },
  "pizzeta muzzarella en bola cherry albahaca": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "italiana",
   "rarity": 1
@@ -255354,7 +255354,7 @@
   "rarity": 0
  },
  "pizzeta muzzarella familiar": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -255366,7 +255366,7 @@
   "rarity": 0
  },
  "pizzeta muzzarella gustos": {
-  "dish": "Pizzeta de muzzarella con gustos",
+  "dish": "Pizzeta con gustos",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -255546,7 +255546,7 @@
   "rarity": 0
  },
  "pizzeta muzzarella y dos gustos": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -255612,7 +255612,7 @@
   "rarity": 0
  },
  "pizzeta muzzarella y un gusto": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -255672,13 +255672,13 @@
   "rarity": 0
  },
  "pizzeta nerea": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "pizzeta nerea 2 0": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -255978,13 +255978,13 @@
   "rarity": 0
  },
  "pizzeta para calentar con mozarella": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "pizzeta para calentar con muza y gusto": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -257808,7 +257808,7 @@
   "rarity": 0
  },
  "pizzeta xl solo muzzarella": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -257832,7 +257832,7 @@
   "rarity": 0
  },
  "pizzeta y faina": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "combos",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -257976,7 +257976,7 @@
   "rarity": 1
  },
  "pizzetas comun": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -258030,7 +258030,7 @@
   "rarity": 0
  },
  "pizzetas con muzzarella": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "italiana",
   "rarity": 0
@@ -258174,7 +258174,7 @@
   "rarity": 0
  },
  "pizzetas solo muzzarella": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -258210,7 +258210,7 @@
   "rarity": 0
  },
  "pizzetitas con muzzarella": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -258222,7 +258222,7 @@
   "rarity": 0
  },
  "pizzetta 1 gusto": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -259086,7 +259086,7 @@
   "rarity": 0
  },
  "pletzalaj": {
-  "dish": "Pletzale",
+  "dish": "Pletzalaj",
   "category": "panaderia",
   "cuisine": "internacional",
   "rarity": 2
@@ -262902,7 +262902,7 @@
   "rarity": 0
  },
  "pomelo paso de los toros": {
-  "dish": "Paso de los Toros pomelo",
+  "dish": "Pomelo Paso de los Toros",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -263004,7 +263004,7 @@
   "rarity": 0
  },
  "pomelo schweppes 600": {
-  "dish": "Schweppes pomelo",
+  "dish": "Schweppes Pomelo",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -263022,7 +263022,7 @@
   "rarity": 0
  },
  "pomelo schweppes sin azucar": {
-  "dish": "Refresco de pomelo zero",
+  "dish": "Refresco de pomelo cero",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -263040,7 +263040,7 @@
   "rarity": 0
  },
  "pomelo scweppes zero": {
-  "dish": "Schweppes pomelo zero",
+  "dish": "Pomelo Schweppes Zero",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -270066,13 +270066,13 @@
   "rarity": 0
  },
  "pre pizzeta c muzza": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "italiana",
   "rarity": 0
  },
  "pre pizzeta c muzza 28 diametro": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "italiana",
   "rarity": 0
@@ -270096,7 +270096,7 @@
   "rarity": 0
  },
  "precio por gusto pizzeta": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -270906,7 +270906,7 @@
   "rarity": 0
  },
  "promo 1 3 pizzetas con muzza": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -271242,13 +271242,13 @@
   "rarity": 0
  },
  "promo 1 pizzeta con muzzarella 2 faina": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "combos",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "promo 1 pizzeta con muzzarella de pizza comun 1 faina": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "combos",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -271638,7 +271638,7 @@
   "rarity": 0
  },
  "promo 2 1 pizzeta familiar 1faina porcion de pizza": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "combos",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -271716,7 +271716,7 @@
   "rarity": 0
  },
  "promo 2 2 pizzetas muzzarella": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -272610,7 +272610,7 @@
   "rarity": 0
  },
  "promo 2 pizzetas c muzza 3 f": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -272652,7 +272652,7 @@
   "rarity": 0
  },
  "promo 2 pizzetas familiares 2 gustos pepsi o pilsen": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "combos",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -274152,7 +274152,7 @@
   "rarity": 0
  },
  "promo 6 2 pizzetas muzzarellas grandes coca litro y medio faina de regalo": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "combos",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -279246,7 +279246,7 @@
   "rarity": 0
  },
  "promo pizzeta con muzzarella y 1 gusto a eleccion faina 2x1 bebida": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "combos",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -279282,7 +279282,7 @@
   "rarity": 0
  },
  "promo pizzeta de muzzarella": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -279336,13 +279336,13 @@
   "rarity": 0
  },
  "promo pizzeta muzza 3 faina": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "promo pizzeta muzzarella": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "combos",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -279366,7 +279366,7 @@
   "rarity": 0
  },
  "promo pizzeta muzzarella con un gusto": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -279450,7 +279450,7 @@
   "rarity": 0
  },
  "promo pizzetas de": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "italiana",
   "rarity": 0
@@ -281046,7 +281046,7 @@
   "rarity": 0
  },
  "promocion pizzeta muzzarella con dos gustos": {
-  "dish": "Pizzeta de muzzarella",
+  "dish": "Pizzeta",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -282180,7 +282180,7 @@
   "rarity": 0
  },
  "pulpa al plato": {
-  "dish": "Pulpa a la parrilla",
+  "dish": "Pulpón a la parrilla",
   "category": "carnes-y-parrilla",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -282192,7 +282192,7 @@
   "rarity": 1
  },
  "pulpa con guarnicion": {
-  "dish": "Pulpa a la parrilla",
+  "dish": "Pulpón a la parrilla",
   "category": "carnes-y-parrilla",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -282774,7 +282774,7 @@
   "rarity": 1
  },
  "putxe style doble": {
-  "dish": "Hamburguesa putxe",
+  "dish": "Hamburguesa puche",
   "category": "hamburguesas",
   "cuisine": "espanola",
   "rarity": 1
@@ -282876,7 +282876,7 @@
   "rarity": 0
  },
  "quarter to pound": {
-  "dish": "Hamburguesa quarter to pound",
+  "dish": "Hamburguesa Quarter",
   "category": "hamburguesas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -288066,7 +288066,7 @@
   "rarity": 1
  },
  "raviolones de puerro y muzza": {
-  "dish": "Raviolones de puerro y muzzarella",
+  "dish": "Raviolones de puerro con muzzarella",
   "category": "pastas",
   "cuisine": "italiana",
   "rarity": 1
@@ -288336,7 +288336,7 @@
   "rarity": 1
  },
  "raviolones puerro c muz": {
-  "dish": "Raviolones de puerro y muzzarella",
+  "dish": "Raviolones de puerro con muzzarella",
   "category": "pastas",
   "cuisine": "italiana",
   "rarity": 1
@@ -290100,7 +290100,7 @@
   "rarity": 0
  },
  "refresco paso de los toros pomelo zero": {
-  "dish": "Refresco de pomelo zero",
+  "dish": "Refresco Paso de los Toros pomelo zero",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -290274,13 +290274,13 @@
   "rarity": 0
  },
  "refresco pomelo schweppes zero": {
-  "dish": "Refresco de pomelo zero",
+  "dish": "Refresco de pomelo cero",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
  },
  "refresco pomelo zero schweppes x": {
-  "dish": "Refresco de pomelo zero",
+  "dish": "Refresco de pomelo cero",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -290382,7 +290382,7 @@
   "rarity": 0
  },
  "refresco schweppes sabor pomelo zero": {
-  "dish": "Refresco de pomelo zero",
+  "dish": "Refresco de pomelo cero",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -290430,7 +290430,7 @@
   "rarity": 0
  },
  "refresco schweppes zero sabor pomelo": {
-  "dish": "Refresco de pomelo zero",
+  "dish": "Refresco de pomelo cero",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -292266,7 +292266,7 @@
   "rarity": 1
  },
  "risotto hongos del bosque": {
-  "dish": "Risotto de hongos del bosque",
+  "dish": "Risotto del bosque",
   "category": "pastas",
   "cuisine": "italiana",
   "rarity": 1
@@ -300702,7 +300702,7 @@
   "rarity": 0
  },
  "sandwich caliente caribean": {
-  "dish": "Sándwich caliente de piña y jamón",
+  "dish": "Sándwich caliente de jamón y ananá",
   "category": "sandwiches",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -307326,13 +307326,13 @@
   "rarity": 0
  },
  "scheweppes pomelo zero": {
-  "dish": "Schweppes pomelo zero",
+  "dish": "Schweppes Pomelo Zero",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
  },
  "scheweppes pomelo zero 500": {
-  "dish": "Schweppes pomelo zero",
+  "dish": "Schweppes Pomelo Zero",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -307638,7 +307638,7 @@
   "rarity": 0
  },
  "schweppes sabor pomelo zero": {
-  "dish": "Refresco de pomelo zero",
+  "dish": "Refresco de pomelo cero",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -307692,7 +307692,7 @@
   "rarity": 0
  },
  "schweppes zero pomelo": {
-  "dish": "Refresco de pomelo zero",
+  "dish": "Refresco de pomelo cero",
   "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
@@ -307956,7 +307956,7 @@
   "rarity": 1
  },
  "scon de rucula y bondiola": {
-  "dish": "Scone de rúcula y bondiola",
+  "dish": "Scone salado de bondiola y rúcula",
   "category": "panaderia",
   "cuisine": "internacional",
   "rarity": 1
@@ -308220,7 +308220,7 @@
   "rarity": 1
  },
  "scone relleno de mortadela": {
-  "dish": "Scone relleno de mortadela",
+  "dish": "Scone salado de mortadela",
   "category": "panaderia",
   "cuisine": "internacional",
   "rarity": 1
@@ -308964,7 +308964,7 @@
   "rarity": 1
  },
  "serranitos": {
-  "dish": "Sándwich serranito",
+  "dish": "Serranito de carne",
   "category": "sandwiches",
   "cuisine": "espanola",
   "rarity": 1
@@ -315384,7 +315384,7 @@
   "rarity": 1
  },
  "spaghettis al wok pan postre": {
-  "dish": "Spaghettis al wok",
+  "dish": "Spaghetti salteados",
   "category": "wok-y-salteados",
   "cuisine": "china",
   "rarity": 1
@@ -316056,7 +316056,7 @@
   "rarity": 0
  },
  "spring roll": {
-  "dish": "Spring roll",
+  "dish": "Rollitos primavera de vegetales",
   "category": "wok-y-salteados",
   "cuisine": "china",
   "rarity": 1
@@ -320112,7 +320112,7 @@
   "rarity": 1
  },
  "suspiro": {
-  "dish": "Suspiro",
+  "dish": "Suspiro de merengue",
   "category": "postres",
   "cuisine": "uruguaya",
   "rarity": 1
@@ -323610,7 +323610,7 @@
   "rarity": 1
  },
  "tallarines al wok con verduras": {
-  "dish": "Tallarines al wok con verduras",
+  "dish": "Tallarines salteados con verduras",
   "category": "wok-y-salteados",
   "cuisine": "china",
   "rarity": 1
@@ -335904,7 +335904,7 @@
   "rarity": 2
  },
  "torta pascualina": {
-  "dish": "Torta pascualina",
+  "dish": "Tarta pascualina",
   "category": "tartas-y-tortillas",
   "cuisine": "italiana",
   "rarity": 1
@@ -340332,7 +340332,7 @@
   "rarity": 0
  },
  "tostado pan de campo de masa madre": {
-  "dish": "Tostado de pan de campo",
+  "dish": "Tostado de campo",
   "category": "sandwiches",
   "cuisine": "internacional",
   "rarity": 0
@@ -341838,7 +341838,7 @@
   "rarity": 1
  },
  "triangulo frio": {
-  "dish": "Triángulo de jamón y queso",
+  "dish": "Triángulos de miga de jamón y queso",
   "category": "sandwiches",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -341850,7 +341850,7 @@
   "rarity": 0
  },
  "triangulo olimpico": {
-  "dish": "Triángulo olímpico",
+  "dish": "Triángulos de miga olímpicos",
   "category": "sandwiches",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -344088,7 +344088,7 @@
   "rarity": 0
  },
  "up 1 5": {
-  "dish": "Gaseosa 7up",
+  "dish": "Gaseosa 7 Up",
   "category": "bebidas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -345810,7 +345810,7 @@
   "rarity": 1
  },
  "veggie hot": {
-  "dish": "Hot roll veggie",
+  "dish": "Hot roll vegetariano",
   "category": "sushi",
   "cuisine": "japonesa",
   "rarity": 1
@@ -346038,7 +346038,7 @@
   "rarity": 1
  },
  "veggie wok": {
-  "dish": "Veggie wok",
+  "dish": "Wok de vegetales",
   "category": "wok-y-salteados",
   "cuisine": "china",
   "rarity": 1
@@ -350460,7 +350460,7 @@
   "rarity": 1
  },
  "wok vegetariano": {
-  "dish": "Wok vegetariano",
+  "dish": "Wok de vegetales",
   "category": "wok-y-salteados",
   "cuisine": "china",
   "rarity": 1
@@ -354138,7 +354138,7 @@
   "rarity": 0
  },
  "zillertall litro": {
-  "dish": "Cerveza Zillertal 1 L",
+  "dish": "Cerveza Zillertal 1 litro",
   "category": "bebidas-alcoholicas",
   "cuisine": "internacional",
   "rarity": 0

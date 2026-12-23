@@ -9675,6 +9675,12 @@
    "rarity": 0,
    "drinkType": "cafe"
   },
+  "cafe-moca": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "cafe"
+  },
   "cafe-moca-chocolate-belga": {
    "category": "bebidas",
    "cuisine": "internacional",
@@ -16965,6 +16971,11 @@
   "cookie-de-crema-kinder": {
    "category": "postres",
    "cuisine": "internacional",
+   "rarity": 1
+  },
+  "cookie-de-crumble": {
+   "category": "postres",
+   "cuisine": "estadounidense",
    "rarity": 1
   },
   "cookie-de-datiles-avena-y-damasco": {
@@ -29001,6 +29012,11 @@
    "rarity": 0
   },
   "frankfurter-la-pasiva": {
+   "category": "sandwiches",
+   "cuisine": "estadounidense",
+   "rarity": 0
+  },
+  "frankfurter-panceta-y-mozzarella": {
    "category": "sandwiches",
    "cuisine": "estadounidense",
    "rarity": 0
@@ -46294,6 +46310,11 @@
    "cuisine": "uruguaya",
    "rarity": 0
   },
+  "milanesa-con-jamon-y-queso": {
+   "category": "milanesas",
+   "cuisine": "uruguaya",
+   "rarity": 0
+  },
   "milanesa-con-limon": {
    "category": "milanesas",
    "cuisine": "uruguaya",
@@ -46363,6 +46384,11 @@
    "category": "milanesas",
    "cuisine": "uruguaya",
    "rarity": 0
+  },
+  "milanesa-con-palta-y-huevo-frito": {
+   "category": "milanesas",
+   "cuisine": "uruguaya",
+   "rarity": 1
   },
   "milanesa-con-palta-y-muzzarella": {
    "category": "milanesas",
@@ -62567,6 +62593,11 @@
    "cuisine": "uruguaya",
    "rarity": 0
   },
+  "pizza-muzzarella-con-gusto": {
+   "category": "pizzas",
+   "cuisine": "uruguaya",
+   "rarity": 0
+  },
   "pizza-muzzarella-con-hongos": {
    "category": "pizzas",
    "cuisine": "italiana",
@@ -67055,6 +67086,12 @@
    "rarity": 0,
    "drinkType": "gaseosas"
   },
+  "pomelo-paso-de-los-toros": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
   "pomelo-paso-de-los-toros-light": {
    "category": "bebidas",
    "cuisine": "internacional",
@@ -69757,6 +69794,11 @@
    "cuisine": "italiana",
    "rarity": 1
   },
+  "raviolones-de-puerro-con-muzzarella": {
+   "category": "pastas",
+   "cuisine": "italiana",
+   "rarity": 1
+  },
   "raviolones-de-puerro-y-muzzarella": {
    "category": "pastas",
    "cuisine": "italiana",
@@ -70136,6 +70178,12 @@
    "drinkType": "gaseosas"
   },
   "refresco-de-pomelo": {
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0,
+   "drinkType": "gaseosas"
+  },
+  "refresco-de-pomelo-cero": {
    "category": "bebidas",
    "cuisine": "internacional",
    "rarity": 0,
@@ -73365,6 +73413,11 @@
    "rarity": 1
   },
   "rolls-grillados": {
+   "category": "sushi",
+   "cuisine": "japonesa",
+   "rarity": 1
+  },
+  "rolls-makis": {
    "category": "sushi",
    "cuisine": "japonesa",
    "rarity": 1
@@ -95433,6 +95486,12 @@
    "cuisine": "argentina",
    "rarity": 0
   },
+  "medio metro de milanesa": {
+   "dish": "Milanesa",
+   "category": "milanesas",
+   "cuisine": "uruguaya",
+   "rarity": 0
+  },
   "medio metro de pizza salsa": {
    "dish": "Pizza solo salsa",
    "category": "pizzas",
@@ -99725,6 +99784,12 @@
   },
   "refresco limol sabor lima": {
    "dish": "Refresco Limol sabor lima",
+   "category": "bebidas",
+   "cuisine": "internacional",
+   "rarity": 0
+  },
+  "refresco paso de los toros pomelo zero": {
+   "dish": "Refresco Paso de los Toros pomelo zero",
    "category": "bebidas",
    "cuisine": "internacional",
    "rarity": 0
