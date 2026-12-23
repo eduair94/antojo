@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { ExternalLink, Star } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { cache, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { TrackLink } from '@/components/analytics/track-link';
 import { ChangeList } from '@/components/dish/change-list';
 import { PhotoStrip } from '@/components/dish/photo-strip';
@@ -16,9 +16,10 @@ import { ClientReviews } from '@/components/vendor/client-reviews';
 import { HeadlinePhone } from '@/components/vendor/direct-order';
 import { HOURS_ID, HowToOrder } from '@/components/vendor/how-to-order';
 import { MenuBrowser } from '@/components/vendor/menu-browser';
-import { CatalogError, fullMenu, vendor, vendorPriceChanges, type VendorDetail } from '@/lib/catalog';
+import { branchReads, loadVendor } from '@/lib/branch-reads';
+import type { VendorDetail } from '@/lib/catalog';
 import { directOrder, phoneSearch } from '@/lib/contacts';
-import { attempt, comparableChanges } from '@/lib/data';
+import { comparableChanges } from '@/lib/data';
 import { appHandover, deliveryArea, googleHandover } from '@/lib/delivery';
 import { cityName, count, seen, weekdays } from '@/lib/format';
 import { keepLastGood } from '@/lib/keep-last-good';
@@ -38,17 +39,6 @@ export function generateStaticParams() {
 }
 
 type Params = Promise<{ id: string }>;
-
-/** The vendor, or null when the catalog does not know it. Other errors propagate to the error page. */
-const loadVendor = cache(async (id: string): Promise<VendorDetail | null> => {
-  if (!/^[\w-]{1,40}$/.test(id)) return null;
-  try {
-    return await vendor(id);
-  } catch (error) {
-    if (error instanceof CatalogError && (error.status === 404 || error.status === 400)) return null;
-    throw error;
-  }
-});
 
 function place(detail: VendorDetail): string {
   const parts = [detail.address?.street, detail.address?.locality, cityName(detail.city)].filter((part): part is string => Boolean(part));
@@ -77,16 +67,13 @@ function Fact({ label, id, children }: { label: string; id?: string; children: R
 }
 
 export default async function VendorPage({ params }: { params: Params }) {
-  const detail = await loadVendor((await params).id);
-  if (!detail) notFound();
+  const found = await branchReads((await params).id);
+  if (!found) notFound();
+  const { detail, menu, changes } = found;
 
   const google = detail.googlePlace ?? null;
-  const [menu, changes, own] = await Promise.all([
-    attempt(() => fullMenu(detail.id)),
-    attempt(() => vendorPriceChanges(detail.id, { kind: 'price', limit: 100 })),
-    // The same place's own menu (its website), when it publishes one: one read, only for those branches.
-    google?.menuItems ? ownMenuOf(google) : null,
-  ]);
+  // The same place's own menu (its website), when it publishes one: one read, only for those branches.
+  const own = google?.menuItems ? await ownMenuOf(google) : null;
   keepLastGood(menu);
   const priced = menu.ok ? menu.value.items.filter((item) => item.price != null) : [];
   const sections = bySection(priced, own ? (item) => ownPriceOf(own.prices, item) : undefined);
