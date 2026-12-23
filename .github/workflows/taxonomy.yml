@@ -57,7 +57,8 @@ jobs:
       - name: Save the dishes
         id: dishes
         if: steps.secrets.outputs.ready == 'true'
-        run: bash scripts/taxonomy/commit.sh "chore(taxonomy): refresh of the dishes"
+        run: >-
+          bash scripts/taxonomy/commit.sh "chore(taxonomy): refresh of the dishes"
       - name: Photos
         if: steps.secrets.outputs.ready == 'true'
         # Photos read before a failure or the time limit are kept; the next run goes on from there.
@@ -69,7 +70,8 @@ jobs:
       - name: Save the photos
         id: photos
         if: steps.secrets.outputs.ready == 'true'
-        run: bash scripts/taxonomy/commit.sh "chore(taxonomy): new photos looked at"
+        run: >-
+          bash scripts/taxonomy/commit.sh "chore(taxonomy): new photos looked at"
       - name: Deploy
         if: "!cancelled() && (steps.dishes.outputs.pushed == 'true' || steps.photos.outputs.pushed == 'true')"
         run: gh workflow run ci.yml --ref main
