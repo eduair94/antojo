@@ -44,7 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-dvh pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
         {/*
           Cards or list (lib/view-mode.ts): runs before anything below it is parsed, so cached pages paint
-          in the visitor's view. First in <body>, not in <head>: AdSense inserts its scripts into <head>
+          in the visitor's view. First in <body>, not in <head>: scripts of others may land in <head>
           before hydration, and React would then find them where this one was.
         */}
         <script dangerouslySetInnerHTML={{ __html: VIEW_BOOT_SCRIPT }} />
