@@ -6,6 +6,7 @@ import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from '@/com
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { track } from '@/lib/analytics';
+import { useOverlayBack } from '@/lib/use-overlay-back';
 import { cn } from '@/lib/utils';
 
 export interface GalleryPhoto {
@@ -31,7 +32,7 @@ const GalleryContext = createContext<GalleryContextValue | null>(null);
  * Holds a set of photos and the lightbox that shows them one by one.
  * Thumbnails anywhere inside (server-rendered lists included) open it at
  * their own index through <GalleryThumb>. Swipe, arrow keys and the buttons
- * move between photos; Escape closes.
+ * move between photos; Escape and the browser's Back close.
  */
 export function GalleryRoot({ photos, label, context, children }: { photos: GalleryPhoto[]; label: string; context: string; children: ReactNode }) {
   const [index, setIndex] = useState<number | null>(null);
@@ -83,6 +84,7 @@ function isNear(index: number, current: number, total: number): boolean {
 function Lightbox({ photos, label, context, start, onClose }: { photos: GalleryPhoto[]; label: string; context: string; start: number | null; onClose: () => void }) {
   const [api, setApi] = useState<CarouselApi>();
   const [current, setCurrent] = useState(start ?? 0);
+  useOverlayBack(start != null, onClose);
 
   useEffect(() => {
     if (!api || start == null) return;
