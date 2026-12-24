@@ -9,6 +9,7 @@ import { placeFacets, searchPlaces } from '@/lib/catalog';
 import { attempt } from '@/lib/data';
 import { cityName, count } from '@/lib/format';
 import { directoryHref, directoryQuery, kindInfo, parseDirectorySearch, type DirectorySearch } from '@/lib/places';
+import { pageMetadata } from '@/lib/seo';
 
 const PAGE_SIZE = 30;
 
@@ -26,14 +27,13 @@ function filtered(search: DirectorySearch): boolean {
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Params> }): Promise<Metadata> {
   const search = parseDirectorySearch(await searchParams);
-  return {
-    title: filtered(search) ? title(search) : 'Restaurantes de Uruguay, estén o no en apps de delivery',
-    description:
-      'Todos los restaurantes, parrillas, pizzerías, cafeterías, bares y heladerías de Uruguay que figuran en Google Maps, también los que no están en apps de delivery: teléfono, horario, dirección y puntaje.',
-    alternates: { canonical: '/restaurantes' },
+  return pageMetadata({
+    title: filtered(search) ? title(search) : 'Restaurantes de Uruguay: teléfono, horario y menú',
+    description: 'Restaurantes, parrillas, pizzerías, cafeterías, bares y heladerías de todo Uruguay, estén o no en apps de delivery: teléfono, horario, dirección y puntaje.',
+    path: '/restaurantes',
     // Filtered lists are endless combinations; the city pages are the indexable version.
-    robots: filtered(search) ? { index: false, follow: true } : undefined,
-  };
+    index: !filtered(search),
+  });
 }
 
 export default async function PlacesPage({ searchParams }: { searchParams: Promise<Params> }) {

@@ -26,12 +26,13 @@ import { bySection } from '@/lib/menu';
 import { menuPhotos } from '@/lib/menu-photos';
 import { ownMenuOf } from '@/lib/own-menus';
 import { menuSavings, ownPriceOf } from '@/lib/own-price';
-import { weeklyHours } from '@/lib/opening';
-import { hoursRows, placePath } from '@/lib/places';
+import { openingSpec, weeklyHours } from '@/lib/opening';
+import { hoursRows, placePath, ratingText } from '@/lib/places';
 import { absolute } from '@/lib/site';
 import { AdSlot } from '@/components/ads/ad-slot';
 import { PlacingLinks } from '@/components/tops/placing-links';
 import { placings } from '@/lib/tops';
+import { describe, fitTitle, pageMetadata } from '@/lib/seo';
 
 export const revalidate = 1800;
 
@@ -50,12 +51,18 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const detail = await loadVendor((await params).id);
   if (!detail) return {};
   const name = detail.name ?? 'Local';
-  return {
-    title: `${name}: carta y precios`,
-    description: `Carta con precios de ${name}${detail.city ? ` en ${cityName(detail.city)}` : ''}: ${count(detail.menuProducts)} productos, horarios y cambios de precio.`,
-    alternates: { canonical: `/local/${detail.id}` },
-    robots: detail.menuProducts > 0 ? undefined : { index: false, follow: true },
-  };
+  const city = cityName(detail.city);
+  const rating = ratingText(detail.googlePlace?.rating ?? null, detail.googlePlace?.ratingCount ?? null);
+  return pageMetadata({
+    title: fitTitle(...(city ? [`${name} (${city}): carta con precios`] : []), `${name}: carta con precios`, `${name}: carta`, name),
+    description: describe(
+      `Carta de ${name}${city ? `, ${[detail.address?.street, city].filter(Boolean).join(', ')}` : ''}: ${count(detail.menuProducts)} productos con precio.`,
+      rating && `Puntaje ${rating} en Google Maps.`,
+      'Teléfono, horario y cambios de precio.',
+    ),
+    path: `/local/${detail.id}`,
+    index: detail.menuProducts > 0,
+  });
 }
 
 export default async function VendorPage({ params }: { params: Params }) {
@@ -108,16 +115,16 @@ export default async function VendorPage({ params }: { params: Params }) {
           '@type': 'Restaurant',
           name,
           url: absolute(path),
-          ...(detail.logo ? { image: detail.logo } : {}),
+          ...(detail.logo ? { logo: detail.logo } : {}),
+          ...(photos.length || detail.logo ? { image: photos.length ? photos.slice(0, 3).map((photo) => photo.src) : detail.logo } : {}),
           ...(telephone ? { telephone } : {}),
           ...(detail.cuisines.length ? { servesCuisine: detail.cuisines } : {}),
           ...(address
             ? { address: { '@type': 'PostalAddress', streetAddress: detail.address?.street ?? undefined, addressLocality: cityName(detail.city), addressCountry: 'UY' } }
             : {}),
           ...(detail.lat != null && detail.lng != null ? { geo: { '@type': 'GeoCoordinates', latitude: detail.lat, longitude: detail.lng } } : {}),
-          ...(hours.length
-            ? { openingHoursSpecification: hours.map((slot) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: slot.days, opens: slot.opens, closes: slot.closes })) }
-            : {}),
+          ...openingSpec(weeklyHours(detail.openingHours, google?.openingHours)?.intervals ?? []),
+          hasMenu: absolute(path),
         }}
       />
 

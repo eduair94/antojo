@@ -3,19 +3,19 @@ import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { ChipList } from '@/components/layout/chip-list';
-import { JsonLd } from '@/components/layout/json-ld';
 import { Notice, PageHeader, SectionHeading } from '@/components/layout/page-header';
 import { DishPrices } from '@/components/place/dish-prices';
 import { PlaceList } from '@/components/place/place-list';
 import { Button } from '@/components/ui/button';
 import { searchPlaces } from '@/lib/catalog';
-import { cityPlaces, type CityPlaces } from '@/lib/city-places';
+import { cityKind } from '@/lib/city-places';
 import { attempt, dishSummary } from '@/lib/data';
 import { getDish } from '@/lib/dish';
 import { count } from '@/lib/format';
 import { keepLastGood } from '@/lib/keep-last-good';
-import { directoryHref, kindBySlug, kindChipHref, kindInfo, kindPath, MIN_KIND_PLACES, placePath, type KindInfo } from '@/lib/places';
-import { absolute } from '@/lib/site';
+import { directoryHref, kindChipHref, kindInfo, kindPath, MIN_KIND_PLACES, placePath } from '@/lib/places';
+import { describe, fitTitle, pageMetadata } from '@/lib/seo';
+import { ItemListLd } from '@/components/layout/item-list-ld';
 
 export const revalidate = 1800;
 
@@ -28,26 +28,26 @@ type Params = Promise<{ ciudad: string; tipo: string }>;
 /** Places listed on the page; the filtered directory has the rest. */
 const LISTED = 50;
 
-/** The city, the kind and how many places of it there are, or null when there is none. */
-async function resolve(params: Params): Promise<{ slug: string; city: CityPlaces; kind: KindInfo; total: number } | null> {
+const resolve = async (params: Params) => {
   const { ciudad, tipo } = await params;
-  const kind = kindBySlug(tipo);
-  const city = kind ? await cityPlaces(ciudad) : null;
-  const total = city?.facets.kinds.find((row) => row.kind === kind?.kind)?.places ?? 0;
-  return kind && city && total > 0 ? { slug: ciudad, city, kind, total } : null;
-}
+  return cityKind(ciudad, tipo);
+};
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const found = await resolve(params);
   if (!found) return {};
   const { slug, city, kind, total } = found;
-  const heading = kind.heading ?? kind.label;
-  return {
-    title: `${heading} en ${city.name}: ${count(total)} ${total === 1 ? 'lugar' : 'lugares'} con puntaje y teléfono`,
-    description: `${heading}${kind.also ? ` y ${kind.also}` : ''} en ${city.name}, de mejor a peor puntaje en Google Maps, con dirección, teléfono, horario y cómo pedirles. También los que no están en apps de delivery.`,
-    alternates: { canonical: kindPath(slug, kind.kind) },
-    robots: total >= MIN_KIND_PLACES ? undefined : { index: false, follow: true },
-  };
+  const heading = `${kind.heading ?? kind.label} en ${city.name}`;
+  const places = `${count(total)} ${total === 1 ? 'lugar' : 'lugares'}`;
+  return pageMetadata({
+    title: fitTitle(`${heading}: ${places} con puntaje y teléfono`, `${heading}: ${places} con teléfono`, `${heading}: ${places}`, heading),
+    description: describe(
+      `${kind.heading ?? kind.label}${kind.also ? ` y ${kind.also}` : ''} en ${city.name}, de mejor a peor puntaje, con dirección, teléfono, horario y cómo pedirles.`,
+      'También los que no están en apps.',
+    ),
+    path: kindPath(slug, kind.kind),
+    index: total >= MIN_KIND_PLACES,
+  });
 }
 
 /** One kind of place in one city ("Parrillas en Montevideo"): the best rated, what their dishes cost there, and the city's other kinds. */
@@ -79,17 +79,7 @@ export default async function CityKindPage({ params }: { params: Params }) {
           { name: kind.label, href: path },
         ]}
       />
-      {places.length > 0 ? (
-        <JsonLd
-          data={{
-            '@context': 'https://schema.org',
-            '@type': 'ItemList',
-            name: `${heading} en ${city.name}`,
-            numberOfItems: places.length,
-            itemListElement: places.map((place, index) => ({ '@type': 'ListItem', position: index + 1, name: place.name, url: absolute(placePath(place)) })),
-          }}
-        />
-      ) : null}
+      <ItemListLd name={`${heading} en ${city.name}`} path={path} items={places.map((place) => ({ name: place.name, path: placePath(place) }))} />
       <PageHeader
         title={`${heading} en ${city.name}`}
         lede={`${heading}${kind.also ? ` y ${kind.also}` : ''} de ${city.name} según Google Maps: ${count(total)} ${total === 1 ? 'lugar' : 'lugares'}. Abrí uno para ver su teléfono, su horario y cómo pedirle; si tiene carta, con precios.`}

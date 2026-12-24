@@ -3,12 +3,13 @@ import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { PageHeader, SectionHeading } from '@/components/layout/page-header';
 import { FEEDBACK_HASH, FEEDBACK_HEADING } from '@/lib/feedback';
 import { SITE } from '@/lib/site';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Privacidad y anuncios',
   description: `Qué datos guarda ${SITE.name}, qué miden las estadísticas y cómo funcionan los anuncios de Google en el sitio.`,
-  alternates: { canonical: '/privacidad' },
-};
+  path: '/privacidad',
+});
 
 const LINK = 'font-medium text-primary underline underline-offset-4 hover:text-primary/80';
 

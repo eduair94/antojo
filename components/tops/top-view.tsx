@@ -18,6 +18,7 @@ import { allTops, topPath, topsUpdated, type Top } from '@/lib/tops';
 import { brandLines, foodLines } from '@/lib/tops/live';
 import type { BroadList, TopList, TopView as View } from '@/lib/tops/schema';
 import { broadText, listText } from '@/lib/tops/text';
+import { describe, fitTitle, pageMetadata } from '@/lib/seo';
 
 /** Cards that read the place's menu: the rest link to it. Every one is up to four requests to the catalog. */
 const WITH_MENU = 30;
@@ -37,12 +38,12 @@ export function topMetadata(top: Top | undefined, view: View): Metadata {
   const shown = top && ranking(top, view);
   if (!top || !shown) return {};
   const first = shown.entries.slice(0, 3).map(({ name }) => name);
-  return {
-    title: shown.title,
-    description: `${first.join(', ')} y más: ${shown.counted}, en una tier list con precios de su carta.`,
-    alternates: { canonical: topPath(top, { view }) },
-    openGraph: top.dish ? { images: [{ url: `/platos/${top.dish}.webp`, alt: top.name }] } : undefined,
-  };
+  const uruguay = `${top.title} de Uruguay`;
+  return pageMetadata({
+    title: view === 'gente' ? fitTitle(`${uruguay} según la gente`, uruguay, top.title) : fitTitle(shown.title, `${uruguay}: todas las fuentes`, `${top.title}: todas las fuentes`),
+    description: describe(`${first.join(', ')} y más: ${shown.counted}.`, 'En una tier list, con precios de su carta.'),
+    path: topPath(top, { view }),
+  });
 }
 
 /** The page of a ranking, in either of its views (app/tops/[comida]). */

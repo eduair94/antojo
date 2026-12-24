@@ -184,3 +184,23 @@ export function openStatus(hours: WeeklyHours | null, now: Date): OpenStatus {
   const ahead = next.start - minute;
   return { state: 'closed', opens: { when: when(minute, ahead), time: clock(next.start), minutesUntil: ahead } };
 }
+
+/** Week spans as schema.org hours, one row per day and span; {} when there are none. A span past midnight belongs to the day it opens. */
+export function openingSpec(intervals: readonly Interval[]): { openingHoursSpecification?: { '@type': string; dayOfWeek: string; opens: string; closes: string }[] } {
+  const rows = intervals.flatMap(({ start, end }) => {
+    const row = (day: number, opens: string, closes: string) => ({
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ENGLISH[day % 7].replace(/^./, (letter) => letter.toUpperCase()),
+      opens,
+      closes,
+    });
+    const first = Math.floor(start / DAY);
+    // Spans of a day or more are days open around the clock joined together: "00:00 to 23:59" says that.
+    if (end - start < DAY) return [row(first, clock(start), clock(end))];
+    return Array.from({ length: Math.ceil(end / DAY) - first }, (_, index) => {
+      const day = first + index;
+      return row(day, clock(Math.max(start, day * DAY)), end >= (day + 1) * DAY ? '23:59' : clock(end));
+    });
+  });
+  return rows.length ? { openingHoursSpecification: rows } : {};
+}

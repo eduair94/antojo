@@ -5,14 +5,15 @@ import { Notice, PageHeader, SectionHeading } from '@/components/layout/page-hea
 import { priceChanges } from '@/lib/catalog';
 import { attempt, comparableChanges } from '@/lib/data';
 import { keepLastGood } from '@/lib/keep-last-good';
+import { pageMetadata } from '@/lib/seo';
 
 export const revalidate = 1800;
 
-export const metadata: Metadata = {
-  title: 'Subas y bajas de precio en las cartas',
-  description: 'Qué platos subieron o bajaron de precio en las cartas de restaurantes de Uruguay, con el precio anterior, el nuevo, las fechas de cada lectura y dónde.',
-  alternates: { canonical: '/subas' },
-};
+export const metadata: Metadata = pageMetadata({
+  title: 'Subas de precio en restaurantes de Uruguay',
+  description: 'Qué platos subieron o bajaron en las cartas de restaurantes de Uruguay: el precio anterior, el nuevo, la fecha de cada lectura y en qué local.',
+  path: '/subas',
+});
 
 const SHOWN = 30;
 /** The newest changes, read in a few pages: enough to rank without asking for the whole history. */

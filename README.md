@@ -75,7 +75,7 @@ app/                 routes: /, /buscar, /platos, /tops, /tops/[comida] (and its
                      /plato/[slug], /plato/[slug]/[zona], /bebida/[slug], /local/[id], /barrios, /barrio/[slug],
                      /ciudad/[slug], /restaurantes, /restaurantes/[ciudad], /restaurantes/[ciudad]/[tipo],
                      /restaurante/[slug], /mapa, /subas, /analiticas, /negocios, /desarrolladores, /llms.txt, /llms-full.txt, /sugerencias.json, /api/direcciones,
-                     /api/feedback
+                     /api/feedback, /og/<page path>.jpg (the share card of each page), /manifest.webmanifest
 components/ui        shadcn primitives (generated; edit only to change the design system)
 components/layout    header, nav (desktop, mobile sheet, bottom tab bar), the phone chrome that leaves on scroll, footer,
                      breadcrumbs, page headers, chip lists, JSON-LD
@@ -93,7 +93,9 @@ components/analytics analytics loader, page views, tracked links
 components/developers copyable snippets of /desarrolladores
 components/insights  charts of /analiticas (bar lists, ranges, diverging bars, heat tables; server-rendered HTML, no chart library) and its sections
 lib/                 catalog client (server-only), dish model, search URL model, dish list filters, addresses, geocoding,
-                     data helpers, taxonomy reader, formatting, locations, analytics events
+                     data helpers, taxonomy reader, formatting, locations, analytics events, page metadata (seo.ts)
+lib/og               share cards: what each page's card says (cards.ts) and how it is painted (draw.tsx)
+assets/og            backdrop and fonts of the share cards
 scripts/taxonomy     catalog dump → classify → consolidate → review → index → describe
 scripts/tops         people's opinions → rankings: reddit → extract → catalog → resolve → build
 data/tops            tops.json: two rankings per food, by what people say and by every source (counts and links to the sources, never who said what)

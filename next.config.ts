@@ -27,7 +27,12 @@ const config: NextConfig = {
       './data/app-only.json',
       './data/tops/tops.json',
     ],
+    // The share cards' backdrop and fonts (lib/og/draw.tsx), and the native library sharp loads at run time, which the tracer does not see.
+    '/og/**': ['./assets/og/*', './node_modules/@img/**/*'],
   },
+  // The deploy copies public/ whole next to the server (deploy/box13/antojo-deploy-gate). A traced file would create
+  // that folder first, and the copy would land inside it: every static file of the site would answer 404.
+  outputFileTracingExcludes: { '/**': ['./public/**/*'] },
   // The site moved from digitalshopuy.com; old links keep working.
   async redirects() {
     return [

@@ -26,15 +26,15 @@ import {
 } from '@/lib/developers';
 import { count } from '@/lib/format';
 import { SITE } from '@/lib/site';
+import { pageMetadata } from '@/lib/seo';
 
 export const revalidate = 1800;
 
-export const metadata: Metadata = {
-  title: 'Para desarrolladores: API, MCP y skill de precios de comida',
-  description:
-    'Precios de las cartas de restaurantes de Uruguay en JSON: API REST sin clave, servidor MCP para Claude, ChatGPT y Cursor, y una skill para agentes de IA. Datos de PedidosYa y Google Maps.',
-  alternates: { canonical: '/desarrolladores' },
-};
+export const metadata: Metadata = pageMetadata({
+  title: 'API y MCP de precios de comida en Uruguay',
+  description: 'Precios de las cartas de restaurantes de Uruguay en JSON: API REST sin clave, servidor MCP para Claude, ChatGPT y Cursor, y una skill para agentes de IA.',
+  path: '/desarrolladores',
+});
 
 const JUMPS = [
   { href: '#mcp', label: 'Servidor MCP' },

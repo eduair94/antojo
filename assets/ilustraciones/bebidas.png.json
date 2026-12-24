@@ -1,0 +1,35 @@
+{
+  "saved": [
+    "assets/ilustraciones/bebidas.png"
+  ],
+  "command": "edit",
+  "model": "gpt-image-2.6-sunburst",
+  "size": "1280x992",
+  "quality": "medium",
+  "background": "transparent",
+  "format": "png",
+  "inputs": [
+    "assets/plates/dish-hero.png"
+  ],
+  "mask": null,
+  "markup": null,
+  "inputFidelity": null,
+  "prompt": "Paint a new illustration in exactly the same sign-painter style as the reference image: same brushwork, palette warmth, lighting, outline weight and viewing angle. Subject: A cheerful group of drinks: a cola glass with ice, a beer pint with foam, an orange juice, a glass of red wine and a mint cocktail. Appetizing and realistic in proportions, standing together as a small group, no plate needed. Centered with clear transparent margins on all sides, nothing cropped. Transparent background, a true cutout: no table, no backdrop, no text, no letters, no numbers, no labels, no logos, no brands, no hands, no people. Do not copy the milanesa from the reference; only its style.",
+  "revisedPrompt": null,
+  "usage": {
+    "input_tokens": 1407,
+    "input_tokens_details": {
+      "image_tokens": 1240,
+      "text_tokens": 167
+    },
+    "output_tokens": 1231,
+    "output_tokens_details": {
+      "image_tokens": 1231,
+      "text_tokens": 0
+    },
+    "total_tokens": 2638
+  },
+  "estimatedCostUsd": 0.0477,
+  "seconds": 23.9,
+  "createdAt": "2026-12-23T23:59:20.860Z"
+}

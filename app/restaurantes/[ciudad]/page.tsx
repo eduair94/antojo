@@ -11,7 +11,9 @@ import { cityPlaces } from '@/lib/city-places';
 import { attempt } from '@/lib/data';
 import { count } from '@/lib/format';
 import { keepLastGood } from '@/lib/keep-last-good';
-import { directoryHref, kindChipHref, kindInfo } from '@/lib/places';
+import { directoryHref, kindChipHref, kindInfo, placePath } from '@/lib/places';
+import { describe, fitTitle, pageMetadata } from '@/lib/seo';
+import { ItemListLd } from '@/components/layout/item-list-ld';
 
 export const revalidate = 1800;
 
@@ -22,13 +24,17 @@ export function generateStaticParams() {
 type Params = Promise<{ ciudad: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const city = await cityPlaces((await params).ciudad);
+  const slug = (await params).ciudad;
+  const city = await cityPlaces(slug);
   if (!city) return {};
-  return {
-    title: `Restaurantes en ${city.name}: dónde comer y cómo pedir`,
-    description: `Los ${count(city.facets.total)} restaurantes, parrillas, pizzerías, cafeterías y bares de ${city.name} en Google Maps, con teléfono, horario y puntaje. También los que no están en apps de delivery.`,
-    alternates: { canonical: `/restaurantes/${(await params).ciudad}` },
-  };
+  return pageMetadata({
+    title: fitTitle(`Restaurantes en ${city.name}: dónde comer y cómo pedir`, `Restaurantes en ${city.name}: dónde comer`, `Restaurantes en ${city.name}`),
+    description: describe(
+      `${count(city.facets.total)} restaurantes, parrillas, pizzerías, cafeterías y bares de ${city.name}, con teléfono, horario y puntaje.`,
+      'También los que no están en apps de delivery.',
+    ),
+    path: `/restaurantes/${slug}`,
+  });
 }
 
 export default async function CityPlacesPage({ params }: { params: Params }) {
@@ -54,6 +60,11 @@ export default async function CityPlacesPage({ params }: { params: Params }) {
           { name: 'Restaurantes', href: '/restaurantes' },
           { name, href: `/restaurantes/${slug}` },
         ]}
+      />
+      <ItemListLd
+        name={`Restaurantes en ${name}`}
+        path={`/restaurantes/${slug}`}
+        items={best.ok ? best.value.items.map((place) => ({ name: place.name, path: placePath(place) })) : []}
       />
       <PageHeader
         title={`Restaurantes en ${name}`}

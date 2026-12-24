@@ -6,11 +6,11 @@ import { ChipList } from '@/components/layout/chip-list';
 import { SectionHeading } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { dishOffers, dishRows } from '@/lib/data';
-import { dishShareImage, getDish, movedDishPath } from '@/lib/dish';
+import { getDish, movedDishPath } from '@/lib/dish';
 import { dishNumbers } from '@/lib/dish-places';
-import { count, price } from '@/lib/format';
 import { keepLastGood } from '@/lib/keep-last-good';
 import { montevideoBarrios, zoneBySlug, zoneLabel, zoneLocation, zonePath, zoneSlug } from '@/lib/location';
+import { dishInZoneMetadata } from '@/lib/dish-seo';
 
 export const revalidate = 1800;
 
@@ -38,18 +38,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const found = await resolve(params);
   if (!found) return {};
   const { dish, zone, offers, rows } = found;
-  const { places, from } = dishNumbers(offers.ok ? offers.value.summary : null, rows);
-  const image = dishShareImage(dish);
-  return {
-    title: `${dish.name} en ${zone.name}: dónde comer y precios`,
-    description:
-      places > 0
-        ? `${count(places)} ${places === 1 ? 'lugar vende' : 'lugares venden'} ${dish.name.toLowerCase()} en ${zoneLabel(zone)}, desde ${price(from)}. Ordenado por precio.`
-        : `Dónde comer ${dish.name.toLowerCase()} en ${zoneLabel(zone)}.`,
-    alternates: { canonical: `/plato/${dish.slug}/${zoneSlug(zone)}` },
-    robots: places >= MIN_PLACES ? undefined : { index: false, follow: true },
-    openGraph: image ? { images: [{ url: image.url, alt: image.alt }] } : undefined,
-  };
+  const numbers = dishNumbers(offers.ok ? offers.value.summary : null, rows);
+  return dishInZoneMetadata(dish, numbers, { name: zone.name, label: zoneLabel(zone), slug: zoneSlug(zone), isCity: zone.kind === 'city' }, numbers.places >= MIN_PLACES);
 }
 
 export default async function DishInZonePage({ params }: { params: Params }) {

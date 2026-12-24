@@ -8,17 +8,18 @@ import { Button } from '@/components/ui/button';
 import { allDishPages, type Dish } from '@/lib/dish';
 import { count } from '@/lib/format';
 import { CATEGORIES, CATEGORY_SLUGS, NON_DISH_CATEGORIES } from '@/lib/taxonomy/schema';
+import { pageMetadata } from '@/lib/seo';
 
 export const revalidate = 1800;
 
 const PER_CATEGORY = 8;
 
 export function generateMetadata(): Metadata {
-  return {
-    title: 'Todos los platos',
-    description: `Los ${count(allDishPages().length)} platos del directorio, de la milanesa al ramen: cuántos lugares los venden en Uruguay y su precio de mercado.`,
-    alternates: { canonical: '/platos' },
-  };
+  return pageMetadata({
+    title: 'Todos los platos de Uruguay y cuánto cuestan',
+    description: `Los ${count(allDishPages().length)} platos del directorio, de la milanesa al ramen: cuántos lugares los venden en Uruguay y su precio típico.`,
+    path: '/platos',
+  });
 }
 
 export default function DishesPage() {

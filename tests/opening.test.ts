@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appIntervals, googleIntervals, minuteOfWeek, openStatus, parseGoogleRange, weeklyHours } from '@/lib/opening';
+import { openingSpec, appIntervals, googleIntervals, minuteOfWeek, openStatus, parseGoogleRange, weeklyHours } from '@/lib/opening';
 
 const DAY = 1440;
 // 2026-12-17 is a Thursday; Uruguay is UTC-3 all year.
@@ -77,5 +77,23 @@ describe('openStatus', () => {
     expect(openStatus(always, at('2026-12-17T04:00:00'))).toEqual({ state: 'open', always: true });
     expect(openStatus(null, at('2026-12-17T04:00:00'))).toEqual({ state: 'unknown' });
     expect(openStatus(weeklyHours([], { lunes: ['12–3 p. m.'] }), at('2026-12-17T13:00:00'))).toMatchObject({ state: 'closed', opens: { when: 'el lunes' } });
+  });
+});
+
+describe('hours for search engines', () => {
+  const HOUR = 60;
+  const DAY = 24 * HOUR;
+
+  it('puts a span past midnight on the day it opens', () => {
+    expect(openingSpec([{ start: 6 * DAY + 20 * HOUR, end: 7 * DAY + HOUR }]).openingHoursSpecification).toEqual([
+      { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Sunday', opens: '20:00', closes: '01:00' },
+    ]);
+  });
+
+  it('says a place open around the clock day by day, and nothing without hours', () => {
+    const rows = openingSpec([{ start: 0, end: 7 * DAY }]).openingHoursSpecification;
+    expect(rows).toHaveLength(7);
+    expect(rows![0]).toMatchObject({ dayOfWeek: 'Monday', opens: '00:00', closes: '23:59' });
+    expect(openingSpec([])).toEqual({});
   });
 });
