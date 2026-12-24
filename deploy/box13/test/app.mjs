@@ -8,7 +8,7 @@ const VERSION = readFileSync(new URL('version.txt', import.meta.url), 'utf8').tr
 
 if (process.argv[2] === 'build') {
   if (VERSION === 'no-build') throw new Error('this version does not build');
-  mkdirSync('.next/standalone', { recursive: true });
+  mkdirSync('.next/standalone/.next', { recursive: true });
   mkdirSync('.next/static', { recursive: true });
   writeFileSync(`.next/static/${VERSION}.js`, `// ${VERSION}`);
   writeFileSync('.next/standalone/commit.txt', process.env.GIT_COMMIT);

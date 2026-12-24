@@ -7,6 +7,7 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 box=$(dirname "$here")
 origin=/srv/antojo-origin
+unset XDG_CONFIG_HOME
 export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.com GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.com
 
 step() { echo; echo "== $*"; }
