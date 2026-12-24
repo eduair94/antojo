@@ -83,6 +83,8 @@ async function main() {
     console.log(`@${handle}: ${listed.length} videos, ${saved} of ${fresh.length} new ones read`);
   });
   console.log(`${read} TikTok videos read now${silent.length ? `; no videos listed for ${silent.join(', ')}` : ''}`);
+  // One account may be empty; every one of them means yt-dlp cannot read TikTok here (it needs curl_cffi to pass for a browser).
+  if (silent.length === handles.length) throw new Error('TikTok listed no videos for any account');
 }
 
 main().catch((error) => {
