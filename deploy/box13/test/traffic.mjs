@@ -46,9 +46,9 @@ await Promise.all([
       await pause(5);
     }
   }),
-  // Started one second apart, so some are always half way when the release changes.
+  // Spread over the 30 s each one takes, so some have always just begun when the release changes.
   ...Array.from({ length: 12 }, async (_, i) => {
-    await pause(i * 1000);
+    await pause(i * 2500);
     while (running) await visit(SLOW);
   }),
 ]);

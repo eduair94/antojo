@@ -26,11 +26,11 @@ A deploy takes ~5 min. `taxonomy.yml` starts CI itself after its weekly commit (
 1. starts the new release in the slot that is not live, and waits until `/api/health` answers with the
    commit and the home page answers 200; then opens a few pages so that no visitor waits for a cold start;
 2. points `/etc/antojo/upstream.conf` at it and reloads the entrance: new requests go to the new release,
-   those under way finish on the old one (60 s at most);
+   those under way finish on the old one (60 s at most). An entrance that does not switch goes back to the old slot;
 3. stops the old slot and leaves only the live one enabled for a restart of the box.
 
-Scripts and styles of the release before stay available (`/opt/antojo/previous`), for pages opened, or kept
-by Cloudflare, before the deploy. For about a minute two copies run (up to 3 GB each).
+Scripts and styles of every release stay available for 30 days (`/opt/antojo/static`), for pages opened, or
+kept by Cloudflare, before a deploy. For about a minute two copies run (up to 3 GB each).
 
 `deploy/box13/test/run.sh` proves it on a disposable machine (`.github/workflows/deploy-test.yml`, on every
 change to this folder): visitors ask without a pause through good, broken and unbuildable releases and a
@@ -39,18 +39,18 @@ slot, a restart of the box, of `antojo-front` or of `cloudflared-antojo`.
 
 ## On the box (read-only for people; changes only through CI)
 
-| What            | Where                                                                                                                                                 |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Site            | `antojo@3422` or `antojo@3423` (Node 26, `server.js`, 127.0.0.1, user `antojo`, MemoryMax 3G)                                                         |
-| Entrance        | `antojo-front.service` (nginx, 127.0.0.1:3424, `/etc/antojo/nginx.conf`); `/etc/antojo/upstream.conf` says which slot is live                         |
-| Live release    | `/opt/antojo/current` → `/opt/antojo/releases/<sha>/.next/standalone`                                                                                 |
-| Build log       | `/opt/antojo/releases/<sha>.build.log`                                                                                                                |
-| Deploy log      | `/var/log/antojo-deploy.log`                                                                                                                          |
-| Settings        | `/etc/antojo/production-<slot>.env` (copy of `deploy/box13/production.env`), `/etc/antojo/secrets.env` (from the repository secret)                   |
-| Public entrance | tunnel `antojo-box13` (remotely managed: routes in Cloudflare), connector `cloudflared-antojo.service`, token in `/etc/cloudflared/antojo-tunnel.env` |
-| Feedback        | `/opt/antojo/feedback/feedback.jsonl` (one JSON line per "¿Algo para mejorar?" message; outside the releases, kept across deploys)                    |
-| Last answers    | `/opt/antojo/catalog-answers` (`lib/answer-store.ts`: shown when the catalog does not answer; at most 400 MB, 7 days old; safe to delete)             |
-| Mail relay      | `127.0.0.1:2525` = `shop-smtp-tunnel.service` (shop-search-engine's autossh to Postfix on 104), used without login for the feedback notices           |
+| What            | Where                                                                                                                                                                                          |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Site            | `antojo@3422` or `antojo@3423` (Node 26, `server.js`, 127.0.0.1, user `antojo`, MemoryMax 3G)                                                                                                  |
+| Entrance        | `antojo-front.service` (nginx, 127.0.0.1:3424, `/etc/antojo/nginx.conf`); `/etc/antojo/upstream.conf` says which slot is live                                                                  |
+| Live release    | `/opt/antojo/current` → `/opt/antojo/releases/<sha>/.next/standalone`                                                                                                                          |
+| Build log       | `/opt/antojo/releases/<sha>.build.log`                                                                                                                                                         |
+| Deploy log      | `/var/log/antojo-deploy.log`                                                                                                                                                                   |
+| Settings        | `/etc/antojo/production-<slot>.env` (copy of `deploy/box13/production.env`), `/etc/antojo/secrets.env` (from the repository secrets) and the copy each slot started with, `secrets-<slot>.env` |
+| Public entrance | tunnel `antojo-box13` (remotely managed: routes in Cloudflare), connector `cloudflared-antojo.service`, token in `/etc/cloudflared/antojo-tunnel.env`                                          |
+| Feedback        | `/opt/antojo/feedback/feedback.jsonl` (one JSON line per "¿Algo para mejorar?" message; outside the releases, kept across deploys)                                                             |
+| Last answers    | `/opt/antojo/catalog-answers` (`lib/answer-store.ts`: shown when the catalog does not answer; at most 400 MB, 7 days old; safe to delete)                                                      |
+| Mail relay      | `127.0.0.1:2525` = `shop-smtp-tunnel.service` (shop-search-engine's autossh to Postfix on 104), used without login for the feedback notices                                                    |
 
 ```bash
 ssh box13 'systemctl status "antojo@*" antojo-front cloudflared-antojo; tail -n 20 /var/log/antojo-deploy.log'
@@ -73,7 +73,8 @@ ISR pages regenerate inside the live release; a deploy starts from the build's p
   `TS_OAUTH_CLIENT_ID` / `TS_OAUTH_SECRET` (tailnet CI client), `CATALOG_API_KEY`, and
   `FEEDBACK_MAIL_TO` (where the feedback notices go; an address kept out of this public repository).
 - A new value of a secret reaches the site by re-running the `deploy` job of the live commit: the
-  gate rewrites `secrets.env` and, when it changed, starts the same release in the other slot.
+  gate rewrites `secrets.env` and, when it changed, starts the same release in the other slot. If it does not come up, the live one goes on with the old value and
+  the next deploy tries again.
 - Optional repository variable `ANTOJO_HEALTH_URL`: where the job checks the live commit (used
   before the DNS cutover).
 

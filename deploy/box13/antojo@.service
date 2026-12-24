@@ -12,13 +12,15 @@ User=antojo
 Group=antojo
 WorkingDirectory=/opt/antojo/slots/%i
 EnvironmentFile=/etc/antojo/production-%i.env
-EnvironmentFile=-/etc/antojo/secrets.env
+EnvironmentFile=/etc/antojo/secrets-%i.env
 Environment=NODE_ENV=production PORT=%i HOSTNAME=127.0.0.1 NEXT_TELEMETRY_DISABLED=1
 ExecStart=/usr/local/bin/node server.js
 Restart=always
 RestartSec=3
 # The gate stops a slot once its requests are done; Next would still wait for idle connections.
 TimeoutStopSec=15
+# How Next ends when it is asked to stop.
+SuccessExitStatus=143
 MemoryMax=3G
 
 # ISR writes the pages it regenerates into the release; nothing else needs to be writable.

@@ -45,8 +45,10 @@ RELEASES=$ROOT/releases
 SLOTS_DIR=$ROOT/slots
 # For people: the live release. The gate itself goes by the entrance's upstream.
 CURRENT=$ROOT/current
-# Its scripts and styles are still served to pages opened before the deploy (nginx.conf).
-PREVIOUS=$ROOT/previous
+# Scripts and styles of every release of the last STATIC_DAYS, for pages opened, or kept by Cloudflare, before
+# a deploy (nginx.conf). Their names change with their content, so releases never step on each other.
+STATIC=$ROOT/static
+STATIC_DAYS=30
 APP_USER=antojo
 APP_HOME=/var/lib/antojo
 SLOTS=(3422 3423)
@@ -66,7 +68,6 @@ START_POLLS=60
 DRAIN_POLLS=35
 # Opened in the new release before visitors get it, so the first of them does not wait for a cold start.
 WARM_PATHS=(/platos /restaurantes /tops '/buscar?q=pizza')
-SECRETS_CHANGED=0
 
 request=${SSH_ORIGINAL_COMMAND:-}
 
@@ -85,11 +86,12 @@ as_app() { runuser -u "$APP_USER" -- env HOME="$APP_HOME" "$@"; }
 
 # All of these are empty (not a failure) before the first release: set -e and pipefail would end the gate here.
 live_slot() { sed -n 's/^server 127\.0\.0\.1:\([0-9]*\);$/\1/p' "$UPSTREAM" 2>/dev/null || true; }
-slot_sha() { { readlink "$SLOTS_DIR/$1" 2>/dev/null || true; } | sed -n "s#^$RELEASES/\([0-9a-f]\{40\}\)/.*#\1#p"; }
+release_of() { { readlink "$1" 2>/dev/null || true; } | sed -n "s#^$RELEASES/\([0-9a-f]\{40\}\)/.*#\1#p"; }
 live_sha() {
   local slot
   slot=$(live_slot)
-  if [ -n "$slot" ]; then slot_sha "$slot"; fi
+  # No slot yet: what the single unit of before 2026-12-24 runs. It must not be built over.
+  if [ -n "$slot" ]; then release_of "$SLOTS_DIR/$slot"; else release_of "$CURRENT"; fi
 }
 health_commit() { curl -fsS --max-time 5 "http://127.0.0.1:$1/api/health" 2>/dev/null | sed -n 's/.*"commit":"\([0-9a-f]*\)".*/\1/p'; }
 wait_commit() {
@@ -118,7 +120,6 @@ read_secrets() {
     line=
   done
   if [ "$count" -gt 0 ]; then
-    cmp -s "$tmp" "$SECRETS" || SECRETS_CHANGED=1
     chown "root:$APP_USER" "$tmp"
     chmod 0640 "$tmp"
     mv -f "$tmp" "$SECRETS"
@@ -132,8 +133,9 @@ point() {
   mv -Tf "$1.new" "$1"
 }
 
-# "inactive" is a unit somebody stopped; one that keeps crashing says something else, and a deploy may fix it.
-stopped() { [ "$(systemctl is-active "$1" 2>/dev/null || true)" = inactive ]; }
+# Somebody stopped it: a unit that crashes is always started again (Restart=always, "activating"), and a deploy
+# may fix it. "failed" is a stop too, one that ended in a kill.
+stopped() { [[ $(systemctl is-active "$1" 2>/dev/null || true) =~ ^(inactive|failed)$ ]]; }
 
 stop_slot() {
   systemctl disable --now --quiet "antojo@$1" || true
@@ -145,17 +147,49 @@ start_slot() {
   local sha=$1 slot=$2 path
   point "$SLOTS_DIR/$slot" "$RELEASES/$sha/.next/standalone"
   install -o root -g "$APP_USER" -m 0644 "$RELEASES/$sha/deploy/box13/production.env" "$ETC/production-$slot.env"
+  # A copy per slot: the live one keeps the secrets it started with, also if it restarts, until a release
+  # comes up with the new ones.
+  install -o root -g "$APP_USER" -m 0640 "$SECRETS" "$ETC/secrets-$slot.env"
+  # Now, not after the switch: whatever gets visitors is known to start with the box.
+  systemctl enable --quiet "antojo@$slot" "$FRONT" || return 1
   systemctl restart "antojo@$slot" && wait_commit "$slot" "$sha" || return 1
   curl -fsS --max-time 30 -o /dev/null "http://127.0.0.1:$slot/" || return 1
   for path in "${WARM_PATHS[@]}"; do curl -sS --max-time 20 -o /dev/null "http://127.0.0.1:$slot$path" 2>/dev/null || true; done
 }
 
-# Sends the visitors to slot $1, which runs $2.
-front_to() {
+# Adds release $1's scripts and styles to STATIC, and marks as used today those already there.
+publish_static() {
+  # shellcheck disable=SC2016
+  as_app bash -c '
+    set -euo pipefail
+    mkdir -p "$2"
+    cp -r --update=none "$1/." "$2/"
+    cd "$1"
+    find . -type f -print0 | (cd "$2" && xargs -0 -r touch -c --)
+  ' _ "$RELEASES/$1/.next/standalone/.next/static" "$STATIC" || note "the scripts of $1 were not kept"
+}
+
+set_upstream() {
   printf 'server 127.0.0.1:%s;\n' "$1" >"$UPSTREAM.new" &&
     chmod 0644 "$UPSTREAM.new" &&
-    mv -f "$UPSTREAM.new" "$UPSTREAM" &&
-    systemctl reload-or-restart "$FRONT" && wait_commit "$FRONT_PORT" "$2"
+    mv -f "$UPSTREAM.new" "$UPSTREAM"
+}
+
+# The entrance's workers that take requests (those finishing theirs have another title).
+workers() { pgrep -u "$APP_USER" -f '^nginx: worker process$' | tr '\n' ' ' || true; }
+
+# Sends the visitors to slot $1, which runs $2. New workers prove that the reload took effect: with a changed
+# secret both slots run the same commit.
+front_to() {
+  local before now i
+  before=$(workers)
+  set_upstream "$1" && systemctl reload-or-restart "$FRONT" || return 1
+  for ((i = 0; i < 20; i++)); do
+    now=$(workers)
+    [ -n "$now" ] && [ "$now" != "$before" ] && break
+    sleep 0.5
+  done
+  [ "$i" -lt 20 ] && wait_commit "$FRONT_PORT" "$2"
 }
 
 # Waits until the entrance's old workers and the slot's connections are gone; nginx.conf cuts what lasts longer.
@@ -171,7 +205,7 @@ drain() {
 
 # Puts release $1 in front of the visitors. 1: it did not come up and nothing changed for them. 2: the site is down.
 roll() {
-  local sha=$1 old new prev was
+  local sha=$1 old new prev
   old=$(live_slot)
   prev=$(live_sha)
   new=${SLOTS[0]}
@@ -183,19 +217,26 @@ roll() {
     stop_slot "$new"
     return 1
   fi
-  # Before the switch: from then on the new release is asked for the old one's files.
-  was=$(readlink "$CURRENT" 2>/dev/null || true)
-  if [ -n "$was" ] && [ "$was" != "$RELEASES/$sha/.next/standalone" ]; then point "$PREVIOUS" "$was"; fi
+  # Before the switch: from then on the new release is asked for the old one's files, and for an instant the
+  # old one for the new one's.
+  if [ -n "$prev" ]; then publish_static "$prev"; fi
+  publish_static "$sha"
   if ! front_to "$new" "$sha"; then
     note "the entrance did not switch to $sha"
-    if [ -z "$old" ] || ! front_to "$old" "$prev"; then return 2; fi
-    drain "$new"
+    if [ -n "$old" ]; then
+      # A configuration nginx refuses leaves it running as it was, so what counts is who answers.
+      set_upstream "$old"
+      systemctl reload-or-restart "$FRONT" || true
+      wait_commit "$FRONT_PORT" "$prev" || return 2
+      drain "$new"
+    else
+      rm -f "$UPSTREAM"
+      systemctl disable --now --quiet "$FRONT" || true
+    fi
     stop_slot "$new"
     return 1
   fi
 
-  # A restart of the box starts what is live now.
-  systemctl enable --quiet "antojo@$new" "$FRONT"
   point "$CURRENT" "$RELEASES/$sha/.next/standalone"
   if [ -n "$old" ]; then
     drain "$old"
@@ -232,17 +273,16 @@ build_release() {
 }
 
 prune() {
-  local live previous keep=0 dir
+  local live keep=0 dir
   live=$(live_sha)
-  previous=$(readlink "$PREVIOUS" 2>/dev/null || true)
   while IFS= read -r dir; do
     dir=${dir%/}
     keep=$((keep + 1))
     [ "$keep" -le "$KEEP" ] && continue
     [ "$(basename "$dir")" = "$live" ] && continue
-    [[ $previous == "$dir"/* ]] && continue
     rm -rf "$dir" "$dir.build.log"
   done < <(ls -1dt "$RELEASES"/*/ 2>/dev/null)
+  if [ -d "$STATIC" ]; then find "$STATIC" -type f -mtime "+$STATIC_DAYS" -delete; fi
 }
 
 # Rolls release $1 out, says how it went and ends the gate.
@@ -274,17 +314,17 @@ deploy() {
   prev=$(live_sha)
   if [ -n "$prev" ]; then
     as_app git -C "$REPO" merge-base --is-ancestor "$prev" "$sha" || { note "refused $sha: behind the live $prev"; exit 126; }
-    if stopped "antojo@$slot" || stopped "$FRONT"; then
+    if [ -n "$slot" ] && { stopped "antojo@$slot" || stopped "$FRONT"; }; then
       note "antojo@$slot or $FRONT is stopped: start it by hand first, nothing changed"
       exit 3
     fi
     if [ "$prev" = "$sha" ]; then
-      if [ "$SECRETS_CHANGED" = 0 ] && [ "$(health_commit "$FRONT_PORT" || true)" = "$sha" ]; then
+      if [ -n "$slot" ] && cmp -s "$SECRETS" "$ETC/secrets-$slot.env" && [ "$(health_commit "$FRONT_PORT" || true)" = "$sha" ]; then
         note "$sha is already live"
         exit 0
       fi
-      # Never built again: the slot in use runs from that folder.
-      note "$sha is already live, but its settings changed or it does not answer: starting it again in the other slot"
+      # Never built again: the live one runs from that folder.
+      note "$sha is already live, but its settings changed or it does not answer: starting it again beside it"
       go_live "$sha"
     fi
   fi
