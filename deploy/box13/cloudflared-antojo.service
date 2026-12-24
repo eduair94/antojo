@@ -16,7 +16,7 @@ ExecStart=/usr/bin/cloudflared --no-autoupdate tunnel run
 Restart=on-failure
 RestartSec=5s
 
-# It only dials out to Cloudflare and in to 127.0.0.1:3420: no files, no privileges.
+# It only dials out to Cloudflare and in to 127.0.0.1:3424: no files, no privileges.
 DynamicUser=yes
 NoNewPrivileges=yes
 ProtectSystem=strict

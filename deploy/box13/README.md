@@ -11,30 +11,49 @@ Production for `antojate.uy` (`antojo.cambio-uruguay.com` until 2026-12-24). On 
 3. On box13 that key can only run `/usr/local/sbin/antojo-deploy-gate` (this folder). It checks the
    commit is on `main` and not behind the live one, builds it into `/opt/antojo/releases/<sha>`
    (`git archive`, `npm ci`, `next build` with `output: 'standalone'`, as user `antojo`, `nice`),
-   points `/opt/antojo/current` at the release's `.next/standalone`, restarts `antojo.service` and
-   waits for `/api/health` to answer with the commit. A release that does not come up is rolled
-   back to the previous one and the job fails. The last 3 releases stay.
+   and puts it in front of the visitors without a cut (next section). A release that does not come
+   up never gets one: the live one goes on and the job fails. The last 3 releases stay.
 4. The job then checks `/api/health` through Cloudflare: the address visitors use.
 
 A deploy takes ~5 min. `taxonomy.yml` starts CI itself after its weekly commit (a push made with
 `GITHUB_TOKEN` starts no workflow).
 
+## No downtime
+
+`cloudflared` → `antojo-front` (an nginx of Antojo's own, 127.0.0.1:3424) → the live one of two slots,
+`antojo@3422` or `antojo@3423`. A deploy:
+
+1. starts the new release in the slot that is not live, and waits until `/api/health` answers with the
+   commit and the home page answers 200; then opens a few pages so that no visitor waits for a cold start;
+2. points `/etc/antojo/upstream.conf` at it and reloads the entrance: new requests go to the new release,
+   those under way finish on the old one (60 s at most);
+3. stops the old slot and leaves only the live one enabled for a restart of the box.
+
+Scripts and styles of the release before stay available (`/opt/antojo/previous`), for pages opened, or kept
+by Cloudflare, before the deploy. For about a minute two copies run (up to 3 GB each).
+
+`deploy/box13/test/run.sh` proves it on a disposable machine (`.github/workflows/deploy-test.yml`, on every
+change to this folder): visitors ask without a pause through good, broken and unbuildable releases and a
+change of a secret, and none may see an error. What still cuts the site for a moment: a crash of the live
+slot, a restart of the box, of `antojo-front` or of `cloudflared-antojo`.
+
 ## On the box (read-only for people; changes only through CI)
 
 | What            | Where                                                                                                                                                 |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Service         | `antojo.service` (Node 26, `server.js`, 127.0.0.1:3420, user `antojo`, MemoryMax 3G)                                                                  |
+| Site            | `antojo@3422` or `antojo@3423` (Node 26, `server.js`, 127.0.0.1, user `antojo`, MemoryMax 3G)                                                         |
+| Entrance        | `antojo-front.service` (nginx, 127.0.0.1:3424, `/etc/antojo/nginx.conf`); `/etc/antojo/upstream.conf` says which slot is live                         |
 | Live release    | `/opt/antojo/current` → `/opt/antojo/releases/<sha>/.next/standalone`                                                                                 |
 | Build log       | `/opt/antojo/releases/<sha>.build.log`                                                                                                                |
 | Deploy log      | `/var/log/antojo-deploy.log`                                                                                                                          |
-| Settings        | `/etc/antojo/production.env` (copy of `deploy/box13/production.env`), `/etc/antojo/secrets.env` (from the repository secret)                          |
+| Settings        | `/etc/antojo/production-<slot>.env` (copy of `deploy/box13/production.env`), `/etc/antojo/secrets.env` (from the repository secret)                   |
 | Public entrance | tunnel `antojo-box13` (remotely managed: routes in Cloudflare), connector `cloudflared-antojo.service`, token in `/etc/cloudflared/antojo-tunnel.env` |
 | Feedback        | `/opt/antojo/feedback/feedback.jsonl` (one JSON line per "¿Algo para mejorar?" message; outside the releases, kept across deploys)                    |
 | Last answers    | `/opt/antojo/catalog-answers` (`lib/answer-store.ts`: shown when the catalog does not answer; at most 400 MB, 7 days old; safe to delete)             |
 | Mail relay      | `127.0.0.1:2525` = `shop-smtp-tunnel.service` (shop-search-engine's autossh to Postfix on 104), used without login for the feedback notices           |
 
 ```bash
-ssh box13 'systemctl status antojo cloudflared-antojo; tail -n 20 /var/log/antojo-deploy.log'
+ssh box13 'systemctl status "antojo@*" antojo-front cloudflared-antojo; tail -n 20 /var/log/antojo-deploy.log'
 curl -s https://antojate.uy/api/health
 ```
 
@@ -44,17 +63,17 @@ ISR pages regenerate inside the live release; a deploy starts from the build's p
 
 - `bash deploy/box13/bootstrap.sh '<public key>'` as root from a checkout (user, folders, gate,
   units, the key's `restrict,command=` line). Run it again after changing the gate or the units:
-  the copy that runs is the installed one.
+  the copy that runs is the installed one. It cuts nothing.
 - Tunnel: `cf tunnels create --name antojo-box13 --config-src cloudflare`, routes for
   `antojate.uy`, `www.antojate.uy`, `antojo.cambio-uruguay.com` and `antojo.digitalshopuy.com` (all but the first redirected by `next.config.ts`, rules in `lib/site-address.ts`) to
-  `http://127.0.0.1:3420`, token piped into the bootstrap with `--tunnel-token-stdin`. DNS: proxied
+  `http://127.0.0.1:3424`, token piped into the bootstrap with `--tunnel-token-stdin`. DNS: proxied
   CNAMEs to `<tunnel id>.cfargotunnel.com`.
 - Repository secrets: `DEPLOY_SSH_KEY` (private half of the deploy key), `DEPLOY_KNOWN_HOSTS`
   (box13's ed25519 host key, `100.84.47.65 ssh-ed25519 ...`, copied from the box itself),
   `TS_OAUTH_CLIENT_ID` / `TS_OAUTH_SECRET` (tailnet CI client), `CATALOG_API_KEY`, and
   `FEEDBACK_MAIL_TO` (where the feedback notices go; an address kept out of this public repository).
 - A new value of a secret reaches the site by re-running the `deploy` job of the live commit: the
-  gate rewrites `secrets.env` and, when it changed, restarts the unit.
+  gate rewrites `secrets.env` and, when it changed, starts the same release in the other slot.
 - Optional repository variable `ANTOJO_HEALTH_URL`: where the job checks the live commit (used
   before the DNS cutover).
 

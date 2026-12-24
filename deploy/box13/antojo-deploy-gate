@@ -7,7 +7,7 @@
 # so that key can do only what is listed here: no shell, no other command, no file transfer.
 #
 #   ping            answers "pong"
-#   status          the live commit, the unit's state and the local health answer
+#   status          the live commit, its slot, the units' state and the local health answer
 #   deploy <sha>    build <sha> into a new release and switch the site to it
 #
 # <sha> is a full 40-digit lowercase hex commit that is on origin/main and not behind the live one:
@@ -16,17 +16,19 @@
 #
 # deploy reads KEY=VALUE lines on stdin (only the names in SECRET_KEYS) and, when there are any,
 # writes them to /etc/antojo/secrets.env: the repository secrets are the source of truth. When the
-# commit is already live but those settings changed, it restarts the unit so they apply (re-running
-# the deploy job of the live commit is how a new secret value reaches the site).
+# commit is already live but those settings changed, it starts it again in the other slot so they apply
+# (re-running the deploy job of the live commit is how a new secret value reaches the site).
 #
 # deploy:
-#   - refuses (exit 3, nothing changed) while another deploy runs, or while the unit is stopped
-#     although a release is live (someone stopped it on purpose)
+#   - refuses (exit 3, nothing changed) while another deploy runs, or while the live slot or the
+#     entrance is stopped although a release is live (someone stopped it on purpose)
 #   - git archive of <sha> into /opt/antojo/releases/<sha>, npm ci, next build (standalone output)
 #     as the app user, with deploy/box13/production.env + secrets.env in the environment
-#   - switches /opt/antojo/current to the new release, restarts the unit and waits until
-#     /api/health answers with <sha>; one that does not is rolled back to the previous release
-#     (exit 1); if that one does not come up either the site is down (exit 2)
+#   - no visitor waits: starts the new release in the slot that is not live (antojo@3422 or
+#     antojo@3423), waits until /api/health answers with <sha> and the home page answers 200, points the
+#     entrance (antojo-front, 127.0.0.1:3424) at it, and stops the old slot when its requests are done
+#   - a release that does not come up never gets a visitor: the old one stays live (exit 1). If the
+#     entrance cannot go back to the old one either, the site is down (exit 2)
 #   - keeps the last KEEP releases
 #
 # The copy that runs is the installed one, never the checkout's: run bootstrap.sh again after
@@ -40,14 +42,19 @@ cd /
 ROOT=/opt/antojo
 REPO=$ROOT/repo
 RELEASES=$ROOT/releases
+SLOTS_DIR=$ROOT/slots
+# For people: the live release. The gate itself goes by the entrance's upstream.
 CURRENT=$ROOT/current
+# Its scripts and styles are still served to pages opened before the deploy (nginx.conf).
+PREVIOUS=$ROOT/previous
 APP_USER=antojo
 APP_HOME=/var/lib/antojo
-UNIT=antojo
+SLOTS=(3422 3423)
+FRONT=antojo-front
+FRONT_PORT=3424
 BRANCH=main
-HEALTH_URL=http://127.0.0.1:3420/api/health
 ETC=/etc/antojo
-CONFIG=$ETC/production.env
+UPSTREAM=$ETC/upstream.conf
 SECRETS=$ETC/secrets.env
 LOCK=/run/lock/antojo-deploy.lock
 LOG=/var/log/antojo-deploy.log
@@ -56,6 +63,9 @@ SECRET_KEYS='^(CATALOG_API_KEY|FEEDBACK_MAIL_TO)$'
 # The build reads ~400 catalog pages and runs on a box shared with other apps.
 BUILD_TIMEOUT=1500
 START_POLLS=60
+DRAIN_POLLS=35
+# Opened in the new release before visitors get it, so the first of them does not wait for a cold start.
+WARM_PATHS=(/platos /restaurantes /tops '/buscar?q=pizza')
 SECRETS_CHANGED=0
 
 request=${SSH_ORIGINAL_COMMAND:-}
@@ -73,13 +83,19 @@ refuse() {
 # root's HOME is not readable by the app user (npm cache, git config).
 as_app() { runuser -u "$APP_USER" -- env HOME="$APP_HOME" "$@"; }
 
-# Empty (not a failure) before the first release: set -e and pipefail would end the gate here.
-live_sha() { { readlink "$CURRENT" 2>/dev/null || true; } | sed -n "s#^$RELEASES/\([0-9a-f]\{40\}\)/.*#\1#p"; }
-health_commit() { curl -fsS --max-time 5 "$HEALTH_URL" 2>/dev/null | sed -n 's/.*"commit":"\([0-9a-f]*\)".*/\1/p'; }
-wait_live() {
-  local sha=$1 i
+# All of these are empty (not a failure) before the first release: set -e and pipefail would end the gate here.
+live_slot() { sed -n 's/^server 127\.0\.0\.1:\([0-9]*\);$/\1/p' "$UPSTREAM" 2>/dev/null || true; }
+slot_sha() { { readlink "$SLOTS_DIR/$1" 2>/dev/null || true; } | sed -n "s#^$RELEASES/\([0-9a-f]\{40\}\)/.*#\1#p"; }
+live_sha() {
+  local slot
+  slot=$(live_slot)
+  if [ -n "$slot" ]; then slot_sha "$slot"; fi
+}
+health_commit() { curl -fsS --max-time 5 "http://127.0.0.1:$1/api/health" 2>/dev/null | sed -n 's/.*"commit":"\([0-9a-f]*\)".*/\1/p'; }
+wait_commit() {
+  local port=$1 sha=$2 i
   for ((i = 0; i < START_POLLS; i++)); do
-    [ "$(health_commit || true)" = "$sha" ] && return 0
+    [ "$(health_commit "$port" || true)" = "$sha" ] && return 0
     sleep 2
   done
   return 1
@@ -111,9 +127,80 @@ read_secrets() {
   fi
 }
 
-switch_to() {
-  ln -sfn "$RELEASES/$1/.next/standalone" "$CURRENT.new"
-  mv -Tf "$CURRENT.new" "$CURRENT"
+point() {
+  ln -sfn "$2" "$1.new"
+  mv -Tf "$1.new" "$1"
+}
+
+# "inactive" is a unit somebody stopped; one that keeps crashing says something else, and a deploy may fix it.
+stopped() { [ "$(systemctl is-active "$1" 2>/dev/null || true)" = inactive ]; }
+
+stop_slot() {
+  systemctl disable --now --quiet "antojo@$1" || true
+  systemctl reset-failed "antojo@$1" 2>/dev/null || true
+}
+
+# Starts release $1 in slot $2, which has no visitors, and checks that it can take them.
+start_slot() {
+  local sha=$1 slot=$2 path
+  point "$SLOTS_DIR/$slot" "$RELEASES/$sha/.next/standalone"
+  install -o root -g "$APP_USER" -m 0644 "$RELEASES/$sha/deploy/box13/production.env" "$ETC/production-$slot.env"
+  systemctl restart "antojo@$slot" && wait_commit "$slot" "$sha" || return 1
+  curl -fsS --max-time 30 -o /dev/null "http://127.0.0.1:$slot/" || return 1
+  for path in "${WARM_PATHS[@]}"; do curl -sS --max-time 20 -o /dev/null "http://127.0.0.1:$slot$path" 2>/dev/null || true; done
+}
+
+# Sends the visitors to slot $1, which runs $2.
+front_to() {
+  printf 'server 127.0.0.1:%s;\n' "$1" >"$UPSTREAM.new" &&
+    chmod 0644 "$UPSTREAM.new" &&
+    mv -f "$UPSTREAM.new" "$UPSTREAM" &&
+    systemctl reload-or-restart "$FRONT" && wait_commit "$FRONT_PORT" "$2"
+}
+
+# Waits until the entrance's old workers and the slot's connections are gone; nginx.conf cuts what lasts longer.
+drain() {
+  local slot=$1 i
+  for ((i = 0; i < DRAIN_POLLS; i++)); do
+    sleep 2
+    pgrep -u "$APP_USER" -f 'nginx: worker process is shutting down' >/dev/null && continue
+    [ -z "$(ss -Htn state established "sport = :$slot")" ] && return 0
+  done
+  note "slot $slot still had requests after $((DRAIN_POLLS * 2)) s: stopping it anyway"
+}
+
+# Puts release $1 in front of the visitors. 1: it did not come up and nothing changed for them. 2: the site is down.
+roll() {
+  local sha=$1 old new prev was
+  old=$(live_slot)
+  prev=$(live_sha)
+  new=${SLOTS[0]}
+  [ "$old" = "$new" ] && new=${SLOTS[1]}
+
+  if ! start_slot "$sha" "$new"; then
+    note "$sha did not come up: last lines of the unit:"
+    journalctl -u "antojo@$new" -n 30 --no-pager 2>/dev/null | while IFS= read -r l; do say "  $l"; done
+    stop_slot "$new"
+    return 1
+  fi
+  # Before the switch: from then on the new release is asked for the old one's files.
+  was=$(readlink "$CURRENT" 2>/dev/null || true)
+  if [ -n "$was" ] && [ "$was" != "$RELEASES/$sha/.next/standalone" ]; then point "$PREVIOUS" "$was"; fi
+  if ! front_to "$new" "$sha"; then
+    note "the entrance did not switch to $sha"
+    if [ -z "$old" ] || ! front_to "$old" "$prev"; then return 2; fi
+    drain "$new"
+    stop_slot "$new"
+    return 1
+  fi
+
+  # A restart of the box starts what is live now.
+  systemctl enable --quiet "antojo@$new" "$FRONT"
+  point "$CURRENT" "$RELEASES/$sha/.next/standalone"
+  if [ -n "$old" ]; then
+    drain "$old"
+    stop_slot "$old"
+  fi
 }
 
 build_release() {
@@ -145,19 +232,36 @@ build_release() {
 }
 
 prune() {
-  local live keep=0 dir
+  local live previous keep=0 dir
   live=$(live_sha)
+  previous=$(readlink "$PREVIOUS" 2>/dev/null || true)
   for dir in $(ls -1dt "$RELEASES"/*/ 2>/dev/null); do
     dir=${dir%/}
     keep=$((keep + 1))
     [ "$keep" -le "$KEEP" ] && continue
     [ "$(basename "$dir")" = "$live" ] && continue
+    [[ $previous == "$dir"/* ]] && continue
     rm -rf "$dir" "$dir.build.log"
   done
 }
 
+# Rolls release $1 out, says how it went and ends the gate.
+go_live() {
+  local code=0
+  roll "$1" || code=$?
+  case $code in
+    0)
+      note "$1 is live"
+      prune
+      ;;
+    1) note "$1 did not go live: what was live stays live" ;;
+    *) note "the site is DOWN" ;;
+  esac
+  exit "$code"
+}
+
 deploy() {
-  local sha=$1 prev
+  local sha=$1 prev slot
   exec 9>"$LOCK"
   flock -n 9 || { note "another deploy is running"; exit 3; }
   read_secrets
@@ -166,24 +270,23 @@ deploy() {
   as_app git -C "$REPO" cat-file -e "$sha^{commit}" 2>/dev/null || refuse
   as_app git -C "$REPO" merge-base --is-ancestor "$sha" "origin/$BRANCH" || refuse
 
+  slot=$(live_slot)
   prev=$(live_sha)
   if [ -n "$prev" ]; then
-    if [ "$prev" = "$sha" ] && [ "$(health_commit || true)" = "$sha" ]; then
-      if [ "$SECRETS_CHANGED" = 1 ]; then
-        note "$sha is already live; its settings changed: restarting"
-        systemctl restart "$UNIT"
-        if wait_live "$sha"; then
-          note "$sha is live with the new settings"
-          exit 0
-        fi
-        note "$sha did not come back after the restart: the site is DOWN"
-        exit 2
-      fi
-      note "$sha is already live"
-      exit 0
-    fi
     as_app git -C "$REPO" merge-base --is-ancestor "$prev" "$sha" || { note "refused $sha: behind the live $prev"; exit 126; }
-    systemctl is-active --quiet "$UNIT" || { note "unit $UNIT is stopped: start it by hand first, nothing changed"; exit 3; }
+    if stopped "antojo@$slot" || stopped "$FRONT"; then
+      note "antojo@$slot or $FRONT is stopped: start it by hand first, nothing changed"
+      exit 3
+    fi
+    if [ "$prev" = "$sha" ]; then
+      if [ "$SECRETS_CHANGED" = 0 ] && [ "$(health_commit "$FRONT_PORT" || true)" = "$sha" ]; then
+        note "$sha is already live"
+        exit 0
+      fi
+      # Never built again: the slot in use runs from that folder.
+      note "$sha is already live, but its settings changed or it does not answer: starting it again in the other slot"
+      go_live "$sha"
+    fi
   fi
 
   note "deploy $sha (live: ${prev:-none}): building"
@@ -193,40 +296,17 @@ deploy() {
     exit 1
   fi
 
-  [ -f "$CONFIG" ] && cp -f "$CONFIG" "$CONFIG.prev"
-  install -o root -g "$APP_USER" -m 0644 "$RELEASES/$sha/deploy/box13/production.env" "$CONFIG"
-  switch_to "$sha"
-  if [ -n "$prev" ]; then systemctl restart "$UNIT"; else systemctl enable --now "$UNIT"; fi
-
-  if wait_live "$sha"; then
-    note "$sha is live"
-    prune
-    exit 0
-  fi
-
-  note "$sha did not come up: last lines of the unit:"
-  journalctl -u "$UNIT" -n 30 --no-pager 2>/dev/null | while IFS= read -r l; do say "  $l"; done
-  if [ -z "$prev" ]; then
-    systemctl stop "$UNIT" || true
-    exit 2
-  fi
-  [ -f "$CONFIG.prev" ] && cp -f "$CONFIG.prev" "$CONFIG"
-  switch_to "$prev"
-  systemctl restart "$UNIT"
-  if wait_live "$prev"; then
-    note "rolled back to $prev"
-    exit 1
-  fi
-  note "rollback to $prev did not come up either: the site is DOWN"
-  exit 2
+  go_live "$sha"
 }
 
 case "$request" in
   ping) say pong ;;
   status)
     say "live: $(live_sha || true)"
-    say "unit: $(systemctl is-active "$UNIT" 2>/dev/null || true)"
-    say "health: $(curl -fsS --max-time 5 "$HEALTH_URL" 2>/dev/null || echo none)"
+    slot=$(live_slot)
+    say "slot: ${slot:-none} $(systemctl is-active "antojo@${slot:-none}" 2>/dev/null || true)"
+    say "entrance: $(systemctl is-active "$FRONT" 2>/dev/null || true)"
+    say "health: $(curl -fsS --max-time 5 "http://127.0.0.1:$FRONT_PORT/api/health" 2>/dev/null || echo none)"
     ;;
   deploy\ *)
     sha=${request#deploy }
