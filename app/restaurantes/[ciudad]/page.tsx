@@ -106,7 +106,7 @@ export default async function CityPlacesPage({ params }: { params: Params }) {
             title="Sin app de delivery: pedí por teléfono"
             lede="Lugares que no están en apps de delivery y tienen un teléfono publicado."
             action={
-              <Link href={directoryHref({ city: slug, offApp: true })} className="text-sm font-medium text-primary underline underline-offset-4">
+              <Link href={directoryHref({ city: slug, offApp: true })} className="inline-flex min-h-10 items-center text-sm font-medium text-primary underline underline-offset-4">
                 Ver los {count(offAppCount)}
               </Link>
             }

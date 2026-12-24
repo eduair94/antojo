@@ -125,7 +125,7 @@ export function SearchBox({
       {params.map(([name, hiddenValue]) => (
         <input key={name} type="hidden" name={name} value={hiddenValue} />
       ))}
-      <Command shouldFilter={false} loop className="overflow-visible bg-transparent">
+      <Command shouldFilter={false} loop className="overflow-visible bg-transparent p-0">
         <div
           className={cn(
             'flex items-center gap-2 rounded-xl border border-input bg-card px-3 shadow-xs transition-shadow focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/40',

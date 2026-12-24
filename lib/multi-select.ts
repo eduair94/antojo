@@ -24,3 +24,12 @@ export function matchingOptions<T extends MultiOption>(options: readonly T[], qu
   const needle = normalize(query);
   return needle ? options.filter((option) => normalize(option.label).includes(needle)) : options;
 }
+
+/**
+ * Whether a pointer event is a press that closes an open list: a mouse button
+ * going down, or a finger or pen lifted. A finger going down may be the start
+ * of a scroll, and a scroll ends in `pointercancel`, never in `pointerup`.
+ */
+export function isOutsidePress(event: { type: string; pointerType: string }): boolean {
+  return event.type === (event.pointerType === 'mouse' ? 'pointerdown' : 'pointerup');
+}

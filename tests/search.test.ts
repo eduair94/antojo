@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activeFilters, advancedCount, effectiveSort, hasDishFilters, manyOf, parseSearch, searchesByKind, searchHref, toggled } from '@/lib/search';
+import { activeFilters, advancedCount, effectiveSort, hasDishFilters, manyOf, parseSearch, searchesByKind, searchFields, searchHref, sortOptions, toggled } from '@/lib/search';
 import { DRINK_TYPES } from '@/lib/taxonomy/schema';
 
 describe('parseSearch', () => {
@@ -133,5 +133,24 @@ describe('searchesByKind', () => {
     expect(searchesByKind(parseSearch({ dieta: 'vegano' }))).toBe(true);
     expect(searchesByKind(parseSearch({ directo: '1' }))).toBe(false);
     expect(searchesByKind(parseSearch({}))).toBe(false);
+  });
+});
+
+describe('searchFields', () => {
+  it('gives the hidden fields of a form: every filter, without the one the form sets', () => {
+    const state = parseSearch({ q: 'pizza', orden: 'price_desc', bebida: 'cervezas,vinos', oferta: '1', max: '500', pagina: '3' });
+    expect(searchFields(state, { orden: undefined })).toEqual({ q: 'pizza', max: '500', bebida: 'cervezas,vinos', oferta: '1' });
+    expect(searchFields(state, { q: undefined })).toMatchObject({ orden: 'price_desc' });
+    expect(searchFields(parseSearch({}))).toEqual({});
+  });
+});
+
+describe('sortOptions', () => {
+  it('offers the nearest first only with a point, and always the order in use', () => {
+    const values = (hasPoint: boolean) => sortOptions(hasPoint).map((option) => option.value);
+    expect(values(false)).not.toContain('distance');
+    expect(values(true)).toContain('distance');
+    for (const hasPoint of [false, true])
+      for (const params of [{}, { q: 'pizza' }, { orden: 'distance' }]) expect(values(hasPoint)).toContain(effectiveSort(parseSearch(params), hasPoint));
   });
 });

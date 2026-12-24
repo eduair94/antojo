@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matchingOptions, multiSummary } from '@/lib/multi-select';
+import { isOutsidePress, matchingOptions, multiSummary } from '@/lib/multi-select';
 
 const OPTIONS = [
   { value: 'cafe', label: 'Café' },
@@ -28,5 +28,15 @@ describe('matchingOptions', () => {
     expect(matchingOptions(OPTIONS, ' SMOOTH ').map((option) => option.value)).toEqual(['licuados']);
     expect(matchingOptions(OPTIONS, '')).toHaveLength(3);
     expect(matchingOptions(OPTIONS, 'vino')).toEqual([]);
+  });
+});
+
+describe('isOutsidePress', () => {
+  it('takes a mouse button going down and a finger lifted, never a finger that may be starting a scroll', () => {
+    expect(isOutsidePress({ type: 'pointerdown', pointerType: 'mouse' })).toBe(true);
+    expect(isOutsidePress({ type: 'pointerup', pointerType: 'mouse' })).toBe(false);
+    expect(isOutsidePress({ type: 'pointerdown', pointerType: 'touch' })).toBe(false);
+    expect(isOutsidePress({ type: 'pointerup', pointerType: 'touch' })).toBe(true);
+    expect(isOutsidePress({ type: 'pointerup', pointerType: 'pen' })).toBe(true);
   });
 });

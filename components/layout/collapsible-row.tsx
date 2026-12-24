@@ -12,7 +12,10 @@ type Container = 'ul' | 'div' | 'nav';
 /**
  * A row of pills that wraps instead of scrolling sideways (no horizontal
  * scroll anywhere on the site). Folded, it shows `rows` lines and a "+N"
- * button at the end of the first line that unfolds the rest.
+ * button that unfolds the rest: at the end of the line when there is one,
+ * under the lines when there are more. Unfolded, the pills take the whole
+ * width and "Menos" follows the last one; in a row with a maximum height
+ * (`openClassName`) it stays at the foot while the pills scroll.
  *
  * The fold is CSS from the first paint (no jump on load); the browser then
  * counts the hidden pills, makes them `inert` so the keyboard skips them, and
@@ -44,7 +47,7 @@ export function CollapsibleRow({
   itemHeight?: string;
   /** Fold again after a pill is chosen (jump links in a sticky bar). */
   closeOnSelect?: boolean;
-  /** Extra classes for the unfolded list, e.g. a max height inside a sticky bar. */
+  /** Maximum height and scroll of the unfolded row, for a sticky bar ("max-h-[45dvh] overflow-y-auto"). */
   openClassName?: string;
   className?: string;
   listClassName?: string;
@@ -90,39 +93,57 @@ export function CollapsibleRow({
   const style: CSSProperties | undefined = open ? undefined : { maxHeight: `calc(${rows} * ${itemHeight} + ${(rows - 1) * 0.5 + 0.5}rem)` };
 
   return (
-    <div className={cn('flex items-start gap-2', className)}>
-      <Tag
-        ref={listRef as never}
-        id={listId}
-        aria-label={label}
-        role={role}
-        style={style}
-        onClick={
-          closeOnSelect
-            ? (event: React.MouseEvent) => {
-                if ((event.target as HTMLElement).closest('a,button')) setOpen(false);
-              }
-            : undefined
-        }
-        className={cn('collapsible-row relative -m-1 flex min-w-0 flex-1 flex-wrap gap-2 p-1', open ? openClassName : 'overflow-hidden', listClassName)}
+    <div className={className}>
+      <div
+        className={cn(
+          'flex gap-2',
+          open || rows > 1 ? 'flex-wrap' : 'items-start',
+          // The box that scrolls needs room for the focus ring of the pills at its edges.
+          open && openClassName && cn('-m-1 p-1', openClassName),
+        )}
       >
-        {children}
-      </Tag>
-      {showButton ? (
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={listId}
-          onClick={() => setOpen((value) => !value)}
-          style={{ height: itemHeight }}
-          className="collapsible-row-toggle inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-card px-3 text-card-foreground text-sm font-medium whitespace-nowrap transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        <Tag
+          ref={listRef as never}
+          id={listId}
+          aria-label={label}
+          role={role}
+          style={style}
+          onClick={
+            closeOnSelect
+              ? (event: React.MouseEvent) => {
+                  if ((event.target as HTMLElement).closest('a,button')) setOpen(false);
+                }
+              : undefined
+          }
+          // Unfolded, the pills wrap in the outer row (`contents`), so they use its whole width and the button comes after the last.
+          className={cn(
+            'collapsible-row',
+            open ? 'contents' : 'relative -m-1 flex min-w-0 flex-1 flex-wrap gap-2 overflow-hidden p-1',
+            !open && rows > 1 && 'basis-full',
+            listClassName,
+          )}
         >
-          {/* The visible word starts the accessible name (WCAG 2.5.3); the rest says what it unfolds. */}
-          {open ? 'Menos' : hidden ? `+${hidden}` : 'Más'}
-          <span className="sr-only"> {label.toLowerCase()}</span>
-          <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} aria-hidden="true" />
-        </button>
-      ) : null}
+          {children}
+        </Tag>
+        {showButton ? (
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={listId}
+            onClick={() => setOpen((value) => !value)}
+            style={{ height: itemHeight }}
+            className={cn(
+              'collapsible-row-toggle inline-flex shrink-0 items-center justify-center gap-1 rounded-full border border-border bg-card px-3 text-sm font-medium whitespace-nowrap text-card-foreground transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
+              open && openClassName && 'sticky bottom-0 basis-full',
+            )}
+          >
+            {/* The visible word starts the accessible name (WCAG 2.5.3); the rest says what it unfolds. */}
+            {open ? 'Menos' : hidden ? `+${hidden}` : 'Más'}
+            <span className="sr-only"> {label.toLowerCase()}</span>
+            <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} aria-hidden="true" />
+          </button>
+        ) : null}
+      </div>
     </div>
   );
 }

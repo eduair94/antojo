@@ -118,20 +118,3 @@ export function ChoicePills({
     </fieldset>
   );
 }
-
-/** One choice among several as a list of radio rows, like the delivery apps' "Ordenar por". */
-export function ChoiceList({ name, legend, options, value }: { name: string; legend: string; options: Choice[]; value: string }) {
-  return (
-    <fieldset>
-      <legend className="mb-1 text-sm font-medium">{legend}</legend>
-      <div className="flex flex-col">
-        {options.map((option) => (
-          <label key={option.value} className="flex min-h-10 cursor-pointer items-center gap-3 rounded-md text-sm has-checked:font-semibold">
-            <input type="radio" name={name} value={option.value} defaultChecked={option.value === value} className="size-4 accent-primary" />
-            {option.label}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}

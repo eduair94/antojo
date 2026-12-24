@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
-import { RADII, RARITIES, SORTS, UNITS, advancedCount, effectiveSort, searchHref, type SearchState, type Sort } from '@/lib/search';
+import { RADII, RARITIES, UNITS, advancedCount, searchHref, type SearchState } from '@/lib/search';
 import {
   CATEGORIES,
   CUISINES,
@@ -17,7 +17,7 @@ import {
   DIET_SLUGS,
   type DrinkTypeSlug,
 } from '@/lib/taxonomy/schema';
-import { ChoiceList, ChoicePills, Field, Toggle } from './form-fields';
+import { ChoicePills, Field, Toggle } from './form-fields';
 import { MultiSelect } from './multi-select';
 import { LocateButton } from './locate-button';
 import { TrackedFilterForm } from './tracked-form';
@@ -52,8 +52,8 @@ const DRINK_ORDER: readonly DrinkTypeSlug[] = [...TOP_DRINKS, ...DRINK_TYPE_SLUG
  * Every search filter as a plain GET form: it works without JavaScript and
  * each result page is a shareable URL. Laid out like the delivery apps'
  * filter panels, with the dish first because finding dishes is the point of
- * the site: rarity, type of food and cuisine, then price, place, order and
- * the everyday switches. Type of food, cuisine and kind of drink take several
+ * the site: rarity, type of food and cuisine, then price, place and the
+ * everyday switches (the order has its own select beside the results, `SearchSort`). Type of food, cuisine and kind of drink take several
  * values each, in one folded list (`MultiSelect`). Exact radius, pieces per line and diet sit in a
  * folded "Más filtros" that opens by itself when one of them is applied.
  * Dish filters come from the AI classification of the menus.
@@ -67,6 +67,7 @@ export function SearchFilters({ state, hasPoint, zoneValue, zoneGroups, idPrefix
     // Keyed by the URL so the uncontrolled fields reset when the search changes elsewhere (a chip removed, "Limpiar").
     <TrackedFilterForm key={searchHref(state)} action="/buscar" method="get" aria-label="Filtros de búsqueda" className="space-y-7" autoApply={autoApply}>
       {state.q ? <input type="hidden" name="q" value={state.q} /> : null}
+      {state.orden ? <input type="hidden" name="orden" value={state.orden} /> : null}
       {state.lat && state.lng ? (
         <>
           <input type="hidden" name="lat" value={state.lat} />
@@ -143,19 +144,6 @@ export function SearchFilters({ state, hasPoint, zoneValue, zoneGroups, idPrefix
         <LocateButton />
       </Group>
 
-      <Group title="Ordenar por">
-        <ChoiceList
-          name="orden"
-          legend="Orden de los resultados"
-          value={state.orden ?? ''}
-          options={[
-            // No choice: the newest lines without words, the nearest or cheapest with them (lib/search effectiveSort).
-            { value: '', label: `Recomendado (${SORTS[effectiveSort({ ...state, orden: undefined }, hasPoint)].toLowerCase()})` },
-            ...(Object.keys(SORTS) as Sort[]).filter((key) => key !== 'distance' || hasPoint).map((key) => ({ value: key, label: SORTS[key] })),
-          ]}
-        />
-      </Group>
-
       <Group title="Opciones">
         <div className="-my-1">
           <Toggle id={id('oferta')} name="oferta" label="Con descuento" checked={state.oferta} />
@@ -210,7 +198,7 @@ export function SearchFilters({ state, hasPoint, zoneValue, zoneGroups, idPrefix
           Ver resultados
         </Button>
         <Button variant={autoApply ? 'outline' : 'ghost'} asChild className={autoApply ? 'w-full' : undefined}>
-          <Link href={searchHref({ q: state.q, envio: false, foto: false, oferta: false, directo: false, entrega: false, pagina: 1 })}>Limpiar filtros</Link>
+          <Link href={searchHref({ q: state.q, orden: state.orden })}>Limpiar filtros</Link>
         </Button>
       </div>
     </TrackedFilterForm>

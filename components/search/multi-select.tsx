@@ -3,7 +3,7 @@
 import { ChevronDown, Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { count as formatCount } from '@/lib/format';
-import { matchingOptions, multiSummary, type MultiOption } from '@/lib/multi-select';
+import { isOutsidePress, matchingOptions, multiSummary, type MultiOption } from '@/lib/multi-select';
 import { cn } from '@/lib/utils';
 
 interface Props {
@@ -43,8 +43,12 @@ let reopenAfterApply: string | null = null;
  * says what is picked ("Cervezas y 1 más"), open it lists every option as a
  * checkbox (with a box to narrow long lists). It replaces rows of pills that
  * took half the filter panel. Built on <details> and real checkboxes, so it
- * opens and submits with JavaScript off; with it, a click outside or Escape
- * closes the list.
+ * opens and submits with JavaScript off; with it, Escape closes the list.
+ * A press outside closes it only where that means something: a list floating
+ * over the content, or one whose closing applies the choice (the sidebar).
+ * In a panel with its own button the list is a section of the page: it stays
+ * open until its own row or "Listo" folds it, so scrolling past it on a
+ * phone does not make the panel jump.
  */
 export function MultiSelect({ label, allLabel, options, id, name, defaultValue = [], applyOnClose = false, value, onChange, floating = false, className }: Props) {
   const controlled = value !== undefined;
@@ -66,11 +70,12 @@ export function MultiSelect({ label, allLabel, options, id, name, defaultValue =
   }, [id]);
 
   const changed = () => applyOnClose && selected.join(',') !== initial.current;
+  const closesOutside = floating || applyOnClose;
 
-  // A click or a tap outside closes the list, as a select would.
   useEffect(() => {
-    if (!open) return;
+    if (!open || !closesOutside) return;
     const away = (event: PointerEvent) => {
+      if (!isOutsidePress(event)) return;
       const target = event.target as Element;
       if (!detailsRef.current || rootRef.current?.contains(target)) return;
       // Going to another list: open it again once this choice is applied.
@@ -79,7 +84,11 @@ export function MultiSelect({ label, allLabel, options, id, name, defaultValue =
       detailsRef.current.open = false;
     };
     document.addEventListener('pointerdown', away);
-    return () => document.removeEventListener('pointerdown', away);
+    document.addEventListener('pointerup', away);
+    return () => {
+      document.removeEventListener('pointerdown', away);
+      document.removeEventListener('pointerup', away);
+    };
   });
 
   const set = (next: string[]) => {

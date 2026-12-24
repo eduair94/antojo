@@ -119,7 +119,8 @@ export function DishView({ dish, place, scope, path, crumbs, offers, rows, searc
         />
       ) : null}
 
-      <header className="mb-8 grid gap-6 md:grid-cols-[1fr_minmax(0,20rem)] md:items-start">
+      {/* Stacked on phones, the photo keeps the 1rem rhythm of the blocks above it. */}
+      <header className="mb-8 grid gap-4 md:gap-6 md:grid-cols-[1fr_minmax(0,20rem)] md:items-start">
         <div className="space-y-4">
           <h1 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">
             {dish.name}
@@ -212,7 +213,7 @@ export function DishView({ dish, place, scope, path, crumbs, offers, rows, searc
             action={
               <Link
                 href={dish.drinkType ? drinksPath(dish.drinkType) : `/categoria/${dish.category}`}
-                className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+                className="inline-flex min-h-10 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
               >
                 Todo {(dish.drinkType ? DRINK_TYPES[dish.drinkType] : CATEGORIES[dish.category]).toLowerCase()}
               </Link>

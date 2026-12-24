@@ -48,7 +48,7 @@ export default async function BusinessPage() {
           title="Precio de mercado en Montevideo"
           lede="La mediana es el precio del medio: la mitad de los lugares cobra menos y la otra mitad, más."
           action={
-            <Link href="/analiticas" className="text-sm font-medium text-primary underline underline-offset-4">
+            <Link href="/analiticas" className="inline-flex min-h-10 items-center text-sm font-medium text-primary underline underline-offset-4">
               Barrios, competencia y subas
             </Link>
           }

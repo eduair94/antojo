@@ -9,7 +9,8 @@ export function Breadcrumbs({ items }: { items: { name: string; href: string }[]
   return (
     <>
       <Breadcrumb className="mb-4">
-        <BreadcrumbList>
+        {/* 40 px links for touch; the negative margin keeps the trail as compact as its text. */}
+        <BreadcrumbList className="-my-2.5 gap-y-0">
           {items.map((item, index) => (
             <Fragment key={item.href}>
               {index > 0 ? <BreadcrumbSeparator /> : null}
@@ -18,7 +19,9 @@ export function Breadcrumbs({ items }: { items: { name: string; href: string }[]
                   <BreadcrumbPage className="max-w-[16rem] truncate">{item.name}</BreadcrumbPage>
                 ) : (
                   <BreadcrumbLink asChild>
-                    <Link href={item.href}>{item.name}</Link>
+                    <Link href={item.href} className="inline-flex h-10 items-center">
+                      {item.name}
+                    </Link>
                   </BreadcrumbLink>
                 )}
               </BreadcrumbItem>

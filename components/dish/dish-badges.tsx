@@ -37,32 +37,37 @@ export function DishBadges({
 }) {
   const tag = (href: string, label: string) =>
     links ? (
-      <Badge variant="outline" asChild>
-        <Link href={href}>{label}</Link>
-      </Badge>
+      // The link is 40 px tall around the small badge, so a thumb hits it; the row takes the extra height back.
+      <Link href={href} className="group inline-flex h-10 items-center rounded-full outline-none">
+        <Badge variant="outline" className="transition-colors group-hover:bg-muted group-focus-visible:border-ring group-focus-visible:ring-3 group-focus-visible:ring-ring/50">
+          {label}
+        </Badge>
+      </Link>
     ) : (
       <Badge variant="outline">{label}</Badge>
     );
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <RarityBadge rarity={rarity} />
-      {drinkType ? (
-        tag(drinksPath(drinkType), DRINK_TYPES[drinkType])
-      ) : (
-        <>
-          {tag(`/categoria/${category}`, CATEGORIES[category])}
-          {cuisine !== 'internacional' ? tag(`/cocina/${cuisine}`, `Cocina ${CUISINES[cuisine].toLowerCase()}`) : null}
-        </>
-      )}
-      {diets.map((diet) => {
-        const Icon = DIET_ICON[diet];
-        return (
-          <Badge key={diet} variant="secondary">
-            <Icon aria-hidden="true" />
-            {DIETS[diet]}
-          </Badge>
-        );
-      })}
+    <div>
+      <div className={cn('flex flex-wrap items-center gap-1.5', links && '-my-2.5 gap-y-0')}>
+        <RarityBadge rarity={rarity} />
+        {drinkType ? (
+          tag(drinksPath(drinkType), DRINK_TYPES[drinkType])
+        ) : (
+          <>
+            {tag(`/categoria/${category}`, CATEGORIES[category])}
+            {cuisine !== 'internacional' ? tag(`/cocina/${cuisine}`, `Cocina ${CUISINES[cuisine].toLowerCase()}`) : null}
+          </>
+        )}
+        {diets.map((diet) => {
+          const Icon = DIET_ICON[diet];
+          return (
+            <Badge key={diet} variant="secondary">
+              <Icon aria-hidden="true" />
+              {DIETS[diet]}
+            </Badge>
+          );
+        })}
+      </div>
     </div>
   );
 }

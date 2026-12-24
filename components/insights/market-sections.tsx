@@ -359,7 +359,7 @@ export function TrendSection({ trend }: { trend: Result<ChangeSummary<CategorySl
       title="Cuánto subieron las cartas"
       lede="El precio de hoy de cada producto frente a la lectura anterior de la misma carta."
       action={
-        <Link href="/subas" className="text-sm font-medium text-primary underline underline-offset-4">
+        <Link href="/subas" className="inline-flex min-h-10 items-center text-sm font-medium text-primary underline underline-offset-4">
           Ver producto por producto
         </Link>
       }

@@ -6,6 +6,7 @@ import { DishCollection } from '@/components/dish/dish-collection';
 import { DishGrid } from '@/components/dish/dish-card';
 import { OfferList, type OwnPriceByRow } from '@/components/dish/offer-list';
 import { PlaceProductList } from '@/components/place/place-product-list';
+import { ChipList } from '@/components/layout/chip-list';
 import { Notice, SectionHeading } from '@/components/layout/page-header';
 import { Pager } from '@/components/layout/pager';
 import { ViewToggle } from '@/components/layout/view-toggle';
@@ -14,6 +15,7 @@ import { FilterSheet } from '@/components/search/filter-sheet';
 import { QuickFilters } from '@/components/search/quick-filters';
 import { SearchBox } from '@/components/search/search-box';
 import { SearchFilters } from '@/components/search/search-filters';
+import { SearchSort } from '@/components/search/search-sort';
 import { searchPlaceProducts, searchProducts, type ProductHit } from '@/lib/catalog';
 import { acceptsDirectOrders } from '@/lib/contacts';
 import { attempt, kindLines, onlyPriced } from '@/lib/data';
@@ -31,6 +33,7 @@ import {
   parseSearch,
   QUICK_MAX_PRICES,
   searchesByKind,
+  searchFields,
   searchHref,
   UNITS,
   type Params,
@@ -195,8 +198,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       !(filter.key === 'max' && (QUICK_MAX_PRICES as readonly number[]).includes(state.max ?? -1)),
   );
   const formProps = { state, hasPoint: place.hasPoint, zoneValue: state.zona ?? (state.lat ? undefined : DEFAULT_ZONE), zoneGroups };
+  // An order the visitor chose is about these lines: they come right under the controls, so the change is in view.
+  const linesFirst = Boolean(state.orden);
   const cartas = (
-    <section aria-labelledby="resultados">
+    <section aria-labelledby="resultados" className={linesFirst ? 'mb-10' : undefined}>
       <SectionHeading
         id="resultados"
         title={state.q ? 'En las cartas' : sort === 'newest' ? 'Lo último en las cartas' : 'En las cartas'}
@@ -262,32 +267,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         ) : null}
         <header className="mb-6 space-y-4">
           <h1 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">{title}</h1>
-          <SearchBox
-            size="lg"
-            defaultValue={state.q}
-            autoFocus={!state.q}
-            deliverToAddress={false}
-            hidden={{
-              zona: state.zona,
-              lat: state.lat,
-              lng: state.lng,
-              envio: state.envio ? '1' : undefined,
-              radio: state.radio,
-              min: state.min?.toString(),
-              max: state.max?.toString(),
-              unidades: state.unidades,
-              cat: state.cat.join(',') || undefined,
-              bebida: state.bebida.join(',') || undefined,
-              cocina: state.cocina.join(',') || undefined,
-              rareza: state.rareza,
-              dieta: state.dieta,
-              foto: state.foto ? '1' : undefined,
-              oferta: state.oferta ? '1' : undefined,
-              directo: state.directo ? '1' : undefined,
-              entrega: state.entrega ? '1' : undefined,
-              orden: state.orden,
-            }}
-          />
+          <SearchBox size="lg" defaultValue={state.q} autoFocus={!state.q} deliverToAddress={false} hidden={searchFields(state, { q: undefined })} />
           {state.q ? (
             <p>
               <Link href={`/mapa?${new URLSearchParams({ q: state.q })}`} className="inline-flex h-10 items-center gap-1.5 text-sm font-medium underline underline-offset-2">
@@ -296,11 +276,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               </Link>
             </p>
           ) : null}
-          <div className="flex items-start gap-2">
+          {/* Phones: filters and order share a line and the quick filters get the next one whole; from lg (filters in the sidebar) all on one. */}
+          <div className="flex flex-wrap items-start gap-2">
             <FilterSheet active={filters.length}>
               <SearchFilters {...formProps} idPrefix="m-" />
             </FilterSheet>
-            <div className="min-w-0 flex-1">
+            <SearchSort state={state} hasPoint={place.hasPoint} className="min-w-0 flex-1 sm:flex-none lg:order-last" />
+            <div className="w-full min-w-0 lg:w-auto lg:flex-1">
               <QuickFilters state={state} />
             </div>
           </div>
@@ -340,6 +322,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           ) : null}
         </header>
 
+        {linesFirst ? cartas : null}
+
         {state.q && dishes.length > 0 ? (
           <section aria-labelledby="platos" className="mb-10">
             <SectionHeading
@@ -349,15 +333,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             />
             <DishGrid dishes={dishes.slice(0, 4)} />
             {dishes.length > 4 ? (
-              <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
-                {dishes.slice(4).map((dish) => (
-                  <li key={dish.slug}>
-                    <Link href={dishPath(dish)} className="font-medium text-primary underline-offset-4 hover:underline">
-                      {dish.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <ChipList className="mt-3" label="Más platos de esta búsqueda" items={dishes.slice(4).map((dish) => ({ href: dishPath(dish), label: dish.name }))} />
             ) : null}
           </section>
         ) : null}
@@ -383,7 +359,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
         <AdSlot kind="display" className="mt-0" />
 
-        {state.q ? cartas : null}
+        {state.q && !linesFirst ? cartas : null}
 
         {state.q && page === 1 && placeHits.length > 0 ? (
           <section aria-labelledby="locales" className="mt-10">
@@ -412,7 +388,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           </section>
         ) : null}
 
-        {state.q ? null : cartas}
+        {state.q || linesFirst ? null : cartas}
       </div>
     </div>
   );

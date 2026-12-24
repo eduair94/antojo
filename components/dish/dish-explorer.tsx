@@ -8,8 +8,8 @@ import { CollapsibleRow } from '@/components/layout/collapsible-row';
 import { LoadMore } from '@/components/layout/load-more';
 import { EASE_OUT } from '@/components/motion/reveal';
 import { pillClass } from '@/components/search/pill';
+import { SortSelect } from '@/components/search/sort-select';
 import { Button } from '@/components/ui/button';
-import { NativeSelect } from '@/components/ui/native-select';
 import {
   EMPTY_FILTERS,
   EXPLORER_CHANNELS,
@@ -35,6 +35,7 @@ import { CHANNEL_ICON } from './dish-channels';
 import { ExplorerFilterSheet } from './explorer-filter-sheet';
 
 const PAGE = 24;
+const SORT_OPTIONS = (Object.keys(EXPLORER_SORTS) as ExplorerSort[]).map((value) => ({ value, label: EXPLORER_SORTS[value] }));
 
 /** A quick filter as a pill: on or off. */
 function Pill({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
@@ -141,16 +142,12 @@ export function DishExplorer({
             })}
           </div>
           <div className="min-w-0 flex-1 sm:flex-none xl:ml-auto">
-            <label className="sr-only" htmlFor={`${id}-orden`}>
-              Orden
-            </label>
-            <NativeSelect id={`${id}-orden`} value={filters.orden ?? fallbackSort} onChange={(event) => update({ orden: event.target.value as ExplorerSort })}>
-              {(Object.keys(EXPLORER_SORTS) as ExplorerSort[]).map((key) => (
-                <option key={key} value={key}>
-                  {EXPLORER_SORTS[key]}
-                </option>
-              ))}
-            </NativeSelect>
+            <SortSelect
+              id={`${id}-orden`}
+              value={filters.orden ?? fallbackSort}
+              onChange={(event) => update({ orden: event.target.value as ExplorerSort })}
+              options={SORT_OPTIONS}
+            />
           </div>
         </div>
 

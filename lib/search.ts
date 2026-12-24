@@ -180,10 +180,21 @@ export function readableQuery(params: URLSearchParams): string {
   return params.toString().replace(/%2C/gi, ',');
 }
 
+/** Orders a visitor can choose, for the select beside "Filtros": the nearest first needs a point to measure from. */
+export function sortOptions(hasPoint: boolean): { value: Sort; label: string }[] {
+  return (Object.keys(SORTS) as Sort[]).filter((key) => key !== 'distance' || hasPoint).map((value) => ({ value, label: SORTS[value] }));
+}
+
 type HrefValue = string | number | boolean | readonly string[] | undefined;
 
-/** /buscar link with the current state plus overrides; undefined, false or an empty list removes a parameter. */
-export function searchHref(state: Partial<SearchState>, overrides: Partial<Record<keyof SearchState, HrefValue>> = {}): string {
+type SearchOverrides = Partial<Record<keyof SearchState, HrefValue>>;
+
+/**
+ * The state plus overrides as query parameters, for links and the hidden
+ * fields of a form; undefined, false or an empty list removes a parameter.
+ * The page number only stays when it is asked for: another search starts at the first.
+ */
+export function searchFields(state: Partial<SearchState>, overrides: SearchOverrides = {}): Record<string, string> {
   const merged: Record<string, HrefValue> = {
     q: state.q,
     zona: state.zona,
@@ -207,16 +218,21 @@ export function searchHref(state: Partial<SearchState>, overrides: Partial<Recor
     ...overrides,
   };
   if (!('pagina' in overrides)) merged.pagina = undefined;
-  const params = new URLSearchParams();
+  const fields: Record<string, string> = {};
   for (const [key, value] of Object.entries(merged)) {
     if (value === undefined || value === false || value === '') continue;
     if (Array.isArray(value)) {
-      if (value.length > 0) params.set(key, value.join(','));
+      if (value.length > 0) fields[key] = value.join(',');
       continue;
     }
-    params.set(key, value === true ? '1' : String(value));
+    fields[key] = value === true ? '1' : String(value);
   }
-  const query = readableQuery(params);
+  return fields;
+}
+
+/** /buscar link with the current state plus overrides (see `searchFields`). */
+export function searchHref(state: Partial<SearchState>, overrides: SearchOverrides = {}): string {
+  const query = readableQuery(new URLSearchParams(searchFields(state, overrides)));
   return query ? `/buscar?${query}` : '/buscar';
 }
 

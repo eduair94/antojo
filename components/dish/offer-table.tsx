@@ -9,6 +9,7 @@ import { useAddressBook } from '@/components/address/address-store';
 import { LoadMore } from '@/components/layout/load-more';
 import { ViewToggle } from '@/components/layout/view-toggle';
 import { MultiSelect } from '@/components/search/multi-select';
+import { SortSelect } from '@/components/search/sort-select';
 import { EASE_OUT } from '@/components/motion/reveal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -171,16 +172,13 @@ export function OfferTable({ rows, caption, fallbackSort, context }: { rows: Off
               className="h-10 pl-9"
             />
           </div>
-          <label className="sr-only" htmlFor={`${id}-orden`}>
-            Orden
-          </label>
-          <NativeSelect id={`${id}-orden`} className="w-auto" value={sort} onChange={(event) => update({ orden: event.target.value as OfferSort })}>
-            {sorts.map((key) => (
-              <option key={key} value={key}>
-                {key === 'cerca' && selected ? `Más cerca de ${selected.label}` : OFFER_SORTS[key]}
-              </option>
-            ))}
-          </NativeSelect>
+          <SortSelect
+            id={`${id}-orden`}
+            className="w-auto"
+            value={sort}
+            onChange={(event) => update({ orden: event.target.value as OfferSort })}
+            options={sorts.map((value) => ({ value, label: value === 'cerca' && selected ? `Más cerca de ${selected.label}` : OFFER_SORTS[value] }))}
+          />
           {selected && canMeasure ? (
             <Button variant={near ? 'secondary' : 'outline'} aria-pressed={near} onClick={() => update({ cerca: !near })}>
               <Navigation aria-hidden="true" />
