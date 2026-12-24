@@ -11,7 +11,7 @@ const SRC = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?clie
  * that happened before hydration React threw the whole page away and drew it
  * again (error #418, on every load of the long lists). Added by hand and not
  * with next/script, whose data-nscript attribute the AdSense tag rejects with a
- * console warning. Auto ads place themselves (settings of cambio-uruguay.com in
+ * console warning. Auto ads place themselves (settings of antojate.uy in
  * the AdSense console); the fixed units are AdSlot (ad-slot.tsx), whose requests
  * wait in `window.adsbygoogle` until the tag runs.
  */

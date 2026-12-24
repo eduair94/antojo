@@ -14,6 +14,7 @@ import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { cleanWebsite, distanceMeters, instagramHandle, namesMatch, normalizePhone } from '../../lib/contact-match';
 import type { ContactsFile, VendorContact } from '../../lib/contacts';
+import { USER_AGENT } from '../../lib/site';
 import { ROOT } from '../taxonomy/common';
 import { branches } from './branches';
 
@@ -50,7 +51,7 @@ async function cachedOverpass(query: string): Promise<OverpassAnswer> {
     try {
       const response = await fetch(server, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'Antojo/1.0 (+https://antojo.cambio-uruguay.com)' },
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': USER_AGENT },
         body: new URLSearchParams({ data: query }),
       });
       if (!response.ok) throw new Error(`Overpass ${response.status} at ${server}`);

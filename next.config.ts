@@ -1,5 +1,6 @@
 import type { NextConfig } from 'next';
 import { BUILD_WORKERS } from './lib/build-load';
+import { SITE_ADDRESS, hostRedirects } from './lib/site-address';
 
 const config: NextConfig = {
   poweredByHeader: false,
@@ -37,16 +38,9 @@ const config: NextConfig = {
   // The deploy copies public/ whole next to the server (deploy/box13/antojo-deploy-gate). A traced file would create
   // that folder first, and the copy would land inside it: every static file of the site would answer 404.
   outputFileTracingExcludes: { '/**': ['./public/**/*'] },
-  // The site moved from digitalshopuy.com; old links keep working.
+  // The site has had more than one address; links to any of them keep working.
   async redirects() {
-    return [
-      {
-        source: '/:path*',
-        has: [{ type: 'host', value: 'antojo.digitalshopuy.com' }],
-        destination: 'https://antojo.cambio-uruguay.com/:path*',
-        permanent: true,
-      },
-    ];
+    return hostRedirects(process.env.SITE_URL ?? SITE_ADDRESS);
   },
   images: {
     // AI dish images are local and optimized. Restaurant photos and logos are

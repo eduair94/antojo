@@ -20,8 +20,14 @@ jobs:
     concurrency:
       group: ci-${{ github.ref }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    outputs:
+      site_url: ${{ steps.address.outputs.site_url }}
     steps:
       - uses: actions/checkout@v4
+      # The one place that says where production lives; the deploy job checks the site there.
+      - name: Read the site's address
+        id: address
+        run: grep -E '^SITE_URL=https://' deploy/box13/production.env | sed 's/^SITE_URL/site_url/' >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -35,7 +41,7 @@ jobs:
       - run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: '1'
-          SITE_URL: https://antojo.cambio-uruguay.com
+          SITE_URL: ${{ steps.address.outputs.site_url }}
 
   deploy:
     needs: build
@@ -50,7 +56,7 @@ jobs:
       DEPLOY_HOST: 100.84.47.65 # box13 on the tailnet
       # The address visitors use. Before the DNS cutover: the repository variable points at the
       # tunnel's test hostname.
-      HEALTH_URL: ${{ vars.ANTOJO_HEALTH_URL || 'https://antojo.cambio-uruguay.com/api/health' }}
+      HEALTH_URL: ${{ vars.ANTOJO_HEALTH_URL || format('{0}/api/health', needs.build.outputs.site_url) }}
     steps:
       # The key runs one thing on box13, deploy/box13/antojo-deploy-gate, which takes a commit that
       # is on main and nothing else. The host key is pinned, not scanned.

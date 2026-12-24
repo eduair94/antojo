@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
 import sharp, { type OverlayOptions } from 'sharp';
 import { thumbnail } from '../format';
+import { SITE_HOST } from '../site';
 import type { Card, Visual } from './card';
 import { CARD_HEIGHT, CARD_WIDTH } from './path';
 import { TITLE_LINE_HEIGHT, clip, drawable, textHeight, titleSize } from './text';
@@ -270,7 +271,7 @@ function Words({ card }: { card: Card }) {
           ) : null}
           <div style={{ display: 'flex', alignItems: 'baseline' }}>
             {isHome ? null : <div style={{ display: 'flex', fontFamily: 'Swash', fontWeight: 400, fontSize: 40, color: COLOR.gilt, marginRight: 18 }}>Antojo</div>}
-            <div style={{ display: 'flex', fontSize: 27, color: COLOR.soft }}>antojo.cambio-uruguay.com</div>
+            <div style={{ display: 'flex', fontSize: 27, color: COLOR.soft }}>{SITE_HOST}</div>
           </div>
         </div>
       </div>

@@ -1,6 +1,6 @@
 # Antojo on box13
 
-Production for `antojo.cambio-uruguay.com` since 2026-12-18 (it was on Vercel until then; DNS moved to the tunnel the same day, the Vercel project is no longer used).
+Production for `antojate.uy` (`antojo.cambio-uruguay.com` until 2026-12-24). On box13 since 2026-12-18; the Vercel project it came from is no longer used.
 
 ## How a change reaches the site
 
@@ -35,7 +35,7 @@ A deploy takes ~5 min. `taxonomy.yml` starts CI itself after its weekly commit (
 
 ```bash
 ssh box13 'systemctl status antojo cloudflared-antojo; tail -n 20 /var/log/antojo-deploy.log'
-curl -s https://antojo.cambio-uruguay.com/api/health
+curl -s https://antojate.uy/api/health
 ```
 
 ISR pages regenerate inside the live release; a deploy starts from the build's pages again.
@@ -46,7 +46,7 @@ ISR pages regenerate inside the live release; a deploy starts from the build's p
   units, the key's `restrict,command=` line). Run it again after changing the gate or the units:
   the copy that runs is the installed one.
 - Tunnel: `cf tunnels create --name antojo-box13 --config-src cloudflare`, routes for
-  `antojo.cambio-uruguay.com` and `antojo.digitalshopuy.com` (redirected by `next.config.ts`) to
+  `antojate.uy`, `www.antojate.uy`, `antojo.cambio-uruguay.com` and `antojo.digitalshopuy.com` (all but the first redirected by `next.config.ts`, rules in `lib/site-address.ts`) to
   `http://127.0.0.1:3420`, token piped into the bootstrap with `--tunnel-token-stdin`. DNS: proxied
   CNAMEs to `<tunnel id>.cfargotunnel.com`.
 - Repository secrets: `DEPLOY_SSH_KEY` (private half of the deploy key), `DEPLOY_KNOWN_HOSTS`
@@ -57,6 +57,31 @@ ISR pages regenerate inside the live release; a deploy starts from the build's p
   gate rewrites `secrets.env` and, when it changed, restarts the unit.
 - Optional repository variable `ANTOJO_HEALTH_URL`: where the job checks the live commit (used
   before the DNS cutover).
+
+## Change of address
+
+`lib/site-address.ts` lists every host of the site and `SITE_URL` says which one is canonical: every
+other host redirects there, path and parameters included. `/api` and `/.well-known` answer on every
+host. A host older than the canonical one redirects for good (308), a newer one for now (307), so a
+domain can be connected before it takes over. Moving is one commit: `SITE_ADDRESS` in that file and the
+files listed in `tests/site-address.test.ts` (the test fails until all agree). Going back is not a plain
+revert, because browsers keep the 308.
+
+The move to `antojate.uy` (2026-12-24):
+
+- **Cloudflare zone `antojate.uy`**: proxied CNAMEs of the apex and `www` to the tunnel; the settings of
+  cambio-uruguay.com (strict TLS, always HTTPS, TLS 1.2, browser cache as the origin says); a cache rule
+  for HTML that sends `s-maxage`; one firewall rule against browser farms that never touches verified
+  bots. The domain sends no mail: SPF `-all` and DMARC `reject`.
+- **The routes of the two old hosts stay for good**: links, search engines and the MCP Registry's proof
+  of `com.cambio-uruguay.antojo` (`/.well-known/mcp-registry-auth`) depend on them.
+- **Firebase Auth** (`cambiouruguay-d69e9`): `antojate.uy` has to be an authorized domain, or "Ingresar" fails.
+- **AdSense**: `antojate.uy` is a site of its own and waits for its own approval; until then its units stay
+  empty. `public/ads.txt` proves it.
+- **Search Console**: a property for the new domain with its sitemap, and "Change of address" from the
+  property of the old host. Bing and the rest: `npm run indexnow`.
+- What a browser stored under the old host (addresses and the cards or list choice of a visitor without an
+  account, a signed-in session) did not follow; an account's addresses come back on signing in.
 
 ## Roll back
 

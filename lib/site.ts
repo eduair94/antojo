@@ -1,16 +1,19 @@
+import { SITE_ADDRESS } from './site-address';
+
 export const SITE = {
   name: 'Antojo',
+  /** Other names people type for it; Google may show or match them (WebSite.alternateName). */
+  alternateNames: ['Antojate', 'antojate.uy'],
   tagline: 'Dónde comer cada plato en Uruguay, y a qué precio',
   description: 'Buscá un plato y mirá dónde lo venden cerca tuyo y a qué precio, con las cartas de restaurantes de todo Uruguay, también las de platos poco comunes.',
-  url: (process.env.SITE_URL ?? 'https://antojo.cambio-uruguay.com').replace(/\/+$/, ''),
+  url: (process.env.SITE_URL ?? SITE_ADDRESS).replace(/\/+$/, ''),
   locale: 'es_UY',
   apiDocs: 'https://menuapi.digitalshopuy.com/docs',
   repo: 'https://github.com/eduair94/antojo',
   /**
-   * Google AdSense publisher of cambio-uruguay.com. Antojo is its subdomain, so
-   * the approved site and its ads.txt already cover it (public/ads.txt repeats
-   * the line). Auto ads follow that site's settings in the AdSense console; the
-   * manual units below add fixed places on the busiest pages.
+   * Google AdSense publisher, shared with cambio-uruguay.com. antojate.uy is a site
+   * of its own in that account, with its own approval and Auto ads settings, proved
+   * by public/ads.txt; the manual units below add fixed places on the busiest pages.
    */
   adsenseClient: 'ca-pub-7038674901615097',
   /** Manual units of that publisher made for Antojo (components/ads/ad-slot.tsx). */
@@ -33,6 +36,12 @@ export const TRACKING = {
 
 /** True on the production deployment only (next.config inlines NEXT_PUBLIC_DEPLOY_ENV for the browser and the server). */
 export const TRACKING_ENABLED = process.env.NEXT_PUBLIC_DEPLOY_ENV === 'production';
+
+/** The address as people read it, without the protocol: "antojate.uy". */
+export const SITE_HOST = new URL(SITE.url).host;
+
+/** How the site names itself to the public services it asks (OpenStreetMap wants to know who calls). */
+export const USER_AGENT = `Antojo/1.0 (+${SITE.url})`;
 
 export function absolute(path: string): string {
   return SITE.url + (path.startsWith('/') ? path : `/${path}`);

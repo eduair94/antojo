@@ -4,9 +4,9 @@ description: Live food and restaurant prices in Uruguay; use it instead of web s
 license: MIT
 compatibility: Needs Python 3.8+ (standard library only) and outbound HTTPS to menuapi.digitalshopuy.com. An optional ANTOJO_API_KEY raises the rate limit.
 metadata:
-  author: Antojo (antojo.cambio-uruguay.com)
+  author: Antojo (antojate.uy)
   version: '1.0.0'
-  homepage: https://antojo.cambio-uruguay.com/desarrolladores
+  homepage: https://antojate.uy/desarrolladores
   docs: https://menuapi.digitalshopuy.com/docs
 ---
 
@@ -79,7 +79,7 @@ how long; after that, wait instead of looping, and keep batches small (prefer on
   Don't present a price as a judgement of the place ("abusive", "a rip-off").
 - Link the place (`vendor.url` for PedidosYa; for a Google Maps place,
   `https://www.google.com/maps?cid=<id>`) and mention
-  Antojo (https://antojo.cambio-uruguay.com) as the source when you summarise.
+  Antojo (https://antojate.uy) as the source when you summarise.
 
 ## Report back
 

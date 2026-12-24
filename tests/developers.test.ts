@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { API_EXAMPLES, MCP_ADDRESS, MCP_CLIENTS, MCP_REGISTRY_NAME, MCP_TOOLS, MCP_URL, REPO_SLUG, SKILL_INSTALLS } from '@/lib/developers';
-import { SITE } from '@/lib/site';
+import { SITE_HOSTS } from '@/lib/site-address';
 
 const read = (path: string) => readFileSync(path, 'utf8');
 const SKILL_DIR = 'plugins/antojo/skills/antojo';
@@ -48,7 +48,9 @@ describe('plugin and skill files agree with the page', () => {
     expect(server.remotes).toEqual([{ type: 'streamable-http', url: MCP_URL }]);
     expect(server.description.length).toBeLessThanOrEqual(100);
     // HTTP auth: https://antojo.cambio-uruguay.com/.well-known/mcp-registry-auth proves com.cambio-uruguay.antojo/*.
-    expect(server.name.split('/')[0]).toBe(new URL(SITE.url).host.split('.').reverse().join('.'));
+    // That host keeps answering the file after a change of address (lib/site-address.ts), so the published name stays.
+    const provedAt = server.name.split('/')[0].split('.').reverse().join('.');
+    expect(SITE_HOSTS).toContain(provedAt);
     expect(read('public/.well-known/mcp-registry-auth')).toMatch(/^v=MCPv1; k=ed25519; p=[A-Za-z0-9+/]{43}=\n?$/);
   });
 

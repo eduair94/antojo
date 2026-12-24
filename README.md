@@ -4,7 +4,7 @@
 
 Antojo is a dish-first food directory for Uruguay. You search for a dish (a milanesa, a chivito, a ramen, a basterma) and get the places that sell it, ranked by price, near a barrio, a city or your own location. Every dish has a page with real photos from the menus, its market price per city and barrio, and similar dishes. Every place has its menu with photos, prices and price changes. A low-cost AI pass labels every product of every menu, which powers the detailed search (type of food, cuisine, rarity, diet, pieces per line) and the list of exotic and uncommon dishes.
 
-Live site: https://antojo.cambio-uruguay.com (the old `antojo.digitalshopuy.com` redirects there).
+Live site: https://antojate.uy (the old `antojo.cambio-uruguay.com` and `antojo.digitalshopuy.com` redirect there).
 
 ## Data
 
