@@ -186,11 +186,16 @@ async function placeCard(slug: string): Promise<Card | null> {
 function topCard(top: Top | undefined, view: 'gente' | 'fuentes'): Card | null {
   const entries = view === 'gente' ? top?.list.entries : top?.list.broad?.entries;
   if (!top || !entries?.length) return null;
+  const { carta } = top.list;
   return {
-    lead: view === 'gente' ? 'Según la gente' : 'Según todas las fuentes',
+    lead: carta ? 'Comparando las cartas' : view === 'gente' ? 'Según la gente' : 'Según todas las fuentes',
     title: top.title,
     detail: 'de Uruguay',
-    figure: view === 'gente' ? { value: count(top.list.opinions), label: 'opiniones contadas' } : { value: count(top.list.broad!.places), label: 'lugares comparados' },
+    figure: carta
+      ? { value: count(carta.places), label: 'lugares comparados' }
+      : view === 'gente'
+        ? { value: count(top.list.opinions), label: 'opiniones contadas' }
+        : { value: count(top.list.broad!.places), label: 'lugares comparados' },
     visual: { type: 'board', heading: 'Los primeros', rows: entries.slice(0, 4).map(({ name, tier }) => ({ label: name, mark: tier })), image: topImage(top) },
   };
 }

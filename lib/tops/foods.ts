@@ -12,6 +12,15 @@ export interface TopFood {
   dish?: string;
   /** What to look for on the menu of each place. */
   categories: readonly CategorySlug[];
+  /** Ranked from the menus (lib/tops/carta.ts): hardly anybody discusses it on the Internet. */
+  carta?: {
+    /** "un roll de canela": what the places compared sell. */
+    one: string;
+    /** Pages of dishes and drinks about it. */
+    dishes: readonly string[];
+  };
+  /** It closes with Eduardo's dedication (components/tops/dedication.tsx). */
+  dedicated?: boolean;
 }
 
 export const TOP_FOODS: readonly TopFood[] = [
@@ -41,4 +50,31 @@ export const TOP_FOODS: readonly TopFood[] = [
   { food: 'fugazzeta', slug: 'faina', name: 'Fainá y figazza', title: 'La mejor fainá y figazza', dish: 'faina', categories: ['pizzas'] },
   { food: 'vegano', slug: 'comida-vegana', name: 'Comida vegana', title: 'La mejor comida vegana y vegetariana', categories: ['ensaladas-y-bowls', 'hamburguesas', 'milanesas'] },
   { food: 'sin-gluten', slug: 'sin-gluten', name: 'Sin gluten', title: 'Los mejores lugares para comer sin gluten', categories: ['pizzas', 'hamburguesas', 'panaderia'] },
+  {
+    food: 'rolls-de-canela',
+    slug: 'rolls-de-canela',
+    name: 'Rolls de canela',
+    title: 'Los mejores rolls de canela',
+    categories: ['postres', 'panaderia'],
+    carta: { one: 'rolls de canela', dishes: ['roll-de-canela'] },
+    dedicated: true,
+  },
+  {
+    food: 'limonada-con-jengibre',
+    slug: 'limonada-con-jengibre',
+    name: 'Limonada con jengibre',
+    title: 'Las mejores limonadas con jengibre',
+    categories: ['bebidas'],
+    carta: { one: 'limonada con jengibre', dishes: ['limonada-con-jengibre', 'limonada-con-menta-y-jengibre'] },
+    dedicated: true,
+  },
+  {
+    food: 'frosting',
+    slug: 'cosas-con-frosting',
+    name: 'Cosas con frosting',
+    title: 'Las mejores cosas con frosting',
+    categories: ['postres', 'panaderia'],
+    carta: { one: 'carrot cake, donas glaseadas, red velvet u otra cosa con frosting', dishes: ['torta-de-zanahoria', 'red-velvet', 'donuts', 'cupcakes'] },
+    dedicated: true,
+  },
 ];

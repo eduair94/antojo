@@ -14,7 +14,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { TOPS_CACHE } from './common';
-import { FOOD_SEARCHES, GENERAL_SEARCH } from './foods';
+import { FOOD_SEARCHES, GENERAL_SEARCH, MENU_FOODS } from './foods';
 import { captionText, ownTrack, videoThread, type Captions, type VideoInfo } from './video';
 
 const DIR = join(TOPS_CACHE, 'youtube');
@@ -41,7 +41,7 @@ function save(folder: string, id: string): boolean {
 
 async function search(): Promise<string[]> {
   const found = new Set<string>();
-  for (const food of [...FOOD_SEARCHES, GENERAL_SEARCH]) {
+  for (const food of [...FOOD_SEARCHES, ...MENU_FOODS, GENERAL_SEARCH]) {
     for (const query of food.queries.slice(0, 2)) {
       const about = HERE.test(query) ? query : `${query} uruguay`;
       const { stdout } = await ytDlp(['--flat-playlist', '--print', '%(id)s\t%(title)s', `ytsearch${RESULTS}:${about}`]).catch(() => ({ stdout: '' }));

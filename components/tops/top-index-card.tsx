@@ -34,7 +34,8 @@ export function TopIndexCard({ top, priority = false, heading: Heading = 'h2' }:
           ))}
         </ol>
         <p className="tabular mt-auto text-sm text-muted-foreground">
-          {count(entries.length)} {entries.some(({ kind }) => kind === 'marca') ? 'en la lista' : 'lugares'} · {count(opinions)} opiniones
+          {count(entries.length)} {entries.some(({ kind }) => kind === 'marca') ? 'en la lista' : 'lugares'} ·{' '}
+          {top.list.carta ? `entre ${count(top.list.carta.places)} que lo venden` : `${count(opinions)} opiniones`}
         </p>
       </div>
     </div>

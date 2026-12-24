@@ -100,8 +100,8 @@ lib/                 catalog client (server-only), dish model, search URL model,
 lib/og               share cards: what each page's card says (cards.ts) and how it is painted (draw.tsx)
 assets/og            backdrop and fonts of the share cards
 scripts/taxonomy     catalog dump → classify → consolidate → review → index → describe
-scripts/tops         people's opinions → rankings: reddit → extract → catalog → resolve → build
-data/tops            tops.json: two rankings per food, by what people say and by every source (counts and links to the sources, never who said what)
+scripts/tops         people's opinions → rankings: reddit → extract → catalog → resolve → build; `carta.ts` ranks the foods nobody talks about from the menus
+data/tops            tops.json: two rankings per food, by what people say and by every source (counts and links to the sources, never who said what), plus the rankings that come from the menus
 scripts/creators     food creators' videos → opinions per place: tiktok, instagram, youtube → read → link → build
 data/creators        videos.json: which videos talk about each place and what they say, in our words
 data/taxonomy        names.json (refined label per product name), dishes.json (index of dishes and drinks), summaries.json,

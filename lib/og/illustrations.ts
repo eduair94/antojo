@@ -109,6 +109,9 @@ const TOP_IMAGES: Record<string, string> = {
   cafeterias: illustration('cafe'),
   bizcochos: illustration('panaderia'),
   'pollo-frito': dish('nuggets'),
+  'rolls-de-canela': illustration('panaderia'),
+  'limonada-con-jengibre': illustration('jugos'),
+  'cosas-con-frosting': illustration('cafe'),
 };
 
 export function topImage(top: { slug: string; dish?: string; categories: readonly CategorySlug[] }): string {

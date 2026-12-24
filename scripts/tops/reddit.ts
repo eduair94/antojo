@@ -4,7 +4,7 @@
  * in .cache/tops/reddit/<id>.json. A thread already there is read again only
  * when it has new comments, so a run cut halfway goes on where it stopped.
  *
- *   npx tsx scripts/tops/reddit.ts
+ *   npx tsx scripts/tops/reddit.ts [--food rolls-de-canela]
  *
  * Needs REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET (app-only, read-only).
  */
@@ -12,7 +12,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { env } from '../taxonomy/common';
 import { TOPS_CACHE, type Thread, type ThreadComment } from './common';
-import { FOOD_SEARCHES, GENERAL_SEARCH } from './foods';
+import { FOOD_SEARCHES, GENERAL_SEARCH, MENU_FOODS } from './foods';
 
 const DIR = join(TOPS_CACHE, 'reddit');
 const SUBREDDITS = ['uruguay', 'Montevideo', 'burises', 'ROU'];
@@ -91,6 +91,7 @@ function flatten(listing: Listing | '' | undefined, parent: string | null, into:
 }
 
 async function main() {
+  const only = process.argv.includes('--food') ? process.argv[process.argv.indexOf('--food') + 1] : null;
   mkdirSync(DIR, { recursive: true });
   const found = new Map<string, Post>();
   for (const subreddit of SUBREDDITS) {
@@ -98,7 +99,7 @@ async function main() {
       console.log(`r/${subreddit}: not there, skipped`);
       continue;
     }
-    for (const food of [...FOOD_SEARCHES, GENERAL_SEARCH]) {
+    for (const food of [...FOOD_SEARCHES, ...MENU_FOODS, GENERAL_SEARCH].filter(({ slug }) => !only || slug === only)) {
       for (const query of food.queries) {
         // The small communities have few threads: one search finds them.
         for (const sort of subreddit === 'uruguay' ? ['relevance', 'new'] : ['relevance']) {

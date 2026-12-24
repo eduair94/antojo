@@ -1,15 +1,18 @@
 /**
  * Every place to eat and every delivery branch the catalog lists, in
  * .cache/tops/places.json: what the names people write are matched against.
+ * And who sells the foods ranked from the menus, in .cache/tops/menu-lines.json.
  *
- *   npx tsx scripts/tops/catalog.ts
+ *   npx tsx scripts/tops/catalog.ts [--only-menus]
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Page, Place, Vendor } from '../../lib/catalog';
+import type { Page, Place, PlaceProductHit, ProductHit, Vendor } from '../../lib/catalog';
+import { isLineOf } from '../../lib/tops/carta';
 import { mapLimit } from '../taxonomy/claude';
 import { env } from '../taxonomy/common';
-import { TOPS_CACHE, type CatalogPlaces } from './common';
+import { TOPS_CACHE, type CatalogPlaces, type MenuLine } from './common';
+import { MENU_FOODS } from './foods';
 
 const PAGE = 100;
 const PARALLEL = 4;
@@ -32,7 +35,21 @@ async function all<T>(path: string): Promise<T[]> {
   return [first, ...(await mapLimit(rest, PARALLEL, (page) => read<T>(path, page)))].flatMap((page) => page.items);
 }
 
-async function main() {
+/** Every line of the menus (the delivery app's and the places' own) that is the food. */
+async function menuLines(food: string, queries: readonly string[]): Promise<MenuLine[]> {
+  const found = new Map<string, MenuLine>();
+  for (const query of queries) {
+    const q = encodeURIComponent(query);
+    const [app, own] = await Promise.all([all<ProductHit>(`/v1/products?q=${q}&per_vendor=20`), all<PlaceProductHit>(`/v1/place-products?q=${q}`)]);
+    for (const { product, vendor } of app)
+      if (isLineOf(food, product)) found.set(`${vendor.id}|${product.id}`, { name: product.name, vendorId: vendor.id, placeId: null, popular: product.mostOrdered === true });
+    for (const { product, place } of own)
+      if (place && isLineOf(food, product)) found.set(`${place.id}|${product.id}`, { name: product.name, vendorId: null, placeId: place.id, popular: false });
+  }
+  return [...found.values()];
+}
+
+async function readPlaces() {
   const places = await all<Place>('/v1/places?sort=name&include_closed=true');
   const vendors = await all<Vendor>('/v1/vendors?sort=name');
   const result: CatalogPlaces = {
@@ -66,9 +83,23 @@ async function main() {
       deliveryMethods,
     })),
   };
-  mkdirSync(TOPS_CACHE, { recursive: true });
   writeFileSync(join(TOPS_CACHE, 'places.json'), JSON.stringify(result));
   console.log(`${places.length} places, ${vendors.length} branches`);
+}
+
+async function readMenus() {
+  const lines: Record<string, MenuLine[]> = {};
+  for (const { slug, menus } of MENU_FOODS) {
+    lines[slug] = await menuLines(slug, menus);
+    console.log(`${slug}: ${lines[slug].length} menu lines`);
+  }
+  writeFileSync(join(TOPS_CACHE, 'menu-lines.json'), JSON.stringify(lines));
+}
+
+async function main() {
+  mkdirSync(TOPS_CACHE, { recursive: true });
+  if (!process.argv.includes('--only-menus')) await readPlaces();
+  await readMenus();
 }
 
 main().catch((error) => {

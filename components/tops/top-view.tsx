@@ -3,6 +3,7 @@ import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { ChipList } from '@/components/layout/chip-list';
 import { JsonLd } from '@/components/layout/json-ld';
 import { PageHeader, SectionHeading } from '@/components/layout/page-header';
+import { Dedication } from '@/components/tops/dedication';
 import { SourceList } from '@/components/tops/source-list';
 import { TierBoard } from '@/components/tops/tier-board';
 import { TopCard } from '@/components/tops/top-card';
@@ -10,14 +11,15 @@ import { TopMethod } from '@/components/tops/top-method';
 import { TopReachBar } from '@/components/tops/top-reach';
 import { ViewSwitch } from '@/components/tops/view-switch';
 import { attempt } from '@/lib/data';
-import { getDish } from '@/lib/dish';
+import { getDish, getDrink } from '@/lib/dish';
+import { dishPath } from '@/lib/dish-path';
 import { shortDate } from '@/lib/format';
 import { keepLastGood } from '@/lib/keep-last-good';
 import { absolute } from '@/lib/site';
 import { allTops, topPath, topsUpdated, type Top } from '@/lib/tops';
 import { brandLines, foodLines } from '@/lib/tops/live';
-import type { BroadList, TopList, TopView as View } from '@/lib/tops/schema';
-import { broadText, listText } from '@/lib/tops/text';
+import { CARTA_TIERS, type BroadList, type TopList, type TopView as View } from '@/lib/tops/schema';
+import { broadText, cartaText, listText } from '@/lib/tops/text';
 import { describe, fitTitle, pageMetadata } from '@/lib/seo';
 
 /** Cards that read the place's menu: the rest link to it. Every one is up to four requests to the catalog. */
@@ -29,6 +31,8 @@ const BRAND_WORD: Record<string, string> = { alfajor: 'alfajor', helado: 'helado
 /** The list a view shows, and how it is told in words. Null: the food has no such view. */
 function ranking(top: Top, view: View): { entries: TopList['entries']; broad: BroadList | null; title: string; counted: string } | null {
   const { list } = top;
+  if (view === 'gente' && list.carta && top.carta)
+    return { entries: list.entries, broad: null, title: `${top.title} de Uruguay`, counted: cartaText(list.carta, top.carta.one, list.opinions) };
   if (view === 'gente') return { entries: list.entries, broad: null, title: `${top.title} de Uruguay según la gente`, counted: listText(list) };
   if (!list.broad) return null;
   return { entries: list.broad.entries, broad: list.broad, title: `${top.title} de Uruguay según todas las fuentes`, counted: broadText(list.broad, list.opinions) };
@@ -37,10 +41,15 @@ function ranking(top: Top, view: View): { entries: TopList['entries']; broad: Br
 export function topMetadata(top: Top | undefined, view: View): Metadata {
   const shown = top && ranking(top, view);
   if (!top || !shown) return {};
+  const { list } = top;
   const first = shown.entries.slice(0, 3).map(({ name }) => name);
   const uruguay = `${top.title} de Uruguay`;
   return pageMetadata({
-    title: view === 'gente' ? fitTitle(`${uruguay} según la gente`, uruguay, top.title) : fitTitle(shown.title, `${uruguay}: todas las fuentes`, `${top.title}: todas las fuentes`),
+    title: list.carta
+      ? fitTitle(shown.title, top.title)
+      : view === 'gente'
+        ? fitTitle(`${uruguay} según la gente`, uruguay, top.title)
+        : fitTitle(shown.title, `${uruguay}: todas las fuentes`, `${top.title}: todas las fuentes`),
     description: describe(`${first.join(', ')} y más: ${shown.counted}.`, 'En una tier list, con precios de su carta.'),
     path: topPath(top, { view }),
   });
@@ -52,11 +61,11 @@ export async function TopView({ top, view }: { top: Top; view: View }) {
   if (!shown) return null;
   const { list } = top;
   const { entries } = shown;
-  const dish = top.dish ? getDish(top.dish) : undefined;
+  const dishes = [...(top.dish ? [top.dish] : []), ...(top.carta?.dishes ?? [])].flatMap((slug) => getDish(slug) ?? getDrink(slug) ?? []);
   // A brand has no page here: its products are found by searching for it.
   const brandQuery = (name: string) => (BRAND_WORD[top.food] ? `${BRAND_WORD[top.food]} ${name}` : name);
   const reads = await Promise.all(
-    entries.slice(0, WITH_MENU).map((entry) => attempt(() => (entry.kind === 'marca' ? brandLines(entry.name, brandQuery(entry.name)) : foodLines(entry, top.categories)))),
+    entries.slice(0, WITH_MENU).map((entry) => attempt(() => (entry.kind === 'marca' ? brandLines(entry.name, brandQuery(entry.name)) : foodLines(entry, top)))),
   );
   keepLastGood(...reads);
   const lines = reads.map((read) => (read.ok ? read.value : []));
@@ -85,14 +94,19 @@ export async function TopView({ top, view }: { top: Top; view: View }) {
           })),
         }}
       />
-      <PageHeader title={`${top.title} de Uruguay`} lede={`${view === 'gente' ? 'Según la gente' : 'Según todas las fuentes'}: ${shown.counted}.`}>
+      <PageHeader
+        title={`${top.title} de Uruguay`}
+        lede={list.carta ? `Comparamos ${shown.counted}.` : `${view === 'gente' ? 'Según la gente' : 'Según todas las fuentes'}: ${shown.counted}.`}
+      >
         {list.broad ? <ViewSwitch top={top} view={view} /> : null}
-        <p className="text-sm text-muted-foreground">Contadas el {shortDate(`${topsUpdated()}T12:00:00Z`)}. Tocá un local para ver qué dicen y qué pedir.</p>
+        <p className="text-sm text-muted-foreground">
+          {list.carta ? 'Comparados' : 'Contadas'} el {shortDate(`${topsUpdated()}T12:00:00Z`)}. Tocá un local para ver qué dicen y qué pedir.
+        </p>
       </PageHeader>
 
       <section aria-label="Tier list" className="mb-12">
         <TopReachBar places={entries.flatMap(({ points }) => (points.length > 0 ? [points] : []))} />
-        <TierBoard entries={entries} label={`Tier list: ${top.name.toLowerCase()}`} />
+        <TierBoard entries={entries} label={`Tier list: ${top.name.toLowerCase()}`} names={list.carta ? CARTA_TIERS : undefined} />
       </section>
 
       <section aria-labelledby="detalle" className="mb-12">
@@ -104,27 +118,34 @@ export async function TopView({ top, view }: { top: Top; view: View }) {
               entry={entry}
               position={index + 1}
               lines={lines[index] ?? []}
+              fromMenus={list.carta !== undefined}
               buyHref={entry.kind === 'marca' && lines[index]?.length > 0 ? `/buscar?q=${encodeURIComponent(brandQuery(entry.name))}` : null}
             />
           ))}
         </ol>
       </section>
 
-      {dish ? (
+      {dishes.length > 0 ? (
         <section aria-labelledby="precios" className="mb-12">
-          <SectionHeading id="precios" title={`${dish.name}, por precio`} lede="La misma comida en todas las cartas del país, de la más barata a la más cara." />
-          <ChipList items={[{ href: `/plato/${dish.slug}`, label: `Dónde comer ${dish.name.toLowerCase()}` }]} />
+          <SectionHeading
+            id="precios"
+            title={dishes.length === 1 ? `${dishes[0].name}, por precio` : 'Por precio'}
+            lede="La misma comida en todas las cartas del país, de la más barata a la más cara."
+          />
+          <ChipList items={dishes.map((dish) => ({ href: dishPath(dish), label: `${dish.drinkType ? 'Dónde tomar' : 'Dónde comer'} ${dish.name.toLowerCase()}` }))} />
         </section>
       ) : null}
 
-      <TopMethod view={view} brands={entries.some(({ kind }) => kind === 'marca')} />
+      <TopMethod view={list.carta ? 'carta' : view} brands={entries.some(({ kind }) => kind === 'marca')} />
 
-      <section aria-labelledby="fuentes" className="mb-12">
-        <SectionHeading id="fuentes" title="De dónde salen" lede={`Las conversaciones, los videos y las notas con más opiniones, de las ${list.threads} fuentes que leímos.`} />
-        <SourceList links={list.links} />
-      </section>
+      {list.links.length > 0 ? (
+        <section aria-labelledby="fuentes" className="mb-12">
+          <SectionHeading id="fuentes" title="De dónde salen" lede={`Las conversaciones, los videos y las notas con más opiniones, de las ${list.threads} fuentes que leímos.`} />
+          <SourceList links={list.links} />
+        </section>
+      ) : null}
 
-      <section aria-labelledby="otros" className="mb-4">
+      <section aria-labelledby="otros" className={top.dedicated ? 'mb-12' : 'mb-4'}>
         <SectionHeading id="otros" title="Otros tops" />
         <ChipList
           items={allTops()
@@ -133,6 +154,8 @@ export async function TopView({ top, view }: { top: Top; view: View }) {
             .map((other) => ({ href: topPath(other, { view: other.list.broad ? view : 'gente' }), label: other.name }))}
         />
       </section>
+
+      {top.dedicated ? <Dedication /> : null}
     </>
   );
 }

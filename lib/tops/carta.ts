@@ -1,0 +1,54 @@
+/**
+ * Foods ranked from the menus: a specific thing (a cinnamon roll, a ginger
+ * lemonade) that many places sell and hardly anybody discusses on the
+ * Internet. Which menu lines are that food. Pure, tested in tests/tops-carta.test.ts;
+ * the ranking is scripts/tops/carta.ts.
+ */
+import { normalize } from '../text';
+
+export interface MenuText {
+  name: string;
+  section?: string | null;
+  description?: string | null;
+}
+
+/** A coffee with something, a pack for two: the food is there, and the price is not the food's. */
+const COMBO = /\+|\bpromos?\b|\bcombos?\b|\bcapp?uc?ch?ino|\bcapu\b|\bcafes?\b|\bcortado|\bsubmarino|\bamericanos?\b|\blatte\b|\bmerienda\b|\bbox para\b|\bbebida\b|\bmas bebida\b/;
+/** Something else with its taste. */
+const FLAVOURED =
+  /\bcookies?\b|\bcokies?\b|\bcoockies?\b|\bgalleta|\bgalletones?\b|\bgalleton\b|\balfa(jor(es)?)?\b|\balfacarrot\b|\btrufas?\b|\bbrownies?\b|\biced\b|\bhelado|\bpaleta/;
+
+const ROLL = /\b(rol|rols|roll|rolls|roles|rollo|rollos|rollitos?)\b[^+]*\bcanela\b|\bcinn?amon rolls?\b|\b(cinnabon|cinnapack|pecanbon|minibon)\b/;
+const ROLL_SECTION = /\b(rolls?|roles|rollos?) (de canela|irresistibles)\b/;
+
+const COVERED = /\bfrostin/;
+const GLAZED = /\bglas(e|ead[oa]s?)\b/;
+const BAKED = /\b(rol|rolls?|roles|rollos?|brioche|don(a|ut)s?|rosquillas?|budin(es)?|tortas?|cakes?|cup ?cakes?|muffins?|croissants?)\b/;
+/** Cakes that come with it, whether or not the menu says so. */
+const BY_NATURE = /\bcarrot (mini )?cake\b|\btortas? (de )?zanahorias?\b|\bred velvet\b|\bcup ?cakes?\b/;
+const DONUT = /\bdon(a|ut)s?\b|\bchocodonuts?\b/;
+const DONUT_SECTION = /\bdon(a|ut)s?\b(?! salad)/;
+const COATED = /\b(cubiert[ao]s?|cobertura|glasead[ao]s?|banad[ao]s?|topping)\b/;
+const NOT_SWEET = /\bburgers?\b|\bhamburguesa|\bbacon\b|\bsalad[ao]s?\b|\bternera\b|\bpanchos?\b|\bboniato|\bextra\b/;
+
+const RULES: Record<string, (line: { name: string; section: string; description: string }) => boolean> = {
+  'rolls-de-canela': ({ name, section }) => !COMBO.test(name) && !/\bpain au\b/.test(name) && (ROLL_SECTION.test(section) || (ROLL.test(name) && !FLAVOURED.test(name))),
+  'limonada-con-jengibre': ({ name, description }) =>
+    // "Limonada", with the ginger in its description, is one too. Tea, kombucha and what comes in a bottle are not.
+    !/\+ (?!almibar)|\bte\b|\bkombucha|\bkefir|\borganica las brisas\b/.test(name) &&
+    !FLAVOURED.test(name) &&
+    (/\blimonada\b|\blemonade\b/.test(name) ? /\b(jengibre|gengibre|ginger)\b/.test(`${name} ${description}`) : /\blimon\b.*\b(jengibre|gengibre)\b/.test(name)),
+  frosting: ({ name, section, description }) => {
+    if (COMBO.test(name) || NOT_SWEET.test(name) || /\bsin frostin/.test(name) || /\b(alfa|alfajor(es)?|iced|helado|paleta)\b/.test(name)) return false;
+    const text = `${name} ${description}`;
+    if (COVERED.test(text) || (GLAZED.test(text) && BAKED.test(name))) return true;
+    if (BY_NATURE.test(name)) return !FLAVOURED.test(name) && !/\bbudin/.test(name);
+    return (DONUT.test(name) || DONUT_SECTION.test(section)) && !/\b(packs?|combos|burger)\b/.test(section) && COATED.test(text);
+  },
+};
+
+/** Whether a menu line is the food of a ranking made from menus. */
+export function isLineOf(food: string, { name, section, description }: MenuText): boolean {
+  // "Pizzeta Doña Yuli": without its tilde she would be a doughnut.
+  return RULES[food]?.({ name: normalize(name.replace(/doña/gi, ' ')), section: normalize(section ?? ''), description: normalize(description ?? '') }) ?? false;
+}

@@ -11,7 +11,9 @@ export function TopTeaser({ top }: { top: Top }) {
     >
       <Trophy className="size-6 shrink-0 text-ember" aria-hidden="true" />
       <span className="min-w-0">
-        <span className="block font-semibold">{top.title}, según la gente</span>
+        <span className="block font-semibold">
+          {top.title}, {top.carta ? 'según las cartas' : 'según la gente'}
+        </span>
         <span className="block text-sm text-muted-foreground">
           {top.list.entries
             .slice(0, 3)

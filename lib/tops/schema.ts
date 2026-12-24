@@ -13,6 +13,10 @@ export const TOP_TIERS = {
 } as const;
 
 export type TopTier = keyof typeof TOP_TIERS;
+
+/** The same tiers in a ranking from the menus: nobody voted, so none is "the most recommended". */
+export const CARTA_TIERS: Record<TopTier, string> = { S: 'Por acá primero', A: 'Muy buena opción', B: 'Buena opción', C: 'Para tener en cuenta' };
+
 export const TOP_TIER_ORDER = Object.keys(TOP_TIERS) as TopTier[];
 
 /**
@@ -76,8 +80,10 @@ export interface TopEntry {
   logo: string | null;
   /** Its best known place on Google Maps. */
   google: { rating: number; count: number } | null;
-  /** All its open places on Google Maps together. Only in the ranking of every source. */
+  /** All its open places on Google Maps together. Only in the rankings of every source and from the menus. */
   reviews?: { rating: number; count: number };
+  /** How many different ones its menu has, and whether it is among its most ordered. Only in a ranking from the menus. */
+  menu?: { versions: number; popular: boolean };
 }
 
 /**
@@ -105,6 +111,8 @@ export interface TopList {
   links: TopLink[];
   /** Null for a food people buy packaged: Google Maps scores places, not brands. */
   broad: BroadList | null;
+  /** Ranked from the menus (scripts/tops/carta.ts), not by opinions: how many businesses sell it, and their reviews on Google Maps. */
+  carta?: { places: number; reviews: number };
 }
 
 export interface TopsData {

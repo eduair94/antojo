@@ -82,6 +82,16 @@ export interface CatalogPlaces {
   vendors: CatalogBranch[];
 }
 
+/** A line of a menu that is one of the foods ranked from the menus (read by catalog.ts). */
+export interface MenuLine {
+  name: string;
+  /** The branch of the delivery app, or the place whose own menu it is on. */
+  vendorId: string | null;
+  placeId: string | null;
+  /** The delivery app marks it as one of the most ordered there. */
+  popular: boolean;
+}
+
 /** An article that names the best places (press.json, collected by hand and by search). */
 export interface Article {
   url: string;

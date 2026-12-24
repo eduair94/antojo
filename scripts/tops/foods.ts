@@ -119,3 +119,47 @@ export const GENERAL_SEARCH: FoodSearch = {
   ],
   title: /restaur|\bcomer\b|comida|gastron|bodeg[oó]n|carrit|delivery|pedidos ?ya|\bpya\b|\bpeya\b|\beat\b|\bfood\b|cenar|cena\b|almorzar|sobrevalorad/i,
 };
+
+/**
+ * Foods ranked from the menus (carta.ts): too few people discuss them for a
+ * ranking of opinions. What is said counts too: the opinions whose product
+ * matches, and the ones of a thread about it (`title`).
+ */
+export interface MenuFood extends FoodSearch {
+  /** What the menus are searched for. lib/tops/carta.ts says which lines found are the food. */
+  menus: string[];
+  /** The products people name that are this food, and the foods they were read as (extract.ts): a burger with doughnuts for bread is not a dessert. */
+  product: RegExp;
+  readAs: ReadonlySet<string>;
+}
+
+const SWEETS = new Set(['otra', 'torta', 'bizcochos', 'cafe', 'helado']);
+const ROLL = /\brol(l|lo|lito|e)?s? de (manzana y )?canela|cinn?amon ?rolls?|cinnabon/i;
+
+export const MENU_FOODS: MenuFood[] = [
+  {
+    slug: 'rolls-de-canela',
+    queries: ['roll de canela', 'rolls de canela', 'rollos de canela', 'cinnamon roll'],
+    title: ROLL,
+    menus: ['roll de canela', 'rol de canela', 'rollo de canela', 'cinnamon roll', 'cinnabon', 'cinnapack', 'pecanbon'],
+    product: ROLL,
+    readAs: SWEETS,
+  },
+  {
+    slug: 'limonada-con-jengibre',
+    queries: ['limonada con jengibre', 'mejor limonada'],
+    title: /mejor(es)? limonadas?|limonada (con|de) (menta y )?jengibre/i,
+    menus: ['limonada jengibre', 'limonada menta jengibre', 'limonada', 'jugo limon jengibre', 'ginger lemonade'],
+    product: /limonada.*jengibre|jengibre.*lim[oó]n|ginger lemonade/i,
+    readAs: new Set(['otra', 'cafe', 'vegano']),
+  },
+  {
+    slug: 'frosting',
+    queries: ['carrot cake', 'mejor dona', 'donuts', 'red velvet', 'cupcakes'],
+    // "Alguien me dona una PC" is not about doughnuts.
+    title: /carrot cake|red velvet|cup ?cakes?|\bdonuts?\b|(mejor(es)?|ricas) donas?\b/i,
+    menus: ['frosting', 'carrot cake', 'torta de zanahoria', 'red velvet', 'cupcake', 'donut', 'dona', 'glaseado'],
+    product: /frosting|carrot|zanahoria|red velvet|cup ?cake|\bdon(a|ut)s?\b/i,
+    readAs: SWEETS,
+  },
+];

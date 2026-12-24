@@ -3,7 +3,9 @@
  * food, what people say and every source (broad.ts). Run after extract.ts and resolve.ts; it only pays Claude for the
  * sentence about each place, and only when its opinions changed.
  *
- *   npx tsx scripts/tops/build.ts [--no-why]
+ *   npx tsx scripts/tops/build.ts [--no-why] [--only-menus]
+ *
+ * --only-menus counts the foods ranked from the menus (carta.ts) and leaves the other lists as they are.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -11,10 +13,23 @@ import { placePath } from '../../lib/places';
 import { TOP_TIER_ORDER, type BroadList, type TopEntry, type TopLink, type TopList, type TopSource, type TopsData } from '../../lib/tops/schema';
 import { slugify } from '../../lib/text';
 import { ROOT } from '../taxonomy/common';
-import { TOPS_CACHE, allVotes, nameId, type CatalogBranch, type CatalogPlace, type CatalogPlaces, type RawVote, type ResolvedName, type Thread, type ThreadVotes } from './common';
-import { pooled, rankBroad, type Candidate } from './broad';
+import {
+  TOPS_CACHE,
+  allVotes,
+  nameId,
+  type CatalogBranch,
+  type CatalogPlace,
+  type CatalogPlaces,
+  type MenuLine,
+  type RawVote,
+  type ResolvedName,
+  type Thread,
+  type ThreadVotes,
+} from './common';
+import { MIN_REVIEWS, pooled, rankBroad, type Candidate } from './broad';
+import { onMenu, rankCarta, sellers, whereSold, type Seller } from './carta';
 import { entities, withoutNamesakes, type Entity } from './entities';
-import { FOOD_SEARCHES } from './foods';
+import { FOOD_SEARCHES, MENU_FOODS, type MenuFood } from './foods';
 import { points } from './points';
 import { products } from './products';
 import { onePerPerson, rank, tally, type Opinion, type Tally } from './rank';
@@ -27,6 +42,8 @@ const OUT = join(ROOT, 'data', 'tops', 'tops.json');
 const MIN_ENTRIES = 5;
 const MIN_OPINIONS = 75;
 const MAX_ENTRIES = 60;
+/** Hundreds of places sell a carrot cake: further down a ranking from the menus they are all alike. */
+const MAX_FROM_MENUS = 30;
 const LINKS = { entry: 4, list: 12 };
 /** Foods that are also bought packaged. In the others a brand is not a place to eat. */
 const BRAND_FOODS = new Set(['alfajor', 'helado', 'choripan', 'pancho']);
@@ -161,10 +178,17 @@ async function main() {
   const wanted = new Map<string, Described>();
 
   /** One place of a ranking, with the opinions of that food about it (`own`, none for a place nobody named). */
-  const toEntry = (food: string, entity: Entity, own: readonly Vote[], row: Pick<TopEntry, 'tier' | 'index' | 'reviews'> & { tally: Tally | null }): TopEntry => {
+  const toEntry = (
+    food: string,
+    entity: Entity,
+    own: readonly Vote[],
+    row: Pick<TopEntry, 'tier' | 'index'> & { reviews?: TopEntry['reviews'] | null; menu?: TopEntry['menu'] | null } & { tally: Tally | null },
+    lines: readonly MenuLine[] = [],
+  ): TopEntry => {
     const listed = listedOf(entity);
     const onApp = entity.vendorIds.flatMap((id) => branches.get(id) ?? []).sort((a, b) => (b.ratingCount ?? 0) - (a.ratingCount ?? 0));
     const best = listed.find((place) => !place.closed);
+    const sold = whereSold(listed, onApp, lines);
     const isBrand = entity.kind === 'marca';
     const { people, inFavour, against, favourite } = row.tally ?? { people: 0, inFavour: 0, against: 0, favourite: 0 };
     const entry: TopEntry = {
@@ -181,13 +205,13 @@ async function main() {
       products: products(praised(own), food),
       why: null,
       links: links(own, LINKS.entry),
-      href: isBrand ? null : page(listed, onApp),
-      placeIds: isBrand ? [] : listed.map((place) => place.id),
-      vendorIds: isBrand ? [] : onApp.map((branch) => branch.id),
-      points: isBrand ? [] : points(listed, onApp),
+      href: isBrand ? null : page(sold.places, sold.branches),
+      placeIds: isBrand ? [] : sold.places.map((place) => place.id),
+      vendorIds: isBrand ? [] : sold.branches.map((branch) => branch.id),
+      points: isBrand ? [] : points(sold.places, sold.branches),
       cities: byCount(
         countBy(
-          listed.flatMap((place) => place.city ?? []),
+          sold.places.flatMap((place) => place.city ?? []),
           (city) => city,
         ),
       )
@@ -196,6 +220,7 @@ async function main() {
       logo: isBrand ? null : (listed.find((place) => place.logo)?.logo ?? onApp.find((branch) => branch.logo)?.logo ?? null),
       google: !isBrand && best?.rating && best.ratingCount ? { rating: best.rating, count: best.ratingCount } : null,
       ...(row.reviews ? { reviews: row.reviews } : {}),
+      ...(row.menu ? { menu: row.menu } : {}),
     };
     const key = `${food}:${entity.id}`;
     const described = wanted.get(key);
@@ -221,9 +246,52 @@ async function main() {
     return { reviews: ranked.reduce((sum, { reviews }) => sum + reviews.count, 0), places: ranked.length, entries: uniqueSlugs(entries) };
   };
 
-  const lists: TopList[] = [];
+  /** From the menus: who sells it, with the opinions that name it or answer a thread about it. */
+  const menuList = ({ slug: food, title, product, readAs }: MenuFood, lines: readonly MenuLine[]): TopList => {
+    const about = votes.filter(
+      ({ entity, food: read, product: named, thread }) =>
+        entity.kind === 'local' && state(entity) === 'open' && readAs.has(read) && (named ? product.test(named) : title.test(thread.title)),
+    );
+    const byEntity = Map.groupBy(about, (vote) => vote.entity.id);
+    // A namesake of another town (withoutNamesakes) is another business: its menu says nothing of this one.
+    const ofBusiness = ({ entity, lines: own }: Seller): Seller => {
+      const listed = new Set(listedOf(entity).map(({ id }) => id));
+      return { entity, lines: own.filter(({ placeId }) => !placeId || listed.has(placeId)) };
+    };
+    const all = new Map(
+      sellers(catalog, open, lines)
+        .map(ofBusiness)
+        .filter((seller) => seller.lines.length > 0)
+        .map((seller) => [seller.entity.id, seller]),
+    );
+    // Who recommends its roll says it sells it, whatever its menu lists today.
+    for (const [id, [{ entity }]] of byEntity) if (!all.has(id)) all.set(id, { entity, lines: [] });
+    const candidates = [...all.values()].map(({ entity, lines: own }) => {
+      const reviews = pooled(listedOf(entity));
+      return { entity: entity.id, reviews: reviews && reviews.count >= MIN_REVIEWS ? reviews : null, menu: own.length > 0 ? onMenu(own) : null };
+    });
+    const ranked = rankCarta(candidates, about.map(opinion), today).slice(0, MAX_FROM_MENUS);
+    const opinions = onePerPerson(about.map(opinion));
+    const dates = opinions.map((item) => item.at).sort();
+    return {
+      food,
+      people: new Set(opinions.map((item) => `${item.source}:${item.person}`)).size,
+      opinions: opinions.length,
+      threads: new Set(about.map((vote) => vote.thread.id)).size,
+      from: dates[0] ?? today,
+      to: dates[dates.length - 1] ?? today,
+      entries: uniqueSlugs(ranked.map((row) => toEntry(food, all.get(row.entity)!.entity, byEntity.get(row.entity) ?? [], row, all.get(row.entity)!.lines))),
+      links: links(about, LINKS.list),
+      broad: null,
+      carta: { places: candidates.length, reviews: candidates.reduce((sum, { reviews }) => sum + (reviews?.count ?? 0), 0) },
+    };
+  };
+
+  const onlyMenus = process.argv.includes('--only-menus');
+  const before = onlyMenus ? json<TopsData>(OUT) : null;
+  const lists: TopList[] = (before?.lists ?? []).filter(({ carta }) => !carta);
   const left = new Map<string, { name: string; why: 'closed' | 'unknown'; people: number; foods: string[] }>();
-  for (const { slug: food } of FOOD_SEARCHES) {
+  for (const { slug: food } of onlyMenus ? [] : FOOD_SEARCHES) {
     const named = votes.filter((vote) => vote.food === food && (vote.entity.kind === 'local' || BRAND_FOODS.has(food)) && !NOT_RANKED[food]?.[vote.entity.name]);
     const about = named.filter((vote) => state(vote.entity) === 'open');
     for (const { entity: id, people } of rank(tally(named.filter((vote) => state(vote.entity) !== 'open').map(opinion), today))) {
@@ -256,14 +324,26 @@ async function main() {
     if (broad) console.log(`${food}, every source (${broad.places} places, ${broad.reviews} reviews)\n  ${tiersText(broad.entries)}`);
   }
 
+  const menuLines = json<Record<string, MenuLine[]>>(join(TOPS_CACHE, 'menu-lines.json'));
+  for (const food of MENU_FOODS) {
+    const list = menuList(food, menuLines[food.slug] ?? []);
+    if (list.entries.length < MIN_ENTRIES) {
+      console.log(`${food.slug}: ${list.entries.length} places sell it, left out`);
+      continue;
+    }
+    lists.push(list);
+    console.log(`\n${food.slug}, from the menus (${list.carta!.places} businesses, ${list.opinions} opinions)\n  ${tiersText(list.entries)}`);
+  }
+
   if (!process.argv.includes('--no-why')) await describe([...wanted.values()]);
-  const data: TopsData = { updated: today, lists: lists.sort((a, b) => b.opinions - a.opinions) };
+  const data: TopsData = { updated: before?.updated ?? today, lists: lists.sort((a, b) => b.opinions - a.opinions) };
   mkdirSync(join(ROOT, 'data', 'tops'), { recursive: true });
   writeFileSync(OUT, `${JSON.stringify(data, null, 1)}\n`);
+  console.log(`\n${lists.length} lists, ${lists.reduce((sum, { entries, broad }) => sum + entries.length + (broad?.entries.length ?? 0), 0)} entries`);
+  if (onlyMenus) return;
   // For `places find` of the catalog: the unknown ones may exist and be missing there.
   const out = [...left.values()].sort((a, b) => b.people - a.people);
   writeFileSync(join(TOPS_CACHE, 'left-out.json'), JSON.stringify(out, null, 1));
-  console.log(`\n${lists.length} lists, ${lists.reduce((sum, { entries, broad }) => sum + entries.length + (broad?.entries.length ?? 0), 0)} entries`);
   for (const why of ['closed', 'unknown'] as const)
     console.log(`left out, ${why}: ${out.flatMap((item) => (item.why === why ? `${item.name} (${item.people})` : [])).join(', ') || 'none'}`);
 }

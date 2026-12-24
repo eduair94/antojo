@@ -10,11 +10,11 @@ const COLORS: Record<TopTier, string> = {
 };
 
 /** The letter of a tier on its colour; the name is read out, the letter alone says little. */
-export function TierBadge({ tier, className }: { tier: TopTier; className?: string }) {
+export function TierBadge({ tier, name = TOP_TIERS[tier].name, className }: { tier: TopTier; name?: string; className?: string }) {
   return (
     <span className={cn('inline-flex shrink-0 items-center justify-center font-extrabold', COLORS[tier], className)}>
       <span aria-hidden="true">{tier}</span>
-      <span className="sr-only">{TOP_TIERS[tier].name}</span>
+      <span className="sr-only">{name}</span>
     </span>
   );
 }

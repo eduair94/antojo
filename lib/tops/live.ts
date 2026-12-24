@@ -1,7 +1,8 @@
 import 'server-only';
 import { CatalogError, place, searchProducts, vendorMenu } from '../catalog';
 import { classify } from '../taxonomy';
-import type { CategorySlug } from '../taxonomy/schema';
+import { isLineOf, type MenuText } from './carta';
+import type { TopFood } from './foods';
 import { isOfBrand, pickLines, type TopLine } from './menu';
 import type { TopEntry } from './schema';
 
@@ -24,13 +25,17 @@ async function lines<T extends TopLine>(work: () => Promise<T[]>): Promise<T[]> 
 const appLines = (id: string) =>
   lines(async () => {
     const { items } = await vendorMenu(id, { limit: 200 });
-    return items.flatMap(({ name, price, image, mostOrdered }) => (price ? [{ name, price, image, popular: mostOrdered === true }] : []));
+    return items.flatMap(({ name, section, description, price, image, mostOrdered }) =>
+      price ? [{ name, section, description, price, image, popular: mostOrdered === true }] : [],
+    );
   });
 
 const ownLines = (id: string) =>
   lines(async () => {
     const { menu } = await place(id);
-    return (menu?.items ?? []).flatMap(({ name, price, currency, image }) => (currency === 'UYU' && price > 0 ? [{ name, price, image: image ?? null }] : []));
+    return (menu?.items ?? []).flatMap(({ name, section, description, price, currency, image }) =>
+      currency === 'UYU' && price > 0 ? [{ name, section, description, price, image: image ?? null }] : [],
+    );
   });
 
 /** A packaged brand's products, wherever a branch sells them: one per branch, the most relevant first. */
@@ -40,19 +45,23 @@ export async function brandLines(name: string, query: string): Promise<TopLine[]
   return pickLines(found, [], LINES);
 }
 
+/** Whether a menu line is the food of a ranking: by its category or, in one made from the menus, by its own rule. */
+export function isSold({ food, categories, carta }: Pick<TopFood, 'food' | 'categories' | 'carta'>, line: MenuText): boolean {
+  if (carta) return isLineOf(food, line);
+  const label = classify(line.name);
+  return label?.dish != null && categories.includes(label.category);
+}
+
 /**
  * What a place sells of the food, from its delivery menu or its own; empty when
  * no menu lists it. Fails when a menu could not be read and no other has it.
  */
-export async function foodLines(entry: Pick<TopEntry, 'vendorIds' | 'placeIds' | 'products'>, categories: readonly CategorySlug[]): Promise<TopLine[]> {
+export async function foodLines(entry: Pick<TopEntry, 'vendorIds' | 'placeIds' | 'products'>, top: Pick<TopFood, 'food' | 'categories' | 'carta'>): Promise<TopLine[]> {
   const menus = [...entry.vendorIds.slice(0, TRIES).map((id) => () => appLines(id)), ...entry.placeIds.slice(0, TRIES).map((id) => () => ownLines(id))];
   let failure: unknown;
   for (const menu of menus) {
     try {
-      const sold = (await menu()).filter(({ name }) => {
-        const label = classify(name);
-        return label?.dish != null && categories.includes(label.category);
-      });
+      const sold = (await menu()).filter((line) => isSold(top, line));
       if (sold.length > 0)
         return pickLines(
           sold,

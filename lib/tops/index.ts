@@ -31,7 +31,10 @@ export const topPath = ({ slug }: Pick<TopFood, 'slug'>, { view = 'gente', entry
 /** The ranking a dish page points to: the one about that dish, or about its category. */
 export function topOfDish(dish: { slug: string; category: string }): Top | undefined {
   const { tops } = read();
-  return tops.find((top) => top.dish === dish.slug) ?? tops.find((top) => top.dish && top.categories.length === 1 && top.categories[0] === dish.category);
+  return (
+    tops.find((top) => top.dish === dish.slug || top.carta?.dishes.includes(dish.slug)) ??
+    tops.find((top) => top.dish && top.categories.length === 1 && top.categories[0] === dish.category)
+  );
 }
 
 export interface Placing {

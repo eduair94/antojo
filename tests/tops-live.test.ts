@@ -5,7 +5,7 @@ import { foodLines } from '../lib/tops/live';
 vi.mock('../lib/catalog', async (original) => ({ ...(await original<typeof import('../lib/catalog')>()), place: vi.fn(), vendorMenu: vi.fn() }));
 
 const entry = { vendorIds: ['1', '2'], placeIds: ['p'], products: [] };
-const read = () => foodLines(entry, ['hamburguesas']);
+const read = () => foodLines(entry, { food: 'hamburguesa', categories: ['hamburguesas'] });
 const menu = (...names: string[]) => ({ items: names.map((name) => ({ name, price: 500, image: null, mostOrdered: false })) }) as never;
 
 afterEach(() => vi.resetAllMocks());

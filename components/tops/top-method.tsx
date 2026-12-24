@@ -4,13 +4,28 @@ import type { TopView } from '@/lib/tops/schema';
 
 const Rules = ({ children }: { children: ReactNode }) => <ul className="list-disc space-y-1.5 pl-5">{children}</ul>;
 
-/** How the rankings are made, for readers. The rules live in scripts/tops/rank.ts and scripts/tops/broad.ts: change both. */
-export function TopMethod({ brands = false, view = 'gente' }: { brands?: boolean; view?: TopView }) {
+/** How the rankings are made, for readers. The rules live in scripts/tops/rank.ts, broad.ts and carta.ts: change both. */
+export function TopMethod({ brands = false, view = 'gente' }: { brands?: boolean; view?: TopView | 'carta' }) {
   return (
     <section aria-labelledby="metodo" className="mb-12">
       <SectionHeading id="metodo" title="Cómo lo hacemos" />
       <div className="max-w-2xl space-y-3 text-muted-foreground">
-        {view === 'fuentes' ? (
+        {view === 'carta' ? (
+          <>
+            <p>
+              De esto casi nadie discute en Internet, así que no alcanza para un top de opiniones. Partimos de las cartas: buscamos quién lo vende, en PedidosYa o en la carta
+              propia del lugar, y comparamos esos lugares.
+            </p>
+            <Rules>
+              <li>La mitad es el puntaje de Google Maps. Es del lugar entero, no de este producto, y hacen falta cien reseñas para que cuente.</li>
+              <li>Casi un tercio es lo que la gente dice de este producto en Reddit, YouTube y la prensa, cuando alguien lo nombró.</li>
+              <li>El resto es la carta: suma tener varias versiones y que PedidosYa lo marque entre lo más pedido del local.</li>
+              <li>Entra también un lugar que la gente recomienda para esto, aunque no figure en la carta que leímos.</li>
+              <li>Si las críticas les ganan a las recomendaciones, el local no figura. Los cerrados tampoco.</li>
+            </Rules>
+            <p>Nadie paga por aparecer ni por subir. No los probamos nosotros: sirve para saber por dónde empezar.</p>
+          </>
+        ) : view === 'fuentes' ? (
           <>
             <p>
               Cruzamos tres fuentes: el puntaje de Google Maps, lo que la gente recomienda o critica en Reddit y YouTube, y los concursos y notas de prensa. Arriba quedan los

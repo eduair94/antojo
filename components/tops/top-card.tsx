@@ -3,17 +3,30 @@ import Link from 'next/link';
 import { count, price, thumbnail } from '@/lib/format';
 import { ratingText } from '@/lib/places';
 import type { TopLine } from '@/lib/tops/menu';
-import type { TopEntry } from '@/lib/tops/schema';
-import { opinionsText, sourcesText } from '@/lib/tops/text';
+import { CARTA_TIERS, type TopEntry } from '@/lib/tops/schema';
+import { onMenuText, opinionsText, sourcesText } from '@/lib/tops/text';
 import { EntryMark } from './entry-mark';
 import { SourceList } from './source-list';
 import { TierBadge } from './tier-badge';
 import { CardReach } from './top-reach';
 
 /** One place of a ranking: how many recommend it (none, in the ranking of every source, when nobody named it), what they say, what to order and what it costs today. */
-export function TopCard({ entry, position, lines, buyHref }: { entry: TopEntry; position: number; lines: readonly TopLine[]; buyHref: string | null }) {
+export function TopCard({
+  entry,
+  position,
+  lines,
+  buyHref,
+  fromMenus = false,
+}: {
+  entry: TopEntry;
+  position: number;
+  lines: readonly TopLine[];
+  buyHref: string | null;
+  /** In a ranking made from the menus. */
+  fromMenus?: boolean;
+}) {
   // In the ranking of every source the score has its own line, for all its places.
-  const rating = entry.reviews ? null : ratingText(entry.google?.rating ?? null, entry.google?.count ?? null);
+  const rating = fromMenus || entry.reviews ? null : ratingText(entry.google?.rating ?? null, entry.google?.count ?? null);
   const href = entry.href ?? buyHref;
   return (
     <li id={entry.slug} className="scroll-mt-[calc(var(--header-h)+1rem)] rounded-2xl border border-border bg-card p-4 target:border-primary sm:p-5">
@@ -52,13 +65,13 @@ export function TopCard({ entry, position, lines, buyHref }: { entry: TopEntry; 
           </p>
           <CardReach points={entry.points} />
         </div>
-        <TierBadge tier={entry.tier} className="size-10 rounded-lg text-xl" />
+        <TierBadge tier={entry.tier} name={fromMenus ? CARTA_TIERS[entry.tier] : undefined} className="size-10 rounded-lg text-xl" />
       </div>
 
       <div className="mt-3 space-y-3 sm:pl-10">
         {entry.why ? <p className="max-w-2xl">{entry.why}.</p> : null}
 
-        {entry.reviews ? <SourceScores entry={entry} reviews={entry.reviews} /> : <Approval entry={entry} />}
+        {fromMenus || entry.reviews ? <SourceScores entry={entry} fromMenus={fromMenus} /> : <Approval entry={entry} />}
 
         {entry.products.length > 0 ? (
           <p className="text-sm">
@@ -127,14 +140,27 @@ function Approval({ entry }: { entry: TopEntry }) {
 }
 
 /** What each source says of it, one per line. */
-function SourceScores({ entry, reviews }: { entry: TopEntry; reviews: NonNullable<TopEntry['reviews']> }) {
+function SourceScores({ entry, fromMenus }: { entry: TopEntry; fromMenus: boolean }) {
+  const { reviews, menu } = entry;
   return (
     <dl className="tabular grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
       <dt className="font-semibold">Google Maps</dt>
       <dd className="inline-flex items-center gap-1 text-muted-foreground max-sm:mb-1">
-        <Star className="size-3.5 fill-gilt text-gilt" aria-hidden="true" />
-        {ratingText(reviews.rating, null)} en {count(reviews.count)} reseñas
+        {reviews ? (
+          <>
+            <Star className="size-3.5 fill-gilt text-gilt" aria-hidden="true" />
+            {ratingText(reviews.rating, null)} en {count(reviews.count)} reseñas
+          </>
+        ) : (
+          'Con menos de cien reseñas, o sin ficha.'
+        )}
       </dd>
+      {fromMenus ? (
+        <>
+          <dt className="font-semibold">En su carta</dt>
+          <dd className="text-muted-foreground max-sm:mb-1">{menu ? onMenuText(menu) : 'No figura en la que leímos: lo recomienda la gente.'}</dd>
+        </>
+      ) : null}
       <dt className="font-semibold">Internet y prensa</dt>
       <dd className="text-muted-foreground">{entry.people > 0 ? `${sourcesText(entry.sources)}: ${opinionsText(entry)}` : 'Nadie lo nombró en lo que leímos.'}</dd>
     </dl>

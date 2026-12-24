@@ -20,6 +20,14 @@ export const listText = (list: Pick<TopList, 'opinions' | 'people' | 'threads'>)
 export const broadText = (broad: Pick<BroadList, 'reviews' | 'places'>, opinions: number): string =>
   `${count(broad.reviews)} reseñas de Google Maps y ${plural(opinions, 'opinión', 'opiniones')} de Reddit, YouTube y la prensa, sobre ${count(broad.places)} lugares`;
 
+/** "186 lugares que venden rolls de canela, con sus 214.000 reseñas de Google Maps y 25 opiniones de Internet". */
+export const cartaText = ({ places, reviews }: NonNullable<TopList['carta']>, one: string, opinions: number): string =>
+  `${plural(places, 'lugar que vende', 'lugares que venden')} ${one}, con ${count(reviews)} reseñas de Google Maps${opinions > 0 ? ` y ${plural(opinions, 'opinión', 'opiniones')} de Internet` : ''}`;
+
+/** "3 versiones, entre lo más pedido". */
+export const onMenuText = ({ versions, popular }: NonNullable<TopEntry['menu']>): string =>
+  `${plural(versions, 'versión', 'versiones')}${popular ? ', entre lo más pedido del local' : ''}`;
+
 const SOURCE_NAMES: Record<TopSource, string> = { reddit: 'Reddit', youtube: 'YouTube', press: 'prensa' };
 
 /** "Reddit 14, prensa 3": who gave the opinions of a place, the most first. */

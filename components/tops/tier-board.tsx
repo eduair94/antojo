@@ -1,21 +1,21 @@
-import { TOP_TIER_ORDER, TOP_TIERS, type TopEntry } from '@/lib/tops/schema';
+import { TOP_TIER_ORDER, TOP_TIERS, type TopEntry, type TopTier } from '@/lib/tops/schema';
 import { EntryMark } from './entry-mark';
 import { TileReach } from './top-reach';
 import { TierBadge } from './tier-badge';
 
 /** The tier list at a glance: a row per tier with its places, each leading to its card further down. */
-export function TierBoard({ entries, label }: { entries: readonly TopEntry[]; label: string }) {
+export function TierBoard({ entries, label, names }: { entries: readonly TopEntry[]; label: string; names?: Record<TopTier, string> }) {
   const rows = TOP_TIER_ORDER.map((tier) => ({ tier, places: entries.filter((entry) => entry.tier === tier) })).filter(({ places }) => places.length > 0);
   return (
     <ul aria-label={label} className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
       {rows.map(({ tier, places }) => (
         <li key={tier} className="flex">
           <div className="flex w-11 shrink-0 sm:w-24">
-            <TierBadge tier={tier} className="w-full text-3xl sm:text-5xl" />
+            <TierBadge tier={tier} name={names?.[tier]} className="w-full text-3xl sm:text-5xl" />
           </div>
           <div className="min-w-0 flex-1 p-2.5 sm:p-4">
             <p className="mb-2 text-sm font-semibold" aria-hidden="true">
-              {TOP_TIERS[tier].name}
+              {names?.[tier] ?? TOP_TIERS[tier].name}
             </p>
             <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
               {places.map((entry) => (
