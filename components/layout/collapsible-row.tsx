@@ -15,7 +15,7 @@ type Container = 'ul' | 'div' | 'nav';
  * button that unfolds the rest: at the end of the line when there is one,
  * under the lines when there are more. Unfolded, the pills take the whole
  * width and "Menos" follows the last one; in a row with a maximum height
- * (`openClassName`) it stays at the foot while the pills scroll.
+ * (`openClassName`) the pills scroll and it stays under them.
  *
  * The fold is CSS from the first paint (no jump on load); the browser then
  * counts the hidden pills, makes them `inert` so the keyboard skips them, and
@@ -94,14 +94,7 @@ export function CollapsibleRow({
 
   return (
     <div className={className}>
-      <div
-        className={cn(
-          'flex gap-2',
-          open || rows > 1 ? 'flex-wrap' : 'items-start',
-          // The box that scrolls needs room for the focus ring of the pills at its edges.
-          open && openClassName && cn('-m-1 p-1', openClassName),
-        )}
-      >
+      <div className={cn('flex gap-2', open || rows > 1 ? 'flex-wrap' : 'items-start')}>
         <Tag
           ref={listRef as never}
           id={listId}
@@ -115,11 +108,13 @@ export function CollapsibleRow({
                 }
               : undefined
           }
-          // Unfolded, the pills wrap in the outer row (`contents`), so they use its whole width and the button comes after the last.
           className={cn(
             'collapsible-row',
-            open ? 'contents' : 'relative -m-1 flex min-w-0 flex-1 flex-wrap gap-2 overflow-hidden p-1',
-            !open && rows > 1 && 'basis-full',
+            // Unfolded, the pills wrap in the outer row (`contents`): its whole width, and the button after the last one.
+            // A row that scrolls inside a maximum height keeps its own box, with the button under it.
+            open && !openClassName ? 'contents' : 'relative -m-1 flex min-w-0 flex-1 flex-wrap gap-2 p-1',
+            open ? openClassName : 'overflow-hidden',
+            (open || rows > 1) && 'basis-full',
             listClassName,
           )}
         >
@@ -134,7 +129,7 @@ export function CollapsibleRow({
             style={{ height: itemHeight }}
             className={cn(
               'collapsible-row-toggle inline-flex shrink-0 items-center justify-center gap-1 rounded-full border border-border bg-card px-3 text-sm font-medium whitespace-nowrap text-card-foreground transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
-              open && openClassName && 'sticky bottom-0 basis-full',
+              open && openClassName && 'basis-full',
             )}
           >
             {/* The visible word starts the accessible name (WCAG 2.5.3); the rest says what it unfolds. */}
