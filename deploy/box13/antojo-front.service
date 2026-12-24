@@ -3,6 +3,8 @@
 Description=Antojo's entrance (nginx, 127.0.0.1:3424)
 After=network-online.target
 Wants=network-online.target
+# Without it there is no site: never give up starting it.
+StartLimitIntervalSec=0
 
 [Service]
 User=antojo

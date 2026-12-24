@@ -13,6 +13,14 @@ here=$(cd "$(dirname "$0")" && pwd)
 pubkey=${1:?public key line of the CI deploy key}
 token_stdin=${2:-}
 
+# The box's nginx package brings the binary; its own service belongs to other apps. The entrance's
+# configuration is tried before anything is installed, with stand-ins for what only exists later.
+[ -x /usr/sbin/nginx ] || { echo "nginx is not installed" >&2; exit 1; }
+trial=$(mktemp -d)
+trap 'rm -rf "$trial"' EXIT
+sed -e 's#include /etc/antojo/upstream.conf;#server 127.0.0.1:3422;#' -e "s#/run/antojo-front#$trial#" "$here/nginx.conf" >"$trial/nginx.conf"
+/usr/sbin/nginx -e stderr -t -q -c "$trial/nginx.conf"
+
 id antojo >/dev/null 2>&1 || useradd --system --home-dir /var/lib/antojo --create-home --shell /usr/sbin/nologin antojo
 install -d -o antojo -g antojo -m 0755 /opt/antojo /opt/antojo/releases
 install -d -o root -g root -m 0755 /opt/antojo/slots
@@ -27,8 +35,6 @@ install -o root -g root -m 0644 "$here/nginx.conf" /etc/antojo/nginx.conf
 install -o root -g root -m 0644 "$here/antojo@.service" "$here/antojo-front.service" /etc/systemd/system/
 install -o root -g root -m 0644 "$here/cloudflared-antojo.service" /etc/systemd/system/cloudflared-antojo.service
 systemctl daemon-reload
-# The box's nginx package brings the binary; its own service belongs to other apps.
-[ -x /usr/sbin/nginx ] || { echo "nginx is not installed" >&2; exit 1; }
 # Applies a changed nginx.conf; before the first deploy there is no entrance yet.
 if systemctl is-active --quiet antojo-front; then systemctl reload antojo-front; fi
 
