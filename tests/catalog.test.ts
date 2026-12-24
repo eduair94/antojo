@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CatalogError, cities, dropWait } from '@/lib/catalog';
+import { CatalogError, cities, dropWait, priceStats, searchProducts } from '@/lib/catalog';
 
 /** What Node's fetch throws when a pooled connection was closed by the far side. */
 function socketReset(message = 'fetch failed'): TypeError {
@@ -101,6 +101,14 @@ describe('catalog client', () => {
     await expect(settled(cities())).rejects.toBeInstanceOf(CatalogError);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+
+  it('reads a city without delivery-app branches as no results, not as a failure', async () => {
+    const unknown = () => new Response(JSON.stringify({ error: 'Unknown city: artigas. GET /v1/cities lists the cities with branches.' }), { status: 404 });
+    fetchMock.mockImplementation(async () => unknown());
+    await expect(settled(searchProducts({ q: 'pizza', city: 'artigas' }))).resolves.toMatchObject({ items: [], total: 0 });
+    await expect(settled(priceStats({ q: 'pizza', city: 'artigas' }))).resolves.toMatchObject({ overall: { products: 0, median: null }, groups: [] });
+  });
+
   it('sends catalog requests over an HTTP/1.1 agent instead of the default HTTP/2 one', async () => {
     fetchMock.mockResolvedValueOnce(ok({ items: [] }));
     await settled(cities());
