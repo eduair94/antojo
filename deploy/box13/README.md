@@ -64,7 +64,8 @@ ISR pages regenerate inside the live release; a deploy starts from the build's p
 other host redirects there, path and parameters included. `/api` and `/.well-known` answer on every
 host. A host older than the canonical one redirects for good (308), a newer one for now (307), so a
 domain can be connected before it takes over. Moving is one commit: `SITE_ADDRESS` in that file and the
-files listed in `tests/site-address.test.ts` (the test fails until all agree). Going back is not a plain
+files listed in `tests/site-address.test.ts` (the test fails until all agree). Once it is live, purge
+Cloudflare's cache of the old and the new host: pages it kept still name the old address. Going back is not a plain
 revert, because browsers keep the 308.
 
 The move to `antojate.uy` (2026-12-24):

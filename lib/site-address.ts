@@ -8,20 +8,15 @@
 export const SITE_ADDRESS = 'https://antojate.uy';
 
 /** Hosts from the oldest to the newest; the ones that only ever redirect go before the address they stand for. */
-export const SITE_HOSTS = [
-  'antojo.digitalshopuy.com',
-  'antojo.cambio-uruguay.com',
-  'www.antojate.uy',
-  'antojate.uy',
-] as const;
+export const SITE_HOSTS = ['antojo.digitalshopuy.com', 'antojo.cambio-uruguay.com', 'www.antojate.uy', 'antojate.uy'] as const;
 
 /**
- * What every host answers by itself: `/api`, because a tab opened before a move
- * cannot follow a redirect to another origin (nor the deploy's health check), and
- * `/.well-known`, because the MCP Registry reads the proof of
+ * What every host answers by itself: `/api` and the search box's suggestions, because
+ * the scripts of a tab opened before a move cannot follow a redirect to another origin
+ * (nor can the deploy's health check), and `/.well-known`, because the MCP Registry reads the proof of
  * `com.cambio-uruguay.antojo` at the host of that name.
  */
-const EVERY_PATH_BUT_SHARED = '/:path((?!api/|_next/|\\.well-known/).*)';
+const EVERY_PATH_BUT_SHARED = '/:path((?!api/|_next/|\\.well-known/|sugerencias\\.json$).*)';
 
 export interface HostRedirect {
   source: string;

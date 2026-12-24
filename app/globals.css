@@ -231,7 +231,18 @@
   }
 }
 
-/* A manual AdSense unit that AdSense leaves empty takes no room (components/ads/ad-slot.tsx). */
-.ad-slot:has(ins[data-ad-status='unfilled']) {
+/*
+ * Ads (components/ads): our manual units (.ad-slot) and the ones Auto ads places by itself (.google-auto-placed).
+ * One that AdSense leaves empty takes no room: Auto ads keeps an inline height of 280px and its margins, a blank
+ * band that could sit above the page's title.
+ */
+.ad-slot:has(ins[data-ad-status='unfilled']),
+.google-auto-placed:has(ins[data-ad-status='unfilled']) {
   display: none;
+}
+/* An ad keeps the pixel width it was loaded with: in a window made narrower (or zoomed in) it widened the page. */
+.ad-slot,
+.google-auto-placed {
+  max-width: 100%;
+  overflow-x: clip;
 }

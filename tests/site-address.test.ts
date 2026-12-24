@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { getPathMatch } from 'next/dist/shared/lib/router/utils/path-match';
 import { describe, expect, it } from 'vitest';
 import { SITE_ADDRESS, SITE_HOSTS, hostRedirects } from '@/lib/site-address';
 
@@ -23,8 +24,19 @@ describe('redirects between the addresses of the site', () => {
   });
 
   it('never sends a host back for good to one that sent its visitors to it for good', () => {
-    const permanent = [OLD, NEW].flatMap((url) => hostRedirects(url).filter((rule) => rule.permanent).map((rule) => `${rule.has[0].value}>${new URL(url).host}`));
+    const permanent = [OLD, NEW].flatMap((url) =>
+      hostRedirects(url)
+        .filter((rule) => rule.permanent)
+        .map((rule) => `${rule.has[0].value}>${new URL(url).host}`),
+    );
     for (const pair of permanent) expect(permanent).not.toContain(pair.split('>').reverse().join('>'));
+  });
+
+  it('redirects pages, not what the scripts of an open tab and the MCP Registry read', () => {
+    // The matcher Next itself uses for `source`.
+    const redirected = getPathMatch(hostRedirects(NEW)[0].source, { strict: true });
+    for (const path of ['/', '/plato/ramen', '/restaurantes/montevideo/cafes', '/og/plato/ramen.jpg', '/sitemap.xml', '/apio']) expect(redirected(path), path).toBeTruthy();
+    for (const path of ['/api/health', '/api/feedback', '/_next/static/x.js', '/.well-known/mcp-registry-auth', '/sugerencias.json']) expect(redirected(path), path).toBe(false);
   });
 
   it('redirects nobody from a local build', () => {
