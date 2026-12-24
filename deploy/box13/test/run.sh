@@ -30,7 +30,7 @@ release() {
 # Runs the installed gate as the deploy key would; $1 is the exit code it must give, $4 the catalog key.
 gate() {
   local code=0
-  printf 'CATALOG_API_KEY=%s\n' "${4:-one}" | SSH_ORIGINAL_COMMAND="$2 ${3:-}" /usr/local/sbin/antojo-deploy-gate || code=$?
+  printf 'CATALOG_API_KEY=%s\n' "${4:-one}" | SSH_ORIGINAL_COMMAND="$2${3:+ $3}" /usr/local/sbin/antojo-deploy-gate || code=$?
   same "exit code of $2" "$1" "$code"
 }
 visitors() { node "$here/traffic.mjs" >"$1" 2>&1 & visitors=$!; sleep 14; }
