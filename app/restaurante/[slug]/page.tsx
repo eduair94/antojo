@@ -34,6 +34,7 @@ import { hoursRows, kindInfo, kindPath, placePath, ratingText } from '@/lib/plac
 import { absolute } from '@/lib/site';
 import { AdSlot } from '@/components/ads/ad-slot';
 import { PlacingLinks } from '@/components/tops/placing-links';
+import { dishOfProduct } from '@/lib/taxonomy';
 import { placings } from '@/lib/tops';
 import { describe, fitTitle, pageMetadata } from '@/lib/seo';
 import { hasNamesake, loadBranch, loadPlace, placeCity } from '@/lib/place-reads';
@@ -139,7 +140,7 @@ export default async function PlacePage({ params }: { params: Params }) {
   const order = placeDirectOrder(detail);
   const kind = kindInfo(detail.kind);
   const menu = detail.menu ?? null;
-  const sections = menu ? bySection(menu.items) : [];
+  const sections = menu ? bySection(menu.items, { dishOf: dishOfProduct }) : [];
   const history = menuHistory(menu?.changes);
   const media = detail.media ?? null;
   const logo = media?.logo ?? branch?.detail?.logo ?? null;

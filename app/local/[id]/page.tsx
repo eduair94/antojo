@@ -31,6 +31,7 @@ import { hoursRows, placePath, ratingText } from '@/lib/places';
 import { absolute } from '@/lib/site';
 import { AdSlot } from '@/components/ads/ad-slot';
 import { PlacingLinks } from '@/components/tops/placing-links';
+import { dishOfProduct } from '@/lib/taxonomy';
 import { placings } from '@/lib/tops';
 import { describe, fitTitle, pageMetadata } from '@/lib/seo';
 
@@ -75,7 +76,7 @@ export default async function VendorPage({ params }: { params: Params }) {
   const own = google?.menuItems ? await ownMenuOf(google) : null;
   keepLastGood(menu);
   const priced = menu.ok ? menu.value.items.filter((item) => item.price != null) : [];
-  const sections = bySection(priced, own ? (item) => ownPriceOf(own.prices, item) : undefined);
+  const sections = bySection(priced, { ownPrice: own ? (item) => ownPriceOf(own.prices, item) : undefined, dishOf: dishOfProduct });
   const savings = own ? menuSavings(priced.map((item) => ({ price: item.price!, ownPrice: ownPriceOf(own.prices, item) }))) : null;
   const photos = menuPhotos(priced);
   const priceMoves = changes.ok ? comparableChanges(changes.value.items).slice(0, 12) : [];

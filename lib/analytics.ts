@@ -28,6 +28,8 @@ export type AnalyticsEvent =
   | { name: 'address_edit'; params: { kind: AddressKind; changed: 'name' | 'place' | 'both' | 'none'; pinned: 0 | 1 } }
   | { name: 'gallery_open'; params: { context: string; index: number; total: number } }
   | { name: 'gallery_navigate'; params: { context: string; index: number } }
+  /** From a line of a place's menu to the dish's page, to compare prices: from the line itself or from its photo. */
+  | { name: 'dish_compare'; params: { context: string; from: 'line' | 'photo' } }
   /** A place's line opened in the quick view of a dish page (`index` = its position in the filtered list). */
   | { name: 'quick_view_open'; params: { context: string; index: number; total: number } }
   | { name: 'quick_view_navigate'; params: { context: string; direction: 'prev' | 'next' } }
