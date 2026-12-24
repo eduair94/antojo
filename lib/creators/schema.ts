@@ -25,14 +25,14 @@ export interface CreatorVideo {
   creator: string;
   /** YYYY-MM-DD. */
   at: string;
-  /** The video declares it: paid, invited or a raffle with the place. */
-  ad: boolean;
 }
 
 export interface CreatorOpinion {
   /** Index in `videos`. */
   video: number;
   verdict: Verdict;
+  /** The video declares it: paid or invited by the place, or a raffle with it. */
+  ad: boolean;
   /** What they ate, when they name it. */
   product: string | null;
   /** What they say of it, in a sentence of ours. */

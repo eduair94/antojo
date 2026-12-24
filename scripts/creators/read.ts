@@ -11,12 +11,9 @@ import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod';
 import { mapLimit } from '../taxonomy/claude';
 import { IN_FLIGHT, ask } from '../tops/ask';
-import { CREATORS_CACHE, allVideos, flag, isTimed, type SourceVideo } from './common';
+import { CREATORS_CACHE, allVideos, asText, flag, isTimed, type SourceVideo } from './common';
 
 const DIR = join(CREATORS_CACHE, 'read');
-/** An hour of talk. */
-const MAX_SPOKEN = 60_000;
-const MAX_CAPTION = 2500;
 
 const Answer = z.object({
   opinions: z.array(
@@ -82,13 +79,7 @@ async function main() {
         max_tokens: 8000,
         system: SYSTEM,
         output_config: { effort: 'low', format: zodOutputFormat(Answer) },
-        messages: [
-          {
-            role: 'user',
-            content:
-              `Video de ${video.creator} (${video.platform}, ${video.at})\n\nTexto: ${video.caption.slice(0, MAX_CAPTION) || '(sin texto)'}\n\nLo que dice: ${video.spoken.slice(0, MAX_SPOKEN) || '(sin transcripción)'}`.toWellFormed(),
-          },
-        ],
+        messages: [{ role: 'user', content: asText(video).toWellFormed() }],
       });
       if (!answer) throw new Error('no answer');
       writeFileSync(file(video), JSON.stringify({ id: video.id, platform: video.platform, timed: isTimed(video), opinions: answer.opinions } satisfies ReadVideo));

@@ -2,6 +2,7 @@
 import type { CreatorOpinion, CreatorsData, CreatorVideo } from '../../lib/creators/schema';
 import { normalize } from '../../lib/text';
 import { printable } from '../tops/sentence';
+import type { Check } from './check';
 import { heardAt, type SourceVideo } from './common';
 import type { Link } from './link';
 import type { ReadOpinion } from './read';
@@ -10,6 +11,8 @@ export interface Found {
   video: SourceVideo;
   opinion: ReadOpinion;
   link: Link;
+  /** The second look, for what needs one. */
+  check?: Check;
 }
 
 /** More places than this is a chain everybody knows: the video says nothing of any of them. */
@@ -19,8 +22,10 @@ const HIDDEN: Record<string, string> = {};
 /** The same visit posted on two platforms. */
 const SAME_VISIT_DAYS = 30;
 
-/** Paid or invited, as the caption itself declares it. */
-const PAID = /#(ad|publi|publicidad|canje|colaboraci[oó]n|sponsored)\b|\b(publi|publicidad|canje|colaboraci[oó]n (paga|comercial)|en colaboraci[oó]n con|invitad[oa]s? por)\b/i;
+/** The caption's own label. */
+const LABEL = /#(ad|publi|publicidad|canje|colaboraci[oó]n|sponsored)\b/i;
+/** Words of a caption that may say so, or not: "publicidad: hola@..." is where to write to. */
+const MAY_BE_PAID = /\b(publi|publicidad|canje|colaboraci[oó]n (paga|comercial)|en colaboraci[oó]n con|invitad[oa]s? por)\b/i;
 
 const plain = (text: string) =>
   normalize(text)
@@ -28,15 +33,18 @@ const plain = (text: string) =>
     .replace(/[^a-z0-9ñ#]+/g, ' ')
     .trim();
 
-/**
- * Whether the video declares it is paid: the caption says so, or the words
- * Claude quotes are really in it. Never a guess: it is said of a person by name.
- */
-export function isPaid({ caption, spoken }: Pick<SourceVideo, 'caption' | 'spoken'>, quote: string | null = null): boolean {
-  if (PAID.test(caption)) return true;
+/** Whether the video may declare it is paid: by the caption, or by the words Claude quotes when they are really in it. */
+export function mayBePaid({ caption, spoken }: Pick<SourceVideo, 'caption' | 'spoken'>, quote: string | null): boolean {
+  if (MAY_BE_PAID.test(caption)) return true;
   const words = plain(quote ?? '');
   return words.length >= 3 && ` ${plain(`${caption} ${spoken}`)} `.includes(` ${words} `);
 }
+
+const isBad = ({ verdict }: Pick<ReadOpinion, 'verdict'>) => verdict === 'regular' || verdict === 'malo';
+
+/** What is only shown after the second look of check.ts: it is said of a business and of a person by name. */
+export const needsCheck = (video: Pick<SourceVideo, 'caption' | 'spoken'>, opinion: Pick<ReadOpinion, 'verdict' | 'ad'>): boolean =>
+  opinion.verdict !== 'muestra' && (isBad(opinion) || mayBePaid(video, opinion.ad));
 
 /** "@re_comiendo_" on TikTok and "@re_comiendo___" on Instagram are one person. */
 const person = (creator: string) => creator.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -53,10 +61,12 @@ export function publish(found: readonly Found[], closed: ReadonlySet<string>, up
   const ordered = [...found].sort(
     (a, b) => b.video.at.localeCompare(a.video.at) || Number(Boolean(b.video.spoken)) - Number(Boolean(a.video.spoken)) || a.video.id.localeCompare(b.video.id),
   );
-  for (const { video, opinion, link } of ordered) {
+  for (const { video, opinion, link, check } of ordered) {
     const key = `${video.platform}-${video.id}`;
-    if (opinion.verdict === 'muestra' || opinion.own || HIDDEN[key]) continue;
-    const said = printable(opinion.said);
+    if (opinion.own || HIDDEN[key] || (isBad(opinion) && !check)) continue;
+    const { verdict, said: opinionSaid } = check ?? opinion;
+    if (verdict === 'muestra') continue;
+    const said = printable(opinionSaid);
     const placeIds = link.placeIds.filter((id) => !closed.has(id));
     // Branches of a place closed for good go with it.
     const vendorIds = link.placeIds.length > 0 && placeIds.length === 0 ? [] : link.vendorIds;
@@ -67,13 +77,12 @@ export function publish(found: readonly Found[], closed: ReadonlySet<string>, up
     visits.set(visit, [...(visits.get(visit) ?? []), video.at]);
     if (!indexOf.has(key)) {
       indexOf.set(key, videos.length);
-      videos.push({ id: video.id, platform: video.platform, creator: video.creator, at: video.at, ad: false });
+      videos.push({ id: video.id, platform: video.platform, creator: video.creator, at: video.at });
     }
-    const index = indexOf.get(key)!;
-    if (isPaid(video, opinion.ad)) videos[index].ad = true;
     opinions.push({
-      video: index,
-      verdict: opinion.verdict,
+      video: indexOf.get(key)!,
+      verdict,
+      ad: LABEL.test(video.caption) || (check?.paid ?? false),
       product: opinion.product?.trim() || null,
       said: said.charAt(0).toUpperCase() + said.slice(1),
       second: heardAt(video, opinion.second),

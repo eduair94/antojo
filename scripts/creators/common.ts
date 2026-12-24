@@ -55,6 +55,14 @@ export function allVideos(): SourceVideo[] {
     .map((file) => JSON.parse(readFileSync(join(VIDEOS, file), 'utf8')) as SourceVideo);
 }
 
+/** An hour of talk. */
+const MAX_SPOKEN = 60_000;
+const MAX_CAPTION = 2500;
+
+/** The video as Claude reads it. */
+export const asText = ({ creator, platform, at, caption, spoken }: SourceVideo): string =>
+  `Video de ${creator} (${platform}, ${at})\n\nTexto: ${caption.slice(0, MAX_CAPTION) || '(sin texto)'}\n\nLo que dice: ${spoken.slice(0, MAX_SPOKEN) || '(sin transcripción)'}`;
+
 export const day = (seconds: number): string => new Date(seconds * 1000).toISOString().slice(0, 10);
 
 /** The value of `--name value` in the command line. */
