@@ -30,7 +30,7 @@ export function productKey(name: string): string {
 }
 
 /** Words the catalog skips in a search (its own list, classes/PedidosYa/tokens.ts in the backend). */
-const IGNORED_WORDS = new Set('de del la las el los y e o u con en a al por para x un una unos unas'.split(' '));
+export const IGNORED_WORDS = new Set('de del la las el los y e o u con en a al por para x un una unos unas'.split(' '));
 
 /** Longest search sent to the catalog. */
 const MAX_SEARCH_LENGTH = 80;

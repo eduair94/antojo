@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest';
+import { allDishPages, allDrinkPages, getDish, getDrink } from '@/lib/dish';
 import { dishQueries, queryWords, wordFrequency } from '@/lib/dish-query';
+import { searchWords } from '@/lib/text';
 
 describe('queryWords', () => {
   it('drops stop words, bare numbers and repeats', () => {
     expect(queryWords('pulpo a la gallega 2 pulpo')).toEqual(['pulpo', 'gallega']);
+  });
+
+  it('keeps only words the catalog can search by themselves', () => {
+    expect(queryWords('una bandeja arabe para un amigo')).toEqual(['bandeja', 'arabe', 'amigo']);
+    for (const word of queryWords('un una unos unas del por sin milanesa')) expect(searchWords(word)).toBe(word);
   });
 });
 
@@ -29,5 +36,14 @@ describe('dishQueries', () => {
 
   it('falls back when no name has a usable word', () => {
     expect(dishQueries(['de la', '2'], catalog, 'fallback')).toEqual(['fallback']);
+  });
+});
+
+describe('every dish and drink page', () => {
+  it('sends only searches the catalog accepts', () => {
+    const pages = [...allDishPages().map(({ slug }) => getDish(slug)), ...allDrinkPages().map(({ slug }) => getDrink(slug))].filter((dish) => dish !== undefined);
+    expect(pages.length).toBeGreaterThan(5000);
+    const refused = pages.filter((dish) => dish.queries.some((query) => !searchWords(query))).map((dish) => dish.slug);
+    expect(refused).toEqual([]);
   });
 });
