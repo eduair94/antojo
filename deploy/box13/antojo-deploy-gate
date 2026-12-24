@@ -235,14 +235,14 @@ prune() {
   local live previous keep=0 dir
   live=$(live_sha)
   previous=$(readlink "$PREVIOUS" 2>/dev/null || true)
-  for dir in $(ls -1dt "$RELEASES"/*/ 2>/dev/null); do
+  while IFS= read -r dir; do
     dir=${dir%/}
     keep=$((keep + 1))
     [ "$keep" -le "$KEEP" ] && continue
     [ "$(basename "$dir")" = "$live" ] && continue
     [[ $previous == "$dir"/* ]] && continue
     rm -rf "$dir" "$dir.build.log"
-  done
+  done < <(ls -1dt "$RELEASES"/*/ 2>/dev/null)
 }
 
 # Rolls release $1 out, says how it went and ends the gate.
