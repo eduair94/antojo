@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { BUILD_WORKERS } from './lib/build-load';
 
 const config: NextConfig = {
   poweredByHeader: false,
@@ -15,6 +16,8 @@ const config: NextConfig = {
   agentRules: false,
   // Pages wait out the catalog's rate limit during the build instead of failing.
   staticPageGenerationTimeout: 300,
+  // Workers that render pages during the build; the reason for so few is in lib/build-load.ts.
+  experimental: { cpus: BUILD_WORKERS },
   // The dish index and the direct-order contacts are read from disk at request time (lib/taxonomy/index.ts, lib/contacts.ts, lib/tops/index.ts, lib/creators/index.ts).
   outputFileTracingIncludes: {
     '/**': [

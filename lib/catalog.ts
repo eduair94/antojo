@@ -1,5 +1,6 @@
 import 'server-only';
 import { sharedAnswerStore, storable } from './answer-store';
+import { BUILD_REQUESTS_PER_WORKER } from './build-load';
 import { http1Dispatcher, type Dispatcher } from './http1';
 import { limitConcurrency } from './limit';
 
@@ -368,7 +369,7 @@ const MAX_WAIT_SECONDS = BUILDING ? 60 : 2;
  * spread out, and at most MAX_IN_FLIGHT requests ride at once.
  */
 const DROP_RETRIES = BUILDING ? 4 : 2;
-const MAX_IN_FLIGHT = 16;
+const MAX_IN_FLIGHT = BUILDING ? BUILD_REQUESTS_PER_WORKER : 16;
 /** A request that hangs gives its slot back after this long (and is not sent again). */
 const TIMEOUT_MS = BUILDING ? 60_000 : 15_000;
 const inFlight = limitConcurrency(MAX_IN_FLIGHT);

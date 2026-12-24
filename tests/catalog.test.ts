@@ -58,7 +58,8 @@ describe('catalog client', () => {
     expect(dropWait(1)).toBeGreaterThan(dropWait(0));
   });
 
-  it('keeps at most 16 requests in flight and sends the rest as slots free', async () => {
+  /** Sends 40 requests at once and returns the most that were open together. */
+  async function mostInFlight(request: () => Promise<unknown>): Promise<number> {
     let inFlight = 0;
     let peak = 0;
     fetchMock.mockImplementation(async () => {
@@ -68,11 +69,24 @@ describe('catalog client', () => {
       inFlight--;
       return ok({ items: [] });
     });
-    const calls = Promise.all(Array.from({ length: 40 }, () => cities()));
+    const calls = Promise.all(Array.from({ length: 40 }, request));
     await vi.runAllTimersAsync();
     await expect(calls).resolves.toHaveLength(40);
     expect(fetchMock).toHaveBeenCalledTimes(40);
-    expect(peak).toBe(16);
+    return peak;
+  }
+
+  it('keeps at most 16 requests in flight and sends the rest as slots free', async () => {
+    expect(await mostInFlight(cities)).toBe(16);
+  });
+
+  it('keeps a whole build to one open request per thread of the catalog machine', async () => {
+    vi.stubEnv('NEXT_PHASE', 'phase-production-build');
+    vi.resetModules();
+    const building = await import('@/lib/catalog');
+    const { default: nextConfig } = await import('../next.config');
+    const perWorker = await mostInFlight(building.cities);
+    expect(perWorker * nextConfig.experimental!.cpus!).toBe(4);
   });
 
   it('sends a request again when the connection drops while the answer is read', async () => {
