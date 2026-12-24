@@ -2,6 +2,7 @@ import 'server-only';
 import { loadVendor } from '../branch-reads';
 import { fullMenu, overview, placeFacets, priceChanges, type Location } from '../catalog';
 import { cityKind, cityPlaces } from '../city-places';
+import { businessesWithVideos } from '../creators/list';
 import { attempt, comparableChanges, dishSummary } from '../data';
 import { allDishPages, allDrinkPages, dishesWhere, getDish, getDrink, type Dish } from '../dish';
 import { countryNumbers, localNumbers } from '../dish-facts';
@@ -227,6 +228,21 @@ const PAGES: Record<string, () => Promise<Card> | Card> = {
     detail: `${count(allTops().reduce((sum, { list }) => sum + list.opinions, 0))} opiniones contadas, comida por comida`,
     visual: { type: 'cutout', image: illustration('tops') },
   }),
+  videos: async () => {
+    const { businesses } = await businessesWithVideos();
+    return {
+      lead: 'En TikTok, Instagram y YouTube',
+      title: 'Dónde comieron los influencers',
+      detail: 'Qué pidieron y qué les pareció',
+      figure: { value: count(businesses.length), label: 'lugares con video' },
+      visual: {
+        type: 'board',
+        heading: 'Los más visitados',
+        rows: businesses.slice(0, 4).map(({ name, unpaid }) => ({ label: name, value: count(unpaid) })),
+        image: dishImage('hamburguesa'),
+      },
+    };
+  },
   barrios: async () => {
     const [zones, barrios] = await Promise.all([allZones(), montevideoBarrios()]);
     const towns = zones.filter((zone) => zone.kind === 'city').length;

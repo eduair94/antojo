@@ -66,7 +66,7 @@ describe('pictures', () => {
 describe('cards', () => {
   beforeEach(() => void vi.spyOn(console, 'error').mockImplementation(() => {}));
 
-  const HUBS = ['platos', 'exoticos', 'bebidas', 'tops', 'barrios', 'mapa', 'buscar', 'restaurantes', 'subas', 'analiticas', 'negocios', 'desarrolladores', 'privacidad'];
+  const HUBS = ['platos', 'exoticos', 'bebidas', 'tops', 'videos', 'barrios', 'mapa', 'buscar', 'restaurantes', 'subas', 'analiticas', 'negocios', 'desarrolladores', 'privacidad'];
 
   it('are drawn for the site pages with the catalog down, light enough for WhatsApp', async () => {
     for (const hub of [null, ...HUBS]) {

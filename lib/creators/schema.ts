@@ -5,6 +5,8 @@
  * video itself stays on its platform.
  */
 
+import type { PlaceKind } from '../catalog';
+
 export const PLATFORMS = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube' } as const;
 export type Platform = keyof typeof PLATFORMS;
 
@@ -45,9 +47,27 @@ export interface CreatorOpinion {
   vendorIds: string[];
 }
 
+/** A place or branch of the catalog that some opinion is about, as it was on the day of the build. */
+export interface CreatorPlace {
+  /** Id of its /restaurante page or, for a delivery branch no place is linked to, of its /local page. */
+  id: string;
+  branch: boolean;
+  name: string;
+  /** Null for a branch: the delivery app does not say it. */
+  kind: PlaceKind | null;
+  street: string | null;
+  city: string | null;
+  lat: number | null;
+  lng: number | null;
+  rating: number | null;
+  ratingCount: number | null;
+}
+
 export interface CreatorsData {
   /** YYYY-MM-DD. */
   updated: string;
   videos: CreatorVideo[];
   opinions: CreatorOpinion[];
+  /** What the list of /videos says of each place without asking the catalog for all of them. */
+  places: CreatorPlace[];
 }
