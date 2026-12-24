@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Pinned by the owner (2026-12-16): Next.js (SSR/ISR, SEO first) with Tailwind CSS v4 and shadcn/ui (Radix) themed with the Antojo palette, chosen so the code stays scalable and easy for AI agents to edit. Mobile responsive. Data comes server-side from the catalog API (`https://menuapi.digitalshopuy.com`, never exposed to the browser). A low-cost AI pass (Claude Haiku) labels every menu product with dish, type, cuisine and rarity. Hosting: box13 (the owner's VPS) behind a Cloudflare Tunnel at `antojo.cambio-uruguay.com`, deployed by GitHub Actions on every push to main (`deploy/box13/README.md`; Vercel until 2026-12-18).
+Pinned by the owner (2026-12-16): Next.js (SSR/ISR, SEO first) with Tailwind CSS v4 and shadcn/ui (Radix) themed with the Antojo palette, chosen so the code stays scalable and easy for AI agents to edit. Mobile responsive. Data comes server-side from the catalog API (`https://menuapi.digitalshopuy.com`, never exposed to the browser). A low-cost AI pass (Claude Haiku) labels every menu product with dish, type, cuisine and rarity. Hosting: box13 (the owner's VPS) behind a Cloudflare Tunnel at `antojate.uy`, deployed by GitHub Actions on every push to main (`deploy/box13/README.md`; Vercel until 2026-12-18).
 
 ## Users
 
@@ -35,7 +35,7 @@ Organised by dish, not by restaurant: every dish has its own page with every pla
 - Source of data is restaurants' published delivery menus (collected from PedidosYa pages). The site is independent: no PedidosYa name, logo or look as its own brand; outbound links to the restaurant's page are fine.
 - Images: one AI-generated reference image per dish type (OpenAI image generation), labelled illustrative; inside a listing, the restaurant's own published product photo may appear as the real photo.
 - Prices change; every price shows when it was seen. Never claim delivery to an address or availability the data does not show.
-- Product name: Antojo. Domain `antojo.cambio-uruguay.com`; the old `antojo.digitalshopuy.com` redirects with a 301.
+- Product name: Antojo. Domain `antojate.uy` (since 2026-12-24); the old `antojo.cambio-uruguay.com` and `antojo.digitalshopuy.com` redirect for good.
 
 ## Brand Commitments
 

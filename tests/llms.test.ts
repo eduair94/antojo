@@ -65,7 +65,7 @@ describe('llms-full.txt', () => {
     expect(full).toContain('## Tipos de comida');
     expect(full).toContain(`[Pocitos](${SITE.url}/barrio/pocitos)`);
     expect(full).toContain(`[Salto](${SITE.url}/restaurantes/salto): 442 lugares.`);
-    expect(full).toContain('- [Chivito al pan](https://antojo.cambio-uruguay.com/plato/chivito-al-pan): 200 lugares, mediana $650. Sándwich de lomo.');
+    expect(full).toContain(`- [Chivito al pan](${SITE.url}/plato/chivito-al-pan): 200 lugares, mediana $650. Sándwich de lomo.`);
   });
 
   it(`stays under ${FULL_MAX_BYTES} bytes with the real dish index`, () => {

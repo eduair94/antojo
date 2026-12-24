@@ -70,6 +70,7 @@ export default async function Home() {
               '@type': 'WebSite',
               '@id': `${SITE.url}/#sitio`,
               name: SITE.name,
+              alternateName: SITE.alternateNames,
               description: SITE.description,
               url: SITE.url,
               inLanguage: 'es-UY',

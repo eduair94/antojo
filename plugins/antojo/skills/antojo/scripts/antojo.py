@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Antojo: food prices, menus and places to eat in Uruguay, from the command line.
 
-Reads the public Uruguay food catalog API behind https://antojo.cambio-uruguay.com
+Reads the public Uruguay food catalog API behind https://antojate.uy
 (menus that restaurants publish on PedidosYa, refreshed about weekly, plus every
 place to eat Google Maps lists). Standard library only (Python 3.8+).
 
@@ -25,7 +25,7 @@ VERSION = "1.0.0"
 API_URL = os.environ.get("ANTOJO_API_URL", "https://menuapi.digitalshopuy.com").rstrip("/")
 USER_AGENT = "antojo-skill/" + VERSION
 KEY_ENV = "ANTOJO_API_KEY"
-DEVELOPERS = "https://antojo.cambio-uruguay.com/desarrolladores"
+DEVELOPERS = "https://antojate.uy/desarrolladores"
 
 
 class ApiError(Exception):

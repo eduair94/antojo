@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe as group, expect, it } from 'vitest';
 import { dishInZoneMetadata, dishMetadata, numbersSentence, soldMost } from '@/lib/dish-seo';
 import { describe, fitTitle, pageMetadata } from '@/lib/seo';
+import { SITE } from '@/lib/site';
 
 const ramen = { slug: 'ramen', name: 'Ramen', summary: 'Sopa japonesa de fideos en caldo.', drinkType: null };
 
@@ -28,7 +29,7 @@ group('page metadata', () => {
       type: 'website',
       locale: 'es_UY',
       siteName: 'Antojo',
-      url: 'https://antojo.cambio-uruguay.com/plato/ramen',
+      url: `${SITE.url}/plato/ramen`,
       title: 'Ramen',
       description: 'Dónde.',
     });

@@ -25,7 +25,7 @@ export function sitemapUrls(xml: string, host: string): string[] {
   return [...urls];
 }
 
-/** The request bodies that submit `urls` for `origin` (e.g. https://antojo.cambio-uruguay.com). */
+/** The request bodies that submit `urls` for `origin` (e.g. https://antojate.uy). */
 export function indexNowBodies(origin: string, urls: string[], key = INDEXNOW_KEY, size = INDEXNOW_BATCH) {
   const { host } = new URL(origin);
   const bodies = [];

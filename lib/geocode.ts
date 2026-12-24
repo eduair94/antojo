@@ -1,5 +1,6 @@
 import 'server-only';
 import { inUruguay } from './addresses';
+import { USER_AGENT } from './site';
 
 /**
  * Street search and reverse lookup for delivery addresses, through
@@ -10,7 +11,6 @@ import { inUruguay } from './addresses';
  */
 
 const NOMINATIM = 'https://nominatim.openstreetmap.org';
-const USER_AGENT = 'Antojo/1.0 (+https://antojo.cambio-uruguay.com)';
 const WEEK = 604_800;
 /**
  * Ranks Montevideo and the Costa first without excluding the rest of the country:
