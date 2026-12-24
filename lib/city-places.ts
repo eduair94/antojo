@@ -1,6 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import { CatalogError, placeFacets, type PlaceFacets } from './catalog';
+import { kindBySlug, type KindInfo } from './places';
 
 export interface CityPlaces {
   facets: PlaceFacets;
@@ -20,3 +21,11 @@ export const cityPlaces = cache(async (slug: string): Promise<CityPlaces | null>
     throw error;
   }
 });
+
+/** One kind of place in a city ("parrillas") and how many there are, or null when there is none. */
+export async function cityKind(slug: string, kindSlug: string): Promise<{ slug: string; city: CityPlaces; kind: KindInfo; total: number } | null> {
+  const kind = kindBySlug(kindSlug);
+  const city = kind ? await cityPlaces(slug) : null;
+  const total = city?.facets.kinds.find((row) => row.kind === kind?.kind)?.places ?? 0;
+  return kind && city && total > 0 ? { slug, city, kind, total } : null;
+}

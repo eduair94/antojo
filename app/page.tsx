@@ -15,6 +15,7 @@ import { attempt, dishOffers } from '@/lib/data';
 import { countPagesBy, curatedDishes, getDish, showcaseRare } from '@/lib/dish';
 import { count } from '@/lib/format';
 import { keepLastGood } from '@/lib/keep-last-good';
+import { pageMetadata } from '@/lib/seo';
 import { SITE, absolute } from '@/lib/site';
 import { CATEGORIES, CUISINES, NON_DISH_CATEGORIES } from '@/lib/taxonomy/schema';
 import { AdSlot } from '@/components/ads/ad-slot';
@@ -23,7 +24,7 @@ import { topBySlug } from '@/lib/tops';
 
 export const revalidate = 1800;
 
-export const metadata: Metadata = { alternates: { canonical: '/' } };
+export const metadata: Metadata = pageMetadata({ title: `${SITE.name}: ${SITE.tagline}`, description: SITE.description, path: '/', whole: true });
 
 const FEATURED = 'milanesa-napolitana';
 const POPULAR = ['milanesa-napolitana', 'chivito-al-pan', 'pizza-muzzarella', 'hamburguesa', 'empanadas', 'rolls-de-sushi', 'ravioles', 'asado'];
@@ -64,11 +65,27 @@ export default async function Home() {
       <JsonLd
         data={{
           '@context': 'https://schema.org',
-          '@type': 'WebSite',
-          name: SITE.name,
-          url: SITE.url,
-          inLanguage: 'es-UY',
-          potentialAction: { '@type': 'SearchAction', target: `${absolute('/buscar')}?q={q}`, 'query-input': 'required name=q' },
+          '@graph': [
+            {
+              '@type': 'WebSite',
+              '@id': `${SITE.url}/#sitio`,
+              name: SITE.name,
+              description: SITE.description,
+              url: SITE.url,
+              inLanguage: 'es-UY',
+              publisher: { '@id': `${SITE.url}/#organizacion` },
+              potentialAction: { '@type': 'SearchAction', target: `${absolute('/buscar')}?q={q}`, 'query-input': 'required name=q' },
+            },
+            {
+              '@type': 'Organization',
+              '@id': `${SITE.url}/#organizacion`,
+              name: SITE.name,
+              url: SITE.url,
+              logo: { '@type': 'ImageObject', url: absolute('/icon.png'), width: 512, height: 512 },
+              areaServed: { '@type': 'Country', name: 'Uruguay' },
+              sameAs: [SITE.repo],
+            },
+          ],
         }}
       />
 

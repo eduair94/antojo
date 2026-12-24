@@ -7,7 +7,7 @@ import { allZones, montevideoBarrios, zoneSlug } from '@/lib/location';
 import { kindPages, placePath } from '@/lib/places';
 import { absolute } from '@/lib/site';
 import { NON_DISH_CATEGORIES } from '@/lib/taxonomy/schema';
-import { allTops, topPath } from '@/lib/tops';
+import { allTops, topPath, topsUpdated } from '@/lib/tops';
 
 export const revalidate = 86400;
 
@@ -45,14 +45,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const known = new Set(zones.filter((zone) => zone.kind === 'city').map((zone) => zone.city));
   const cityIds = cityList.ok ? cityList.value.items.filter((city) => city.vendorsWithMenu >= 5 && known.has(city.city)).map((city) => city.city) : [];
 
-  const entry = (path: string, priority: number, changeFrequency: 'daily' | 'weekly' = 'daily') => ({ url: absolute(path), changeFrequency, priority });
+  /** `lastModified` only where the data says when it changed: a made-up date teaches Google to ignore them all. */
+  const entry = (path: string, priority: number, changeFrequency: 'daily' | 'weekly' = 'daily', lastModified?: string | null) => ({
+    url: absolute(path),
+    changeFrequency,
+    priority,
+    ...(lastModified ? { lastModified } : {}),
+  });
 
   return [
     entry('/', 1),
     entry('/platos', 0.9),
     entry('/exoticos', 0.9),
-    entry('/tops', 0.9, 'weekly'),
-    ...allTops().flatMap((top) => [entry(topPath(top), 0.9, 'weekly'), ...(top.list.broad ? [entry(topPath(top, { view: 'fuentes' }), 0.8, 'weekly')] : [])]),
+    entry('/tops', 0.9, 'weekly', topsUpdated()),
+    ...allTops().flatMap((top) => [
+      entry(topPath(top), 0.9, 'weekly', topsUpdated()),
+      ...(top.list.broad ? [entry(topPath(top, { view: 'fuentes' }), 0.8, 'weekly', topsUpdated())] : []),
+    ]),
     entry('/bebidas', 0.8),
     entry('/barrios', 0.8),
     entry('/subas', 0.7),
@@ -66,12 +75,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(places.ok ? kindPages(places.value).map((path) => entry(path, 0.7, 'weekly')) : []),
     ...(places.ok ? places.value.map((place) => entry(placePath(place), 0.5, 'weekly')) : []),
     // The branch page is noindex while its menu is empty (app/local/[id]).
-    ...(branches.ok ? branches.value.filter((branch) => branch.menuProducts > 0).map((branch) => entry(`/local/${branch.id}`, 0.6, 'weekly')) : []),
+    ...(branches.ok ? branches.value.filter((branch) => branch.menuProducts > 0).map((branch) => entry(`/local/${branch.id}`, 0.6, 'weekly', branch.menuObservedAt)) : []),
     ...countPagesBy('category')
       .filter(([slug]) => !NON_DISH_CATEGORIES.has(slug))
       .map(([slug]) => entry(`/categoria/${slug}`, 0.8, 'weekly')),
     ...countPagesBy('cuisine').map(([slug]) => entry(`/cocina/${slug}`, 0.7, 'weekly')),
-    ...allDishPages().map((dish) => entry(`/plato/${dish.slug}`, dish.curated ? 0.9 : 0.6)),
+    ...allDishPages().map((dish) => ({
+      ...entry(`/plato/${dish.slug}`, dish.curated ? 0.9 : 0.6),
+      // The painted dish at the top of its page; the photos of places live on other sites.
+      ...(dish.illustration ? { images: [absolute(dish.illustration)] } : {}),
+    })),
     ...allDrinkPages().map((drink) => entry(`/bebida/${drink.slug}`, 0.5)),
     ...cityIds.map((city) => entry(`/ciudad/${city}`, 0.7)),
     ...barrios.map((zone) => entry(`/barrio/${zoneSlug(zone)}`, 0.6)),

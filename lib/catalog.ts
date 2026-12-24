@@ -1,4 +1,5 @@
 import 'server-only';
+import { sharedAnswerStore, storable } from './answer-store';
 import { http1Dispatcher, type Dispatcher } from './http1';
 import { limitConcurrency } from './limit';
 
@@ -417,12 +418,34 @@ function send(url: URL, key: string): Promise<{ response: Response; body: unknow
   });
 }
 
+/** The catalog is down or too slow, as opposed to an answer it gave on purpose (400, 404). */
+function unavailable(error: unknown): boolean {
+  if (error instanceof CatalogError) return error.status === 429 || error.status >= 500;
+  return droppedConnection(error) || (error instanceof Error && error.name === 'TimeoutError');
+}
+
+/** A catalog read. When the catalog is down, the last good answer to the same request stands in (lib/answer-store.ts). */
 async function get<T>(path: string, params: Params = {}): Promise<T> {
   const { base, key } = config();
   const url = new URL(base + path);
   for (const [name, value] of Object.entries(params)) {
     if (value !== undefined && value !== '') url.searchParams.set(name, String(value));
   }
+  const store = storable(url) ? sharedAnswerStore() : null;
+  try {
+    const body = await request<T>(path, url, key);
+    void store?.keep(url.href, body);
+    return body;
+  } catch (error) {
+    const last = unavailable(error) ? await store?.recall<T>(url.href) : null;
+    if (!last) throw error;
+    console.warn(`[catalog] last good answer (${Math.round(last.ageMs / 3_600_000)} h old) for ${path}: ${error instanceof Error ? error.message : error}`);
+    return last.body;
+  }
+}
+
+/** One catalog request, sent again when the connection drops or the API asks to wait. */
+async function request<T>(path: string, url: URL, key: string): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     let answer: { response: Response; body: unknown };
     try {
@@ -461,8 +484,21 @@ function productFilters(query: ProductQuery): Params {
   };
 }
 
+/**
+ * The catalog answers 404 to a city without a single delivery-app branch
+ * (Artigas, Atlántida). A search there found nothing; it did not fail.
+ */
+async function noneInUnknownCity<T>(answer: Promise<T>, none: T): Promise<T> {
+  try {
+    return await answer;
+  } catch (error) {
+    if (error instanceof CatalogError && error.status === 404 && error.message.includes('Unknown city')) return none;
+    throw error;
+  }
+}
+
 export function searchProducts(query: ProductQuery): Promise<ProductSearch> {
-  return get('/v1/products', {
+  const answer = get<ProductSearch>('/v1/products', {
     ...productFilters(query),
     vendor_id: query.vendorId,
     per_vendor: query.perVendor,
@@ -470,13 +506,15 @@ export function searchProducts(query: ProductQuery): Promise<ProductSearch> {
     page: query.page,
     limit: query.limit,
   });
+  return noneInUnknownCity(answer, { items: [], total: 0, page: query.page ?? 1, limit: query.limit ?? 0 });
 }
 
 export function priceStats(query: ProductQuery, groupBy: 'none' | 'city' | 'vendor' = 'none'): Promise<{ overall: PriceSummary; groups: PriceGroup[] }> {
-  return get('/v1/products/stats', {
+  const answer = get<{ overall: PriceSummary; groups: PriceGroup[] }>('/v1/products/stats', {
     ...productFilters(query),
     group_by: groupBy,
   });
+  return noneInUnknownCity(answer, { overall: { products: 0, vendors: 0, min: null, max: null, avg: null, median: null }, groups: [] });
 }
 
 /** Branches of the delivery app whose menu the catalog holds, by name. */

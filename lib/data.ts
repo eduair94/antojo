@@ -19,12 +19,14 @@ import { appHandover } from './delivery';
 import { productIsDish, type Dish } from './dish';
 import { linesOffApp } from './dish-places';
 import type { MenuLine } from './dish-rule';
+import { allZones } from './location';
 import { lineOrder as catalogOrder, mergeLines } from './line-order';
 import type { OfferRow } from './offer-table';
 import { ownMenus, type OwnMenus } from './own-menus';
 import { ownPriceOf } from './own-price';
 import { offerLook, showsFood } from './photo-insight';
 import { placePath } from './places';
+import { hitsIn, placeHitsIn, type SubArea } from './sub-area';
 import { isDishProduct, isDrinkProduct, photoInsight } from './taxonomy';
 
 /** Menus older than this are not shown as current prices. */
@@ -97,17 +99,49 @@ interface DishReading {
   complete: boolean;
 }
 
+/** A dish sold in at most this many places fits whole in the country's answer (8,225 of 8,421 pages, 2026-12-23). */
+const RARE_PLACES = 80;
+
+/**
+ * The area to cut out of the country's answer instead of asking the catalog,
+ * for a dish few places sell. There are 80 barrio and city pages per dish and
+ * crawlers open them one by one: asking for each one was most of the errors
+ * while the catalog was slow (Sentry ANTOJO-9). Null: ask the catalog.
+ */
+async function areaOfRareDish(dish: Dish, location: Location): Promise<SubArea | null> {
+  if (dish.curated || dish.vendors > RARE_PLACES) return null;
+  if (location.zone && location.radiusKm) {
+    const center = (await allZones()).find((zone) => zone.id === location.zone);
+    return center ? { center, radiusKm: location.radiusKm } : null;
+  }
+  return location.city && !location.radiusKm ? { city: location.city } : null;
+}
+
+/** Every line of a dish in a location, cut from the country's answer when that one is whole (see areaOfRareDish). */
+const readDish = cache(async (dish: Dish, location: Location): Promise<Result<DishReading>> => {
+  const area = await areaOfRareDish(dish, location);
+  if (area) {
+    const country = await askDish(dish, NATIONWIDE, true);
+    // The catalog is not answering: asking it again for the area would only make the visitor wait twice.
+    if (!country.ok) return country;
+    if (country.value.complete) return { ok: true, value: { lines: hitsIn(area, country.value.lines), complete: true } };
+  }
+  return askDish(dish, location);
+});
+
 /**
  * Every line of a dish in a location: up to five per place (sizes and
  * variants), from each of the dish's searches, without repeats, cheapest
  * first. Each search reads its first page; the pages left go to the searches
- * that have more. This is what the dish page's table lists.
+ * that have more. This is what the dish page's table lists. With `wholeOnly`,
+ * an answer the budget cannot hold is given up after the first pages.
  */
-const readDish = cache(async (dish: Dish, location: Location): Promise<Result<DishReading>> =>
+const askDish = cache(async (dish: Dish, location: Location, wholeOnly = false): Promise<Result<DishReading>> =>
   attempt(async () => {
     const sort = dish.byUnit ? 'unit_price_asc' : 'price_asc';
     const read = (q: string, page: number) => searchProducts({ ...dishFilters(dish, location, q), perVendor: LINES_PER_VENDOR, sort, limit: OFFER_POOL, page });
     const firsts = await Promise.all(dish.queries.map((q) => read(q, 1)));
+    if (wholeOnly && firsts.reduce((pages, { total }) => pages + Math.max(1, Math.ceil(total / OFFER_POOL)), 0) > MAX_LINE_PAGES) return { lines: [], complete: false };
     const items = firsts.flatMap((search) => search.items);
     let budget = MAX_LINE_PAGES - firsts.length;
     let complete = true;
@@ -211,10 +245,15 @@ export function cartaIsDish(dish: Dish | undefined, { product, place }: PlacePro
 
 /** One search of own menus, its first `pages` pages (the rest read together once the first says how many there are). */
 export async function cartaLines(query: Omit<PlaceProductQuery, 'page' | 'limit'>, pages = 1): Promise<PlaceProductHit[]> {
+  return (await readCarta(query, pages)).items;
+}
+
+/** The same, and whether those pages were all there is. */
+async function readCarta(query: Omit<PlaceProductQuery, 'page' | 'limit'>, pages: number): Promise<{ items: PlaceProductHit[]; complete: boolean }> {
   const first = await searchPlaceProducts({ ...query, limit: CARTA_PAGE, page: 1 });
   const last = Math.min(pages, Math.ceil(first.total / CARTA_PAGE));
   const rest = await Promise.all(Array.from({ length: Math.max(0, last - 1) }, (_, index) => searchPlaceProducts({ ...query, limit: CARTA_PAGE, page: index + 2 })));
-  return [first, ...rest].flatMap((answer) => answer.items);
+  return { items: [first, ...rest].flatMap((answer) => answer.items), complete: first.total <= pages * CARTA_PAGE };
 }
 
 /**
@@ -223,17 +262,30 @@ export async function cartaLines(query: Omit<PlaceProductQuery, 'page' | 'limit'
  * an error: the app rows still make the page.
  */
 export const dishCartaLines = cache(async (dish: Dish, location: Location): Promise<PlaceProductHit[]> => {
+  const area = await areaOfRareDish(dish, location);
+  if (area) {
+    const country = await askCarta(dish, NATIONWIDE);
+    if (country.complete) return placeHitsIn(area, country.lines);
+  }
+  return (await askCarta(dish, location)).lines;
+});
+
+const askCarta = cache(async (dish: Dish, location: Location): Promise<{ lines: PlaceProductHit[]; complete: boolean }> => {
   try {
-    const searches = dish.queries.map((q, index) => cartaLines({ q, match: 'name', exclude: dish.exclude, ...location, sort: 'price_asc' }, index === 0 ? CARTA_PAGES : 1));
-    const lines = (await Promise.all(searches)).flat();
+    const searches = await Promise.all(
+      dish.queries.map((q, index) => readCarta({ q, match: 'name', exclude: dish.exclude, ...location, sort: 'price_asc' }, index === 0 ? CARTA_PAGES : 1)),
+    );
     const seen = new Set<string>();
-    return lines.filter((hit) => {
-      const key = `${hit.place?.id}|${hit.product.id}`;
-      return cartaIsDish(dish, hit) && !seen.has(key) && seen.add(key);
-    });
+    const lines = searches
+      .flatMap(({ items }) => items)
+      .filter((hit) => {
+        const key = `${hit.place?.id}|${hit.product.id}`;
+        return cartaIsDish(dish, hit) && !seen.has(key) && seen.add(key);
+      });
+    return { lines, complete: searches.every(({ complete }) => complete) };
   } catch (error) {
     console.error('[catalog] own menus:', error instanceof Error ? error.message : JSON.stringify(error));
-    return [];
+    return { lines: [], complete: true };
   }
 });
 

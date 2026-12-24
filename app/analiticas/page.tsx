@@ -20,15 +20,15 @@ import { countPagesBy } from '@/lib/dish';
 import { keepLastGood } from '@/lib/keep-last-good';
 import { datasetFacts, menuMixes, placesMix, priceTrend, stapleMarket, taxonomyFacts } from '@/lib/market';
 import { absolute, SITE } from '@/lib/site';
+import { pageMetadata } from '@/lib/seo';
 
 export const revalidate = 1800;
 
-export const metadata: Metadata = {
-  title: 'Datos de precios de la comida: barrios, platos, competencia y subas',
-  description:
-    'Precio típico de cada tipo de plato, cocina y bebida, barrios más caros y más baratos, dónde hay poca competencia y cuánto subieron las cartas. Con el tamaño de cada muestra.',
-  alternates: { canonical: '/analiticas' },
-};
+export const metadata: Metadata = pageMetadata({
+  title: 'Precios de la comida en Uruguay: datos por barrio',
+  description: 'Precio típico de cada plato, cocina y bebida, los barrios más caros y más baratos, dónde hay poca competencia y cuánto subieron las cartas de Uruguay.',
+  path: '/analiticas',
+});
 
 export default async function AnalyticsPage() {
   const [facts, staples, trend, places] = await Promise.all([datasetFacts(), stapleMarket(), priceTrend(), placesMix()]);

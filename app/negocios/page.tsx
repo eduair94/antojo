@@ -9,14 +9,15 @@ import { getDish } from '@/lib/dish';
 import { count, price, seen } from '@/lib/format';
 import { STAPLE_SLUGS } from '@/lib/market';
 import { SITE } from '@/lib/site';
+import { pageMetadata } from '@/lib/seo';
 
 export const revalidate = 1800;
 
-export const metadata: Metadata = {
-  title: 'Datos de precios para restaurantes',
+export const metadata: Metadata = pageMetadata({
+  title: 'Precios de la competencia para restaurantes',
   description: 'Precio de mercado de cada plato por barrio, la competencia alrededor de tu local y los cambios de precio en las cartas de Uruguay. También por API.',
-  alternates: { canonical: '/negocios' },
-};
+  path: '/negocios',
+});
 
 const MONTEVIDEO = { city: 'montevideo' };
 

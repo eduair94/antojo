@@ -1,0 +1,35 @@
+{
+  "saved": [
+    "assets/ilustraciones/gaseosas.png"
+  ],
+  "command": "edit",
+  "model": "gpt-image-2.6-sunburst",
+  "size": "1280x992",
+  "quality": "medium",
+  "background": "transparent",
+  "format": "png",
+  "inputs": [
+    "assets/plates/dish-hero.png"
+  ],
+  "mask": null,
+  "markup": null,
+  "inputFidelity": null,
+  "prompt": "Paint a new illustration in exactly the same sign-painter style as the reference image: same brushwork, palette warmth, lighting, outline weight and viewing angle. Subject: Three soft drinks: a plain straight cylindrical clear bottle of cola with no label and no contour shape, a glass of cola with ice and lemon, and a glass of orange soda. Appetizing and realistic in proportions, standing together as a small group, no plate needed. Centered with clear transparent margins on all sides, nothing cropped. Transparent background, a true cutout: no table, no backdrop, no text, no letters, no numbers, no labels, no logos, no brands, no hands, no people. Do not copy the milanesa from the reference; only its style.",
+  "revisedPrompt": null,
+  "usage": {
+    "input_tokens": 1411,
+    "input_tokens_details": {
+      "image_tokens": 1240,
+      "text_tokens": 171
+    },
+    "output_tokens": 1231,
+    "output_tokens_details": {
+      "image_tokens": 1231,
+      "text_tokens": 0
+    },
+    "total_tokens": 2642
+  },
+  "estimatedCostUsd": 0.0477,
+  "seconds": 23.7,
+  "createdAt": "2026-12-24T00:02:13.095Z"
+}

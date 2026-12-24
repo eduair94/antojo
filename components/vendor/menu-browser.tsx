@@ -1,12 +1,14 @@
 'use client';
 
 import { Search, X } from 'lucide-react';
+import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { GalleryRoot, GalleryThumb, type GalleryPhoto } from '@/components/gallery/photo-gallery';
+import { GalleryRoot, GalleryThumb } from '@/components/gallery/photo-gallery';
 import { CollapsibleRow } from '@/components/layout/collapsible-row';
 import { Input } from '@/components/ui/input';
 import { track } from '@/lib/analytics';
 import { amount, perUnit, price, thumbnail } from '@/lib/format';
+import { menuGallery } from '@/lib/menu';
 import { saving } from '@/lib/own-price';
 import { normalize, slugify } from '@/lib/text';
 import { cn } from '@/lib/utils';
@@ -25,13 +27,16 @@ export interface MenuItem {
   currency?: 'UYU' | 'USD';
   /** On an app menu: what the place's own menu charges for this line, when it lists it (lib/own-price.ts). */
   ownPrice?: number | null;
+  /** The dish's page, where its price in other places is (lib/menu.ts `bySection`). */
+  compare?: { href: string; label: string } | null;
 }
 
 export type MenuSection = [name: string, items: MenuItem[]];
 
 /**
  * A place's menu: jump links per section, a filter box and every dish photo
- * in one gallery (tap a photo, then swipe or use the arrows).
+ * in one gallery (tap a line, then swipe or use the arrows). A line with no
+ * photo leads to its dish's page instead, so a tap on a line always answers.
  *
  * The bar with the links and the filter sticks under the site header. On
  * phones it is one row: the filter folds into a button beside the links and
@@ -59,18 +64,8 @@ export function MenuBrowser({ vendorId, vendorName, sections }: { vendorId: stri
     setSearching(false);
   };
 
-  const { photos, photoIndex } = useMemo(() => {
-    const list: GalleryPhoto[] = [];
-    const index = new Map<string, number>();
-    for (const [, items] of sections) {
-      for (const item of items) {
-        if (!item.image) continue;
-        index.set(item.id, list.length);
-        list.push({ src: thumbnail(item.image, 600), alt: `${item.name} en ${vendorName}`, title: item.name, detail: price(item.price) });
-      }
-    }
-    return { photos: list, photoIndex: index };
-  }, [sections, vendorName]);
+  const { photos, photoIndex } = useMemo(() => menuGallery(sections, vendorName), [sections, vendorName]);
+  const context = `menu:${vendorId}`;
 
   const needle = normalize(filter.trim());
   const visible = useMemo(
@@ -83,7 +78,7 @@ export function MenuBrowser({ vendorId, vendorName, sections }: { vendorId: stri
   const shown = visible.reduce((sum, [, items]) => sum + items.length, 0);
 
   return (
-    <GalleryRoot photos={photos} label={`Fotos de la carta de ${vendorName}`} context={`menu:${vendorId}`}>
+    <GalleryRoot photos={photos} label={`Fotos de la carta de ${vendorName}`} context={context}>
       <div
         className={cn(
           'under-header z-10 -mx-4 mb-4 border-b border-border bg-background/95 px-4 py-2 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:space-y-3 md:py-3',
@@ -171,15 +166,30 @@ export function MenuBrowser({ vendorId, vendorName, sections }: { vendorId: stri
               const unit = item.currency === 'USD' ? null : perUnit(item);
               const saved = item.price != null ? saving({ price: item.price, ownPrice: item.ownPrice }) : null;
               return (
-                <li key={item.id} className="flex items-start gap-3 px-3 py-3 sm:px-4">
+                <li key={item.id} className={cn('flex items-start gap-3 px-3 py-3 sm:px-4', photo !== undefined && 'relative transition-colors hover:bg-muted/50')}>
                   {photo !== undefined ? (
-                    <GalleryThumb index={photo} label={`Ver foto: ${item.name}`} className="size-16 shrink-0 rounded-lg sm:size-20">
+                    <GalleryThumb wholeRow index={photo} label={`Ver foto: ${item.name}`} className="size-16 shrink-0 rounded-lg sm:size-20">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={thumbnail(item.image!, 80)} alt="" loading="lazy" referrerPolicy="no-referrer" className="size-full object-cover" />
                     </GalleryThumb>
                   ) : null}
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium">{item.name}</p>
+                    <p className="font-medium">
+                      {photo === undefined && item.compare ? (
+                        // Not prefetched: a long menu would ask the server for a hundred dish pages. The ::before makes the thumb's target 40 px tall.
+                        <Link
+                          href={item.compare.href}
+                          prefetch={false}
+                          onClick={() => track({ name: 'dish_compare', params: { context, from: 'line' } })}
+                          className="relative inline-block rounded-sm underline decoration-border underline-offset-4 before:absolute before:inset-x-0 before:-inset-y-2 hover:decoration-current focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                        >
+                          {item.name}
+                          <span className="sr-only">. {item.compare.label}</span>
+                        </Link>
+                      ) : (
+                        item.name
+                      )}
+                    </p>
                     {item.description ? <p className="mt-0.5 line-clamp-3 text-sm text-muted-foreground">{item.description}</p> : null}
                   </div>
                   <div className="shrink-0 text-right">

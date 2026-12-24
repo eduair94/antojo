@@ -30,6 +30,7 @@ A deploy takes ~5 min. `taxonomy.yml` starts CI itself after its weekly commit (
 | Settings        | `/etc/antojo/production.env` (copy of `deploy/box13/production.env`), `/etc/antojo/secrets.env` (from the repository secret)                          |
 | Public entrance | tunnel `antojo-box13` (remotely managed: routes in Cloudflare), connector `cloudflared-antojo.service`, token in `/etc/cloudflared/antojo-tunnel.env` |
 | Feedback        | `/opt/antojo/feedback/feedback.jsonl` (one JSON line per "¿Algo para mejorar?" message; outside the releases, kept across deploys)                    |
+| Last answers    | `/opt/antojo/catalog-answers` (`lib/answer-store.ts`: shown when the catalog does not answer; at most 400 MB, 7 days old; safe to delete)             |
 | Mail relay      | `127.0.0.1:2525` = `shop-smtp-tunnel.service` (shop-search-engine's autossh to Postfix on 104), used without login for the feedback notices           |
 
 ```bash

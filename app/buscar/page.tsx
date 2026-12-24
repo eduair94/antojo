@@ -43,6 +43,7 @@ import { dishOfProduct, findDishes, spellingSuggestion } from '@/lib/taxonomy';
 import { statedDiets } from '@/lib/taxonomy/diets';
 import type { Rarity } from '@/lib/taxonomy/schema';
 import { AdSlot } from '@/components/ads/ad-slot';
+import { pageMetadata } from '@/lib/seo';
 
 const PAGE_SIZE = 20;
 /** Rows read when the dish filters run after the search (they cannot be paged by the catalog). */
@@ -56,11 +57,16 @@ const PLACE_PRODUCTS = 8;
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Params> }): Promise<Metadata> {
   const { q } = parseSearch(await searchParams);
-  return {
+  // A shared search about a dish shows that dish.
+  const [dish] = q ? findDishes({ q }, 1) : [];
+  return pageMetadata({
     title: q ? `Dónde comer ${q}` : 'Explorar platos y cartas',
+    description: 'Buscá un plato o una bebida y mirá qué lugares lo venden, a qué precio y a qué distancia, con filtros por precio, puntaje y delivery.',
+    path: '/buscar',
+    cardOf: dish && hasPage(dish) ? dishPath(dish) : undefined,
     // Result pages are endless combinations; the dish pages are the indexable version.
-    robots: { index: false, follow: true },
-  };
+    index: false,
+  });
 }
 
 /** Filters a line answers by itself: delivery mode, direct-order contact, and diet from the menu's own words. */

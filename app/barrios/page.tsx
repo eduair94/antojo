@@ -8,14 +8,15 @@ import { attempt } from '@/lib/data';
 import { cityName, count } from '@/lib/format';
 import { keepLastGood } from '@/lib/keep-last-good';
 import { allZones, montevideoBarrios, zoneSlug } from '@/lib/location';
+import { pageMetadata } from '@/lib/seo';
 
 export const revalidate = 1800;
 
-export const metadata: Metadata = {
-  title: 'Barrios y ciudades',
-  description: 'Precios de cada plato por barrio de Montevideo y por ciudad de Uruguay, con los lugares más cerca.',
-  alternates: { canonical: '/barrios' },
-};
+export const metadata: Metadata = pageMetadata({
+  title: 'Precios de la comida por barrio y ciudad',
+  description: 'Cuánto cuestan la milanesa, el chivito, la pizza y más platos en cada barrio de Montevideo y en cada ciudad de Uruguay, con los lugares más cerca.',
+  path: '/barrios',
+});
 
 export default async function PlacesPage() {
   const [cityList, zoneList, barrios] = await Promise.all([attempt(() => cities()), allZones(), montevideoBarrios()]);

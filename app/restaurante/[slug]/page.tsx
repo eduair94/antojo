@@ -2,7 +2,7 @@ import { CalendarCheck, ExternalLink, MapPin, ShoppingBag, UtensilsCrossed } fro
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { cache, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { TrackLink } from '@/components/analytics/track-link';
 import { CreatorVideos } from '@/components/creators/creator-videos';
 import { PhotoStrip } from '@/components/dish/photo-strip';
@@ -21,22 +21,25 @@ import { ClientReviews } from '@/components/vendor/client-reviews';
 import { HeadlinePhone } from '@/components/vendor/direct-order';
 import { HOURS_ID, HowToOrder } from '@/components/vendor/how-to-order';
 import { MenuBrowser } from '@/components/vendor/menu-browser';
-import { CatalogError, fullMenu, place as getPlace, searchPlaces, vendor, type PlaceDetail, type PlaceKind } from '@/lib/catalog';
+import { searchPlaces, type PlaceDetail, type PlaceKind } from '@/lib/catalog';
 import { placeDirectOrder, placePhoneSearch } from '@/lib/contacts';
 import { creatorVideos } from '@/lib/creators';
 import { attempt } from '@/lib/data';
 import { deliveryArea, googleHandover, type Handover } from '@/lib/delivery';
-import { cityName, count, seen } from '@/lib/format';
+import { count, seen } from '@/lib/format';
 import { bySection } from '@/lib/menu';
 import { menuPhotos, ownPhotos } from '@/lib/menu-photos';
 import { menuHistory, menuHistoryLede } from '@/lib/menu-history';
 import { menuFromPictures, menuSearchLede, menuSourceText } from '@/lib/menu-research';
-import { weeklyHours } from '@/lib/opening';
-import { hoursRows, kindInfo, kindPath, placeIdFromSlug, placePath } from '@/lib/places';
+import { googleIntervals, openingSpec, weeklyHours } from '@/lib/opening';
+import { hoursRows, kindInfo, kindPath, placePath, ratingText } from '@/lib/places';
 import { absolute } from '@/lib/site';
 import { AdSlot } from '@/components/ads/ad-slot';
 import { PlacingLinks } from '@/components/tops/placing-links';
+import { dishOfProduct } from '@/lib/taxonomy';
 import { placings } from '@/lib/tops';
+import { describe, fitTitle, pageMetadata } from '@/lib/seo';
+import { hasNamesake, loadBranch, loadPlace, placeCity } from '@/lib/place-reads';
 
 export const revalidate = 1800;
 
@@ -61,42 +64,33 @@ const SCHEMA_TYPE: Record<PlaceKind, string> = {
   ice_cream: 'IceCreamShop',
 };
 
-/** The place, or null when the catalog does not know it. Other errors propagate to the error page. */
-const loadPlace = cache(async (slug: string): Promise<PlaceDetail | null> => {
-  const id = placeIdFromSlug(slug);
-  if (!id) return null;
-  try {
-    return await getPlace(id);
-  } catch (error) {
-    if (error instanceof CatalogError && (error.status === 404 || error.status === 400)) return null;
-    throw error;
-  }
-});
-
-/** The place's branch on the delivery app (the first one) and its menu: logo, photos and reviews come from there. */
-async function loadBranch(detail: PlaceDetail) {
-  const id = detail.vendorIds[0];
-  if (!id) return null;
-  const [branch, menu] = await Promise.all([attempt(() => vendor(id)), attempt(() => fullMenu(id))]);
-  return { detail: branch.ok ? branch.value : null, lines: menu.ok ? menu.value.items.filter((item) => item.price != null) : [] };
-}
-
-function cityLabel(detail: PlaceDetail): string {
-  return detail.cityName ?? cityName(detail.city);
-}
-
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const detail = await loadPlace((await params).slug);
   if (!detail) return {};
-  const city = cityLabel(detail);
-  const what = detail.category ?? kindInfo(detail.kind).one;
+  const city = placeCity(detail);
   const ownMenu = detail.menu?.items.length ?? 0;
-  return {
-    title: `${detail.name}${city ? ` (${city})` : ''}: ${ownMenu ? 'carta con precios, teléfono y horario' : 'teléfono, horario y cómo pedir'}`,
-    description: `${what} en ${detail.address ?? city}. ${ownMenu ? `Carta con ${count(ownMenu)} precios, ` : ''}${detail.phone ? 'teléfono para pedir, ' : ''}horario, ubicación y puntaje en Google Maps${!ownMenu && detail.vendorIds.length ? ', y su carta con precios' : ''}.`,
-    alternates: { canonical: placePath(detail) },
-    robots: detail.closed === 'permanent' ? { index: false, follow: true } : undefined,
-  };
+  // A chain has many places of one name in a city: the street tells their results apart.
+  const where = [(await hasNamesake(detail)) ? detail.street : null, city].filter(Boolean).join(', ');
+  const who = where ? `${detail.name} (${where})` : detail.name;
+  const rating = ratingText(detail.rating, detail.ratingCount);
+  // Only what the page has: a title that promises a phone to a place without one loses the reader.
+  const promises = ownMenu
+    ? [...(detail.phone ? ['carta con precios, teléfono y horario', 'carta con precios y teléfono'] : ['carta con precios y horario']), 'carta con precios']
+    : detail.phone
+      ? ['teléfono, horario y cómo pedir', 'teléfono y horario', 'teléfono']
+      : ['horario, ubicación y puntaje', 'horario y ubicación', 'horario'];
+  return pageMetadata({
+    title: fitTitle(...promises.map((promise) => `${who}: ${promise}`), who),
+    description: describe(
+      `${detail.name}: ${(detail.category ?? kindInfo(detail.kind).one).toLowerCase()} en ${detail.street ? [detail.street, city].filter(Boolean).join(', ') : (detail.address ?? city)}.`,
+      ownMenu > 0 && `Carta con ${count(ownMenu)} precios.`,
+      !ownMenu && detail.vendorIds.length > 0 && 'Su carta con precios.',
+      rating && `Puntaje ${rating} en Google Maps.`,
+      detail.phone ? 'Teléfono para pedir, horario y ubicación.' : 'Horario, ubicación y cómo pedir.',
+    ),
+    path: placePath(detail),
+    index: detail.closed !== 'permanent',
+  });
 }
 
 function OutLink({
@@ -143,12 +137,12 @@ export default async function PlacePage({ params }: { params: Params }) {
 
   const [nearby, branch] = await Promise.all([attempt(() => searchPlaces({ lat: detail.lat, lng: detail.lng, radiusKm: 1, sort: 'distance', limit: 9 })), loadBranch(detail)]);
   const neighbours = nearby.ok ? nearby.value.items.filter((item) => item.id !== detail.id).slice(0, 8) : [];
-  const city = cityLabel(detail);
+  const city = placeCity(detail);
   const hours = hoursRows(detail.openingHours);
   const order = placeDirectOrder(detail);
   const kind = kindInfo(detail.kind);
   const menu = detail.menu ?? null;
-  const sections = menu ? bySection(menu.items) : [];
+  const sections = menu ? bySection(menu.items, { dishOf: dishOfProduct }) : [];
   const history = menuHistory(menu?.changes);
   const media = detail.media ?? null;
   const logo = media?.logo ?? branch?.detail?.logo ?? null;
@@ -195,7 +189,8 @@ export default async function PlacePage({ params }: { params: Params }) {
           geo: { '@type': 'GeoCoordinates', latitude: detail.lat, longitude: detail.lng },
           hasMap: detail.mapsUrl,
           ...(detail.priceRange ? { priceRange: detail.priceRange } : {}),
-          ...(menu?.url ? { hasMenu: menu.url } : {}),
+          ...openingSpec(googleIntervals(detail.openingHours)),
+          ...(menu?.items.length ? { hasMenu: absolute(`${path}#carta`) } : {}),
           sameAs: [detail.website, detail.instagram ? `https://www.instagram.com/${detail.instagram}/` : null, detail.facebook].filter(Boolean),
         }}
       />

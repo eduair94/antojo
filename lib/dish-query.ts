@@ -1,3 +1,5 @@
+import { IGNORED_WORDS } from './text';
+
 /**
  * Name searches for a dish. The catalog's name search requires every word of
  * the query, and a dish page reads one page of rows per search, so a broad
@@ -6,8 +8,12 @@
  * own product names and little else. Pure functions only.
  */
 
-/** Words the catalog's name search should not require ("pulpo a la gallega" → pulpo, gallega). */
-const STOP_WORDS = new Set(['de', 'del', 'la', 'las', 'el', 'los', 'con', 'y', 'e', 'a', 'al', 'en', 'sin', 'para', 'por', 'o', 'u', 'x', 'promo', 'oferta', 'nuevo', 'nueva']);
+/**
+ * Words the catalog's name search should not require ("pulpo a la gallega" → pulpo, gallega).
+ * The ones the catalog skips must all be here: a search made of one of them ("una") is an
+ * error to it, and that dish's page answered 500 on every visit.
+ */
+const STOP_WORDS = new Set([...IGNORED_WORDS, 'sin', 'promo', 'oferta', 'nuevo', 'nueva']);
 
 /** The words of a product key a name search can use: no stop words, no bare numbers, no repeats. */
 export function queryWords(key: string): string[] {

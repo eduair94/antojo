@@ -13,6 +13,7 @@ next-env.d.ts
 # Large generated sources: the site serves the webp derivatives in public/.
 # Prompts stay in git (assets/dishes/*.png.json, .impeccable/build/prompts).
 assets/dishes/*.png
+assets/ilustraciones/*.png
 assets/plates/*.png
 .impeccable/build/crops/
 .impeccable/build/shots/

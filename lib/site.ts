@@ -1,8 +1,7 @@
 export const SITE = {
   name: 'Antojo',
   tagline: 'Dónde comer cada plato en Uruguay, y a qué precio',
-  description:
-    'Buscá un plato y mirá dónde lo venden cerca tuyo, a qué precio y cuánto cuesta en el resto de la ciudad. Precios reales de las cartas de restaurantes de todo Uruguay, también platos exóticos y poco comunes.',
+  description: 'Buscá un plato y mirá dónde lo venden cerca tuyo y a qué precio, con las cartas de restaurantes de todo Uruguay, también las de platos poco comunes.',
   url: (process.env.SITE_URL ?? 'https://antojo.cambio-uruguay.com').replace(/\/+$/, ''),
   locale: 'es_UY',
   apiDocs: 'https://menuapi.digitalshopuy.com/docs',

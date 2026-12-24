@@ -1,11 +1,13 @@
 'use client';
 
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import Link from 'next/link';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from '@/components/ui/carousel';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { track } from '@/lib/analytics';
+import { useOverlayBack } from '@/lib/use-overlay-back';
 import { cn } from '@/lib/utils';
 
 export interface GalleryPhoto {
@@ -18,6 +20,8 @@ export interface GalleryPhoto {
   detail?: string;
   /** Where the photo was published, linked under the caption. */
   source?: { href: string; label: string };
+  /** The dish's own page, to compare what other places charge for it. */
+  compare?: { href: string; label: string };
 }
 
 interface GalleryContextValue {
@@ -31,7 +35,7 @@ const GalleryContext = createContext<GalleryContextValue | null>(null);
  * Holds a set of photos and the lightbox that shows them one by one.
  * Thumbnails anywhere inside (server-rendered lists included) open it at
  * their own index through <GalleryThumb>. Swipe, arrow keys and the buttons
- * move between photos; Escape closes.
+ * move between photos; Escape and the browser's Back close.
  */
 export function GalleryRoot({ photos, label, context, children }: { photos: GalleryPhoto[]; label: string; context: string; children: ReactNode }) {
   const [index, setIndex] = useState<number | null>(null);
@@ -54,8 +58,24 @@ export function GalleryRoot({ photos, label, context, children }: { photos: Gall
   );
 }
 
-/** A thumbnail button that opens the gallery at `index`. */
-export function GalleryThumb({ index, label, className, children }: { index: number; label: string; className?: string; children: ReactNode }) {
+/**
+ * A thumbnail button that opens the gallery at `index`. With `wholeRow` a tap
+ * anywhere in its nearest positioned ancestor (a list row marked `relative`)
+ * opens it too: people tap the dish's name and price, not only its photo.
+ */
+export function GalleryThumb({
+  index,
+  label,
+  className,
+  wholeRow = false,
+  children,
+}: {
+  index: number;
+  label: string;
+  className?: string;
+  wholeRow?: boolean;
+  children: ReactNode;
+}) {
   const gallery = useContext(GalleryContext);
   if (!gallery) throw new Error('GalleryThumb must be inside GalleryRoot');
   return (
@@ -66,10 +86,11 @@ export function GalleryThumb({ index, label, className, children }: { index: num
       aria-haspopup="dialog"
       className={cn(
         'group/thumb relative block overflow-hidden rounded-lg bg-muted outline-none focus-visible:ring-3 focus-visible:ring-ring/60 [&_img]:transition-transform [&_img]:duration-300 hover:[&_img]:scale-105',
+        wholeRow && 'static overflow-visible after:absolute after:inset-0',
         className,
       )}
     >
-      {children}
+      {wholeRow ? <span className="block size-full overflow-hidden rounded-[inherit]">{children}</span> : children}
     </button>
   );
 }
@@ -83,6 +104,7 @@ function isNear(index: number, current: number, total: number): boolean {
 function Lightbox({ photos, label, context, start, onClose }: { photos: GalleryPhoto[]; label: string; context: string; start: number | null; onClose: () => void }) {
   const [api, setApi] = useState<CarouselApi>();
   const [current, setCurrent] = useState(start ?? 0);
+  useOverlayBack(start != null, onClose);
 
   useEffect(() => {
     if (!api || start == null) return;
@@ -179,6 +201,16 @@ function Lightbox({ photos, label, context, start, onClose }: { photos: GalleryP
                 {photo.source.label}
                 <span className="sr-only"> (se abre en otra pestaña)</span>
               </a>
+            ) : null}
+            {photo.compare ? (
+              <Link
+                href={photo.compare.href}
+                prefetch={false}
+                onClick={() => track({ name: 'dish_compare', params: { context, from: 'photo' } })}
+                className="mt-1 inline-flex min-h-10 items-center text-sm text-white/80 underline underline-offset-2 hover:text-white"
+              >
+                {photo.compare.label}
+              </Link>
             ) : null}
           </div>
         ) : null}

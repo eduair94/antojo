@@ -3,15 +3,21 @@ import Link from 'next/link';
 import { DishExplorer } from '@/components/dish/dish-explorer';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { Notice, PageHeader } from '@/components/layout/page-header';
-import { dishesWhere, toExplorer } from '@/lib/dish';
+import { allDrinkPages, dishesWhere, toExplorer } from '@/lib/dish';
+import { pageMetadata } from '@/lib/seo';
+import { ItemListLd } from '@/components/layout/item-list-ld';
+import { count } from '@/lib/format';
+import { dishPath } from '@/lib/dish-path';
 
 export const revalidate = 1800;
 
-export const metadata: Metadata = {
-  title: 'Bebidas: dónde pedirlas y a qué precio en Uruguay',
-  description: 'Gaseosas, jugos, licuados, café, té, cervezas, vinos y tragos de las cartas de Uruguay: cuántos lugares las venden y su precio de mercado.',
-  alternates: { canonical: '/bebidas' },
-};
+export function generateMetadata(): Metadata {
+  return pageMetadata({
+    title: 'Bebidas: dónde pedirlas y precios en Uruguay',
+    description: `${count(allDrinkPages().length)} bebidas de las cartas de Uruguay, de gaseosas y café a cervezas, vinos y tragos: cuántos lugares las venden y su precio típico.`,
+    path: '/bebidas',
+  });
+}
 
 /** Every drink with a page, filtered in the browser by kind of drink (?bebida=), rarity and price. */
 export default function DrinksPage() {
@@ -25,6 +31,7 @@ export default function DrinksPage() {
           { name: 'Bebidas', href: '/bebidas' },
         ]}
       />
+      <ItemListLd name="Bebidas en las cartas de Uruguay" path="/bebidas" items={drinks.map((drink) => ({ name: drink.name, path: dishPath(drink) }))} />
       <PageHeader
         title="Bebidas"
         lede={

@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import { FoodMap } from '@/components/map/food-map';
-import { curatedDishes } from '@/lib/dish';
+import { curatedDishes, getDish, getDrink } from '@/lib/dish';
 import { isPlainMap, parseMapState } from '@/lib/map';
 import { mapPins } from '@/lib/map-data';
+import { fitTitle, pageMetadata } from '@/lib/seo';
+import { dishPath } from '@/lib/dish-path';
 
 type Params = Record<string, string | string[] | undefined>;
 
@@ -24,13 +26,16 @@ const SUGGESTED = [
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Params> }): Promise<Metadata> {
   const params = await searchParams;
-  return {
-    title: 'Mapa de comida cerca tuyo',
+  const { plato } = parseMapState(params);
+  const dish = plato ? (getDish(plato) ?? getDrink(plato)) : undefined;
+  return pageMetadata({
+    title: dish ? fitTitle(`${dish.name} cerca tuyo: mapa con precios`, `${dish.name} en el mapa`) : 'Mapa de comida cerca tuyo, con precios',
     description: 'Buscá un plato y mirá en el mapa los lugares que lo venden cerca tuyo, con el precio en cada punto. Filtrá por abierto ahora, precio, delivery o retiro.',
-    alternates: { canonical: '/mapa' },
+    path: '/mapa',
+    cardOf: dish ? dishPath(dish) : undefined,
     // Every point and filter is another URL: only the plain map is indexable.
-    robots: isPlainMap(params) ? undefined : { index: false, follow: true },
-  };
+    index: isPlainMap(params),
+  });
 }
 
 export default async function MapPage({ searchParams }: { searchParams: Promise<Params> }) {

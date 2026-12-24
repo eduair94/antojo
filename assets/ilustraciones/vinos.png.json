@@ -1,0 +1,35 @@
+{
+  "saved": [
+    "assets/ilustraciones/vinos.png"
+  ],
+  "command": "edit",
+  "model": "gpt-image-2.6-sunburst",
+  "size": "1280x992",
+  "quality": "medium",
+  "background": "transparent",
+  "format": "png",
+  "inputs": [
+    "assets/plates/dish-hero.png"
+  ],
+  "mask": null,
+  "markup": null,
+  "inputFidelity": null,
+  "prompt": "Paint a new illustration in exactly the same sign-painter style as the reference image: same brushwork, palette warmth, lighting, outline weight and viewing angle. Subject: An unlabeled dark bottle of red wine, a glass of red wine and a bunch of dark grapes. Appetizing and realistic in proportions, standing together as a small group, no plate needed. Centered with clear transparent margins on all sides, nothing cropped. Transparent background, a true cutout: no table, no backdrop, no text, no letters, no numbers, no labels, no logos, no brands, no hands, no people. Do not copy the milanesa from the reference; only its style.",
+  "revisedPrompt": null,
+  "usage": {
+    "input_tokens": 1396,
+    "input_tokens_details": {
+      "image_tokens": 1240,
+      "text_tokens": 156
+    },
+    "output_tokens": 1231,
+    "output_tokens_details": {
+      "image_tokens": 1231,
+      "text_tokens": 0
+    },
+    "total_tokens": 2627
+  },
+  "estimatedCostUsd": 0.0476,
+  "seconds": 25.3,
+  "createdAt": "2026-12-23T23:58:31.962Z"
+}

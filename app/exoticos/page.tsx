@@ -6,14 +6,20 @@ import { Notice, PageHeader, SectionHeading } from '@/components/layout/page-hea
 import { dishesWhere, toExplorer } from '@/lib/dish';
 import { count } from '@/lib/format';
 import { CUISINES } from '@/lib/taxonomy/schema';
+import { pageMetadata } from '@/lib/seo';
+import { ItemListLd } from '@/components/layout/item-list-ld';
+import { dishPath } from '@/lib/dish-path';
 
 export const revalidate = 1800;
 
-export const metadata: Metadata = {
-  title: 'Comidas y bebidas exóticas y poco comunes en Uruguay',
-  description: 'Platos y bebidas que casi nadie vende en Uruguay, de cocinas de todo el mundo: dónde pedirlos y a qué precio.',
-  alternates: { canonical: '/exoticos' },
-};
+export function generateMetadata(): Metadata {
+  const rare = dishesWhere((dish) => dish.rarity >= 2, 'todo');
+  return pageMetadata({
+    title: 'Comida exótica y poco común en Uruguay',
+    description: `${count(rare.length)} platos y bebidas que casi nadie vende en Uruguay, de cocinas de todo el mundo: dónde pedirlos y a qué precio.`,
+    path: '/exoticos',
+  });
+}
 
 export default function ExoticPage() {
   const rare = dishesWhere((dish) => dish.rarity >= 2, 'todo');
@@ -29,6 +35,7 @@ export default function ExoticPage() {
           { name: 'Exóticos', href: '/exoticos' },
         ]}
       />
+      <ItemListLd name="Platos y bebidas poco comunes en Uruguay" path="/exoticos" items={rare.map((dish) => ({ name: dish.name, path: dishPath(dish) }))} />
       <PageHeader title="Exóticos y poco comunes" lede="Lo que casi nadie vende en Uruguay, sacado de miles de cartas. Bueno para salir de la milanesa y la Coca." />
 
       {rare.length === 0 ? (

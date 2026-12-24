@@ -204,12 +204,6 @@ export function relatedDishes(dish: Dish, limit = 8): Dish[] {
     .slice(0, limit);
 }
 
-/** Image for social cards: the illustration, else the first real photo. */
-export function dishShareImage(dish: Dish): { url: string; alt: string } | null {
-  if (dish.illustration) return { url: dish.illustration, alt: `${dish.name}, imagen ilustrativa` };
-  return dish.photos[0] ? { url: dish.photos[0], alt: `${dish.name}, foto de un local` } : null;
-}
-
 /** Dish pages of a category or cuisine, most places first (curated ones break ties). */
 /** The plain fields a filtered list needs in the browser (a Dish holds a Set, which cannot cross to the client). */
 export function toExplorer(dish: Dish): ExplorerDish {
