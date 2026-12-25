@@ -1,10 +1,11 @@
 'use client';
 
-import { Bike, Navigation, Plus, Search, SlidersHorizontal, X } from 'lucide-react';
+import { Bike, LoaderCircle, MapPin, Search, SlidersHorizontal, X } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useAddressUi } from '@/components/address/address-provider';
+import { AskAddress } from '@/components/address/ask-address';
 import { useAddressBook } from '@/components/address/address-store';
 import { LoadMore } from '@/components/layout/load-more';
 import { ViewToggle } from '@/components/layout/view-toggle';
@@ -38,6 +39,7 @@ import {
   type OfferRow,
   type OfferSort,
 } from '@/lib/offer-table';
+import { useNearRows } from '@/lib/use-near-rows';
 import { useProgressiveList } from '@/lib/use-progressive-list';
 import { OfferCard } from './offer-card';
 import { OfferQuickView } from './offer-quick-view';
@@ -59,13 +61,36 @@ function Check({ id, checked, onChange, children }: { id: string; checked: boole
  * Sorts (price both ways, by piece, discount, distance, rating, freshness, name), filters (words,
  * city, price range, known to deliver or not, photo, direct orders, discounts) and one line per place
  * or all of them. A line whose place also publishes its own menu shows both
- * prices and ranks by the lower one; places off the delivery app are lines too. With a saved address, every place is measured from it in
- * the browser: "Más cerca" and "Cerca de <address>" work on any dish page.
+ * prices and ranks by the lower one; places off the delivery app are lines too.
+ * With an address, a dish's own page (`nearFirst`) opens with the places near
+ * it, asked again for that point (`useNearRows`): the page only holds the
+ * cheapest of the city, and nobody should call a place that will not come.
+ * "Ver también los que quedan lejos" brings the page's list back. Without an
+ * address, the first thing above the list asks for it.
  * Tapping a line opens it in the quick view, which steps through the same
  * filtered list. The server renders the first rows in price order
  * (indexable, works without JavaScript); the rest load as the visitor scrolls.
  */
-export function OfferTable({ rows, caption, fallbackSort, context }: { rows: OfferRow[]; caption: string; fallbackSort: OfferSort; context: string }) {
+export function OfferTable({
+  rows: pageRows,
+  slug,
+  name,
+  nearFirst,
+  caption,
+  fallbackSort,
+  context,
+}: {
+  rows: OfferRow[];
+  /** The dish or drink, to ask for its places near the visitor. */
+  slug: string;
+  /** Its name in a sentence: "milanesa". */
+  name: string;
+  /** Open with the places near the visitor's address, when there is one. Off where the page is about a place of its own (a barrio). */
+  nearFirst: boolean;
+  caption: string;
+  fallbackSort: OfferSort;
+  context: string;
+}) {
   const [filters, setFilters] = useState<OfferFilters>(EMPTY_OFFER_FILTERS);
   const [panelOpen, setPanelOpen] = useState(false);
   const loaded = useRef(false);
@@ -105,10 +130,13 @@ export function OfferTable({ rows, caption, fallbackSort, context }: { rows: Off
     reported.current = names;
   }, [filters]);
 
-  // Distances from the visitor's address replace the page's own; "cerca" means nothing without one.
+  // "cerca" means nothing without an address. While its places are read, a line says so; if they cannot be, the page's own rows are cut to it.
+  const near = selected != null && (filters.cerca ?? nearFirst);
+  const nearby = useNearRows(slug, near ? selected : null);
+  const reading = near && !nearby.rows && !nearby.failed;
+  const rows = (near && nearby.rows) || pageRows;
+  // Distances from the visitor's address replace the page's own.
   const measured = useMemo(() => (selected ? measureFrom(rows, selected) : rows), [rows, selected]);
-  const near = Boolean(selected) && filters.cerca;
-  const canMeasure = rows.some((row) => row.lat != null);
 
   const sorts = useMemo(() => offerSorts(measured), [measured]);
   const cities = useMemo(() => offerCities(measured), [measured]);
@@ -129,14 +157,16 @@ export function OfferTable({ rows, caption, fallbackSort, context }: { rows: Off
   const { shown, more, sentinelRef } = useProgressiveList(results.length, { page: PAGE, view: offerQuery(filters) });
   const visible = results.slice(0, shown);
 
-  // The quick view keeps its last line while it fades out: `index` stays, `open` goes false.
-  const [quick, setQuick] = useState<{ index: number | null; open: boolean }>({ index: null, open: false });
+  // The quick view keeps its last line while it fades out: `index` stays, `open` goes false. It also keeps the list it was opened
+  // from: an address added inside it changes the page's list, not the place the visitor is looking at.
+  const [quick, setQuick] = useState<{ index: number | null; open: boolean; rows: OfferRow[] }>({ index: null, open: false, rows: [] });
+  const quickRows = useMemo(() => (selected ? measureFrom(quick.rows, selected) : quick.rows), [quick.rows, selected]);
   const openQuick = (index: number) => {
-    setQuick({ index, open: true });
+    setQuick({ index, open: true, rows: results });
     track({ name: 'quick_view_open', params: { context, index, total: results.length } });
   };
   const stepQuick = (index: number, direction: 'prev' | 'next') => {
-    setQuick({ index, open: true });
+    setQuick((current) => ({ ...current, index, open: true }));
     // Stepping past the cards in view shows the next batch, so closing lands on the card of the line last seen.
     if (index >= shown) more();
     track({ name: 'quick_view_navigate', params: { context, direction } });
@@ -145,7 +175,7 @@ export function OfferTable({ rows, caption, fallbackSort, context }: { rows: Off
   const placeOf = (row: OfferRow) => offerPlace(row, { from: selected?.label, withCity });
 
   const update = (patch: Partial<OfferFilters>) => setFilters((current) => ({ ...current, ...patch }));
-  const clear = () => setFilters({ ...EMPTY_OFFER_FILTERS, orden: filters.orden, variantes: filters.variantes });
+  const clear = () => setFilters({ ...EMPTY_OFFER_FILTERS, orden: filters.orden, variantes: filters.variantes, cerca: filters.cerca });
   const active = activeOfferCount(filters);
   const panelCount =
     [filters.ciudad, filters.min, filters.max, filters.entrega === 'sin', filters.foto, filters.directo, filters.oferta, filters.variantes, filters.compartir].filter(Boolean)
@@ -156,6 +186,29 @@ export function OfferTable({ rows, caption, fallbackSort, context }: { rows: Off
 
   return (
     <div>
+      {selected ? (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border border-border bg-card p-4">
+          <p className="flex min-w-0 flex-1 basis-56 items-start gap-2">
+            <MapPin className="mt-0.5 size-5 shrink-0 text-ember" aria-hidden="true" />
+            <span className="min-w-0">
+              <span className="block font-semibold">{near ? `Lugares cerca de ${selected.label}` : `Todos los lugares, también los que quedan lejos de ${selected.label}`}</span>
+              <span className="block truncate text-sm text-muted-foreground">{selected.line}</span>
+            </span>
+          </p>
+          <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:*:flex-1">
+            <Button variant="outline" onClick={() => openAddresses()} aria-haspopup="dialog">
+              Cambiar dirección
+            </Button>
+            <Button variant={near ? 'ghost' : 'default'} onClick={() => update({ cerca: !near })}>
+              {near ? 'Ver todos' : 'Ver los de cerca'}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <AskAddress title="¿Te lo envían a tu casa?" className="mb-4">
+          Poné tu dirección y te mostramos los lugares que te quedan cerca.
+        </AskAddress>
+      )}
       <div role="search" aria-label="Filtrar lugares" className="mb-4 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-0 flex-1 basis-56">
@@ -179,17 +232,6 @@ export function OfferTable({ rows, caption, fallbackSort, context }: { rows: Off
             onChange={(event) => update({ orden: event.target.value as OfferSort })}
             options={sorts.map((value) => ({ value, label: value === 'cerca' && selected ? `Más cerca de ${selected.label}` : OFFER_SORTS[value] }))}
           />
-          {selected && canMeasure ? (
-            <Button variant={near ? 'secondary' : 'outline'} aria-pressed={near} onClick={() => update({ cerca: !near })}>
-              <Navigation aria-hidden="true" />
-              Cerca de {selected.label}
-            </Button>
-          ) : canMeasure ? (
-            <Button variant="outline" onClick={() => openAddresses({ adding: true })}>
-              <Plus aria-hidden="true" />
-              Tu dirección
-            </Button>
-          ) : null}
           {deliveries.length > 0 ? (
             <Button
               variant={filters.entrega === 'delivery' ? 'secondary' : 'outline'}
@@ -334,17 +376,36 @@ export function OfferTable({ rows, caption, fallbackSort, context }: { rows: Off
         </AnimatePresence>
 
         <p className="tabular text-sm text-muted-foreground" aria-live="polite">
-          {results.length === total ? `${count(total)} ${noun}` : `${count(results.length)} de ${count(total)} ${noun}`}
-          {near && selected ? ` a menos de ${DELIVERY_RADIUS_KM} km de ${selected.label}, la distancia a la que suelen enviar. Cada local elige su zona: confirmalo al pedir.` : ''}
+          {reading
+            ? `Buscando los que te quedan cerca de ${selected.label}…`
+            : near
+              ? `${count(results.length)} ${results.length === 1 ? (filters.variantes ? 'opción' : 'lugar') : noun} a menos de ${DELIVERY_RADIUS_KM} km de ${selected.label}, la distancia a la que suelen enviar. Cada local elige su zona: confirmalo al pedir.`
+              : results.length === total
+                ? `${count(total)} ${noun}`
+                : `${count(results.length)} de ${count(total)} ${noun}`}
+          {near && nearby.failed ? ' No pudimos traer todos los de tu zona: puede haber más.' : ''}
         </p>
       </div>
 
-      {results.length === 0 ? (
+      {reading ? (
+        <div className="flex min-h-80 items-center justify-center rounded-2xl border border-border bg-muted/40 text-muted-foreground" aria-hidden="true">
+          <LoaderCircle className="size-8 animate-spin" />
+        </div>
+      ) : results.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border bg-muted/50 px-4 py-8 text-center text-muted-foreground">
-          <p>Ningún lugar cumple todos esos filtros.</p>
-          <Button variant="outline" className="mt-3" onClick={clear}>
-            Quitar filtros
-          </Button>
+          <p>{near && active === 0 ? `Ningún lugar cerca de ${selected.label} tiene ${name} en las cartas que leemos.` : 'Ningún lugar cumple todos esos filtros.'}</p>
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            {active > 0 ? (
+              <Button variant="outline" onClick={clear}>
+                Quitar filtros
+              </Button>
+            ) : null}
+            {near ? (
+              <Button variant="outline" onClick={() => update({ cerca: false })}>
+                Ver los que quedan más lejos
+              </Button>
+            ) : null}
+          </div>
         </div>
       ) : (
         <>
@@ -357,22 +418,27 @@ export function OfferTable({ rows, caption, fallbackSort, context }: { rows: Off
               </li>
             ))}
           </ol>
-
-          <OfferQuickView
-            rows={results}
-            index={quick.index}
-            open={quick.open}
-            onIndexChange={stepQuick}
-            onClose={() => setQuick((current) => ({ ...current, open: false }))}
-            from={selected?.label}
-            withCity={withCity}
-            noun={filters.variantes ? 'opción' : 'lugar'}
-            cheapestFirst={cheapestFirst}
-          />
         </>
       )}
 
-      <LoadMore sentinelRef={sentinelRef} shown={shown} total={results.length} batch={PAGE} onMore={more} noun={noun} />
+      {/* Outside the list: it stays open while the list behind it is read again for a new address. */}
+      <OfferQuickView
+        rows={quickRows}
+        index={quick.index}
+        open={quick.open}
+        onIndexChange={stepQuick}
+        onClose={() => setQuick((current) => ({ ...current, open: false }))}
+        onNear={() => {
+          setQuick((current) => ({ ...current, open: false }));
+          update({ cerca: true });
+        }}
+        from={selected?.label}
+        withCity={withCity}
+        noun={filters.variantes ? 'opción' : 'lugar'}
+        cheapestFirst={cheapestFirst}
+      />
+
+      {reading ? null : <LoadMore sentinelRef={sentinelRef} shown={shown} total={results.length} batch={PAGE} onMore={more} noun={noun} />}
     </div>
   );
 }

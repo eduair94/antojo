@@ -33,7 +33,7 @@ export function AddressButton({ variant = 'chip', className, openVia }: { varian
           {variant === 'bar' ? <span className="text-muted-foreground"> · {selected.line}</span> : null}
         </span>
       ) : (
-        <span className="truncate font-medium">Agregar dirección de envío</span>
+        <span className="truncate font-medium">Poné tu dirección</span>
       )}
       <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
     </button>

@@ -7,8 +7,10 @@ import { AccountPanel } from '@/components/auth/account';
 import { useAuth } from '@/components/auth/auth-store';
 import { SectionHeading } from '@/components/layout/page-header';
 import { OrderButtons } from '@/components/order/order-buttons';
+import { PlaceReachNote, usePlaceReach } from '@/components/order/place-reach';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { hardlyServes } from '@/lib/delivery';
 import { addFavorite, contactId, favoriteQuery, freshen, REFRESH_BATCH, type Favorite, type FavoriteUpdate } from '@/lib/favorites';
 import { price, seen, thumbnail } from '@/lib/format';
 import { orderLinks } from '@/lib/order-channels';
@@ -50,6 +52,9 @@ function FavoriteCard({ favorite, onRemove }: { favorite: Shown; onRemove: (id: 
   const { id, kind, name, detail, href, image, order, closed } = favorite;
   const Icon = kind === 'lugar' ? Store : UtensilsCrossed;
   const vendorId = contactId(id);
+  // Near is what one expects of a favorite; far or without delivery is worth saying before the call.
+  const served = usePlaceReach(favorite.place ?? null);
+  const unlikely = served != null && hardlyServes(served.reach);
   return (
     <li className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-3 sm:p-4">
       <div className="flex items-start gap-3">
@@ -78,8 +83,9 @@ function FavoriteCard({ favorite, onRemove }: { favorite: Shown; onRemove: (id: 
         </div>
         <FavoriteButton favorite={favorite} onRemove={() => onRemove(id)} />
       </div>
+      {unlikely ? <PlaceReachNote served={served} /> : null}
       {vendorId && orderLinks(order).length > 0 ? (
-        <OrderButtons channels={order} vendorId={vendorId} place={detail && kind === 'linea' ? detail : name} className="mt-auto" />
+        <OrderButtons channels={order} vendorId={vendorId} place={detail && kind === 'linea' ? detail : name} quiet={unlikely} className="mt-auto" />
       ) : (
         <Button variant="outline" asChild className="mt-auto w-full">
           <Link href={href}>

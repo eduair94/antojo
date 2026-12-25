@@ -12,7 +12,7 @@ Prices come from the public online menus of restaurants in Uruguay, read periodi
 
 Favorites (`/favoritos`, the heart on places, dishes and menu lines) are kept the same way as the addresses: in the browser, and in the account when signed in. Each one has its buttons to order in one tap: call, WhatsApp, the place's website or PedidosYa.
 
-Delivery addresses stay in the visitor's browser, and in their account when they sign in with Google (Firebase Auth and Firestore, rules in `firestore.rules`). Street search uses [OpenStreetMap](https://www.openstreetmap.org/copyright) through Nominatim, via the site's own cached route `/api/direcciones`. A delivery search shows places within 3 km of the address: the catalog has no delivery zones, so the restaurant confirms delivery when ordering.
+Delivery addresses stay in the visitor's browser, and in their account when they sign in with Google (Firebase Auth and Firestore, rules in `firestore.rules`). Street search uses the address service of [IDE Uruguay](https://direcciones.ide.uy), which knows door numbers, and [OpenStreetMap](https://www.openstreetmap.org/copyright) through Nominatim, via the site's own cached route `/api/direcciones`. With an address, a dish page opens with the places near it (`/api/cerca`), and every place says whether it is near before the call. A delivery search shows places within 3 km of the address: the catalog has no delivery zones, so the restaurant confirms delivery when ordering.
 
 The map (`/mapa`) answers "who sells milanesas near me": type a dish (or open it from a dish page), use your location or a saved address, and every place within the radius appears with its cheapest price on the pin; filter by open now, price ceiling, delivery or pickup, direct orders and discounts. OpenStreetMap tiles from OpenFreeMap, no key.
 
@@ -78,7 +78,7 @@ Without a catalog key the site still builds: pages render a "no pudimos leer los
 app/                 routes: /, /buscar, /platos, /tops, /tops/[comida] (and its /todas-las-fuentes), /videos, /exoticos, /bebidas, /categoria/[slug], /cocina/[slug],
                      /plato/[slug], /plato/[slug]/[zona], /bebida/[slug], /local/[id], /barrios, /barrio/[slug],
                      /ciudad/[slug], /restaurantes, /restaurantes/[ciudad], /restaurantes/[ciudad]/[tipo],
-                     /restaurante/[slug], /cadenas, /cadena/[slug], /mapa, /subas, /analiticas, /negocios, /desarrolladores, /llms.txt, /llms-full.txt, /sugerencias.json, /api/direcciones,
+                     /restaurante/[slug], /cadenas, /cadena/[slug], /mapa, /subas, /analiticas, /negocios, /desarrolladores, /llms.txt, /llms-full.txt, /sugerencias.json, /api/direcciones, /api/cerca,
                      /api/feedback, /og/<page path>.jpg (the share card of each page), /manifest.webmanifest
 components/ui        shadcn primitives (generated; edit only to change the design system)
 components/layout    header, nav (desktop, mobile sheet, bottom tab bar), the phone chrome that leaves on scroll, footer,

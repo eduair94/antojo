@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { distanceMeters } from '@/lib/contact-match';
-import { appHandover, circleRing, deliveryArea, googleHandover, reach, verdictCopy } from '@/lib/delivery';
+import { appHandover, circleRing, deliveryArea, googleHandover, hardlyServes, placeReach, reach, reachCopy, verdictCopy } from '@/lib/delivery';
 
 describe('handover', () => {
   it('reads the delivery app modes', () => {
@@ -15,6 +15,25 @@ describe('handover', () => {
     expect(googleHandover(['Sin entrega a domicilio', 'Para llevar'])).toEqual({ delivery: false, pickup: true });
     expect(googleHandover(['Consumo en el lugar'])).toBeNull();
     expect(googleHandover([])).toBeNull();
+  });
+});
+
+describe('before calling a place', () => {
+  const home = { lat: -34.9048, lng: -56.2025 };
+  const at = (km: number, delivers: boolean | null) => placeReach({ lat: home.lat - km / 111.2, lng: home.lng, delivers }, home).reach;
+
+  it('tells near from far, and what nobody says from what does not happen', () => {
+    expect([at(1, true), at(3, true), at(1, null), at(1, false), at(12, true), at(12, null), at(12, false)]).toEqual(['likely', 'edge', 'ask', 'pickup', 'far', 'far', 'far']);
+    expect(['likely', 'edge', 'ask'].some((served) => hardlyServes(served as 'likely'))).toBe(false);
+    expect(hardlyServes('far') && hardlyServes('pickup')).toBe(true);
+  });
+
+  it('never promises that the order arrives', () => {
+    for (const served of ['likely', 'edge', 'ask', 'pickup', 'far'] as const) {
+      const { title, detail } = reachCopy(served, 'Casa', '1,2 km');
+      expect(`${title} ${detail}`).toContain('1,2 km');
+      expect(`${title} ${detail}`).not.toMatch(/te llega|llega a Casa/i);
+    }
   });
 });
 

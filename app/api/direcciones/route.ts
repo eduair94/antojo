@@ -1,11 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { inUruguay } from '@/lib/addresses';
 import { placeAt, searchPlaces } from '@/lib/geocode';
+import { allZones } from '@/lib/location';
 
 /**
  * GET /api/direcciones?q=bulevar artigas 1454  → places that match, in Uruguay
  * GET /api/direcciones?lat=-34.9&lng=-56.16    → the street at that point
- * Answers are cached (here and at the CDN) so repeated queries do not reach OpenStreetMap.
+ * Answers are cached (here and at the CDN) so repeated queries do not reach the address services.
  */
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
@@ -14,7 +15,8 @@ export async function GET(request: NextRequest) {
     const q = params.get('q')?.trim().replace(/\s+/g, ' ');
     if (q !== undefined) {
       if (q.length < 3 || q.length > 120) return NextResponse.json({ error: 'Escribí calle y número.' }, { status: 400 });
-      return NextResponse.json({ items: await searchPlaces(q) }, { headers });
+      const cities = (await allZones()).filter((zone) => zone.kind === 'city').map((zone) => zone.name);
+      return NextResponse.json({ items: await searchPlaces(q, cities) }, { headers });
     }
     const lat = Number(params.get('lat'));
     const lng = Number(params.get('lng'));

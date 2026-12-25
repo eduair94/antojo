@@ -25,6 +25,7 @@ export function OrderButtons({
   vendorId,
   place,
   size = 'default',
+  quiet = false,
   className,
 }: {
   channels: OrderChannels;
@@ -33,6 +34,8 @@ export function OrderButtons({
   /** Its name, for screen readers: a list has many "WhatsApp" buttons. */
   place: string;
   size?: 'default' | 'lg';
+  /** The place most likely does not deliver to the visitor: no button stands out, a note above says why. */
+  quiet?: boolean;
   className?: string;
 }) {
   const links = orderLinks(channels);
@@ -43,7 +46,13 @@ export function OrderButtons({
         const Icon = ICONS[channel];
         const external = channel !== 'phone';
         return (
-          <Button key={channel} asChild size={index === 0 ? size : 'default'} variant={index === 0 ? 'ember' : 'outline'} className={index === 0 ? 'basis-full' : 'flex-1'}>
+          <Button
+            key={channel}
+            asChild
+            size={index === 0 ? size : 'default'}
+            variant={index === 0 && !quiet ? 'ember' : 'outline'}
+            className={index === 0 ? 'basis-full' : 'flex-1'}
+          >
             <TrackLink href={href} {...(external ? { target: '_blank', rel: 'nofollow noopener' } : {})} event={eventOf(channel, vendorId)}>
               <Icon aria-hidden="true" />
               <span className="tabular">{label}</span>

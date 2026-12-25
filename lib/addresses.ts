@@ -38,6 +38,12 @@ export function addressKind(label: string): (typeof ADDRESS_LABELS)[number] {
   return (ADDRESS_LABELS as readonly string[]).includes(label) ? (label as (typeof ADDRESS_LABELS)[number]) : 'Otra';
 }
 
+/** The name a new address gets, so adding one asks for nothing else: the first is "Casa", the next ones go by their street. */
+export function freeLabel(book: AddressBook, line: string): string {
+  if (!book.items.some((item) => item.label === ADDRESS_LABELS[0])) return ADDRESS_LABELS[0];
+  return line.trim().slice(0, MAX_LABEL_LENGTH).trim() || 'Otra';
+}
+
 /** Uruguay's bounding box, a little wider than the coast. */
 export function inUruguay(lat: number, lng: number): boolean {
   return lat < -30 && lat > -35.2 && lng < -53 && lng > -58.6;

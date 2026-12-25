@@ -14,6 +14,7 @@ import {
   type ProductQuery,
   type ProductSearch,
 } from './catalog';
+import { DELIVERY_RADIUS_KM } from './addresses';
 import { acceptsDirectOrders, directOrder, orderChannels, phoneSearch, placeDirectOrder } from './contacts';
 import { appHandover } from './delivery';
 import { productIsDish, type Dish } from './dish';
@@ -306,6 +307,20 @@ export const dishRows = cache(async (dish: Dish, location: Location): Promise<Of
 function photoFields(image: string | null): Pick<OfferRow, 'image' | 'look'> {
   const insight = photoInsight(image);
   return { image: showsFood(insight) ? image : null, look: offerLook(insight) };
+}
+
+/**
+ * The lines of a dish around a point, for a visitor's address: the places
+ * within the distance they usually deliver, read again because a dish page
+ * only holds the cheapest of its city. Unlike dishRows, a catalog that does
+ * not answer is an error, not an empty barrio.
+ */
+export async function nearRows(dish: Dish, point: { lat: number; lng: number }): Promise<Result<OfferRow[]>> {
+  const location: Location = { ...point, radiusKm: DELIVERY_RADIUS_KM };
+  const [reading, own, carta] = await Promise.all([readDish(dish, location), ownMenus(), dishCartaLines(dish, location)]);
+  if (!reading.ok) return reading;
+  const sellers = new Set(reading.value.lines.map((hit) => hit.vendor.id));
+  return { ok: true, value: [...offerRows(reading.value.lines, own), ...cartaRows(linesOffApp(carta, sellers, reading.value.complete))] };
 }
 
 /** Table rows as the browser needs them (lib/offer-table.ts): no descriptions; direct orders and own-menu prices worked out here. */

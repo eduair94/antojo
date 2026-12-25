@@ -208,6 +208,11 @@ describe("distance from the visitor's address", () => {
     expect(nearEnough({ distanceMeters: null, delivers: true })).toBe(false);
     expect(parseOfferFilters(new URLSearchParams('cerca=1')).cerca).toBe(true);
     expect(offerQuery({ ...EMPTY_OFFER_FILTERS, cerca: true })).toBe('cerca=1');
+    // Unset leaves the choice to the page; "every place" is a choice of its own, and neither is a filter to take off.
+    expect(parseOfferFilters(new URLSearchParams('')).cerca).toBeUndefined();
+    expect(parseOfferFilters(new URLSearchParams('cerca=0')).cerca).toBe(false);
+    expect(offerQuery({ ...EMPTY_OFFER_FILTERS, cerca: false })).toBe('cerca=0');
+    expect(activeOfferCount({ ...EMPTY_OFFER_FILTERS, cerca: true })).toBe(0);
   });
 });
 

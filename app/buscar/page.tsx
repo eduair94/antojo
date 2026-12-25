@@ -1,6 +1,7 @@
 import { MapPinned, X } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { AskAddress } from '@/components/address/ask-address';
 import { TrackView } from '@/components/analytics/track-view';
 import { DishCollection } from '@/components/dish/dish-collection';
 import { DishGrid } from '@/components/dish/dish-card';
@@ -321,6 +322,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             </p>
           ) : null}
         </header>
+
+        {state.q && found > 0 && !state.lat && !state.zona ? (
+          <AskAddress title="¿Te lo envían a tu casa?" className="mb-6">
+            Poné tu dirección y te mostramos los lugares que te quedan cerca.
+          </AskAddress>
+        ) : null}
 
         {linesFirst ? cartas : null}
 
