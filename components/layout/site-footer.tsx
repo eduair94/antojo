@@ -35,6 +35,7 @@ export function SiteFooter() {
             {[
               { href: '/tops', label: 'Tops de comida según la gente' },
               { href: '/videos', label: 'Videos de influencers' },
+              { href: '/cadenas', label: 'Cadenas: precios y locales' },
               { href: '/exoticos', label: 'Platos exóticos y poco comunes' },
               { href: '/barrios', label: 'Barrios y ciudades' },
               { href: '/subas', label: 'Subas de precio' },

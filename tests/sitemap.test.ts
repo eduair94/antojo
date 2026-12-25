@@ -45,6 +45,14 @@ describe('sitemap', () => {
     expect(await paths()).toContain('/restaurantes/salto/bares');
   });
 
+  it('lists a chain once enough of its branches have a menu', async () => {
+    const grido = (id: string, menuProducts = 10) => ({ ...branch(id, menuProducts), name: `Grido ${id}` });
+    mocked.vendorsWithMenu.mockResolvedValue(listing([grido('1'), grido('2'), grido('3', 0)]));
+    expect((await paths()).filter((path) => path.startsWith('/cadena'))).toEqual([]);
+    mocked.vendorsWithMenu.mockResolvedValue(listing([grido('1'), grido('2'), grido('3')]));
+    expect((await paths()).filter((path) => path.startsWith('/cadena'))).toEqual(['/cadenas', '/cadena/grido']);
+  });
+
   it('keeps the places to eat', async () => {
     expect(await paths()).toContain('/restaurante/panificadora-de-vila-12298617630734394155');
   });

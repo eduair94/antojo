@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { cities, placeFacets, searchPlaces, vendorsWithMenu, type Page } from '@/lib/catalog';
+import { CHAINS, chainOf, chainPath, MIN_BRANCHES } from '@/lib/chains';
 import { creatorsData } from '@/lib/creators';
 import { attempt } from '@/lib/data';
 import { allDishPages, allDrinkPages, countPagesBy, curatedDishes } from '@/lib/dish';
@@ -46,6 +47,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const known = new Set(zones.filter((zone) => zone.kind === 'city').map((zone) => zone.city));
   const cityIds = cityList.ok ? cityList.value.items.filter((city) => city.vendorsWithMenu >= 5 && known.has(city.city)).map((city) => city.city) : [];
 
+  const inChain = Map.groupBy(branches.ok ? branches.value.filter((branch) => branch.menuProducts > 0) : [], (branch) => chainOf(branch.name));
+  const chains = CHAINS.filter((chain) => (inChain.get(chain)?.length ?? 0) >= MIN_BRANCHES);
+
   /** `lastModified` only where the data says when it changed: a made-up date teaches Google to ignore them all. */
   const entry = (path: string, priority: number, changeFrequency: 'daily' | 'weekly' = 'daily', lastModified?: string | null) => ({
     url: absolute(path),
@@ -72,6 +76,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry('/desarrolladores', 0.4, 'weekly'),
     entry('/privacidad', 0.1, 'weekly'),
     entry('/restaurantes', 0.8),
+    ...(chains.length ? [entry('/cadenas', 0.7, 'weekly'), ...chains.map((chain) => entry(chainPath(chain), 0.7, 'weekly'))] : []),
     entry('/mapa', 0.8),
     ...placeCities.map((city) => entry(`/restaurantes/${city}`, 0.7, 'weekly')),
     ...(places.ok ? kindPages(places.value).map((path) => entry(path, 0.7, 'weekly')) : []),

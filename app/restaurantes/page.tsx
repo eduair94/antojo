@@ -1,4 +1,4 @@
-import { Play } from 'lucide-react';
+import { Play, Store } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ChipList } from '@/components/layout/chip-list';
@@ -72,11 +72,18 @@ export default async function PlacesPage({ searchParams }: { searchParams: Promi
 
       <div className="mb-6 space-y-3">
         <PlaceFilters search={search} cities={cityOptions} />
-        <Button variant="outline" asChild>
-          <Link href="/videos">
-            <Play aria-hidden="true" /> Lugares con videos de influencers
-          </Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" asChild>
+            <Link href="/videos">
+              <Play aria-hidden="true" /> Lugares con videos de influencers
+            </Link>
+          </Button>
+          <Button variant="outline" asChild>
+            <Link href="/cadenas">
+              <Store aria-hidden="true" /> Cadenas: precios y locales
+            </Link>
+          </Button>
+        </div>
       </div>
 
       {totals && totals.kinds.length > 1 && !search.kind ? (

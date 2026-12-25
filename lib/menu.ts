@@ -18,6 +18,8 @@ export interface MenuLine {
   unitPrice?: number | null;
   /** Delivery apps say UYU; restaurants' own menus can say USD. */
   currency?: string;
+  /** On a chain's menu: what the cheapest and the dearest of its branches ask, when they differ (lib/chains.ts). */
+  range?: { lowest: number; highest: number } | null;
 }
 
 /** A description worth printing: not empty and not the name repeated. */
@@ -51,6 +53,7 @@ export function bySection(
       unitPrice: item.unitPrice,
       currency: item.currency === 'USD' ? 'USD' : 'UYU',
       ownPrice: ownPrice?.(item) ?? null,
+      ...(item.range ? { range: item.range } : {}),
       compare: comparison(dishOf?.(item.name)),
     });
     groups.set(section, list);

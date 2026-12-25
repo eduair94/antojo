@@ -525,9 +525,9 @@ export function priceStats(query: ProductQuery, groupBy: 'none' | 'city' | 'vend
   return noneInUnknownCity(answer, { overall: { products: 0, vendors: 0, min: null, max: null, avg: null, median: null }, groups: [] });
 }
 
-/** Branches of the delivery app whose menu the catalog holds, by name. */
-export function vendorsWithMenu(query: { page?: number; limit?: number } = {}): Promise<Page<Vendor>> {
-  return get('/v1/vendors', { has_menu: true, sort: 'name', page: query.page, limit: query.limit });
+/** Branches of the delivery app whose menu the catalog holds, by name; `q` leaves those with these words in their name. */
+export function vendorsWithMenu(query: { q?: string; page?: number; limit?: number } = {}): Promise<Page<Vendor>> {
+  return get('/v1/vendors', { has_menu: true, q: query.q, sort: 'name', page: query.page, limit: query.limit });
 }
 
 export function vendor(id: string): Promise<VendorDetail> {
