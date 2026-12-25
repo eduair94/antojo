@@ -2,7 +2,7 @@ import type { Product, Vendor } from './catalog';
 import type { MenuLine } from './menu';
 import { lineKey } from './own-price';
 import type { CategorySlug } from './taxonomy/schema';
-import { normalize } from './text';
+import { normalize, slugify } from './text';
 
 /**
  * Chains with a page of their own (/cadena/grido): what their menu costs, how
@@ -100,22 +100,17 @@ export function menusToCompare<T extends Pick<Vendor, 'city' | 'menuObservedAt' 
 
 type ChainProduct = Pick<Product, 'id' | 'name' | 'description' | 'section' | 'price' | 'originalPrice' | 'image' | 'units' | 'unitPrice'>;
 
-/** Further than this from the usual price, a line of the same name is another size or a mistake, not a dearer branch. */
-const SAME_PRODUCT = { min: 0.6, max: 1.6 } as const;
-
-/** The price most branches ask; the lower one when two tie. */
-function usualPrice(prices: readonly number[]): number {
-  const times = Map.groupBy(prices, (price) => price);
-  return [...times].sort(([a, seenA], [b, seenB]) => seenB.length - seenA.length || a - b)[0][0];
-}
+/** A line of a chain's menu. `differs`: some of the branches compared ask more for it than others. */
+export type ChainLine = MenuLine & { differs: boolean };
 
 /**
- * The chain's menu out of the menus of some branches: each product once, at
- * the price most of them ask, with the lowest and the highest when they
- * differ. List prices (before a promotion): promotions change by the day and
- * by the branch. A product only one of several branches sells is left out.
+ * The chain's menu out of the menus of some branches: each product once, with
+ * its price, or the lowest and the highest among those branches. Never one
+ * figure for all of them when they differ: at La Pasiva almost every branch
+ * sets its own. List prices (before a promotion): promotions change by the day
+ * and by the branch. A product only one of several branches sells is left out.
  */
-export function chainMenu(menus: readonly (readonly ChainProduct[])[]): MenuLine[] {
+export function chainMenu(menus: readonly (readonly ChainProduct[])[]): ChainLine[] {
   // The longest menu sets the order; what it lacks goes after, in its own section.
   const byLength = [...menus].sort((a, b) => b.length - a.length);
   const products = new Map<string, { line: ChainProduct; perBranch: Map<number, Set<number>> }>();
@@ -133,25 +128,33 @@ export function chainMenu(menus: readonly (readonly ChainProduct[])[]): MenuLine
   });
 
   const selling = menus.filter((menu) => menu.length > 0).length;
+  // Branches write one section several ways ("Sándwiches", "SANDWICHES"): the first one names it.
+  const sections = new Map<string, string>();
+  const sectionOf = (section: string | null) => {
+    const name = sectionName(section?.trim() || 'Otros');
+    const key = slugify(name);
+    if (!sections.has(key)) sections.set(key, name);
+    return sections.get(key)!;
+  };
   return [...products.values()]
     .filter(({ perBranch }) => perBranch.size >= Math.min(2, selling))
-    .map(({ line, perBranch }): MenuLine => {
-      const all = [...perBranch.values()];
-      const usual = usualPrice(all.flatMap((prices) => [...prices]));
-      const near = all.flatMap((prices) => [...prices]).filter((price) => price >= usual * SAME_PRODUCT.min && price <= usual * SAME_PRODUCT.max);
-      const [lowest, highest] = [Math.min(...near), Math.max(...near)];
-      // One branch listing the name at two prices sells two sizes: that is not a difference between branches.
-      const comparable = all.every((prices) => prices.size === 1);
+    .map(({ line, perBranch }): ChainLine => {
+      const branches = [...perBranch.values()];
+      const prices = branches.flatMap((asked) => [...asked]);
+      const [lowest, highest] = [Math.min(...prices), Math.max(...prices)];
+      const varies = highest > lowest;
       return {
         id: line.id,
         name: line.name,
         description: line.description,
-        section: line.section,
-        price: usual,
+        section: sectionOf(line.section),
+        price: lowest,
         image: line.image,
-        units: line.units,
-        unitPrice: line.units && line.units > 1 ? usual / line.units : null,
-        range: comparable && highest > lowest ? { lowest, highest } : null,
+        units: varies ? null : line.units,
+        unitPrice: !varies && line.units && line.units > 1 ? lowest / line.units : null,
+        range: varies ? { lowest, highest } : null,
+        // One branch listing the name at two prices sells two sizes: that is no difference between branches.
+        differs: varies && branches.every((asked) => asked.size === 1),
       };
     });
 }
@@ -161,11 +164,16 @@ export function sectionName(section: string): string {
   return section === section.toUpperCase() && /\p{L}{4}/u.test(section) ? section.charAt(0) + section.slice(1).toLowerCase() : section;
 }
 
-/** How many of the menu's lines cost more in one branch than in another, and the widest gap in pesos. */
-export function priceGaps(menu: readonly Pick<MenuLine, 'range' | 'name'>[]): { differ: number; widest: { name: string; lowest: number; highest: number } | null } {
-  const gaps = menu.flatMap(({ name, range }) => (range ? [{ name, ...range }] : []));
-  const widest = gaps.reduce<(typeof gaps)[number] | null>((most, gap) => (!most || gap.highest - gap.lowest > most.highest - most.lowest ? gap : most), null);
-  return { differ: gaps.length, widest };
+/** Further apart than this, two lines of one name may be two sizes: no example of a price that changes by branch. */
+const EXAMPLE_RATIO = 1.6;
+
+/** How many of the menu's lines cost more in one branch than in another, and a telling example: the widest gap in pesos. */
+export function priceGaps(menu: readonly Pick<ChainLine, 'range' | 'name' | 'differs'>[]): { differ: number; example: { name: string; lowest: number; highest: number } | null } {
+  const gaps = menu.flatMap(({ name, range, differs }) => (range && differs ? [{ name, ...range }] : []));
+  const example = gaps
+    .filter(({ lowest, highest }) => highest <= lowest * EXAMPLE_RATIO)
+    .reduce<(typeof gaps)[number] | null>((most, gap) => (!most || gap.highest - gap.lowest > most.highest - most.lowest ? gap : most), null);
+  return { differ: gaps.length, example };
 }
 
 /** Branches in the order they are listed: the city with more of them first, then by name. */

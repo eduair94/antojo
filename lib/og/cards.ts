@@ -101,8 +101,8 @@ async function priceRows(slugs: readonly string[], location: Location): Promise<
 const CLASSICS = ['milanesa-napolitana', 'chivito-al-pan', 'pizza-muzzarella', 'hamburguesa'] as const;
 
 /** A board of prices, or the picture alone when none could be read. */
-function pricesOr(rows: BoardRow[], image: string): Visual {
-  return rows.length >= 2 ? { type: 'board', heading: 'Precio típico', rows, image } : { type: 'cutout', image };
+function pricesOr(rows: BoardRow[], image: string, heading = 'Precio típico'): Visual {
+  return rows.length >= 2 ? { type: 'board', heading, rows, image } : { type: 'cutout', image };
 }
 
 async function zoneCard(slug: string, kind: 'ciudad' | 'barrio'): Promise<Card | null> {
@@ -163,8 +163,9 @@ async function chainCard(slug: string): Promise<Card | null> {
       (menu.ok ? menu.value.lines : [])
         .filter((line) => line.name.length <= 28)
         .slice(0, 4)
-        .map((line) => ({ label: line.name, value: price(line.price) })),
+        .map((line) => ({ label: line.name, value: line.range ? `desde ${price(line.range.lowest)}` : price(line.price) })),
       CATEGORY_IMAGES[chain.category],
+      'En su carta',
     ),
   };
 }

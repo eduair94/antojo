@@ -18,7 +18,7 @@ export interface MenuLine {
   unitPrice?: number | null;
   /** Delivery apps say UYU; restaurants' own menus can say USD. */
   currency?: string;
-  /** On a chain's menu: what the cheapest and the dearest of its branches ask, when they differ (lib/chains.ts). */
+  /** On a chain's menu: what the cheapest and the dearest of the branches compared ask, when they differ; shown instead of `price` (lib/chains.ts). */
   range?: { lowest: number; highest: number } | null;
 }
 
@@ -61,6 +61,11 @@ export function bySection(
   return [...groups.entries()];
 }
 
+/** "$649", or "$649 a $699" when a chain's branches differ. */
+export function shownPrice(item: Pick<MenuItem, 'price' | 'currency' | 'range'>): string {
+  return item.range ? `${amount(item.range.lowest)} a ${amount(item.range.highest)}` : amount(item.price, item.currency);
+}
+
 /** The dish's page, when it has one and some other place sells the dish too. */
 function comparison(dish: DishEntry | undefined): MenuItem['compare'] {
   return dish && dish.vendors >= 2 && hasPage(dish) ? { href: dishPath(dish), label: `Comparar en ${count(dish.vendors)} lugares` } : null;
@@ -78,7 +83,7 @@ export function menuGallery(sections: readonly MenuSection[], placeName: string)
         src: thumbnail(item.image, 600),
         alt: `${item.name} en ${placeName}`,
         title: item.name,
-        detail: amount(item.price, item.currency),
+        detail: shownPrice(item),
         compare: item.compare ?? undefined,
       });
     }

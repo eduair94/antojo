@@ -32,6 +32,7 @@ import { menuPhotos, ownPhotos } from '@/lib/menu-photos';
 import { menuHistory, menuHistoryLede } from '@/lib/menu-history';
 import { menuFromPictures, menuSearchLede, menuSourceText } from '@/lib/menu-research';
 import { googleIntervals, openingSpec, weeklyHours } from '@/lib/opening';
+import { renderAgainSoon } from '@/lib/render-again';
 import { hoursRows, kindInfo, kindPath, placePath, ratingText } from '@/lib/places';
 import { absolute } from '@/lib/site';
 import { AdSlot } from '@/components/ads/ad-slot';
@@ -142,8 +143,9 @@ export default async function PlacePage({ params }: { params: Params }) {
   const detail = await loadPlace(slug);
   if (!detail) notFound();
   const path = placePath(detail);
-  // The name in the URL follows the place's current name.
-  if (`/restaurante/${slug}` !== path) permanentRedirect(path);
+  // The name in the URL follows the place's current name; a stored listing may still have the old one.
+  if (!detail.partial && `/restaurante/${slug}` !== path) permanentRedirect(path);
+  if (detail.partial) await renderAgainSoon();
 
   const [nearby, branch] = await Promise.all([
     // The catalog just failed to answer for the place itself: do not wait for it again.

@@ -30,7 +30,8 @@ export const loadPlace = cache(async (slug: string): Promise<PlaceDetail | null>
 /** The place's branch on the delivery app (the first one) and its menu: logo, photos and reviews come from there. */
 export async function loadBranch(detail: PlaceDetail): Promise<{ detail: VendorDetail | null; lines: Product[] } | null> {
   const id = detail.vendorIds[0];
-  if (!id) return null;
+  // The catalog just failed for the place itself: do not wait for it again. The page still links to the branch.
+  if (!id || detail.partial) return null;
   const [branch, menu] = await Promise.all([attempt(() => vendor(id)), attempt(() => fullMenu(id))]);
   return { detail: branch.ok ? branch.value : null, lines: menu.ok ? menu.value.items.filter((item) => item.price != null) : [] };
 }

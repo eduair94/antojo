@@ -8,7 +8,7 @@ import { Notice, PageHeader, SectionHeading } from '@/components/layout/page-hea
 import { Button } from '@/components/ui/button';
 import { MenuBrowser } from '@/components/vendor/menu-browser';
 import { loadChain, loadChainMenu } from '@/lib/chain-reads';
-import { branchesByCity, branchLabel, chainPath, MIN_BRANCHES, priceGaps, sectionName } from '@/lib/chains';
+import { branchesByCity, branchLabel, chainPath, MIN_BRANCHES, priceGaps } from '@/lib/chains';
 import { cityName, count, price, seen } from '@/lib/format';
 import { keepLastGood } from '@/lib/keep-last-good';
 import { bySection } from '@/lib/menu';
@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   });
 }
 
-/** A chain: its branches, and one menu made out of theirs with the price most of them ask. */
+/** A chain: its branches, and one menu made out of some of theirs, with the lowest and the highest price of each product. */
 export default async function ChainPage({ params }: { params: Params }) {
   const found = await loadChain((await params).slug);
   if (!found || found.branches.length === 0) notFound();
@@ -52,11 +52,8 @@ export default async function ChainPage({ params }: { params: Params }) {
   const listed = branchesByCity(branches);
   const cities = new Set(branches.map((branch) => branch.city)).size;
   const lines = menu.ok ? menu.value.lines : [];
-  const sections = bySection(
-    lines.map((line) => ({ ...line, section: line.section && sectionName(line.section) })),
-    { dishOf: dishOfProduct },
-  );
-  const { differ, widest } = priceGaps(lines);
+  const sections = bySection(lines, { dishOf: dishOfProduct });
+  const { differ, example } = priceGaps(lines);
   const chips = listed.map((branch) => {
     const city = cityName(branch.city);
     const label = branchLabel(chain, branch.name ?? '') ?? branch.address?.street ?? city;
@@ -75,7 +72,7 @@ export default async function ChainPage({ params }: { params: Params }) {
       <ItemListLd name={`Locales de ${chain.name} en Uruguay`} path={path} items={listed.map((branch) => ({ name: branch.name ?? chain.name, path: `/local/${branch.id}` }))} />
       <PageHeader
         title={`${chain.name}: precios y locales`}
-        lede={`Cuánto cuesta cada producto de ${chain.name} (${chain.sells}) en Uruguay, según las cartas de ${branches.length === 1 ? 'su local' : `sus ${count(branches.length)} locales`} con delivery${cities > 1 ? ` en ${count(cities)} ciudades` : ''}.`}
+        lede={`Cuánto cuesta cada producto de ${chain.name} (${chain.sells}) en Uruguay y ${branches.length === 1 ? 'su local' : `sus ${count(branches.length)} locales`} con delivery${cities > 1 ? `, en ${count(cities)} ciudades` : ''}.`}
       >
         <p className="text-sm text-muted-foreground">Antojo es independiente: esta no es la página oficial de {chain.name}.</p>
       </PageHeader>
@@ -91,16 +88,17 @@ export default async function ChainPage({ params }: { params: Params }) {
           title="Carta y precios"
           lede={
             menu.ok && lines.length > 0
-              ? `${menu.value.read === 1 ? 'La carta de un local' : `Comparamos las cartas de ${count(menu.value.read)} locales`}, ${seen(menu.value.oldest).replace('visto', menu.value.read === 1 ? 'leída' : 'la más vieja leída')}. Son precios de lista para delivery, sin las promociones de cada día.`
+              ? `${menu.value.read === 1 ? 'La carta de un local' : `Comparamos las cartas de ${count(menu.value.read)} ${menu.value.read < branches.length ? `de sus ${count(branches.length)} ` : ''}locales`}, ${seen(menu.value.oldest).replace('visto', menu.value.read === 1 ? 'leída' : 'la más vieja leída')}. Son precios de lista para delivery, sin las promociones de cada día.`
               : undefined
           }
         />
-        {differ > 0 && widest ? (
+        {differ > 0 ? (
           <p className="mb-4 rounded-xl border border-border bg-card px-4 py-3 text-sm">
             <strong className="text-primary">
-              {count(differ)} de {count(lines.length)} productos no cuestan lo mismo en todos los locales.
+              {count(differ)} de {count(lines.length)} productos no cuestan lo mismo en los locales que comparamos.
             </strong>{' '}
-            Donde más cambia: {widest.name}, de {price(widest.lowest)} a {price(widest.highest)}. En cada línea va el precio más común y, abajo, el menor y el mayor.
+            {example ? `Por ejemplo, ${example.name}: de ${price(example.lowest)} a ${price(example.highest)}. ` : ''}
+            Donde hay dos precios, son el menor y el mayor entre esos locales.
           </p>
         ) : null}
         {!menu.ok ? (

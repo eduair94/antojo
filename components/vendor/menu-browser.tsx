@@ -7,8 +7,8 @@ import { GalleryRoot, GalleryThumb } from '@/components/gallery/photo-gallery';
 import { CollapsibleRow } from '@/components/layout/collapsible-row';
 import { Input } from '@/components/ui/input';
 import { track } from '@/lib/analytics';
-import { amount, perUnit, price, thumbnail } from '@/lib/format';
-import { menuGallery } from '@/lib/menu';
+import { perUnit, price, thumbnail } from '@/lib/format';
+import { menuGallery, shownPrice } from '@/lib/menu';
 import { saving } from '@/lib/own-price';
 import { normalize, slugify } from '@/lib/text';
 import { cn } from '@/lib/utils';
@@ -27,7 +27,7 @@ export interface MenuItem {
   currency?: 'UYU' | 'USD';
   /** On an app menu: what the place's own menu charges for this line, when it lists it (lib/own-price.ts). */
   ownPrice?: number | null;
-  /** On a chain's menu: the lowest and the highest price among its branches (lib/chains.ts). */
+  /** On a chain's menu: the lowest and the highest price among its branches, shown instead of `price` (lib/chains.ts). */
   range?: { lowest: number; highest: number };
   /** The dish's page, where its price in other places is (lib/menu.ts `bySection`). */
   compare?: { href: string; label: string } | null;
@@ -198,14 +198,8 @@ export function MenuBrowser({ vendorId, vendorName, sections }: { vendorId: stri
                     {item.originalPrice && item.originalPrice > (item.price ?? 0) ? (
                       <s className="tabular block text-xs text-muted-foreground">{price(item.originalPrice)}</s>
                     ) : null}
-                    <span className="tabular font-bold">{amount(item.price, item.currency)}</span>
+                    <span className="tabular font-bold">{shownPrice(item)}</span>
                     {unit ? <span className="tabular block text-xs text-muted-foreground">{unit}</span> : null}
-                    {item.range ? (
-                      <span className="tabular block text-xs text-muted-foreground">
-                        {price(item.range.lowest)} a {price(item.range.highest)}
-                        <span className="sr-only"> según el local</span>
-                      </span>
-                    ) : null}
                     {item.ownPrice != null ? (
                       <span className={cn('tabular block text-xs', saved ? 'font-medium text-primary' : 'text-muted-foreground')}>
                         {saved ? `En su carta ${price(item.ownPrice)} (${price(saved.amount)} menos)` : `En su carta ${price(item.ownPrice)}`}

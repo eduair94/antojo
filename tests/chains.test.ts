@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import type { MenuItem } from '@/components/vendor/menu-browser';
 import type { Vendor } from '@/lib/catalog';
 import { branchesByCity, branchLabel, chainBySlug, chainMenu, chainOf, CHAINS, menusToCompare, priceGaps, sectionName } from '@/lib/chains';
+import { shownPrice } from '@/lib/menu';
 
 const line = (name: string, price: number, more: Partial<{ originalPrice: number; section: string; image: string; units: number }> = {}) => ({
   id: `${name}-${price}`,
@@ -79,10 +81,18 @@ describe('the menus compared', () => {
 });
 
 describe('the menu of a chain', () => {
-  it('gives each product once, at the price most branches ask, with the lowest and the highest', () => {
-    const [product, ...rest] = chainMenu([[line('Combo Mega', 649)], [line('COMBO MEGA', 649)], [line('Combo Mega', 699)]]);
+  it('gives each product once: its price, or the lowest and the highest when branches differ', () => {
+    expect(chainMenu([[line('Combo Mega', 649)], [line('COMBO MEGA', 649)]])).toEqual([expect.objectContaining({ price: 649, range: null, differs: false })]);
+    // La Pasiva, 2026-12-24: every branch sets its own price, and no figure speaks for all of them.
+    const [chivito, ...rest] = chainMenu([1340, 928, 1060, 1015].map((price) => [line('Chivito canadiense al plato', price)]));
     expect(rest).toEqual([]);
-    expect(product).toMatchObject({ price: 649, range: { lowest: 649, highest: 699 } });
+    expect(chivito).toMatchObject({ range: { lowest: 928, highest: 1340 }, differs: true });
+    expect(shownPrice(chivito as MenuItem)).toBe('$928 a $1.340');
+  });
+
+  it('hides no price, however far from the rest', () => {
+    const [olimpico] = chainMenu([260, 367, 368, 380, 435, 494, 530].map((price) => [line('Sándwich olímpico', price)]));
+    expect(olimpico.range).toEqual({ lowest: 260, highest: 530 });
   });
 
   it('compares list prices: a promotion in one branch is not a cheaper branch', () => {
@@ -90,10 +100,20 @@ describe('the menu of a chain', () => {
     expect(product).toMatchObject({ price: 990, range: null });
   });
 
-  it('does not take another size for a dearer branch', () => {
-    expect(chainMenu([[line('Papas', 200)], [line('Papas', 200)], [line('Papas', 450)]])[0]).toMatchObject({ price: 200, range: null });
-    // Two prices for one name inside a branch are two sizes.
-    expect(chainMenu([[line('Café', 150), line('Café', 190)], [line('Café', 150)]])[0].range).toBeNull();
+  it('shows both sizes of a name one branch lists twice, but not as a difference between branches', () => {
+    const [cafe] = chainMenu([[line('Café', 150), line('Café', 190)], [line('Café', 150)]]);
+    expect(cafe).toMatchObject({ range: { lowest: 150, highest: 190 }, differs: false });
+  });
+
+  it('joins a section that branches write several ways', () => {
+    const accented = [line('Olímpico', 1, { section: 'Sándwiches' }), line('Caliente', 1, { section: 'Sándwiches' })];
+    const capitals = [line('Primavera', 1, { section: 'SANDWICHES' }), line('Olímpico', 1, { section: 'SANDWICHES' })];
+    const menu = chainMenu([accented, accented, capitals, capitals]);
+    expect(menu.map(({ name, section }) => [name, section])).toEqual([
+      ['Olímpico', 'Sándwiches'],
+      ['Caliente', 'Sándwiches'],
+      ['Primavera', 'Sándwiches'],
+    ]);
   });
 
   it('leaves out what a single branch sells, unless only one menu was read', () => {
@@ -110,13 +130,13 @@ describe('the menu of a chain', () => {
     expect(product).toMatchObject({ image: 'https://a.test/b.jpg', unitPrice: 415 / 8 });
   });
 
-  it('counts the products that cost more somewhere, and finds the widest gap', () => {
+  it('counts the products that cost more somewhere, and gives an example', () => {
     const menu = chainMenu([
       [line('Faina', 100), line('Lehmeyun', 500), line('Pascualina', 50)],
       [line('Faina', 110), line('Lehmeyun', 560), line('Pascualina', 50)],
     ]);
-    expect(priceGaps(menu)).toEqual({ differ: 2, widest: { name: 'Lehmeyun', lowest: 500, highest: 560 } });
-    expect(priceGaps([])).toEqual({ differ: 0, widest: null });
+    expect(priceGaps(menu)).toEqual({ differ: 2, example: { name: 'Lehmeyun', lowest: 500, highest: 560 } });
+    expect(priceGaps([])).toEqual({ differ: 0, example: null });
   });
 
   it('writes a section in capitals like the rest of the site', () => {

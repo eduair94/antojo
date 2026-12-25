@@ -1,9 +1,8 @@
 import 'server-only';
 import { cache } from 'react';
 import { fullMenu, vendorsWithMenu, type Vendor } from './catalog';
-import { chainBySlug, chainMenu, chainOf, menusToCompare, type Chain } from './chains';
+import { chainBySlug, chainMenu, chainOf, menusToCompare, type Chain, type ChainLine } from './chains';
 import { attempt, type Result } from './data';
-import type { MenuLine } from './menu';
 
 /** Branch menus a chain page compares: enough to tell what is usual, few enough for the first visitor not to wait. */
 const MENUS_READ = 8;
@@ -20,13 +19,13 @@ export const loadChain = cache(async (slug: string): Promise<{ chain: Chain; bra
   return chain ? { chain, branches: await branchesOf(chain) } : null;
 });
 
-/** The chain's menu out of the menus of some of its branches; fails only when none of them could be read. */
-export async function loadChainMenu(branches: readonly Vendor[]): Promise<Result<{ lines: MenuLine[]; read: number; oldest: string | null }>> {
+/** The chain's menu out of the menus of some of its branches; fails when most of them could not be read: one branch's menu is not the chain's. */
+export async function loadChainMenu(branches: readonly Vendor[]): Promise<Result<{ lines: ChainLine[]; read: number; oldest: string | null }>> {
   const compared = menusToCompare(branches, MENUS_READ);
   const menus = await Promise.all(compared.map((branch) => attempt(() => fullMenu(branch.id))));
   const read = menus.flatMap((menu) => (menu.ok && menu.value.items.length > 0 ? [menu.value] : []));
   const failed = menus.find((menu) => !menu.ok);
-  if (read.length === 0 && failed) return failed;
+  if (failed && read.length < compared.length / 2) return failed;
   const dates = read.flatMap(({ observedAt }) => (observedAt ? [observedAt] : [])).sort((a, b) => a.localeCompare(b));
   return { ok: true, value: { lines: chainMenu(read.map(({ items }) => items)), read: read.length, oldest: dates[0] ?? null } };
 }

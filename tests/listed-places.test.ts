@@ -1,7 +1,7 @@
 import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Place } from '@/lib/catalog';
 
 const row = {
@@ -24,13 +24,12 @@ describe('a place nobody opened before, while the catalog hangs', () => {
   let dir: string;
   let reads: typeof import('@/lib/place-reads');
 
-  beforeEach(async () => {
+  beforeAll(async () => {
     dir = await mkdtemp(join(tmpdir(), 'antojo-listing-'));
     vi.stubEnv('CATALOG_STORE_DIR', dir);
     vi.stubEnv('CATALOG_API_KEY', 'test-key');
     vi.stubGlobal('fetch', fetchMock);
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    fetchMock.mockReset();
     vi.resetModules();
     reads = await import('@/lib/place-reads');
 
@@ -43,10 +42,11 @@ describe('a place nobody opened before, while the catalog hangs', () => {
     });
     await sitemap().catch(() => {});
     await vi.waitFor(async () => expect((await readdir(dir, { recursive: true })).filter((name) => name.endsWith('.gz')).length).toBeGreaterThanOrEqual(2));
-    fetchMock.mockReset();
   });
 
-  afterEach(async () => {
+  beforeEach(() => void fetchMock.mockReset());
+
+  afterAll(async () => {
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
     await rm(dir, { recursive: true, force: true, maxRetries: 3 });
