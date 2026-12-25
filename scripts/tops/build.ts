@@ -3,9 +3,10 @@
  * food, what people say and every source (broad.ts). Run after extract.ts and resolve.ts; it only pays Claude for the
  * sentence about each place, and only when its opinions changed.
  *
- *   npx tsx scripts/tops/build.ts [--no-why] [--only-menus]
+ *   npx tsx scripts/tops/build.ts [--no-why] [--only-menus | --foods bizcochos,shawarma]
  *
  * --only-menus counts the foods ranked from the menus (carta.ts) and leaves the other lists as they are.
+ * --foods counts those foods ranked by opinions and leaves the rest: for a correction in overrides.ts.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -137,6 +138,16 @@ function quotes(votes: readonly Vote[]): Quote[] {
 function page(places: readonly CatalogPlace[], branches: readonly CatalogBranch[]): string | null {
   const place = places.find((item) => !item.closed && (item.vendorIds.length > 0 || item.menuItems > 0)) ?? (branches.length ? undefined : places[0]);
   return place ? placePath(place) : branches.length ? `/local/${branches[0].id}` : null;
+}
+
+/** The foods of --foods, or null for all of them. An unknown one stops the run: it would drop nothing and say nothing. */
+function foodsAsked(argv: readonly string[]): string[] | null {
+  const at = argv.indexOf('--foods');
+  if (at < 0) return null;
+  const foods = (argv[at + 1] ?? '').split(',').filter(Boolean);
+  const unknown = foods.filter((food) => !FOOD_SEARCHES.some(({ slug }) => slug === food));
+  if (foods.length === 0 || unknown.length > 0) throw new Error(`--foods: ${unknown.join(', ') || 'none given'}. Use ${FOOD_SEARCHES.map(({ slug }) => slug).join(', ')}`);
+  return foods;
 }
 
 async function main() {
@@ -288,10 +299,12 @@ async function main() {
   };
 
   const onlyMenus = process.argv.includes('--only-menus');
-  const before = onlyMenus ? json<TopsData>(OUT) : null;
-  const lists: TopList[] = (before?.lists ?? []).filter(({ carta }) => !carta);
+  const onlyFoods = foodsAsked(process.argv);
+  const partial = onlyMenus || onlyFoods !== null;
+  const before = partial ? json<TopsData>(OUT) : null;
+  const lists: TopList[] = (before?.lists ?? []).filter(({ food, carta }) => (onlyFoods ? !onlyFoods.includes(food) : !carta));
   const left = new Map<string, { name: string; why: 'closed' | 'unknown'; people: number; foods: string[] }>();
-  for (const { slug: food } of onlyMenus ? [] : FOOD_SEARCHES) {
+  for (const { slug: food } of onlyMenus ? [] : FOOD_SEARCHES.filter(({ slug }) => onlyFoods?.includes(slug) ?? true)) {
     const named = votes.filter((vote) => vote.food === food && (vote.entity.kind === 'local' || BRAND_FOODS.has(food)) && !NOT_RANKED[food]?.[vote.entity.name]);
     const about = named.filter((vote) => state(vote.entity) === 'open');
     for (const { entity: id, people } of rank(tally(named.filter((vote) => state(vote.entity) !== 'open').map(opinion), today))) {
@@ -324,8 +337,8 @@ async function main() {
     if (broad) console.log(`${food}, every source (${broad.places} places, ${broad.reviews} reviews)\n  ${tiersText(broad.entries)}`);
   }
 
-  const menuLines = json<Record<string, MenuLine[]>>(join(TOPS_CACHE, 'menu-lines.json'));
-  for (const food of MENU_FOODS) {
+  const menuLines = onlyFoods ? {} : json<Record<string, MenuLine[]>>(join(TOPS_CACHE, 'menu-lines.json'));
+  for (const food of onlyFoods ? [] : MENU_FOODS) {
     const list = menuList(food, menuLines[food.slug] ?? []);
     if (list.entries.length < MIN_ENTRIES) {
       console.log(`${food.slug}: ${list.entries.length} places sell it, left out`);
@@ -340,7 +353,7 @@ async function main() {
   mkdirSync(join(ROOT, 'data', 'tops'), { recursive: true });
   writeFileSync(OUT, `${JSON.stringify(data, null, 1)}\n`);
   console.log(`\n${lists.length} lists, ${lists.reduce((sum, { entries, broad }) => sum + entries.length + (broad?.entries.length ?? 0), 0)} entries`);
-  if (onlyMenus) return;
+  if (partial) return;
   // For `places find` of the catalog: the unknown ones may exist and be missing there.
   const out = [...left.values()].sort((a, b) => b.people - a.people);
   writeFileSync(join(TOPS_CACHE, 'left-out.json'), JSON.stringify(out, null, 1));
