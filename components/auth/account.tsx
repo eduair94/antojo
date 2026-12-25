@@ -41,15 +41,19 @@ export function AccountPanel() {
             ? 'No pudimos guardar tus direcciones y favoritos en tu cuenta. Siguen en este dispositivo.'
             : 'Tus direcciones y favoritos se guardan en tu cuenta.'}
         </p>
-        {auth.unsaved ? (
-          <p role="alert" className="text-sm font-medium text-destructive">
-            Hay favoritos que no llegaron a tu cuenta. Si cerrás sesión ahora se pierden: probá de nuevo cuando tengas conexión.
-          </p>
-        ) : null}
-        <Button variant="outline" className="w-full" onClick={() => void signOut({ discard: auth.unsaved })}>
+        <Button variant="outline" className="w-full" onClick={() => void signOut()}>
           <LogOut aria-hidden="true" />
-          {auth.unsaved ? 'Cerrar sesión igual' : 'Cerrar sesión'}
+          Cerrar sesión
         </Button>
+        {/* A button of its own: a second tap on the one above must not confirm the loss. */}
+        {auth.unsaved ? (
+          <div role="alert" className="space-y-2 text-sm">
+            <p className="font-medium text-destructive">Hay favoritos que no llegaron a tu cuenta. Si cerrás sesión ahora se pierden: probá de nuevo cuando tengas conexión.</p>
+            <Button variant="destructive" className="w-full" onClick={() => void signOut({ discard: true })}>
+              Cerrar sesión y perderlos
+            </Button>
+          </div>
+        ) : null}
       </div>
     );
   }
