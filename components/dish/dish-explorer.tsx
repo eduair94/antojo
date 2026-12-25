@@ -3,7 +3,7 @@
 import { X } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useId, useMemo } from 'react';
 import { CollapsibleRow } from '@/components/layout/collapsible-row';
 import { LoadMore } from '@/components/layout/load-more';
 import { EASE_OUT } from '@/components/motion/reveal';
@@ -29,6 +29,7 @@ import {
 } from '@/lib/dish-filter';
 import { count } from '@/lib/format';
 import { useProgressiveList } from '@/lib/use-progressive-list';
+import { useUrlFilters } from '@/lib/use-url-filters';
 import { cn } from '@/lib/utils';
 import { DishCard } from './dish-card';
 import { CHANNEL_ICON } from './dish-channels';
@@ -74,30 +75,8 @@ export function DishExplorer({
   /** What the list holds, plural ("platos", "bebidas", "platos y bebidas"). */
   noun?: string;
 }) {
-  const [filters, setFilters] = useState<ExplorerFilters>(EMPTY_FILTERS);
-  // State, not a ref: the URL is written only after the link's filters are in place (React's dev double mount ran the writer first and wiped them).
-  const [loaded, setLoaded] = useState(false);
+  const [filters, setFilters] = useUrlFilters<ExplorerFilters>(EMPTY_FILTERS, parseExplorer, explorerQuery);
   const id = useId();
-
-  // Filters from a shared link apply once the page is interactive; the first render matches the server's.
-  useEffect(() => {
-    setFilters(parseExplorer(new URLSearchParams(window.location.search)));
-    setLoaded(true);
-  }, []);
-
-  useEffect(() => {
-    if (!loaded) return;
-    const { pathname } = window.location;
-    const query = explorerQuery(filters);
-    const write = () => {
-      // Back to another page fires this too, before the list goes away: that URL is not ours.
-      if (window.location.pathname === pathname) window.history.replaceState(window.history.state, '', query ? `?${query}` : pathname);
-    };
-    write();
-    // Closing the panel goes back to the entry from before it opened, whose URL lacks what was chosen inside.
-    window.addEventListener('popstate', write);
-    return () => window.removeEventListener('popstate', write);
-  }, [filters, loaded]);
 
   const results = useMemo(() => filterDishes(dishes, filters, fallbackSort), [dishes, filters, fallbackSort]);
   const { shown, more, sentinelRef } = useProgressiveList(results.length, { page: PAGE, view: explorerQuery(filters) });

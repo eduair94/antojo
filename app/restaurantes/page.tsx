@@ -1,10 +1,13 @@
+import { Play } from 'lucide-react';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { ChipList } from '@/components/layout/chip-list';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { Notice, PageHeader, SectionHeading } from '@/components/layout/page-header';
 import { Pager } from '@/components/layout/pager';
 import { PlaceFilters } from '@/components/place/place-filters';
 import { PlaceList } from '@/components/place/place-list';
+import { Button } from '@/components/ui/button';
 import { placeFacets, searchPlaces } from '@/lib/catalog';
 import { attempt } from '@/lib/data';
 import { cityName, count } from '@/lib/format';
@@ -67,8 +70,13 @@ export default async function PlacesPage({ searchParams }: { searchParams: Promi
         }
       />
 
-      <div className="mb-6">
+      <div className="mb-6 space-y-3">
         <PlaceFilters search={search} cities={cityOptions} />
+        <Button variant="outline" asChild>
+          <Link href="/videos">
+            <Play aria-hidden="true" /> Lugares con videos de influencers
+          </Link>
+        </Button>
       </div>
 
       {totals && totals.kinds.length > 1 && !search.kind ? (

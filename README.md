@@ -73,7 +73,7 @@ Without a catalog key the site still builds: pages render a "no pudimos leer los
 ## Layout
 
 ```
-app/                 routes: /, /buscar, /platos, /tops, /tops/[comida] (and its /todas-las-fuentes), /exoticos, /bebidas, /categoria/[slug], /cocina/[slug],
+app/                 routes: /, /buscar, /platos, /tops, /tops/[comida] (and its /todas-las-fuentes), /videos, /exoticos, /bebidas, /categoria/[slug], /cocina/[slug],
                      /plato/[slug], /plato/[slug]/[zona], /bebida/[slug], /local/[id], /barrios, /barrio/[slug],
                      /ciudad/[slug], /restaurantes, /restaurantes/[ciudad], /restaurantes/[ciudad]/[tipo],
                      /restaurante/[slug], /mapa, /subas, /analiticas, /negocios, /desarrolladores, /llms.txt, /llms-full.txt, /sugerencias.json, /api/direcciones,

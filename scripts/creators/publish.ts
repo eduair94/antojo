@@ -1,6 +1,9 @@
 /** From what was read and linked to what the site shows. Pure, tested in tests/creators-publish.test.ts. */
-import type { CreatorOpinion, CreatorsData, CreatorVideo } from '../../lib/creators/schema';
+import type { CreatorOpinion, CreatorPlace, CreatorsData, CreatorVideo } from '../../lib/creators/schema';
+import { person } from '../../lib/creators/businesses';
 import { normalize } from '../../lib/text';
+import { cityName } from '../../lib/format';
+import type { CatalogPlaces } from '../tops/common';
 import { printable } from '../tops/sentence';
 import type { Check } from './check';
 import { heardAt, type SourceVideo } from './common';
@@ -46,13 +49,10 @@ const isBad = ({ verdict }: Pick<ReadOpinion, 'verdict'>) => verdict === 'regula
 export const needsCheck = (video: Pick<SourceVideo, 'caption' | 'spoken'>, opinion: Pick<ReadOpinion, 'verdict' | 'ad'>): boolean =>
   opinion.verdict !== 'muestra' && (isBad(opinion) || mayBePaid(video, opinion.ad));
 
-/** "@re_comiendo_" on TikTok and "@re_comiendo___" on Instagram are one person. */
-const person = (creator: string) => creator.toLowerCase().replace(/[^a-z0-9]/g, '');
-
 const days = (a: string, b: string) => Math.abs(Date.parse(a) - Date.parse(b)) / 86_400_000;
 
 /** `closed`: ids of the places closed for good, which nobody can visit. */
-export function publish(found: readonly Found[], closed: ReadonlySet<string>, updated: string): CreatorsData {
+export function publish(found: readonly Found[], closed: ReadonlySet<string>, updated: string): Omit<CreatorsData, 'places'> {
   const videos: CreatorVideo[] = [];
   const opinions: CreatorOpinion[] = [];
   const indexOf = new Map<string, number>();
@@ -92,4 +92,29 @@ export function publish(found: readonly Found[], closed: ReadonlySet<string>, up
     });
   }
   return { updated, videos, opinions };
+}
+
+/** What the catalog says of every place the opinions are about; branches only when no place is linked to them. */
+export function placesOf(opinions: readonly CreatorOpinion[], { places, vendors }: CatalogPlaces): CreatorPlace[] {
+  const placeIds = new Set(opinions.flatMap((opinion) => opinion.placeIds));
+  const branchIds = new Set(opinions.flatMap((opinion) => (opinion.placeIds.length === 0 ? opinion.vendorIds : [])));
+  return [
+    ...places
+      .filter(({ id }) => placeIds.has(id))
+      .map(({ id, name, kind, street, city, lat, lng, rating, ratingCount }) => ({ id, branch: false, name, kind, street, city, lat, lng, rating, ratingCount })),
+    ...vendors
+      .filter(({ id }) => branchIds.has(id))
+      .map(({ id, name, city, lat, lng, rating, ratingCount }) => ({
+        id,
+        branch: true,
+        name,
+        kind: null,
+        street: null,
+        city: cityName(city) || null,
+        lat,
+        lng,
+        rating,
+        ratingCount,
+      })),
+  ].sort((a, b) => a.id.localeCompare(b.id));
 }

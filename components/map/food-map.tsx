@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { track } from '@/lib/analytics';
 import { count } from '@/lib/format';
 import { inUruguay, selectedAddress } from '@/lib/addresses';
-import { HOURS_BATCH, activeFilters, addressMove, filterPins, mapHref, sortPins, type MapPin, type MapState } from '@/lib/map';
+import { HOURS_BATCH, activeFilters, addressMove, filterPins, mapHref, sortPins, submitSearch, type MapPin, type MapState } from '@/lib/map';
 import type { MapResult } from '@/lib/map-data';
 import { openStatus, type Interval } from '@/lib/opening';
 import { useProgressiveList } from '@/lib/use-progressive-list';
@@ -120,6 +120,9 @@ export function FoodMap({
   const [controlsHeight, setControlsHeight] = useState(120);
   const [locate, setLocate] = useState<Locate>('idle');
   const [text, setText] = useState(initialState.plato ? '' : (initialState.q ?? ''));
+  // Said when the button cannot search what was typed (nothing, or one letter).
+  const [hint, setHint] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement>(null);
   const desktop = useDesktop();
   const controls = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
@@ -394,8 +397,14 @@ export function FoodMap({
           action="/mapa"
           onSubmit={(event) => {
             event.preventDefault();
-            const q = text.trim();
-            search({ ...state, q: q.length >= 2 ? q : undefined, plato: undefined, lugares: false });
+            const submit = submitSearch(text, state);
+            if (submit.kind === 'hint') {
+              setHint(submit.message);
+              input.current?.focus();
+              return;
+            }
+            setHint(null);
+            search(submit.state);
             (document.activeElement as HTMLElement | null)?.blur();
           }}
           className="flex items-center gap-2 rounded-full border border-border bg-card p-1 pl-4 shadow-md lg:shadow-none"
@@ -410,8 +419,13 @@ export function FoodMap({
             type="search"
             enterKeyHint="search"
             autoComplete="off"
+            ref={input}
             value={text}
-            onChange={(event) => setText(event.target.value)}
+            onChange={(event) => {
+              setText(event.target.value);
+              setHint(null);
+            }}
+            aria-describedby={hint ? 'mapa-q-hint' : undefined}
             placeholder={result?.dish ? result.dish.name : 'Milanesa, sushi, chivito…'}
             className="h-10 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
           />
@@ -430,6 +444,11 @@ export function FoodMap({
             Buscar
           </Button>
         </form>
+        {hint ? (
+          <p id="mapa-q-hint" role="status" className="rounded-lg bg-card px-3 py-2 text-sm shadow-md lg:shadow-none">
+            {hint}
+          </p>
+        ) : null}
         {locate === 'denied' ? (
           <p role="alert" className="rounded-lg bg-card px-3 py-2 text-sm shadow-md lg:shadow-none">
             No pudimos usar tu ubicación. Mové el mapa hasta tu zona y tocá «Buscar en esta zona».

@@ -329,3 +329,19 @@ export function addressMove(seen: string | null | undefined, address: { id: stri
   if (seen === undefined) return { move: !linkHasPoint, seen: id };
   return { move: true, seen: id };
 }
+
+export type SearchSubmit = { kind: 'search'; state: MapState } | { kind: 'hint'; message: string };
+
+/**
+ * What the search box's button does with what was typed. Two letters or more
+ * search that text (a chosen dish or the list of places gives way to it); an
+ * empty box repeats the search on screen, which shows the dish only as the
+ * placeholder, instead of wiping it; anything else answers with a hint, never
+ * with silence.
+ */
+export function submitSearch(text: string, state: MapState): SearchSubmit {
+  const q = text.trim();
+  if (q.length >= 2) return { kind: 'search', state: { ...state, q, plato: undefined, lugares: false } };
+  if (!q && (state.q || state.plato || state.lugares)) return { kind: 'search', state };
+  return { kind: 'hint', message: q ? 'Escribí al menos 2 letras.' : 'Escribí qué querés comer o elegí uno de abajo.' };
+}

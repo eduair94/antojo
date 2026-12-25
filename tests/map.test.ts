@@ -12,6 +12,7 @@ import {
   pinsFromPlaces,
   radiusForView,
   sortPins,
+  submitSearch,
   type MapPin,
 } from '@/lib/map';
 
@@ -336,5 +337,33 @@ describe('places shown for themselves (lugares)', () => {
 
   it('never widens a moved map past 10 km by itself', () => {
     expect(radiusForView({ lat: -34.9, lng: -56.16 }, { lat: -34.9 - 0.5, lng: -56.16 })).toBe(10);
+  });
+});
+
+describe('submitSearch', () => {
+  const plain = parseMapState({});
+
+  it('searches the typed text and drops the chosen dish', () => {
+    const state = parseMapState({ plato: 'milanesa-napolitana' });
+    expect(submitSearch('  sushi ', state)).toEqual({ kind: 'search', state: { ...state, q: 'sushi', plato: undefined, lugares: false } });
+  });
+
+  it('repeats the current search when the box is empty, never clears it', () => {
+    const dish = parseMapState({ plato: 'milanesa-napolitana' });
+    expect(submitSearch('', dish)).toEqual({ kind: 'search', state: dish });
+    const text = parseMapState({ q: 'pizza' });
+    expect(submitSearch('   ', text)).toEqual({ kind: 'search', state: text });
+  });
+
+  it('asks for something to search instead of doing nothing', () => {
+    expect(submitSearch('', plain)).toEqual({ kind: 'hint', message: 'Escribí qué querés comer o elegí uno de abajo.' });
+    expect(submitSearch('m', plain)).toEqual({ kind: 'hint', message: 'Escribí al menos 2 letras.' });
+    expect(submitSearch('m', parseMapState({ q: 'pizza' }))).toEqual({ kind: 'hint', message: 'Escribí al menos 2 letras.' });
+  });
+
+  it('repeats the list of places when the box is empty, and leaves it for a typed text', () => {
+    const places = parseMapState({ lugares: '1' });
+    expect(submitSearch('', places)).toEqual({ kind: 'search', state: places });
+    expect(submitSearch('pizza', places)).toEqual({ kind: 'search', state: { ...places, q: 'pizza', plato: undefined, lugares: false } });
   });
 });

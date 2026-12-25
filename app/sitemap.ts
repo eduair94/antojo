@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { cities, placeFacets, searchPlaces, vendorsWithMenu, type Page } from '@/lib/catalog';
+import { creatorsData } from '@/lib/creators';
 import { attempt } from '@/lib/data';
 import { allDishPages, allDrinkPages, countPagesBy, curatedDishes } from '@/lib/dish';
 import { keepLastGood } from '@/lib/keep-last-good';
@@ -62,6 +63,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       entry(topPath(top), 0.9, 'weekly', topsUpdated()),
       ...(top.list.broad ? [entry(topPath(top, { view: 'fuentes' }), 0.8, 'weekly', topsUpdated())] : []),
     ]),
+    entry('/videos', 0.8, 'weekly', creatorsData().updated),
     entry('/bebidas', 0.8),
     entry('/barrios', 0.8),
     entry('/subas', 0.7),
