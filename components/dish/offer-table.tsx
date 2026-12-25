@@ -429,8 +429,9 @@ export function OfferTable({
         onIndexChange={stepQuick}
         onClose={() => setQuick((current) => ({ ...current, open: false }))}
         onNear={() => {
+          // Closing takes back the history entry the view added, and the address bar with it: the filter changes after that, or its URL would be lost.
+          window.addEventListener('popstate', () => update({ cerca: true }), { once: true });
           setQuick((current) => ({ ...current, open: false }));
-          update({ cerca: true });
         }}
         from={selected?.label}
         withCity={withCity}

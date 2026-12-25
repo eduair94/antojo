@@ -1,7 +1,6 @@
 import { MapPinned, X } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { AskAddress } from '@/components/address/ask-address';
 import { TrackView } from '@/components/analytics/track-view';
 import { DishCollection } from '@/components/dish/dish-collection';
 import { DishGrid } from '@/components/dish/dish-card';
@@ -14,6 +13,7 @@ import { ViewToggle } from '@/components/layout/view-toggle';
 import { RevealItem } from '@/components/motion/reveal';
 import { FilterSheet } from '@/components/search/filter-sheet';
 import { QuickFilters } from '@/components/search/quick-filters';
+import { SearchNear } from '@/components/search/search-near';
 import { SearchBox } from '@/components/search/search-box';
 import { SearchFilters } from '@/components/search/search-filters';
 import { SearchSort } from '@/components/search/search-sort';
@@ -323,11 +323,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           ) : null}
         </header>
 
-        {state.q && found > 0 && !state.lat && !state.zona ? (
-          <AskAddress title="¿Te lo envían a tu casa?" className="mb-6">
-            Poné tu dirección y te mostramos los lugares que te quedan cerca.
-          </AskAddress>
-        ) : null}
+        {state.q && found > 0 && !state.lat && !state.zona ? <SearchNear state={state} /> : null}
 
         {linesFirst ? cartas : null}
 

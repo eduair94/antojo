@@ -25,21 +25,24 @@ function hoursOf(id: string): Promise<Interval[] | null> {
   return hours;
 }
 
-function words(intervals: Interval[] | null): { text: string; open: boolean | null } {
+function words(intervals: Interval[] | null): OpenNow {
   const status = openStatus(intervals ? { intervals, source: 'app' } : null, new Date());
   if (status.state === 'open') return { text: status.always ? 'Abierto las 24 horas' : `Abierto según su horario, hasta las ${status.closes}`, open: true };
   if (status.state === 'closed') return { text: status.opens ? `Cerrado ahora, abre ${status.opens.when} a las ${status.opens.time}` : 'Cerrado ahora', open: false };
   return { text: 'No sabemos si está abierto ahora', open: null };
 }
 
-/**
- * Open or closed right now, for a place opened from a list: nobody should
- * call a closed one. `id`: "app:12" or "carta:<Google id>". Its line is
- * always there, so the order button under it does not move when the answer comes.
- */
-export function OpenLine({ id }: { id: string }) {
-  const [answer, setAnswer] = useState<{ id: string; text: string; open: boolean | null } | null>(null);
+interface OpenNow {
+  text: string;
+  /** Null when nobody publishes its hours. */
+  open: boolean | null;
+}
+
+/** Whether a place opened from a list is open right now; null while its hours are read. `id`: "app:12" or "carta:<Google id>", null to ask nothing. */
+export function useOpenNow(id: string | null): OpenNow | null {
+  const [answer, setAnswer] = useState<(OpenNow & { id: string }) | null>(null);
   useEffect(() => {
+    if (!id) return;
     let current = true;
     void hoursOf(id).then((hours) => {
       if (current) setAnswer({ id, ...words(hours) });
@@ -48,17 +51,21 @@ export function OpenLine({ id }: { id: string }) {
       current = false;
     };
   }, [id]);
-  const known = answer?.id === id ? answer : null;
+  return answer?.id === id ? answer : null;
+}
+
+/** Open or closed, above the order buttons: nobody should call a closed place. The line is there from the start, so the button under it does not move when the answer comes. */
+export function OpenLine({ now }: { now: OpenNow | null }) {
   return (
     <p
       className={cn(
         'tabular flex min-h-6 items-center gap-1.5 text-sm font-semibold',
-        known?.open === true ? 'text-primary' : known?.open === false ? 'text-ember' : 'font-normal text-muted-foreground',
+        now?.open === true ? 'text-primary' : now?.open === false ? 'text-ember' : 'font-normal text-muted-foreground',
       )}
       aria-live="polite"
     >
       <Clock className="size-4 shrink-0" aria-hidden="true" />
-      {known?.text ?? 'Viendo si está abierto…'}
+      {now?.text ?? 'Viendo si está abierto…'}
     </p>
   );
 }

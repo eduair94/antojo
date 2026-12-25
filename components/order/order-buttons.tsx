@@ -34,7 +34,7 @@ export function OrderButtons({
   /** Its name, for screen readers: a list has many "WhatsApp" buttons. */
   place: string;
   size?: 'default' | 'lg';
-  /** The place most likely does not deliver to the visitor: no button stands out, a note above says why. */
+  /** The place is closed or most likely does not deliver to the visitor: no button stands out, a line above says why. */
   quiet?: boolean;
   className?: string;
 }) {

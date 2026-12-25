@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { FavoriteButton } from '@/components/favorites/favorite-button';
 import { AskAddress } from '@/components/address/ask-address';
-import { OpenLine } from '@/components/order/open-line';
+import { OpenLine, useOpenNow } from '@/components/order/open-line';
 import { OrderButtons } from '@/components/order/order-buttons';
 import { PlaceReachNote, usePlaceReach } from '@/components/order/place-reach';
 import { Button } from '@/components/ui/button';
@@ -61,6 +61,7 @@ export function OfferQuickView({
   const shown = open && row != null;
   useOverlayBack(shown, onClose);
   const served = usePlaceReach(row && row.lat != null && row.lng != null ? { lat: row.lat, lng: row.lng, delivers: row.delivers } : null);
+  const openNow = useOpenNow(shown && orderLinks(row.order).length > 0 ? (row.source === 'carta' ? row.vendorId : `app:${row.vendorId}`) : null);
   const unlikely = served != null && hardlyServes(served.reach);
   const position = index ?? -1;
   const hasPrev = position > 0;
@@ -162,8 +163,14 @@ export function OfferQuickView({
                 Antes de llamar, poné tu dirección y te decimos si te queda cerca.
               </AskAddress>
             )}
-            {canOrder ? <OpenLine id={onOwnMenu ? row.vendorId : `app:${row.vendorId}`} /> : null}
-            <OrderButtons channels={row.order} vendorId={contactId(favorite.id) ?? row.vendorId} place={row.vendor ?? 'este local'} size="lg" quiet={unlikely} />
+            {canOrder ? <OpenLine now={openNow} /> : null}
+            <OrderButtons
+              channels={row.order}
+              vendorId={contactId(favorite.id) ?? row.vendorId}
+              place={row.vendor ?? 'este local'}
+              size="lg"
+              quiet={unlikely || openNow?.open === false}
+            />
 
             {row.ownPrice != null && row.ownHref ? (
               <div className="space-y-2">

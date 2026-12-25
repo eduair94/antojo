@@ -89,7 +89,8 @@ export function AddressDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="max-h-[90dvh] gap-5 overflow-y-auto p-5 sm:max-w-md"
+        // One column that never grows past the dialog: a long street truncates instead of pushing the buttons off a phone.
+        className="max-h-[90dvh] grid-cols-[minmax(0,1fr)] gap-5 overflow-y-auto p-5 sm:max-w-md"
         onEscapeKeyDown={(event) => {
           // Escape while editing leaves the address as it was and goes back to the list.
           if (!editing) return;
@@ -106,7 +107,11 @@ export function AddressDialog({
         <DialogHeader className="pr-10">
           <DialogTitle className="font-heading text-xl">{editing ? 'Editar dirección' : '¿A dónde te lo envían?'}</DialogTitle>
           <DialogDescription className="text-base">
-            {formOpen && !editing ? 'Así ves primero los lugares que te quedan cerca, y no llamás a uno que no llega.' : 'Elegí una dirección o cambiala con el lápiz.'}
+            {editing
+              ? 'Cambiá el nombre, la calle o el punto en el mapa.'
+              : formOpen
+                ? 'Así ves primero los lugares que te quedan cerca, y no llamás a uno que no llega.'
+                : 'Elegí una dirección o cambiala con el lápiz.'}
           </DialogDescription>
         </DialogHeader>
         <DialogClose asChild>
