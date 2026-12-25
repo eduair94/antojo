@@ -29,7 +29,8 @@ export default function PrivacyPage() {
           <SectionHeading id="datos" title="Lo que queda en tu navegador" />
           <p>
             Las direcciones de entrega que agregás, tus favoritos y tus búsquedas recientes se guardan en este navegador (almacenamiento local). No salen de tu equipo salvo que
-            inicies sesión. Si usás «usar mi ubicación», las coordenadas se usan para ordenar los locales por distancia y se borran de toda dirección que se mide.
+            inicies sesión, con una excepción: al abrir tus favoritos le preguntamos a nuestro servidor el precio y los contactos de hoy de esos locales y platos, sin decirle quién
+            sos y sin guardar la lista. Si usás «usar mi ubicación», las coordenadas se usan para ordenar los locales por distancia y se borran de toda dirección que se mide.
           </p>
         </section>
 

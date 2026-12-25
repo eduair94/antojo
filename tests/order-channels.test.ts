@@ -28,9 +28,18 @@ describe('channels of a place', () => {
   });
 
   it('do not call a social page or a delivery app its website', () => {
-    for (const website of ['https://www.instagram.com/tito', 'https://www.facebook.com/tito', 'https://www.pedidosya.com.uy/tito', 'https://linktr.ee/tito']) {
+    for (const website of [
+      'https://www.instagram.com/tito',
+      'https://www.facebook.com/tito',
+      'https://fb.com/tito',
+      'https://www.pedidosya.com.uy/tito',
+      'https://linktr.ee/tito',
+      'https://www.google.com/url?q=https://instagram.com/tito',
+      'https://10f.org',
+    ]) {
       expect(orderChannels({ kind: 'direct', contact: { ...contact, website } }), website).toEqual({});
     }
+    expect(orderChannels({ kind: 'direct', contact: { ...contact, website: 'https://sites.google.com/view/tito' } }).web).toBe('https://sites.google.com/view/tito');
   });
 
   it('keep only the app for a brand that sells only there', () => {

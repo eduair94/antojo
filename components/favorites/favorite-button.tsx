@@ -11,11 +11,23 @@ import { favoriteStore, useFavorites } from './favorite-store';
  * apps. `photo` is the round one over a card's photo; `label` says "Guardar".
  * No account needed.
  */
-export function FavoriteButton({ favorite, variant = 'icon', className }: { favorite: NewFavorite; variant?: 'icon' | 'photo' | 'label'; className?: string }) {
+export function FavoriteButton({
+  favorite,
+  variant = 'icon',
+  onRemove,
+  className,
+}: {
+  favorite: NewFavorite;
+  variant?: 'icon' | 'photo' | 'label';
+  /** Told when this heart takes it out, so a list can offer it back. */
+  onRemove?: () => void;
+  className?: string;
+}) {
   const saved = isFavorite(useFavorites(), favorite.id);
   const toggle = () => {
     const book = favoriteStore.get();
     favoriteStore.set(saved ? removeFavorite(book, favorite.id) : addFavorite(book, { ...favorite, savedAt: Date.now() }));
+    if (saved) onRemove?.();
     track({ name: 'favorite', params: { kind: favorite.kind, action: saved ? 'remove' : 'add' } });
   };
   const title = favorite.kind === 'linea' && favorite.detail ? `${favorite.name} de ${favorite.detail}` : favorite.name;

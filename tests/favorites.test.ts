@@ -131,5 +131,7 @@ describe('what the server is asked', () => {
     expect(freshen(saved, { price: 120, order: { whatsapp: '+59899123456' } })).toMatchObject({ price: 120, order: { whatsapp: '+59899123456', app: 'https://app/x' } });
     expect(freshen(saved, { order: {} }).price).toBe(100);
     expect(freshen(saved, undefined)).toBe(saved);
+    // A place that closed for good keeps no button, not even the app's.
+    expect(freshen(saved, { closed: true, order: {} })).toMatchObject({ closed: true, order: {} });
   });
 });

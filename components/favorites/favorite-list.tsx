@@ -17,6 +17,8 @@ import { favoriteStore, useFavorites } from './favorite-store';
 
 const noChange = () => () => {};
 
+type Shown = ReturnType<typeof freshen>;
+
 /** Today's prices and contacts of the list, asked once per favorite while the page is open. What was saved shows meanwhile. */
 function useUpdates(items: Favorite[]): Record<string, FavoriteUpdate> {
   const [updates, setUpdates] = useState<Record<string, FavoriteUpdate>>({});
@@ -44,8 +46,8 @@ function useUpdates(items: Favorite[]): Record<string, FavoriteUpdate> {
   return updates;
 }
 
-function FavoriteCard({ favorite }: { favorite: Favorite }) {
-  const { id, kind, name, detail, href, image, order } = favorite;
+function FavoriteCard({ favorite, onRemove }: { favorite: Shown; onRemove: (id: string) => void }) {
+  const { id, kind, name, detail, href, image, order, closed } = favorite;
   const Icon = kind === 'lugar' ? Store : UtensilsCrossed;
   const vendorId = contactId(id);
   return (
@@ -66,20 +68,22 @@ function FavoriteCard({ favorite }: { favorite: Favorite }) {
             </Link>
           </h3>
           {detail ? <p className="line-clamp-2 text-sm text-muted-foreground">{detail}</p> : null}
-          {favorite.price ? (
+          {closed ? (
+            <p className="text-sm font-medium text-destructive">Cerró definitivamente, según Google Maps</p>
+          ) : favorite.price ? (
             <p className="tabular text-sm">
               <span className="font-semibold">{price(favorite.price)}</span> <span className="text-xs text-muted-foreground">{seen(favorite.seenAt)}</span>
             </p>
           ) : null}
         </div>
-        <FavoriteButton favorite={favorite} />
+        <FavoriteButton favorite={favorite} onRemove={() => onRemove(id)} />
       </div>
       {vendorId && orderLinks(order).length > 0 ? (
         <OrderButtons channels={order} vendorId={vendorId} place={detail && kind === 'linea' ? detail : name} className="mt-auto" />
       ) : (
         <Button variant="outline" asChild className="mt-auto w-full">
           <Link href={href}>
-            {kind === 'plato' ? 'Ver dónde pedir' : 'Ver el local y cómo pedir'}
+            {kind === 'plato' ? 'Ver dónde pedir' : closed ? 'Ver el local' : 'Ver el local y cómo pedir'}
             <ArrowRight aria-hidden="true" />
           </Link>
         </Button>
@@ -88,41 +92,17 @@ function FavoriteCard({ favorite }: { favorite: Favorite }) {
   );
 }
 
-function Group({ id, title, items }: { id: string; title: string; items: Favorite[] }) {
+function Group({ id, title, items, onRemove }: { id: string; title: string; items: Shown[]; onRemove: (id: string) => void }) {
   if (items.length === 0) return null;
   return (
     <section aria-labelledby={id} className="mb-10">
       <SectionHeading id={id} title={title} />
       <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {items.map((favorite) => (
-          <FavoriteCard key={favorite.id} favorite={favorite} />
+          <FavoriteCard key={favorite.id} favorite={favorite} onRemove={onRemove} />
         ))}
       </ul>
     </section>
-  );
-}
-
-/** Says what was just taken out, with the way back: a heart is easy to hit by mistake. */
-function Undo({ items }: { items: Favorite[] }) {
-  const before = useRef(items);
-  const [removed, setRemoved] = useState<Favorite | null>(null);
-  useEffect(() => {
-    const gone = before.current.filter((item) => !items.some((other) => other.id === item.id));
-    if (gone.length === 1) setRemoved(gone[0]);
-    else if (items.length > before.current.length) setRemoved(null);
-    before.current = items;
-  }, [items]);
-  return (
-    <div role="status" className="empty:hidden">
-      {removed ? (
-        <p className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/60 py-1 pr-1 pl-4 text-sm">
-          <span className="min-w-0 truncate">Sacaste «{removed.name}».</span>
-          <Button variant="ghost" onClick={() => favoriteStore.set(addFavorite(favoriteStore.get(), removed))}>
-            Deshacer
-          </Button>
-        </p>
-      ) : null}
-    </div>
   );
 }
 
@@ -131,6 +111,9 @@ export function FavoriteList() {
   const { items } = useFavorites();
   const auth = useAuth();
   const updates = useUpdates(items);
+  // A heart is easy to hit by mistake: what was just taken out can come back, until the account changes (a shared computer).
+  const [removed, setRemoved] = useState<Favorite | null>(null);
+  useEffect(() => setRemoved(null), [auth.status]);
   // The server and the first render know no list: a skeleton, not "you have none".
   const ready = useSyncExternalStore(
     noChange,
@@ -148,10 +131,22 @@ export function FavoriteList() {
     );
   }
 
+  // From the list itself: `shown` has today's data over what was saved.
+  const remove = (id: string) => setRemoved(items.find((item) => item.id === id) ?? null);
+  const undone = removed && items.some((item) => item.id === removed.id);
   const shown = items.map((item) => freshen(item, updates[item.id]));
   return (
     <>
-      <Undo items={items} />
+      <div role="status">
+        {removed && !undone ? (
+          <p className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/60 py-1 pr-1 pl-4 text-sm">
+            <span className="min-w-0 truncate">Sacaste «{removed.name}».</span>
+            <Button variant="ghost" onClick={() => favoriteStore.set(addFavorite(favoriteStore.get(), removed))}>
+              Deshacer
+            </Button>
+          </p>
+        ) : null}
+      </div>
       {items.length === 0 ? (
         <div className="mb-10 rounded-2xl border border-dashed border-border bg-muted/40 px-5 py-10 text-center">
           <Heart className="mx-auto size-10 text-ember" aria-hidden="true" />
@@ -170,11 +165,11 @@ export function FavoriteList() {
         </div>
       ) : (
         <>
-          <Group id="comidas" title="Comidas" items={shown.filter((item) => item.kind !== 'lugar')} />
-          <Group id="restaurantes" title="Restaurantes" items={shown.filter((item) => item.kind === 'lugar')} />
+          <Group id="comidas" title="Comidas" items={shown.filter((item) => item.kind !== 'lugar')} onRemove={remove} />
+          <Group id="restaurantes" title="Restaurantes" items={shown.filter((item) => item.kind === 'lugar')} onRemove={remove} />
         </>
       )}
-      {auth.status === 'signed-in' && !auth.syncError ? null : (
+      {auth.status === 'signed-in' && !auth.syncError && !auth.favoritesError ? null : (
         <section aria-label="Tu cuenta" className="max-w-md rounded-2xl border border-border bg-card p-4">
           <AccountPanel />
         </section>

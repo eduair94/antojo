@@ -20,6 +20,7 @@ async function branchUpdate({ place, line }: FavoriteQuery): Promise<FavoriteUpd
 
 async function placeUpdate({ place, line }: FavoriteQuery): Promise<FavoriteUpdate> {
   const found = await readPlace(place.id);
+  if (found.closed === 'permanent') return { closed: true, order: {} };
   const order = orderChannels(placeDirectOrder(found));
   const product = line ? found.menu?.items.find((item) => item.id === line.id && item.currency === 'UYU') : undefined;
   return product ? { order, price: product.price, seenAt: product.seenAt } : { order };

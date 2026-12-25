@@ -109,7 +109,8 @@ export function OfferList({ hits, own, caption, startRank = 1, highlightFirst = 
               ) : null}
               <FavoriteButton
                 variant="photo"
-                className="absolute top-2 right-2 z-20 view-list:hidden"
+                // A phone's row has no room for it; the card does.
+                className="view-cards:absolute view-cards:top-2 view-cards:right-2 view-cards:z-20 view-list:order-last view-list:max-sm:hidden"
                 favorite={{
                   id: lineId(`app:${hit.vendor.id}`, hit.product.id),
                   kind: 'linea',

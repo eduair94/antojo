@@ -3,8 +3,8 @@ import { REFRESH_BATCH } from '@/lib/favorites';
 import { favoriteUpdates } from '@/lib/favorites-data';
 import { clientIp, createRateLimiter } from '@/lib/rate-limit';
 
-/** A full list is five batches; opening it a few times a minute is plenty. */
-const limiter = createRateLimiter({ limit: 20, windowMs: 60_000 });
+/** A full list is five batches, and the page asks once: past this it shows what was saved. */
+const limiter = createRateLimiter({ limit: 10, windowMs: 60_000 });
 
 /**
  * POST { items: [{ id, name }] } → { updates: { id: { price?, seenAt?, order } } }

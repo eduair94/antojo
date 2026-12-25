@@ -186,6 +186,8 @@ export interface FavoriteUpdate {
   price?: number;
   seenAt?: string;
   order?: OrderChannels;
+  /** Google Maps says it closed for good: nothing to order there. */
+  closed?: true;
 }
 
 /**
@@ -194,8 +196,9 @@ export interface FavoriteUpdate {
  * delivery app stays when the answer has none, because the read of a Google
  * Maps place does not look for it.
  */
-export function freshen(favorite: Favorite, update: FavoriteUpdate | undefined): Favorite {
+export function freshen(favorite: Favorite, update: FavoriteUpdate | undefined): Favorite & Pick<FavoriteUpdate, 'closed'> {
   if (!update) return favorite;
+  if (update.closed) return { ...favorite, closed: true, order: {} };
   const { app } = favorite.order;
   return { ...favorite, ...update, order: update.order ? { ...(app ? { app } : {}), ...update.order } : favorite.order };
 }

@@ -37,11 +37,18 @@ export function AccountPanel() {
           </div>
         </div>
         <p className="text-sm text-muted-foreground" role="status">
-          {auth.syncError ? 'No pudimos guardar tus direcciones y favoritos en tu cuenta. Siguen en este dispositivo.' : 'Tus direcciones y favoritos se guardan en tu cuenta.'}
+          {auth.syncError || auth.favoritesError
+            ? 'No pudimos guardar tus direcciones y favoritos en tu cuenta. Siguen en este dispositivo.'
+            : 'Tus direcciones y favoritos se guardan en tu cuenta.'}
         </p>
-        <Button variant="outline" className="w-full" onClick={() => void signOut()}>
+        {auth.unsaved ? (
+          <p role="alert" className="text-sm font-medium text-destructive">
+            Hay favoritos que no llegaron a tu cuenta. Si cerrás sesión ahora se pierden: probá de nuevo cuando tengas conexión.
+          </p>
+        ) : null}
+        <Button variant="outline" className="w-full" onClick={() => void signOut({ discard: auth.unsaved })}>
           <LogOut aria-hidden="true" />
-          Cerrar sesión
+          {auth.unsaved ? 'Cerrar sesión igual' : 'Cerrar sesión'}
         </Button>
       </div>
     );
