@@ -1,6 +1,8 @@
 import 'server-only';
 import { loadVendor } from '../branch-reads';
 import { fullMenu, overview, placeFacets, priceChanges, type Location } from '../catalog';
+import { loadChain, loadChainMenu } from '../chain-reads';
+import { CHAINS } from '../chains';
 import { cityKind, cityPlaces } from '../city-places';
 import { businessesWithVideos } from '../creators/list';
 import { attempt, comparableChanges, dishSummary } from '../data';
@@ -99,8 +101,8 @@ async function priceRows(slugs: readonly string[], location: Location): Promise<
 const CLASSICS = ['milanesa-napolitana', 'chivito-al-pan', 'pizza-muzzarella', 'hamburguesa'] as const;
 
 /** A board of prices, or the picture alone when none could be read. */
-function pricesOr(rows: BoardRow[], image: string): Visual {
-  return rows.length >= 2 ? { type: 'board', heading: 'Precio típico', rows, image } : { type: 'cutout', image };
+function pricesOr(rows: BoardRow[], image: string, heading = 'Precio típico'): Visual {
+  return rows.length >= 2 ? { type: 'board', heading, rows, image } : { type: 'cutout', image };
 }
 
 async function zoneCard(slug: string, kind: 'ciudad' | 'barrio'): Promise<Card | null> {
@@ -143,6 +145,28 @@ async function kindCard(ciudad: string, tipo: string): Promise<Card | null> {
     detail: `en ${city.name}`,
     figure: { value: count(total), label: total === 1 ? 'lugar' : 'lugares' },
     visual: pricesOr(await priceRows(kind.dishes, { city: ciudad }), KIND_IMAGES[kind.kind]),
+  };
+}
+
+async function chainCard(slug: string): Promise<Card | null> {
+  const found = await loadChain(slug);
+  if (!found || found.branches.length === 0) return null;
+  const { chain, branches } = found;
+  const menu = await loadChainMenu(branches);
+  const cities = new Set(branches.map((branch) => branch.city)).size;
+  return {
+    lead: 'Precios y locales',
+    title: chain.name,
+    detail: cities > 1 ? `en ${count(cities)} ciudades de Uruguay` : 'en Uruguay',
+    figure: { value: count(branches.length), label: branches.length === 1 ? 'local' : 'locales' },
+    visual: pricesOr(
+      (menu.ok ? menu.value.lines : [])
+        .filter((line) => line.name.length <= 28)
+        .slice(0, 4)
+        .map((line) => ({ label: line.name, value: line.range ? `desde ${price(line.range.lowest)}` : price(line.price) })),
+      CATEGORY_IMAGES[chain.category],
+      'En su carta',
+    ),
   };
 }
 
@@ -274,6 +298,14 @@ const PAGES: Record<string, () => Promise<Card> | Card> = {
       visual: { type: 'cutout', image: illustration('restaurantes') },
     };
   },
+  cadenas: () => ({
+    lead: 'Cuánto cobra cada una',
+    title: 'Cadenas de comida',
+    detail: `Precios y locales de ${CHAINS.slice(0, 3)
+      .map((chain) => chain.name)
+      .join(', ')} y más`,
+    visual: { type: 'cutout', image: dishImage('hamburguesa') },
+  }),
   subas: async () => {
     const found = await attempt(() => priceChanges({ kind: 'price', sort: 'newest', limit: 100 }));
     const changes = found.ok ? comparableChanges(found.value.items).filter((change) => change.changePct) : [];
@@ -376,6 +408,8 @@ export async function cardFor(segments: readonly string[]): Promise<Card | null>
       return zoneCard(slug, section);
     case 'restaurantes':
       return cityCard(slug);
+    case 'cadena':
+      return chainCard(slug);
     case 'local':
       return branchCard(slug);
     case 'restaurante':

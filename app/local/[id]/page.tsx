@@ -18,6 +18,7 @@ import { HOURS_ID, HowToOrder } from '@/components/vendor/how-to-order';
 import { MenuBrowser } from '@/components/vendor/menu-browser';
 import { branchReads, loadVendor } from '@/lib/branch-reads';
 import type { VendorDetail } from '@/lib/catalog';
+import { chainOf, chainPath } from '@/lib/chains';
 import { directOrder, phoneSearch } from '@/lib/contacts';
 import { creatorVideos } from '@/lib/creators';
 import { comparableChanges } from '@/lib/data';
@@ -90,6 +91,7 @@ export default async function VendorPage({ params }: { params: Params }) {
   // Google's hours only when the delivery app publishes none.
   const googleHours = hours.length ? [] : hoursRows(google?.openingHours);
   const telephone = order?.kind === 'direct' ? order.contact.phone : undefined;
+  const chain = chainOf(detail.name);
   const point = detail.lat != null && detail.lng != null ? { lat: detail.lat, lng: detail.lng } : null;
   const handover = appHandover(detail.deliveryMethods) ?? (google ? googleHandover(google.services) : null);
 
@@ -111,7 +113,14 @@ export default async function VendorPage({ params }: { params: Params }) {
 
   return (
     <>
-      <Breadcrumbs items={[{ name: 'Inicio', href: '/' }, ...(detail.city ? [{ name: cityName(detail.city), href: `/ciudad/${detail.city}` }] : []), { name, href: path }]} />
+      <Breadcrumbs
+        items={[
+          { name: 'Inicio', href: '/' },
+          // The chain's page has its other branches and what each one charges.
+          ...(chain ? [{ name: chain.name, href: chainPath(chain) }] : detail.city ? [{ name: cityName(detail.city), href: `/ciudad/${detail.city}` }] : []),
+          { name, href: path },
+        ]}
+      />
       <JsonLd
         data={{
           '@context': 'https://schema.org',

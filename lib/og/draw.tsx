@@ -37,6 +37,8 @@ const AIR = 16;
 const PLATE = { size: 540, rim: 18, x: 632, y: 45 };
 const LOGO = 132;
 const BOARD = { x: 660, y: 56, width: 484 };
+/** Letters of a row's label that fit beside its value on one line: "desde $1.645" leaves less than "$980". */
+const labelRoom = (value: string | undefined): number => (value ? Math.min(23, 29 - value.length) : 26);
 
 const root = process.cwd();
 const asset = (name: string) => readFile(join(root, 'assets', 'og', name));
@@ -195,8 +197,8 @@ function Board({ visual }: { visual: Extract<Visual, { type: 'board' }> }) {
               {row.mark}
             </div>
           ) : null}
-          <div style={{ display: 'flex', flexGrow: 1 }}>{clip(drawable(row.label), row.value ? 23 : 26)}</div>
-          {row.value ? <div style={{ display: 'flex', fontWeight: 800, color: COLOR.ember }}>{row.value}</div> : null}
+          <div style={{ display: 'flex', flexGrow: 1 }}>{clip(drawable(row.label), labelRoom(row.value))}</div>
+          {row.value ? <div style={{ display: 'flex', flexShrink: 0, whiteSpace: 'nowrap', fontWeight: 800, color: COLOR.ember }}>{row.value}</div> : null}
         </div>
       ))}
     </div>
