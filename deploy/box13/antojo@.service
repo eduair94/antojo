@@ -1,0 +1,38 @@
+# Antojo, the Next.js site behind antojate.uy (deploy/box13/README.md), in one of its two slots. The
+# instance is the slot's port: antojo@3422 or antojo@3423. One is live; the other runs only during a
+# deploy, when the gate starts the new release in it. /opt/antojo/slots/<port> points at the release's
+# standalone output. Only antojo-front reaches it (127.0.0.1).
+[Unit]
+Description=Antojo (Next.js, slot %i)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=antojo
+Group=antojo
+WorkingDirectory=/opt/antojo/slots/%i
+EnvironmentFile=/etc/antojo/production-%i.env
+EnvironmentFile=/etc/antojo/secrets-%i.env
+Environment=NODE_ENV=production PORT=%i HOSTNAME=127.0.0.1 NEXT_TELEMETRY_DISABLED=1
+ExecStart=/usr/local/bin/node server.js
+Restart=always
+RestartSec=3
+# The gate stops a slot once its requests are done; Next would still wait for idle connections.
+TimeoutStopSec=15
+# How Next ends when it is asked to stop.
+SuccessExitStatus=143
+MemoryMax=3G
+
+# ISR writes the pages it regenerates into the release; nothing else needs to be writable.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/opt/antojo
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+
+[Install]
+WantedBy=multi-user.target
