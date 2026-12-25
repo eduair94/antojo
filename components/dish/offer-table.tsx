@@ -384,6 +384,7 @@ export function OfferTable({
                 ? `${count(total)} ${noun}`
                 : `${count(results.length)} de ${count(total)} ${noun}`}
           {near && nearby.failed ? ' No pudimos traer todos los de tu zona: puede haber más.' : ''}
+          {near && !nearby.complete ? ' Son los más cercanos: puede haber más.' : ''}
         </p>
       </div>
 

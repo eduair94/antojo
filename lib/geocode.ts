@@ -2,7 +2,7 @@ import 'server-only';
 import { inUruguay } from './addresses';
 import { distanceMeters } from './contact-match';
 import { USER_AGENT } from './site';
-import { DEFAULT_CITY, matchingPlaces, rowPlace, streetQuery, type StreetQuery, type StreetRow } from './street-search';
+import { DEFAULT_CITY, inCityAsked, matchingPlaces, rowPlace, streetReadings, type StreetQuery, type StreetRow } from './street-search';
 
 /**
  * Street search and reverse lookup for delivery addresses: the State's
@@ -90,11 +90,15 @@ async function nominatim(path: string, params: Record<string, string>): Promise<
   return response.json();
 }
 
-async function ide(path: string, params: Record<string, string>): Promise<StreetRow[]> {
+const IDE_TIMEOUT = 5000;
+/** Corners take the State's service 3 to 7 s (2026-12-25); a door, 1 to 2 s. */
+const CORNER_TIMEOUT = 12_000;
+
+async function ide(path: string, params: Record<string, string>, timeout = IDE_TIMEOUT): Promise<StreetRow[]> {
   const response = await fetch(`${IDE}${path}?${new URLSearchParams(params)}`, {
     headers: { 'User-Agent': USER_AGENT },
     next: { revalidate: WEEK },
-    signal: AbortSignal.timeout(5000),
+    signal: AbortSignal.timeout(timeout),
   });
   if (!response.ok) throw new Error(`IDE ${response.status}`);
   const rows: unknown = await response.json();
@@ -107,22 +111,43 @@ export interface PlaceSearch {
   complete: boolean;
 }
 
-/** One service's answer; when it fails, the other one can still help. */
-async function asked(service: string, search: Promise<Place[]>): Promise<PlaceSearch> {
+/** One request's rows; null when it failed, so the others can still help. */
+async function asked<T>(service: string, search: Promise<T[]>): Promise<T[] | null> {
   try {
-    return { places: await search, complete: true };
+    return await search;
   } catch (error) {
     console.error(`[direcciones] ${service}:`, error instanceof Error ? error.message : error);
-    return { places: [], complete: false };
+    return null;
   }
 }
 
-/** The State's service; empty when it knows no such street. */
-async function officialPlaces(query: StreetQuery): Promise<Place[]> {
+function together(answers: readonly PlaceSearch[]): PlaceSearch {
+  return { places: uniquePlaces(answers.flatMap(({ places }) => places)).slice(0, 6), complete: answers.every(({ complete }) => complete) };
+}
+
+/** The State's service; nothing when it knows no such street. */
+async function officialPlaces(query: StreetQuery): Promise<PlaceSearch> {
+  const ask = (q: string) => asked('IDE', ide('/direcUnica', { q, limit: '8' }, query.corner ? CORNER_TIMEOUT : IDE_TIMEOUT));
+  // Read together: a street whose numbers do not get to the door only counts when no other does.
+  const read = (answers: Array<StreetRow[] | null>): PlaceSearch => ({
+    places: matchingPlaces(
+      answers.flatMap((rows) => rows ?? []),
+      query,
+    ),
+    complete: !answers.includes(null),
+  });
+  if (query.city) return read([await ask(`${query.street}, ${query.city}`)]);
   // Without a city, Montevideo comes first and the rest of the country after it.
-  const asks = query.city ? [`${query.street}, ${query.city}`] : [`${query.street}, ${DEFAULT_CITY}`, query.street];
-  const answers = await Promise.all(asks.map((q) => ide('/direcUnica', { q, limit: '8' })));
-  return matchingPlaces(answers.flat(), query);
+  const [capital, country] = [ask(`${query.street}, ${DEFAULT_CITY}`), ask(query.street)];
+  const first = read([await capital]);
+  // A corner found is the corner: the slow search of the whole country adds nothing.
+  if (query.corner && first.places.length > 0) return first;
+  return read([await capital, await country]);
+}
+
+async function openStreetMap(query: string): Promise<PlaceSearch> {
+  const places = await asked('Nominatim', mapPlaces(query));
+  return { places: places ?? [], complete: places != null };
 }
 
 async function mapPlaces(query: string): Promise<Place[]> {
@@ -132,21 +157,23 @@ async function mapPlaces(query: string): Promise<Place[]> {
     .map((place) => withHouseNumber(place, query));
 }
 
-/** `cities`: names of cities, so one at the end of the line is read as such. Throws when nothing was found and a service did not answer. */
+/** `cities`: names of cities, so one at the end of the line is read as such. Throws when a service did not answer and nothing sure was found. */
 export async function searchPlaces(query: string, cities: readonly string[] = []): Promise<PlaceSearch> {
-  const read = streetQuery(query, cities);
-  const answers: PlaceSearch[] = [];
+  const readings = streetReadings(query, cities);
+  const [read] = readings;
+  let found: PlaceSearch;
   if (!read.door && !read.corner) {
     // A bare name is a barrio before it is a street: "Pocitos" is also a street of Punta del Este.
-    answers.push(...(await Promise.all([asked('Nominatim', mapPlaces(query)), asked('IDE', officialPlaces(read))])));
+    found = together(await Promise.all([openStreetMap(query), officialPlaces(read)]));
   } else {
-    answers.push(await asked('IDE', officialPlaces(read)));
-    if (answers[0].places.length === 0) answers.push(await asked('Nominatim', mapPlaces(query)));
+    const official = await Promise.all(readings.map(officialPlaces));
+    found = official.find(({ places }) => places.length > 0) ?? together(official);
+    if (found.places.length === 0) found = together([found, await openStreetMap(query)]);
+    // Without the State's answer, the same street of another town would look like the only one there is.
+    if (!found.complete) found.places = found.places.filter((place) => readings.some((reading) => inCityAsked(place, reading)));
   }
-  const places = uniquePlaces(answers.flatMap((answer) => answer.places)).slice(0, 6);
-  const complete = answers.every((answer) => answer.complete);
-  if (places.length === 0 && !complete) throw new Error('An address service did not answer');
-  return { places, complete };
+  if (found.places.length === 0 && !found.complete) throw new Error('An address service did not answer');
+  return found;
 }
 
 /** Further than this, the nearest door the State knows is not where the visitor is. */

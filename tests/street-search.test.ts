@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { matchingPlaces, rowPlace, streetQuery, type StreetRow } from '@/lib/street-search';
+import { matchingPlaces, rowPlace, streetQuery, streetReadings, type StreetRow } from '@/lib/street-search';
 
-const CITIES = ['Montevideo', 'Salto', 'Las Piedras', 'Punta del Este', 'Rivera'];
+const CITIES = ['Montevideo', 'Salto', 'Las Piedras', 'Punta del Este', 'Rivera', 'Canelones', 'Maldonado', 'Florida', 'Artigas', 'Treinta y Tres'];
 
 const door = (nomVia: string, portalNumber: number, localidad = 'MONTEVIDEO', departamento = localidad, lat = -34.89, lng = -56.16): StreetRow => ({
   type: 'CALLEyPORTAL',
@@ -42,6 +42,53 @@ describe('streetQuery', () => {
   });
 });
 
+describe('streets of Montevideo named after a city', () => {
+  it('keeps the corner', () => {
+    for (const [typed, street] of [
+      ['Soca y Rivera', 'Soca esquina Rivera'],
+      ['Ejido y Canelones', 'Ejido esquina Canelones'],
+      ['Yaguarón esq. Maldonado', 'Yaguarón esquina Maldonado'],
+      ['Sarandi y Treinta y Tres', 'Sarandi esquina Treinta y Tres'],
+      ['Batlle y Ordóñez y Rivera', 'Batlle y Ordóñez esquina Rivera'],
+      ['Rivera e Ibicuy', 'Rivera esquina Ibicuy'],
+    ])
+      expect(streetReadings(typed, CITIES)).toEqual([{ street, city: null, door: null, corner: true }]);
+  });
+
+  it('reads a corner that may also close with a city both ways, the street first', () => {
+    expect(streetReadings('Soca y Fructuoso Rivera', CITIES).map(({ street, city }) => [street, city])).toEqual([
+      ['Soca esquina Fructuoso Rivera', null],
+      ['Soca esquina Fructuoso', 'Rivera'],
+    ]);
+  });
+
+  it('does not take the name of the street for the city', () => {
+    for (const typed of ['Bulevar Artigas', 'Avenida Rivera', 'Fructuoso Rivera']) expect(streetReadings(typed, CITIES)).toMatchObject([{ street: typed, city: null }]);
+    expect(streetQuery('Avenida Italia 4500 esquina Rivera', CITIES)).toMatchObject({ street: 'Avenida Italia 4500', city: null, door: 4500 });
+  });
+});
+
+it('asks for a corner the way the service answers fast: no "avenida", and a street that starts with a number second', () => {
+  expect(streetQuery('Av. Rivera y Arocena')).toMatchObject({ street: 'Rivera esquina Arocena', corner: true });
+  expect(streetQuery('18 de Julio y Río Branco')).toMatchObject({ street: 'Río Branco esquina 18 de Julio', corner: true });
+});
+
+describe('everyday ways to write the door', () => {
+  it('reads them all as the same address', () => {
+    for (const typed of [
+      '8 de octubre nro 2700',
+      '8 de octubre nro. 2700',
+      '8 de octubre n° 2700',
+      '8 de octubre #2700',
+      '8 de octubre 2700/302',
+      '8 de octubre 2700 esquina Garibaldi',
+    ])
+      expect(streetQuery(typed)).toMatchObject({ street: '8 de octubre 2700', door: 2700, corner: false });
+    expect(streetQuery('Br. Artigas 1454')).toMatchObject({ street: 'Bulevar Artigas 1454', door: 1454 });
+    for (const typed of ['Calle 20 / 27', 'Calle 20 y 27', 'Calle 20 esq. 27']) expect(streetQuery(typed)).toMatchObject({ street: 'Calle 20 esquina 27', corner: true });
+  });
+});
+
 describe('matchingPlaces', () => {
   // What the service answered on 2026-12-25 for "8 de octubre 2700, Montevideo" and for the whole country.
   const october = [
@@ -64,6 +111,12 @@ describe('matchingPlaces', () => {
     expect(matchingPlaces([door('BULEVAR ESPAÑA', 2499), door('ESPADAÑA', 5616)], streetQuery('Bv España 2500')).map((place) => place.line)).toEqual(['Bulevar España 2500']);
   });
 
+  it('reads an initial as the name it stands for, so the avenue of Montevideo is not lost to another town', () => {
+    const rows = [door('AVENIDA DOCTOR LUIS ALBERTO DE HERRERA', 1248), door('JUAN DE HERRERA', 1248), door('LUIS A. DE HERRERA', 1248, 'TRINIDAD', 'FLORES', -33.52, -56.9)];
+    for (const typed of ['Luis A. de Herrera 1248', 'L. A. de Herrera 1248'])
+      expect(matchingPlaces(rows, streetQuery(typed)).map(({ line }) => line)).toEqual(['Avenida Doctor Luis Alberto de Herrera 1248', 'Luis A. de Herrera 1248']);
+  });
+
   it('shows the number the street has when none is near the one asked for', () => {
     expect(matchingPlaces([door('26 DE MARZO', 1099)], streetQuery('26 de marzo 9000')).map((place) => place.line)).toEqual(['26 de Marzo 1099']);
   });
@@ -81,6 +134,13 @@ describe('matchingPlaces', () => {
     };
     expect(matchingPlaces([corner], streetQuery('Ellauri y 21 de setiembre'))[0]).toMatchObject({ line: 'Jose Ellauri esq. 21 de Setiembre', area: 'Montevideo' });
     expect(rowPlace(door('AVENIDA ARTIGAS', 552, 'LAS PIEDRAS', 'CANELONES'))).toMatchObject({ line: 'Avenida Artigas 552', area: 'Las Piedras, Canelones' });
+  });
+
+  it('trusts a corner found by the old name of one of its streets', () => {
+    const row: StreetRow = { ...door('DOCTOR AQUILES R. LANZA', 0), type: 'ESQUINA', address: 'DOCTOR AQUILES R. LANZA ESQ MALDONADO, MONTEVIDEO, MONTEVIDEO' };
+    expect(matchingPlaces([row], streetQuery('Yaguarón y Maldonado'))).toMatchObject([{ line: 'Doctor Aquiles R. Lanza esq. Maldonado' }]);
+    expect(matchingPlaces([row], streetQuery('Ejido y Colonia'))).toEqual([]);
+    expect(matchingPlaces([row], streetQuery('Yaguarón y Maldonado Salto'))).toEqual([]);
   });
 
   it('never answers a point of interest, a place without a point or one out of the country', () => {

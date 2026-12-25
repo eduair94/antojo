@@ -30,9 +30,10 @@ export default function PrivacyPage() {
           <p>
             Las direcciones de entrega que agregás, tus favoritos y tus búsquedas recientes se guardan en este navegador (almacenamiento local). No salen de tu equipo salvo que
             inicies sesión, con estas excepciones: al abrir tus favoritos le preguntamos a nuestro servidor el precio y los contactos de hoy de esos locales y platos, sin decirle
-            quién sos y sin guardar la lista. Si pusiste tu dirección, para buscar qué locales te quedan cerca le mandamos sólo el punto del mapa, redondeado a unos 100 metros, sin
-            la calle ni quién sos. Para ubicar una calle, tu búsqueda pasa por el servicio de direcciones del Estado (IDE Uruguay) o por OpenStreetMap, también sin decirles quién
-            sos. Si usás «usar mi ubicación», las coordenadas se usan para ordenar los locales por distancia y se borran de toda dirección que se mide.
+            quién sos y sin guardar la lista. Si pusiste tu dirección, para buscar qué locales te quedan cerca le mandamos sólo el punto del mapa, redondeado (a unos 100 metros en
+            la página de un plato, a unos 10 en el buscador), sin la calle ni quién sos. Para ubicar una calle, tu búsqueda pasa por el servicio de direcciones del Estado (IDE
+            Uruguay) o por OpenStreetMap, también sin decirles quién sos. Si tocás «Usar mi ubicación» o movés el punto en el mapa, esos servicios reciben el punto exacto para
+            decirnos qué calle es. Las coordenadas se borran de toda dirección web que se mide.
           </p>
         </section>
 

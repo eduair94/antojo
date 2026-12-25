@@ -30,7 +30,12 @@ export function AddressButton({ variant = 'chip', className, openVia }: { varian
         <span className="min-w-0 truncate">
           <span className="text-muted-foreground">Enviar a </span>
           <span className="font-semibold">{selected.label}</span>
-          {variant === 'bar' ? <span className="text-muted-foreground"> · {selected.line}</span> : null}
+          {variant === 'bar' ? (
+            <span className="text-muted-foreground" data-clarity-mask="true">
+              {' '}
+              · {selected.line}
+            </span>
+          ) : null}
         </span>
       ) : (
         <span className="truncate font-medium">Poné tu dirección</span>

@@ -4,12 +4,19 @@ import { useEffect, useState } from 'react';
 import type { OfferRow } from './offer-table';
 
 /** Answers of this visit, by dish and point: going back to a dish does not ask again. */
-const known = new Map<string, OfferRow[]>();
+const known = new Map<string, NearAnswer>();
+
+interface NearAnswer {
+  rows: OfferRow[];
+  complete: boolean;
+}
 
 export interface NearRows {
   /** Null while they are read and when the read failed. */
   rows: OfferRow[] | null;
   failed: boolean;
+  /** False when more places sell it there than were read (the nearest ones are here). */
+  complete: boolean;
 }
 
 /**
@@ -29,7 +36,7 @@ export function useNearRows(slug: string, point: { lat: number; lng: number } | 
     fetch(`/api/cerca?${new URLSearchParams({ plato, lat, lng })}`, { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error(String(response.status));
-        known.set(key, ((await response.json()) as { rows: OfferRow[] }).rows);
+        known.set(key, (await response.json()) as NearAnswer);
         setLoaded(key);
       })
       .catch(() => {
@@ -38,5 +45,6 @@ export function useNearRows(slug: string, point: { lat: number; lng: number } | 
     return () => controller.abort();
   }, [key]);
 
-  return { rows: (key && known.get(key)) || null, failed: key != null && failedKey === key };
+  const answer = key ? known.get(key) : undefined;
+  return { rows: answer?.rows ?? null, complete: answer?.complete ?? true, failed: key != null && failedKey === key };
 }

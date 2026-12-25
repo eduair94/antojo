@@ -90,6 +90,7 @@ export function AddressDialog({
       <DialogContent
         showCloseButton={false}
         // One column that never grows past the dialog: a long street truncates instead of pushing the buttons off a phone.
+        data-clarity-mask="true"
         className="max-h-[90dvh] grid-cols-[minmax(0,1fr)] gap-5 overflow-y-auto p-5 sm:max-w-md"
         onEscapeKeyDown={(event) => {
           // Escape while editing leaves the address as it was and goes back to the list.
@@ -230,8 +231,24 @@ function changedParts(before: Address, after: Address): 'name' | 'place' | 'both
 function usePlaceLookup(onLocated: (place: Place) => void) {
   const [results, setResults] = useState<Place[] | null>(null);
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
+  // Only the last thing asked counts, and nothing once the form is gone: a permission granted late must not save an address.
+  const turn = useRef(0);
+  useEffect(
+    () => () => {
+      turn.current += 1;
+    },
+    [],
+  );
+
+  /** Forgets what was found and what is still being looked for. */
+  function reset() {
+    turn.current += 1;
+    setResults(null);
+    setStatus({ kind: 'idle' });
+  }
 
   async function search(query: string) {
+    const mine = ++turn.current;
     const q = query.trim();
     if (q.length < 3) {
       setStatus({ kind: 'error', text: 'Escribí tu calle y número.' });
@@ -241,14 +258,16 @@ function usePlaceLookup(onLocated: (place: Place) => void) {
     setStatus({ kind: 'busy', text: 'Buscando la dirección…' });
     try {
       const places = await lookup(new URLSearchParams({ q }).toString());
+      if (turn.current !== mine) return;
       setResults(places);
       setStatus(places.length ? { kind: 'idle' } : { kind: 'error', text: 'No la encontramos. Probá con calle y número, una esquina o tu barrio.' });
     } catch (error) {
-      setStatus({ kind: 'error', text: (error as Error).message });
+      if (turn.current === mine) setStatus({ kind: 'error', text: (error as Error).message });
     }
   }
 
   function locate() {
+    const mine = ++turn.current;
     if (!('geolocation' in navigator)) {
       setStatus({ kind: 'error', text: 'Tu navegador no comparte la ubicación. Escribí tu calle y número.' });
       return;
@@ -257,21 +276,25 @@ function usePlaceLookup(onLocated: (place: Place) => void) {
     setStatus({ kind: 'busy', text: 'Buscando tu ubicación. Si te pregunta, tocá «Permitir».' });
     navigator.geolocation.getCurrentPosition(
       async ({ coords: { latitude: lat, longitude: lng, accuracy } }) => {
+        if (turn.current !== mine) return;
         if (!inUruguay(lat, lng) || accuracy > ROUGH_METERS) {
           setStatus({ kind: 'error', text: 'Tu ubicación no salió exacta. Escribí tu calle y número.' });
           return;
         }
         // The point is what counts: without a street name it is still where the visitor is.
         const [found] = await lookup(new URLSearchParams({ lat: lat.toFixed(5), lng: lng.toFixed(5) }).toString()).catch(() => []);
+        if (turn.current !== mine) return;
         setStatus({ kind: 'idle' });
         onLocated({ ...(found ?? { line: 'Mi ubicación' }), lat, lng });
       },
-      () => setStatus({ kind: 'error', text: 'No pudimos usar tu ubicación. Escribí tu calle y número.' }),
+      () => {
+        if (turn.current === mine) setStatus({ kind: 'error', text: 'No pudimos usar tu ubicación. Escribí tu calle y número.' });
+      },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
     );
   }
 
-  return { results, setResults, status, setStatus, busy: status.kind === 'busy', search, locate };
+  return { results, setResults, status, setStatus, reset, busy: status.kind === 'busy', search, locate };
 }
 
 function StatusLine({ status }: { status: Status }) {
@@ -313,7 +336,7 @@ const SOURCES = <p className="text-xs text-muted-foreground">Direcciones: IDE Ur
 function AddForm({ onFound, onCancel }: { onFound: (place: Place, method: Method) => void; onCancel?: () => void }) {
   const id = useId();
   const [query, setQuery] = useState('');
-  const { results, setResults, status, setStatus, busy, search, locate } = usePlaceLookup((place) => onFound(place, 'location'));
+  const { results, status, reset, busy, search, locate } = usePlaceLookup((place) => onFound(place, 'location'));
 
   return (
     <div className="space-y-4">
@@ -340,9 +363,8 @@ function AddForm({ onFound, onCancel }: { onFound: (place: Place, method: Method
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
-              // What was found is for what was written before.
-              setResults(null);
-              if (status.kind === 'error') setStatus({ kind: 'idle' });
+              // What was found, or is on its way, is for what was written before.
+              reset();
             }}
             placeholder="Ej.: 8 de Octubre 2700"
             autoComplete="street-address"
