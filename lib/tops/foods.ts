@@ -65,8 +65,16 @@ export const TOP_FOODS: readonly TopFood[] = [
     name: 'Limonada con jengibre',
     title: 'Las mejores limonadas con jengibre',
     categories: ['bebidas'],
-    carta: { one: 'limonada con jengibre', dishes: ['limonada-con-jengibre', 'limonada-con-menta-y-jengibre'] },
+    carta: { one: 'limonada con jengibre', dishes: ['limonada-con-jengibre'] },
     dedicated: true,
+  },
+  {
+    food: 'limonada-con-menta-y-jengibre',
+    slug: 'limonada-con-menta-y-jengibre',
+    name: 'Limonada con menta y jengibre',
+    title: 'Las mejores limonadas con menta y jengibre',
+    categories: ['bebidas'],
+    carta: { one: 'limonada con menta y jengibre', dishes: ['limonada-con-menta-y-jengibre'] },
   },
   {
     food: 'frosting',

@@ -80232,6 +80232,1395 @@
     "places": 123,
     "reviews": 70241
    }
+  },
+  {
+   "food": "limonada-con-menta-y-jengibre",
+   "people": 0,
+   "opinions": 0,
+   "threads": 0,
+   "from": "2026-12-25",
+   "to": "2026-12-25",
+   "entries": [
+    {
+     "slug": "saint-germain",
+     "name": "Saint Germain",
+     "kind": "local",
+     "tier": "S",
+     "index": 49,
+     "people": 0,
+     "inFavour": 0,
+     "against": 0,
+     "favourite": 0,
+     "sources": {},
+     "products": [],
+     "why": null,
+     "links": [],
+     "href": "/restaurante/saint-germain-4620049897418341009",
+     "placeIds": [
+      "4620049897418341009"
+     ],
+     "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.92406,
+       "lng": -56.15933,
+       "href": "/restaurante/saint-germain-4620049897418341009",
+       "delivers": null
+      }
+     ],
+     "cities": [
+      "Montevideo"
+     ],
+     "logo": "https://pedidosya.dhmedia.io/image/pedidosya/restaurants/9a4acae9-8180-4bfa-af27-08dfde0a2c15.jpg",
+     "google": {
+      "rating": 4.8,
+      "count": 3201
+     },
+     "reviews": {
+      "rating": 4.8,
+      "count": 6213
+     },
+     "menu": {
+      "versions": 1,
+      "popular": false
+     }
+    },
+    {
+     "slug": "contigo-sueno",
+     "name": "Contigo Sueño",
+     "kind": "local",
+     "tier": "A",
+     "index": 41,
+     "people": 0,
+     "inFavour": 0,
+     "against": 0,
+     "favourite": 0,
+     "sources": {},
+     "products": [],
+     "why": null,
+     "links": [],
+     "href": "/restaurante/contigo-sueno-12379476850361576467",
+     "placeIds": [
+      "12379476850361576467"
+     ],
+     "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.8845,
+       "lng": -56.07831,
+       "href": "/restaurante/contigo-sueno-12379476850361576467",
+       "delivers": null
+      }
+     ],
+     "cities": [
+      "Montevideo"
+     ],
+     "logo": null,
+     "google": {
+      "rating": 4.8,
+      "count": 641
+     },
+     "reviews": {
+      "rating": 4.8,
+      "count": 641
+     },
+     "menu": {
+      "versions": 1,
+      "popular": false
+     }
+    },
+    {
+     "slug": "rudy-burgers",
+     "name": "Rudy Burgers",
+     "kind": "local",
+     "tier": "A",
+     "index": 39,
+     "people": 0,
+     "inFavour": 0,
+     "against": 0,
+     "favourite": 0,
+     "sources": {},
+     "products": [],
+     "why": null,
+     "links": [],
+     "href": "/restaurante/rudy-burgers-9523161136660212692",
+     "placeIds": [
+      "9523161136660212692",
+      "6074354859462615981",
+      "5701472669609645283"
+     ],
+     "vendorIds": [
+      "656075",
+      "630355",
+      "343691"
+     ],
+     "points": [
+      {
+       "lat": -34.83988,
+       "lng": -55.99166,
+       "href": "/local/656075",
+       "delivers": true
+      },
+      {
+       "lat": -34.85833,
+       "lng": -56.19658,
+       "href": "/local/630355",
+       "delivers": true
+      },
+      {
+       "lat": -34.887,
+       "lng": -56.0595,
+       "href": "/local/343691",
+       "delivers": true
+      }
+     ],
+     "cities": [
+      "Montevideo",
+      "Canelones"
+     ],
+     "logo": "https://pedidosya.dhmedia.io/image/pedidosya/restaurants/24561c5d-d477-4a28-9671-d91ca8c35b98.jpg",
+     "google": {
+      "rating": 4.5,
+      "count": 3178
+     },
+     "reviews": {
+      "rating": 4.6,
+      "count": 6840
+     },
+     "menu": {
+      "versions": 1,
+      "popular": false
+     }
+    },
+    {
+     "slug": "la-sede-masa-madre",
+     "name": "La Sede Masa Madre",
+     "kind": "local",
+     "tier": "A",
+     "index": 39,
+     "people": 0,
+     "inFavour": 0,
+     "against": 0,
+     "favourite": 0,
+     "sources": {},
+     "products": [],
+     "why": null,
+     "links": [],
+     "href": "/restaurante/la-sede-masa-madre-9121465581370482212",
+     "placeIds": [
+      "9121465581370482212"
+     ],
+     "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.77093,
+       "lng": -55.81617,
+       "href": "/restaurante/la-sede-masa-madre-9121465581370482212",
+       "delivers": null
+      }
+     ],
+     "cities": [
+      "Marindia"
+     ],
+     "logo": null,
+     "google": {
+      "rating": 4.8,
+      "count": 231
+     },
+     "reviews": {
+      "rating": 4.8,
+      "count": 231
+     },
+     "menu": {
+      "versions": 2,
+      "popular": false
+     }
+    },
+    {
+     "slug": "spazio-moka",
+     "name": "Spazio Moka",
+     "kind": "local",
+     "tier": "A",
+     "index": 38,
+     "people": 0,
+     "inFavour": 0,
+     "against": 0,
+     "favourite": 0,
+     "sources": {},
+     "products": [],
+     "why": null,
+     "links": [],
+     "href": "/restaurante/spazio-moka-4154312747428591595",
+     "placeIds": [
+      "4154312747428591595"
+     ],
+     "vendorIds": [
+      "147305"
+     ],
+     "points": [
+      {
+       "lat": -34.9125,
+       "lng": -56.1535,
+       "href": "/local/147305",
+       "delivers": true
+      }
+     ],
+     "cities": [
+      "Montevideo"
+     ],
+     "logo": "https://pedidosya.dhmedia.io/image/pedidosya/restaurants/spaziomoka.jpeg?quality=90",
+     "google": {
+      "rating": 4.7,
+      "count": 552
+     },
+     "reviews": {
+      "rating": 4.7,
+      "count": 759
+     },
+     "menu": {
+      "versions": 1,
+      "popular": false
+     }
+    },
+    {
+     "slug": "tamos-de-acuerdo",
+     "name": "Tamos de acuerdo",
+     "kind": "local",
+     "tier": "A",
+     "index": 38,
+     "people": 0,
+     "inFavour": 0,
+     "against": 0,
+     "favourite": 0,
+     "sources": {},
+     "products": [],
+     "why": null,
+     "links": [],
+     "href": "/restaurante/tamos-de-acuerdo-1228213462972899118",
+     "placeIds": [
+      "1228213462972899118"
+     ],
+     "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.9607,
+       "lng": -54.9423,
+       "href": "/restaurante/tamos-de-acuerdo-1228213462972899118",
+       "delivers": null
+      }
+     ],
+     "cities": [
+      "Punta del Este"
+     ],
+     "logo": null,
+     "google": {
+      "rating": 4.8,
+      "count": 391
+     },
+     "reviews": {
+      "rating": 4.8,
+      "count": 391
+     },
+     "menu": {
+      "versions": 1,
+      "popular": false
+     }
+    },
+    {
+     "slug": "cardamomo-restaurant-punta-del-diablo",
+     "name": "Cardamomo Restaurant Punta del Diablo",
+     "kind": "local",
+     "tier": "A",
+     "index": 36,
+     "people": 0,
+     "inFavour": 0,
+     "against": 0,
+     "favourite": 0,
+     "sources": {},
+     "products": [],
+     "why": null,
+     "links": [],
+     "href": "/restaurante/cardamomo-restaurant-punta-del-diablo-17697732437566643062",
+     "placeIds": [
+      "17697732437566643062"
+     ],
+     "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.03366,
+       "lng": -53.54872,
+       "href": "/restaurante/cardamomo-restaurant-punta-del-diablo-17697732437566643062",
+       "delivers": null
+      }
+     ],
+     "cities": [
+      "Punta del Diablo"
+     ],
+     "logo": null,
+     "google": {
+      "rating": 4.7,
+      "count": 548
+     },
+     "reviews": {
+      "rating": 4.7,
+      "count": 548
+     },
+     "menu": {
+      "versions": 1,
+      "popular": false
+     }
+    },
+    {
+     "slug": "americo-cafe",
+     "name": "Americo Cafe",
+     "kind": "local",
+     "tier": "A",
+     "index": 36,
+     "people": 0,
+     "inFavour": 0,
+     "against": 0,
+     "favourite": 0,
+     "sources": {},
+     "products": [],
+     "why": null,
+     "links": [],
+     "href": "/restaurante/americo-cafe-5455253828078888702",
+     "placeIds": [
+      "5455253828078888702"
+     ],
+     "vendorIds": [
+      "515912"
+     ],
+     "points": [
+      {
+       "lat": -34.91854,
+       "lng": -56.15909,
+       "href": "/local/515912",
+       "delivers": true
+      }
+     ],
+     "cities": [
+      "Montevideo"
+     ],
+     "logo": "https://pedidosya.dhmedia.io/image/pedidosya/restaurants/live-515912-0eb3b.jpeg",
+     "google": {
+      "rating": 4.8,
+      "count": 150
+     },
+     "reviews": {
+      "rating": 4.8,
+      "count": 150
+     },
+     "menu": {
+      "versions": 2,
+      "popular": false
+     }
+    },
+    {
+     "slug": "avo-punta",
+     "name": "Avo Punta",
+     "kind": "local",
+     "tier": "B",
+     "index": 34,
+     "people": 0,
+     "inFavour": 0,
+     "against": 0,
+     "favourite": 0,
+     "sources": {},
+     "products": [],
+     "why": null,
+     "links": [],
+     "href": "/restaurante/avo-punta-5552995954945192595",
+     "placeIds": [
+      "5552995954945192595"
+     ],
+     "vendorIds": [
+      "387419"
+     ],
+     "points": [
+      {
+       "lat": -34.95476,
+       "lng": -54.93803,
+       "href": "/local/387419",
+       "delivers": true
+      }
+     ],
+     "cities": [
+      "Punta del Este"
+     ],
+     "logo": "https://pedidosya.dhmedia.io/image/pedidosya/restaurants/live-387419-cb638.jpeg",
+     "google": {
+      "rating": 4.6,
+      "count": 864
+     },
+     "reviews": {
+      "rating": 4.6,
+      "count": 864
+     },
+     "menu": {
+      "versions": 1,
+      "popular": false
+     }
+    },
+    {
+     "slug": "dulce-avellana",
+     "name": "Dulce Avellana",
+     "kind": "local",
+     "tier": "B",
+     "index": 34,
+     "people": 0,
+     "inFavour": 0,
+     "against": 0,
+     "favourite": 0,
+     "sources": {},
+     "products": [],
+     "why": null,
+     "links": [],
+     "href": "/restaurante/cafeteria-dulce-avellana-8324548908217483066",
+     "placeIds": [
+      "8324548908217483066"
+     ],
+     "vendorIds": [
+      "502133"
+     ],
+     "points": [
+      {
+       "lat": -34.72736,
+       "lng": -56.21481,
+       "href": "/local/502133",
+       "delivers": true
+      }
+     ],
+     "cities": [
+      "Las Piedras"
+     ],
+     "logo": "https://pedidosya.dhmedia.io/image/pedidosya/restaurants/live-502133-fb372.jpeg",
+     "google": {
+      "rating": 4.6,
+      "count": 799
+     },
+     "reviews": {
+      "rating": 4.6,
+      "count": 799
+     },
+     "menu": {
+      "versions": 1,
+      "popular": false
+     }
+    },
+    {
+     "slug": "restaurante-bon-appetit",
+     "name": "Restaurante Bon Appetit",
+     "kind": "local",
+     "tier": "B",
+     "index": 33,
+     "people": 0,
+     "inFavour": 0,
+     "against": 0,
+     "favourite": 0,
+     "sources": {},
+     "products": [],
+     "why": null,
+     "links": [],
+     "href": "/restaurante/restaurante-bon-appetit-3365264501056160911",
+     "placeIds": [
+      "3365264501056160911"
+     ],
+     "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.72512,
+       "lng": -56.2188,
+       "href": "/restaurante/restaurante-bon-appetit-3365264501056160911",
+       "delivers": null
+      }
+     ],
+     "cities": [
+      "Las Piedras"
+     ],
+     "logo": null,
+     "google": {
+      "rating": 4.6,
+      "count": 723
+     },
+     "reviews": {
+      "rating": 4.6,
+      "count": 723
+     },
+     "menu": {
+      "versions": 1,
+      "popular": false
+     }
+    },
+    {
+     "slug": "olegaria",
+     "name": "Olegaria",
+     "kind": "local",
+     "tier": "B",
+     "index": 33,
+     "people": 0,
+     "inFavour": 0,
+     "against": 0,
+     "favourite": 0,
+     "sources": {},
+     "products": [],
+     "why": null,
+     "links": [],
+     "href": "/restaurante/olegaria-cafe-18287997937191464127",
+     "placeIds": [
+      "18287997937191464127"
+     ],
+     "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.91654,
+       "lng": -56.16343,
+       "href": "/restaurante/olegaria-cafe-18287997937191464127",
+       "delivers": null
+      }
+     ],
+     "cities": [
+      "Montevideo"
+     ],
+     "logo": "https://pedidosya.dhmedia.io/image/pedidosya/restaurants/e1e743e5-3f2a-4fe7-8007-82f487c4ecfa.jpeg",
+     "google": {
+      "rating": 4.8,
+      "count": 201
+     },
+     "reviews": {
+      "rating": 4.8,
+      "count": 201
+     },
+     "menu": {
+      "versions": 1,
+      "popular": false
+     }
+    },
+    {
+     "slug": "sundari-cafe",
+     "name": "Sundari Cafe",
+     "kind": "local",
+     "tier": "B",
+     "index": 32,
+     "people": 0,
+     "inFavour": 0,
+     "against": 0,
+     "favourite": 0,
+     "sources": {},
+     "products": [],
+     "why": null,
+     "links": [],
+     "href": "/restaurante/sundari-cafe-9584130044474889307",
+     "placeIds": [
+      "9584130044474889307"
+     ],
+     "vendorIds": [
+      "465185"
+     ],
+     "points": [
+      {
+       "lat": -34.80391,
+       "lng": -55.90985,
+       "href": "/local/465185",
+       "delivers": true
+      }
+     ],
+     "cities": [
+      "Ciudad de la Costa"
+     ],
+     "logo": "https://pedidosya.dhmedia.io/image/pedidosya/restaurants/sundari-cafe-10f6ed1a-b3ed-4ee3-8d2d-1ea59806b169.jpg",
+     "google": {
+      "rating": 4.6,
+      "count": 546
+     },
+     "reviews": {
+      "rating": 4.6,
+      "count": 546
+     },
+     "menu": {
+      "versions": 1,
+      "popular": false
+     }
+    },
+    {
+     "slug": "gallardia-cafe",
+     "name": "Gallardía Café",
+     "kind": "local",
+     "tier": "B",
+     "index": 32,
+     "people": 0,
+     "inFavour": 0,
+     "against": 0,
+     "favourite": 0,
+     "sources": {},
+     "products": [],
+     "why": null,
+     "links": [],
+     "href": "/restaurante/gallardia-cafe-7628778646069546308",
+     "placeIds": [
+      "7628778646069546308"
+     ],
+     "vendorIds": [
+      "551086"
+     ],
+     "points": [
+      {
+       "lat": -34.88966,
+       "lng": -56.17913,
+       "href": "/local/551086",
+       "delivers": true
+      }
+     ],
+     "cities": [
+      "Montevideo"
+     ],
+     "logo": "https://pedidosya.dhmedia.io/image/pedidosya/restaurants/live-551086-98b8d.jpeg",
+     "google": {
+      "rating": 4.7,
+      "count": 253
+     },
+     "reviews": {
+      "rating": 4.7,
+      "count": 253
+     },
+     "menu": {
+      "versions": 1,
+      "popular": false
+     }
+    },
+    {
+     "slug": "casa-vilaro",
+     "name": "Casa Vilaró",
+     "kind": "local",
+     "tier": "B",
+     "index": 30,
+     "people": 0,
+     "inFavour": 0,
+     "against": 0,
+     "favourite": 0,
+     "sources": {},
+     "products": [],
+     "why": null,
+     "links": [],
+     "href": "/restaurante/casa-vilaro-7099848161036176427",
+     "placeIds": [
+      "7099848161036176427"
+     ],
+     "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.90773,
+       "lng": -55.03873,
+       "href": "/restaurante/casa-vilaro-7099848161036176427",
+       "delivers": null
+      }
+     ],
+     "cities": [
+      "Punta Ballena"
+     ],
+     "logo": null,
+     "google": {
+      "rating": 4.5,
+      "count": 1098
+     },
+     "reviews": {
+      "rating": 4.5,
+      "count": 1098
+     },
+     "menu": {
+      "versions": 1,
+      "popular": false
+     }
+    },
+    {
+     "slug": "colonia-sandwich-coffee-shop",
+     "name": "Colonia Sandwich Coffee Shop",
+     "kind": "local",
+     "tier": "B",
+     "index": 30,
+     "people": 0,
+     "inFavour": 0,
+     "against": 0,
+     "favourite": 0,
+     "sources": {},
+     "products": [],
+     "why": null,
+     "links": [],
+     "href": "/restaurante/colonia-sandwich-coffee-shop-13534477285265851167",
+     "placeIds": [
+      "13534477285265851167"
+     ],
+     "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.47068,
+       "lng": -57.84885,
+       "href": "/restaurante/colonia-sandwich-coffee-shop-13534477285265851167",
+       "delivers": null
+      }
+     ],
+     "cities": [
+      "Colonia del Sacramento"
+     ],
+     "logo": null,
+     "google": {
+      "rating": 4.5,
+      "count": 1004
+     },
+     "reviews": {
+      "rating": 4.5,
+      "count": 1004
+     },
+     "menu": {
+      "versions": 1,
+      "popular": false
+     }
+    },
+    {
+     "slug": "frances-co-punta-del-este",
+     "name": "Frances.co Punta Del Este",
+     "kind": "local",
+     "tier": "B",
+     "index": 30,
+     "people": 0,
+     "inFavour": 0,
+     "against": 0,
+     "favourite": 0,
+     "sources": {},
+     "products": [],
+     "why": null,
+     "links": [],
+     "href": "/restaurante/frances-co-15377330240454744350",
+     "placeIds": [
+      "15377330240454744350"
+     ],
+     "vendorIds": [
+      "557340"
+     ],
+     "points": [
+      {
+       "lat": -34.96164,
+       "lng": -54.94457,
+       "href": "/local/557340",
+       "delivers": true
+      }
+     ],
+     "cities": [
+      "Punta del Este"
+     ],
+     "logo": "https://pedidosya.dhmedia.io/image/pedidosya/restaurants/8ac2c5de-77ca-437e-93fe-b397d0d3afcc.png",
+     "google": {
+      "rating": 4.5,
+      "count": 987
+     },
+     "reviews": {
+      "rating": 4.5,
+      "count": 987
+     },
+     "menu": {
+      "versions": 1,
+      "popular": false
+     }
+    },
+    {
+     "slug": "armenia-cocina-tipica",
+     "name": "Armenia Cocina Típica",
+     "kind": "local",
+     "tier": "B",
+     "index": 30,
+     "people": 0,
+     "inFavour": 0,
+     "against": 0,
+     "favourite": 0,
+     "sources": {},
+     "products": [],
+     "why": null,
+     "links": [],
+     "href": "/restaurante/restaurante-armenia-4009180339848941122",
+     "placeIds": [
+      "4009180339848941122"
+     ],
+     "vendorIds": [
+      "634087"
+     ],
+     "points": [
+      {
+       "lat": -34.82985,
+       "lng": -55.97192,
+       "href": "/local/634087",
+       "delivers": true
+      }
+     ],
+     "cities": [
+      "Ciudad de la Costa"
+     ],
+     "logo": "https://pedidosya.dhmedia.io/image/pedidosya/restaurants/c7fe70ea-ece3-4203-a5bb-fb88a5824286.jpg",
+     "google": {
+      "rating": 4.5,
+      "count": 929
+     },
+     "reviews": {
+      "rating": 4.5,
+      "count": 929
+     },
+     "menu": {
+      "versions": 1,
+      "popular": false
+     }
+    },
+    {
+     "slug": "mush-cocina-de-medio-oriente",
+     "name": "Mush Cocina de medio oriente",
+     "kind": "local",
+     "tier": "B",
+     "index": 30,
+     "people": 0,
+     "inFavour": 0,
+     "against": 0,
+     "favourite": 0,
+     "sources": {},
+     "products": [],
+     "why": null,
+     "links": [],
+     "href": "/restaurante/mush-cocina-de-medio-oriente-17816901876144361595",
+     "placeIds": [
+      "17816901876144361595"
+     ],
+     "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.8307,
+       "lng": -55.965,
+       "href": "/restaurante/mush-cocina-de-medio-oriente-17816901876144361595",
+       "delivers": null
+      }
+     ],
+     "cities": [
+      "Ciudad de la Costa"
+     ],
+     "logo": null,
+     "google": {
+      "rating": 4.8,
+      "count": 132
+     },
+     "reviews": {
+      "rating": 4.8,
+      "count": 132
+     },
+     "menu": {
+      "versions": 1,
+      "popular": false
+     }
+    },
+    {
+     "slug": "ikigai-nikkei",
+     "name": "Ikigai Nikkei",
+     "kind": "local",
+     "tier": "B",
+     "index": 28,
+     "people": 0,
+     "inFavour": 0,
+     "against": 0,
+     "favourite": 0,
+     "sources": {},
+     "products": [],
+     "why": null,
+     "links": [],
+     "href": "/restaurante/ikigai-nikkei-9847598359877262974",
+     "placeIds": [
+      "9847598359877262974"
+     ],
+     "vendorIds": [
+      "553575"
+     ],
+     "points": [
+      {
+       "lat": -34.90843,
+       "lng": -56.16053,
+       "href": "/local/553575",
+       "delivers": true
+      }
+     ],
+     "cities": [
+      "Montevideo"
+     ],
+     "logo": "https://pedidosya.dhmedia.io/image/pedidosya/restaurants/27e422cf-884c-4c1a-830d-143b1faa4175.jpeg",
+     "google": {
+      "rating": 4.6,
+      "count": 209
+     },
+     "reviews": {
+      "rating": 4.6,
+      "count": 209
+     },
+     "menu": {
+      "versions": 1,
+      "popular": false
+     }
+    },
+    {
+     "slug": "la-casita-by-cari",
+     "name": "La Casita by Cari",
+     "kind": "local",
+     "tier": "B",
+     "index": 28,
+     "people": 0,
+     "inFavour": 0,
+     "against": 0,
+     "favourite": 0,
+     "sources": {},
+     "products": [],
+     "why": null,
+     "links": [],
+     "href": "/restaurante/la-casita-by-cari-12712937215756439223",
+     "placeIds": [
+      "12712937215756439223"
+     ],
+     "vendorIds": [
+      "313159"
+     ],
+     "points": [
+      {
+       "lat": -34.94048,
+       "lng": -54.93,
+       "href": "/local/313159",
+       "delivers": true
+      }
+     ],
+     "cities": [
+      "Punta del Este"
+     ],
+     "logo": "https://pedidosya.dhmedia.io/image/pedidosya/restaurants/la-casita-de-cari-coffee.jpeg",
+     "google": {
+      "rating": 4.6,
+      "count": 181
+     },
+     "reviews": {
+      "rating": 4.6,
+      "count": 181
+     },
+     "menu": {
+      "versions": 1,
+      "popular": false
+     }
+    },
+    {
+     "slug": "donut-city",
+     "name": "Donut City",
+     "kind": "local",
+     "tier": "B",
+     "index": 27,
+     "people": 0,
+     "inFavour": 0,
+     "against": 0,
+     "favourite": 0,
+     "sources": {},
+     "products": [],
+     "why": null,
+     "links": [],
+     "href": "/restaurante/donut-city-las-piedras-cafe-take-away-3805446843769331286",
+     "placeIds": [
+      "3805446843769331286"
+     ],
+     "vendorIds": [
+      "622492"
+     ],
+     "points": [
+      {
+       "lat": -34.72784,
+       "lng": -56.21483,
+       "href": "/local/622492",
+       "delivers": true
+      }
+     ],
+     "cities": [
+      "Las Piedras"
+     ],
+     "logo": "https://pedidosya.dhmedia.io/image/pedidosya/restaurants/live-562505-12499.jpeg",
+     "google": {
+      "rating": 4.5,
+      "count": 1774
+     },
+     "reviews": {
+      "rating": 4.4,
+      "count": 3134
+     },
+     "menu": {
+      "versions": 1,
+      "popular": false
+     }
+    },
+    {
+     "slug": "aurora-cocina-cafe",
+     "name": "Aurora Cocina & Cafe",
+     "kind": "local",
+     "tier": "B",
+     "index": 27,
+     "people": 0,
+     "inFavour": 0,
+     "against": 0,
+     "favourite": 0,
+     "sources": {},
+     "products": [],
+     "why": null,
+     "links": [],
+     "href": "/restaurante/aurora-cocina-cafe-5460128837081166629",
+     "placeIds": [
+      "5460128837081166629"
+     ],
+     "vendorIds": [
+      "620242"
+     ],
+     "points": [
+      {
+       "lat": -34.90941,
+       "lng": -54.96116,
+       "href": "/local/620242",
+       "delivers": true
+      }
+     ],
+     "cities": [
+      "Maldonado"
+     ],
+     "logo": "https://pedidosya.dhmedia.io/image/pedidosya/restaurants/d801701e-6282-4bad-ae92-419b6981d2a5.png",
+     "google": {
+      "rating": 4.6,
+      "count": 160
+     },
+     "reviews": {
+      "rating": 4.6,
+      "count": 160
+     },
+     "menu": {
+      "versions": 1,
+      "popular": false
+     }
+    },
+    {
+     "slug": "julisa-cafe",
+     "name": "Julisa Café",
+     "kind": "local",
+     "tier": "B",
+     "index": 27,
+     "people": 0,
+     "inFavour": 0,
+     "against": 0,
+     "favourite": 0,
+     "sources": {},
+     "products": [],
+     "why": null,
+     "links": [],
+     "href": "/restaurante/julisa-cafe-10882185049812165031",
+     "placeIds": [
+      "10882185049812165031"
+     ],
+     "vendorIds": [],
+     "points": [
+      {
+       "lat": -34.47218,
+       "lng": -57.85292,
+       "href": "/restaurante/julisa-cafe-10882185049812165031",
+       "delivers": null
+      }
+     ],
+     "cities": [
+      "Colonia del Sacramento"
+     ],
+     "logo": null,
+     "google": {
+      "rating": 4.6,
+      "count": 145
+     },
+     "reviews": {
+      "rating": 4.6,
+      "count": 145
+     },
+     "menu": {
+      "versions": 1,
+      "popular": false
+     }
+    },
+    {
+     "slug": "la-croissanteria-fabrica",
+     "name": "La Croissantería Fábrica",
+     "kind": "local",
+     "tier": "B",
+     "index": 27,
+     "people": 0,
+     "inFavour": 0,
+     "against": 0,
+     "favourite": 0,
+     "sources": {},
+     "products": [],
+     "why": null,
+     "links": [],
+     "href": "/restaurante/croissanteria-la-fabrica-9565358580408372670",
+     "placeIds": [
+      "9565358580408372670"
+     ],
+     "vendorIds": [
+      "591389"
+     ],
+     "points": [
+      {
+       "lat": -34.90582,
+       "lng": -56.18134,
+       "href": "/local/591389",
+       "delivers": true
+      }
+     ],
+     "cities": [
+      "Montevideo"
+     ],
+     "logo": "https://pedidosya.dhmedia.io/image/pedidosya/restaurants/1920b45a-e9b9-4c0c-8faf-3284a88f7fd9.jpg",
+     "google": {
+      "rating": 4.7,
+      "count": 111
+     },
+     "reviews": {
+      "rating": 4.7,
+      "count": 111
+     },
+     "menu": {
+      "versions": 1,
+      "popular": false
+     }
+    },
+    {
+     "slug": "8pm-bar-grill",
+     "name": "8pm Bar&grill",
+     "kind": "local",
+     "tier": "B",
+     "index": 27,
+     "people": 0,
+     "inFavour": 0,
+     "against": 0,
+     "favourite": 0,
+     "sources": {},
+     "products": [],
+     "why": null,
+     "links": [],
+     "href": "/restaurante/8pm-coffee-time-11540435404304219374",
+     "placeIds": [
+      "11540435404304219374"
+     ],
+     "vendorIds": [
+      "582990"
+     ],
+     "points": [
+      {
+       "lat": -34.87563,
+       "lng": -56.17613,
+       "href": "/local/582990",
+       "delivers": true
+      }
+     ],
+     "cities": [
+      "Montevideo"
+     ],
+     "logo": "https://pedidosya.dhmedia.io/image/pedidosya/restaurants/8508697f-c640-4f83-ac33-2f06dd439681.jpg",
+     "google": {
+      "rating": 4.7,
+      "count": 108
+     },
+     "reviews": {
+      "rating": 4.7,
+      "count": 108
+     },
+     "menu": {
+      "versions": 1,
+      "popular": false
+     }
+    },
+    {
+     "slug": "ultreia",
+     "name": "Ultreia",
+     "kind": "local",
+     "tier": "B",
+     "index": 27,
+     "people": 0,
+     "inFavour": 0,
+     "against": 0,
+     "favourite": 0,
+     "sources": {},
+     "products": [],
+     "why": null,
+     "links": [],
+     "href": "/restaurante/ultreia-17896142836187568183",
+     "placeIds": [
+      "17896142836187568183"
+     ],
+     "vendorIds": [],
+     "points": [
+      {
+       "lat": -33.52129,
+       "lng": -56.89992,
+       "href": "/restaurante/ultreia-17896142836187568183",
+       "delivers": null
+      }
+     ],
+     "cities": [
+      "Trinidad"
+     ],
+     "logo": null,
+     "google": {
+      "rating": 4.7,
+      "count": 108
+     },
+     "reviews": {
+      "rating": 4.7,
+      "count": 108
+     },
+     "menu": {
+      "versions": 1,
+      "popular": false
+     }
+    },
+    {
+     "slug": "bar-rodo",
+     "name": "Bar Rodó",
+     "kind": "local",
+     "tier": "B",
+     "index": 26,
+     "people": 0,
+     "inFavour": 0,
+     "against": 0,
+     "favourite": 0,
+     "sources": {},
+     "products": [],
+     "why": null,
+     "links": [],
+     "href": "/restaurante/bar-rodo-gonzalo-ramirez-16427681173806726506",
+     "placeIds": [
+      "16427681173806726506"
+     ],
+     "vendorIds": [
+      "7825"
+     ],
+     "points": [
+      {
+       "lat": -34.9118,
+       "lng": -56.1717,
+       "href": "/local/7825",
+       "delivers": true
+      }
+     ],
+     "cities": [
+      "Montevideo"
+     ],
+     "logo": "https://pedidosya.dhmedia.io/image/pedidosya/restaurants/bar-rodo-express.jpg",
+     "google": {
+      "rating": 4.4,
+      "count": 1888
+     },
+     "reviews": {
+      "rating": 4.4,
+      "count": 1888
+     },
+     "menu": {
+      "versions": 1,
+      "popular": false
+     }
+    },
+    {
+     "slug": "flora",
+     "name": "Flora",
+     "kind": "local",
+     "tier": "B",
+     "index": 26,
+     "people": 0,
+     "inFavour": 0,
+     "against": 0,
+     "favourite": 0,
+     "sources": {},
+     "products": [],
+     "why": null,
+     "links": [],
+     "href": "/restaurante/flora-6072165917645311128",
+     "placeIds": [
+      "6072165917645311128"
+     ],
+     "vendorIds": [
+      "545408"
+     ],
+     "points": [
+      {
+       "lat": -34.92248,
+       "lng": -56.15941,
+       "href": "/local/545408",
+       "delivers": true
+      }
+     ],
+     "cities": [
+      "Montevideo"
+     ],
+     "logo": "https://pedidosya.dhmedia.io/image/pedidosya/restaurants/live-403461-0d6c6.jpeg",
+     "google": {
+      "rating": 4.4,
+      "count": 1508
+     },
+     "reviews": {
+      "rating": 4.4,
+      "count": 1686
+     },
+     "menu": {
+      "versions": 1,
+      "popular": false
+     }
+    },
+    {
+     "slug": "inocencio-cafe",
+     "name": "Inocencio Café",
+     "kind": "local",
+     "tier": "B",
+     "index": 26,
+     "people": 0,
+     "inFavour": 0,
+     "against": 0,
+     "favourite": 0,
+     "sources": {},
+     "products": [],
+     "why": null,
+     "links": [],
+     "href": "/restaurante/inocencio-cafe-12973556128119186894",
+     "placeIds": [
+      "12973556128119186894"
+     ],
+     "vendorIds": [
+      "541715"
+     ],
+     "points": [
+      {
+       "lat": -34.9067,
+       "lng": -56.17779,
+       "href": "/local/541715",
+       "delivers": true
+      }
+     ],
+     "cities": [
+      "Montevideo"
+     ],
+     "logo": "https://pedidosya.dhmedia.io/image/pedidosya/restaurants/c4269550-c500-4d6f-b7e7-f60840fd2117.png",
+     "google": {
+      "rating": 4.5,
+      "count": 251
+     },
+     "reviews": {
+      "rating": 4.5,
+      "count": 251
+     },
+     "menu": {
+      "versions": 1,
+      "popular": false
+     }
+    }
+   ],
+   "links": [],
+   "broad": null,
+   "carta": {
+    "places": 93,
+    "reviews": 65956
+   }
   }
  ]
 }

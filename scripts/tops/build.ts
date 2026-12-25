@@ -6,7 +6,7 @@
  *   npx tsx scripts/tops/build.ts [--no-why] [--only-menus | --foods bizcochos,shawarma]
  *
  * --only-menus counts the foods ranked from the menus (carta.ts) and leaves the other lists as they are.
- * --foods counts those foods ranked by opinions and leaves the rest: for a correction in overrides.ts.
+ * --foods counts those foods and leaves the rest: for a correction in overrides.ts, or a new one.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -145,8 +145,9 @@ function foodsAsked(argv: readonly string[]): string[] | null {
   const at = argv.indexOf('--foods');
   if (at < 0) return null;
   const foods = (argv[at + 1] ?? '').split(',').filter(Boolean);
-  const unknown = foods.filter((food) => !FOOD_SEARCHES.some(({ slug }) => slug === food));
-  if (foods.length === 0 || unknown.length > 0) throw new Error(`--foods: ${unknown.join(', ') || 'none given'}. Use ${FOOD_SEARCHES.map(({ slug }) => slug).join(', ')}`);
+  const known = [...FOOD_SEARCHES, ...MENU_FOODS].map(({ slug }) => slug);
+  const unknown = foods.filter((food) => !known.includes(food));
+  if (foods.length === 0 || unknown.length > 0) throw new Error(`--foods: ${unknown.join(', ') || 'none given'}. Use ${known.join(', ')}`);
   return foods;
 }
 
@@ -337,8 +338,9 @@ async function main() {
     if (broad) console.log(`${food}, every source (${broad.places} places, ${broad.reviews} reviews)\n  ${tiersText(broad.entries)}`);
   }
 
-  const menuLines = onlyFoods ? {} : json<Record<string, MenuLine[]>>(join(TOPS_CACHE, 'menu-lines.json'));
-  for (const food of onlyFoods ? [] : MENU_FOODS) {
+  const fromMenus = MENU_FOODS.filter(({ slug }) => onlyFoods?.includes(slug) ?? true);
+  const menuLines = fromMenus.length === 0 ? {} : json<Record<string, MenuLine[]>>(join(TOPS_CACHE, 'menu-lines.json'));
+  for (const food of fromMenus) {
     const list = menuList(food, menuLines[food.slug] ?? []);
     if (list.entries.length < MIN_ENTRIES) {
       console.log(`${food.slug}: ${list.entries.length} places sell it, left out`);

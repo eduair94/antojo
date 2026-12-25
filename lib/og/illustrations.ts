@@ -111,6 +111,7 @@ const TOP_IMAGES: Record<string, string> = {
   'pollo-frito': dish('nuggets'),
   'rolls-de-canela': illustration('panaderia'),
   'limonada-con-jengibre': illustration('jugos'),
+  'limonada-con-menta-y-jengibre': illustration('jugos'),
   'cosas-con-frosting': illustration('cafe'),
 };
 

@@ -30,6 +30,28 @@ describe('the menu lines of a food', () => {
     expect(names('limonada-con-jengibre', 'Limonada', 'Té de limón con jengibre', 'Cookie de limón y jengibre', 'Kombucha limón y jengibre')).toEqual([]);
   });
 
+  it('are lemonades with mint and ginger, the two of them', () => {
+    const lines = [
+      'Limonada menta y jengibre 1 L',
+      'Limonada (c/ Menta y Jengibre)',
+      'Limón, Menta y Jengibre',
+      { name: 'Limonada', description: 'Menta, jengibre, azúcar' },
+      { name: 'Limonada de la casa', description: 'Sola, con menta o con menta y jengibre' },
+    ];
+    expect(names('limonada-con-menta-y-jengibre', ...lines)).toHaveLength(lines.length);
+    expect(
+      names(
+        'limonada-con-menta-y-jengibre',
+        'Limonada con jengibre',
+        'Limonada con menta',
+        'Té de menta, limón y jengibre',
+        'Naranja, limón, jengibre y menta',
+        { name: 'Limonada', description: 'Con toque de menta o jengibre' },
+        { name: 'Limonada', description: 'Con menta / hibisco / jengibre' },
+      ),
+    ).toEqual([]);
+  });
+
   it('are what carries frosting: by its name, by its description or by nature', () => {
     expect(
       names('frosting', 'Carrot cake', 'Red velvet', 'Cupcakes x2', 'Donas glaseadas', 'Croissant Frosting', {

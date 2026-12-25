@@ -31,13 +31,31 @@ const DONUT_SECTION = /\bdon(a|ut)s?\b(?! salad)/;
 const COATED = /\b(cubiert[ao]s?|cobertura|glasead[ao]s?|banad[ao]s?|topping)\b/;
 const NOT_SWEET = /\bburgers?\b|\bhamburguesa|\bbacon\b|\bsalad[ao]s?\b|\bternera\b|\bpanchos?\b|\bboniato|\bextra\b/;
 
-const RULES: Record<string, (line: { name: string; section: string; description: string }) => boolean> = {
+interface Line {
+  name: string;
+  section: string;
+  description: string;
+}
+
+/** "Limonada", with the ginger in its description, is one too. Tea, kombucha and what comes in a bottle are not. */
+const isGingerLemonade = ({ name, description }: Line) =>
+  !/\+ (?!almibar)|\bte\b|\bkombucha|\bkefir|\borganica las brisas\b/.test(name) &&
+  !FLAVOURED.test(name) &&
+  (/\blimonada\b|\blemonade\b/.test(name)
+    ? /\b(jengibre|gengibre|ginger)\b/.test(`${name} ${description}`)
+    : /\blimon\b.*\b(jengibre|gengibre)\b/.test(name) && !/\bnaranja\b/.test(name));
+const MINT = /\b(menta|mint|hierbabuena|yerbabuena)\b/;
+/** "Con menta o jengibre", "menta / hibisco / jengibre": one of them, unless it also offers the two together. */
+const ONE_OF_THEM = /\bmenta o\b.*\b[jg]engibre\b|\b[jg]engibre o\b.*\bmenta\b/;
+const BOTH = /\bmenta y [jg]engibre\b|\b[jg]engibre y menta\b/;
+
+const RULES: Record<string, (line: Line) => boolean> = {
   'rolls-de-canela': ({ name, section }) => !COMBO.test(name) && !/\bpain au\b/.test(name) && (ROLL_SECTION.test(section) || (ROLL.test(name) && !FLAVOURED.test(name))),
-  'limonada-con-jengibre': ({ name, description }) =>
-    // "Limonada", with the ginger in its description, is one too. Tea, kombucha and what comes in a bottle are not.
-    !/\+ (?!almibar)|\bte\b|\bkombucha|\bkefir|\borganica las brisas\b/.test(name) &&
-    !FLAVOURED.test(name) &&
-    (/\blimonada\b|\blemonade\b/.test(name) ? /\b(jengibre|gengibre|ginger)\b/.test(`${name} ${description}`) : /\blimon\b.*\b(jengibre|gengibre)\b/.test(name)),
+  'limonada-con-jengibre': isGingerLemonade,
+  'limonada-con-menta-y-jengibre': (line) => {
+    const text = `${line.name} ${line.description}`;
+    return isGingerLemonade(line) && MINT.test(text) && (BOTH.test(text) || !ONE_OF_THEM.test(text));
+  },
   frosting: ({ name, section, description }) => {
     if (COMBO.test(name) || NOT_SWEET.test(name) || /\bsin frostin/.test(name) || /\b(alfa|alfajor(es)?|iced|helado|paleta)\b/.test(name)) return false;
     const text = `${name} ${description}`;
@@ -50,5 +68,7 @@ const RULES: Record<string, (line: { name: string; section: string; description:
 /** Whether a menu line is the food of a ranking made from menus. */
 export function isLineOf(food: string, { name, section, description }: MenuText): boolean {
   // "Pizzeta Doña Yuli": without its tilde she would be a doughnut.
-  return RULES[food]?.({ name: normalize(name.replace(/doña/gi, ' ')), section: normalize(section ?? ''), description: normalize(description ?? '') }) ?? false;
+  return (
+    RULES[food]?.({ name: normalize(name.replace(/doña/gi, ' ')), section: normalize(section ?? ''), description: normalize((description ?? '').replace(/ \/ /g, ' o ')) }) ?? false
+  );
 }

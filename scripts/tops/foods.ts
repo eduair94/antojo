@@ -134,6 +134,7 @@ export interface MenuFood extends FoodSearch {
 }
 
 const SWEETS = new Set(['otra', 'torta', 'bizcochos', 'cafe', 'helado']);
+const DRINKS = new Set(['otra', 'cafe', 'vegano']);
 const ROLL = /\brol(l|lo|lito|e)?s? de (manzana y )?canela|cinn?amon ?rolls?|cinnabon/i;
 
 export const MENU_FOODS: MenuFood[] = [
@@ -151,7 +152,15 @@ export const MENU_FOODS: MenuFood[] = [
     title: /mejor(es)? limonadas?|limonada (con|de) (menta y )?jengibre/i,
     menus: ['limonada jengibre', 'limonada menta jengibre', 'limonada', 'jugo limon jengibre', 'ginger lemonade'],
     product: /limonada.*jengibre|jengibre.*lim[oó]n|ginger lemonade/i,
-    readAs: new Set(['otra', 'cafe', 'vegano']),
+    readAs: DRINKS,
+  },
+  {
+    slug: 'limonada-con-menta-y-jengibre',
+    queries: ['limonada con menta y jengibre'],
+    title: /limonada (con|de) (menta y jengibre|jengibre y menta)/i,
+    menus: ['limonada menta jengibre', 'limonada jengibre', 'limonada menta', 'limonada', 'limon menta jengibre', 'mint lemonade'],
+    product: /limonada.*(menta.*jengibre|jengibre.*menta)/i,
+    readAs: DRINKS,
   },
   {
     slug: 'frosting',
