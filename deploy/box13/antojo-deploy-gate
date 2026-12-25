@@ -215,6 +215,8 @@ roll() {
     note "$sha did not come up: last lines of the unit:"
     journalctl -u "antojo@$new" -n 30 --no-pager 2>/dev/null | while IFS= read -r l; do say "  $l"; done
     stop_slot "$new"
+    # Without a slot to send visitors to, the entrance must not start with the box.
+    if [ -z "$old" ]; then systemctl disable --quiet "$FRONT" || true; fi
     return 1
   fi
   # Before the switch: from then on the new release is asked for the old one's files, and for an instant the
