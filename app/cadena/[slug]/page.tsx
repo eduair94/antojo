@@ -95,7 +95,7 @@ export default async function ChainPage({ params }: { params: Params }) {
         {differ > 0 ? (
           <p className="mb-4 rounded-xl border border-border bg-card px-4 py-3 text-sm">
             <strong className="text-primary">
-              {count(differ)} de {count(lines.length)} productos no cuestan lo mismo en los locales que comparamos.
+              {count(differ)} de {count(lines.length)} productos {differ === 1 ? 'no cuesta' : 'no cuestan'} lo mismo en los locales que comparamos.
             </strong>{' '}
             {example ? `Por ejemplo, ${example.name}: de ${price(example.lowest)} a ${price(example.highest)}. ` : ''}
             Donde hay dos precios, son el menor y el mayor entre esos locales.

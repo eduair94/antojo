@@ -142,6 +142,8 @@ describe('the menu of a chain', () => {
   it('writes a section in capitals like the rest of the site', () => {
     expect(sectionName('COMBOS MOSTAZA')).toBe('Combos mostaza');
     expect(sectionName('Potes Grido')).toBe('Potes Grido');
+    expect(sectionName('PREFIERO COMPARTIR DESDE 20% OFF')).toBe('Prefiero compartir');
+    expect(sectionName('Prefiero Compartir desde 20%off')).toBe('Prefiero Compartir');
     expect(chainBySlug('no-existe')).toBeUndefined();
   });
 });

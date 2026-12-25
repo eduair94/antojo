@@ -159,9 +159,10 @@ export function chainMenu(menus: readonly (readonly ChainProduct[])[]): ChainLin
     });
 }
 
-/** Sections written in capitals by some branches ("COMBOS MOSTAZA") read as the rest of the site. */
+/** A section's name as the rest of the site writes it: not in capitals ("COMBOS MOSTAZA"), and without a discount these list prices do not have ("Prefiero compartir desde 20% off"). */
 export function sectionName(section: string): string {
-  return section === section.toUpperCase() && /\p{L}{4}/u.test(section) ? section.charAt(0) + section.slice(1).toLowerCase() : section;
+  const name = section.replace(/(?: desde)? \d{1,2} ?% ?off\b/i, '');
+  return name === name.toUpperCase() && /\p{L}{4}/u.test(name) ? name.charAt(0) + name.slice(1).toLowerCase() : name;
 }
 
 /** Further apart than this, two lines of one name may be two sizes: no example of a price that changes by branch. */
