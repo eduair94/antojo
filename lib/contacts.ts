@@ -201,7 +201,7 @@ export function phoneSearch(vendor: ContactVendor): PhoneSearch | null {
 /** Same for a place that comes from Google Maps itself: listed there without a phone. */
 export function placePhoneSearch(place: GooglePlace): PhoneSearch | null {
   if (place.phone || appOnlyOrder(place.name)) return null;
-  return { kind: 'listed', at: place.lastSeenAt ?? null, name: place.name, mapsUrl: place.mapsUrl };
+  return { kind: 'listed', at: place.lastSeenAt || null, name: place.name, mapsUrl: place.mapsUrl };
 }
 
 /** When the contacts were last read from OpenStreetMap. */
