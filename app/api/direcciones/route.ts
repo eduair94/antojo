@@ -16,7 +16,9 @@ export async function GET(request: NextRequest) {
     if (q !== undefined) {
       if (q.length < 3 || q.length > 120) return NextResponse.json({ error: 'Escribí calle y número.' }, { status: 400 });
       const cities = (await allZones()).filter((zone) => zone.kind === 'city').map((zone) => zone.name);
-      return NextResponse.json({ items: await searchPlaces(q, cities) }, { headers });
+      const { places, complete } = await searchPlaces(q, cities);
+      // One service was down: these places are good, but the next visitor may get a better answer.
+      return NextResponse.json({ items: places }, { headers: complete ? headers : { 'Cache-Control': 'no-store' } });
     }
     const lat = Number(params.get('lat'));
     const lng = Number(params.get('lng'));

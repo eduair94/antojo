@@ -101,18 +101,27 @@ async function ide(path: string, params: Record<string, string>): Promise<Street
   return Array.isArray(rows) ? (rows as StreetRow[]) : [];
 }
 
-/** The State's service; empty when it knows no such street or does not answer (OpenStreetMap is asked then). */
+/** What a search found, and whether every service it asked answered: a partial answer must not be kept for a week. */
+export interface PlaceSearch {
+  places: Place[];
+  complete: boolean;
+}
+
+/** One service's answer; when it fails, the other one can still help. */
+async function asked(service: string, search: Promise<Place[]>): Promise<PlaceSearch> {
+  try {
+    return { places: await search, complete: true };
+  } catch (error) {
+    console.error(`[direcciones] ${service}:`, error instanceof Error ? error.message : error);
+    return { places: [], complete: false };
+  }
+}
+
+/** The State's service; empty when it knows no such street. */
 async function officialPlaces(query: StreetQuery): Promise<Place[]> {
   // Without a city, Montevideo comes first and the rest of the country after it.
   const asks = query.city ? [`${query.street}, ${query.city}`] : [`${query.street}, ${DEFAULT_CITY}`, query.street];
-  const answers = await Promise.all(
-    asks.map((q) =>
-      ide('/direcUnica', { q, limit: '8' }).catch((error: unknown) => {
-        console.error('[direcciones] IDE:', error instanceof Error ? error.message : error);
-        return [];
-      }),
-    ),
-  );
+  const answers = await Promise.all(asks.map((q) => ide('/direcUnica', { q, limit: '8' })));
   return matchingPlaces(answers.flat(), query);
 }
 
@@ -123,16 +132,21 @@ async function mapPlaces(query: string): Promise<Place[]> {
     .map((place) => withHouseNumber(place, query));
 }
 
-/** `cities`: names of cities, so one at the end of the line is read as such. */
-export async function searchPlaces(query: string, cities: readonly string[] = []): Promise<Place[]> {
+/** `cities`: names of cities, so one at the end of the line is read as such. Throws when nothing was found and a service did not answer. */
+export async function searchPlaces(query: string, cities: readonly string[] = []): Promise<PlaceSearch> {
   const read = streetQuery(query, cities);
-  // A bare name is a barrio before it is a street: "Pocitos" is also a street of Punta del Este.
+  const answers: PlaceSearch[] = [];
   if (!read.door && !read.corner) {
-    const [map, official] = await Promise.all([mapPlaces(query).catch(() => []), officialPlaces(read)]);
-    return uniquePlaces([...map, ...official]).slice(0, 5);
+    // A bare name is a barrio before it is a street: "Pocitos" is also a street of Punta del Este.
+    answers.push(...(await Promise.all([asked('Nominatim', mapPlaces(query)), asked('IDE', officialPlaces(read))])));
+  } else {
+    answers.push(await asked('IDE', officialPlaces(read)));
+    if (answers[0].places.length === 0) answers.push(await asked('Nominatim', mapPlaces(query)));
   }
-  const official = await officialPlaces(read);
-  return official.length > 0 ? official : mapPlaces(query);
+  const places = uniquePlaces(answers.flatMap((answer) => answer.places)).slice(0, 6);
+  const complete = answers.every((answer) => answer.complete);
+  if (places.length === 0 && !complete) throw new Error('An address service did not answer');
+  return { places, complete };
 }
 
 /** Further than this, the nearest door the State knows is not where the visitor is. */
