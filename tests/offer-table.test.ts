@@ -44,6 +44,7 @@ const row = (vendorId: string, price: number, extra: Partial<OfferRow> = {}): Of
   city: 'montevideo',
   rating: null,
   direct: false,
+  order: {},
   look: null,
   ...extra,
 });

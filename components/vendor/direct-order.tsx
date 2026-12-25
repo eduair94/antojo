@@ -4,6 +4,7 @@ import { TrackLink } from '@/components/analytics/track-link';
 import { Notice } from '@/components/layout/page-header';
 import { formatPhone, isMobile } from '@/lib/contact-match';
 import { hasOrderLine, headlinePhone, type DirectOrder as DirectOrderInfo } from '@/lib/contacts';
+import { whatsappUrl } from '@/lib/order-channels';
 
 type Channel = 'phone' | 'whatsapp' | 'website' | 'instagram';
 
@@ -22,8 +23,6 @@ function ContactLink({ vendorId, channel, href, icon, children }: { vendorId: st
     </TrackLink>
   );
 }
-
-const whatsappUrl = (number: string) => `https://wa.me/${number.replace('+', '')}`;
 
 function PhoneIcon({ phone }: { phone: string }) {
   const Icon = isMobile(phone) ? Smartphone : Phone;

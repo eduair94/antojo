@@ -28,15 +28,16 @@ export default function PrivacyPage() {
         <section aria-labelledby="datos" className="space-y-3">
           <SectionHeading id="datos" title="Lo que queda en tu navegador" />
           <p>
-            Las direcciones de entrega que agregás y tus búsquedas recientes se guardan en este navegador (almacenamiento local). No salen de tu equipo salvo que inicies sesión. Si
-            usás «usar mi ubicación», las coordenadas se usan para ordenar los locales por distancia y se borran de toda dirección que se mide.
+            Las direcciones de entrega que agregás, tus favoritos y tus búsquedas recientes se guardan en este navegador (almacenamiento local). No salen de tu equipo salvo que
+            inicies sesión. Si usás «usar mi ubicación», las coordenadas se usan para ordenar los locales por distancia y se borran de toda dirección que se mide.
           </p>
         </section>
 
         <section aria-labelledby="cuenta" className="space-y-3">
           <SectionHeading id="cuenta" title="Si iniciás sesión con Google" />
           <p>
-            Guardamos tu libreta de direcciones en tu cuenta (Google Firebase), para verla en otros dispositivos. Sólo vos podés leerla. Para borrarla, cerrá sesión y{' '}
+            Guardamos tu libreta de direcciones y tus favoritos en tu cuenta (Google Firebase), para verlos en otros dispositivos. Sólo vos podés leerlos. Para borrarlos, cerrá
+            sesión y{' '}
             <a href={FEEDBACK_HASH.suggestion} className={LINK}>
               escribinos
             </a>

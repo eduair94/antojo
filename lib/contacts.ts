@@ -2,7 +2,8 @@ import 'server-only';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { PlaceDetail } from './catalog';
-import { appOnlyBrand, type AppOnlyBrand } from './contact-match';
+import { appOnlyBrand, cleanWebsite, type AppOnlyBrand } from './contact-match';
+import type { OrderChannels } from './order-channels';
 import { noPhoneOf, type PhoneSearch, type PhoneSearchFile } from './phone-search';
 
 /**
@@ -87,7 +88,8 @@ function phones(): PhoneSearchFile {
   return phonesCache;
 }
 
-type GooglePlace = Pick<PlaceDetail, 'name' | 'phone' | 'website' | 'instagram' | 'mapsUrl'> & Partial<Pick<PlaceDetail, 'lastSeenAt'>>;
+/** A list's place has no link to Google Maps; its own page does. */
+type GooglePlace = Pick<PlaceDetail, 'name' | 'phone' | 'website' | 'instagram'> & Partial<Pick<PlaceDetail, 'mapsUrl' | 'lastSeenAt'>>;
 
 /**
  * A branch as a list has it (id and name) or as its own page has it (also
@@ -175,6 +177,24 @@ export function placeDirectOrder(place: GooglePlace): DirectOrder {
  */
 export function hasOrderLine(contact: VendorContact): boolean {
   return Boolean(contact.phone || contact.whatsapp);
+}
+
+/**
+ * The ways to order in one tap, for the buttons of a list, the quick view and
+ * the favorites: the place's own contacts, then its page on the delivery app.
+ * A brand that sells only through apps keeps only the app. A link that is not
+ * the place's own site (a Facebook page, a delivery app) is not its website.
+ */
+export function orderChannels(order: DirectOrder, app?: string | null): OrderChannels {
+  const contact = order?.kind === 'direct' ? order.contact : null;
+  const { phone, whatsapp, website } = contact ?? {};
+  return {
+    ...(phone ? { phone } : {}),
+    ...(whatsapp ? { whatsapp } : {}),
+    ...(website && cleanWebsite(website) ? { web: website } : {}),
+    ...(app ? { app } : {}),
+    ...(contact?.host ? { host: contact.osmName } : {}),
+  };
 }
 
 export function acceptsDirectOrders(vendor: ContactVendor): boolean {

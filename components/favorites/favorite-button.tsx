@@ -1,0 +1,40 @@
+'use client';
+
+import { Heart } from 'lucide-react';
+import { track } from '@/lib/analytics';
+import { addFavorite, isFavorite, removeFavorite, type NewFavorite } from '@/lib/favorites';
+import { cn } from '@/lib/utils';
+import { favoriteStore, useFavorites } from './favorite-store';
+
+/**
+ * The heart that saves a place, a menu line or a dish, as on the delivery
+ * apps. `photo` is the round one over a card's photo; `label` says "Guardar".
+ * No account needed.
+ */
+export function FavoriteButton({ favorite, variant = 'icon', className }: { favorite: NewFavorite; variant?: 'icon' | 'photo' | 'label'; className?: string }) {
+  const saved = isFavorite(useFavorites(), favorite.id);
+  const toggle = () => {
+    const book = favoriteStore.get();
+    favoriteStore.set(saved ? removeFavorite(book, favorite.id) : addFavorite(book, { ...favorite, savedAt: Date.now() }));
+    track({ name: 'favorite', params: { kind: favorite.kind, action: saved ? 'remove' : 'add' } });
+  };
+  const title = favorite.kind === 'linea' && favorite.detail ? `${favorite.name} de ${favorite.detail}` : favorite.name;
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-pressed={saved}
+      aria-label={`Guardar ${title} en favoritos`}
+      className={cn(
+        'inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+        variant === 'label' ? 'border border-border bg-background px-3.5 hover:bg-muted' : 'w-10',
+        variant === 'icon' && 'border border-border bg-background hover:bg-muted',
+        variant === 'photo' && 'bg-card text-foreground shadow-sm hover:bg-muted',
+        className,
+      )}
+    >
+      <Heart className={cn('size-5', saved && 'fill-ember text-ember')} aria-hidden="true" />
+      {variant === 'label' ? <span aria-hidden="true">{saved ? 'Guardado' : 'Guardar'}</span> : null}
+    </button>
+  );
+}

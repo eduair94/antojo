@@ -37,7 +37,7 @@ export function AccountPanel() {
           </div>
         </div>
         <p className="text-sm text-muted-foreground" role="status">
-          {auth.syncError ? 'No pudimos guardar tus direcciones en tu cuenta. Siguen en este dispositivo.' : 'Tus direcciones se guardan en tu cuenta.'}
+          {auth.syncError ? 'No pudimos guardar tus direcciones y favoritos en tu cuenta. Siguen en este dispositivo.' : 'Tus direcciones y favoritos se guardan en tu cuenta.'}
         </p>
         <Button variant="outline" className="w-full" onClick={() => void signOut()}>
           <LogOut aria-hidden="true" />
@@ -50,7 +50,7 @@ export function AccountPanel() {
   const working = auth.status === 'working';
   return (
     <div className="space-y-2">
-      <p className="text-sm text-muted-foreground">Ingresá para tener tus direcciones en todos tus dispositivos.</p>
+      <p className="text-sm text-muted-foreground">Ingresá para tener tus direcciones y favoritos en todos tus dispositivos.</p>
       <Button className="w-full" onClick={() => void signIn()} disabled={working}>
         {working ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <LogIn aria-hidden="true" />}
         Ingresar con Google

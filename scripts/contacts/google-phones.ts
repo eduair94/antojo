@@ -8,7 +8,8 @@
  *
  * Two sources, in this order:
  *  1. The catalog's own Google Maps places (`/v1/places?on_pedidosya=true`):
- *     branches it already matched to a place. Copied on every run, no search.
+ *     branches it already matched to a place. Phone, website and Instagram,
+ *     copied on every run, no search (`--limit 0` does only this).
  *  2. Every other branch is searched on Google Maps by its name around its
  *     point (lib/google-maps-search.ts). A branch searched in the last
  *     `--refresh-days` days is skipped, so a weekly run only searches the
@@ -80,6 +81,8 @@ function deadline<T>(work: Promise<T>, ms: number): Promise<T> {
 interface CatalogPlace {
   name: string;
   phone: string | null;
+  website: string | null;
+  instagram: string | null;
   vendorIds: string[];
 }
 
@@ -196,8 +199,15 @@ async function main() {
   for (const branch of catalog) {
     const place = matched.get(branch.id);
     const known = previous.vendors[branch.id];
-    if (place) vendors[branch.id] = { via: 'catalog', name: place.name, ...(place.phone ? { phone: place.phone } : {}) };
-    else if (known?.via === 'search' && known.at && daysSince(known.at) < refreshDays) vendors[branch.id] = known;
+    if (place) {
+      vendors[branch.id] = {
+        via: 'catalog',
+        name: place.name,
+        ...(place.phone ? { phone: place.phone } : {}),
+        ...(place.website ? { website: place.website } : {}),
+        ...(place.instagram ? { instagram: place.instagram } : {}),
+      };
+    } else if (known?.via === 'search' && known.at && daysSince(known.at) < refreshDays) vendors[branch.id] = known;
     else {
       // Kept until its new search answers, so a failed search never erases what an older one found.
       if (known?.via === 'search') vendors[branch.id] = known;
