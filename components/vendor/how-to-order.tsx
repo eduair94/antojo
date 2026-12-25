@@ -1,7 +1,8 @@
-import { ShoppingBag, Store, Truck } from 'lucide-react';
+import { ChevronRight, ShoppingBag, Store, Truck } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { TrackLink } from '@/components/analytics/track-link';
 import type { DirectOrder as DirectOrderInfo } from '@/lib/contacts';
-import type { DeliveryArea, Handover } from '@/lib/delivery';
+import { directionsUrl, type DeliveryArea, type Handover } from '@/lib/delivery';
 import type { WeeklyHours } from '@/lib/opening';
 import type { PhoneSearch } from '@/lib/phone-search';
 import { cn } from '@/lib/utils';
@@ -13,12 +14,74 @@ import { PhoneSearchNote } from './phone-search-note';
 /** Id of the week's opening hours on a vendor page; the open-now badge links to it. */
 export const HOURS_ID = 'horario';
 
-function Fact({ icon, children, muted = false }: { icon: ReactNode; children: ReactNode; muted?: boolean }) {
+/** Id of the delivery check, where "Envío a domicilio" leads. */
+const CHECK_ID = 'llega';
+
+const WAY = 'inline-flex h-10 items-center gap-2 text-sm font-medium';
+/** A way to get the food that leads somewhere looks like the button it is; one that does not is plain text. */
+const WAY_LINK = cn(
+  WAY,
+  'rounded-xl border border-border bg-background pr-2 pl-3 transition-colors hover:border-primary/40 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
+);
+
+/**
+ * How the food gets to you. People tap these expecting the next step
+ * (Clarity, 2026-12-24: 3 of the 27 visits from Google to a place's page, one
+ * with 7 taps in a row on "Envío a domicilio"), so delivery goes to the check
+ * of your address and pickup to the directions.
+ */
+function HandoverWays({ handover, point, contactId }: { handover: Handover; point: { lat: number; lng: number } | null; contactId: string }) {
+  const { delivery, pickup } = handover;
+  const chevron = <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />;
+  const truck = <Truck className={cn('size-4', delivery && 'text-primary')} aria-hidden="true" />;
+  const bag = <ShoppingBag className="size-4 text-primary" aria-hidden="true" />;
   return (
-    <li className={cn('inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-background px-3 text-sm font-medium', muted && 'text-muted-foreground')}>
-      {icon}
-      {children}
-    </li>
+    <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-2" aria-label="Formas de entrega">
+      <li>
+        {delivery && point ? (
+          <a href={`#${CHECK_ID}`} className={WAY_LINK}>
+            {truck}
+            Envío a domicilio
+            <span className="sr-only">: ver si llega a tu dirección</span>
+            {chevron}
+          </a>
+        ) : (
+          <span className={cn(WAY, !delivery && 'text-muted-foreground')}>
+            {truck}
+            {delivery ? 'Envío a domicilio' : 'Sin envío a domicilio'}
+          </span>
+        )}
+      </li>
+      {pickup ? (
+        <li>
+          {point ? (
+            <TrackLink
+              href={directionsUrl(point)}
+              target="_blank"
+              rel="nofollow noopener"
+              event={{ name: 'outbound_place', params: { place_id: contactId, target: 'maps' } }}
+              className={WAY_LINK}
+            >
+              {bag}
+              Retiro en el local
+              <span className="sr-only">: cómo llegar en Google Maps (se abre en otra pestaña)</span>
+              {chevron}
+            </TrackLink>
+          ) : (
+            <span className={WAY}>
+              {bag}
+              Retiro en el local
+            </span>
+          )}
+        </li>
+      ) : null}
+      {!delivery && !pickup ? (
+        <li className={WAY}>
+          <Store className="size-4" aria-hidden="true" />
+          Consumo en el local
+        </li>
+      ) : null}
+    </ul>
   );
 }
 
@@ -62,19 +125,7 @@ export function HowToOrder({
       </h2>
       <OpenNow hours={hours} hoursHref={hoursHref} className="mt-3" />
 
-      {handover ? (
-        <ul className="mt-3 flex flex-wrap gap-2" aria-label="Formas de entrega">
-          {handover.delivery ? (
-            <Fact icon={<Truck className="size-4 text-primary" aria-hidden="true" />}>Envío a domicilio</Fact>
-          ) : (
-            <Fact muted icon={<Truck className="size-4" aria-hidden="true" />}>
-              Sin envío a domicilio
-            </Fact>
-          )}
-          {handover.pickup ? <Fact icon={<ShoppingBag className="size-4 text-primary" aria-hidden="true" />}>Retiro en el local</Fact> : null}
-          {!handover.delivery && !handover.pickup ? <Fact icon={<Store className="size-4" aria-hidden="true" />}>Consumo en el local</Fact> : null}
-        </ul>
-      ) : null}
+      {handover ? <HandoverWays handover={handover} point={point} contactId={contactId} /> : null}
 
       {actions ? <div className="mt-4 flex flex-wrap gap-2">{actions}</div> : null}
       <DirectOrder vendorId={contactId} order={order} headingLevel={3} />
@@ -82,7 +133,9 @@ export function HowToOrder({
 
       {point ? (
         <div className="mt-6 border-t border-border pt-5">
-          <h3 className="mb-3 font-heading text-lg font-bold">{handover?.delivery === false ? 'Dónde queda' : '¿Llega a tu dirección?'}</h3>
+          <h3 id={CHECK_ID} className="mb-3 scroll-mt-[calc(var(--header-h)+1rem)] font-heading text-lg font-bold">
+            {handover?.delivery === false ? 'Dónde queda' : '¿Llega a tu dirección?'}
+          </h3>
           <DeliveryCheck name={name} place={point} area={area} delivers={handover?.delivery ?? null} />
         </div>
       ) : null}

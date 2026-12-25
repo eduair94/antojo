@@ -109,3 +109,8 @@ export function circleRing(area: Pick<DeliveryArea, 'lat' | 'lng' | 'radiusMeter
   }
   return ring;
 }
+
+/** Google Maps with the way to a place, from wherever the person is: only the place's point goes in the address. */
+export function directionsUrl(point: { lat: number; lng: number }): string {
+  return `https://www.google.com/maps/dir/?${new URLSearchParams({ api: '1', destination: `${point.lat},${point.lng}` })}`;
+}

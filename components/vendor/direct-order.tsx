@@ -23,6 +23,8 @@ function ContactLink({ vendorId, channel, href, icon, children }: { vendorId: st
   );
 }
 
+const whatsappUrl = (number: string) => `https://wa.me/${number.replace('+', '')}`;
+
 function PhoneIcon({ phone }: { phone: string }) {
   const Icon = isMobile(phone) ? Smartphone : Phone;
   return <Icon className="size-4 shrink-0" aria-hidden="true" />;
@@ -69,10 +71,26 @@ export function DirectOrder({ vendorId, order, headingLevel = 2 }: { vendorId: s
   const { contact } = order;
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
   const callable = hasOrderLine(contact);
+  // The title says what to do, so people tap it (Clarity, 2026-12-24: 7 taps in one visit): it does what its first button does.
+  const firstLine: { channel: Channel; href: string } = contact.phone
+    ? { channel: 'phone', href: `tel:${contact.phone}` }
+    : { channel: 'whatsapp', href: whatsappUrl(contact.whatsapp ?? '') };
   return (
     <section aria-labelledby="pedir-directo" className="mt-5 rounded-xl border border-primary/25 bg-primary/5 p-4">
       <Heading id="pedir-directo" className="font-heading text-lg font-bold">
-        {callable ? 'Pedí directo al local' : 'Contacto del local'}
+        {callable ? (
+          <TrackLink
+            href={firstLine.href}
+            {...(firstLine.channel === 'whatsapp' ? { target: '_blank', rel: 'nofollow noopener' } : {})}
+            event={{ name: 'direct_contact', params: { vendor_id: vendorId, channel: firstLine.channel } }}
+            className="inline-flex min-h-10 items-center"
+          >
+            Pedí directo al local
+            <span className="sr-only">{firstLine.channel === 'phone' ? ' por teléfono' : ' por WhatsApp (se abre en otra pestaña)'}</span>
+          </TrackLink>
+        ) : (
+          'Contacto del local'
+        )}
       </Heading>
       <p className="mt-1 text-sm text-muted-foreground">
         {callable ? 'Sin app de por medio. Confirmá con el local si hace envíos a tu zona, el costo y el horario.' : 'No tiene un teléfono publicado: escribile por estos canales.'}
@@ -84,12 +102,7 @@ export function DirectOrder({ vendorId, order, headingLevel = 2 }: { vendorId: s
           </ContactLink>
         ) : null}
         {contact.whatsapp ? (
-          <ContactLink
-            vendorId={vendorId}
-            channel="whatsapp"
-            href={`https://wa.me/${contact.whatsapp.replace('+', '')}`}
-            icon={<MessageCircle className="size-4" aria-hidden="true" />}
-          >
+          <ContactLink vendorId={vendorId} channel="whatsapp" href={whatsappUrl(contact.whatsapp)} icon={<MessageCircle className="size-4" aria-hidden="true" />}>
             WhatsApp
           </ContactLink>
         ) : null}
