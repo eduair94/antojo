@@ -2,6 +2,7 @@ import { Search } from 'lucide-react';
 import Link from 'next/link';
 import { AddressButton } from '@/components/address/address-button';
 import { AccountMenu } from '@/components/auth/account';
+import { FavoritesLink } from '@/components/favorites/favorites-link';
 import { HeaderSearch } from '@/components/search/header-search';
 import { Button } from '@/components/ui/button';
 import { SITE } from '@/lib/site';
@@ -18,10 +19,10 @@ export function Wordmark() {
 
 /**
  * Sticky header, laid out like the delivery apps: wordmark, a wide dish
- * search, delivery address and account on the first row; the site's sections
+ * search, delivery address, account and favorites on the first row; the site's sections
  * on a slim second row on large screens.
  *
- * On phones the sticky part is one row (wordmark, search, menu) that leaves
+ * On phones the sticky part is one row (wordmark, favorites, search, menu) that leaves
  * while the page scrolls down (`data-site-chrome`, see scroll-chrome.tsx). The
  * address is a row of the page right under it, so it scrolls away, and the
  * menu sheet holds it with the navigation and the account.
@@ -36,13 +37,16 @@ export function SiteHeader() {
           <HeaderSearch className="hidden min-w-0 flex-1 md:block lg:max-w-2xl" />
           <AddressButton className="hidden shrink md:inline-flex lg:ml-auto" />
           <AccountMenu className="hidden md:inline-flex" />
-          <div className="ml-auto flex items-center gap-1 md:ml-0 lg:hidden">
+          <div className="ml-auto flex items-center gap-1 md:ml-0">
+            <FavoritesLink />
             <Button variant="ghost" size="icon" asChild className="md:hidden">
               <Link href="/buscar" aria-label="Buscar un plato">
                 <Search className="size-5" />
               </Link>
             </Button>
-            <MobileNav />
+            <div className="lg:hidden">
+              <MobileNav />
+            </div>
           </div>
         </div>
         <nav aria-label="Principal" className="mx-auto hidden h-11 max-w-6xl items-center px-2 lg:flex">

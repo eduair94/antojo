@@ -3,10 +3,14 @@
 import { ArrowRight, ChevronLeft, ChevronRight, Clock, Eye, PhoneOff, Truck, X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
+import { FavoriteButton } from '@/components/favorites/favorite-button';
+import { OrderButtons } from '@/components/order/order-buttons';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { contactId, rowFavorite } from '@/lib/favorites';
 import { count, seen } from '@/lib/format';
 import { offerPlace, type OfferRow } from '@/lib/offer-table';
+import { orderLinks } from '@/lib/order-channels';
 import { NO_PHONE_DETAIL } from '@/lib/phone-search';
 import { useOverlayBack } from '@/lib/use-overlay-back';
 import { OfferMeta, OfferPhoto, OfferPrice, OfferTwoPrices, PhotoNote } from './offer-parts';
@@ -69,6 +73,8 @@ export function OfferQuickView({
   const place = offerPlace(row, { from, withCity });
   const label = noun === 'lugar' ? 'Lugar' : 'Opción';
   const onOwnMenu = row.source === 'carta';
+  const favorite = rowFavorite(row);
+  const canOrder = orderLinks(row.order).length > 0;
   // The meta row already says "Delivery" or "Solo retiro"; only the unknown case needs the longer words.
   const delivery = !onOwnMenu
     ? null
@@ -123,12 +129,18 @@ export function OfferQuickView({
 
           {/* Every gap is set here, small and on purpose: on a phone the button to the place has to show without scrolling. */}
           <div className="flex flex-col gap-3 px-5 pt-4 pb-5 md:gap-4 md:overflow-y-auto md:overscroll-contain md:px-6 md:pt-6 md:pb-6">
-            <div className="flex flex-col gap-0.5">
-              <DialogTitle className="font-heading text-2xl leading-tight font-bold text-foreground">{row.vendor ?? 'Local sin nombre'}</DialogTitle>
-              <DialogDescription className="text-base leading-snug text-muted-foreground">{row.product}</DialogDescription>
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <DialogTitle className="font-heading text-2xl leading-tight font-bold text-foreground">{row.vendor ?? 'Local sin nombre'}</DialogTitle>
+                <DialogDescription className="text-base leading-snug text-muted-foreground">{row.product}</DialogDescription>
+              </div>
+              <FavoriteButton favorite={favorite} />
             </div>
 
             <OfferPrice row={row} best={best} size="xl" />
+
+            {/* Order without leaving the list: call, write, its website or the app, one tap each. */}
+            <OrderButtons channels={row.order} vendorId={contactId(favorite.id) ?? row.vendorId} place={row.vendor ?? 'este local'} size="lg" />
 
             {row.ownPrice != null && row.ownHref ? (
               <div className="space-y-2">
@@ -170,9 +182,9 @@ export function OfferQuickView({
               </ul>
             </div>
 
-            <Button asChild size="lg" className="mt-1 w-full">
+            <Button asChild size="lg" variant={canOrder ? 'outline' : 'default'} className="mt-1 w-full">
               <Link href={row.href}>
-                {onOwnMenu ? 'Ver el lugar y su carta' : 'Ver el local y cómo pedir'}
+                {onOwnMenu ? 'Ver el lugar y su carta' : canOrder ? 'Ver el local y su carta' : 'Ver el local y cómo pedir'}
                 <ArrowRight aria-hidden="true" />
               </Link>
             </Button>

@@ -10,6 +10,8 @@ Live site: https://antojate.uy (the old `antojo.cambio-uruguay.com` and `antojo.
 
 Prices come from the public online menus of restaurants in Uruguay, read periodically and served by a separate catalog API ([OpenAPI docs](https://menuapi.digitalshopuy.com/docs)). Antojo has no affiliation with any delivery app or restaurant. Prices can be out of date: every row shows when it was seen.
 
+Favorites (`/favoritos`, the heart on places, dishes and menu lines) are kept the same way as the addresses: in the browser, and in the account when signed in. Each one has its buttons to order in one tap: call, WhatsApp, the place's website or PedidosYa.
+
 Delivery addresses stay in the visitor's browser, and in their account when they sign in with Google (Firebase Auth and Firestore, rules in `firestore.rules`). Street search uses [OpenStreetMap](https://www.openstreetmap.org/copyright) through Nominatim, via the site's own cached route `/api/direcciones`. A delivery search shows places within 3 km of the address: the catalog has no delivery zones, so the restaurant confirms delivery when ordering.
 
 The map (`/mapa`) answers "who sells milanesas near me": type a dish (or open it from a dish page), use your location or a saved address, and every place within the radius appears with its cheapest price on the pin; filter by open now, price ceiling, delivery or pickup, direct orders and discounts. OpenStreetMap tiles from OpenFreeMap, no key.
@@ -84,6 +86,8 @@ components/layout    header, nav (desktop, mobile sheet, bottom tab bar), the ph
 components/motion    motion provider and reveal-on-scroll helpers
 components/address   delivery addresses: browser store, address dialog, header button, delivery pill
 components/auth      Google sign-in (Firebase, loaded on demand) and the account copy of the addresses
+components/favorites The heart, the saved list and its account copy
+components/order     Buttons to order in one tap
 components/feedback  "¿Algo para mejorar?": the footer and menu entries, the page's one dialog (lazy chunk), deep links
 components/dish      dish cards, dish explorer (in-page filters), offer list, dish and zone views, photo strip, price changes
 components/gallery   photo lightbox (one photo at a time, swipe/arrows/keys)

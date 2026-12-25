@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { TrackLink } from '@/components/analytics/track-link';
+import { FavoriteButton } from '@/components/favorites/favorite-button';
 import { CreatorVideos } from '@/components/creators/creator-videos';
 import { PhotoStrip } from '@/components/dish/photo-strip';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
@@ -22,10 +23,11 @@ import { HeadlinePhone } from '@/components/vendor/direct-order';
 import { HOURS_ID, HowToOrder } from '@/components/vendor/how-to-order';
 import { MenuBrowser } from '@/components/vendor/menu-browser';
 import { searchPlaces, type PlaceDetail, type PlaceKind } from '@/lib/catalog';
-import { placeDirectOrder, placePhoneSearch } from '@/lib/contacts';
+import { orderChannels, placeDirectOrder, placePhoneSearch } from '@/lib/contacts';
 import { creatorVideos } from '@/lib/creators';
 import { attempt } from '@/lib/data';
 import { deliveryArea, googleHandover, type Handover } from '@/lib/delivery';
+import { placeId } from '@/lib/favorites';
 import { count, seen } from '@/lib/format';
 import { bySection } from '@/lib/menu';
 import { menuPhotos, ownPhotos } from '@/lib/menu-photos';
@@ -228,6 +230,18 @@ export default async function PlacePage({ params }: { params: Params }) {
           detail.closed === 'permanent' ? null : (
             <>
               <HeadlinePhone vendorId={`g${detail.id}`} order={order} />
+              <FavoriteButton
+                variant="label"
+                favorite={{
+                  id: placeId(`carta:${detail.id}`),
+                  kind: 'lugar',
+                  name: detail.name,
+                  ...(detail.address ? { detail: detail.address } : {}),
+                  href: path,
+                  ...(logo ? { image: logo } : {}),
+                  order: orderChannels(order, branch?.detail?.url),
+                }}
+              />
               <PlacingLinks placings={placings({ placeId: detail.id, vendorIds: detail.vendorIds })} />
             </>
           )

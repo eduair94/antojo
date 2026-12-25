@@ -37,12 +37,23 @@ export function AccountPanel() {
           </div>
         </div>
         <p className="text-sm text-muted-foreground" role="status">
-          {auth.syncError ? 'No pudimos guardar tus direcciones en tu cuenta. Siguen en este dispositivo.' : 'Tus direcciones se guardan en tu cuenta.'}
+          {auth.syncError || auth.favoritesError
+            ? 'No pudimos guardar tus direcciones y favoritos en tu cuenta. Siguen en este dispositivo.'
+            : 'Tus direcciones y favoritos se guardan en tu cuenta.'}
         </p>
         <Button variant="outline" className="w-full" onClick={() => void signOut()}>
           <LogOut aria-hidden="true" />
           Cerrar sesión
         </Button>
+        {/* A button of its own: a second tap on the one above must not confirm the loss. */}
+        {auth.unsaved ? (
+          <div role="alert" className="space-y-2 text-sm">
+            <p className="font-medium text-destructive">Hay favoritos que no llegaron a tu cuenta. Si cerrás sesión ahora se pierden: probá de nuevo cuando tengas conexión.</p>
+            <Button variant="destructive" className="w-full" onClick={() => void signOut({ discard: true })}>
+              Cerrar sesión y perderlos
+            </Button>
+          </div>
+        ) : null}
       </div>
     );
   }
@@ -50,7 +61,7 @@ export function AccountPanel() {
   const working = auth.status === 'working';
   return (
     <div className="space-y-2">
-      <p className="text-sm text-muted-foreground">Ingresá para tener tus direcciones en todos tus dispositivos.</p>
+      <p className="text-sm text-muted-foreground">Ingresá para tener tus direcciones y favoritos en todos tus dispositivos.</p>
       <Button className="w-full" onClick={() => void signIn()} disabled={working}>
         {working ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <LogIn aria-hidden="true" />}
         Ingresar con Google

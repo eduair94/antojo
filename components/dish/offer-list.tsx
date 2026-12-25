@@ -1,8 +1,10 @@
 import { MapPin, Phone, PhoneOff, UtensilsCrossed } from 'lucide-react';
 import Link from 'next/link';
+import { FavoriteButton } from '@/components/favorites/favorite-button';
 import { GalleryRoot, GalleryThumb, type GalleryPhoto } from '@/components/gallery/photo-gallery';
 import type { ProductHit } from '@/lib/catalog';
-import { acceptsDirectOrders, phoneSearch } from '@/lib/contacts';
+import { acceptsDirectOrders, directOrder, orderChannels, phoneSearch } from '@/lib/contacts';
+import { lineId } from '@/lib/favorites';
 import { distance, perUnit, price, seen, thumbnail } from '@/lib/format';
 import { lowestPrice, saving } from '@/lib/own-price';
 import { NO_PHONE_LABEL } from '@/lib/phone-search';
@@ -105,6 +107,22 @@ export function OfferList({ hits, own, caption, startRank = 1, highlightFirst = 
                   {rank}
                 </span>
               ) : null}
+              <FavoriteButton
+                variant="photo"
+                // A phone's row has no room for it; the card does.
+                className="view-cards:absolute view-cards:top-2 view-cards:right-2 view-cards:z-20 view-list:order-last view-list:max-sm:hidden"
+                favorite={{
+                  id: lineId(`app:${hit.vendor.id}`, hit.product.id),
+                  kind: 'linea',
+                  name: hit.product.name,
+                  ...(hit.vendor.name ? { detail: hit.vendor.name } : {}),
+                  href: `/local/${hit.vendor.id}`,
+                  ...(image ? { image } : {}),
+                  price: lowestPrice(twoPrices),
+                  seenAt: hit.product.observedAt,
+                  order: orderChannels(directOrder(hit.vendor), hit.vendor.url),
+                }}
+              />
               {photo != null && image ? (
                 <GalleryThumb
                   index={photo}

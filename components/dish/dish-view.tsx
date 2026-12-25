@@ -2,6 +2,7 @@ import { MapPinned, SlidersHorizontal } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { FavoriteButton } from '@/components/favorites/favorite-button';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { JsonLd } from '@/components/layout/json-ld';
 import { Notice, SectionHeading, Stat } from '@/components/layout/page-header';
@@ -14,7 +15,8 @@ import { dishNumbers } from '@/lib/dish-places';
 import { count, price, seen } from '@/lib/format';
 import type { OfferRow } from '@/lib/offer-table';
 import { absolute } from '@/lib/site';
-import { drinksPath } from '@/lib/dish-path';
+import { dishPath, drinksPath } from '@/lib/dish-path';
+import { dishId } from '@/lib/favorites';
 import { CATEGORIES, DRINK_TYPES } from '@/lib/taxonomy/schema';
 import { DishBadges } from './dish-badges';
 import { DishGrid } from './dish-card';
@@ -122,10 +124,13 @@ export function DishView({ dish, place, scope, path, crumbs, offers, rows, searc
       {/* Stacked on phones, the photo keeps the 1rem rhythm of the blocks above it. */}
       <header className="mb-8 grid gap-4 md:gap-6 md:grid-cols-[1fr_minmax(0,20rem)] md:items-start">
         <div className="space-y-4">
-          <h1 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">
-            {dish.name}
-            {place ? <span className="block text-xl font-bold text-muted-foreground sm:text-2xl">en {place}</span> : null}
-          </h1>
+          <div className="flex items-start justify-between gap-3">
+            <h1 className="min-w-0 text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">
+              {dish.name}
+              {place ? <span className="block text-xl font-bold text-muted-foreground sm:text-2xl">en {place}</span> : null}
+            </h1>
+            <FavoriteButton favorite={{ id: dishId(dishPath(dish)), kind: 'plato', name: dish.name, href: path, ...(hero ? { image: hero } : {}), order: {} }} />
+          </div>
           <DishBadges category={dish.category} cuisine={dish.cuisine} rarity={dish.rarity} diets={dish.diets} drinkType={dish.drinkType} />
           {dish.summary ? (
             <div className="max-w-2xl space-y-1">

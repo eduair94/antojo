@@ -3,6 +3,7 @@ import { ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { TrackLink } from '@/components/analytics/track-link';
+import { FavoriteButton } from '@/components/favorites/favorite-button';
 import { CreatorVideos } from '@/components/creators/creator-videos';
 import { ChangeList } from '@/components/dish/change-list';
 import { PhotoStrip } from '@/components/dish/photo-strip';
@@ -19,10 +20,11 @@ import { MenuBrowser } from '@/components/vendor/menu-browser';
 import { branchReads, loadVendor } from '@/lib/branch-reads';
 import type { VendorDetail } from '@/lib/catalog';
 import { chainOf, chainPath } from '@/lib/chains';
-import { directOrder, phoneSearch } from '@/lib/contacts';
+import { directOrder, orderChannels, phoneSearch } from '@/lib/contacts';
 import { creatorVideos } from '@/lib/creators';
 import { comparableChanges } from '@/lib/data';
 import { appHandover, deliveryArea, googleHandover } from '@/lib/delivery';
+import { placeId } from '@/lib/favorites';
 import { cityName, count, seen, weekdays } from '@/lib/format';
 import { keepLastGood } from '@/lib/keep-last-good';
 import { bySection } from '@/lib/menu';
@@ -163,6 +165,18 @@ export default async function VendorPage({ params }: { params: Params }) {
         contact={
           <>
             <HeadlinePhone vendorId={detail.id} order={order} />
+            <FavoriteButton
+              variant="label"
+              favorite={{
+                id: placeId(`app:${detail.id}`),
+                kind: 'lugar',
+                name,
+                ...(address ? { detail: address } : {}),
+                href: path,
+                ...(detail.logo ? { image: detail.logo } : {}),
+                order: orderChannels(order, detail.url),
+              }}
+            />
             <PlacingLinks placings={placings({ placeId: google?.id, vendorIds: [detail.id] })} />
           </>
         }

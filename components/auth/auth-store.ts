@@ -1,17 +1,21 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { favoriteStore } from '@/components/favorites/favorite-store';
+import { startFavoriteSync, type FavoriteSync } from '@/components/favorites/favorite-sync';
 import { addressStore } from '@/components/address/address-store';
 import { EMPTY_BOOK, parseBook, resolveSync, toStored, type AddressBook } from '@/lib/addresses';
 import { track } from '@/lib/analytics';
+import { EMPTY_FAVORITES } from '@/lib/favorites';
 import { loadFirebase, type FirebaseServices } from './firebase';
 
 /**
- * Sign-in with Google and the account copy of the address book.
+ * Sign-in with Google and the account copy of the address book and the favorites.
  *
  * Signed in, the book lives in Firestore at antojo_users/{uid} (firestore.rules
  * lets each visitor touch only their own document) and every change on this
- * device is written there. Signing out clears this device's copy, which may
+ * device is written there; the favorites have their own document
+ * (components/favorites/favorite-sync.ts). Signing out clears this device's copy, which may
  * be a shared computer; the account keeps it.
  */
 
@@ -22,7 +26,17 @@ export interface AccountUser {
   photo: string | null;
 }
 
-export type AuthState = { status: 'unknown' } | { status: 'signed-out'; error?: string } | { status: 'working' } | { status: 'signed-in'; user: AccountUser; syncError?: boolean };
+interface SignedIn {
+  status: 'signed-in';
+  user: AccountUser;
+  /** The account did not take the last change of the addresses, or of the favorites. */
+  syncError?: boolean;
+  favoritesError?: boolean;
+  /** Signing out now would lose favorites the account does not have: the panel asks. */
+  unsaved?: boolean;
+}
+
+export type AuthState = { status: 'unknown' } | { status: 'signed-out'; error?: string } | { status: 'working' } | SignedIn;
 
 /** Set while an account is signed in here, so the next visit loads Firebase to restore it. */
 const SESSION_KEY = 'antojo:sesion';
@@ -34,6 +48,19 @@ const listeners = new Set<() => void>();
 let state: AuthState = { status: 'unknown' };
 let started = false;
 let stopSync: (() => void) | null = null;
+let favoriteSync: FavoriteSync | null = null;
+
+function stopSyncing() {
+  stopSync?.();
+  stopSync = null;
+  favoriteSync?.stop();
+  favoriteSync = null;
+}
+
+/** The account did not take a change: the panel says so. */
+function syncFailed() {
+  if (state.status === 'signed-in') setState({ ...state, syncError: true });
+}
 
 function setState(next: AuthState) {
   state = next;
@@ -76,16 +103,14 @@ async function startSync(services: FirebaseServices, user: AccountUser) {
     markSynced(user.uid);
   } catch {
     applying = false;
-    if (state.status === 'signed-in') setState({ ...state, syncError: true });
+    syncFailed();
   }
 
   const unsubscribe = addressStore.subscribe(() => {
     if (applying) return;
     clearTimeout(timer);
     timer = setTimeout(() => {
-      write(addressStore.get()).catch(() => {
-        if (state.status === 'signed-in') setState({ ...state, syncError: true });
-      });
+      write(addressStore.get()).catch(syncFailed);
     }, WRITE_DELAY_MS);
   });
   stopSync = () => {
@@ -100,8 +125,7 @@ async function start(): Promise<FirebaseServices> {
   if (started) return services;
   started = true;
   services.authModule.onAuthStateChanged(services.auth, (firebaseUser) => {
-    stopSync?.();
-    stopSync = null;
+    stopSyncing();
     if (!firebaseUser) {
       storage()?.removeItem(SESSION_KEY);
       if (state.status !== 'working') setState({ status: 'signed-out' });
@@ -111,6 +135,10 @@ async function start(): Promise<FirebaseServices> {
     storage()?.setItem(SESSION_KEY, '1');
     setState({ status: 'signed-in', user });
     void startSync(services, user);
+    favoriteSync = startFavoriteSync(services, user.uid, (saved) => {
+      if (state.status !== 'signed-in' || (!state.unsaved && Boolean(state.favoritesError) !== saved)) return;
+      setState({ ...state, favoritesError: !saved, unsaved: saved ? false : state.unsaved });
+    });
   });
   return services;
 }
@@ -151,12 +179,22 @@ export async function signIn() {
   }
 }
 
-export async function signOut() {
+/**
+ * Signs out and clears this device's copy. When the account could not take
+ * some favorite it stops and says so (`unsaved`): `discard` goes on anyway.
+ */
+export async function signOut({ discard = false } = {}) {
+  // A heart tapped a moment ago may still be on its way; do not wait long for it.
+  await Promise.race([favoriteSync?.flush(), new Promise((resolve) => setTimeout(resolve, 3000))]);
+  if (!discard && state.status === 'signed-in' && favoriteStore.get().pending.length > 0) {
+    setState({ ...state, unsaved: true });
+    return;
+  }
   const services = await loadFirebase();
-  stopSync?.();
-  stopSync = null;
+  stopSyncing();
   await services.authModule.signOut(services.auth);
   addressStore.set(EMPTY_BOOK);
+  favoriteStore.set(EMPTY_FAVORITES);
   setState({ status: 'signed-out' });
 }
 

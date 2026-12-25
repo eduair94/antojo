@@ -148,8 +148,12 @@ export function isMobile(international: string): boolean {
   return /^\+5989\d{7}$/.test(international);
 }
 
-/** Hosts that are delivery apps or link pages, not the place's own site. */
-const NOT_OWN_SITE = /(^|\.)(pedidosya|rappi|ubereats|facebook|instagram|whatsapp|linktr|wa)\.(com|ee|me)(\.[a-z]{2})?$/i;
+/**
+ * Hosts that are delivery apps, social networks, link pages or a search
+ * redirect, not the place's own site. 10f.org is a shop that five unrelated
+ * places have as their website on Google Maps (2026-12-25).
+ */
+const NOT_OWN_SITE = /(^|\.)(pedidosya|rappi|ubereats|facebook|fb|instagram|whatsapp|linktr|wa)\.(com|ee|me)(\.[a-z]{2})?$|^(www\.)?google\.com$|(^|\.)10f\.org$/i;
 
 /** The place's own website as an https URL, or null. */
 export function cleanWebsite(raw: string | undefined): string | null {

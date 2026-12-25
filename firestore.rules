@@ -18,6 +18,16 @@ service cloud.firestore {
         && (request.resource.data.selectedId == null || request.resource.data.selectedId is string)
         && request.resource.data.updatedAt is timestamp;
     }
+    // Antojo: each signed-in visitor reads and writes only their own favorites (lib/favorites.ts, MAX_FAVORITES).
+    match /antojo_favorites/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['items', 'updatedAt'])
+        && request.resource.data.items is list
+        && request.resource.data.items.size() <= 100
+        && request.resource.data.updatedAt is timestamp;
+    }
     // Everything else stays closed.
   }
 }

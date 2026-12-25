@@ -1,3 +1,5 @@
+import { FavoriteButton } from '@/components/favorites/favorite-button';
+import { rowFavorite } from '@/lib/favorites';
 import { seen } from '@/lib/format';
 import type { OfferRow } from '@/lib/offer-table';
 import { cn } from '@/lib/utils';
@@ -16,7 +18,7 @@ import { OfferMeta, OfferPhoto, OfferPrice, OfferTwoPrices, PhotoNote } from './
  */
 export function OfferCard({ row, rank, best, place, onOpen }: { row: OfferRow; rank: number; best: boolean; place: string | null; onOpen: () => void }) {
   return (
-    <article className={cn('flex w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs', best && 'border-gilt bg-gilt/10')}>
+    <article className={cn('relative flex w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs', best && 'border-gilt bg-gilt/10')}>
       <button
         type="button"
         data-offer-key={row.key}
@@ -60,6 +62,8 @@ export function OfferCard({ row, rank, best, place, onOpen }: { row: OfferRow; r
           ) : null}
         </span>
       </button>
+      {/* Beside the card's button, not in it. A list row has no room for it: the quick view has one. */}
+      <FavoriteButton favorite={rowFavorite(row)} variant="photo" className="absolute top-2 right-2 view-list:hidden" />
     </article>
   );
 }

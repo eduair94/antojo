@@ -8,6 +8,7 @@
 import { DELIVERY_RADIUS_KM } from './addresses';
 import { distanceMeters } from './contact-match';
 import { cityName, distance } from './format';
+import type { OrderChannels } from './order-channels';
 import { lowestPrice } from './own-price';
 import type { OfferLook } from './photo-insight';
 
@@ -52,6 +53,8 @@ export interface OfferRow {
   rating: number | null;
   /** Takes orders by phone or WhatsApp. */
   direct: boolean;
+  /** Ways to order in one tap from the quick view (lib/order-channels.ts). */
+  order: OrderChannels;
   /** Google Maps was searched for the place and has no phone for it (lib/phone-search.ts); absent otherwise. */
   noPhone?: true;
   /** What the photo model saw in `image`; null when it has not looked at it yet (or there is no photo). */
