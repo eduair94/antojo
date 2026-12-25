@@ -155,7 +155,7 @@ export async function TopView({ top, view }: { top: Top; view: View }) {
         />
       </section>
 
-      {top.dedicated ? <Dedication /> : null}
+      {top.dedicated ? <Dedication to={top.dedicated} /> : null}
     </>
   );
 }

@@ -19,8 +19,8 @@ export interface TopFood {
     /** Pages of dishes and drinks about it. */
     dishes: readonly string[];
   };
-  /** It closes with Eduardo's dedication (components/tops/dedication.tsx). */
-  dedicated?: boolean;
+  /** It closes with Eduardo's dedication (components/tops/dedication.tsx): the one the rankings share, or to whom, in his words. */
+  dedicated?: true | string;
 }
 
 export const TOP_FOODS: readonly TopFood[] = [
@@ -75,6 +75,7 @@ export const TOP_FOODS: readonly TopFood[] = [
     title: 'Las mejores limonadas con menta y jengibre',
     categories: ['bebidas'],
     carta: { one: 'limonada con menta y jengibre', dishes: ['limonada-con-menta-y-jengibre'] },
+    dedicated: 'T, el amor de mi vida',
   },
   {
     food: 'frosting',
