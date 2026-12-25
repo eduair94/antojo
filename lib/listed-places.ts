@@ -1,0 +1,62 @@
+import 'server-only';
+import { storedPlaces, type Place, type PlaceDetail } from './catalog';
+import { PLACE_LISTING } from './places';
+
+/**
+ * A place's row in the listing the sitemap reads every day, from the answers
+ * kept on disk (lib/answer-store.ts). It stands in for the place's own answer
+ * when the catalog hangs and nobody had opened that page before: 15,048 places
+ * are listed and only the opened ones have an answer of their own (Sentry
+ * ANTOJO-6, 83 errors by 2026-12-24).
+ */
+
+/** The sitemap reads at most this many pages of the listing. */
+const MAX_PAGES = 200;
+/** Listing pages read from disk at once. */
+const BATCH = 16;
+const HOUR = 3_600_000;
+
+/** Which page of the listing each place is on. Reading all 151 pages takes about a second, so it is kept for an hour. */
+let index: { builtAt: number; pageOf: Promise<Map<string, number>> } | null = null;
+
+async function buildIndex(): Promise<Map<string, number>> {
+  const pageOf = new Map<string, number>();
+  for (let first = 1; first <= MAX_PAGES; first += BATCH) {
+    const numbers = Array.from({ length: Math.min(BATCH, MAX_PAGES - first + 1) }, (_, offset) => first + offset);
+    const pages = await Promise.all(numbers.map((page) => storedPlaces({ ...PLACE_LISTING, page })));
+    pages.forEach((page, at) => page?.items.forEach((item) => pageOf.set(item.id, numbers[at])));
+    if (pages.every((page) => !page)) break;
+  }
+  return pageOf;
+}
+
+/** What the listing does not say stays empty, and `partial` tells the page not to read that as "it has none". */
+function fromRow(row: Place): PlaceDetail {
+  return {
+    ...row,
+    partial: true,
+    placeId: null,
+    facebook: null,
+    postalCode: null,
+    reservations: [],
+    orderOnline: [],
+    menuUrl: null,
+    openingHours: null,
+    description: null,
+    services: [],
+    mapsUrl: `https://www.google.com/maps?cid=${row.id}`,
+    firstSeenAt: '',
+    lastSeenAt: '',
+  };
+}
+
+/** The place as the stored listing knows it, or null when it is not there. */
+export async function listedPlace(id: string): Promise<PlaceDetail | null> {
+  if (!index || Date.now() - index.builtAt > HOUR) index = { builtAt: Date.now(), pageOf: buildIndex() };
+  const page = (await index.pageOf).get(id);
+  if (!page) return null;
+  const row = (await storedPlaces({ ...PLACE_LISTING, page }))?.items.find((item) => item.id === id);
+  // The listing was read again meanwhile and the place moved to another page: look it up afresh next time.
+  if (!row) index = null;
+  return row ? fromRow(row) : null;
+}

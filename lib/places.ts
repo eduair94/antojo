@@ -55,6 +55,9 @@ export function kindBySlug(slug: string | undefined): KindInfo | undefined {
   return slug ? BY_SLUG.get(slug) : undefined;
 }
 
+/** How the sitemap lists every place, 100 a page. lib/listed-places.ts finds the stored pages by the same request, so both must ask alike. */
+export const PLACE_LISTING = { sort: 'name', limit: 100 } as const satisfies PlaceQuery;
+
 /** Fewer places of a kind than this in a city, and its page is too thin to index or to list in the sitemap. */
 export const MIN_KIND_PLACES = 5;
 

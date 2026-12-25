@@ -73,6 +73,16 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const where = [(await hasNamesake(detail)) ? detail.street : null, city].filter(Boolean).join(', ');
   const who = where ? `${detail.name} (${where})` : detail.name;
   const rating = ratingText(detail.rating, detail.ratingCount);
+  if (detail.partial) {
+    return pageMetadata({
+      title: fitTitle(detail.phone ? `${who}: teléfono y ubicación` : `${who}: ubicación`, who),
+      description: describe(
+        `${detail.name}: ${(detail.category ?? kindInfo(detail.kind).one).toLowerCase()} en ${detail.address ?? city}.`,
+        rating && `Puntaje ${rating} en Google Maps.`,
+      ),
+      path: placePath(detail),
+    });
+  }
   // Only what the page has: a title that promises a phone to a place without one loses the reader.
   const promises = ownMenu
     ? [...(detail.phone ? ['carta con precios, teléfono y horario', 'carta con precios y teléfono'] : ['carta con precios y horario']), 'carta con precios']
@@ -135,8 +145,12 @@ export default async function PlacePage({ params }: { params: Params }) {
   // The name in the URL follows the place's current name.
   if (`/restaurante/${slug}` !== path) permanentRedirect(path);
 
-  const [nearby, branch] = await Promise.all([attempt(() => searchPlaces({ lat: detail.lat, lng: detail.lng, radiusKm: 1, sort: 'distance', limit: 9 })), loadBranch(detail)]);
-  const neighbours = nearby.ok ? nearby.value.items.filter((item) => item.id !== detail.id).slice(0, 8) : [];
+  const [nearby, branch] = await Promise.all([
+    // The catalog just failed to answer for the place itself: do not wait for it again.
+    detail.partial ? null : attempt(() => searchPlaces({ lat: detail.lat, lng: detail.lng, radiusKm: 1, sort: 'distance', limit: 9 })),
+    loadBranch(detail),
+  ]);
+  const neighbours = nearby?.ok ? nearby.value.items.filter((item) => item.id !== detail.id).slice(0, 8) : [];
   const city = placeCity(detail);
   const hours = hoursRows(detail.openingHours);
   const order = placeDirectOrder(detail);
@@ -224,6 +238,12 @@ export default async function PlacePage({ params }: { params: Params }) {
           </div>
         ) : null}
 
+        {detail.partial ? (
+          <div className="mt-4">
+            <Notice>Ahora no pudimos leer el horario ni la carta de este lugar. Probá de nuevo en un rato.</Notice>
+          </div>
+        ) : null}
+
         {detail.vendorIds.length ? (
           <div className="mt-5 rounded-xl border border-primary/25 bg-primary/5 p-4 sm:flex sm:items-center sm:justify-between sm:gap-6">
             <div>
@@ -260,7 +280,7 @@ export default async function PlacePage({ params }: { params: Params }) {
         </div>
         <p className="mt-4 flex items-center gap-1 text-xs text-muted-foreground">
           <ExternalLink className="size-3.5" aria-hidden="true" />
-          Datos de Google Maps, {seen(detail.lastSeenAt)}. Confirmá horario y envío con el local.
+          Datos de Google Maps{detail.partial ? '' : `, ${seen(detail.lastSeenAt)}`}. Confirmá horario y envío con el local.
         </p>
       </PlaceHeader>
 

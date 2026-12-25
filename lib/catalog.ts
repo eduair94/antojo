@@ -206,6 +206,8 @@ export interface PlaceDetail extends Place {
   menu?: PlaceMenu | null;
   /** Where its menu was looked for; null before the first look. */
   menuResearch?: MenuResearch | null;
+  /** True when the catalog did not answer and only the place's row of the listing is known (lib/listed-places.ts): hours, services and menu are unread, not missing. */
+  partial?: true;
   /** What it shows of itself on Instagram; null when it has no account or it was not read yet. */
   media?: PlaceMedia | null;
 }
@@ -420,18 +422,23 @@ function send(url: URL, key: string): Promise<{ response: Response; body: unknow
 }
 
 /** The catalog is down or too slow, as opposed to an answer it gave on purpose (400, 404). */
-function unavailable(error: unknown): boolean {
+export function unavailable(error: unknown): boolean {
   if (error instanceof CatalogError) return error.status === 429 || error.status >= 500;
   return droppedConnection(error) || (error instanceof Error && error.name === 'TimeoutError');
+}
+
+function urlOf(path: string, params: Params, base: string): URL {
+  const url = new URL(base + path);
+  for (const [name, value] of Object.entries(params)) {
+    if (value !== undefined && value !== '') url.searchParams.set(name, String(value));
+  }
+  return url;
 }
 
 /** A catalog read. When the catalog is down, the last good answer to the same request stands in (lib/answer-store.ts). */
 async function get<T>(path: string, params: Params = {}): Promise<T> {
   const { base, key } = config();
-  const url = new URL(base + path);
-  for (const [name, value] of Object.entries(params)) {
-    if (value !== undefined && value !== '') url.searchParams.set(name, String(value));
-  }
+  const url = urlOf(path, params, base);
   const store = storable(url) ? sharedAnswerStore() : null;
   try {
     const body = await request<T>(path, url, key);
@@ -601,8 +608,8 @@ export function coverage(): Promise<Coverage> {
   return get('/status.json');
 }
 
-export function searchPlaces(query: PlaceQuery): Promise<Page<Place>> {
-  return get('/v1/places', {
+function placeParams(query: PlaceQuery): Params {
+  return {
     ...locationParams(query),
     q: query.q,
     department: query.department,
@@ -614,7 +621,19 @@ export function searchPlaces(query: PlaceQuery): Promise<Page<Place>> {
     sort: query.sort,
     page: query.page,
     limit: query.limit,
-  });
+  };
+}
+
+export function searchPlaces(query: PlaceQuery): Promise<Page<Place>> {
+  return get('/v1/places', placeParams(query));
+}
+
+/** The last good answer to a places search, read from disk without asking the catalog; null when there is none. */
+export async function storedPlaces(query: PlaceQuery): Promise<Page<Place> | null> {
+  const store = sharedAnswerStore();
+  if (!store) return null;
+  const last = await store.recall<Page<Place>>(urlOf('/v1/places', placeParams(query), config().base).href);
+  return last?.body ?? null;
 }
 
 /** Dishes on restaurants' own menus (places mostly off the delivery apps). */

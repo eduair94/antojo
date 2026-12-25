@@ -5,7 +5,7 @@ import { attempt } from '@/lib/data';
 import { allDishPages, allDrinkPages, countPagesBy, curatedDishes } from '@/lib/dish';
 import { keepLastGood } from '@/lib/keep-last-good';
 import { allZones, montevideoBarrios, zoneSlug } from '@/lib/location';
-import { kindPages, placePath } from '@/lib/places';
+import { kindPages, PLACE_LISTING, placePath } from '@/lib/places';
 import { absolute } from '@/lib/site';
 import { NON_DISH_CATEGORIES } from '@/lib/taxonomy/schema';
 import { allTops, topPath, topsUpdated } from '@/lib/tops';
@@ -36,7 +36,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     allZones(),
     montevideoBarrios(),
     attempt(() => placeFacets()),
-    attempt(() => everyPage((page, limit) => searchPlaces({ sort: 'name', page, limit }))),
+    attempt(() => everyPage((page) => searchPlaces({ ...PLACE_LISTING, page }))),
     attempt(() => everyPage((page, limit) => vendorsWithMenu({ page, limit }))),
   ]);
   // A failed read would drop thousands of pages from the sitemap for a day: keep the last complete one.
