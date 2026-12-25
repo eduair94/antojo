@@ -27,6 +27,6 @@ export async function loadChainMenu(branches: readonly Vendor[]): Promise<Result
   const read = menus.flatMap((menu) => (menu.ok && menu.value.items.length > 0 ? [menu.value] : []));
   const failed = menus.find((menu) => !menu.ok);
   if (read.length === 0 && failed) return failed;
-  const dates = read.flatMap(({ observedAt }) => (observedAt ? [observedAt] : [])).sort();
+  const dates = read.flatMap(({ observedAt }) => (observedAt ? [observedAt] : [])).sort((a, b) => a.localeCompare(b));
   return { ok: true, value: { lines: chainMenu(read.map(({ items }) => items)), read: read.length, oldest: dates[0] ?? null } };
 }

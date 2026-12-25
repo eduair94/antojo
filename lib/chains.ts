@@ -84,11 +84,9 @@ export function chainOf(name: string | null | undefined): Chain | undefined {
 
 /** What tells a branch from its sisters: "Grido - Pocitos - 5274" → "Pocitos". Null when its name says nothing else. */
 export function branchLabel(chain: Chain, name: string): string | null {
-  const rest = name
-    .replace(chain.prefix, '')
-    // The chain's own number for the branch.
-    .replace(/\s*-?\s*\b\d{4}\s*$/, '')
-    .replace(/^[\s.,-]+|[\s.,-]+$/g, '');
+  // From the first letter or number to the last one; then without the chain's own number for the branch.
+  const between = (text: string) => /[\p{L}\p{N}](?:.*[\p{L}\p{N})])?/u.exec(text)?.[0] ?? '';
+  const rest = between(between(name.replace(chain.prefix, '')).replace(/\b\d{4}$/, ''));
   // "Pagnifique 304" says nothing to a visitor either.
   return /\p{L}/u.test(rest) ? rest : null;
 }

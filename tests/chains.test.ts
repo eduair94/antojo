@@ -97,8 +97,8 @@ describe('the menu of a chain', () => {
   });
 
   it('leaves out what a single branch sells, unless only one menu was read', () => {
-    expect(chainMenu([[line('A', 1), line('B', 1)], [line('A', 1)]]).map(({ name }) => name)).toEqual(['A']);
-    expect(chainMenu([[line('A', 1), line('B', 1)], []]).map(({ name }) => name)).toEqual(['A', 'B']);
+    expect(chainMenu([[line('Faina', 1), line('Lehmeyun', 1)], [line('Faina', 1)]]).map(({ name }) => name)).toEqual(['Faina']);
+    expect(chainMenu([[line('Faina', 1), line('Lehmeyun', 1)], []]).map(({ name }) => name)).toEqual(['Faina', 'Lehmeyun']);
     expect(chainMenu([])).toEqual([]);
   });
 
@@ -112,10 +112,10 @@ describe('the menu of a chain', () => {
 
   it('counts the products that cost more somewhere, and finds the widest gap', () => {
     const menu = chainMenu([
-      [line('A', 100), line('B', 500), line('C', 50)],
-      [line('A', 110), line('B', 560), line('C', 50)],
+      [line('Faina', 100), line('Lehmeyun', 500), line('Pascualina', 50)],
+      [line('Faina', 110), line('Lehmeyun', 560), line('Pascualina', 50)],
     ]);
-    expect(priceGaps(menu)).toEqual({ differ: 2, widest: { name: 'B', lowest: 500, highest: 560 } });
+    expect(priceGaps(menu)).toEqual({ differ: 2, widest: { name: 'Lehmeyun', lowest: 500, highest: 560 } });
     expect(priceGaps([])).toEqual({ differ: 0, widest: null });
   });
 
