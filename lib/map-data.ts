@@ -3,7 +3,7 @@ import { place as readPlace, searchPlaces, searchProducts, vendor as readVendor,
 import { acceptsDirectOrders, phoneSearch } from './contacts';
 import { attempt, cartaIsDish, cartaLines, menuLine, onlyPriced, type Result } from './data';
 import { dishPath } from './dish-path';
-import { getDish, getDrink, productIsDish, type Dish } from './dish';
+import { getDish, getDrink, productIsDish, singular, withKinds, type Dish } from './dish';
 import { linesOffApp } from './dish-places';
 import { limitConcurrency } from './limit';
 import { HOURS_BATCH, pinsFromHits, pinsFromPlaces, type MapPin, type MapState } from './map';
@@ -20,6 +20,16 @@ import { kindInfo, placePath } from './places';
  */
 const PAGE_SIZE = 100;
 const MAX_PAGES = 4;
+/**
+ * A classifier dish is searched by words other dishes share, so a place's
+ * cheapest line is often another dish ("Empanada de chivito"), and its several
+ * searches used up MAX_PAGES: "chivito" showed 9 places within 3 km of
+ * Montevideo's centre. Measured 2026-12-26 with its kinds (withKinds): 202,
+ * and three lines per place find all but 2 of what five find. The widest
+ * dish, "milanesa" within 10 km, fills the 12 pages in 1.7 s: 459 places.
+ */
+const DISH_LINES = 3;
+const MAX_DISH_PAGES = 12;
 
 export interface MapDish {
   slug: string;
@@ -37,14 +47,20 @@ export interface MapResult {
 }
 
 function dishOf(state: MapState): Dish | undefined {
-  return state.plato ? (getDish(state.plato) ?? getDrink(state.plato)) : undefined;
+  const dish = state.plato ? (getDish(state.plato) ?? getDrink(state.plato)) : undefined;
+  return dish && withKinds(dish);
 }
 
-/** Every page of each search, up to MAX_PAGES in all: first pages together, then what is left together. */
-async function readLines(queries: ProductQuery[]): Promise<{ items: ProductHit[]; total: number; truncated: boolean }> {
+/** A dish's searches without the plural of another one, which finds the same lines ("milanesa", "milanesas"). */
+function searchesOf({ queries }: Dish): string[] {
+  return queries.filter((query) => singular(query) === query || !queries.includes(singular(query)));
+}
+
+/** Every page of each search, up to `maxPages` in all: first pages together, then what is left together. */
+async function readLines(queries: ProductQuery[], maxPages: number): Promise<{ items: ProductHit[]; total: number; truncated: boolean }> {
   const firsts = await Promise.all(queries.map((query) => searchProducts({ ...query, page: 1 })));
   const more: Promise<{ items: ProductHit[] }>[] = [];
-  let budget = MAX_PAGES - firsts.length;
+  let budget = maxPages - firsts.length;
   let truncated = false;
   for (const [index, first] of firsts.entries()) {
     const pages = Math.ceil(first.total / PAGE_SIZE);
@@ -80,14 +96,16 @@ async function readPlaces(location: { lat: number; lng: number; radiusKm: number
 
 /**
  * The pins for a map state: every place around the point that sells the dish
- * (a dish page's searches when `plato` names one, else the typed words), one
+ * (a dish page's searches when `plato` names one, with every kind of a dish
+ * named with one word; else the typed words), one
  * pin each with its cheapest line, plus places whose own menu lists it.
  * Without a dish, `lugares` shows every place around the point, with a menu
  * or without one; otherwise there is nothing to search: no pins.
  */
 export async function mapPins(state: MapState): Promise<Result<MapResult>> {
   const dish = dishOf(state);
-  const words = dish ? dish.queries : state.q ? [state.q] : [];
+  const words = dish ? searchesOf(dish) : state.q ? [state.q] : [];
+  const shared = Boolean(dish?.keys);
   const location = { lat: state.lat, lng: state.lng, radiusKm: state.radio };
   if (words.length === 0 && state.lugares) {
     return attempt(async () => {
@@ -98,9 +116,17 @@ export async function mapPins(state: MapState): Promise<Result<MapResult>> {
   }
   if (words.length === 0) return { ok: true, value: { pins: [], total: 0, truncated: false, dish: null } };
   return attempt(async () => {
-    const queries: ProductQuery[] = words.map((q) => ({ q, match: 'name', exclude: dish?.exclude, ...location, perVendor: 1, sort: 'price_asc', limit: PAGE_SIZE }));
+    const queries: ProductQuery[] = words.map((q) => ({
+      q,
+      match: 'name',
+      exclude: dish?.exclude,
+      ...location,
+      perVendor: shared ? DISH_LINES : 1,
+      sort: 'price_asc',
+      limit: PAGE_SIZE,
+    }));
     const [lines, own, carta] = await Promise.all([
-      readLines(queries),
+      readLines(queries, shared ? MAX_DISH_PAGES : MAX_PAGES),
       ownMenus(),
       // The first page of each search of own menus: far fewer lines than the app's (69 of milanesa in 3 km).
       Promise.all(words.map((q) => cartaLines({ q, match: 'name', exclude: dish?.exclude, ...location, sort: 'price_asc' }))).catch(() => []),

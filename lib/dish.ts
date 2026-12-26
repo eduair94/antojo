@@ -193,6 +193,37 @@ export function productIsDish(dish: Dish, line: MenuLine): boolean {
   return byText && !photoContradicts(photoInsight(line.image), dish.name);
 }
 
+/** "Chivitos" and "Chivito" are one word: the catalog's search reads a plural in -s as its singular. */
+export const singular = (word: string) => word.replace(/s$/, '');
+
+/** Product keys of the taxonomy's dishes by type of food and first word of their name. */
+let kindsCache: Map<string, string[]> | null = null;
+function keysOfKind(category: CategorySlug, word: string): string[] {
+  if (!kindsCache) {
+    kindsCache = new Map();
+    for (const entry of taxonomyDishes()) {
+      const kind = `${entry.category} ${singular(productKey(entry.name).split(' ')[0])}`;
+      const keys = kindsCache.get(kind);
+      if (keys) keys.push(...entry.names);
+      else kindsCache.set(kind, [...entry.names]);
+    }
+  }
+  return kindsCache.get(`${category} ${word}`) ?? [];
+}
+
+/**
+ * The dish with every kind of it: "Chivito" also counts what the taxonomy
+ * files as "Chivito canadiense" or "Chivito al pan". Only for a classifier
+ * dish named with one word, and only dishes of the same type of food whose
+ * name starts with it: an "Empanada de chivito" is an empanada, a "Torta
+ * frita" is not a cake. Any other dish comes back as it is.
+ */
+export function withKinds(dish: Dish): Dish {
+  const word = singular(productKey(dish.name));
+  if (!dish.keys || word.includes(' ')) return dish;
+  return { ...dish, keys: new Set([...dish.keys, ...keysOfKind(dish.category, word)]) };
+}
+
 /** Same category (or kind of drink) first, then same cuisine; most places first. Dishes relate to dishes, drinks to drinks. */
 export function relatedDishes(dish: Dish, limit = 8): Dish[] {
   const pool = (isDrink(dish) ? allDrinkPages() : allDishPages()).filter((other) => other.slug !== dish.slug);
