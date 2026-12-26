@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { allDishPages, allDrinkPages, getDish, getDrink } from '@/lib/dish';
-import { dishQueries, queryWords, wordFrequency } from '@/lib/dish-query';
+import { dishQueries, familyQueries, queryWords, wordFrequency } from '@/lib/dish-query';
 import { searchWords } from '@/lib/text';
 
 describe('queryWords', () => {
@@ -36,6 +36,23 @@ describe('dishQueries', () => {
 
   it('falls back when no name has a usable word', () => {
     expect(dishQueries(['de la', '2'], catalog, 'fallback')).toEqual(['fallback']);
+  });
+});
+
+describe('familyQueries', () => {
+  const kebabs = ['kebab de pollo', 'kebab de carne', 'kebab vegano', 'kebab de cordero'];
+  const catalog = wordFrequency([...kebabs, 'lahmacun', 'lahmacun picante', 'lahmacun dulce', 'lahmacun con queso']);
+  const spellings = ['kebap de pollo', 'kebap de carne', 'kebad de pollo', 'kebad de carne', 'qebab de pollo', 'qebab de carne'];
+
+  it('looks for the variant many places sell under one name', () => {
+    const places = new Map<string, number>([...kebabs, ...spellings].map((name) => [name, 1])).set('lahmacun', 36);
+    expect(dishQueries([...places.keys()], catalog, 'kebab')).not.toContain('lahmacun');
+    expect(familyQueries(places, catalog, 'kebab')).toContain('lahmacun');
+  });
+
+  it('keeps the usual searches when they find most places', () => {
+    const places = new Map(kebabs.map((name) => [name, 5] as const));
+    expect(familyQueries(places, catalog, 'kebab')).toEqual(dishQueries(kebabs, catalog, 'kebab'));
   });
 });
 

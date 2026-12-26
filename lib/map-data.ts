@@ -96,9 +96,8 @@ async function readPlaces(location: { lat: number; lng: number; radiusKm: number
 
 /**
  * The pins for a map state: every place around the point that sells the dish
- * (a dish page's searches when `plato` names one, with every kind of a dish
- * named with one word; else the typed words), one
- * pin each with its cheapest line, plus places whose own menu lists it.
+ * (a dish page's searches when `plato` names one, and every kind of it, see
+ * withKinds; else the typed words), one pin each with its cheapest line, plus places whose own menu lists it.
  * Without a dish, `lugares` shows every place around the point, with a menu
  * or without one; otherwise there is nothing to search: no pins.
  */

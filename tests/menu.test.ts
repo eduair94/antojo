@@ -11,6 +11,8 @@ const dish = (slug: string, vendors: number, more: Partial<DishEntry> = {}) => (
 
 const DISHES: Record<string, DishEntry> = {
   Muzzarella: dish('muzzarella', 1268),
+  // One place says just "Empanada"; the page lists the places of every variant.
+  Empanada: dish('empanadas', 1, { whole: { vendors: 1022 } as DishEntry['whole'] }),
   'Coca-Cola': dish('coca-cola', 900, { drinkType: 'refrescos' as DishEntry['drinkType'] }),
   // Rare enough for a page of its own, but nobody else sells it: nothing to compare.
   'Pizza de la casa': dish('pizza-de-la-casa', 1, { rarity: 3 }),
@@ -21,6 +23,7 @@ const compareOf = (name: string) => bySection([line('1', name)], { dishOf })[0][
 describe('bySection', () => {
   it('leads a line to the page of its dish, with how many places sell it', () => {
     expect(compareOf('Muzzarella')).toEqual({ href: '/plato/muzzarella', label: 'Comparar en 1.268 lugares' });
+    expect(compareOf('Empanada')?.label).toBe('Comparar en 1.022 lugares');
     expect(compareOf('Coca-Cola')?.href).toBe('/bebida/coca-cola');
   });
 

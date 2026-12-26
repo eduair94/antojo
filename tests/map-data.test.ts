@@ -8,7 +8,7 @@ vi.mock('@/lib/own-menus', () => ({ ownMenus: async () => new Map() }));
 
 const { mapPins } = await import('@/lib/map-data');
 const { parseMapState } = await import('@/lib/map');
-const { getDish, withKinds } = await import('@/lib/dish');
+const { getDish, getDrink, relatedDishes, variantsOf, withKinds } = await import('@/lib/dish');
 
 const line = (vendor: string, name: string, price: number) =>
   ({
@@ -48,13 +48,19 @@ describe('the map of a dish', () => {
     expect(pins.map(({ id, price }) => [id, price])).toEqual([['app:a', 450]]);
   });
 
-  it('counts the kinds of a dish named with one word, with the line on the pin', async () => {
+  it('counts the variants of a base dish, with the line on the pin', async () => {
     catalogOf([line('a', 'Chivito canadiense', 600), line('b', 'Chivito al pan', 500), line('c', 'Empanada de chivito', 90)]);
     const { pins } = await pinsOf('chivito');
     expect(pins.map(({ id, product }) => [id, product]).sort()).toEqual([
       ['app:a', 'Chivito canadiense'],
       ['app:b', 'Chivito al pan'],
     ]);
+  });
+
+  it('counts the kinds of a drink, which has no variants', async () => {
+    catalogOf([line('a', 'Agua', 90), line('b', 'Agua con gas', 95), line('c', 'Jarra de agua saborizada', 200)]);
+    const { pins } = await pinsOf('agua');
+    expect(pins.map(({ id }) => id)).toEqual(expect.arrayContaining(['app:a', 'app:b']));
   });
 
   it('reads the further pages of the main search although the dish has several searches', async () => {
@@ -66,12 +72,12 @@ describe('the map of a dish', () => {
   });
 
   it('asks once for a word and its plural', async () => {
-    expect(getDish('milanesa')!.queries).toEqual(expect.arrayContaining(['milanesa', 'milanesas']));
-    catalogOf([line('a', 'Milanesa', 450)]);
-    await pinsOf('milanesa');
+    expect(getDish('chivito')!.queries).toEqual(expect.arrayContaining(['chivito', 'chivitos']));
+    catalogOf([line('a', 'Chivito', 450)]);
+    await pinsOf('chivito');
     const asked = searchProducts.mock.calls.map(([query]) => query.q);
-    expect(asked).toContain('milanesa');
-    expect(asked).not.toContain('milanesas');
+    expect(asked).toContain('chivito');
+    expect(asked).not.toContain('chivitos');
   });
 });
 
@@ -81,6 +87,7 @@ describe('withKinds', () => {
     expect(keys.has('torta de chocolate')).toBe(true);
     expect(keys.has('torta frita')).toBe(false);
     expect(withKinds(getDish('chivito')!).keys!.has('empanada de chivito')).toBe(false);
+    expect(withKinds(getDrink('agua')!).keys!.size).toBeGreaterThan(getDrink('agua')!.keys!.size);
   });
 
   it('leaves a dish with a longer name, or a hand-written one, as it is', () => {
@@ -88,5 +95,35 @@ describe('withKinds', () => {
     expect(withKinds(longer)).toBe(longer);
     const curated = getDish('chivito-al-pan')!;
     expect(withKinds(curated)).toBe(curated);
+  });
+});
+
+describe('a base dish and its variants', () => {
+  it('counts the product names of its variants, never a dish that only contains its word', () => {
+    const torta = getDish('torta')!;
+    expect(torta.keys!.has('torta de chocolate')).toBe(true);
+    expect(torta.keys!.has('torta frita')).toBe(false);
+    expect(getDish('chivito')!.keys!.has('empanada de chivito')).toBe(false);
+  });
+
+  it('is named by its variants, which list each other', () => {
+    const carne = getDish('empanada-de-carne')!;
+    expect(carne.family).toEqual({ slug: 'empanadas', name: 'Empanadas', variant: 'Carne' });
+    const base = variantsOf(getDish('empanadas')!).map((variant) => variant.slug);
+    expect(base).toEqual(expect.arrayContaining(['empanada-de-carne', 'empanada-de-pollo', 'empanada-de-jamon-y-queso']));
+    expect(getDish('empanadas')!.variants).toBe(base.length);
+    const others = variantsOf(carne).map((variant) => variant.slug);
+    expect(others).toHaveLength(base.length - 1);
+    expect(others).not.toContain('empanada-de-carne');
+  });
+
+  it('has the numbers of all of them', () => {
+    expect(getDish('empanadas')!.vendors).toBeGreaterThan(getDish('empanada-de-carne')!.vendors);
+  });
+
+  it('does not suggest its own variants as similar dishes', () => {
+    const related = relatedDishes(getDish('empanadas')!);
+    expect(related.length).toBeGreaterThan(0);
+    expect(related.filter((dish) => dish.family)).toEqual([]);
   });
 });

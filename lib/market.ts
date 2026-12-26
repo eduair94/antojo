@@ -55,7 +55,8 @@ export interface TaxonomyFacts {
 }
 
 function dishEntries() {
-  return taxonomyDishes().filter((entry) => !entry.drinkType && !NON_DISH_CATEGORIES.has(entry.category));
+  // Without the base dishes made for a family (no product goes by their name alone): their variants are counted already.
+  return taxonomyDishes().filter((entry) => entry.names.length > 0 && !entry.drinkType && !NON_DISH_CATEGORIES.has(entry.category));
 }
 
 export function taxonomyFacts(): TaxonomyFacts {

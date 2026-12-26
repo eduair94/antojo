@@ -5,8 +5,9 @@
  * names dishes one batch at a time, so the same dish ends up under several
  * names and its places and prices split across pages.
  *
- * Claude Haiku judges two kinds of candidates: names with the same words
- * (any order, plural, connectors) and, per category, the alphabetical list of
+ * Claude Haiku judges three kinds of candidates: names with the same words
+ * (any order, plural, connectors), names that are the same variant of one
+ * family ("Cheeseburger" and "Hamburguesa con queso") and, per category, the alphabetical list of
  * names (spelling variants and transliterations sit next to each other). The
  * merges go to data/taxonomy/aliases.json; the most sold name survives (a
  * curated dish's name first), so established URLs stay and the merged ones
@@ -21,7 +22,8 @@ import { CURATED } from '../../lib/dishes';
 import { CATEGORIES, UNINDEXED_CATEGORIES, isDrinkCategory, type CategorySlug, type Classification } from '../../lib/taxonomy/schema';
 import { normalize, productKey, slugify } from '../../lib/text';
 import { mapLimit, askClaude } from './claude';
-import { ALIASES_FILE, NAMES_FILE, PRODUCTS_FILE, REVIEWS_FILE, readJson, stableJson, type DumpedProduct } from './common';
+import { ALIASES_FILE, FAMILIES_FILE, NAMES_FILE, PRODUCTS_FILE, REVIEWS_FILE, readJson, stableJson, type DumpedProduct } from './common';
+import { sameVariants, type Families } from './family-tree';
 import { GLOSSARY } from './guide';
 import { aliasesFromGroups, emptyReviews, mergeComponents, refineNames, signatureGroups, type Aliases, type Reviews } from './refine';
 
@@ -145,7 +147,8 @@ async function main() {
   }
   const dishes = [...usage.keys()];
 
-  const candidates: Candidate[] = signatureGroups(dishes).map((group) => ({ names: group }));
+  const alike = [...signatureGroups(dishes), ...sameVariants(dishes, readJson<Families>(FAMILIES_FILE, {}))];
+  const candidates: Candidate[] = alike.map((group) => ({ names: group }));
   const byCategory = new Map<CategorySlug, string[]>();
   for (const dish of dishes) {
     const category = mode(categories.get(dish)!);

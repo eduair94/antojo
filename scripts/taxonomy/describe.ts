@@ -8,7 +8,7 @@
 import { writeFile } from 'node:fs/promises';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod';
-import { CUISINES, type DishEntry } from '../../lib/taxonomy/schema';
+import { CUISINES, hasPage, type DishEntry } from '../../lib/taxonomy/schema';
 import { writeIndex } from './build-index';
 import { mapLimit, askClaude } from './claude';
 import { DISHES_FILE, SUMMARIES_FILE, readJson, stableJson } from './common';
@@ -20,21 +20,19 @@ const Answer = z.object({ items: z.array(z.object({ i: z.number().int(), summary
 
 const SYSTEM = `Escribís, para un directorio de comida de Uruguay, una sola oración en español rioplatense que diga qué es cada plato o bebida: ingredientes principales (para una bebida de marca, qué tipo de bebida es) y, si es de otra cocina, de dónde viene. Máximo 25 palabras. Sin opiniones ("delicioso"), sin hablar de precios, locales ni de Uruguay, sin inventar: si el nombre es ambiguo, describí la versión más común. Respondé un item por plato con el mismo número i.`;
 
-export function needsSummary(dish: DishEntry): boolean {
-  return dish.vendors >= 2 || dish.rarity >= 2;
-}
-
 async function main() {
   const dishes = readJson<DishEntry[]>(DISHES_FILE, []);
   const summaries = readJson<Record<string, string>>(SUMMARIES_FILE, {});
-  const todo = dishes.filter((dish) => needsSummary(dish) && !summaries[dish.slug]);
+  const todo = dishes.filter((dish) => hasPage(dish) && !summaries[dish.slug]);
   console.log(`${todo.length} dishes and drinks to describe`);
 
   const batches: DishEntry[][] = [];
   for (let start = 0; start < todo.length; start += BATCH) batches.push(todo.slice(start, start + BATCH));
 
   await mapLimit(batches, CONCURRENCY, async (batch) => {
-    const lines = batch.map((dish, index) => `${index}. ${dish.name} (cocina ${CUISINES[dish.cuisine]}; así aparece en cartas: ${dish.names.slice(0, 3).join(' / ')})`).join('\n');
+    const lines = batch
+      .map((dish, index) => `${index}. ${dish.name} (cocina ${CUISINES[dish.cuisine]}${dish.names.length ? `; así aparece en cartas: ${dish.names.slice(0, 3).join(' / ')}` : ''})`)
+      .join('\n');
     try {
       const response = await askClaude({
         max_tokens: 8000,

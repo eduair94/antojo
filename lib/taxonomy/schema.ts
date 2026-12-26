@@ -166,11 +166,26 @@ export interface DishEntry {
   names: string[];
   /** Kind of drink; only on entries of a drink category (see DRINK_CATEGORIES). */
   drinkType?: DrinkTypeSlug;
+  /** Slug of the base dish this one is a variant of ("Empanada de carne" → "empanadas"). */
+  family?: string;
+  /** What it is within its family ("Carne", "Jamón y queso"); only together with `family`. */
+  variant?: string;
+  /** On a base dish: its numbers with every variant counted. The fields above are the base dish's alone. */
+  whole?: FamilyNumbers;
 }
 
-/** A dish gets its own page when two places sell it, or one sells it and it is rare. */
-export function hasPage(entry: { vendors: number; rarity: number }): boolean {
-  return entry.vendors >= 2 || (entry.rarity >= 2 && entry.vendors >= 1);
+/** The numbers of a dish and all its variants together. */
+export type FamilyNumbers = Pick<DishEntry, 'vendors' | 'appVendors' | 'delivers' | 'min' | 'median'>;
+
+/** How many places sell a dish, any variant of it for a base dish. */
+export function placesOf(entry: { vendors: number; whole?: { vendors: number } }): number {
+  return entry.whole?.vendors ?? entry.vendors;
+}
+
+/** A dish gets its own page when two places sell it (any variant of it, for a base dish), or one sells it and it is rare. */
+export function hasPage(entry: { vendors: number; rarity: number; whole?: { vendors: number } }): boolean {
+  const vendors = placesOf(entry);
+  return vendors >= 2 || (entry.rarity >= 2 && vendors >= 1);
 }
 
 /**

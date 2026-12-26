@@ -2,7 +2,7 @@ import 'server-only';
 import type { Location } from './catalog';
 import { NATIONWIDE, dishOffers, dishRows } from './data';
 import type { Dish } from './dish';
-import { dishNumbers, type DishNumbers } from './dish-places';
+import { dishNumbers, indexNumbers, type DishNumbers } from './dish-places';
 
 /**
  * Curated dishes are everyday food: Montevideo is the useful default. Rare
@@ -17,7 +17,7 @@ export const isEveryday = (dish: Pick<Dish, 'curated' | 'rarity'>): boolean => d
  */
 export async function countryNumbers(dish: Dish): Promise<DishNumbers> {
   const [offers, rows] = await Promise.all([dishOffers(dish, NATIONWIDE), isEveryday(dish) ? [] : dishRows(dish, NATIONWIDE)]);
-  return dishNumbers(offers.ok ? offers.value.summary : null, rows);
+  return dishNumbers(offers.ok ? offers.value.summary : null, rows, indexNumbers(dish, offers.ok ? offers.value : null));
 }
 
 /** The same in one place. */

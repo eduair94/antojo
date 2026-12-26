@@ -10,7 +10,8 @@ import { RarityBadge } from './dish-badges';
 import { DishChannels } from './dish-channels';
 
 /** What a card shows; a plain object, so client components (filtered lists) can render cards too. */
-export type DishCardData = Pick<Dish, 'slug' | 'name' | 'cuisine' | 'rarity' | 'vendors' | 'appVendors' | 'delivers' | 'median' | 'illustration' | 'photos' | 'drinkType'>;
+export type DishCardData = Pick<Dish, 'slug' | 'name' | 'cuisine' | 'rarity' | 'vendors' | 'appVendors' | 'delivers' | 'median' | 'illustration' | 'photos' | 'drinkType'> &
+  Partial<Pick<Dish, 'variants'>>;
 
 /**
  * A dish in a grid: its painted illustration or the first real photo, name,
@@ -74,6 +75,11 @@ export function DishCard({
           <p className="text-xs text-muted-foreground">{DRINK_TYPES[dish.drinkType]}</p>
         ) : dish.cuisine !== 'internacional' && dish.cuisine !== 'uruguaya' ? (
           <p className="text-xs text-muted-foreground">Cocina {CUISINES[dish.cuisine].toLowerCase()}</p>
+        ) : null}
+        {dish.variants ? (
+          <p className="text-xs text-muted-foreground">
+            {count(dish.variants)} {dish.variants === 1 ? 'variante' : 'variantes'}
+          </p>
         ) : null}
         <DishChannels dish={dish} className="mt-auto pt-1" />
         <p className="tabular text-sm text-muted-foreground">

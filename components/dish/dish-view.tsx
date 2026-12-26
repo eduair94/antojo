@@ -11,7 +11,7 @@ import type { GalleryPhoto } from '@/components/gallery/photo-gallery';
 import type { ProductHit } from '@/lib/catalog';
 import type { DishOffers, Result } from '@/lib/data';
 import { relatedDishes, type Dish } from '@/lib/dish';
-import { dishNumbers } from '@/lib/dish-places';
+import { dishNumbers, indexNumbers } from '@/lib/dish-places';
 import { count, price, seen } from '@/lib/format';
 import type { OfferRow } from '@/lib/offer-table';
 import { absolute } from '@/lib/site';
@@ -20,6 +20,7 @@ import { dishId } from '@/lib/favorites';
 import { CATEGORIES, DRINK_TYPES } from '@/lib/taxonomy/schema';
 import { DishBadges } from './dish-badges';
 import { DishGrid } from './dish-card';
+import { DishVariants } from './dish-variants';
 import { OfferTable } from './offer-table';
 import { PhotoStrip } from './photo-strip';
 import { AdSlot } from '@/components/ads/ad-slot';
@@ -41,6 +42,8 @@ interface Props {
   searchHref: string;
   /** Places named in the page's structured data. */
   shown?: number;
+  /** The list is the whole country's: when it is too long to read whole, the header takes the index's numbers. */
+  inCountry?: boolean;
   children?: ReactNode;
 }
 
@@ -84,12 +87,12 @@ function listedPlaces(hits: ProductHit[], rows: OfferRow[], limit: number): List
 }
 
 /** A dish in one place: what it is, its numbers, real photos, and the places ranked by price. */
-export function DishView({ dish, place, scope, path, crumbs, offers, rows, searchHref, shown = 12, children }: Props) {
+export function DishView({ dish, place, scope, path, crumbs, offers, rows, searchHref, shown = 12, inCountry = false, children }: Props) {
   const hits = offers.ok ? offers.value.hits : [];
   const photos = galleryPhotos(dish, hits, rows);
   const listed = listedPlaces(hits, rows, shown);
   // The header counts what the table lists, the app's places and the own menus'.
-  const { places, from, median } = dishNumbers(offers.ok ? offers.value.summary : null, rows);
+  const { places, from, median } = dishNumbers(offers.ok ? offers.value.summary : null, rows, indexNumbers(dish, inCountry && offers.ok ? offers.value : null));
   const related = relatedDishes(dish, 8);
   // Drinks come with a meal or on their own: "pedir" fits both.
   const verb = dish.drinkType ? 'pedir' : 'comer';
@@ -179,6 +182,9 @@ export function DishView({ dish, place, scope, path, crumbs, offers, rows, searc
         ) : null}
       </header>
 
+      {/* A base dish is a choice first ("Empanadas": of what?); on a variant's page the others come after its places. */}
+      {!place && !dish.family ? <DishVariants dish={dish} /> : null}
+
       <section aria-labelledby="lugares" className="mb-10">
         <SectionHeading
           id="lugares"
@@ -222,6 +228,8 @@ export function DishView({ dish, place, scope, path, crumbs, offers, rows, searc
           <PhotoStrip photos={photos} label={`Fotos de ${dish.name}`} context={`dish-strip:${dish.slug}`} />
         </section>
       ) : null}
+
+      {!place && dish.family ? <DishVariants dish={dish} /> : null}
 
       <AdSlot kind="display" />
 

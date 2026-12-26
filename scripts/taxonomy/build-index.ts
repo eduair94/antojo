@@ -7,12 +7,23 @@
 import { writeFile } from 'node:fs/promises';
 import { statedDiets } from '../../lib/taxonomy/diets';
 import { drinkTypeOfEntry } from '../../lib/taxonomy/drinks';
-import { UNINDEXED_CATEGORIES, hasPage, isDrinkCategory, type Classification, type DishEntry, type DishRedirects, type Rarity } from '../../lib/taxonomy/schema';
+import {
+  UNINDEXED_CATEGORIES,
+  hasPage,
+  isDrinkCategory,
+  type Classification,
+  type DishEntry,
+  type DishRedirects,
+  type FamilyNumbers,
+  type Rarity,
+} from '../../lib/taxonomy/schema';
 import { queryWords as words } from '../../lib/dish-query';
+import { CURATED } from '../../lib/dishes';
 import { normalize, productKey, slugify } from '../../lib/text';
 import {
   ALIASES_FILE,
   DISHES_FILE,
+  FAMILIES_FILE,
   NAMES_FILE,
   OVERRIDES_FILE,
   PRODUCTS_FILE,
@@ -23,11 +34,14 @@ import {
   stableJson,
   type DumpedProduct,
 } from './common';
-import { emptyReviews, redirectsFor, redirectsForMoves, refineNames, type Aliases, type DishVerdict, type Reviews } from './refine';
+import { familyTree, MIN_VARIANTS, type Families } from './family-tree';
+import { dishSignature, emptyReviews, redirectsFor, redirectsForMoves, refineNames, type Aliases, type DishVerdict, type Reviews } from './refine';
 
 /** Prices under this are placeholders ("$1, elegí gustos"), not prices. */
 const MIN_REAL_PRICE = 40;
 const MAX_PHOTOS = 6;
+/** A base dish no menu names ("Sopa") is made only when this many places sell some variant of it. */
+const MIN_PLACES_FOR_BASE = 5;
 
 function mode<T>(values: T[]): T {
   const counts = new Map<T, number>();
@@ -85,8 +99,23 @@ function anyDelivers(products: DumpedProduct[]): boolean | null {
   return products.every((product) => product.delivers === false) ? false : null;
 }
 
+/** Who sells some products and for how much. */
+function numbersOf(products: DumpedProduct[]): FamilyNumbers {
+  const prices = products.map((product) => product.price).filter((price): price is number => price != null && price >= MIN_REAL_PRICE);
+  return {
+    vendors: new Set(products.map((product) => product.vendorId)).size,
+    appVendors: new Set(products.filter((product) => !product.ownMenu).map((product) => product.vendorId)).size,
+    delivers: anyDelivers(products),
+    min: prices.length ? prices.reduce((least, price) => Math.min(least, price), Infinity) : null,
+    median: median(prices),
+  };
+}
+
 /** Hand fixes for what the classifier got wrong, keyed by dish slug (data/taxonomy/overrides.json). */
-export type Overrides = Record<string, Partial<Pick<DishEntry, 'name' | 'category' | 'cuisine' | 'rarity' | 'query' | 'summary' | 'drinkType'>>>;
+export type Overrides = Record<
+  string,
+  Partial<Pick<DishEntry, 'name' | 'category' | 'cuisine' | 'rarity' | 'query' | 'summary' | 'drinkType'>> & { family?: string; variant?: string | null }
+>;
 
 /**
  * Groups products into dishes, and drinks into drink entries (with their kind
@@ -99,6 +128,8 @@ export function buildIndex(
   summaries: Record<string, string>,
   overrides: Overrides = {},
   verdicts: Record<string, DishVerdict> = {},
+  families: Families = {},
+  previous: readonly DishEntry[] = [],
 ): DishEntry[] {
   type Group = { products: DumpedProduct[]; labels: Classification[]; keys: Map<string, number> };
   const groups = new Map<string, Group>();
@@ -117,8 +148,7 @@ export function buildIndex(
 
   const dishes: DishEntry[] = [];
   for (const [slug, group] of groups) {
-    const vendors = new Set(group.products.map((product) => product.vendorId));
-    const prices = group.products.map((product) => product.price).filter((price): price is number => price != null && price >= MIN_REAL_PRICE);
+    const numbers = numbersOf(group.products);
     const cityCounts = new Map<string, number>();
     for (const product of group.products) if (product.city) cityCounts.set(product.city, (cityCounts.get(product.city) ?? 0) + 1);
     const photos: string[] = [];
@@ -130,7 +160,7 @@ export function buildIndex(
       photos.push(product.image);
     }
     const keys = [...group.keys.entries()].sort((a, b) => b[1] - a[1]).map(([key]) => key);
-    const fix = overrides[slug] ?? {};
+    const { family: _family, variant: _variant, ...fix } = overrides[slug] ?? {};
     const verdict = verdicts[slug];
     const name = mode(group.labels.map((label) => label.dish!));
     const dietVotes = new Map<string, number>();
@@ -144,24 +174,97 @@ export function buildIndex(
       name,
       category,
       cuisine: verdict?.cuisine ?? mode(group.labels.map((label) => label.cuisine)),
-      rarity: rarityFor(verdict ? [verdict.rarity] : group.labels.map((label) => label.rarity), vendors.size),
+      rarity: rarityFor(verdict ? [verdict.rarity] : group.labels.map((label) => label.rarity), numbers.vendors),
       diets: [...dietVotes.entries()].filter(([, votes]) => votes * 2 >= group.products.length).map(([diet]) => diet) as DishEntry['diets'],
       query: bestQuery(name, group.keys),
       summary: summaries[slug] ?? '',
-      vendors: vendors.size,
-      appVendors: new Set(group.products.filter((product) => !product.ownMenu).map((product) => product.vendorId)).size,
-      delivers: anyDelivers(group.products),
+      vendors: numbers.vendors,
+      appVendors: numbers.appVendors,
+      delivers: numbers.delivers,
       products: group.products.length,
       cities: [...cityCounts.entries()].sort((a, b) => b[1] - a[1]).map(([city]) => city),
-      min: prices.length ? Math.min(...prices) : null,
-      median: median(prices),
+      min: numbers.min,
+      median: numbers.median,
       photos,
       names: keys,
       ...(isDrinkCategory(category) ? { drinkType: verdict?.drinkType ?? drinkTypeOfEntry(fix.name ?? name, category, keys) } : {}),
       ...fix,
     });
   }
-  return dishes.sort((a, b) => b.vendors - a.vendors || a.slug.localeCompare(b.slug));
+  const joined = joinFamilies(dishes, (slug) => groups.get(slug)?.products ?? [], withHandFixes(families, overrides), previous);
+  for (const dish of joined) {
+    if (!isMade(dish)) continue;
+    const { family: _family, variant: _variant, ...fix } = overrides[dish.slug] ?? {};
+    Object.assign(dish, { summary: summaries[dish.slug] ?? '' }, fix);
+  }
+  return joined.sort((a, b) => b.vendors - a.vendors || a.slug.localeCompare(b.slug));
+}
+
+/** Families after the hand fixes: `family` and `variant` in overrides.json win over Claude's answer. */
+function withHandFixes(families: Families, overrides: Overrides): Families {
+  const fixed = { ...families };
+  for (const [slug, { family, variant }] of Object.entries(overrides)) {
+    if (family === undefined && variant === undefined) continue;
+    const known = families[slug];
+    const name = family ?? known?.family;
+    if (name) fixed[slug] = { family: name, variant: variant === undefined ? (known?.variant ?? null) : variant };
+  }
+  return fixed;
+}
+
+/**
+ * Ties each variant to its base dish and gives the base dish the numbers of
+ * all of them. A family of several variants whose base dish nobody sells by
+ * that name alone ("Sopa") gets an entry of its own, so it has a page. That
+ * page keeps the address it had in the `previous` index, whichever spelling
+ * is the most used this week ("Sopa", "Sopas").
+ */
+function joinFamilies(dishes: DishEntry[], productsOf: (slug: string) => DumpedProduct[], families: Families, previous: readonly DishEntry[]): DishEntry[] {
+  const made: DishEntry[] = [];
+  const before = new Map(previous.filter(isMade).map((dish) => [dishSignature(dish.name), dish]));
+  const taken = new Set(dishes.map((dish) => dish.slug));
+  for (const { name: mostUsed, head: known, variants } of familyTree(dishes, families, CURATED_SLUGS)) {
+    const { slug, name } = before.get(dishSignature(mostUsed)) ?? { slug: slugify(mostUsed), name: mostUsed };
+    if (!known && (variants.length < MIN_VARIANTS || taken.has(slug))) continue;
+    const members = variants.map(({ dish }) => dish);
+    const head = known ?? baseDish(slug, name, members);
+    const whole = numbersOf([head, ...members].flatMap((dish) => productsOf(dish.slug)));
+    if (!known) {
+      if (whole.vendors < MIN_PLACES_FOR_BASE) continue;
+      made.push(head);
+    }
+    for (const { dish, label } of variants) Object.assign(dish, { family: head.slug, variant: label });
+    head.whole = whole;
+  }
+  return [...dishes, ...made];
+}
+
+const CURATED_SLUGS: ReadonlySet<string> = new Set(CURATED.map((dish) => dish.slug));
+
+/** An entry made for a family (baseDish): no product carries its bare name. */
+const isMade = (dish: Pick<DishEntry, 'names' | 'whole'>) => dish.names.length === 0 && dish.whole !== undefined;
+
+/** A family's own entry when no product goes by its bare name: what its variants share, no product names. */
+function baseDish(slug: string, name: string, variants: DishEntry[]): DishEntry {
+  return {
+    slug,
+    name,
+    category: mode(variants.map((dish) => dish.category)),
+    cuisine: mode(variants.map((dish) => dish.cuisine)),
+    rarity: Math.min(...variants.map((dish) => dish.rarity)) as Rarity,
+    diets: [],
+    query: normalize(name),
+    summary: '',
+    vendors: 0,
+    appVendors: 0,
+    delivers: null,
+    products: 0,
+    cities: [],
+    min: null,
+    median: null,
+    photos: variants.flatMap((dish) => dish.photos.slice(0, 1)).slice(0, MAX_PHOTOS),
+    names: [],
+  };
 }
 
 export async function writeIndex(): Promise<DishEntry[]> {
@@ -171,9 +274,9 @@ export async function writeIndex(): Promise<DishEntry[]> {
   const reviews = readJson<Reviews>(REVIEWS_FILE, emptyReviews());
   // names.json keeps the best current label of every name, so the site reads the same labels the index was built from.
   const names = refineNames(readJson(NAMES_FILE, {}), aliases, reviews);
-  const dishes = buildIndex(products, names, readJson(SUMMARIES_FILE, {}), readJson(OVERRIDES_FILE, {}), reviews.dishes);
   // Pages that left the index answer 301 (see redirectsForMoves); a merge recorded in aliases.json wins over the vote.
   const previous = readJson<DishEntry[]>(DISHES_FILE, []);
+  const dishes = buildIndex(products, names, readJson(SUMMARIES_FILE, {}), readJson(OVERRIDES_FILE, {}), reviews.dishes, readJson<Families>(FAMILIES_FILE, {}), previous);
   await writeFile(NAMES_FILE, stableJson(names));
   await writeFile(DISHES_FILE, JSON.stringify(dishes) + '\n');
   const redirects = redirectsForMoves(previous, dishes, readJson<Partial<DishRedirects>>(REDIRECTS_FILE, {}));

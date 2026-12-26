@@ -39,15 +39,22 @@ const SMALL_DISH = 10;
  * word that are this dish's (`catalog`, from wordFrequency over every name).
  * "kina roll" and "kina" give "kina", not "roll", which thousands of rolls share.
  * On a dish with many names, a further search must find at least two of them.
- * Returns `fallback` when the dish has no usable word.
+ * Returns `fallback` when the dish has no usable word. `weights` says how much
+ * finding a name is worth (one each without it), see familyQueries.
  */
-export function dishQueries(keys: readonly string[], catalog: ReadonlyMap<string, number>, fallback: string, max = MAX_DISH_QUERIES): string[] {
-  const remaining = keys.map((key) => new Set(queryWords(key))).filter((words) => words.size > 0);
+export function dishQueries(
+  keys: readonly string[],
+  catalog: ReadonlyMap<string, number>,
+  fallback: string,
+  max = MAX_DISH_QUERIES,
+  weights?: ReadonlyMap<string, number>,
+): string[] {
+  const remaining = keys.map((key) => ({ words: new Set(queryWords(key)), weight: weights?.get(key) ?? 1 })).filter(({ words }) => words.size > 0);
   const own = wordFrequency(keys);
   const queries: string[] = [];
   while (remaining.length > 0 && queries.length < max) {
     const found = new Map<string, number>();
-    for (const words of remaining) for (const word of words) found.set(word, (found.get(word) ?? 0) + 1);
+    for (const { words, weight } of remaining) for (const word of words) found.set(word, (found.get(word) ?? 0) + weight);
     let best: string | null = null;
     let bestScore = 0;
     for (const [word, hits] of found) {
@@ -63,7 +70,28 @@ export function dishQueries(keys: readonly string[], catalog: ReadonlyMap<string
     }
     if (!best) break;
     queries.push(best);
-    for (let index = remaining.length - 1; index >= 0; index--) if (remaining[index].has(best)) remaining.splice(index, 1);
+    for (let index = remaining.length - 1; index >= 0; index--) if (remaining[index].words.has(best)) remaining.splice(index, 1);
   }
   return queries.length > 0 ? queries : [fallback];
+}
+
+/** Below this share of its places, a base dish's searches are chosen again. */
+const ENOUGH_PLACES = 0.8;
+
+/**
+ * The searches of a base dish, whose names are those of all its variants.
+ * Counting names misses a variant many places sell under few names ("Palito
+ * cremoso", 46 of the 117 places with "Paleta helada"): when the usual
+ * choice finds too few `places` (how many each name brings), names are
+ * weighed by them, and the choice that finds more stays. Measured on the
+ * 2026-12-26 catalog: weighing always would lose places in 21 of 469 dishes.
+ */
+export function familyQueries(places: ReadonlyMap<string, number>, catalog: ReadonlyMap<string, number>, fallback: string): string[] {
+  const names = [...places.keys()];
+  const byNames = dishQueries(names, catalog, fallback);
+  const total = names.reduce((sum, name) => sum + places.get(name)!, 0);
+  const found = (queries: string[]) => names.reduce((sum, name) => (queryWords(name).some((word) => queries.includes(word)) ? sum + places.get(name)! : sum), 0);
+  if (found(byNames) >= total * ENOUGH_PLACES) return byNames;
+  const byPlaces = dishQueries(names, catalog, fallback, MAX_DISH_QUERIES, places);
+  return found(byPlaces) > found(byNames) ? byPlaces : byNames;
 }

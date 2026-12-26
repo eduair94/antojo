@@ -21,6 +21,7 @@ describe('dishSignature', () => {
     expect(dishSignature('Empanadas de queso y cebolla')).toBe(dishSignature('Empanada de cebolla y queso'));
     expect(dishSignature('Milanesa al pan')).toBe(dishSignature('Milanesa en pan'));
     expect(dishSignature('Alfajores de maicena')).toBe(dishSignature('Alfajor de maicena'));
+    expect(dishSignature('Scones de queso')).toBe(dishSignature('Scone de queso'));
   });
 
   it('keeps numbers and real ingredients apart', () => {
@@ -86,7 +87,7 @@ describe('refineNames and redirectsFor', () => {
 });
 
 describe('redirectsForMoves', () => {
-  const dish = (slug: string, names: string[], vendors = 2, category = 'hamburguesas') => ({ slug, names, category, vendors, rarity: 0 });
+  const dish = (slug: string, names: string[], vendors = 2, category = 'hamburguesas') => ({ slug, name: slug, names, category, vendors, rarity: 0 });
   const previous = [
     dish('big-mac', ['big mac', 'big mac doble', 'combo big mac']),
     dish('bife-de-chorizo', ['bife de chorizo', 'bife ancho'], 2, 'carnes-y-parrilla'),
