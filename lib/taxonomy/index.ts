@@ -9,6 +9,7 @@ import { normalize, productKey } from '../text';
 import {
   DRINK_CATEGORIES,
   NON_DISH_CATEGORIES,
+  placesOf,
   type CategorySlug,
   type Classification,
   type CuisineSlug,
@@ -132,15 +133,17 @@ export function findDishes(filter: DishFilter, limit = 48): DishEntry[] {
       matchesCuisine(dish.cuisine, filter.cuisines ?? []) &&
       (filter.minRarity == null || dish.rarity >= filter.minRarity) &&
       (!filter.diet || dish.diets.includes(filter.diet)) &&
-      dish.vendors >= (filter.minVendors ?? 1) &&
+      placesOf(dish) >= (filter.minVendors ?? 1) &&
       (!needle || normalize(dish.name).includes(needle) || dish.names.some((key) => key.includes(needle))),
   );
   if (needle) {
     // Names that start with the query first ("ramen" before "ensalada con fideos de ramen").
     const starts = (dish: DishEntry) => (normalize(dish.name).startsWith(needle) ? 0 : 1);
-    matches.sort((a, b) => starts(a) - starts(b) || b.vendors - a.vendors);
+    matches.sort((a, b) => starts(a) - starts(b) || placesOf(b) - placesOf(a));
   } else if (filter.minRarity != null && filter.minRarity >= 2) {
-    matches.sort((a, b) => b.rarity - a.rarity || b.vendors - a.vendors);
+    matches.sort((a, b) => b.rarity - a.rarity || placesOf(b) - placesOf(a));
+  } else {
+    matches.sort((a, b) => placesOf(b) - placesOf(a));
   }
   return matches.slice(0, limit);
 }

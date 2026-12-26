@@ -3,7 +3,7 @@ import { place as readPlace, searchPlaces, searchProducts, vendor as readVendor,
 import { acceptsDirectOrders, phoneSearch } from './contacts';
 import { attempt, cartaIsDish, cartaLines, menuLine, onlyPriced, type Result } from './data';
 import { dishPath } from './dish-path';
-import { getDish, getDrink, productIsDish, singular, withKinds, type Dish } from './dish';
+import { getDish, getDrink, productIsDish, singular, type Dish } from './dish';
 import { linesOffApp } from './dish-places';
 import { limitConcurrency } from './limit';
 import { HOURS_BATCH, pinsFromHits, pinsFromPlaces, type MapPin, type MapState } from './map';
@@ -24,7 +24,7 @@ const MAX_PAGES = 4;
  * A classifier dish is searched by words other dishes share, so a place's
  * cheapest line is often another dish ("Empanada de chivito"), and its several
  * searches used up MAX_PAGES: "chivito" showed 9 places within 3 km of
- * Montevideo's centre. Measured 2026-12-26 with its kinds (withKinds): 202,
+ * Montevideo's centre. Measured 2026-12-26 with its variants: 202,
  * and three lines per place find all but 2 of what five find. The widest
  * dish, "milanesa" within 10 km, fills the 12 pages in 1.7 s: 459 places.
  */
@@ -47,8 +47,7 @@ export interface MapResult {
 }
 
 function dishOf(state: MapState): Dish | undefined {
-  const dish = state.plato ? (getDish(state.plato) ?? getDrink(state.plato)) : undefined;
-  return dish && withKinds(dish);
+  return state.plato ? (getDish(state.plato) ?? getDrink(state.plato)) : undefined;
 }
 
 /** A dish's searches without the plural of another one, which finds the same lines ("milanesa", "milanesas"). */
@@ -96,9 +95,8 @@ async function readPlaces(location: { lat: number; lng: number; radiusKm: number
 
 /**
  * The pins for a map state: every place around the point that sells the dish
- * (a dish page's searches when `plato` names one, with every kind of a dish
- * named with one word; else the typed words), one
- * pin each with its cheapest line, plus places whose own menu lists it.
+ * (a dish page's searches when `plato` names one, variants of a base dish
+ * included; else the typed words), one pin each with its cheapest line, plus places whose own menu lists it.
  * Without a dish, `lugares` shows every place around the point, with a menu
  * or without one; otherwise there is nothing to search: no pins.
  */

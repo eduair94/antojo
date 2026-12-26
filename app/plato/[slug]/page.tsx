@@ -44,6 +44,8 @@ export default async function DishPage({ params }: { params: Params }) {
   keepLastGood(offers);
   const path = `/plato/${dish.slug}`;
   const cities = byCity.ok ? byCity.value : [];
+  // Too many lines to read whole, cheapest first: the count of each city would be of its cheap end only.
+  const cut = !local && offers.ok && !offers.value.complete;
 
   return (
     <DishView
@@ -53,20 +55,22 @@ export default async function DishPage({ params }: { params: Params }) {
       crumbs={[
         { name: 'Inicio', href: '/' },
         { name: 'Platos', href: '/platos' },
+        ...(dish.family ? [{ name: dish.family.name, href: `/plato/${dish.family.slug}` }] : []),
         { name: dish.name, href: path },
       ]}
       offers={offers}
       rows={rows}
       searchHref={dishSearchHref(dish, local ? 'montevideo' : undefined)}
+      inCountry={!local}
     >
       {cities.length > 1 ? (
         <section aria-labelledby="ciudades" className="mb-10">
-          <SectionHeading id="ciudades" title="En cada ciudad" lede={`Cuántos lugares venden ${dish.name.toLowerCase()} y su precio mediano en cada ciudad.`} />
+          <SectionHeading id="ciudades" title="En cada ciudad" lede={cut ? undefined : `Cuántos lugares venden ${dish.name.toLowerCase()} y su precio mediano en cada ciudad.`} />
           <ChipList
             items={cities.map((group) => ({
               href: `${path}/${group.city}`,
               label: cityName(group.city!),
-              meta: `${count(group.vendors)} · ${price(group.median)}`,
+              meta: cut ? undefined : `${count(group.vendors)} · ${price(group.median)}`,
             }))}
           />
         </section>

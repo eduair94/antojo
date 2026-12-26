@@ -37,6 +37,12 @@ describe('numbers of a dish', () => {
     expect(dishNumbers(summary(2, 400, 450), [row('a', 400), row('b', 520)])).toEqual({ places: 2, from: 400, median: 450 });
   });
 
+  it("are the index's when the list was cut at its cheap end, unless the list already holds more", () => {
+    const cut = [row('a', 90), row('b', 120)];
+    expect(dishNumbers(summary(2, 90, 105), cut, { vendors: 1500, median: 480 })).toEqual({ places: 1500, from: 90, median: 480 });
+    expect(dishNumbers(summary(2, 90, 105), cut, { vendors: 1, median: 480 })).toEqual({ places: 2, from: 90, median: 105 });
+  });
+
   it('are empty without rows', () => {
     expect(dishNumbers(null, [])).toEqual({ places: 0, from: null, median: null });
   });

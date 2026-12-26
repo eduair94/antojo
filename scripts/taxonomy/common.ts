@@ -16,6 +16,10 @@ export const OVERRIDES_FILE = join(ROOT, 'data', 'taxonomy', 'overrides.json');
 export const ALIASES_FILE = join(ROOT, 'data', 'taxonomy', 'aliases.json');
 /** Committed: Claude's second look at each dish and at misgrouped product names (review.ts). */
 export const REVIEWS_FILE = join(ROOT, 'data', 'taxonomy', 'reviews.json');
+/** Committed: dish slug → its family and which variant of it it is (families.ts). */
+export const FAMILIES_FILE = join(ROOT, 'data', 'taxonomy', 'families.json');
+/** Committed: product key → the base dish it stays under, because its name says no variant (split.ts): not asked again. */
+export const PLAIN_FILE = join(ROOT, 'data', 'taxonomy', 'plain.json');
 /** Committed, read by the site: slug of a merged dish → slug of the dish it joined (301). */
 export const REDIRECTS_FILE = join(ROOT, 'data', 'taxonomy', 'redirects.json');
 

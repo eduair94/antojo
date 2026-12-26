@@ -52,6 +52,10 @@ export interface Dish {
   byUnit: boolean;
   /** Kind of drink; null for a dish. */
   drinkType: DrinkTypeSlug | null;
+  /** The base dish this one is a variant of ("Empanadas") and what it is there ("Carne"); null when it stands alone or is the base. */
+  family: { slug: string; name: string; variant: string } | null;
+  /** How many of its variants have a page; 0 unless it is a base dish. */
+  variants: number;
 }
 
 /**
@@ -60,6 +64,40 @@ export interface Dish {
  * interesting thing the directory can show.
  */
 export { hasPage };
+
+/** The dishes of the index by the base dish they are variants of, most places first. */
+let variantsCache: Map<string, DishEntry[]> | null = null;
+function variantEntries(slug: string): DishEntry[] {
+  if (!variantsCache) {
+    variantsCache = new Map();
+    for (const entry of taxonomyDishes()) {
+      if (!entry.family) continue;
+      const known = variantsCache.get(entry.family);
+      if (known) known.push(entry);
+      else variantsCache.set(entry.family, [entry]);
+    }
+  }
+  return variantsCache.get(slug) ?? [];
+}
+
+const dishName = (slug: string) => curatedDish(slug)?.name ?? taxonomyDish(slug)?.name ?? slug;
+const entryHasPage = (entry: DishEntry) => hasPage(entry) || curatedDish(entry.slug) !== undefined;
+
+/** Where a dish stands in its family, and its numbers: those of a base dish count every variant. */
+function familyFields(slug: string, entry: DishEntry | undefined): Pick<Dish, 'family' | 'variants' | 'vendors' | 'appVendors' | 'delivers' | 'min' | 'median'> {
+  const numbers = entry?.whole ?? entry;
+  const base = entry?.family ? taxonomyDish(entry.family) : undefined;
+  return {
+    // A base dish only one place sells may have no page to go back to.
+    family: entry?.family && entry.variant && base && entryHasPage(base) ? { slug: entry.family, name: dishName(entry.family), variant: entry.variant } : null,
+    variants: variantEntries(slug).filter(entryHasPage).length,
+    vendors: numbers?.vendors ?? 0,
+    appVendors: numbers?.appVendors ?? 0,
+    delivers: numbers?.delivers ?? null,
+    min: numbers?.min ?? null,
+    median: numbers?.median ?? null,
+  };
+}
 
 function fromCurated(curated: CuratedDish, entry: DishEntry | undefined): Dish {
   return {
@@ -74,11 +112,7 @@ function fromCurated(curated: CuratedDish, entry: DishEntry | undefined): Dish {
     diets: entry?.diets ?? [],
     illustration: dishImage(curated.slug),
     photos: entry?.photos ?? [],
-    vendors: entry?.vendors ?? 0,
-    appVendors: entry?.appVendors ?? 0,
-    delivers: entry?.delivers ?? null,
-    min: entry?.min ?? null,
-    median: entry?.median ?? null,
+    ...familyFields(curated.slug, entry),
     curated: true,
     keys: null,
     exclude: curated.exclude ?? [],
@@ -88,8 +122,18 @@ function fromCurated(curated: CuratedDish, entry: DishEntry | undefined): Dish {
   };
 }
 
+/** Worked out once per process: choosing the searches of a base dish reads thousands of names, and /buscar lists dishes on every visit. */
+const madeOf = new WeakMap<DishEntry, Dish>();
 function fromEntry(entry: DishEntry): Dish {
-  const queries = dishQueries(entry.names, catalogWordFrequency(), entry.query);
+  let dish = madeOf.get(entry);
+  if (!dish) madeOf.set(entry, (dish = makeDish(entry)));
+  return dish;
+}
+
+function makeDish(entry: DishEntry): Dish {
+  // The page of a base dish ("Milanesa") lists its variants too: "Milanesa napolitana" is one.
+  const names = entry.whole ? [...entry.names, ...variantEntries(entry.slug).flatMap((variant) => variant.names)] : entry.names;
+  const queries = dishQueries(names, catalogWordFrequency(), entry.query);
   return {
     slug: entry.slug,
     name: entry.name,
@@ -102,13 +146,9 @@ function fromEntry(entry: DishEntry): Dish {
     diets: entry.diets,
     illustration: null,
     photos: entry.photos,
-    vendors: entry.vendors,
-    appVendors: entry.appVendors,
-    delivers: entry.delivers,
-    min: entry.min,
-    median: entry.median,
+    ...familyFields(entry.slug, entry),
     curated: false,
-    keys: new Set(entry.names),
+    keys: new Set(names),
     exclude: [],
     rule: null,
     byUnit: false,
@@ -196,37 +236,29 @@ export function productIsDish(dish: Dish, line: MenuLine): boolean {
 /** "Chivitos" and "Chivito" are one word: the catalog's search reads a plural in -s as its singular. */
 export const singular = (word: string) => word.replace(/s$/, '');
 
-/** Product keys of the taxonomy's dishes by type of food and first word of their name. */
-let kindsCache: Map<string, string[]> | null = null;
-function keysOfKind(category: CategorySlug, word: string): string[] {
-  if (!kindsCache) {
-    kindsCache = new Map();
-    for (const entry of taxonomyDishes()) {
-      const kind = `${entry.category} ${singular(productKey(entry.name).split(' ')[0])}`;
-      const keys = kindsCache.get(kind);
-      if (keys) keys.push(...entry.names);
-      else kindsCache.set(kind, [...entry.names]);
-    }
-  }
-  return kindsCache.get(`${category} ${word}`) ?? [];
+export interface Variant {
+  slug: string;
+  /** "Jamón y queso". */
+  label: string;
+  vendors: number;
+  median: number | null;
+}
+
+/** The variants of a base dish that have a page, or the other variants of a variant's family; most places first. */
+export function variantsOf(dish: Pick<Dish, 'slug' | 'family'>): Variant[] {
+  return variantEntries(dish.family?.slug ?? dish.slug)
+    .filter((entry) => entry.slug !== dish.slug && entryHasPage(entry))
+    .map(({ slug, variant, vendors, median }) => ({ slug, label: variant!, vendors, median }));
 }
 
 /**
- * The dish with every kind of it: "Chivito" also counts what the taxonomy
- * files as "Chivito canadiense" or "Chivito al pan". Only for a classifier
- * dish named with one word, and only dishes of the same type of food whose
- * name starts with it: an "Empanada de chivito" is an empanada, a "Torta
- * frita" is not a cake. Any other dish comes back as it is.
+ * Same category (or kind of drink) first, then same cuisine; most places
+ * first. Dishes relate to dishes, drinks to drinks. Its own family is left
+ * out: the page lists it apart (variantsOf).
  */
-export function withKinds(dish: Dish): Dish {
-  const word = singular(productKey(dish.name));
-  if (!dish.keys || word.includes(' ')) return dish;
-  return { ...dish, keys: new Set([...dish.keys, ...keysOfKind(dish.category, word)]) };
-}
-
-/** Same category (or kind of drink) first, then same cuisine; most places first. Dishes relate to dishes, drinks to drinks. */
 export function relatedDishes(dish: Dish, limit = 8): Dish[] {
-  const pool = (isDrink(dish) ? allDrinkPages() : allDishPages()).filter((other) => other.slug !== dish.slug);
+  const base = dish.family?.slug ?? dish.slug;
+  const pool = (isDrink(dish) ? allDrinkPages() : allDishPages()).filter((other) => other.slug !== dish.slug && other.slug !== base && other.family?.slug !== base);
   const sameKind = (other: Dish) => (isDrink(dish) ? other.drinkType === dish.drinkType : other.category === dish.category);
   const score = (other: Dish) => (sameKind(other) ? 2 : 0) + (other.cuisine === dish.cuisine && dish.cuisine !== 'internacional' ? 1 : 0);
   return pool
@@ -252,6 +284,7 @@ export function toExplorer(dish: Dish): ExplorerDish {
     illustration: dish.illustration,
     photos: dish.photos.slice(0, 1),
     drinkType: dish.drinkType,
+    variants: dish.variants,
   };
 }
 

@@ -28,14 +28,23 @@ export interface DishNumbers {
   median: number | null;
 }
 
-/** The numbers over a dish's list: the app's summary (null when that read failed) and the table's rows. */
-export function dishNumbers(summary: PriceSummary | null, rows: readonly OfferRow[]): DishNumbers {
+/**
+ * The numbers over a dish's list: the app's summary (null when that read
+ * failed) and the table's rows. `known` are the index's numbers for the same
+ * area, passed when the list was cut at its cheap end (a base dish such as
+ * "Milanesa" has more lines than a page reads): the summary would then say
+ * fewer places and a lower usual price than there are.
+ */
+export function dishNumbers(summary: PriceSummary | null, rows: readonly OfferRow[], known?: { vendors: number; median: number | null }): DishNumbers {
   const lowest = new Map<string, number>();
   for (const row of rows) lowest.set(row.vendorId, Math.min(lowest.get(row.vendorId) ?? Infinity, lowestPrice(row)));
   const own = new Set(rows.filter((row) => row.source === 'carta').map((row) => row.vendorId)).size;
   const onApp = lowest.size - own;
   const prices = [...lowest.values()];
   const listed = Math.max(summary?.vendors ?? 0, onApp);
+  if (known && known.vendors > listed + own) {
+    return { places: known.vendors, from: prices.length ? Math.min(...prices) : (summary?.min ?? null), median: known.median };
+  }
   return {
     places: listed + own,
     from: summary?.min == null && prices.length === 0 ? null : Math.min(summary?.min ?? Infinity, ...prices),

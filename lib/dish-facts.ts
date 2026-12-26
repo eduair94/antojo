@@ -17,7 +17,7 @@ export const isEveryday = (dish: Pick<Dish, 'curated' | 'rarity'>): boolean => d
  */
 export async function countryNumbers(dish: Dish): Promise<DishNumbers> {
   const [offers, rows] = await Promise.all([dishOffers(dish, NATIONWIDE), isEveryday(dish) ? [] : dishRows(dish, NATIONWIDE)]);
-  return dishNumbers(offers.ok ? offers.value.summary : null, rows);
+  return dishNumbers(offers.ok ? offers.value.summary : null, rows, offers.ok && !offers.value.complete ? dish : undefined);
 }
 
 /** The same in one place. */
