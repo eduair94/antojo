@@ -4,6 +4,7 @@
  * the two. Pure, tested in tests/dish-places.test.ts; lib/data.ts reads.
  */
 import type { PlaceProductHit, PriceSummary } from './catalog';
+import type { Dish } from './dish';
 import { median } from './insights';
 import type { OfferRow } from './offer-table';
 import { lowestPrice } from './own-price';
@@ -19,6 +20,30 @@ export function linesOffApp(lines: readonly PlaceProductHit[], sellers: Readonly
   return lines.filter(({ place }) => place && (place.vendorIds.length === 0 || (complete && !place.vendorIds.some((branch) => sellers.has(branch)))));
 }
 
+/** A read of a dish's lines in the whole country, as far as its reach matters. */
+interface CountryRead {
+  complete: boolean;
+  summary: Pick<PriceSummary, 'vendors'>;
+}
+
+/**
+ * The index's numbers when the country's lines may show fewer places than
+ * there are: the read was cut, or it is a base dish, whose few searches may
+ * miss a variant. For `known` of dishNumbers; the page's header, its
+ * description and its share card all ask here, so they say the same.
+ */
+export function indexNumbers<T extends Pick<Dish, 'variants'>>(dish: T, read: CountryRead | null): T | undefined {
+  return read && (!read.complete || dish.variants > 0) ? dish : undefined;
+}
+
+/** Under this share of the places the index knows on the app, a read says little about each city. */
+const MOST_PLACES = 0.8;
+
+/** Whether the lines read leave out so many places that a count per city would mislead. */
+export function missesPlaces(dish: Pick<Dish, 'appVendors' | 'variants'>, read: CountryRead): boolean {
+  return !read.complete || (dish.variants > 0 && read.summary.vendors < dish.appVendors * MOST_PLACES);
+}
+
 export interface DishNumbers {
   /** Places that sell it: the app's, plus the ones only an own menu adds. */
   places: number;
@@ -31,10 +56,8 @@ export interface DishNumbers {
 /**
  * The numbers over a dish's list: the app's summary (null when that read
  * failed) and the table's rows. `known` are the index's numbers for the same
- * area, passed when the list was cut at its cheap end (a base dish such as
- * "Milanesa" has more lines than a page reads) and for every base dish, whose
- * few searches may miss a variant: the summary would then say fewer places
- * than there are, and than the dish's own card.
+ * area (see indexNumbers), and win when they count more places: the summary
+ * would then say fewer than there are, and than the dish's own card.
  */
 export function dishNumbers(summary: PriceSummary | null, rows: readonly OfferRow[], known?: { vendors: number; median: number | null }): DishNumbers {
   const lowest = new Map<string, number>();

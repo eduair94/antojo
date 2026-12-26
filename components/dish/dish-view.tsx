@@ -11,7 +11,7 @@ import type { GalleryPhoto } from '@/components/gallery/photo-gallery';
 import type { ProductHit } from '@/lib/catalog';
 import type { DishOffers, Result } from '@/lib/data';
 import { relatedDishes, type Dish } from '@/lib/dish';
-import { dishNumbers } from '@/lib/dish-places';
+import { dishNumbers, indexNumbers } from '@/lib/dish-places';
 import { count, price, seen } from '@/lib/format';
 import type { OfferRow } from '@/lib/offer-table';
 import { absolute } from '@/lib/site';
@@ -92,8 +92,7 @@ export function DishView({ dish, place, scope, path, crumbs, offers, rows, searc
   const photos = galleryPhotos(dish, hits, rows);
   const listed = listedPlaces(hits, rows, shown);
   // The header counts what the table lists, the app's places and the own menus'.
-  const cut = offers.ok && !offers.value.complete;
-  const { places, from, median } = dishNumbers(offers.ok ? offers.value.summary : null, rows, inCountry && (cut || dish.variants > 0) ? dish : undefined);
+  const { places, from, median } = dishNumbers(offers.ok ? offers.value.summary : null, rows, indexNumbers(dish, inCountry && offers.ok ? offers.value : null));
   const related = relatedDishes(dish, 8);
   // Drinks come with a meal or on their own: "pedir" fits both.
   const verb = dish.drinkType ? 'pedir' : 'comer';

@@ -9,6 +9,7 @@ import { cityName, count, price } from '@/lib/format';
 import { keepLastGood } from '@/lib/keep-last-good';
 import { montevideoBarrios, zoneSlug } from '@/lib/location';
 import { countryNumbers, isEveryday } from '@/lib/dish-facts';
+import { missesPlaces } from '@/lib/dish-places';
 import { dishMetadata } from '@/lib/dish-seo';
 
 export const revalidate = 1800;
@@ -44,8 +45,8 @@ export default async function DishPage({ params }: { params: Params }) {
   keepLastGood(offers);
   const path = `/plato/${dish.slug}`;
   const cities = byCity.ok ? byCity.value : [];
-  // Too many lines to read whole, cheapest first: the count of each city would be of its cheap end only.
-  const cut = !local && offers.ok && !offers.value.complete;
+  // The count of each city would be of the places read only: often the cheap end.
+  const cut = !local && offers.ok && missesPlaces(dish, offers.value);
 
   return (
     <DishView
