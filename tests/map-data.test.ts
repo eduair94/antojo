@@ -8,7 +8,7 @@ vi.mock('@/lib/own-menus', () => ({ ownMenus: async () => new Map() }));
 
 const { mapPins } = await import('@/lib/map-data');
 const { parseMapState } = await import('@/lib/map');
-const { getDish, relatedDishes, variantsOf } = await import('@/lib/dish');
+const { getDish, getDrink, relatedDishes, variantsOf, withKinds } = await import('@/lib/dish');
 
 const line = (vendor: string, name: string, price: number) =>
   ({
@@ -57,6 +57,12 @@ describe('the map of a dish', () => {
     ]);
   });
 
+  it('counts the kinds of a drink, which has no variants', async () => {
+    catalogOf([line('a', 'Agua', 90), line('b', 'Agua con gas', 95), line('c', 'Jarra de agua saborizada', 200)]);
+    const { pins } = await pinsOf('agua');
+    expect(pins.map(({ id }) => id)).toEqual(expect.arrayContaining(['app:a', 'app:b']));
+  });
+
   it('reads the further pages of the main search although the dish has several searches', async () => {
     expect(getDish('chivito')!.queries.length).toBeGreaterThan(3);
     catalogOf(Array.from({ length: 450 }, (_, index) => line(`v${index}`, 'Chivito', 400 + index)));
@@ -72,6 +78,23 @@ describe('the map of a dish', () => {
     const asked = searchProducts.mock.calls.map(([query]) => query.q);
     expect(asked).toContain('chivito');
     expect(asked).not.toContain('chivitos');
+  });
+});
+
+describe('withKinds', () => {
+  it('adds the kinds of the same type of food, never a dish that only contains the word', () => {
+    const keys = withKinds(getDish('torta')!).keys!;
+    expect(keys.has('torta de chocolate')).toBe(true);
+    expect(keys.has('torta frita')).toBe(false);
+    expect(withKinds(getDish('chivito')!).keys!.has('empanada de chivito')).toBe(false);
+    expect(withKinds(getDrink('agua')!).keys!.size).toBeGreaterThan(getDrink('agua')!.keys!.size);
+  });
+
+  it('leaves a dish with a longer name, or a hand-written one, as it is', () => {
+    const longer = getDish('milanesa-de-pollo')!;
+    expect(withKinds(longer)).toBe(longer);
+    const curated = getDish('chivito-al-pan')!;
+    expect(withKinds(curated)).toBe(curated);
   });
 });
 
@@ -99,6 +122,8 @@ describe('a base dish and its variants', () => {
   });
 
   it('does not suggest its own variants as similar dishes', () => {
-    expect(relatedDishes(getDish('empanadas')!).filter((dish) => dish.family?.slug === 'empanadas')).toEqual([]);
+    const related = relatedDishes(getDish('empanadas')!);
+    expect(related.length).toBeGreaterThan(0);
+    expect(related.filter((dish) => dish.family)).toEqual([]);
   });
 });

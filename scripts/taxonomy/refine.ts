@@ -53,12 +53,13 @@ export function refineNames(names: Record<string, Classification>, aliases: Alia
   return refined;
 }
 
-type IndexedDish = { slug: string; names: string[]; category: string; vendors: number; rarity: number };
+type IndexedDish = { slug: string; name: string; names: string[]; category: string; vendors: number; rarity: number };
 
 /**
  * Redirects for the pages of the previous index that are not pages any more.
  * An old page goes to the dish page that now holds more than half of its
- * product names (a rename or a merge); otherwise to its category, because a
+ * product names (a rename or a merge); one made for a family, which has no
+ * names of its own, to the page of that name ("Sopa" → "Sopas"); otherwise to its category, because a
  * dish that lost a misfiled name or became a combo has no honest substitute.
  * Earlier redirects are kept and re-aimed, so a URL that once worked keeps
  * working after later runs; a slug that is a page again is dropped.
@@ -67,6 +68,8 @@ export function redirectsForMoves(previous: readonly IndexedDish[], current: rea
   const pages = new Set(current.filter(hasPage).map((dish) => dish.slug));
   const owner = new Map<string, string>();
   for (const dish of current) for (const key of dish.names) owner.set(key, dish.slug);
+  const named = new Map<string, string>();
+  for (const dish of [...current].filter(hasPage).sort((a, b) => a.vendors - b.vendors)) named.set(dishSignature(dish.name), dish.slug);
   const redirects: DishRedirects = { dishes: {}, categories: {} };
   const placed = (slug: string) => pages.has(slug) || slug in redirects.dishes || slug in redirects.categories;
   for (const dish of previous) {
@@ -75,6 +78,11 @@ export function redirectsForMoves(previous: readonly IndexedDish[], current: rea
     for (const key of dish.names) {
       const target = owner.get(key);
       if (target) votes.set(target, (votes.get(target) ?? 0) + 1);
+    }
+    const sameName = dish.names.length === 0 ? named.get(dishSignature(dish.name)) : undefined;
+    if (sameName) {
+      redirects.dishes[dish.slug] = sameName;
+      continue;
     }
     const best = [...votes.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
     if (best && best[0] !== dish.slug && pages.has(best[0]) && best[1] * 2 > dish.names.length) redirects.dishes[dish.slug] = best[0];
@@ -103,9 +111,13 @@ export function redirectsFor(aliases: Aliases, liveSlugs: ReadonlySet<string>): 
 
 const CONNECTORS = new Set(['de', 'del', 'la', 'las', 'el', 'los', 'con', 'y', 'e', 'a', 'al', 'en']);
 
-/** Singular of a Spanish word, enough to compare names: "quesos" → "queso", "alfajores" → "alfajor". */
+/**
+ * One form for a word and its plural, enough to compare names: "quesos" →
+ * "queso", "alfajores" → "alfajor". After these letters a final e goes too:
+ * nothing in "scones" says whether its singular is "scon" or "scone".
+ */
 function singular(word: string): string {
-  if (word.length > 4 && /[rlndzj]es$/.test(word)) return word.slice(0, -2);
+  if (word.length > 4 && /[rlndzj]es?$/.test(word)) return word.replace(/es?$/, '');
   if (word.length > 3 && word.endsWith('s')) return word.slice(0, -1);
   return word;
 }

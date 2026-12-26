@@ -93,7 +93,7 @@ export function DishView({ dish, place, scope, path, crumbs, offers, rows, searc
   const listed = listedPlaces(hits, rows, shown);
   // The header counts what the table lists, the app's places and the own menus'.
   const cut = offers.ok && !offers.value.complete;
-  const { places, from, median } = dishNumbers(offers.ok ? offers.value.summary : null, rows, cut && inCountry ? dish : undefined);
+  const { places, from, median } = dishNumbers(offers.ok ? offers.value.summary : null, rows, inCountry && (cut || dish.variants > 0) ? dish : undefined);
   const related = relatedDishes(dish, 8);
   // Drinks come with a meal or on their own: "pedir" fits both.
   const verb = dish.drinkType ? 'pedir' : 'comer';

@@ -3,7 +3,7 @@ import { buildIndex } from '../scripts/taxonomy/build-index';
 import type { DumpedProduct } from '../scripts/taxonomy/common';
 import { familyTree, lostVariants, sameVariants, type Families } from '../scripts/taxonomy/family-tree';
 import { redirectsForMoves } from '../scripts/taxonomy/refine';
-import { hasPage, type Classification } from '@/lib/taxonomy/schema';
+import { hasPage, type Classification, type DishEntry } from '@/lib/taxonomy/schema';
 
 const dish = (slug: string, name: string, vendors = 1, extra = {}) => ({ slug, name, vendors, ...extra });
 const none: ReadonlySet<string> = new Set();
@@ -127,7 +127,7 @@ describe('buildIndex with families', () => {
     'sopa-de-verduras': label('Sopa', 'Verduras'),
     sopa: label('Sopa', null),
   };
-  const build = (list: DumpedProduct[], overrides = {}) => buildIndex(list, names, {}, overrides, {}, families);
+  const build = (list: DumpedProduct[], overrides = {}, previous: DishEntry[] = [], summaries = {}) => buildIndex(list, names, summaries, overrides, {}, families, previous);
 
   it('gives the base dish the numbers of all its variants, each place once', () => {
     const index = build([...products, product('c', 'Sopa', 400)]);
@@ -144,6 +144,24 @@ describe('buildIndex with families', () => {
     const few = build(products);
     expect(few.map(({ slug }) => slug)).not.toContain('sopa');
     expect(few.every(({ family }) => family === undefined)).toBe(true);
+  });
+
+  it('gives a made base dish its description and its hand fixes', () => {
+    const base = build(many, { sopa: { cuisine: 'uruguaya' } }, [], { sopa: 'Caldo caliente.' }).find(({ slug }) => slug === 'sopa');
+    expect(base).toMatchObject({ summary: 'Caldo caliente.', cuisine: 'uruguaya' });
+  });
+
+  it('keeps the address of a made base dish when another spelling is the most used', () => {
+    const before = build(many);
+    const plural = { ...families, 'sopa-de-pollo': label('Sopas', 'Pollo'), 'sopa-de-cebolla': label('Sopas', 'Cebolla') };
+    const after = buildIndex(many, names, {}, {}, {}, plural, before);
+    expect(after.filter(({ whole }) => whole).map(({ slug, name }) => [slug, name])).toEqual([['sopa', 'Sopa']]);
+  });
+
+  it('sends a made base dish to the dish that takes its name', () => {
+    const plural = { ...names, sopas: soup('Sopas') };
+    const after = buildIndex([...many, product('x', 'Sopas', 300), product('y', 'Sopas', 300)], plural, {}, {}, {}, { ...families, sopas: label('Sopa', null) }, build(many));
+    expect(redirectsForMoves(build(many), after).dishes).toEqual({ sopa: 'sopas' });
   });
 
   it('lets a hand fix move a dish to another family or out of one', () => {

@@ -35,7 +35,7 @@ import {
   type DumpedProduct,
 } from './common';
 import { familyTree, MIN_VARIANTS, type Families } from './family-tree';
-import { emptyReviews, redirectsFor, redirectsForMoves, refineNames, type Aliases, type DishVerdict, type Reviews } from './refine';
+import { dishSignature, emptyReviews, redirectsFor, redirectsForMoves, refineNames, type Aliases, type DishVerdict, type Reviews } from './refine';
 
 /** Prices under this are placeholders ("$1, elegí gustos"), not prices. */
 const MIN_REAL_PRICE = 40;
@@ -106,7 +106,7 @@ function numbersOf(products: DumpedProduct[]): FamilyNumbers {
     vendors: new Set(products.map((product) => product.vendorId)).size,
     appVendors: new Set(products.filter((product) => !product.ownMenu).map((product) => product.vendorId)).size,
     delivers: anyDelivers(products),
-    min: prices.length ? prices.reduce((least, price) => Math.min(least, price)) : null,
+    min: prices.length ? prices.reduce((least, price) => Math.min(least, price), Infinity) : null,
     median: median(prices),
   };
 }
@@ -129,6 +129,7 @@ export function buildIndex(
   overrides: Overrides = {},
   verdicts: Record<string, DishVerdict> = {},
   families: Families = {},
+  previous: readonly DishEntry[] = [],
 ): DishEntry[] {
   type Group = { products: DumpedProduct[]; labels: Classification[]; keys: Map<string, number> };
   const groups = new Map<string, Group>();
@@ -190,7 +191,12 @@ export function buildIndex(
       ...fix,
     });
   }
-  const joined = joinFamilies(dishes, (slug) => groups.get(slug)?.products ?? [], withHandFixes(families, overrides));
+  const joined = joinFamilies(dishes, (slug) => groups.get(slug)?.products ?? [], withHandFixes(families, overrides), previous);
+  for (const dish of joined) {
+    if (!isMade(dish)) continue;
+    const { family: _family, variant: _variant, ...fix } = overrides[dish.slug] ?? {};
+    Object.assign(dish, { summary: summaries[dish.slug] ?? '' }, fix);
+  }
   return joined.sort((a, b) => b.vendors - a.vendors || a.slug.localeCompare(b.slug));
 }
 
@@ -209,13 +215,16 @@ function withHandFixes(families: Families, overrides: Overrides): Families {
 /**
  * Ties each variant to its base dish and gives the base dish the numbers of
  * all of them. A family of several variants whose base dish nobody sells by
- * that name alone ("Sopa") gets an entry of its own, so it has a page.
+ * that name alone ("Sopa") gets an entry of its own, so it has a page. That
+ * page keeps the address it had in the `previous` index, whichever spelling
+ * is the most used this week ("Sopa", "Sopas").
  */
-function joinFamilies(dishes: DishEntry[], productsOf: (slug: string) => DumpedProduct[], families: Families): DishEntry[] {
+function joinFamilies(dishes: DishEntry[], productsOf: (slug: string) => DumpedProduct[], families: Families, previous: readonly DishEntry[]): DishEntry[] {
   const made: DishEntry[] = [];
+  const before = new Map(previous.filter(isMade).map((dish) => [dishSignature(dish.name), dish]));
   const taken = new Set(dishes.map((dish) => dish.slug));
-  for (const { name, head: known, variants } of familyTree(dishes, families, CURATED_SLUGS)) {
-    const slug = slugify(name);
+  for (const { name: mostUsed, head: known, variants } of familyTree(dishes, families, CURATED_SLUGS)) {
+    const { slug, name } = before.get(dishSignature(mostUsed)) ?? { slug: slugify(mostUsed), name: mostUsed };
     if (!known && (variants.length < MIN_VARIANTS || taken.has(slug))) continue;
     const members = variants.map(({ dish }) => dish);
     const head = known ?? baseDish(slug, name, members);
@@ -231,6 +240,9 @@ function joinFamilies(dishes: DishEntry[], productsOf: (slug: string) => DumpedP
 }
 
 const CURATED_SLUGS: ReadonlySet<string> = new Set(CURATED.map((dish) => dish.slug));
+
+/** An entry made for a family (baseDish): no product carries its bare name. */
+const isMade = (dish: Pick<DishEntry, 'names' | 'whole'>) => dish.names.length === 0 && dish.whole !== undefined;
 
 /** A family's own entry when no product goes by its bare name: what its variants share, no product names. */
 function baseDish(slug: string, name: string, variants: DishEntry[]): DishEntry {
@@ -262,9 +274,9 @@ export async function writeIndex(): Promise<DishEntry[]> {
   const reviews = readJson<Reviews>(REVIEWS_FILE, emptyReviews());
   // names.json keeps the best current label of every name, so the site reads the same labels the index was built from.
   const names = refineNames(readJson(NAMES_FILE, {}), aliases, reviews);
-  const dishes = buildIndex(products, names, readJson(SUMMARIES_FILE, {}), readJson(OVERRIDES_FILE, {}), reviews.dishes, readJson<Families>(FAMILIES_FILE, {}));
   // Pages that left the index answer 301 (see redirectsForMoves); a merge recorded in aliases.json wins over the vote.
   const previous = readJson<DishEntry[]>(DISHES_FILE, []);
+  const dishes = buildIndex(products, names, readJson(SUMMARIES_FILE, {}), readJson(OVERRIDES_FILE, {}), reviews.dishes, readJson<Families>(FAMILIES_FILE, {}), previous);
   await writeFile(NAMES_FILE, stableJson(names));
   await writeFile(DISHES_FILE, JSON.stringify(dishes) + '\n');
   const redirects = redirectsForMoves(previous, dishes, readJson<Partial<DishRedirects>>(REDIRECTS_FILE, {}));

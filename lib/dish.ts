@@ -1,7 +1,7 @@
 import 'server-only';
 import type { ExplorerDish } from './dish-filter';
 import { CURATED, curatedDish, dishImage, type CuratedDish } from './dishes';
-import { dishQueries } from './dish-query';
+import { dishQueries, familyQueries } from './dish-query';
 import { isBreadOrDough, lineMatchesRule, type DishRule, type MenuLine } from './dish-rule';
 import { photoContradicts } from './photo-insight';
 import { catalogWordFrequency, dishRedirect, isDishProduct, photoInsight, taxonomyDish, taxonomyDishes } from './taxonomy';
@@ -132,8 +132,11 @@ function fromEntry(entry: DishEntry): Dish {
 
 function makeDish(entry: DishEntry): Dish {
   // The page of a base dish ("Milanesa") lists its variants too: "Milanesa napolitana" is one.
-  const names = entry.whole ? [...entry.names, ...variantEntries(entry.slug).flatMap((variant) => variant.names)] : entry.names;
-  const queries = dishQueries(names, catalogWordFrequency(), entry.query);
+  const members = entry.whole ? [entry, ...variantEntries(entry.slug)] : [entry];
+  const names = members.flatMap((member) => member.names);
+  // The index does not say how many places use each name: a dish's places are shared out among its names.
+  const places = new Map(members.flatMap((member) => member.names.map((name) => [name, member.vendors / member.names.length] as const)));
+  const queries = entry.whole ? familyQueries(places, catalogWordFrequency(), entry.query) : dishQueries(names, catalogWordFrequency(), entry.query);
   return {
     slug: entry.slug,
     name: entry.name,
@@ -236,6 +239,35 @@ export function productIsDish(dish: Dish, line: MenuLine): boolean {
 /** "Chivitos" and "Chivito" are one word: the catalog's search reads a plural in -s as its singular. */
 export const singular = (word: string) => word.replace(/s$/, '');
 
+/** Product keys of the taxonomy's dishes by type of food and first word of their name. */
+let kindsCache: Map<string, string[]> | null = null;
+function keysOfKind(category: CategorySlug, word: string): string[] {
+  if (!kindsCache) {
+    kindsCache = new Map();
+    for (const entry of taxonomyDishes()) {
+      const kind = `${entry.category} ${singular(productKey(entry.name).split(' ')[0])}`;
+      const keys = kindsCache.get(kind);
+      if (keys) keys.push(...entry.names);
+      else kindsCache.set(kind, [...entry.names]);
+    }
+  }
+  return kindsCache.get(`${category} ${word}`) ?? [];
+}
+
+/**
+ * The dish with every kind of it, for the map, which casts a wider net than
+ * the dish's page: besides its variants, whatever of the same type of food has
+ * a name that starts with its own. Drinks have no families, so this is how
+ * "Agua" shows who sells "Agua con gas"; and "Bife" shows "Bife de chorizo", a
+ * base dish of its own. Only for a classifier dish named with one word: an
+ * "Empanada de chivito" is an empanada. Any other dish comes back as it is.
+ */
+export function withKinds(dish: Dish): Dish {
+  const word = singular(productKey(dish.name));
+  if (!dish.keys || word.includes(' ')) return dish;
+  return { ...dish, keys: new Set([...dish.keys, ...keysOfKind(dish.category, word)]) };
+}
+
 export interface Variant {
   slug: string;
   /** "Jamón y queso". */
@@ -254,11 +286,12 @@ export function variantsOf(dish: Pick<Dish, 'slug' | 'family'>): Variant[] {
 /**
  * Same category (or kind of drink) first, then same cuisine; most places
  * first. Dishes relate to dishes, drinks to drinks. Its own family is left
- * out: the page lists it apart (variantsOf).
+ * out (the page lists it apart, variantsOf), and other families come as their
+ * base dish: "Ramen", not also "Ramen de pollo".
  */
 export function relatedDishes(dish: Dish, limit = 8): Dish[] {
   const base = dish.family?.slug ?? dish.slug;
-  const pool = (isDrink(dish) ? allDrinkPages() : allDishPages()).filter((other) => other.slug !== dish.slug && other.slug !== base && other.family?.slug !== base);
+  const pool = (isDrink(dish) ? allDrinkPages() : allDishPages()).filter((other) => other.slug !== dish.slug && other.slug !== base && !other.family);
   const sameKind = (other: Dish) => (isDrink(dish) ? other.drinkType === dish.drinkType : other.category === dish.category);
   const score = (other: Dish) => (sameKind(other) ? 2 : 0) + (other.cuisine === dish.cuisine && dish.cuisine !== 'internacional' ? 1 : 0);
   return pool

@@ -2,7 +2,7 @@ import type { MenuItem, MenuSection } from '@/components/vendor/menu-browser';
 import type { GalleryPhoto } from '@/components/gallery/photo-gallery';
 import { dishPath } from '@/lib/dish-path';
 import { amount, count, thumbnail } from '@/lib/format';
-import { hasPage, type DishEntry } from '@/lib/taxonomy/schema';
+import { hasPage, placesOf, type DishEntry } from '@/lib/taxonomy/schema';
 import { normalize } from '@/lib/text';
 
 /** What a menu line needs to be shown: delivery-app products and restaurants' own menus both fit. */
@@ -68,7 +68,7 @@ export function shownPrice(item: Pick<MenuItem, 'price' | 'currency' | 'range'>)
 
 /** The dish's page, when it has one and some other place sells the dish too. */
 function comparison(dish: DishEntry | undefined): MenuItem['compare'] {
-  return dish && dish.vendors >= 2 && hasPage(dish) ? { href: dishPath(dish), label: `Comparar en ${count(dish.vendors)} lugares` } : null;
+  return dish && placesOf(dish) >= 2 && hasPage(dish) ? { href: dishPath(dish), label: `Comparar en ${count(placesOf(dish))} lugares` } : null;
 }
 
 /** Every photo of a menu in its order, and where each line's photo is in that list. */

@@ -32,8 +32,9 @@ export interface DishNumbers {
  * The numbers over a dish's list: the app's summary (null when that read
  * failed) and the table's rows. `known` are the index's numbers for the same
  * area, passed when the list was cut at its cheap end (a base dish such as
- * "Milanesa" has more lines than a page reads): the summary would then say
- * fewer places and a lower usual price than there are.
+ * "Milanesa" has more lines than a page reads) and for every base dish, whose
+ * few searches may miss a variant: the summary would then say fewer places
+ * than there are, and than the dish's own card.
  */
 export function dishNumbers(summary: PriceSummary | null, rows: readonly OfferRow[], known?: { vendors: number; median: number | null }): DishNumbers {
   const lowest = new Map<string, number>();
