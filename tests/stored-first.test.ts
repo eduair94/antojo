@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, rm, utimes } from 'node:fs/promises';
+import { mkdtemp, readdir, rm, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -50,6 +50,27 @@ describe('a catalog read with an answer on disk', () => {
     fetchMock.mockClear();
   }
 
+  it('asks nothing when the answer is a few hours old', async () => {
+    await store(() => catalog.vendor('1'), branch('Bar Uno'), 5);
+    await expect(catalog.vendor('1')).resolves.toEqual(branch('Bar Uno'));
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each([5, 48])('asks the catalog when the stored file cannot be read (%i h old)', async (hours) => {
+    await store(() => catalog.vendor('1'), branch('Bar Uno'), hours);
+    const [name] = await files();
+    const at = new Date(Date.now() - hours * HOUR);
+    await writeFile(join(dir, name), 'not gzip');
+    await utimes(join(dir, name), at, at);
+    let answer!: (response: Response) => void;
+    fetchMock.mockImplementationOnce(() => new Promise<Response>((resolve) => (answer = resolve)));
+    const read = catalog.vendor('1');
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    answer(ok(branch('Bar Dos')));
+    await expect(read).resolves.toEqual(branch('Bar Dos'));
+    await new Promise((resolve) => setTimeout(resolve, 100)); // the write behind it, before the folder goes
+  });
+
   it('does not wait for the catalog when the answer is from today', async () => {
     await store(() => catalog.vendor('1'), branch('Bar Uno'), 7);
     fetchMock.mockImplementation(hangs);
@@ -70,7 +91,7 @@ describe('a catalog read with an answer on disk', () => {
   });
 
   it("takes an answer that is there at once (Next's own cache) over the stored one", async () => {
-    await store(() => catalog.vendor('1'), branch('Bar Uno'), 1);
+    await store(() => catalog.vendor('1'), branch('Bar Uno'), 7);
     fetchMock.mockResolvedValue(ok(branch('Bar Dos')));
     await expect(catalog.vendor('1')).resolves.toEqual(branch('Bar Dos'));
   });

@@ -1,5 +1,5 @@
 import 'server-only';
-import { sharedAnswerStore, storable } from './answer-store';
+import { REWRITE_AFTER_MS, sharedAnswerStore, storable } from './answer-store';
 import { BUILD_REQUESTS_PER_WORKER } from './build-load';
 import { http1Dispatcher, type Dispatcher } from './http1';
 import { limitConcurrency } from './limit';
@@ -464,6 +464,9 @@ async function within<T>(ms: number, outcome: Promise<Outcome<T>>): Promise<Outc
  * A catalog read. The last good answer to the same request (lib/answer-store.ts)
  * stands in when the catalog is slow or down, so the visitor does not wait for
  * it; the request goes on behind and its answer is there for the next render.
+ * An answer a few hours old needs no request: crawlers open 150 pages a minute,
+ * and asking again for each took a sixth more of the one thread that renders
+ * them all (box13, 2026-12-25).
  * `publicPoint`: the coordinates are a place's own, not a visitor's, so the answer may be stored.
  */
 async function get<T>(path: string, params: Params = {}, { publicPoint = false } = {}): Promise<T> {
@@ -471,10 +474,12 @@ async function get<T>(path: string, params: Params = {}, { publicPoint = false }
   const url = urlOf(path, params, base);
   const store = publicPoint || storable(url) ? sharedAnswerStore() : null;
   // A build waits for today's answers: its pages are the first ones everybody sees.
-  const stored = BUILDING ? null : ((await store?.recall<T>(url.href)) ?? null);
-  const recent = stored !== null && stored.ageMs <= RECENT_MS;
+  const age = BUILDING ? null : ((await store?.age(url.href)) ?? null);
+  const recent = age !== null && age <= RECENT_MS;
   // Requests are already queueing: one more to refresh an answer would only hold back the pages that have none.
-  if (stored && inFlight.waiting() > (recent ? 0 : MAX_REFRESH_QUEUE - 1)) return stored.body;
+  const enough = age !== null && (age < REWRITE_AFTER_MS || inFlight.waiting() > (recent ? 0 : MAX_REFRESH_QUEUE - 1));
+  const kept = enough ? await store?.recall<T>(url.href) : null;
+  if (kept) return kept.body;
 
   const asked = request<T>(path, url, key).then(
     (body): Outcome<T> => {
@@ -484,12 +489,16 @@ async function get<T>(path: string, params: Params = {}, { publicPoint = false }
     (error: unknown): Outcome<T> => ({ error }),
   );
   const patient = !recent && Date.now() >= slowUntil;
-  const outcome = stored ? await within(patient ? OLD_WAIT_MS : RECENT_WAIT_MS, asked) : await asked;
+  const outcome = age === null ? await asked : await within(patient ? OLD_WAIT_MS : RECENT_WAIT_MS, asked);
   if (patient && !outcome) slowUntil = Date.now() + SLOW_FOR_MS;
   if (outcome && 'body' in outcome) return outcome.body;
   if (outcome && !unavailable(outcome.error)) throw outcome.error;
-  const last = stored ?? (await store?.recall<T>(url.href));
-  if (!last) throw (outcome as { error: unknown }).error;
+  const last = await store?.recall<T>(url.href);
+  if (!last) {
+    const final = outcome ?? (await asked);
+    if ('body' in final) return final.body;
+    throw final.error;
+  }
   // Said also when the visitor did not wait: these lines count how often the catalog fails.
   void asked.then((final) => {
     if ('error' in final) {

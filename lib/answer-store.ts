@@ -19,8 +19,8 @@ import { gunzip, gzip } from 'node:zlib';
 const HOUR = 3_600_000;
 /** Older than this, a price is not worth showing as current: menus are read again weekly. */
 export const MAX_AGE_MS = 7 * 24 * HOUR;
-/** An answer stored less than this ago is not written again. */
-const REWRITE_AFTER_MS = 6 * HOUR;
+/** An answer stored less than this ago is not written again, nor asked again (lib/catalog.ts). */
+export const REWRITE_AFTER_MS = 6 * HOUR;
 /** An answer weighs 4-5 KB gzipped on average (9,141 measured, 2026-12-24), so about 90,000 of them. */
 const MAX_BYTES = 400 * 1024 * 1024;
 const PRUNE_EVERY_MS = 12 * HOUR;
@@ -38,6 +38,8 @@ export interface StoredAnswer<T> {
 export interface AnswerStore {
   /** Stores an answer unless a recent one is there. Never rejects: the page already has its data. */
   keep(request: string, body: unknown): Promise<void>;
+  /** How old the stored answer is, without opening it, or null when there is none younger than MAX_AGE_MS. */
+  age(request: string): Promise<number | null>;
   /** The stored answer, or null when there is none younger than MAX_AGE_MS. */
   recall<T>(request: string): Promise<StoredAnswer<T> | null>;
   /** Deletes answers past MAX_AGE_MS, then the oldest ones until the rest fits in `maxBytes`. */
@@ -94,6 +96,10 @@ export function answerStore(dir: string, { maxBytes = MAX_BYTES, now = Date.now 
         if (!warned) console.warn('[catalog] answers are not being stored:', error instanceof Error ? error.message : error);
         warned = true;
       }
+    },
+    async age(request) {
+      const ageMs = await ageOf(fileOf(request)).catch(() => Infinity);
+      return ageMs > MAX_AGE_MS ? null : ageMs;
     },
     async recall<T>(request: string) {
       try {

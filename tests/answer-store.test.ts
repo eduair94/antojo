@@ -99,7 +99,13 @@ describe('catalog reads with a store', () => {
   });
 
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
-  const stored = () => vi.waitFor(async () => expect((await readdir(dir, { recursive: true })).filter((name) => name.endsWith('.gz'))).toHaveLength(1));
+  /** Waits for the answer on disk and makes it 7 hours old: one under 6 hours is shown with no request at all. */
+  const stored = async () => {
+    const files = async () => (await readdir(dir, { recursive: true })).filter((name) => name.endsWith('.gz'));
+    await vi.waitFor(async () => expect(await files()).toHaveLength(1));
+    const at = new Date(Date.now() - 7 * HOUR);
+    await utimes(join(dir, (await files())[0]), at, at);
+  };
 
   it('shows the last good answer when the catalog times out or is down', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
