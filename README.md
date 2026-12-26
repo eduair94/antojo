@@ -1,135 +1,184 @@
+<p align="center">
+  <a href="https://antojate.uy"><img src="public/og.jpg" alt="Antojo: dónde comer cada plato en Uruguay, y a qué precio" width="720"></a>
+</p>
+
+<p align="center">
+  <a href="https://antojate.uy"><b>antojate.uy</b></a> ·
+  <a href="https://antojate.uy/mapa">Map</a> ·
+  <a href="https://antojate.uy/desarrolladores">API and MCP</a> ·
+  <a href="https://github.com/eduair94/antojo/issues">Issues</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/eduair94/antojo/actions/workflows/ci.yml"><img src="https://github.com/eduair94/antojo/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/eduair94/antojo" alt="MIT license"></a>
+  <a href="https://github.com/eduair94/antojo"><img src="https://img.shields.io/github/stars/eduair94/antojo?style=flat" alt="GitHub stars"></a>
+</p>
+
 # Antojo
 
-**Dónde comer cada plato en Uruguay, y a qué precio.**
+**Search for a dish, not a restaurant.** Antojo is a free food directory for Uruguay: type _milanesa_, _chivito_ or _ramen_ and see who sells it near you, at what price, and how to order it.
 
-Antojo is a dish-first food directory for Uruguay. You search for a dish (a milanesa, a chivito, a ramen, a basterma) and get the places that sell it, ranked by price, near a barrio, a city or your own location. Every dish has a page with real photos from the menus, its market price per city and barrio, and similar dishes. Every place has its menu with photos, prices and price changes. A low-cost AI pass labels every product of every menu, which powers the detailed search (type of food, cuisine, rarity, diet, pieces per line) and the list of exotic and uncommon dishes.
+> **En español:** Antojo te dice dónde comer cada plato en Uruguay y a qué precio. Es gratis, independiente y de código abierto. Entrá a [antojate.uy](https://antojate.uy); si encontrás un error o tenés una idea, [contanos en un issue](https://github.com/eduair94/antojo/issues), en español tranquilamente.
 
-Live site: https://antojate.uy (the old `antojo.cambio-uruguay.com` and `antojo.digitalshopuy.com` redirect there).
+If you find it useful, **[leave a star ⭐](https://github.com/eduair94/antojo)**: it helps other people find it.
 
-## Data
+![Map of Montevideo with the places that sell milanesa napolitana within 3 km, and the price at each one](docs/readme/mapa.webp)
 
-Prices come from the public online menus of restaurants in Uruguay, read periodically and served by a separate catalog API ([OpenAPI docs](https://menuapi.digitalshopuy.com/docs)). Antojo has no affiliation with any delivery app or restaurant. Prices can be out of date: every row shows when it was seen.
+|                   Rankings from people's opinions                   |                    Food prices, with the sample size                     |
+| :-----------------------------------------------------------------: | :----------------------------------------------------------------------: |
+| ![Tier list of the best chivitos in Uruguay](docs/readme/tops.webp) | ![Price range of six everyday dishes in Uruguay](docs/readme/datos.webp) |
 
-Favorites (`/favoritos`, the heart on places, dishes and menu lines) are kept the same way as the addresses: in the browser, and in the account when signed in. Each one has its buttons to order in one tap: call, WhatsApp, the place's website or PedidosYa.
+**Contents:** [What it does](#what-it-does) · [Use the data](#use-the-data) · [Run it locally](#run-it-locally) · [How it works](#how-it-works) · [Project layout](#project-layout) · [Contributing](#contributing) · [Data sources and privacy](#data-sources-and-privacy) · [License](#license)
 
-Delivery addresses stay in the visitor's browser, and in their account when they sign in with Google (Firebase Auth and Firestore, rules in `firestore.rules`). Street search uses the address service of [IDE Uruguay](https://direcciones.ide.uy), which knows door numbers, and [OpenStreetMap](https://www.openstreetmap.org/copyright) through Nominatim, via the site's own cached route `/api/direcciones`. With an address, a dish page opens with the places near it (`/api/cerca`), and every place says whether it is near before the call. A delivery search shows places within 3 km of the address: the catalog has no delivery zones, so the restaurant confirms delivery when ordering.
+## What it does
 
-The map (`/mapa`) answers "who sells milanesas near me": type a dish (or open it from a dish page), use your location or a saved address, and every place within the radius appears with its cheapest price on the pin; filter by open now, price ceiling, delivery or pickup, direct orders and discounts. OpenStreetMap tiles from OpenFreeMap, no key.
+Delivery apps are organised by restaurant and promotion. Antojo is organised by dish, and covers about 149,000 menu products from 3,350 delivery menus, plus 15,000 places to eat, on or off the apps (December 2026; [live figures](https://menuapi.digitalshopuy.com/estado/)).
 
-The restaurant directory (`/restaurantes`) lists every place to eat in Uruguay that Google Maps shows (restaurants, parrillas, pizzerías, cafés, bars, bakeries, ice-cream shops), including the ones that are not on any delivery app, with phone, hours, address and Google rating. The catalog API harvests them (`/v1/places`) and links each one to its delivery-app branch when the name matches and they are close on the map; those link to their menu with prices. Contacts on a branch page fall back to Google Maps when OpenStreetMap has no phone.
+- **A page per dish and drink**: every place that sells it, its typical price per city and barrio, and photos from the menus. See [chivito al pan](https://antojate.uy/plato/chivito-al-pan).
+- **Two prices when there are two**: the delivery app's and the one on the restaurant's own menu, with what you save by ordering direct.
+- **Ordering in a tap or two**: call, WhatsApp, the place's website or the delivery app. With your address set, it says whether the place is near before you call.
+- **[Map](https://antojate.uy/mapa)**: each place around you with its cheapest price on the pin; filter by open now, price, delivery or pickup.
+- **[Restaurants](https://antojate.uy/restaurantes)**: places on Google Maps by city and kind, including the ones on no delivery app.
+- **[Tops](https://antojate.uy/tops)**: tier lists built by counting public opinions, with links to the conversations.
+- **[Creator videos](https://antojate.uy/videos)**: what food creators said about each place.
+- **[Exotic dishes](https://antojate.uy/exoticos)**: food that almost nobody else in the country sells.
+- **[Price changes](https://antojate.uy/subas)** and **[market data](https://antojate.uy/analiticas)**: what went up, and what each barrio charges.
 
-Every branch and place page has a "Cómo pedir" card: whether it is open right now (from the delivery app's hours, else Google Maps'), delivery and pickup, every way to order (delivery app, phone, WhatsApp, website, Instagram) and whether it reaches the visitor's saved address, on a map ([MapLibre](https://maplibre.org/) with [OpenFreeMap](https://openfreemap.org/) tiles, © OpenMapTiles, data © OpenStreetMap). No source publishes delivery areas, so the area is an estimate of 3 km and the page says so.
+Antojo sells no food and takes no orders, and it is not affiliated with any delivery app or restaurant.
 
-Restaurant phone numbers, WhatsApp, websites and Instagram come from [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), matched to a branch by name and a distance under 150 m, so a visitor can order directly. Brands that take delivery orders only through apps are listed by hand in `data/app-only.json`. Wrong contacts are fixed on OpenStreetMap; the page links there.
+## Use the data
 
-The data page (`/analiticas`) aggregates all of this for restaurants and diners: the price spread of six everyday dishes, a price index per Montevideo barrio, how many places sell each dish per barrio, the typical price per kind of dish, cuisine and drink (from the taxonomy index), how much menus rose since the previous reading, and places to eat by kind and city (Google Maps). Every chart prints its sample size and caveats; sections that need the catalog show a notice when it cannot be read.
+The catalog behind the site is open to other programs. No key is needed up to 30 requests per minute per IP; with a key, sent as `X-API-Key`, the limit is 120. To get one, [open an issue](https://github.com/eduair94/antojo/issues/new?title=Clave%20para%20la%20API%20de%20Antojo).
 
-Curated dish pictures are AI-generated reference illustrations and are labelled as such. Photos inside listings and galleries belong to each restaurant. Dish descriptions written by the classifier say so on the page.
-
-## Stack
-
-- [Next.js](https://nextjs.org) 16 (App Router, server components, ISR every 30 min), TypeScript, React 19.
-- [Tailwind CSS](https://tailwindcss.com) v4 and [shadcn/ui](https://ui.shadcn.com) (Radix) components in `components/ui`. Theme tokens (oklch) in `app/globals.css`.
-- [Motion](https://motion.dev) for animations (lazy `domAnimation` bundle, reduced motion respected).
-- Gallery: shadcn Carousel (Embla) inside a Dialog; search suggestions: cmdk.
-- [Firebase](https://firebase.google.com) Auth (Google sign-in) and Firestore lite, imported only when a visitor signs in.
-- Analytics and monitoring: on the production deployment, Google Analytics 4, Microsoft Clarity (product events mirrored as Clarity custom events) and Sentry (ids in `lib/site.ts` `TRACKING`). A delivery address's coordinates never leave the browser: reported URLs drop `lat`/`lng`, Clarity stops while they are in the URL, Sentry scrubs them (`lib/tracking-url.ts`, `lib/sentry-scrub.ts`).
-- Dish taxonomy: Claude Haiku 5.5 with structured outputs (`scripts/taxonomy`), output committed as JSON in `data/taxonomy`.
-- Tests: Vitest (`tests/`), unit tests for the pure modules.
-
-## Running it
+**REST API** ([docs](https://menuapi.digitalshopuy.com/docs), [OpenAPI](https://menuapi.digitalshopuy.com/openapi.json)):
 
 ```bash
-cp .env.example .env.local   # set CATALOG_API_KEY
+curl "https://menuapi.digitalshopuy.com/v1/products?q=milanesa%20napolitana&match=name&zone=pocitos&sort=price_asc&per_vendor=1"
+```
+
+**MCP server** for AI assistants (Streamable HTTP, 11 read-only tools): `https://menuapi.digitalshopuy.com/mcp`
+
+**Agent Skill**, so an assistant knows how to use the data:
+
+| Assistant                               | Install                                                                                                                                      |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Claude Code (skill and MCP server)      | `/plugin marketplace add eduair94/antojo`, then `/plugin install antojo@antojo`                                                              |
+| Codex, Cursor, Gemini CLI, Copilot, ... | `npx skills add eduair94/antojo`                                                                                                             |
+| Claude on web and desktop               | Upload [antojo-skill.zip](https://github.com/eduair94/antojo/releases/download/skill/antojo-skill.zip) and allow `menuapi.digitalshopuy.com` |
+
+Client-by-client setup is on [antojate.uy/desarrolladores](https://antojate.uy/desarrolladores). For language models, the site describes itself in [`/llms.txt`](https://antojate.uy/llms.txt) and [`/llms-full.txt`](https://antojate.uy/llms-full.txt).
+
+## Run it locally
+
+You need Node.js 22 or newer.
+
+```bash
+git clone --depth 1 https://github.com/eduair94/antojo.git
+cd antojo
 npm ci
-npm run dev
+cp .env.example .env.local   # then set CATALOG_API_KEY
+npm run dev                  # http://localhost:3000
 ```
 
-| Variable             | Purpose                                                                                                                      |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `CATALOG_API_URL`    | Base URL of the catalog API.                                                                                                 |
-| `CATALOG_API_KEY`    | API key, sent as `X-API-Key`. Server-side only: it never reaches the browser.                                                |
-| `SITE_URL`           | Public URL, used for canonicals, the sitemap and Open Graph.                                                                 |
-| `CATALOG_STORE_DIR`  | Optional folder for the last good answer to each catalog request, shown when the catalog does not answer.                    |
-| `CLAUDE_CREDIT_KEYS` | Only for the taxonomy scripts: `label=key,label=key` (or `ANTHROPIC_API_KEY`). Put it in `.env.taxonomy`, which git ignores. |
+**The site itself needs a catalog key**, even though the public API does not. [Ask for one in an issue](https://github.com/eduair94/antojo/issues/new?title=Clave%20para%20la%20API%20de%20Antojo). Without it the site still builds and starts, and the tests pass, but pages show a notice where the prices would be. That is enough for work on text, styles or the pure modules in `lib/`.
 
-`CLAUDE_CLI_API_KEY` is optional in the same scripts and file: after the credit keys, it uses the owner's Claude subscription through the project's api-only gateway key.
+| Variable            | Purpose                                                                                                   |
+| ------------------- | --------------------------------------------------------------------------------------------------------- |
+| `CATALOG_API_KEY`   | Catalog API key. Server-side only: it never reaches the browser.                                          |
+| `CATALOG_API_URL`   | Base URL of the catalog API.                                                                              |
+| `SITE_URL`          | Public URL, used for canonicals, the sitemap and Open Graph.                                              |
+| `CATALOG_STORE_DIR` | Optional folder for the last good answer to each catalog request, shown when the catalog does not answer. |
 
-Without a catalog key the site still builds: pages render a "no pudimos leer los precios" notice and revalidate later.
+| Command                                       | What it does                                             |
+| --------------------------------------------- | -------------------------------------------------------- |
+| `npm run dev` / `npm run build` / `npm start` | Development server, production build, production server. |
+| `npm test`                                    | Unit tests (Vitest).                                     |
+| `npm run typecheck`                           | Route types and `tsc --noEmit`.                          |
+| `npm run format` / `npm run format:check`     | Prettier.                                                |
 
-| Script                                          | What it does                                                                                                                                                                                                                                                                                                               |
-| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run typecheck`                             | Route types + `tsc --noEmit`.                                                                                                                                                                                                                                                                                              |
-| `npm test`                                      | Vitest unit tests.                                                                                                                                                                                                                                                                                                         |
-| `npm run format` / `format:check`               | Prettier.                                                                                                                                                                                                                                                                                                                  |
-| `npm run taxonomy`                              | Full taxonomy refresh: dump the catalog and the restaurants' own menus, classify new product names, merge dish names that are the same dish, review each dish (labels, rarity, misfiled names), rebuild the index, describe new dishes. Only new names and unreviewed dishes cost money (Claude Haiku 5.5: cents per run). |
-| `npm run taxonomy:review -- --redo`             | Review every dish again (after a change to the review prompt).                                                                                                                                                                                                                                                             |
-| `npm run taxonomy:review -- --only-drinks`      | Review only the drinks (same flag on `taxonomy:consolidate`); dishes keep their verdicts and merges.                                                                                                                                                                                                                       |
-| `npm run taxonomy:review -- --recheck-rare`     | Judge again only the dishes rated rare or exotic (after a change to the rarity rules).                                                                                                                                                                                                                                     |
-| `npm run taxonomy:classify -- --redo "<regex>"` | Re-label known names after a prompt fix.                                                                                                                                                                                                                                                                                   |
-| `npm run tops`                                  | Refresh the rankings of `/tops`: read new Reddit threads, extract opinions, match names with the catalog, count. Needs `.env.tops` and `.env.taxonomy`; only new comments and names are asked, through the owner's Claude subscription (`CLAUDE_CLI_API_KEY`), never paid credits.                                         |
-| `npm run creators`                              | Refresh the videos of food creators shown on each place's page: read new TikTok, Instagram and YouTube videos, extract opinions, match them with the catalog. Needs `yt-dlp`, `.env.tops` (`IGAPI_URL`, `IGAPI_ANTOJO_KEY`), `.env.taxonomy` and a recent `npm run tops:catalog`; same Claude subscription.                |
-| `npm run contacts`                              | Rebuild `data/contacts.json` from OpenStreetMap (one Overpass query, cached a day in `.cache/contacts`). Commit the result.                                                                                                                                                                                                |
-| `npm run indexnow`                              | Tell Bing and the other IndexNow engines about every URL of the live sitemap (key in `lib/indexnow.ts`, served from `public/<key>.txt`). `-- --dry-run` only counts. Run it after a deploy that adds pages.                                                                                                                |
+<details>
+<summary><b>Data scripts</b> (maintainers: they need private keys, and some cost money)</summary>
 
-## Layout
+<br>
 
-```
-app/                 routes: /, /buscar, /platos, /tops, /tops/[comida] (and its /todas-las-fuentes), /videos, /exoticos, /bebidas, /categoria/[slug], /cocina/[slug],
-                     /plato/[slug], /plato/[slug]/[zona], /bebida/[slug], /local/[id], /barrios, /barrio/[slug],
-                     /ciudad/[slug], /restaurantes, /restaurantes/[ciudad], /restaurantes/[ciudad]/[tipo],
-                     /restaurante/[slug], /cadenas, /cadena/[slug], /mapa, /subas, /analiticas, /negocios, /desarrolladores, /llms.txt, /llms-full.txt, /sugerencias.json, /api/direcciones, /api/cerca,
-                     /api/feedback, /og/<page path>.jpg (the share card of each page), /manifest.webmanifest
-components/ui        shadcn primitives (generated; edit only to change the design system)
-components/layout    header, nav (desktop, mobile sheet, bottom tab bar), the phone chrome that leaves on scroll, footer,
-                     breadcrumbs, page headers, chip lists, JSON-LD
-components/motion    motion provider and reveal-on-scroll helpers
-components/address   delivery addresses: browser store, address dialog, header button, delivery pill
-components/auth      Google sign-in (Firebase, loaded on demand) and the account copy of the addresses
-components/favorites The heart, the saved list and its account copy
-components/order     Buttons to order in one tap
-components/feedback  "¿Algo para mejorar?": the footer and menu entries, the page's one dialog (lazy chunk), deep links
-components/dish      dish cards, dish explorer (in-page filters), offer list, dish and zone views, photo strip, price changes
-components/gallery   photo lightbox (one photo at a time, swipe/arrows/keys)
-components/search    search box with suggestions, filters form (basic + advanced), quick filter pills, filter sheet, locate button
-components/tops      the rankings of /tops: tier board, cards, sources, and the links to them from dishes and places
-components/creators  videos of food creators on a place's page: cards and the platform's player
-components/vendor    menu browser (sections, filter, photos), direct-order contacts
-components/place     places to eat from Google Maps: list rows and the directory's filter form
-components/analytics analytics loader, page views, tracked links
-components/developers copyable snippets of /desarrolladores
-components/insights  charts of /analiticas (bar lists, ranges, diverging bars, heat tables; server-rendered HTML, no chart library) and its sections
-lib/                 catalog client (server-only), dish model, search URL model, dish list filters, addresses, geocoding,
-                     data helpers, taxonomy reader, formatting, locations, analytics events, page metadata (seo.ts)
-lib/og               share cards: what each page's card says (cards.ts) and how it is painted (draw.tsx)
-assets/og            backdrop and fonts of the share cards
-scripts/taxonomy     catalog dump → classify → consolidate → review → index → describe
-scripts/tops         people's opinions → rankings: reddit → extract → catalog → resolve → build; `carta.ts` ranks the foods nobody talks about from the menus
-data/tops            tops.json: two rankings per food, by what people say and by every source (counts and links to the sources, never who said what), plus the rankings that come from the menus
-scripts/creators     food creators' videos → opinions per place: tiktok, instagram, youtube → read → link → build
-data/creators        videos.json: which videos talk about each place and what they say, in our words
-data/taxonomy        names.json (refined label per product name), dishes.json (index of dishes and drinks), summaries.json,
-                     aliases.json (merged dish names), reviews.json (Haiku review), redirects.json
-                     (merged dish slugs, 301), overrides.json (hand fixes, win over everything)
-tests/               Vitest unit tests
-plugins/antojo       Claude Code plugin: the Agent Skill (skills/antojo: SKILL.md, a stdlib Python CLI, references) + the remote MCP server
-.claude-plugin       Claude Code marketplace (one plugin: plugins/antojo)
+Their results are committed under `data/`, so nobody needs to run them to work on the site.
+
+| Script                                          | What it does                                                                                                                                                                                                    |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run taxonomy`                              | Full taxonomy refresh: dump the menus, label new product names, merge names of the same dish, review each dish, rebuild the index, describe new dishes, look at new photos. Only what is new is sent to Claude. |
+| `npm run taxonomy:review -- --redo`             | Review every dish again, after a change to the review prompt.                                                                                                                                                   |
+| `npm run taxonomy:review -- --only-drinks`      | Review only the drinks (same flag on `taxonomy:consolidate`).                                                                                                                                                   |
+| `npm run taxonomy:review -- --recheck-rare`     | Judge again only the dishes rated rare or exotic.                                                                                                                                                               |
+| `npm run taxonomy:classify -- --redo "<regex>"` | Label known names again, after a prompt fix.                                                                                                                                                                    |
+| `npm run tops`                                  | Refresh the rankings of `/tops`. Needs `.env.tops` and `.env.taxonomy`.                                                                                                                                         |
+| `npm run creators`                              | Refresh the creators' videos. Needs `yt-dlp`, `.env.tops`, `.env.taxonomy` and a recent `npm run tops:catalog`.                                                                                                 |
+| `npm run contacts`                              | Rebuild `data/contacts.json` from OpenStreetMap.                                                                                                                                                                |
+| `npm run contacts:google`                       | Update `data/google-phones.json` with the phones on Google Maps.                                                                                                                                                |
+| `npm run indexnow`                              | Tell Bing and the other IndexNow engines about every URL of the live sitemap. `-- --dry-run` only counts.                                                                                                       |
+
+The scripts that use Claude read `.env.taxonomy`, which git ignores: `CLAUDE_CLI_API_KEY` (a gateway to the maintainer's subscription, tried first), then `CLAUDE_CREDIT_KEYS` (`label=key,label=key`) or `ANTHROPIC_API_KEY`. The rankings and the videos use only the first.
+
+</details>
+
+## How it works
+
+```mermaid
+flowchart LR
+  menus["Delivery menus, restaurants' own menus, Google Maps"] --> api["Catalog API<br>(separate repository)"]
+  api --> site["Antojo<br>Next.js on the server"]
+  api --> agents["Your program or AI assistant<br>(REST, MCP)"]
+  scripts["scripts/<br>AI labels, rankings, contacts"] --> data["data/*.json<br>committed here"]
+  api --> scripts
+  data --> site
+  site --> visitor["Visitor's browser"]
 ```
 
-See `AGENTS.md` for the conventions to follow when editing.
+- **The catalog API** collects menus and places and keeps their price history. Its code is not in this repository.
+- **The site** (this repository) reads it from the server only and regenerates its pages about every 30 minutes. When the catalog does not answer, visitors get the last good answer.
+- **The taxonomy** is what makes searching by dish possible: Claude Haiku labels each product name with its dish, type, cuisine, diet and rarity. The labels are committed in `data/taxonomy`; hand fixes live in `overrides.json` and win over the model.
+- **Deploys**: a push to `main` that passes CI is built and switched on without downtime, and only CI touches production. See [deploy/box13/README.md](deploy/box13/README.md).
 
-## For developers and AI agents
+Built with [Next.js](https://nextjs.org) 16 (App Router), React 19, TypeScript, [Tailwind CSS](https://tailwindcss.com) v4, [shadcn/ui](https://ui.shadcn.com), [MapLibre](https://maplibre.org), [Motion](https://motion.dev), [Firebase](https://firebase.google.com) (optional sign-in) and [Vitest](https://vitest.dev).
 
-The catalog behind the site is open to other programs, described on `/desarrolladores` (content in `lib/developers.ts`) and in `/llms.txt` + `/llms-full.txt` (Spanish, [llmstxt.org](https://llmstxt.org); text in `lib/llms-text.ts`, counts from `lib/llms.ts`, regenerated at most every 30 min):
+## Project layout
 
-- **REST API**: `https://menuapi.digitalshopuy.com` ([docs](https://menuapi.digitalshopuy.com/docs)). No key needed for 30 requests per minute per IP; a key in `X-API-Key` raises it to 120.
-- **Remote MCP server**: `https://menuapi.digitalshopuy.com/mcp` (Streamable HTTP, no key, 11 read-only tools). Lives in the catalog API's repository, not here.
-- **Agent Skill** (`plugins/antojo/skills/antojo`): install with `npx skills add eduair94/antojo`, or in Claude Code `/plugin marketplace add eduair94/antojo` then `/plugin install antojo@antojo` (skill + MCP server), or upload [antojo-skill.zip](https://github.com/eduair94/antojo/releases/download/skill/antojo-skill.zip) in Claude. The workflow `.github/workflows/skill.yml` tests the script against the live API on Python 3.10 and 3.13 and republishes the zip on the fixed `skill` release on every change under `plugins/`.
+| Folder            | What is in it                                                                                                                        |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `app/`            | Routes. Pages load data and compose components, nothing else.                                                                        |
+| `components/`     | UI by domain (`dish`, `search`, `vendor`, `place`, `order`, `address`, `tops`, ...). `components/ui` holds the shadcn/ui primitives. |
+| `lib/`            | Catalog client, dish model and the pure, tested rules: search URLs, filters, prices, opening hours, delivery.                        |
+| `data/`           | Generated and hand-kept JSON: taxonomy, rankings, creator videos, contacts.                                                          |
+| `scripts/`        | What writes `data/`: `taxonomy`, `tops`, `creators`, `contacts`.                                                                     |
+| `tests/`          | Unit tests.                                                                                                                          |
+| `plugins/antojo/` | The Agent Skill and Claude Code plugin; `.claude-plugin/` is its marketplace.                                                        |
+| `deploy/box13/`   | Production setup, deploy gate and rollback.                                                                                          |
+| `AGENTS.md`       | The conventions in detail, for people and coding agents.                                                                             |
 
-## Deploy
+## Contributing
 
-Pushes to `main` run CI (format check, typecheck, tests, build) on GitHub Actions; when it passes, the `deploy` job builds the commit on box13 (a Contabo VPS of the owner) and switches the site to it, behind a Cloudflare Tunnel. How it works, the one-time setup and how to roll back: [deploy/box13/README.md](deploy/box13/README.md).
+Issues and pull requests are welcome, in Spanish or English.
+
+- **A dish is filed wrong, or a price looks odd?** [Open an issue](https://github.com/eduair94/antojo/issues/new) with the page's address, or use "Reportar un error" at the bottom of any page.
+- **A wrong phone, website or Instagram?** If the page credits OpenStreetMap, fix it there and it reaches Antojo with the next refresh. Otherwise, report it.
+- **Code?** Read [AGENTS.md](AGENTS.md) first: it says where each thing goes. For something large, open an issue before you start. Then run what CI runs:
+
+```bash
+npm run format:check && npm run typecheck && npm test && npm run build
+```
+
+The build has to pass without `CATALOG_API_KEY`; CI has none. Never put a key in an issue, a commit or a screenshot.
+
+## Data sources and privacy
+
+- **Prices** come from menus that restaurants publish online. They can be out of date, so each one shows when it was seen.
+- **Places, ratings and hours** come from Google Maps. **Phones, WhatsApp and websites** come from [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL) first, then Google Maps.
+- **Street search** uses [IDE Uruguay](https://direcciones.ide.uy) and OpenStreetMap's Nominatim. **Map tiles** are from [OpenFreeMap](https://openfreemap.org), © OpenMapTiles, data © OpenStreetMap contributors.
+- **Delivery areas are estimates**: hardly any place publishes one, so Antojo draws 3 km around the address and says so. The restaurant confirms.
+- **Rankings** publish counts, a sentence in our words and links to the sources, never who said what.
+- **AI** wrote the dish labels and descriptions and painted the reference pictures; the site says so where they appear.
+- **Addresses and favorites** stay in the visitor's browser, and in their account only if they sign in. A search for places nearby sends the point to the server, without the street or who is asking. Coordinates are removed from what goes to analytics. The full policy is on [antojate.uy/privacidad](https://antojate.uy/privacidad).
 
 ## License
 
-[MIT](LICENSE). The fonts are under the SIL Open Font License.
+The code is [MIT](LICENSE). That does not cover other people's work: photos and logos shown in listings, and in the screenshots above, belong to each restaurant; OpenStreetMap data is under the ODbL; the fonts in `assets/og` are under the SIL Open Font License.

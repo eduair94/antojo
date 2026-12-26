@@ -47,6 +47,8 @@ export type AnalyticsEvent =
   | { name: 'delivery_check'; params: { verdict: 'inside' | 'edge' | 'outside'; kind: AddressKind } }
   | { name: 'snippet_copy'; params: { snippet: string } }
   | { name: 'login'; params: { method: 'google' } }
+  /** The way to the repository to leave a star; whether they left it stays on GitHub. */
+  | { name: 'github_star'; params: { source: 'footer' } }
   /** "¿Algo para mejorar?": never the message or the email, only the kind and where it opened. */
   | { name: 'feedback_open'; params: { kind: FeedbackKind; source: FeedbackSource } }
   | { name: 'feedback_sent'; params: { kind: FeedbackKind } };

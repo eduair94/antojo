@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { FeedbackEntries } from '@/components/feedback/feedback-entries';
 import { CATEGORIES } from '@/lib/taxonomy/schema';
 import { SITE } from '@/lib/site';
+import { StarOnGithub } from './star-on-github';
 
 const FOOTER_CATEGORIES = ['milanesas', 'chivitos', 'pizzas', 'empanadas', 'pastas', 'hamburguesas', 'sushi', 'carnes-y-parrilla', 'postres'] as const;
 
@@ -16,6 +17,7 @@ export function SiteFooter() {
             pintadas de los platos son ilustrativas; las fotos de productos son las que publica cada local. Los platos se agrupan y se clasifican con ayuda de IA.
           </p>
           <p>{SITE.name} es un directorio independiente: no vende comida ni toma pedidos.</p>
+          <StarOnGithub />
         </div>
         <nav aria-label="Platos por categoría">
           <p className="mb-2 font-semibold">Platos</p>
@@ -42,7 +44,6 @@ export function SiteFooter() {
               { href: '/analiticas', label: 'Datos y tendencias' },
               { href: '/negocios', label: 'Para negocios' },
               { href: '/desarrolladores', label: 'API, MCP y skill para IA' },
-              { href: SITE.repo, label: 'Código abierto' },
               { href: '/privacidad', label: 'Privacidad y anuncios' },
             ].map((item) => (
               <li key={item.href}>
