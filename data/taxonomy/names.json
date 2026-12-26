@@ -14340,10 +14340,10 @@
   "rarity": 0
  },
  "arabe": {
-  "dish": "Kebab árabe",
-  "category": "kebab-y-arabe",
+  "dish": "Empanada árabe",
+  "category": "empanadas",
   "cuisine": "arabe-y-medio-oriente",
-  "rarity": 2
+  "rarity": 1
  },
  "arabe c dips salsa alioli": {
   "dish": "Pan árabe",
@@ -49746,9 +49746,9 @@
   "rarity": 1
  },
  "calabaza con nuez y romero": {
-  "dish": "Tarta de calabaza con nuez y romero",
-  "category": "tartas-y-tortillas",
-  "cuisine": "internacional",
+  "dish": "Empanada de calabaza, nuez y romero",
+  "category": "empanadas",
+  "cuisine": "argentina",
   "rarity": 1
  },
  "calabaza ensalada": {
@@ -49902,9 +49902,9 @@
   "rarity": 1
  },
  "calabressa": {
-  "dish": "Calabressa",
-  "category": "sandwiches",
-  "cuisine": "internacional",
+  "dish": "Empanada de calabresa",
+  "category": "empanadas",
+  "cuisine": "italiana",
   "rarity": 1
  },
  "calabressa familiar": {
@@ -57270,10 +57270,10 @@
   "rarity": 0
  },
  "carne cortada a cuchillo": {
-  "dish": "Carne cortada a cuchillo",
-  "category": "carnes-y-parrilla",
+  "dish": "Empanada de carne al cuchillo",
+  "category": "empanadas",
   "cuisine": "argentina",
-  "rarity": 0
+  "rarity": 1
  },
  "carne cortada a cuchillo c dip chimichurri": {
   "dish": "Carne cortada a cuchillo",
@@ -65106,10 +65106,10 @@
   "rarity": 0
  },
  "cheesse burger": {
-  "dish": "Hamburguesa con queso",
-  "category": "hamburguesas",
+  "dish": "Empanada cheeseburger",
+  "category": "empanadas",
   "cuisine": "estadounidense",
-  "rarity": 0
+  "rarity": 1
  },
  "cheesy bear burger": {
   "dish": "Hamburguesa cheesy doble",
@@ -93300,8 +93300,8 @@
   "rarity": 1
  },
  "coordobesa": {
-  "dish": "Coordobesa",
-  "category": "sandwiches",
+  "dish": "Empanada cordobesa",
+  "category": "empanadas",
   "cuisine": "argentina",
   "rarity": 1
  },
@@ -96630,9 +96630,9 @@
   "rarity": 1
  },
  "criolla": {
-  "dish": "Milanesa gourmet",
-  "category": "milanesas",
-  "cuisine": "uruguaya",
+  "dish": "Empanada criolla",
+  "category": "empanadas",
+  "cuisine": "argentina",
   "rarity": 0
  },
  "criolla 2 0 fritas": {
@@ -144096,10 +144096,10 @@
   "rarity": 0
  },
  "griega": {
-  "dish": "Pizza griega",
-  "category": "pizzas",
-  "cuisine": "uruguaya",
-  "rarity": 0
+  "dish": "Empanada griega",
+  "category": "empanadas",
+  "cuisine": "griega",
+  "rarity": 1
  },
  "griega musaka": {
   "dish": "Empanada griega musaka",
@@ -178392,10 +178392,10 @@
   "rarity": 0
  },
  "lomito y cheddar": {
-  "dish": "Tostado de lomito y cheddar",
-  "category": "sandwiches",
+  "dish": "Empanada de lomito y cheddar",
+  "category": "empanadas",
   "cuisine": "uruguaya",
-  "rarity": 0
+  "rarity": 1
  },
  "lomito y queso": {
   "dish": "Croissant de lomito y queso",
@@ -280014,9 +280014,9 @@
   "rarity": 0
  },
  "pollo al limon": {
-  "dish": "Pollo al limón",
-  "category": "pollo",
-  "cuisine": "china",
+  "dish": "Empanada de pollo al limón",
+  "category": "empanadas",
+  "cuisine": "argentina",
   "rarity": 1
  },
  "pollo al spiedo": {
@@ -302268,10 +302268,10 @@
   "rarity": 1
  },
  "puerro panceta y queso": {
-  "dish": "Tarta de puerro, panceta y queso",
-  "category": "tartas-y-tortillas",
-  "cuisine": "uruguaya",
-  "rarity": 0
+  "dish": "Empanada de puerro, queso y panceta",
+  "category": "empanadas",
+  "cuisine": "argentina",
+  "rarity": 1
  },
  "puerro y cebolla": {
   "dish": "Tarta de puerro y cebolla",
@@ -305010,9 +305010,9 @@
   "rarity": 1
  },
  "quesos y aceitunas": {
-  "dish": "Tabla de quesos y aceitunas",
-  "category": "combos",
-  "cuisine": "internacional",
+  "dish": "Empanada de queso y aceitunas",
+  "category": "empanadas",
+  "cuisine": "uruguaya",
   "rarity": 1
  },
  "quesos y limon": {
@@ -313536,9 +313536,9 @@
   "rarity": 0
  },
  "rocquefort apio y nuez": {
-  "dish": "Sándwich de roquefort, apio y nuez",
-  "category": "sandwiches",
-  "cuisine": "internacional",
+  "dish": "Empanada de roquefort, apio y nuez",
+  "category": "empanadas",
+  "cuisine": "argentina",
   "rarity": 1
  },
  "rodeo para 1 con fritas": {
@@ -315066,10 +315066,10 @@
   "rarity": 0
  },
  "romana": {
-  "dish": "Pizza romana",
-  "category": "pizzas",
+  "dish": "Empanada romana",
+  "category": "empanadas",
   "cuisine": "italiana",
-  "rarity": 0
+  "rarity": 1
  },
  "romana 3 stagioni": {
   "dish": "Pizza tres estaciones",

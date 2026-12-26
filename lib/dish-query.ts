@@ -80,8 +80,8 @@ const ENOUGH_PLACES = 0.8;
 
 /**
  * The searches of a base dish, whose names are those of all its variants.
- * Counting names misses a variant many places sell under few names ("Kebab
- * árabe", 36 of the 40 places with kebab, under one name): when the usual
+ * Counting names misses a variant many places sell under few names ("Palito
+ * cremoso", 46 of the 117 places with "Paleta helada"): when the usual
  * choice finds too few `places` (how many each name brings), names are
  * weighed by them, and the choice that finds more stays. Measured on the
  * 2026-12-26 catalog: weighing always would lose places in 21 of 469 dishes.

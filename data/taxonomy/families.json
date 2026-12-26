@@ -16195,6 +16195,10 @@
   "family": "Empanada",
   "variant": "Calabaza integral"
  },
+ "empanada-de-calabaza-nuez-y-romero": {
+  "family": "Empanada",
+  "variant": "Calabaza, nuez y romero"
+ },
  "empanada-de-calabaza-y-muzzarella": {
   "family": "Empanada",
   "variant": "Calabaza y muzzarella"
@@ -16990,6 +16994,10 @@
  "empanada-de-pollo-al-horno": {
   "family": "Empanada",
   "variant": "Pollo al horno"
+ },
+ "empanada-de-pollo-al-limon": {
+  "family": "Empanada",
+  "variant": "Pollo al limón"
  },
  "empanada-de-pollo-barbacoa": {
   "family": "Empanada",
