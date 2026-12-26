@@ -7,6 +7,7 @@ import type { WeeklyHours } from '@/lib/opening';
 import type { PhoneSearch } from '@/lib/phone-search';
 import { cn } from '@/lib/utils';
 import { DeliveryCheck } from './delivery-check';
+import { ReachBeforeOrder } from './reach-before-order';
 import { DirectOrder } from './direct-order';
 import { OpenNow } from './open-now';
 import { PhoneSearchNote } from './phone-search-note';
@@ -127,6 +128,7 @@ export function HowToOrder({
 
       {handover ? <HandoverWays handover={handover} point={point} contactId={contactId} /> : null}
 
+      {point ? <ReachBeforeOrder place={{ ...point, delivers: handover?.delivery ?? null }} checkHref={`#${CHECK_ID}`} /> : null}
       {actions ? <div className="mt-4 flex flex-wrap gap-2">{actions}</div> : null}
       <DirectOrder vendorId={contactId} order={order} headingLevel={3} />
       <PhoneSearchNote search={phoneSearch} />

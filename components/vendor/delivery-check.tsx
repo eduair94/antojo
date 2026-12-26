@@ -77,7 +77,7 @@ export function DeliveryCheck({ name, place, area, delivers }: { name: string; p
         ) : (
           <div className="space-y-2">
             {!result ? (
-              <p className="tabular">
+              <p className="tabular" data-clarity-mask="true">
                 Queda a {distance(distanceMeters(place, selected))} de {selected.label} ({selected.line}).
               </p>
             ) : null}
@@ -138,7 +138,7 @@ function Verdict({ verdict, label, line, meters, estimated, unsure }: { verdict:
       <Icon className={cn('mt-0.5 size-6 shrink-0', style.tone, verdict === 'edge' && 'text-gilt')} aria-hidden="true" />
       <div className="min-w-0">
         <p className={cn('font-heading text-lg leading-snug font-bold', style.tone)}>{copy.title}</p>
-        <p className="tabular text-sm text-muted-foreground">
+        <p className="tabular text-sm text-muted-foreground" data-clarity-mask="true">
           {line} · a {distance(meters)} del local
         </p>
         <p className="mt-1 text-pretty">{copy.detail}</p>

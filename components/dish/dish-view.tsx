@@ -1,4 +1,4 @@
-import { MapPinned, SlidersHorizontal } from 'lucide-react';
+import { ArrowDown, MapPinned, SlidersHorizontal } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -147,6 +147,15 @@ export function DishView({ dish, place, scope, path, crumbs, offers, rows, searc
               <Stat label="Mediana" value={price(median)} />
             </dl>
           ) : null}
+          {/* On a phone the places start under the photo, a screen and a half down. */}
+          {rows.length > 0 ? (
+            <Button asChild variant="ember" size="lg" className="w-full md:hidden">
+              <a href="#lugares">
+                Ver dónde pedir
+                <ArrowDown aria-hidden="true" />
+              </a>
+            </Button>
+          ) : null}
           {top ? <TopTeaser top={top} /> : null}
         </div>
         {hero ? (
@@ -193,7 +202,15 @@ export function DishView({ dish, place, scope, path, crumbs, offers, rows, searc
           }
         />
         {rows.length > 0 ? (
-          <OfferTable rows={rows} caption={caption} fallbackSort={dish.byUnit ? 'unidad' : 'precio'} context={`dish:${dish.slug}`} />
+          <OfferTable
+            rows={rows}
+            slug={dish.slug}
+            name={dish.name.toLowerCase()}
+            nearFirst={!place}
+            caption={caption}
+            fallbackSort={dish.byUnit ? 'unidad' : 'precio'}
+            context={`dish:${dish.slug}`}
+          />
         ) : (
           <Notice report={!offers.ok}>{offers.ok ? `Todavía no vimos ${dish.name.toLowerCase()} con precio ${scope}.` : offers.error}</Notice>
         )}

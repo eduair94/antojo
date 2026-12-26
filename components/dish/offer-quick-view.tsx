@@ -4,9 +4,13 @@ import { ArrowRight, ChevronLeft, ChevronRight, Clock, Eye, PhoneOff, Truck, X }
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { FavoriteButton } from '@/components/favorites/favorite-button';
+import { AskAddress } from '@/components/address/ask-address';
+import { OpenLine, useOpenNow } from '@/components/order/open-line';
 import { OrderButtons } from '@/components/order/order-buttons';
+import { PlaceReachNote, usePlaceReach } from '@/components/order/place-reach';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { hardlyServes } from '@/lib/delivery';
 import { contactId, rowFavorite } from '@/lib/favorites';
 import { count, seen } from '@/lib/format';
 import { offerPlace, type OfferRow } from '@/lib/offer-table';
@@ -30,6 +34,7 @@ export function OfferQuickView({
   open,
   onIndexChange,
   onClose,
+  onNear,
   from,
   withCity,
   noun,
@@ -42,6 +47,8 @@ export function OfferQuickView({
   open: boolean;
   onIndexChange: (index: number, direction: 'prev' | 'next') => void;
   onClose: () => void;
+  /** Leaves the place for the list of those near the visitor's address. */
+  onNear: () => void;
   /** Label of the visitor's saved address, for "a 1,2 km de Casa". */
   from?: string;
   withCity: boolean;
@@ -53,6 +60,9 @@ export function OfferQuickView({
   const row = index != null ? rows[index] : undefined;
   const shown = open && row != null;
   useOverlayBack(shown, onClose);
+  const served = usePlaceReach(row && row.lat != null && row.lng != null ? { lat: row.lat, lng: row.lng, delivers: row.delivers } : null);
+  const openNow = useOpenNow(shown && orderLinks(row.order).length > 0 ? (row.source === 'carta' ? row.vendorId : `app:${row.vendorId}`) : null);
+  const unlikely = served != null && hardlyServes(served.reach);
   const position = index ?? -1;
   const hasPrev = position > 0;
   const hasNext = position >= 0 && position < rows.length - 1;
@@ -139,8 +149,28 @@ export function OfferQuickView({
 
             <OfferPrice row={row} best={best} size="xl" />
 
-            {/* Order without leaving the list: call, write, its website or the app, one tap each. */}
-            <OrderButtons channels={row.order} vendorId={contactId(favorite.id) ?? row.vendorId} place={row.vendor ?? 'este local'} size="lg" />
+            {/* What to know before calling: does it reach me, is it open. Then the order, without leaving the list: call, write, its website or the app. */}
+            {served ? (
+              <PlaceReachNote served={served}>
+                {unlikely ? (
+                  <button type="button" onClick={onNear} className="inline-flex min-h-10 items-center font-medium text-foreground underline underline-offset-4">
+                    Ver los que quedan cerca de {served.label}
+                  </button>
+                ) : null}
+              </PlaceReachNote>
+            ) : from ? null : (
+              <AskAddress title="¿Te lo envían a tu casa?" className="py-3">
+                Antes de llamar, poné tu dirección y te decimos si te queda cerca.
+              </AskAddress>
+            )}
+            {canOrder ? <OpenLine now={openNow} /> : null}
+            <OrderButtons
+              channels={row.order}
+              vendorId={contactId(favorite.id) ?? row.vendorId}
+              place={row.vendor ?? 'este local'}
+              size="lg"
+              quiet={unlikely || openNow?.open === false}
+            />
 
             {row.ownPrice != null && row.ownHref ? (
               <div className="space-y-2">

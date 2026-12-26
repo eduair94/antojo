@@ -4,7 +4,7 @@
  * estimate as lib/delivery.ts: no source publishes delivery areas, so nothing
  * here promises that an order arrives.
  */
-import { deliveryArea, reach } from '../delivery';
+import { placeReach } from '../delivery';
 import type { TopPoint } from './schema';
 
 /** From best to worst: delivers and is near, delivers and is at the limit, near but nobody says whether it delivers, too far. */
@@ -18,11 +18,10 @@ export interface Served {
   href: string;
 }
 
-function served({ lat, lng, href, delivers }: TopPoint, address: { lat: number; lng: number }): Served {
-  const { verdict, meters } = reach(deliveryArea({ lat, lng }), address);
-  if (verdict === 'outside') return { reach: 'far', meters, href };
-  if (!delivers) return { reach: 'ask', meters, href };
-  return { reach: verdict === 'inside' ? 'likely' : 'edge', meters, href };
+function served(point: TopPoint, address: { lat: number; lng: number }): Served {
+  const { reach, meters } = placeReach(point, address);
+  // Rankings only know who delivers, never who does not.
+  return { reach: reach === 'pickup' ? 'ask' : reach, meters, href: point.href };
 }
 
 /** The place that serves the address best, the nearest among equals; null when we do not know where any is. */

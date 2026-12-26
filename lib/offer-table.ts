@@ -92,17 +92,17 @@ export interface OfferFilters {
   foto: boolean;
   directo: boolean;
   oferta: boolean;
-  /** Only places within DELIVERY_RADIUS_KM of the visitor's address that are not pickup only. */
-  cerca: boolean;
+  /** Only places within DELIVERY_RADIUS_KM of the visitor's address that are not pickup only. Unset: the page decides (yes, on a dish's own page). */
+  cerca?: boolean;
   /** Only lines whose photo shows a portion to share (a big tray, a whole pizza for several). */
   compartir: boolean;
   /** Ingredients that must be in sight in the photo (plain, accent-free: "palta", "salmon"). */
   con: string[];
 }
 
-export const EMPTY_OFFER_FILTERS: OfferFilters = { texto: '', variantes: false, foto: false, directo: false, oferta: false, cerca: false, compartir: false, con: [] };
+export const EMPTY_OFFER_FILTERS: OfferFilters = { texto: '', variantes: false, foto: false, directo: false, oferta: false, compartir: false, con: [] };
 
-const FLAGS = ['variantes', 'foto', 'directo', 'oferta', 'cerca', 'compartir'] as const;
+const FLAGS = ['variantes', 'foto', 'directo', 'oferta', 'compartir'] as const;
 
 function plain(value: string): string {
   return value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -127,7 +127,7 @@ export function parseOfferFilters(params: URLSearchParams): OfferFilters {
     foto: params.get('foto') === '1',
     directo: params.get('directo') === '1',
     oferta: params.get('oferta') === '1',
-    cerca: params.get('cerca') === '1',
+    ...(params.has('cerca') ? { cerca: params.get('cerca') === '1' } : {}),
     compartir: params.get('compartir') === '1',
     con: [...new Set((params.get('con') ?? '').split(',').map(plain).filter(Boolean))].slice(0, 6),
   };
@@ -143,16 +143,16 @@ export function offerQuery(filters: OfferFilters): string {
   if (filters.max) params.set('max', String(filters.max));
   if (filters.entrega) params.set('entrega', filters.entrega);
   for (const flag of FLAGS) if (filters[flag]) params.set(flag, '1');
+  if (filters.cerca != null) params.set('cerca', filters.cerca ? '1' : '0');
   if (filters.con.length > 0) params.set('con', filters.con.join(','));
   return params.toString();
 }
 
-/** How many filters narrow the list (order and "every line" do not). */
+/** How many filters narrow the list, for "Quitar filtros" (order, "every line" and the visitor's address do not count). */
 export function activeOfferCount(filters: OfferFilters): number {
   return (
-    [filters.texto.trim(), filters.ciudad, filters.min, filters.max, filters.entrega, filters.foto, filters.directo, filters.oferta, filters.cerca, filters.compartir].filter(
-      Boolean,
-    ).length + filters.con.length
+    [filters.texto.trim(), filters.ciudad, filters.min, filters.max, filters.entrega, filters.foto, filters.directo, filters.oferta, filters.compartir].filter(Boolean).length +
+    filters.con.length
   );
 }
 

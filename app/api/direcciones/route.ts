@@ -1,11 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { inUruguay } from '@/lib/addresses';
 import { placeAt, searchPlaces } from '@/lib/geocode';
+import { allZones } from '@/lib/location';
 
 /**
  * GET /api/direcciones?q=bulevar artigas 1454  → places that match, in Uruguay
  * GET /api/direcciones?lat=-34.9&lng=-56.16    → the street at that point
- * Answers are cached (here and at the CDN) so repeated queries do not reach OpenStreetMap.
+ * Answers are cached (here and at the CDN) so repeated queries do not reach the address services.
  */
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
@@ -14,7 +15,10 @@ export async function GET(request: NextRequest) {
     const q = params.get('q')?.trim().replace(/\s+/g, ' ');
     if (q !== undefined) {
       if (q.length < 3 || q.length > 120) return NextResponse.json({ error: 'Escribí calle y número.' }, { status: 400 });
-      return NextResponse.json({ items: await searchPlaces(q) }, { headers });
+      const cities = (await allZones()).filter((zone) => zone.kind === 'city').map((zone) => zone.name);
+      const { places, complete } = await searchPlaces(q, cities);
+      // One service was down: these places are good, but the next visitor may get a better answer.
+      return NextResponse.json({ items: places }, { headers: complete ? headers : { 'Cache-Control': 'no-store' } });
     }
     const lat = Number(params.get('lat'));
     const lng = Number(params.get('lng'));
@@ -22,6 +26,6 @@ export async function GET(request: NextRequest) {
     const place = await placeAt(lat, lng);
     return NextResponse.json({ items: place ? [place] : [] }, { headers });
   } catch {
-    return NextResponse.json({ error: 'No pudimos buscar la dirección ahora. Probá de nuevo en un rato.' }, { status: 502 });
+    return NextResponse.json({ error: 'El buscador de calles está tardando. Probá de nuevo o escribí calle y número.' }, { status: 502 });
   }
 }

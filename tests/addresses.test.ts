@@ -3,6 +3,7 @@ import {
   addressKind,
   deliveryParams,
   EMPTY_BOOK,
+  freeLabel,
   isAddressPoint,
   MAX_ADDRESSES,
   mergeBooks,
@@ -23,6 +24,14 @@ import { activeFilters, parseSearch, searchHref } from '@/lib/search';
 
 const casa: Address = { id: 'a', label: 'Casa', line: 'Bulevar Artigas 1454', area: 'Tres Cruces, Montevideo', lat: -34.901, lng: -56.1639, updatedAt: 10 };
 const trabajo: Address = { id: 'b', label: 'Trabajo', line: '18 de Julio 1000', lat: -34.905, lng: -56.19, updatedAt: 20 };
+
+describe('the name a new address gets', () => {
+  it('is Casa first, then its own street', () => {
+    expect(freeLabel(EMPTY_BOOK, 'Rivera 2010')).toBe('Casa');
+    expect(freeLabel({ items: [casa], selectedId: 'a' }, 'Avenida Doctor Américo Ricaldoni 2500')).toBe('Avenida Doctor Américo Ricaldo');
+    expect(freeLabel({ items: [trabajo], selectedId: 'b' }, 'Rivera 2010')).toBe('Casa');
+  });
+});
 
 describe('address book', () => {
   it('drops broken rows, rows outside Uruguay and a selection that does not exist', () => {

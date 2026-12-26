@@ -14,6 +14,7 @@ import {
   type ProductQuery,
   type ProductSearch,
 } from './catalog';
+import { DELIVERY_RADIUS_KM } from './addresses';
 import { acceptsDirectOrders, directOrder, orderChannels, phoneSearch, placeDirectOrder } from './contacts';
 import { appHandover } from './delivery';
 import { productIsDish, type Dish } from './dish';
@@ -79,6 +80,8 @@ const OFFER_POOL = 100;
 const LINES_PER_VENDOR = 5;
 /** Catalog pages a dish's table reads over all its searches (600 lines). */
 const MAX_LINE_PAGES = 6;
+/** The same around a visitor's address, read at once: 3 km of central Montevideo hold 846 milanesa lines (2026-12-25). */
+const MAX_NEAR_PAGES = 12;
 
 type OfferSort = 'price_asc' | 'distance';
 
@@ -138,14 +141,25 @@ const readDish = cache(async (dish: Dish, location: Location): Promise<Result<Di
  */
 const askDish = cache(async (dish: Dish, location: Location, wholeOnly = false): Promise<Result<DishReading>> =>
   attempt(async () => {
-    const sort = dish.byUnit ? 'unit_price_asc' : 'price_asc';
+    const near = location.lat != null;
+    // Around a point the pages that do not fit are the furthest places, not the dearest.
+    const sort = near ? 'distance' : dish.byUnit ? 'unit_price_asc' : 'price_asc';
     const read = (q: string, page: number) => searchProducts({ ...dishFilters(dish, location, q), perVendor: LINES_PER_VENDOR, sort, limit: OFFER_POOL, page });
     const firsts = await Promise.all(dish.queries.map((q) => read(q, 1)));
     if (wholeOnly && firsts.reduce((pages, { total }) => pages + Math.max(1, Math.ceil(total / OFFER_POOL)), 0) > MAX_LINE_PAGES) return { lines: [], complete: false };
     const items = firsts.flatMap((search) => search.items);
-    let budget = MAX_LINE_PAGES - firsts.length;
+    let budget = (near ? MAX_NEAR_PAGES : MAX_LINE_PAGES) - firsts.length;
     let complete = true;
     for (const [index, first] of firsts.entries()) {
+      if (near) {
+        const wanted = Math.max(0, Math.ceil(first.total / OFFER_POOL) - 1);
+        const pages = Math.min(wanted, Math.max(0, budget));
+        const rest = await Promise.all(Array.from({ length: pages }, (_, page) => read(dish.queries[index], page + 2)));
+        items.push(...rest.flatMap((search) => search.items));
+        budget -= pages;
+        if (pages < wanted) complete = false;
+        continue;
+      }
       let last = first;
       for (let page = 2; budget > 0 && last.items.length === OFFER_POOL; page++, budget--) {
         last = await read(dish.queries[index], page);
@@ -306,6 +320,22 @@ export const dishRows = cache(async (dish: Dish, location: Location): Promise<Of
 function photoFields(image: string | null): Pick<OfferRow, 'image' | 'look'> {
   const insight = photoInsight(image);
   return { image: showsFood(insight) ? image : null, look: offerLook(insight) };
+}
+
+/**
+ * The lines of a dish around a point, for a visitor's address: the places
+ * within the distance they usually deliver, read again because a dish page
+ * only holds the cheapest of its city. Unlike dishRows, a catalog that does
+ * not answer is an error, not an empty barrio. `complete` is false when more
+ * places sell it there than one page reads: the nearest ones are in.
+ */
+export async function nearRows(dish: Dish, point: { lat: number; lng: number }): Promise<Result<{ rows: OfferRow[]; complete: boolean }>> {
+  const location: Location = { ...point, radiusKm: DELIVERY_RADIUS_KM };
+  const [reading, own, carta] = await Promise.all([readDish(dish, location), ownMenus(), dishCartaLines(dish, location)]);
+  if (!reading.ok) return reading;
+  const sellers = new Set(reading.value.lines.map((hit) => hit.vendor.id));
+  const { lines, complete } = reading.value;
+  return { ok: true, value: { rows: [...offerRows(lines, own), ...cartaRows(linesOffApp(carta, sellers, complete))], complete } };
 }
 
 /** Table rows as the browser needs them (lib/offer-table.ts): no descriptions; direct orders and own-menu prices worked out here. */

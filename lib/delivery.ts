@@ -61,6 +61,40 @@ export function reach(area: DeliveryArea, address: { lat: number; lng: number })
 }
 
 /**
+ * How one place serves an address, for lists and order buttons, from best to
+ * worst: delivers and is near; delivers and is at the limit; near, but nobody
+ * says whether it delivers; does not deliver; too far.
+ */
+export type PlaceReach = 'likely' | 'edge' | 'ask' | 'pickup' | 'far';
+
+export function placeReach(place: { lat: number; lng: number; delivers: boolean | null }, address: { lat: number; lng: number }): { reach: PlaceReach; meters: number } {
+  const { verdict, meters } = reach(deliveryArea(place), address);
+  if (verdict === 'outside') return { reach: 'far', meters };
+  if (place.delivers == null) return { reach: 'ask', meters };
+  if (!place.delivers) return { reach: 'pickup', meters };
+  return { reach: verdict === 'inside' ? 'likely' : 'edge', meters };
+}
+
+/** Calling to have it delivered would most likely be for nothing: the order buttons step back and the page offers nearer places. */
+export const hardlyServes = (served: PlaceReach) => served === 'far' || served === 'pickup';
+
+/** What to know before calling, in one line and one sentence. Never promises that the order arrives. */
+export function reachCopy(served: PlaceReach, label: string, away: string): { title: string; detail: string } {
+  switch (served) {
+    case 'likely':
+      return { title: `Cerca de ${label}: a ${away}`, detail: 'Hace envíos y estás a la distancia a la que suelen llegar. Al pedir, decí tu dirección primero.' };
+    case 'edge':
+      return { title: `Un poco lejos de ${label}: a ${away}`, detail: 'Hace envíos, pero capaz no llega. Preguntá primero si van hasta tu dirección.' };
+    case 'ask':
+      return { title: `Cerca de ${label}: a ${away}`, detail: 'No sabemos si hace envíos. Es lo primero que tenés que preguntar.' };
+    case 'pickup':
+      return { title: 'No hace envíos', detail: `Tendrías que ir a buscarlo: queda a ${away} de ${label}.` };
+    case 'far':
+      return { title: `Queda lejos de ${label}: a ${away}`, detail: 'Seguramente no envía hasta ahí.' };
+  }
+}
+
+/**
  * What to say about an address. Only a measured area may say "it reaches":
  * with the default circle the place can still leave the address out (zones
  * follow streets and barrios, not circles: Stuart Food, 0.9 km from an
