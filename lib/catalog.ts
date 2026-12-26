@@ -235,6 +235,8 @@ export interface PlaceQuery extends Location {
   q?: string;
   department?: string;
   kinds?: PlaceKind[];
+  /** Text of Google's category ("chino" finds "Restaurante chino"). */
+  category?: string;
   /** false: only places without a delivery-app branch. */
   onApp?: boolean;
   minRating?: number;
@@ -671,6 +673,7 @@ function placeParams(query: PlaceQuery): Params {
     q: query.q,
     department: query.department,
     kind: query.kinds?.length ? query.kinds.join(',') : undefined,
+    category: query.category,
     on_pedidosya: query.onApp,
     min_rating: query.minRating,
     has_phone: query.hasPhone,

@@ -39,7 +39,7 @@ Delivery apps are organised by restaurant and promotion. Antojo is organised by 
 - **Two prices when there are two**: the delivery app's and the one on the restaurant's own menu, with what you save by ordering direct.
 - **Ordering in a tap or two**: call, WhatsApp, the place's website or the delivery app. With your address set, it says whether the place is near before you call.
 - **[Map](https://antojate.uy/mapa)**: each place around you with its cheapest price on the pin; filter by open now, price, delivery or pickup.
-- **[Restaurants](https://antojate.uy/restaurantes)**: places on Google Maps by city and kind, including the ones on no delivery app.
+- **[Restaurants](https://antojate.uy/restaurantes)**: places on Google Maps by city, kind and cuisine ([Chinese food in Montevideo](https://antojate.uy/cocina/china/montevideo)), including the ones on no delivery app.
 - **[Tops](https://antojate.uy/tops)**: tier lists built by counting public opinions, with links to the conversations.
 - **[Creator videos](https://antojate.uy/videos)**: what food creators said about each place.
 - **[Exotic dishes](https://antojate.uy/exoticos)**: food that almost nobody else in the country sells.

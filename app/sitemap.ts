@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { cities, placeFacets, searchPlaces, vendorsWithMenu, type Page } from '@/lib/catalog';
 import { CHAINS, chainOf, chainPath, MIN_BRANCHES } from '@/lib/chains';
 import { creatorsData } from '@/lib/creators';
+import { cuisinePages } from '@/lib/cuisine-places';
 import { attempt } from '@/lib/data';
 import { allDishPages, allDrinkPages, countPagesBy, curatedDishes } from '@/lib/dish';
 import { keepLastGood } from '@/lib/keep-last-good';
@@ -26,7 +27,7 @@ async function everyPage<T>(read: (page: number, limit: number) => Promise<Page<
 
 /**
  * Hubs, every dish page, every category and cuisine, every restaurant city
- * (and kind of place in it) and every open place to eat from Google Maps, every delivery-app branch
+ * (and kind of place or cuisine in it) and every open place to eat from Google Maps, every delivery-app branch
  * with a menu, and each curated dish in each city with menus. Dish-in-barrio
  * pages are reached through links; they index themselves only when they have
  * enough places (see /plato/[slug]/[zona]).
@@ -80,6 +81,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry('/mapa', 0.8),
     ...placeCities.map((city) => entry(`/restaurantes/${city}`, 0.7, 'weekly')),
     ...(places.ok ? kindPages(places.value).map((path) => entry(path, 0.7, 'weekly')) : []),
+    ...(places.ok ? cuisinePages(places.value).map((path) => entry(path, 0.7, 'weekly')) : []),
     ...(places.ok ? places.value.map((place) => entry(placePath(place), 0.5, 'weekly')) : []),
     // The branch page is noindex while its menu is empty (app/local/[id]).
     ...(branches.ok ? branches.value.filter((branch) => branch.menuProducts > 0).map((branch) => entry(`/local/${branch.id}`, 0.6, 'weekly', branch.menuObservedAt)) : []),
