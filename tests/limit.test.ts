@@ -36,6 +36,16 @@ describe('limitConcurrency', () => {
     await expect(Promise.all(runs)).resolves.toEqual([0, 1, 2]);
   });
 
+  it('says how many tasks wait for a slot', async () => {
+    const limit = limitConcurrency(1);
+    const gate = deferred();
+    const runs = [limit(() => gate.promise), limit(() => gate.promise), limit(() => gate.promise)];
+    expect(limit.waiting()).toBe(2);
+    gate.resolve();
+    await Promise.all(runs);
+    expect(limit.waiting()).toBe(0);
+  });
+
   it('frees the slot of a task that fails', async () => {
     const limit = limitConcurrency(1);
     const failed = limit(() => Promise.reject(new Error('boom')));

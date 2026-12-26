@@ -22,7 +22,7 @@ import { ClientReviews } from '@/components/vendor/client-reviews';
 import { HeadlinePhone } from '@/components/vendor/direct-order';
 import { HOURS_ID, HowToOrder } from '@/components/vendor/how-to-order';
 import { MenuBrowser } from '@/components/vendor/menu-browser';
-import { searchPlaces, type PlaceDetail, type PlaceKind } from '@/lib/catalog';
+import { placesAround, type PlaceDetail, type PlaceKind } from '@/lib/catalog';
 import { orderChannels, placeDirectOrder, placePhoneSearch } from '@/lib/contacts';
 import { creatorVideos } from '@/lib/creators';
 import { attempt } from '@/lib/data';
@@ -151,7 +151,7 @@ export default async function PlacePage({ params }: { params: Params }) {
 
   const [nearby, branch] = await Promise.all([
     // The catalog just failed to answer for the place itself: do not wait for it again.
-    detail.partial ? null : attempt(() => searchPlaces({ lat: detail.lat, lng: detail.lng, radiusKm: 1, sort: 'distance', limit: 9 })),
+    detail.partial ? null : attempt(() => placesAround(detail, 9)),
     loadBranch(detail),
   ]);
   const neighbours = nearby?.ok ? nearby.value.items.filter((item) => item.id !== detail.id).slice(0, 8) : [];

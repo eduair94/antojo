@@ -7,7 +7,7 @@ import { gunzip, gzip } from 'node:zlib';
 
 /**
  * The last good answer to each catalog request, on disk, for when the catalog
- * does not answer. Next's own cache cannot do this job: every deploy starts
+ * is slow or does not answer. Next's own cache cannot do this job: every deploy starts
  * with an empty one, so an outage of minutes answered 500 on each page nobody
  * had opened since (163 a day on box13, 2026-12-23).
  *
@@ -120,7 +120,7 @@ export function sharedAnswerStore(): AnswerStore | null {
   return shared;
 }
 
-/** Whether a request may be stored: one with a visitor's coordinates never is. */
+/** Whether a request may be stored: one with a visitor's coordinates never is (a place's own point is, see `placesAround` in lib/catalog.ts). */
 export function storable(url: URL): boolean {
   return !url.searchParams.has('lat') && !url.searchParams.has('lng');
 }

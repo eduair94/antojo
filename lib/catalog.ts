@@ -435,21 +435,62 @@ function urlOf(path: string, params: Params, base: string): URL {
   return url;
 }
 
-/** A catalog read. When the catalog is down, the last good answer to the same request stands in (lib/answer-store.ts). */
-async function get<T>(path: string, params: Params = {}): Promise<T> {
+/** A stored answer this recent is shown without waiting for the catalog: menus are read again weekly. */
+const RECENT_MS = 24 * 3_600_000;
+/** Head start of the catalog over a recent stored answer: enough for Next's own cache (a few ms), not for a request (0.36 s and up). */
+const RECENT_WAIT_MS = 50;
+/** Over an older one: a normal request makes it, a catalog that hangs until the deadline does not. */
+const OLD_WAIT_MS = 3_000;
+
+type Outcome<T> = { body: T } | { error: unknown };
+
+/** The outcome, or null when it is not there after `ms`. */
+async function within<T>(ms: number, outcome: Promise<Outcome<T>>): Promise<Outcome<T> | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<null>((resolve) => (timer = setTimeout(resolve, ms, null)));
+  try {
+    return await Promise.race([outcome, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * A catalog read. The last good answer to the same request (lib/answer-store.ts)
+ * stands in when the catalog is slow or down, so the visitor does not wait for
+ * it; the request goes on behind and its answer is there for the next render.
+ * `publicPoint`: the coordinates are a place's own, not a visitor's, so the answer may be stored.
+ */
+async function get<T>(path: string, params: Params = {}, { publicPoint = false } = {}): Promise<T> {
   const { base, key } = config();
   const url = urlOf(path, params, base);
-  const store = storable(url) ? sharedAnswerStore() : null;
-  try {
-    const body = await request<T>(path, url, key);
-    void store?.keep(url.href, body);
-    return body;
-  } catch (error) {
-    const last = unavailable(error) ? await store?.recall<T>(url.href) : null;
-    if (!last) throw error;
-    console.warn(`[catalog] last good answer (${Math.round(last.ageMs / 3_600_000)} h old) for ${path}: ${error instanceof Error ? error.message : error}`);
-    return last.body;
-  }
+  const store = publicPoint || storable(url) ? sharedAnswerStore() : null;
+  // A build waits for today's answers: its pages are the first ones everybody sees.
+  const stored = BUILDING ? null : ((await store?.recall<T>(url.href)) ?? null);
+  const recent = stored !== null && stored.ageMs <= RECENT_MS;
+  // Requests are already queueing: one more to refresh a recent answer would only hold back the pages that have none.
+  if (recent && inFlight.waiting() > 0) return stored.body;
+
+  const asked = request<T>(path, url, key).then(
+    (body): Outcome<T> => {
+      void store?.keep(url.href, body);
+      return { body };
+    },
+    (error: unknown): Outcome<T> => ({ error }),
+  );
+  const outcome = stored ? await within(recent ? RECENT_WAIT_MS : OLD_WAIT_MS, asked) : await asked;
+  if (outcome && 'body' in outcome) return outcome.body;
+  if (outcome && !unavailable(outcome.error)) throw outcome.error;
+  const last = stored ?? (await store?.recall<T>(url.href));
+  if (!last) throw (outcome as { error: unknown }).error;
+  // Said also when the visitor did not wait: these lines count how often the catalog fails.
+  void asked.then((final) => {
+    if ('error' in final) {
+      const { error } = final;
+      console.warn(`[catalog] last good answer (${Math.round(last.ageMs / 3_600_000)} h old) for ${path}: ${error instanceof Error ? error.message : error}`);
+    }
+  });
+  return last.body;
 }
 
 /** One catalog request, sent again when the connection drops or the API asks to wait. */
@@ -626,6 +667,11 @@ function placeParams(query: PlaceQuery): Params {
 
 export function searchPlaces(query: PlaceQuery): Promise<Page<Place>> {
   return get('/v1/places', placeParams(query));
+}
+
+/** Places within 1 km of a place, nearest first. The point is the place's own, so unlike a visitor's search the answer is stored. */
+export function placesAround({ lat, lng }: Pick<Place, 'lat' | 'lng'>, limit: number): Promise<Page<Place>> {
+  return get('/v1/places', placeParams({ lat, lng, radiusKm: 1, sort: 'distance', limit }), { publicPoint: true });
 }
 
 /** The last good answer to a places search, read from disk without asking the catalog; null when there is none. */
