@@ -45,6 +45,15 @@ describe('sitemap', () => {
     expect(await paths()).toContain('/restaurantes/salto/bares');
   });
 
+  it('lists a cuisine in a city once it has enough restaurants', async () => {
+    const chinese = (total: number) =>
+      listing(Array.from({ length: total }, (_, id) => ({ id: `${id + 1}`, name: 'Wok', city: 'montevideo', kind: 'restaurant', category: 'Restaurante chino' }) as catalog.Place));
+    mocked.searchPlaces.mockResolvedValue(chinese(5));
+    expect(await paths()).toContain('/cocina/china/montevideo');
+    mocked.searchPlaces.mockResolvedValue(chinese(4));
+    expect(await paths()).not.toContain('/cocina/china/montevideo');
+  });
+
   it('lists a chain once enough of its branches have a menu', async () => {
     const grido = (id: string, menuProducts = 10) => ({ ...branch(id, menuProducts), name: `Grido ${id}` });
     mocked.vendorsWithMenu.mockResolvedValue(listing([grido('1'), grido('2'), grido('3', 0)]));

@@ -3,7 +3,7 @@ import { loadVendor } from '../branch-reads';
 import { fullMenu, overview, placeFacets, priceChanges, type Location } from '../catalog';
 import { loadChain, loadChainMenu } from '../chain-reads';
 import { CHAINS } from '../chains';
-import { cityKind, cityPlaces } from '../city-places';
+import { cityKind, cityPlaces, cuisineInCity } from '../city-places';
 import { businessesWithVideos } from '../creators/list';
 import { attempt, comparableChanges, dishSummary } from '../data';
 import { allDishPages, allDrinkPages, dishesWhere, getDish, getDrink, type Dish } from '../dish';
@@ -145,6 +145,21 @@ async function kindCard(ciudad: string, tipo: string): Promise<Card | null> {
     detail: `en ${city.name}`,
     figure: { value: count(total), label: total === 1 ? 'lugar' : 'lugares' },
     visual: pricesOr(await priceRows(kind.dishes, { city: ciudad }), KIND_IMAGES[kind.kind]),
+  };
+}
+
+async function cuisineCityCard(cuisine: string, ciudad: string): Promise<Card | null> {
+  if (!Object.hasOwn(CUISINES, cuisine)) return null;
+  const slug = cuisine as CuisineSlug;
+  const found = await cuisineInCity(slug, ciudad);
+  if (!found) return null;
+  const { city, places } = found;
+  return {
+    lead: 'Dónde comer comida',
+    title: CUISINES[slug],
+    detail: `en ${city.name}`,
+    figure: { value: count(places.total), label: places.total === 1 ? 'lugar' : 'lugares' },
+    visual: { type: 'cutout', image: CUISINE_IMAGES[slug] },
   };
 }
 
@@ -375,6 +390,7 @@ export async function cardFor(segments: readonly string[]): Promise<Card | null>
   if (sub) {
     if (section === 'plato') return dishInZone(slug, sub);
     if (section === 'restaurantes') return kindCard(slug, sub);
+    if (section === 'cocina') return cuisineCityCard(slug, sub);
     if (section === 'tops' && sub === 'todas-las-fuentes') return topCard(topBySlug(slug), 'fuentes');
     return null;
   }
