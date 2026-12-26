@@ -72,6 +72,8 @@ export interface DishOffers {
   /** Places selling the dish, one row each, ordered as asked. */
   hits: ProductHit[];
   summary: PriceSummary;
+  /** false: the read ran out of pages, cheapest first, so `summary` counts only the cheap end. */
+  complete: boolean;
 }
 
 /** How many rows a dish query reads: enough to rank every place of a city after filtering. */
@@ -191,16 +193,16 @@ export async function dishLines(dish: Dish, location: Location): Promise<Result<
  */
 export const dishOffers = cache(async (dish: Dish, location: Location, sort: OfferSort = 'price_asc'): Promise<Result<DishOffers>> => {
   if (countsOwnRows(dish)) {
-    const lines = await dishLines(dish, location);
-    if (!lines.ok) return lines;
-    const hits = onePerVendor([...lines.value].sort(lineOrder(sort, dish.byUnit)));
-    return { ok: true, value: { hits, summary: summarize(hits) } };
+    const reading = await readDish(dish, location);
+    if (!reading.ok) return reading;
+    const hits = onePerVendor([...reading.value.lines].sort(lineOrder(sort, dish.byUnit)));
+    return { ok: true, value: { hits, summary: summarize(hits), complete: reading.value.complete } };
   }
   return attempt(async () => {
     const filters = dishFilters(dish, location, dish.query);
     const order = sort === 'price_asc' && dish.byUnit ? 'unit_price_asc' : sort;
     const [search, stats] = await Promise.all([searchProducts({ ...filters, perVendor: 1, sort: order, limit: OFFER_POOL }), priceStats(filters)]);
-    return { hits: dishHits(dish, search.items), summary: stats.overall };
+    return { hits: dishHits(dish, search.items), summary: stats.overall, complete: true };
   });
 });
 
@@ -440,10 +442,10 @@ export const everyOffer = cache(async (dish: Dish, location: Location): Promise<
   }),
 );
 
-/** Price summary of a dish in a place; null when the catalog cannot answer. */
+/** Price summary of a dish in a place; null when the catalog cannot answer, or when only the cheapest part of the answer was read ("milanesa" in Montevideo: $338 in 32 places instead of $520 in 195). */
 export const dishSummary = cache(async (dish: Dish, location: Location = NATIONWIDE): Promise<PriceSummary | null> => {
   const answer = await dishOffers(dish, location);
-  return answer.ok ? answer.value.summary : null;
+  return answer.ok && answer.value.complete ? answer.value.summary : null;
 });
 
 /** Every city at once, for nationwide reads (one object, so React's cache can share the answer). */

@@ -7,7 +7,7 @@ const searchPlaceProducts = vi.fn();
 const zones = vi.fn();
 vi.mock('@/lib/catalog', async (original) => ({ ...(await original<object>()), searchProducts, searchPlaceProducts, zones }));
 
-const { NATIONWIDE, dishCartaLines, dishLines } = await import('@/lib/data');
+const { NATIONWIDE, dishCartaLines, dishLines, dishSummary } = await import('@/lib/data');
 const { getDish, allDishPages } = await import('@/lib/dish');
 const { hitsIn } = await import('@/lib/sub-area');
 
@@ -51,6 +51,13 @@ describe('a rare dish in one area', () => {
     await vendors(rare, { city: 'montevideo' });
     expect(searchProducts.mock.calls.filter(([query]) => !query.city)).toHaveLength(1); // one look at the country, not every page
     expect(searchProducts).toHaveBeenLastCalledWith(expect.objectContaining({ city: 'montevideo' }));
+  });
+
+  it('has no price summary when only the cheapest pages were read', async () => {
+    const many = { ...rare, vendors: 500 };
+    expect(await dishSummary(many, { city: 'montevideo' })).toMatchObject({ vendors: 3, median: 300 });
+    searchProducts.mockImplementation(async ({ limit }: ProductQuery) => ({ items: Array(100).fill(COUNTRY[0]), total: 5000, page: 1, limit }));
+    expect(await dishSummary({ ...many }, { city: 'montevideo' })).toBeNull();
   });
 
   it('asks once when the catalog is down', async () => {
