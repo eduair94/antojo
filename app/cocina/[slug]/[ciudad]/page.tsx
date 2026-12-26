@@ -14,7 +14,7 @@ import { CUISINE_CATEGORY, CUISINES_WITH_PLACES, cuisineCityPath } from '@/lib/c
 import { attempt, dishSummary } from '@/lib/data';
 import { dishesWhere } from '@/lib/dish';
 import { count } from '@/lib/format';
-import { MIN_KIND_PLACES, placePath } from '@/lib/places';
+import { directoryHref, MIN_KIND_PLACES, placePath } from '@/lib/places';
 import { describe, fitTitle, pageMetadata } from '@/lib/seo';
 import { CUISINES, type CuisineSlug } from '@/lib/taxonomy/schema';
 
@@ -26,7 +26,7 @@ export function generateStaticParams() {
 
 type Params = Promise<{ slug: string; ciudad: string }>;
 
-/** Dishes of the cuisine whose price in the city is shown. Each is one to six catalog reads; the curated ones take two. */
+/** Dishes of the cuisine whose price in the city is shown. Each is one to eight catalog reads; the curated ones take two. */
 const PRICED = 4;
 
 async function resolve(params: Params) {
@@ -95,7 +95,7 @@ export default async function CuisineInCityPage({ params }: { params: Params }) 
         <PlaceList places={places.items} caption={heading} />
         {places.total > places.items.length ? (
           <Button variant="outline" className="mt-4" asChild>
-            <Link href={`/restaurantes/${ciudad}`}>Ver todos los restaurantes en {city.name}</Link>
+            <Link href={directoryHref({ city: ciudad, q: CUISINE_CATEGORY[cuisine] })}>Ver los {count(places.total)} lugares</Link>
           </Button>
         ) : null}
       </section>

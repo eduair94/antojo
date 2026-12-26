@@ -148,9 +148,12 @@ const askDish = cache(async (dish: Dish, location: Location, wholeOnly = false):
     const sort = near ? 'distance' : dish.byUnit ? 'unit_price_asc' : 'price_asc';
     const read = (q: string, page: number) => searchProducts({ ...dishFilters(dish, location, q), perVendor: LINES_PER_VENDOR, sort, limit: OFFER_POOL, page });
     const firsts = await Promise.all(dish.queries.map((q) => read(q, 1)));
-    if (wholeOnly && firsts.reduce((pages, { total }) => pages + Math.max(1, Math.ceil(total / OFFER_POOL)), 0) > MAX_LINE_PAGES) return { lines: [], complete: false };
+    const needed = firsts.reduce((pages, { total }) => pages + Math.max(1, Math.ceil(total / OFFER_POOL)), 0);
+    if (wholeOnly && needed > MAX_LINE_PAGES) return { lines: [], complete: false };
     const items = firsts.flatMap((search) => search.items);
-    let budget = (near ? MAX_NEAR_PAGES : MAX_LINE_PAGES) - firsts.length;
+    // One or two pages short of the whole answer, reading them is worth more than an answer cut at its cheap end.
+    const linePages = needed <= MAX_LINE_PAGES + 2 ? Math.max(needed, MAX_LINE_PAGES) : MAX_LINE_PAGES;
+    let budget = (near ? MAX_NEAR_PAGES : linePages) - firsts.length;
     let complete = true;
     for (const [index, first] of firsts.entries()) {
       if (near) {

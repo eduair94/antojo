@@ -60,6 +60,13 @@ describe('a rare dish in one area', () => {
     expect(await dishSummary({ ...many }, { city: 'montevideo' })).toBeNull();
   });
 
+  it('reads one or two pages more when that makes the answer whole', async () => {
+    const pages = 8;
+    searchProducts.mockImplementation(async ({ limit, page = 1 }: ProductQuery) => ({ items: Array(page < pages ? 100 : 50).fill(COUNTRY[0]), total: 750, page, limit }));
+    expect(await dishSummary({ ...rare, vendors: 500 }, { city: 'montevideo' })).toMatchObject({ vendors: 1 });
+    expect(searchProducts).toHaveBeenCalledTimes(pages);
+  });
+
   it('asks once when the catalog is down', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     searchProducts.mockRejectedValue(new Error('timeout'));
