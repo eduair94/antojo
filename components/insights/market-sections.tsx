@@ -101,7 +101,7 @@ export function DatasetSection({ facts, taxonomy, scope }: { facts: DatasetFacts
       </dl>
       {totals ? (
         <p className="mb-6 text-sm text-muted-foreground">
-          Última carta leída: {seen(totals.lastMenuObservedAt).replace('visto ', '')}. Los números de esta página se recalculan cada media hora.
+          Última carta leída: {seen(totals.lastMenuObservedAt).replace('visto ', '')}. Los números de esta página se recalculan varias veces por día.
         </p>
       ) : null}
       {!facts.totals.ok ? (

@@ -159,7 +159,7 @@ const SOURCES = `## De dónde salen los datos
 - Lugares para comer: Google Maps (nombre, tipo, dirección, teléfono, horario y puntaje). No se copian reseñas ni fotos de Google.
 - Contactos para pedir directo: OpenStreetMap (ODbL) y Google Maps, asociados a cada local por nombre y distancia.
 - Platos: un modelo de IA (Claude Haiku) clasifica cada nombre de producto en un plato, un tipo de comida, una cocina y una rareza; las descripciones escritas así lo dicen en la página. Las ilustraciones de los platos destacados son hechas con IA y lo indican; las fotos de las cartas son de cada restaurante.
-- Frescura: las páginas se regeneran cada 30 minutos con lo último leído. Las cifras por plato del índice (lugares y mediana) son de la última vez que se armó el índice; la página de cada plato lista los precios leídos, local por local.
+- Frescura: las páginas se actualizan varias veces por día con lo último leído. Las cifras por plato del índice (lugares y mediana) son de la última vez que se armó el índice; la página de cada plato lista los precios leídos, local por local.
 - Delivery: ninguna fuente publica las zonas de envío, así que una búsqueda con dirección muestra los lugares a 3 km y el local confirma al pedir.
 - Antojo es independiente: no está afiliado a PedidosYa ni a Google y no toma pedidos.`;
 
