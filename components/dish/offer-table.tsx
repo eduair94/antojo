@@ -192,7 +192,9 @@ export function OfferTable({
             <MapPin className="mt-0.5 size-5 shrink-0 text-ember" aria-hidden="true" />
             <span className="min-w-0">
               <span className="block font-semibold">{near ? `Lugares cerca de ${selected.label}` : `Todos los lugares, también los que quedan lejos de ${selected.label}`}</span>
-              <span className="block truncate text-sm text-muted-foreground">{selected.line}</span>
+              <span className="block truncate text-sm text-muted-foreground" data-clarity-mask="true">
+                {selected.line}
+              </span>
             </span>
           </p>
           <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:*:flex-1">

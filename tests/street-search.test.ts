@@ -70,6 +70,7 @@ describe('streets of Montevideo named after a city', () => {
 
 it('asks for a corner the way the service answers fast: no "avenida", and a street that starts with a number second', () => {
   expect(streetQuery('Av. Rivera y Arocena')).toMatchObject({ street: 'Rivera esquina Arocena', corner: true });
+  expect(streetQuery('Bulevar Artigas y Rivera')).toMatchObject({ street: 'Artigas esquina Rivera', corner: true });
   expect(streetQuery('18 de Julio y Río Branco')).toMatchObject({ street: 'Río Branco esquina 18 de Julio', corner: true });
 });
 
@@ -84,6 +85,7 @@ describe('everyday ways to write the door', () => {
       '8 de octubre 2700 esquina Garibaldi',
     ])
       expect(streetQuery(typed)).toMatchObject({ street: '8 de octubre 2700', door: 2700, corner: false });
+    expect(streetQuery('8 de octubre 2700, Montevideo, Uruguay')).toMatchObject({ street: '8 de octubre 2700', city: 'Montevideo', door: 2700 });
     expect(streetQuery('Br. Artigas 1454')).toMatchObject({ street: 'Bulevar Artigas 1454', door: 1454 });
     for (const typed of ['Calle 20 / 27', 'Calle 20 y 27', 'Calle 20 esq. 27']) expect(streetQuery(typed)).toMatchObject({ street: 'Calle 20 esquina 27', corner: true });
   });

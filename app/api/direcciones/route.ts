@@ -26,6 +26,6 @@ export async function GET(request: NextRequest) {
     const place = await placeAt(lat, lng);
     return NextResponse.json({ items: place ? [place] : [] }, { headers });
   } catch {
-    return NextResponse.json({ error: 'No pudimos buscar la dirección ahora. Probá de nuevo en un rato.' }, { status: 502 });
+    return NextResponse.json({ error: 'El buscador de calles está tardando. Probá de nuevo o escribí calle y número.' }, { status: 502 });
   }
 }

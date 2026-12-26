@@ -46,7 +46,7 @@ const HIDDEN_Y = '$1 \u0000 ';
 const SPELLED = /^(?:br|bv|bvar|blvr|bulev)\b\.?\s*/iu;
 
 /** In a corner the kind of street adds nothing and slows the service down. */
-const AVENUE = /^(?:av|avda|avenida)\b\.?\s+/iu;
+const AVENUE = /^(?:av|avda|avenida|br|bv|bvar|blvr|bulevar)\b\.?\s+/iu;
 
 function sidesOf(text: string): string[] {
   return text
@@ -71,7 +71,15 @@ function closingCity(text: string, cities: readonly string[]): { city: string; r
 
 /** Reads what was typed. `cities`: names that may close the line without a comma ("Sarandí 700 Salto"). */
 export function streetQuery(typed: string, cities: readonly string[] = []): StreetQuery {
-  let text = typed.replace(NUMBER_WORD, '').replace(SLASH_FLAT, '$1').replace(INSIDE, '$1').replace(/\s+/g, ' ').trim().replace(SPELLED, 'Bulevar ');
+  // A browser that fills the address in adds the country.
+  let text = typed
+    .replace(/,\s*uruguay\s*$/iu, '')
+    .replace(NUMBER_WORD, '')
+    .replace(SLASH_FLAT, '$1')
+    .replace(INSIDE, '$1')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(SPELLED, 'Bulevar ');
   let city: string | null = null;
   const comma = text.lastIndexOf(',');
   if (comma > 0) {

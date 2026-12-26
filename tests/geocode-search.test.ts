@@ -67,6 +67,11 @@ describe('searchPlaces when an address service is down', () => {
     await expect(searchPlaces('8 de octubre 2700')).rejects.toThrow();
   });
 
+  it('does not answer a corner that does not exist with a street of another town', async () => {
+    services({ ide: [], map: [{ ...POCITOS, name: 'General Rivera', address: { road: 'General Fructuoso Rivera', city: 'Salto' } }] });
+    await expect(searchPlaces('25 de mayo y rincon')).resolves.toEqual({ places: [], complete: true });
+  });
+
   it('gives what the other one found, marked as partial', async () => {
     services({ ide: null, map: [POCITOS] });
     const { places, complete } = await searchPlaces('Pocitos');

@@ -402,7 +402,7 @@ function EditForm({ initial, onCancel, onSaved }: { initial: Address; onCancel: 
   const [query, setQuery] = useState(initial.line);
   const [place, setPlace] = useState<Place>({ line: initial.line, area: initial.area, lat: initial.lat, lng: initial.lng });
   const [pinned, setPinned] = useState(false);
-  const { results, setResults, status, setStatus, busy, search, locate } = usePlaceLookup(choose);
+  const { results, setResults, status, setStatus, reset, busy, search, locate } = usePlaceLookup(choose);
   const name = (label === 'Otra' ? custom.trim() : label) || 'Otra';
   // The place as of now, for answers that arrive after the pin moved again.
   const latest = useRef(place);
@@ -497,7 +497,10 @@ function EditForm({ initial, onCancel, onSaved }: { initial: Address; onCancel: 
           <Input
             id={`${id}-q`}
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              reset();
+            }}
             placeholder="Ej.: Avenida 18 de Julio 1000"
             autoComplete="street-address"
             enterKeyHint="search"

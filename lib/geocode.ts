@@ -168,7 +168,11 @@ export async function searchPlaces(query: string, cities: readonly string[] = []
   } else {
     const official = await Promise.all(readings.map(officialPlaces));
     found = official.find(({ places }) => places.length > 0) ?? together(official);
-    if (found.places.length === 0) found = together([found, await openStreetMap(query)]);
+    if (found.places.length === 0) {
+      const map = await openStreetMap(query);
+      // It knows no corners: for one that does not exist it answers some street anywhere.
+      found = together([found, read.corner ? { ...map, places: map.places.filter((place) => readings.some((reading) => inCityAsked(place, reading))) } : map]);
+    }
     // Without the State's answer, the same street of another town would look like the only one there is.
     if (!found.complete) found.places = found.places.filter((place) => readings.some((reading) => inCityAsked(place, reading)));
   }

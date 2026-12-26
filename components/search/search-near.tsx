@@ -22,7 +22,7 @@ export function SearchNear({ state }: { state: SearchState }) {
     <div className="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-xl border border-gilt/60 bg-gilt/10 p-4">
       <p className="min-w-0 flex-1 basis-56">
         <span className="block font-semibold">Estás viendo toda la ciudad</span>
-        <span className="block truncate text-sm text-muted-foreground">
+        <span className="block truncate text-sm text-muted-foreground" data-clarity-mask="true">
           Tu dirección: {selected.label} · {selected.line}
         </span>
       </p>
