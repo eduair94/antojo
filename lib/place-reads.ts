@@ -5,7 +5,7 @@ import { attempt } from './data';
 import { cityName } from './format';
 import { listedPlace } from './listed-places';
 import { placeIdFromSlug } from './places';
-import { normalize } from './text';
+import { normalize, searchWords } from './text';
 
 /**
  * The place a /restaurante slug names, or null when the catalog does not know
@@ -42,7 +42,9 @@ export function placeCity(detail: Pick<PlaceDetail, 'city' | 'cityName'>): strin
 
 /** True when the city has another place of the same name (18 McDonald's in Montevideo): its title then needs the street. False when the read fails. */
 export async function hasNamesake(detail: PlaceDetail): Promise<boolean> {
-  if (!detail.city || detail.partial) return false;
-  const found = await attempt(() => searchPlaces({ q: detail.name, city: detail.city!, limit: 20 }));
+  // The catalog refuses a name it holds no word of ("Q'"): not a failure, just nothing to look for.
+  const words = searchWords(detail.name);
+  if (!detail.city || detail.partial || !words) return false;
+  const found = await attempt(() => searchPlaces({ q: words, city: detail.city!, limit: 20 }));
   return found.ok && found.value.items.some((other) => other.id !== detail.id && normalize(other.name) === normalize(detail.name));
 }
