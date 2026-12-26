@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { activeFilters, parseSearch, searchesByKind, searchHref } from '@/lib/search';
 import { searchMeaning } from '@/lib/search-meaning';
+import { allDishPages, allDrinkPages } from '@/lib/dish';
 import { findDishes } from '@/lib/taxonomy';
 import { CUISINE_SLUGS, CUISINES } from '@/lib/taxonomy/schema';
 
@@ -19,11 +20,10 @@ describe('searchMeaning', () => {
   it('knows the other ways people write them', () => {
     const cases = {
       'cocina brasileña': 'brasilera',
-      china: 'china',
       'comida chinos': 'china',
       'Comida Thai': 'tailandesa',
       'comida americana': 'estadounidense',
-      árabe: 'arabe-y-medio-oriente',
+      'comida árabe': 'arabe-y-medio-oriente',
       'platos mexicanos': 'mexicana',
       'comida libanesa': 'arabe-y-medio-oriente',
     };
@@ -40,6 +40,11 @@ describe('searchMeaning', () => {
   it('leaves everything else as words', () => {
     for (const q of [
       'pizza italiana',
+      'china',
+      'italiana',
+      'mexicano',
+      'nikkei',
+      'comida nikkei',
       'hawaiana',
       'española',
       'griega',
@@ -57,6 +62,14 @@ describe('searchMeaning', () => {
   });
 });
 
+describe('the searches the site itself links to', () => {
+  it('stay words: every dish and drink page keeps its dish in "Ver en el buscador"', () => {
+    const queries = [...allDishPages(), ...allDrinkPages()].map((dish) => dish.query);
+    expect(queries.length).toBeGreaterThan(1_000);
+    expect(queries.filter((query) => searchMeaning(query))).toEqual([]);
+  });
+});
+
 describe('a search that names a cuisine or a diet', () => {
   it('becomes the filter, with its chip, and keeps what was typed for the title', () => {
     const state = parseSearch({ q: 'comida china', max: '500' });
@@ -67,7 +80,7 @@ describe('a search that names a cuisine or a diet', () => {
   });
 
   it('replaces the cuisine chosen before and keeps the other filters', () => {
-    expect(parseSearch({ q: 'mexicana', cocina: 'china', foto: '1' })).toMatchObject({ cocina: ['mexicana'], foto: true });
+    expect(parseSearch({ q: 'comida mexicana', cocina: 'china', foto: '1' })).toMatchObject({ cocina: ['mexicana'], foto: true });
     expect(parseSearch({ q: 'comida vegana', cocina: 'china' })).toMatchObject({ cocina: ['china'], dieta: 'vegano' });
   });
 

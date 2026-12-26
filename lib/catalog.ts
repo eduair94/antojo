@@ -441,6 +441,11 @@ const RECENT_MS = 24 * 3_600_000;
 const RECENT_WAIT_MS = 50;
 /** Over an older one: a normal request makes it, a catalog that hangs until the deadline does not. */
 const OLD_WAIT_MS = 3_000;
+/** After one of those waits runs out, the next reads show their stored answer at once: a page reads several, one after the other. */
+const SLOW_FOR_MS = 30_000;
+let slowUntil = 0;
+/** Requests that may queue to refresh older answers. Under one round of slots, so a page with nothing stored waits for no more than that. */
+const MAX_REFRESH_QUEUE = 8;
 
 type Outcome<T> = { body: T } | { error: unknown };
 
@@ -468,8 +473,8 @@ async function get<T>(path: string, params: Params = {}, { publicPoint = false }
   // A build waits for today's answers: its pages are the first ones everybody sees.
   const stored = BUILDING ? null : ((await store?.recall<T>(url.href)) ?? null);
   const recent = stored !== null && stored.ageMs <= RECENT_MS;
-  // Requests are already queueing: one more to refresh a recent answer would only hold back the pages that have none.
-  if (recent && inFlight.waiting() > 0) return stored.body;
+  // Requests are already queueing: one more to refresh an answer would only hold back the pages that have none.
+  if (stored && inFlight.waiting() > (recent ? 0 : MAX_REFRESH_QUEUE - 1)) return stored.body;
 
   const asked = request<T>(path, url, key).then(
     (body): Outcome<T> => {
@@ -478,7 +483,9 @@ async function get<T>(path: string, params: Params = {}, { publicPoint = false }
     },
     (error: unknown): Outcome<T> => ({ error }),
   );
-  const outcome = stored ? await within(recent ? RECENT_WAIT_MS : OLD_WAIT_MS, asked) : await asked;
+  const patient = !recent && Date.now() >= slowUntil;
+  const outcome = stored ? await within(patient ? OLD_WAIT_MS : RECENT_WAIT_MS, asked) : await asked;
+  if (patient && !outcome) slowUntil = Date.now() + SLOW_FOR_MS;
   if (outcome && 'body' in outcome) return outcome.body;
   if (outcome && !unavailable(outcome.error)) throw outcome.error;
   const last = stored ?? (await store?.recall<T>(url.href));

@@ -103,6 +103,24 @@ describe('a catalog read with an answer on disk', () => {
     expect(fetchMock).toHaveBeenCalledTimes(16);
   });
 
+  it('caps the queue when the stored answers are days old too', async () => {
+    await store(() => catalog.vendor('1'), branch('Bar Uno'), 48);
+    fetchMock.mockImplementation(hangs);
+    for (let id = 100; id < 124; id++) void catalog.vendor(String(id));
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(16));
+    const start = performance.now();
+    await expect(catalog.vendor('1')).resolves.toEqual(branch('Bar Uno'));
+    expect(performance.now() - start).toBeLessThan(1_000);
+  });
+
+  it('waits once for a catalog that hangs, not once per read of the page', async () => {
+    await store(() => catalog.vendor('1'), branch('Bar Uno'), 48);
+    fetchMock.mockImplementation(hangs);
+    const start = performance.now();
+    for (let read = 0; read < 4; read++) await expect(catalog.vendor('1')).resolves.toEqual(branch('Bar Uno'));
+    expect(performance.now() - start).toBeLessThan(4_500);
+  }, 15_000);
+
   it("stores the places around a place, never those around a visitor's point", async () => {
     const point = { lat: -34.9, lng: -56.1 };
     fetchMock.mockImplementation(async () => ok({ items: [], total: 0, page: 1, limit: 9 }));

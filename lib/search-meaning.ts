@@ -2,10 +2,12 @@ import type { CuisineSlug, DietSlug } from './taxonomy/schema';
 import { normalize } from './text';
 
 /**
- * Searches that name a cuisine or a diet instead of a dish ("comida china",
+ * Searches that ask for the food of a cuisine or a diet ("comida china",
  * "cocina italiana", "platos veganos"). No menu writes that in a product's
  * name, so read as words they found nothing, or worse: "china" found the
  * "milanesa cochina". They are the cuisine and diet filters of /buscar.
+ * The word alone stays a word: "italiana" is also a pizza and a sandwich, and
+ * dish pages link to /buscar with it (`dishSearchHref`).
  * Pure: only the words, no catalog.
  */
 
@@ -13,7 +15,7 @@ import { normalize } from './text';
 const CUISINE_WORDS: Record<CuisineSlug, RegExp> = {
   uruguaya: /^(uruguay[ao]s?|criollas?)$/,
   italiana: /^italian[ao]s?$/,
-  japonesa: /^(japones(as?|es)?|nikkei)$/,
+  japonesa: /^japones(as?|es)?$/,
   china: /^chin[ao]s?$/,
   coreana: /^corean[ao]s?$/,
   tailandesa: /^(tailandes(as?|es)?|thai)$/,
@@ -38,28 +40,6 @@ const CUISINE_WORDS: Record<CuisineSlug, RegExp> = {
   internacional: /^internacional(es)?$/,
 };
 
-/**
- * Cuisines read from their name alone. The rest also name a dish or a way of
- * making it (pizza hawaiana, tortilla española, ensalada griega, papas a la
- * francesa), so they need "comida" or "cocina" before them.
- */
-const ALONE: ReadonlySet<CuisineSlug> = new Set([
-  'italiana',
-  'japonesa',
-  'china',
-  'coreana',
-  'tailandesa',
-  'vietnamita',
-  'india',
-  'arabe-y-medio-oriente',
-  'armenia',
-  'peruana',
-  'mexicana',
-  'venezolana',
-  'colombiana',
-  'brasilera',
-]);
-
 const DIET_WORDS: Record<DietSlug, RegExp> = {
   vegano: /^vegan[ao]s?$/,
   vegetariano: /^vegetarian[ao]s?$/,
@@ -76,10 +56,9 @@ function match<T extends string>(words: string, table: Record<T, RegExp>): T | u
 export function searchMeaning(q: string): { cocina: CuisineSlug } | { dieta: DietSlug } | null {
   const words = normalize(q);
   const rest = words.replace(KIND_OF_FOOD, '');
-  const said = rest !== words;
+  if (rest === words) return null;
   const cocina = match(rest, CUISINE_WORDS);
-  if (cocina && (said || ALONE.has(cocina))) return { cocina };
-  // Alone, "vegano" or "sin gluten" is found in the names and descriptions of the menus themselves.
-  const dieta = said ? match(rest, DIET_WORDS) : undefined;
+  if (cocina) return { cocina };
+  const dieta = match(rest, DIET_WORDS);
   return dieta ? { dieta } : null;
 }
