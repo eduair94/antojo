@@ -1,4 +1,5 @@
 import type { ProductSort } from './catalog';
+import { searchMeaning } from './search-meaning';
 import { CATEGORIES, CUISINES, DIETS, DRINK_TYPES, type CategorySlug, type CuisineSlug, type DietSlug, type DrinkTypeSlug } from './taxonomy/schema';
 import { priceFilter, searchWords } from './text';
 
@@ -52,6 +53,8 @@ export function advancedCount(state: SearchState): number {
 
 export interface SearchState {
   q?: string;
+  /** What was typed when it named a cuisine or a diet ("comida china"): it became that filter and `q` is empty. Links do not carry it. */
+  said?: string;
   zona?: string;
   lat?: string;
   lng?: string;
@@ -121,8 +124,11 @@ export function parseSearch(params: Params): SearchState {
   const lat = zona ? undefined : one(params, 'lat');
   const lng = zona ? undefined : one(params, 'lng');
   const price = priceRange(priceFilter(one(params, 'min')), priceFilter(one(params, 'max')));
+  const words = searchWords(one(params, 'q'));
+  const meaning = words ? searchMeaning(words) : null;
   return {
-    q: searchWords(one(params, 'q')),
+    q: meaning ? undefined : words,
+    said: meaning ? words : undefined,
     zona,
     lat,
     lng,
@@ -134,9 +140,10 @@ export function parseSearch(params: Params): SearchState {
     unidades: oneOf(one(params, 'unidades'), UNITS),
     cat: manyOf(params.cat, CATEGORIES),
     bebida: manyOf(params.bebida, DRINK_TYPES),
-    cocina: manyOf(params.cocina, CUISINES),
+    // The cuisine just typed takes the place of the ones chosen before.
+    cocina: meaning && 'cocina' in meaning ? [meaning.cocina] : manyOf(params.cocina, CUISINES),
     rareza: oneOf(one(params, 'rareza'), RARITIES),
-    dieta: oneOf(one(params, 'dieta'), DIETS),
+    dieta: meaning && 'dieta' in meaning ? meaning.dieta : oneOf(one(params, 'dieta'), DIETS),
     foto: one(params, 'foto') === '1',
     oferta: one(params, 'oferta') === '1',
     directo: one(params, 'directo') === '1',

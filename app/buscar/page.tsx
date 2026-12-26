@@ -45,7 +45,7 @@ import { dishPath } from '@/lib/dish-path';
 import { matchesCuisine, matchesKinds } from '@/lib/dish-filter';
 import { dishOfProduct, findDishes, spellingSuggestion } from '@/lib/taxonomy';
 import { statedDiets } from '@/lib/taxonomy/diets';
-import type { Rarity } from '@/lib/taxonomy/schema';
+import { CUISINES, type Rarity } from '@/lib/taxonomy/schema';
 import { AdSlot } from '@/components/ads/ad-slot';
 import { pageMetadata } from '@/lib/seo';
 
@@ -60,11 +60,12 @@ const KIND_LINES = 48;
 const PLACE_PRODUCTS = 8;
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Params> }): Promise<Metadata> {
-  const { q } = parseSearch(await searchParams);
+  const { q, said } = parseSearch(await searchParams);
+  const typed = q ?? said;
   // A shared search about a dish shows that dish.
   const [dish] = q ? findDishes({ q }, 1) : [];
   return pageMetadata({
-    title: q ? `Dónde comer ${q}` : 'Explorar platos y cartas',
+    title: typed ? `Dónde comer ${typed}` : 'Explorar platos y cartas',
     description: 'Buscá un plato o una bebida y mirá qué lugares lo venden, a qué precio y a qué distancia, con filtros por precio, puntaje y delivery.',
     path: '/buscar',
     cardOf: dish && hasPage(dish) ? dishPath(dish) : undefined,
@@ -252,7 +253,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       ) : null}
     </section>
   );
-  const title = state.q ? `${state.q[0].toUpperCase()}${state.q.slice(1)}` : 'Explorar platos';
+  // What the visitor typed, also when it was read as a filter; a cuisine chosen in the filters names the page too.
+  const typed = state.q ?? state.said;
+  const heading = typed ?? (state.cocina.length === 1 ? `Cocina ${CUISINES[state.cocina[0]].toLowerCase()}` : 'Explorar platos');
+  const title = `${heading[0].toUpperCase()}${heading.slice(1)}`;
 
   return (
     <div className="lg:grid lg:grid-cols-[17rem_1fr] lg:gap-10">
@@ -263,12 +267,16 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       </aside>
 
       <div className="min-w-0">
-        {state.q && result.ok ? (
-          <TrackView event={{ name: 'search_results', params: { search_term: state.q.slice(0, 80), results: found, suggestion: suggestion ?? '' } }} />
-        ) : null}
+        {typed && result.ok ? <TrackView event={{ name: 'search_results', params: { search_term: typed.slice(0, 80), results: found, suggestion: suggestion ?? '' } }} /> : null}
         <header className="mb-6 space-y-4">
           <h1 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">{title}</h1>
-          <SearchBox size="lg" defaultValue={state.q} autoFocus={!state.q} deliverToAddress={false} hidden={searchFields(state, { q: undefined })} />
+          <SearchBox
+            size="lg"
+            defaultValue={typed}
+            autoFocus={!typed}
+            deliverToAddress={false}
+            hidden={searchFields(state, { q: undefined, ...(state.said ? { cocina: undefined, dieta: undefined } : {}) })}
+          />
           {state.q ? (
             <p>
               <Link href={`/mapa?${new URLSearchParams({ q: state.q })}`} className="inline-flex h-10 items-center gap-1.5 text-sm font-medium underline underline-offset-2">
@@ -323,7 +331,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           ) : null}
         </header>
 
-        {state.q && found > 0 && !state.lat && !state.zona ? <SearchNear state={state} /> : null}
+        {typed && found > 0 && !state.lat && !state.zona ? <SearchNear state={state} /> : null}
 
         {linesFirst ? cartas : null}
 
