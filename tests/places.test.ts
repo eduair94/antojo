@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { directoryHref, directoryQuery, hoursRows, kindBySlug, parseDirectorySearch, placeIdFromSlug, placePath, ratingText } from '@/lib/places';
+import { directoryHref, directoryQuery, hoursRows, kindBySlug, menuHeading, parseDirectorySearch, placeIdFromSlug, placePath, ratingText } from '@/lib/places';
 
 describe('place URLs', () => {
   it('puts a readable name before the Google id and reads the id back', () => {
@@ -89,6 +89,13 @@ describe('directory delivery filter', () => {
     expect(search).toMatchObject({ offApp: true, delivery: false });
     expect(directoryHref(search)).toBe('/restaurantes?fuera=1');
     expect(directoryQuery(search, 24).onApp).toBe(false);
+  });
+});
+
+describe('menuHeading', () => {
+  it('says "menú de" and the place, as people search for it', () => {
+    expect(menuHeading('Ombú Bar ')).toBe('Menú de Ombú Bar con precios');
+    expect(menuHeading('El Berretín')).toBe('Menú de El Berretín con precios');
   });
 });
 

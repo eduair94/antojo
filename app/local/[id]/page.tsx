@@ -32,7 +32,7 @@ import { menuPhotos } from '@/lib/menu-photos';
 import { ownMenuOf } from '@/lib/own-menus';
 import { menuSavings, ownPriceOf } from '@/lib/own-price';
 import { openingSpec, weeklyHours } from '@/lib/opening';
-import { hoursRows, placePath, ratingText } from '@/lib/places';
+import { hoursRows, menuHeading, placePath, ratingText } from '@/lib/places';
 import { absolute } from '@/lib/site';
 import { AdSlot } from '@/components/ads/ad-slot';
 import { PlacingLinks } from '@/components/tops/placing-links';
@@ -220,7 +220,7 @@ export default async function VendorPage({ params }: { params: Params }) {
       <section aria-labelledby="carta" className="mb-10">
         <SectionHeading
           id="carta"
-          title="Carta y precios"
+          title={sections.length > 0 ? menuHeading(name) : 'Carta y precios'}
           lede={menu.ok && sections.length > 0 ? `Carta ${seen(menu.value.observedAt).replace('visto', 'leída')}. Los precios pueden haber cambiado desde entonces.` : undefined}
         />
         {!menu.ok ? (

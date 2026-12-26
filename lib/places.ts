@@ -132,6 +132,15 @@ export function ratingText(rating: number | null, count: number | null): string 
   return count ? `${value} (${count.toLocaleString('es-UY')})` : value;
 }
 
+/**
+ * Heading of a place's menu, with the words people type to find it: "menú de
+ * ombú bar". Search Console, 28 days to 2026-12-25: 160 searches with "menú"
+ * (584 impressions), 10 with "carta" (13), and the pages only said "carta".
+ */
+export function menuHeading(name: string): string {
+  return `Menú de ${name.trim()} con precios`;
+}
+
 /** The directory's own search parameters (Spanish, short), parsed from the URL. */
 export interface DirectorySearch {
   q?: string;

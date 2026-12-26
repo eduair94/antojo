@@ -35,7 +35,7 @@ import { menuHistory, menuHistoryLede } from '@/lib/menu-history';
 import { menuFromPictures, menuSearchLede, menuSourceText } from '@/lib/menu-research';
 import { googleIntervals, openingSpec, weeklyHours } from '@/lib/opening';
 import { renderAgainSoon } from '@/lib/render-again';
-import { hoursRows, kindInfo, kindPath, placePath, ratingText } from '@/lib/places';
+import { hoursRows, kindInfo, kindPath, menuHeading, placePath, ratingText } from '@/lib/places';
 import { absolute } from '@/lib/site';
 import { AdSlot } from '@/components/ads/ad-slot';
 import { PlacingLinks } from '@/components/tops/placing-links';
@@ -347,7 +347,7 @@ export default async function PlacePage({ params }: { params: Params }) {
         <section aria-labelledby="carta" className="mb-10">
           <SectionHeading
             id="carta"
-            title="Carta y precios"
+            title={menuHeading(detail.name)}
             lede={`${menuSourceText(menu)}, ${seen(menu.checkedAt).replace('visto', 'leída')}. Son los precios que el local publica (en el salón suelen ser menores que en las apps); pueden haber cambiado.`}
           />
           {menuFromPictures(menu) ? (
