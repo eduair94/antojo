@@ -154,6 +154,8 @@ export function OfferTable({
   const base = sorts.includes(fallbackSort) ? fallbackSort : 'precio';
   const sort = filters.orden && sorts.includes(filters.orden) ? filters.orden : base;
   const results = useMemo(() => filterOffers(measured, { ...filters, cerca: near, orden: sort }, base), [measured, filters, near, sort, base]);
+  // The near ones among the page's own rows show at once; the rest join them when they arrive (2 to 6 s), in their place by price.
+  const waiting = reading && results.length === 0;
   const { shown, more, sentinelRef } = useProgressiveList(results.length, { page: PAGE, view: offerQuery(filters) });
   const visible = results.slice(0, shown);
 
@@ -180,7 +182,8 @@ export function OfferTable({
   const panelCount =
     [filters.ciudad, filters.min, filters.max, filters.entrega === 'sin', filters.foto, filters.directo, filters.oferta, filters.variantes, filters.compartir].filter(Boolean)
       .length + filters.con.length;
-  const cheapestFirst = (sort === 'precio' || sort === 'unidad') && active === 0;
+  // Which one is the cheapest is known once all are here.
+  const cheapestFirst = (sort === 'precio' || sort === 'unidad') && active === 0 && !reading;
   const noun = filters.variantes ? 'opciones' : 'lugares';
   const total = filters.variantes ? rows.length : places;
 
@@ -379,7 +382,7 @@ export function OfferTable({
 
         <p className="tabular text-sm text-muted-foreground" aria-live="polite">
           {reading
-            ? `Buscando los que te quedan cerca de ${selected.label}…`
+            ? `Buscando ${waiting ? 'los' : 'más lugares'} que te quedan cerca de ${selected.label}…`
             : near
               ? `${count(results.length)} ${results.length === 1 ? (filters.variantes ? 'opción' : 'lugar') : noun} a menos de ${DELIVERY_RADIUS_KM} km de ${selected.label}, la distancia a la que suelen enviar. Cada local elige su zona: confirmalo al pedir.`
               : results.length === total
@@ -390,7 +393,7 @@ export function OfferTable({
         </p>
       </div>
 
-      {reading ? (
+      {waiting ? (
         <div className="flex min-h-80 items-center justify-center rounded-2xl border border-border bg-muted/40 text-muted-foreground" aria-hidden="true">
           <LoaderCircle className="size-8 animate-spin" />
         </div>
