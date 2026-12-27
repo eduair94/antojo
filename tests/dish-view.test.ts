@@ -41,7 +41,7 @@ describe("a dish's page in a city", () => {
     const html = page(false);
     expect(html).not.toContain('Mediana</dt>');
     expect(html).toContain('Lugares, al menos</dt>');
-    expect(html).toContain('puede haber más en el buscador');
+    expect(html).toMatch(/La lista trae 3 lugares, empezando por los más baratos/);
   });
 
   it('explains a total that counts the variants, without calling them dearer', () => {

@@ -71,7 +71,7 @@ describe('a rare dish in one area', () => {
         ],
       },
     });
-    // "Rolls de sushi" is curated and everyday, but its "roll" has 1,450 lines: its cities come from a cut read too.
+    // "Rolls de sushi" is curated but counts its own rows ("roll": 582 lines on 2026-12-26, 600 fit): past that its cities are cut too.
     const rolls = getDish('rolls-de-sushi')!;
     const roll = { ...COUNTRY[0], product: { ...COUNTRY[0].product, name: 'Sushi roll' } };
     searchProducts.mockImplementation(async ({ limit }: ProductQuery) => ({ items: Array(100).fill(roll), total: 1450, page: 1, limit }));

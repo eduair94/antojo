@@ -95,7 +95,9 @@ export function DishView({ dish, place, scope, path, crumbs, offers, rows, searc
   // The header counts what the table lists, the app's places and the own menus'.
   const numbers = dishNumbers(offers.ok ? offers.value : null, rows, indexNumbers(dish, inCountry && offers.ok ? offers.value : null));
   const { places, from, median, atLeast } = numbers;
-  const gap = listGap(numbers, rows, inCountry && dish.variants > 0 && offers.ok && offers.value.complete);
+  // The catalog's own statistics (a curated dish without a rule) are whole while the table's lines are not.
+  const variants = inCountry && dish.variants > 0;
+  const gap = listGap(numbers, rows, { cut: !variants || !offers.ok || !offers.value.complete, variants, sameSearch: dish.queries.length === 1 });
   const related = relatedDishes(dish, 8);
   // Drinks come with a meal or on their own: "pedir" fits both.
   const verb = dish.drinkType ? 'pedir' : 'comer';

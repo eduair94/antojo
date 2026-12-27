@@ -80,18 +80,32 @@ describe('a read of the whole country against the index', () => {
 
 describe('what the table leaves out', () => {
   const rows = [row('a', 90), row('a', 95), row('b', 120)];
+  const total = (places: number) => ({ places, from: 90, median: 480 });
+  const cheapest = { cut: true, variants: false, sameSearch: true };
 
-  it('is said when it holds clearly fewer places than there are', () => {
-    expect(listGap({ places: 1309, from: 90, median: 480 }, rows)).toBe('La lista trae 2 de los 1.309 lugares, empezando por los más baratos: hay más en el buscador.');
-    expect(listGap({ places: 2, from: 90, median: null, atLeast: true }, rows)).toBe('La lista trae 2 lugares, empezando por los más baratos: puede haber más en el buscador.');
+  it('is the dearer places, and the search has them', () => {
+    expect(listGap(total(1309), rows, cheapest)).toBe('La lista trae 2 de los 1.309 lugares, empezando por los más baratos: hay más en el buscador.');
+    expect(listGap({ places: 2, from: 90, median: null, atLeast: true }, rows, cheapest)).toBe(
+      'La lista trae 2 lugares, empezando por los más baratos: puede haber más en el buscador.',
+    );
   });
 
-  it('does not call the rest dearer, nor send to the search, when the total counts the variants', () => {
-    expect(listGap({ places: 91, from: 90, median: 480 }, rows, true)).toBe('La lista trae 2 de los 91 lugares: el total cuenta también los que venden una variante.');
+  it('is not in the search when the page links to other words', () => {
+    // Pan dulce, 2026-12-26: "dulce" ran out of pages and the link looks for "panettone", which 4 places sell.
+    expect(listGap(total(91), rows, { cut: true, variants: true, sameSearch: false })).toBe(
+      'La lista trae 2 de los 91 lugares, empezando por los más baratos: el total cuenta también los que venden una variante.',
+    );
+    expect(listGap({ places: 2, from: 90, median: null, atLeast: true }, rows, { ...cheapest, sameSearch: false })).toBe('La lista trae 2 lugares, empezando por los más baratos.');
+  });
+
+  it('is only the variants when every line was read', () => {
+    expect(listGap(total(91), rows, { cut: false, variants: true, sameSearch: true })).toBe(
+      'La lista trae 2 de los 91 lugares: el total cuenta también los que venden una variante.',
+    );
   });
 
   it('is nothing when the table holds them all, or has no rows', () => {
-    expect(listGap({ places: 2, from: 90, median: 105 }, rows)).toBeNull();
-    expect(listGap({ places: 30, from: 90, median: 105 }, [])).toBeNull();
+    expect(listGap(total(2), rows, cheapest)).toBeNull();
+    expect(listGap(total(30), [], cheapest)).toBeNull();
   });
 });

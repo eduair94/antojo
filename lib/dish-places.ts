@@ -86,18 +86,21 @@ export function dishNumbers(read: { complete: boolean; summary: PriceSummary } |
   };
 }
 
-/**
- * Says what a dish's table leaves out. Null when it holds (nearly) every place.
- * A list cut by its length holds the cheapest ones and the search has more;
- * `withVariants` is the other reason: every line was read, but the total is the
- * index's, which counts the places of the dish's variants too (6 of the 91 of
- * "Pan dulce"). Those are not dearer, nor in the search the page links to.
- */
-export function listGap({ places, atLeast }: DishNumbers, rows: readonly Pick<OfferRow, 'vendorId'>[], withVariants = false): string | null {
+/** Why a dish's table can hold fewer places than its total. */
+export interface GapCause {
+  /** The read ran out of pages, cheapest first. false: every line was read. */
+  cut: boolean;
+  /** The total is the index's and counts the places of the dish's variants too (6 of the 91 of "Pan dulce"). */
+  variants: boolean;
+  /** The search the page links to looks for the same words as the list: it has the rest. "Pan dulce" links to "panettone", which does not. */
+  sameSearch: boolean;
+}
+
+/** Says what a dish's table leaves out, and only what is true of the ones left out. Null when it holds (nearly) every place. */
+export function listGap({ places, atLeast }: DishNumbers, rows: readonly Pick<OfferRow, 'vendorId'>[], { cut, variants, sameSearch }: GapCause): string | null {
   const listed = new Set(rows.map((row) => row.vendorId)).size;
-  if (listed === 0) return null;
-  if (atLeast) return `La lista trae ${count(listed)} lugares, empezando por los más baratos: puede haber más en el buscador.`;
-  if (listed >= places * MOST_PLACES) return null;
-  const some = `La lista trae ${count(listed)} de los ${count(places)} lugares`;
-  return withVariants ? `${some}: el total cuenta también los que venden una variante.` : `${some}, empezando por los más baratos: hay más en el buscador.`;
+  if (listed === 0 || (!atLeast && listed >= places * MOST_PLACES)) return null;
+  const some = `La lista trae ${count(listed)}${atLeast ? '' : ` de los ${count(places)}`} lugares${cut ? ', empezando por los más baratos' : ''}`;
+  if (cut && sameSearch) return `${some}: ${atLeast ? 'puede haber' : 'hay'} más en el buscador.`;
+  return variants && !atLeast ? `${some}: el total cuenta también los que venden una variante.` : `${some}.`;
 }
