@@ -5,6 +5,7 @@ import { Analytics } from '@/components/analytics/analytics';
 import { BottomNav } from '@/components/layout/bottom-nav';
 import { NavigationProvider } from '@/components/layout/navigation-progress';
 import { ScrollChrome } from '@/components/layout/scroll-chrome';
+import { SiteFamily } from '@/components/layout/site-family';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { MotionProvider } from '@/components/motion/motion-provider';
@@ -73,6 +74,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <NavigationProvider>
             <AddressProvider>
               <TooltipProvider>
+                <SiteFamily place="top" />
                 <SiteHeader />
                 <main id="contenido" className="mx-auto max-w-6xl px-4 pt-6 pb-8 transition-opacity duration-200 navigating:opacity-50 navigating:delay-300 sm:pt-8">
                   {children}

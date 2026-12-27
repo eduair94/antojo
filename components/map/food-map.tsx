@@ -385,8 +385,8 @@ export function FoodMap({
         'relative -mx-4 -mt-6 -mb-8 overflow-hidden sm:-mt-8',
         // What stays fixed under the map: the tab bar on phones, a margin on desktop.
         '[--map-bottom:calc(3.5rem+env(safe-area-inset-bottom))] md:[--map-bottom:0px] lg:[--map-bottom:1.5rem]',
-        // Before the first measurement: header plus the phone address bar.
-        'h-[calc(100dvh-var(--header-h)-2.55rem-var(--map-bottom))] md:h-[calc(100dvh-var(--header-h)-var(--map-bottom))]',
+        // Before the first measurement: header plus the phone address bar, or the strip of SiteFamily from `md` up.
+        'h-[calc(100dvh-var(--header-h)-2.55rem-var(--map-bottom))] md:h-[calc(100dvh-var(--header-h)-2.8125rem-var(--map-bottom))]',
         'lg:mx-0 lg:mt-0 lg:mb-0 lg:grid lg:grid-cols-[380px_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-5 lg:overflow-visible',
       )}
     >

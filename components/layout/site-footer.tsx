@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { FeedbackEntries } from '@/components/feedback/feedback-entries';
 import { CATEGORIES } from '@/lib/taxonomy/schema';
 import { SITE } from '@/lib/site';
+import { SiteFamily } from './site-family';
 import { StarOnGithub } from './star-on-github';
 
 const FOOTER_CATEGORIES = ['milanesas', 'chivitos', 'pizzas', 'empanadas', 'pastas', 'hamburguesas', 'sushi', 'carnes-y-parrilla', 'postres'] as const;
@@ -56,6 +57,7 @@ export function SiteFooter() {
         </nav>
         <FeedbackEntries source="footer" tone="footer" />
       </div>
+      <SiteFamily place="footer" />
     </footer>
   );
 }
