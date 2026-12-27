@@ -14,6 +14,7 @@ import { MenuProfile } from '@/components/place/menu-profile';
 import { HoursTable, PlaceHeader, PlaceRating, type PlaceFact } from '@/components/place/place-header';
 import { Button } from '@/components/ui/button';
 import { ClientReviews } from '@/components/vendor/client-reviews';
+import { AddressLink } from '@/components/place/address-link';
 import { HeadlinePhone } from '@/components/vendor/direct-order';
 import { HOURS_ID, HowToOrder } from '@/components/vendor/how-to-order';
 import { MenuBrowser } from '@/components/vendor/menu-browser';
@@ -23,7 +24,7 @@ import { chainOf, chainPath } from '@/lib/chains';
 import { directOrder, orderChannels, phoneSearch } from '@/lib/contacts';
 import { creatorVideos } from '@/lib/creators';
 import { comparableChanges } from '@/lib/data';
-import { appHandover, deliveryArea, googleHandover } from '@/lib/delivery';
+import { appHandover, deliveryArea, directionsUrl, googleHandover } from '@/lib/delivery';
 import { placeId } from '@/lib/favorites';
 import { cityName, count, seen, weekdays } from '@/lib/format';
 import { keepLastGood } from '@/lib/keep-last-good';
@@ -145,7 +146,7 @@ export default async function VendorPage({ params }: { params: Params }) {
       <PlaceHeader
         name={name}
         logo={detail.logo}
-        address={address}
+        address={address ? <AddressLink address={address} mapUrl={google?.mapsUrl ?? (point ? directionsUrl(point) : null)} placeId={detail.id} /> : null}
         ratings={
           <>
             {detail.rating ? <PlaceRating value={detail.rating} ratings={detail.ratingCount} source="en la app de delivery" /> : null}

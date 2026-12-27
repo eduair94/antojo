@@ -19,6 +19,7 @@ import { PlaceList } from '@/components/place/place-list';
 import { HoursTable, PlaceHeader, PlaceRating, type PlaceFact } from '@/components/place/place-header';
 import { Button } from '@/components/ui/button';
 import { ClientReviews } from '@/components/vendor/client-reviews';
+import { AddressLink } from '@/components/place/address-link';
 import { HeadlinePhone } from '@/components/vendor/direct-order';
 import { HOURS_ID, HowToOrder } from '@/components/vendor/how-to-order';
 import { MenuBrowser } from '@/components/vendor/menu-browser';
@@ -217,14 +218,7 @@ export default async function PlacePage({ params }: { params: Params }) {
         name={detail.name}
         logo={logo}
         category={detail.category ?? kind.one}
-        address={
-          detail.address ? (
-            <p className="flex items-start gap-1.5">
-              <MapPin className="mt-1 size-4 shrink-0" aria-hidden="true" />
-              {detail.address}
-            </p>
-          ) : null
-        }
+        address={detail.address ? <AddressLink address={detail.address} mapUrl={detail.mapsUrl} placeId={detail.id} /> : null}
         ratings={detail.rating ? <PlaceRating value={detail.rating} ratings={detail.ratingCount} source="en Google Maps" /> : null}
         contact={
           detail.closed === 'permanent' ? null : (
