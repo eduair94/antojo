@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { PlaceProductHit, PriceSummary } from '@/lib/catalog';
-import { dishNumbers, indexNumbers, linesOffApp, missesPlaces } from '@/lib/dish-places';
+import { dishNumbers, indexNumbers, linesOffApp, listGap, missesPlaces } from '@/lib/dish-places';
 import type { OfferRow } from '@/lib/offer-table';
 
 const line = (id: string, vendorIds: string[]) => ({ product: { id, name: 'Dorayaki', price: 190 }, place: { id, vendorIds } }) as unknown as PlaceProductHit;
 const row = (vendorId: string, price: number, ownPrice: number | null = null) =>
   ({ vendorId, price, ownPrice, source: vendorId.startsWith('carta:') ? 'carta' : 'app' }) as OfferRow;
 const summary = (vendors: number, min: number | null, median: number | null): PriceSummary => ({ vendors, products: vendors, min, max: min, avg: median, median });
+const whole = (...numbers: Parameters<typeof summary>) => ({ complete: true, summary: summary(...numbers) });
+const cheapEnd = (...numbers: Parameters<typeof summary>) => ({ complete: false, summary: summary(...numbers) });
 
 describe('own-menu lines a dish adds', () => {
   const lines = [line('off', []), line('missing', ['v1', 'v2']), line('listed', ['v3', 'v4'])];
@@ -22,25 +24,30 @@ describe('own-menu lines a dish adds', () => {
 
 describe('numbers of a dish', () => {
   it('come from own menus when the app does not sell it', () => {
-    expect(dishNumbers(summary(0, null, null), [row('carta:1', 280), row('carta:1', 900), row('carta:2', 320)])).toEqual({ places: 2, from: 280, median: 300 });
+    expect(dishNumbers(whole(0, null, null), [row('carta:1', 280), row('carta:1', 900), row('carta:2', 320)])).toEqual({ places: 2, from: 280, median: 300 });
   });
 
   it('count each place once, at its lowest price', () => {
-    expect(dishNumbers(summary(2, 400, 450), [row('a', 400, 350), row('b', 500), row('carta:1', 700)])).toEqual({ places: 3, from: 350, median: 500 });
+    expect(dishNumbers(whole(2, 400, 450), [row('a', 400, 350), row('b', 500), row('carta:1', 700)])).toEqual({ places: 3, from: 350, median: 500 });
   });
 
   it('keep the app median when the list does not hold every app place', () => {
-    expect(dishNumbers(summary(300, 100, 420), [row('a', 100), row('carta:1', 90)])).toEqual({ places: 301, from: 90, median: 420 });
+    expect(dishNumbers(whole(300, 100, 420), [row('a', 100), row('carta:1', 90)])).toEqual({ places: 301, from: 90, median: 420 });
   });
 
   it('keep the app numbers when no own menu adds a place', () => {
-    expect(dishNumbers(summary(2, 400, 450), [row('a', 400), row('b', 520)])).toEqual({ places: 2, from: 400, median: 450 });
+    expect(dishNumbers(whole(2, 400, 450), [row('a', 400), row('b', 520)])).toEqual({ places: 2, from: 400, median: 450 });
   });
 
   it("are the index's when the list was cut at its cheap end, unless the list already holds more", () => {
     const cut = [row('a', 90), row('b', 120)];
-    expect(dishNumbers(summary(2, 90, 105), cut, { vendors: 1500, median: 480 })).toEqual({ places: 1500, from: 90, median: 480 });
-    expect(dishNumbers(summary(2, 90, 105), cut, { vendors: 1, median: 480 })).toEqual({ places: 2, from: 90, median: 105 });
+    expect(dishNumbers(cheapEnd(2, 90, 105), cut, { vendors: 1500, median: 480 })).toEqual({ places: 1500, from: 90, median: 480 });
+    expect(dishNumbers(cheapEnd(2, 90, 105), cut, { vendors: 1, median: 480 })).toEqual({ places: 2, from: 90, median: 480, atLeast: true });
+  });
+
+  it('count at least the places read, without a typical price, when only the cheap end of a city was read', () => {
+    // Pizza in Montevideo, 2026-12-26: 258 places and $175 read, 563 and $275 in the catalog.
+    expect(dishNumbers(cheapEnd(258, 70, 175), [row('a', 70), row('carta:1', 300)])).toEqual({ places: 259, from: 70, median: null, atLeast: true });
   });
 
   it('are empty without rows', () => {
@@ -64,5 +71,19 @@ describe('a read of the whole country against the index', () => {
     expect(missesPlaces(base, read(true, 27))).toBe(true);
     expect(missesPlaces(base, read(true, 95))).toBe(false);
     expect(missesPlaces(alone, read(false, 95))).toBe(true);
+  });
+});
+
+describe('what the table leaves out', () => {
+  const rows = [row('a', 90), row('a', 95), row('b', 120)];
+
+  it('is said when it holds clearly fewer places than there are', () => {
+    expect(listGap({ places: 1309, from: 90, median: 480 }, rows)).toBe('La lista trae 2 de los 1.309 lugares, empezando por los más baratos: el resto está en el buscador.');
+    expect(listGap({ places: 2, from: 90, median: null, atLeast: true }, rows)).toBe('La lista trae 2 lugares, empezando por los más baratos: hay más en el buscador.');
+  });
+
+  it('is nothing when the table holds them all, or has no rows', () => {
+    expect(listGap({ places: 2, from: 90, median: 105 }, rows)).toBeNull();
+    expect(listGap({ places: 30, from: 90, median: 105 }, [])).toBeNull();
   });
 });

@@ -17,11 +17,11 @@ export const isEveryday = (dish: Pick<Dish, 'curated' | 'rarity'>): boolean => d
  */
 export async function countryNumbers(dish: Dish): Promise<DishNumbers> {
   const [offers, rows] = await Promise.all([dishOffers(dish, NATIONWIDE), isEveryday(dish) ? [] : dishRows(dish, NATIONWIDE)]);
-  return dishNumbers(offers.ok ? offers.value.summary : null, rows, indexNumbers(dish, offers.ok ? offers.value : null));
+  return dishNumbers(offers.ok ? offers.value : null, rows, indexNumbers(dish, offers.ok ? offers.value : null));
 }
 
 /** The same in one place. */
 export async function localNumbers(dish: Dish, location: Location): Promise<DishNumbers> {
   const [offers, rows] = await Promise.all([dishOffers(dish, location), dishRows(dish, location)]);
-  return dishNumbers(offers.ok ? offers.value.summary : null, rows);
+  return dishNumbers(offers.ok ? offers.value : null, rows);
 }

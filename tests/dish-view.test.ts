@@ -1,0 +1,52 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it, vi } from 'vitest';
+import type { ProductHit } from '@/lib/catalog';
+import { allDishPages, getDish } from '@/lib/dish';
+
+// The table filters in the browser; what surrounds it is what is tested.
+vi.mock('@/components/dish/offer-table', () => ({ OfferTable: () => null }));
+const { DishView } = await import('@/components/dish/dish-view');
+const { offerRows } = await import('@/lib/data');
+
+const dish = getDish(allDishPages().find((entry) => !entry.illustration && !entry.curated)!.slug)!;
+const PHOTO = 'https://pedidosya.dhmedia.io/image/pedidosya/products/a.jpg?quality=90';
+const hit = (vendor: string, price: number) =>
+  ({
+    product: { id: `p${vendor}`, name: dish.name, price, originalPrice: null, units: null, image: PHOTO, observedAt: '2026-12-26T00:00:00Z' },
+    vendor: { id: vendor, name: `Local ${vendor}`, city: 'montevideo', address: null, lat: -34.9, lng: -56.1, distanceMeters: null, deliveryMethods: [], rating: null, url: null },
+  }) as unknown as ProductHit;
+const hits = [hit('1', 90), hit('2', 110), hit('3', 120)];
+const summary = { products: 3, vendors: 3, min: 90, max: 120, avg: 107, median: 110 };
+const page = (complete: boolean) =>
+  renderToStaticMarkup(
+    createElement(DishView, {
+      dish,
+      place: 'Montevideo',
+      scope: 'en Montevideo',
+      path: `/plato/${dish.slug}/montevideo`,
+      crumbs: [],
+      offers: { ok: true, value: { hits, summary, complete } },
+      rows: offerRows(hits),
+      searchHref: '/buscar',
+    }),
+  );
+
+describe("a dish's page in a city", () => {
+  it('shows the median of a list read whole', () => {
+    expect(page(true)).toMatch(/Mediana<\/dt><dd[^>]*>\$110</);
+  });
+
+  it('shows no median, and says the list goes on, when only the cheap end was read', () => {
+    const html = page(false);
+    expect(html).not.toContain('Mediana</dt>');
+    expect(html).toContain('Lugares, al menos</dt>');
+    expect(html).toContain('hay más en el buscador');
+  });
+
+  it("asks for the main photo at the size it is shown, before the page's other images", () => {
+    const hero = page(true).match(/<figure class="overflow-hidden[^>]*><img[^>]*>/)![0];
+    expect(hero).toContain('width=800');
+    expect(hero.toLowerCase()).toContain('fetchpriority="high"');
+  });
+});

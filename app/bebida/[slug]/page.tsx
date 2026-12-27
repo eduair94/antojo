@@ -10,6 +10,7 @@ import { cityName, count, price } from '@/lib/format';
 import { keepLastGood } from '@/lib/keep-last-good';
 import { DRINK_TYPES } from '@/lib/taxonomy/schema';
 import { countryNumbers } from '@/lib/dish-facts';
+import { missesPlaces } from '@/lib/dish-places';
 import { dishMetadata } from '@/lib/dish-seo';
 
 export const revalidate = 1800;
@@ -41,6 +42,8 @@ export default async function DrinkPage({ params }: { params: Params }) {
   keepLastGood(offers);
   const path = `/bebida/${drink.slug}`;
   const cities = byCity.ok ? byCity.value : [];
+  // As on a dish's page: the count of each city would be of the places read only.
+  const cut = offers.ok && missesPlaces(drink, offers.value);
 
   return (
     <DishView
@@ -56,15 +59,16 @@ export default async function DrinkPage({ params }: { params: Params }) {
       offers={offers}
       rows={rows}
       searchHref={dishSearchHref(drink)}
+      inCountry
     >
       {cities.length > 1 ? (
         <section aria-labelledby="ciudades" className="mb-10">
-          <SectionHeading id="ciudades" title="En cada ciudad" lede={`Cuántos lugares venden ${drink.name.toLowerCase()} y su precio mediano en cada ciudad.`} />
+          <SectionHeading id="ciudades" title="En cada ciudad" lede={cut ? undefined : `Cuántos lugares venden ${drink.name.toLowerCase()} y su precio mediano en cada ciudad.`} />
           <ChipList
             items={cities.map((group) => ({
               href: `/buscar?${new URLSearchParams({ q: drink.query, zona: group.city! })}`,
               label: cityName(group.city!),
-              meta: `${count(group.vendors)} · ${price(group.median)}`,
+              meta: cut ? undefined : `${count(group.vendors)} · ${price(group.median)}`,
             }))}
           />
         </section>

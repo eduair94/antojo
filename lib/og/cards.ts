@@ -46,11 +46,11 @@ function dishVisual(dish: Dish): Visual {
 }
 
 function dishCard(dish: Dish, numbers: DishNumbers, where: string): Card {
-  const { places, median } = numbers;
+  const { places, median, atLeast } = numbers;
   return {
     lead: dish.drinkType ? 'Dónde pedir' : 'Dónde comer',
     title: dish.name,
-    detail: places > 0 ? `${plural(places, 'lugar', 'lugares')} ${where}` : where,
+    detail: places > 0 ? `${atLeast ? 'al menos ' : ''}${plural(places, 'lugar', 'lugares')} ${where}` : where,
     // With one or two places a median says no more than their price.
     figure: median == null ? undefined : { value: price(median), label: places > 2 ? 'precio típico' : 'en la carta' },
     visual: dishVisual(dish),

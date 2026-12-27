@@ -62,6 +62,7 @@ group('dish pages', () => {
   it('opens with the numbers, the name as written', () => {
     expect(numbersSentence('Coca-Cola', { places: 127, from: 36, median: 150 }, 'de Uruguay')).toBe('Coca-Cola en 127 lugares de Uruguay, desde $36. Precio típico: $150.');
     expect(numbersSentence('Ramen', { places: 1, from: 500, median: 500 }, 'cerca de Pocitos, Montevideo')).toBe('Ramen en 1 lugar cerca de Pocitos, Montevideo, desde $500.');
+    expect(numbersSentence('Pizza', { places: 290, from: 70, median: null, atLeast: true }, 'de Montevideo')).toBe('Pizza en al menos 290 lugares de Montevideo, desde $70.');
     expect(numbersSentence('Ramen', { places: 0, from: null, median: null }, 'de Uruguay')).toBe('Ramen de Uruguay: dónde lo venden y a qué precio.');
   });
 

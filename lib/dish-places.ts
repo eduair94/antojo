@@ -5,6 +5,7 @@
  */
 import type { PlaceProductHit, PriceSummary } from './catalog';
 import type { Dish } from './dish';
+import { count } from './format';
 import { median } from './insights';
 import type { OfferRow } from './offer-table';
 import { lowestPrice } from './own-price';
@@ -20,8 +21,8 @@ export function linesOffApp(lines: readonly PlaceProductHit[], sellers: Readonly
   return lines.filter(({ place }) => place && (place.vendorIds.length === 0 || (complete && !place.vendorIds.some((branch) => sellers.has(branch)))));
 }
 
-/** A read of a dish's lines in the whole country, as far as its reach matters. */
-interface CountryRead {
+/** A read of a dish's lines in an area, as far as its reach matters. */
+interface AreaRead {
   complete: boolean;
   summary: Pick<PriceSummary, 'vendors'>;
 }
@@ -32,7 +33,7 @@ interface CountryRead {
  * miss a variant. For `known` of dishNumbers; the page's header, its
  * description and its share card all ask here, so they say the same.
  */
-export function indexNumbers<T extends Pick<Dish, 'variants'>>(dish: T, read: CountryRead | null): T | undefined {
+export function indexNumbers<T extends Pick<Dish, 'variants'>>(dish: T, read: AreaRead | null): T | undefined {
   return read && (!read.complete || dish.variants > 0) ? dish : undefined;
 }
 
@@ -40,7 +41,7 @@ export function indexNumbers<T extends Pick<Dish, 'variants'>>(dish: T, read: Co
 const MOST_PLACES = 0.8;
 
 /** Whether the lines read leave out so many places that a count per city would mislead. */
-export function missesPlaces(dish: Pick<Dish, 'appVendors' | 'variants'>, read: CountryRead): boolean {
+export function missesPlaces(dish: Pick<Dish, 'appVendors' | 'variants'>, read: AreaRead): boolean {
   return !read.complete || (dish.variants > 0 && read.summary.vendors < dish.appVendors * MOST_PLACES);
 }
 
@@ -49,17 +50,23 @@ export interface DishNumbers {
   places: number;
   /** The lowest price shown, the app's or a place's own. */
   from: number | null;
-  /** Median of the lowest price of each place; of the app's prices when the rows do not hold every app place. */
+  /** Median of the lowest price of each place; of the app's prices when the rows do not hold every app place. Null when only the cheap end was read. */
   median: number | null;
+  /** The read ran out of pages: there are at least this many places, maybe more. */
+  atLeast?: true;
 }
 
 /**
- * The numbers over a dish's list: the app's summary (null when that read
- * failed) and the table's rows. `known` are the index's numbers for the same
- * area (see indexNumbers), and win when they count more places: the summary
- * would then say fewer than there are, and than the dish's own card.
+ * The numbers over a dish's list: the app's read (null when it failed) and the
+ * table's rows. `known` are the index's numbers for the same area (see
+ * indexNumbers), and win when they count more places: the summary would then
+ * say fewer than there are, and than the dish's own card. A read cut at its
+ * cheap end with nothing better known counts "at least" its places and has no
+ * median: pizza in Montevideo said 290 places and $175 with 563 places and
+ * $275 in the catalog (2026-12-26).
  */
-export function dishNumbers(summary: PriceSummary | null, rows: readonly OfferRow[], known?: { vendors: number; median: number | null }): DishNumbers {
+export function dishNumbers(read: { complete: boolean; summary: PriceSummary } | null, rows: readonly OfferRow[], known?: { vendors: number; median: number | null }): DishNumbers {
+  const summary = read?.summary ?? null;
   const lowest = new Map<string, number>();
   for (const row of rows) lowest.set(row.vendorId, Math.min(lowest.get(row.vendorId) ?? Infinity, lowestPrice(row)));
   const own = new Set(rows.filter((row) => row.source === 'carta').map((row) => row.vendorId)).size;
@@ -69,9 +76,20 @@ export function dishNumbers(summary: PriceSummary | null, rows: readonly OfferRo
   if (known && known.vendors > listed + own) {
     return { places: known.vendors, from: prices.length ? Math.min(...prices) : (summary?.min ?? null), median: known.median };
   }
+  const from = summary?.min == null && prices.length === 0 ? null : Math.min(summary?.min ?? Infinity, ...prices);
+  if (read && !read.complete) return { places: listed + own, from, median: known?.median ?? null, atLeast: true };
   return {
     places: listed + own,
-    from: summary?.min == null && prices.length === 0 ? null : Math.min(summary?.min ?? Infinity, ...prices),
+    from,
     median: own > 0 && onApp >= listed ? median(prices) : (summary?.median ?? median(prices)),
   };
+}
+
+/** Says what a dish's table leaves out: it holds the cheapest places, not all of them. Null when it holds (nearly) every one. */
+export function listGap({ places, atLeast }: DishNumbers, rows: readonly Pick<OfferRow, 'vendorId'>[]): string | null {
+  const listed = new Set(rows.map((row) => row.vendorId)).size;
+  if (listed === 0) return null;
+  if (atLeast) return `La lista trae ${count(listed)} lugares, empezando por los más baratos: hay más en el buscador.`;
+  if (listed >= places * MOST_PLACES) return null;
+  return `La lista trae ${count(listed)} de los ${count(places)} lugares, empezando por los más baratos: el resto está en el buscador.`;
 }

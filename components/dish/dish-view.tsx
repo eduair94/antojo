@@ -11,8 +11,8 @@ import type { GalleryPhoto } from '@/components/gallery/photo-gallery';
 import type { ProductHit } from '@/lib/catalog';
 import type { DishOffers, Result } from '@/lib/data';
 import { relatedDishes, type Dish } from '@/lib/dish';
-import { dishNumbers, indexNumbers } from '@/lib/dish-places';
-import { count, price, seen } from '@/lib/format';
+import { dishNumbers, indexNumbers, listGap } from '@/lib/dish-places';
+import { count, price, seen, thumbnail } from '@/lib/format';
 import type { OfferRow } from '@/lib/offer-table';
 import { absolute } from '@/lib/site';
 import { dishPath, drinksPath } from '@/lib/dish-path';
@@ -26,6 +26,7 @@ import { PhotoStrip } from './photo-strip';
 import { AdSlot } from '@/components/ads/ad-slot';
 import { TopTeaser } from '@/components/tops/top-teaser';
 import { topOfDish } from '@/lib/tops';
+import { cn } from '@/lib/utils';
 
 interface Props {
   dish: Dish;
@@ -92,7 +93,9 @@ export function DishView({ dish, place, scope, path, crumbs, offers, rows, searc
   const photos = galleryPhotos(dish, hits, rows);
   const listed = listedPlaces(hits, rows, shown);
   // The header counts what the table lists, the app's places and the own menus'.
-  const { places, from, median } = dishNumbers(offers.ok ? offers.value.summary : null, rows, indexNumbers(dish, inCountry && offers.ok ? offers.value : null));
+  const numbers = dishNumbers(offers.ok ? offers.value : null, rows, indexNumbers(dish, inCountry && offers.ok ? offers.value : null));
+  const { places, from, median, atLeast } = numbers;
+  const gap = listGap(numbers, rows);
   const related = relatedDishes(dish, 8);
   // Drinks come with a meal or on their own: "pedir" fits both.
   const verb = dish.drinkType ? 'pedir' : 'comer';
@@ -144,10 +147,10 @@ export function DishView({ dish, place, scope, path, crumbs, offers, rows, searc
             </div>
           ) : null}
           {places > 0 ? (
-            <dl className="grid max-w-xl grid-cols-3 gap-2 sm:gap-3">
-              <Stat label={places === 1 ? 'Lugar' : 'Lugares'} value={count(places)} />
+            <dl className={cn('grid max-w-xl gap-2 sm:gap-3', median == null ? 'grid-cols-2' : 'grid-cols-3')}>
+              <Stat label={atLeast ? 'Lugares, al menos' : places === 1 ? 'Lugar' : 'Lugares'} value={count(places)} />
               <Stat label="Desde" value={price(from)} accent />
-              <Stat label="Mediana" value={price(median)} />
+              {median == null ? null : <Stat label="Mediana" value={price(median)} />}
             </dl>
           ) : null}
           {/* On a phone the places start under the photo, a screen and a half down. */}
@@ -175,7 +178,7 @@ export function DishView({ dish, place, scope, path, crumbs, offers, rows, searc
               />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={hero} alt={photos[0]?.alt ?? dish.name} referrerPolicy="no-referrer" className="aspect-[4/3] w-full object-cover" />
+              <img src={thumbnail(hero, 400)} alt={photos[0]?.alt ?? dish.name} fetchPriority="high" referrerPolicy="no-referrer" className="aspect-[4/3] w-full object-cover" />
             )}
             <figcaption className="px-3 py-2 text-xs text-muted-foreground">{dish.illustration ? 'Imagen ilustrativa' : 'Foto publicada por un local'}</figcaption>
           </figure>
@@ -189,7 +192,7 @@ export function DishView({ dish, place, scope, path, crumbs, offers, rows, searc
         <SectionHeading
           id="lugares"
           title={`Dónde ${verb} ${scope}`}
-          lede={`${dish.byUnit ? 'Ordenado por precio por unidad' : 'Del más barato al más caro'}, por el precio más bajo de cada lugar: el de PedidosYa o el de su propia carta. Ordená y filtrá la lista a tu gusto; los precios pueden cambiar.`}
+          lede={`${dish.byUnit ? 'Ordenado por precio por unidad' : 'Del más barato al más caro'}, por el precio más bajo de cada lugar: el de PedidosYa o el de su propia carta. Ordená y filtrá la lista a tu gusto; los precios pueden cambiar.${gap ? ` ${gap}` : ''}`}
           action={
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" asChild>

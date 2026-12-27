@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const found = await resolve(params);
   if (!found) return {};
   const { dish, zone, offers, rows } = found;
-  const numbers = dishNumbers(offers.ok ? offers.value.summary : null, rows);
+  const numbers = dishNumbers(offers.ok ? offers.value : null, rows);
   return dishInZoneMetadata(dish, numbers, { name: zone.name, label: zoneLabel(zone), slug: zoneSlug(zone), isCity: zone.kind === 'city' }, numbers.places >= MIN_PLACES);
 }
 

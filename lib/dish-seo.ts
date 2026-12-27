@@ -10,11 +10,11 @@ import { describe, fitTitle, pageMetadata } from './seo';
 type Named = Pick<Dish, 'slug' | 'name' | 'summary' | 'drinkType'>;
 
 /** "Ramen en 15 lugares de Uruguay, desde $290. Precio típico: $560." The name goes first and as written: brands keep their capitals. */
-export function numbersSentence(name: string, { places, from, median }: DishNumbers, where: string): string {
+export function numbersSentence(name: string, { places, from, median, atLeast }: DishNumbers, where: string): string {
   if (places <= 0) return `${name} ${where}: dónde lo venden y a qué precio.`;
   const least = from == null ? '' : `, desde ${price(from)}`;
   const usual = median != null && places > 2 ? ` Precio típico: ${price(median)}.` : '';
-  return `${name} en ${count(places)} ${places === 1 ? 'lugar' : 'lugares'} ${where}${least}.${usual}`;
+  return `${name} en ${atLeast ? 'al menos ' : ''}${count(places)} ${places === 1 ? 'lugar' : 'lugares'} ${where}${least}.${usual}`;
 }
 
 /** "Los más vendidos: Milanesa napolitana ($790), Milanesa al pan ($450)." of a list with the most sold first; null without prices. */
