@@ -35,7 +35,10 @@ export function SiteFamily({ place }: { place: 'top' | 'footer' }) {
               </a>
             ) : (
               // The site you are on: a mark besides the colour.
-              <span aria-current="true" className={cn(ITEM, 'font-bold', top ? 'shadow-[inset_0_-3px_0_var(--ember)]' : 'shadow-[inset_0_-3px_0_currentColor]')}>
+              <span
+                aria-current="true"
+                className={cn(ITEM, 'relative font-bold after:absolute after:inset-x-0 after:bottom-0 after:h-0.75', top ? 'after:bg-ember' : 'after:bg-current')}
+              >
                 {name}
               </span>
             )}
