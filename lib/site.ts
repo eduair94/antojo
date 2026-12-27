@@ -21,6 +21,23 @@ export const SITE = {
 } as const;
 
 /**
+ * "Uruguay a la vista": the four sites of the same author. The repositories of Cambio Uruguay, Con la tuya
+ * (gastos-gub-uy) and Trama keep the same list, with the same names and order: a change here goes there too.
+ * The one without an address is this site.
+ */
+export const FAMILY = {
+  name: 'Uruguay a la vista',
+  /** The page that presents the four; it lives only in Cambio Uruguay. */
+  page: 'https://cambio-uruguay.com/proyectos',
+  sites: [
+    { name: 'Cambio Uruguay', href: 'https://cambio-uruguay.com/' },
+    { name: 'Con la tuya', href: 'https://conlatuya.checkleaked.cc/' },
+    { name: 'Trama', href: 'https://tramasalud.uy/' },
+    { name: 'Antojo', href: null },
+  ],
+} as const;
+
+/**
  * Measurement ids. They are public (they ship in every page), so they live
  * here instead of in environment variables. Only production sends data:
  * previews and local builds stay out of the reports (see `TRACKING_ENABLED`).
