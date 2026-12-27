@@ -19,12 +19,7 @@ export function SiteFooter() {
           </p>
           <p>{SITE.name} es un directorio independiente: no vende comida ni toma pedidos.</p>
           <p>
-            <a
-              href={SITE.instagram}
-              target="_blank"
-              rel="me noopener noreferrer"
-              className="font-semibold text-primary-foreground underline-offset-4 hover:underline"
-            >
+            <a href={SITE.instagram} target="_blank" rel="me noopener noreferrer" className="font-semibold text-primary-foreground underline-offset-4 hover:underline">
               Seguinos en Instagram: @antojate_uy
             </a>
           </p>
