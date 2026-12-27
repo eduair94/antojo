@@ -84,7 +84,7 @@ export default async function Home() {
               url: SITE.url,
               logo: { '@type': 'ImageObject', url: absolute('/icon.png'), width: 512, height: 512 },
               areaServed: { '@type': 'Country', name: 'Uruguay' },
-              sameAs: [SITE.repo],
+              sameAs: [SITE.instagram, SITE.repo],
             },
           ],
         }}

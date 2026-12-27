@@ -10,6 +10,8 @@ export const SITE = {
   locale: 'es_UY',
   apiDocs: 'https://menuapi.digitalshopuy.com/docs',
   repo: 'https://github.com/eduair94/antojo',
+  /** The site's own Instagram; @antojatetops, the first one, was lost on 2026-12-27. */
+  instagram: 'https://www.instagram.com/antojate_uy/',
   /**
    * Google AdSense publisher, shared with cambio-uruguay.com. antojate.uy is a site
    * of its own in that account, with its own approval and Auto ads settings, proved

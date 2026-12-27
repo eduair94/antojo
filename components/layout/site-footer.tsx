@@ -18,6 +18,11 @@ export function SiteFooter() {
             pintadas de los platos son ilustrativas; las fotos de productos son las que publica cada local. Los platos se agrupan y se clasifican con ayuda de IA.
           </p>
           <p>{SITE.name} es un directorio independiente: no vende comida ni toma pedidos.</p>
+          <p>
+            <a href={SITE.instagram} target="_blank" rel="me noopener noreferrer" className="font-semibold text-primary-foreground underline-offset-4 hover:underline">
+              Seguinos en Instagram: @antojate_uy
+            </a>
+          </p>
           <StarOnGithub />
         </div>
         <nav aria-label="Platos por categoría">
