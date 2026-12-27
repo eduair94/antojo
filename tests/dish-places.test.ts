@@ -104,6 +104,11 @@ describe('what the table leaves out', () => {
     );
   });
 
+  it('is not called dearer when nobody knows it was cut', () => {
+    // Nuggets, 2026-12-26: 204 places in the catalog's statistics, 144 with a line that is the dish; none was left out for its price.
+    expect(listGap(total(204), rows, { ...cheapest, cut: false })).toBe('La lista trae 2 de los 204 lugares: hay más en el buscador.');
+  });
+
   it('is nothing when the table holds them all, or has no rows', () => {
     expect(listGap(total(2), rows, cheapest)).toBeNull();
     expect(listGap(total(30), [], cheapest)).toBeNull();

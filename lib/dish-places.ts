@@ -88,7 +88,7 @@ export function dishNumbers(read: { complete: boolean; summary: PriceSummary } |
 
 /** Why a dish's table can hold fewer places than its total. */
 export interface GapCause {
-  /** The read ran out of pages, cheapest first. false: every line was read. */
+  /** The read ran out of pages, cheapest first. false: it did not, or nobody knows (a curated dish counts with the catalog's statistics). */
   cut: boolean;
   /** The total is the index's and counts the places of the dish's variants too (6 of the 91 of "Pan dulce"). */
   variants: boolean;
@@ -101,6 +101,6 @@ export function listGap({ places, atLeast }: DishNumbers, rows: readonly Pick<Of
   const listed = new Set(rows.map((row) => row.vendorId)).size;
   if (listed === 0 || (!atLeast && listed >= places * MOST_PLACES)) return null;
   const some = `La lista trae ${count(listed)}${atLeast ? '' : ` de los ${count(places)}`} lugares${cut ? ', empezando por los más baratos' : ''}`;
-  if (cut && sameSearch) return `${some}: ${atLeast ? 'puede haber' : 'hay'} más en el buscador.`;
+  if (sameSearch && (cut || !variants)) return `${some}: ${atLeast ? 'puede haber' : 'hay'} más en el buscador.`;
   return variants && !atLeast ? `${some}: el total cuenta también los que venden una variante.` : `${some}.`;
 }
