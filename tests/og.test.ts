@@ -6,14 +6,28 @@ import * as catalog from '@/lib/catalog';
 import { CATEGORY_IMAGES, CUISINE_IMAGES, DRINK_IMAGES, KIND_IMAGES, topImage } from '@/lib/og/illustrations';
 import { cardFor } from '@/lib/og/cards';
 import { drawCard } from '@/lib/og/draw';
+import { allDishPages } from '@/lib/dish';
+import { isEveryday } from '@/lib/dish-facts';
 import { cardPath, cardSegments } from '@/lib/og/path';
+import { price } from '@/lib/format';
 import { clip, drawable, linesAt, titleSize } from '@/lib/og/text';
 import { TOP_FOODS } from '@/lib/tops/foods';
 
 vi.mock('@/lib/catalog', async (original) => {
   const real = await original<typeof catalog>();
   const down = () => vi.fn().mockRejectedValue(new Error('Catalog API 502'));
-  return { ...real, overview: down(), placeFacets: down(), priceChanges: down(), priceStats: down(), searchProducts: down(), zones: down(), vendor: down(), place: down() };
+  return {
+    ...real,
+    overview: down(),
+    placeFacets: down(),
+    priceChanges: down(),
+    priceStats: down(),
+    searchProducts: down(),
+    searchPlaceProducts: down(),
+    zones: down(),
+    vendor: down(),
+    place: down(),
+  };
 });
 
 describe('card addresses', () => {
@@ -97,6 +111,11 @@ describe('cards', () => {
   it('answer a dish with the last known numbers when the catalog fails, and nothing for a page that does not exist', async () => {
     expect(await cardFor(['plato', 'milanesa-napolitana'])).toMatchObject({ title: 'Milanesa napolitana', figure: { label: 'precio típico' } });
     expect(await cardFor(['cocina', 'italiana'])).toMatchObject({ title: 'Italiana', visual: { type: 'board' } });
+    // The app's read failed and one own menu answered: still the index's numbers, not "1 lugar".
+    const dish = allDishPages().find((entry) => !entry.curated && !isEveryday(entry) && entry.vendors > 5 && entry.median != null && entry.keys?.size)!;
+    const own = { product: { id: 'x', name: [...dish.keys!][0], price: 999, currency: 'UYU' }, place: { id: 'p', name: 'Un local', city: 'montevideo', vendorIds: [] } };
+    vi.mocked(catalog.searchPlaceProducts).mockResolvedValue({ items: [own as unknown as catalog.PlaceProductHit], total: 1, page: 1, limit: 100 });
+    expect(await cardFor(['plato', dish.slug])).toMatchObject({ detail: `${dish.vendors} lugares en Uruguay`, figure: { value: price(dish.median) } });
     for (const path of [['plato', 'no-existe'], ['cocina', 'toString'], ['constructor'], ['mapa', 'x'], ['tops', 'pizzas', 'x']])
       expect(await cardFor(path), path.join('/')).toBeNull();
   });

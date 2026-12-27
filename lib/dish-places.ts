@@ -52,7 +52,7 @@ export interface DishNumbers {
   from: number | null;
   /** Median of the lowest price of each place; of the app's prices when the rows do not hold every app place. Null when only the cheap end was read. */
   median: number | null;
-  /** The read ran out of pages: there are at least this many places, maybe more. */
+  /** The read ran out of pages, or failed: there are at least this many places, maybe more. */
   atLeast?: true;
 }
 
@@ -63,7 +63,8 @@ export interface DishNumbers {
  * say fewer than there are, and than the dish's own card. A read cut at its
  * cheap end with nothing better known counts "at least" its places and has no
  * median: pizza in Montevideo said 290 places and $175 with 563 places and
- * $275 in the catalog (2026-12-26).
+ * $275 in the catalog (2026-12-26). The same for a read that failed: the rows
+ * left are own menus, or another read nobody vouches for.
  */
 export function dishNumbers(read: { complete: boolean; summary: PriceSummary } | null, rows: readonly OfferRow[], known?: { vendors: number; median: number | null }): DishNumbers {
   const summary = read?.summary ?? null;
@@ -77,7 +78,7 @@ export function dishNumbers(read: { complete: boolean; summary: PriceSummary } |
     return { places: known.vendors, from: prices.length ? Math.min(...prices) : (summary?.min ?? null), median: known.median };
   }
   const from = summary?.min == null && prices.length === 0 ? null : Math.min(summary?.min ?? Infinity, ...prices);
-  if (read && !read.complete) return { places: listed + own, from, median: known?.median ?? null, atLeast: true };
+  if (!read?.complete && listed + own > 0) return { places: listed + own, from, median: known?.median ?? null, atLeast: true };
   return {
     places: listed + own,
     from,
@@ -85,11 +86,18 @@ export function dishNumbers(read: { complete: boolean; summary: PriceSummary } |
   };
 }
 
-/** Says what a dish's table leaves out: it holds the cheapest places, not all of them. Null when it holds (nearly) every one. */
-export function listGap({ places, atLeast }: DishNumbers, rows: readonly Pick<OfferRow, 'vendorId'>[]): string | null {
+/**
+ * Says what a dish's table leaves out. Null when it holds (nearly) every place.
+ * A list cut by its length holds the cheapest ones and the search has more;
+ * `withVariants` is the other reason: every line was read, but the total is the
+ * index's, which counts the places of the dish's variants too (6 of the 91 of
+ * "Pan dulce"). Those are not dearer, nor in the search the page links to.
+ */
+export function listGap({ places, atLeast }: DishNumbers, rows: readonly Pick<OfferRow, 'vendorId'>[], withVariants = false): string | null {
   const listed = new Set(rows.map((row) => row.vendorId)).size;
   if (listed === 0) return null;
-  if (atLeast) return `La lista trae ${count(listed)} lugares, empezando por los más baratos: hay más en el buscador.`;
+  if (atLeast) return `La lista trae ${count(listed)} lugares, empezando por los más baratos: puede haber más en el buscador.`;
   if (listed >= places * MOST_PLACES) return null;
-  return `La lista trae ${count(listed)} de los ${count(places)} lugares, empezando por los más baratos: el resto está en el buscador.`;
+  const some = `La lista trae ${count(listed)} de los ${count(places)} lugares`;
+  return withVariants ? `${some}: el total cuenta también los que venden una variante.` : `${some}, empezando por los más baratos: hay más en el buscador.`;
 }

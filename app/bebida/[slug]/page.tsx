@@ -41,9 +41,9 @@ export default async function DrinkPage({ params }: { params: Params }) {
   const [offers, rows, byCity] = await Promise.all([dishOffers(drink, NATIONWIDE), dishRows(drink, NATIONWIDE), dishByCity(drink)]);
   keepLastGood(offers);
   const path = `/bebida/${drink.slug}`;
-  const cities = byCity.ok ? byCity.value : [];
+  const cities = byCity.ok ? byCity.value.groups : [];
   // As on a dish's page: the count of each city would be of the places read only.
-  const cut = offers.ok && missesPlaces(drink, offers.value);
+  const cut = byCity.ok && (!byCity.value.complete || (offers.ok && missesPlaces(drink, offers.value)));
 
   return (
     <DishView

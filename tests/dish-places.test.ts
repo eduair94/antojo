@@ -50,6 +50,10 @@ describe('numbers of a dish', () => {
     expect(dishNumbers(cheapEnd(258, 70, 175), [row('a', 70), row('carta:1', 300)])).toEqual({ places: 259, from: 70, median: null, atLeast: true });
   });
 
+  it('have no typical price when the read failed and only some rows are left', () => {
+    expect(dishNumbers(null, [row('carta:1', 300), row('carta:2', 500)])).toEqual({ places: 2, from: 300, median: null, atLeast: true });
+  });
+
   it('are empty without rows', () => {
     expect(dishNumbers(null, [])).toEqual({ places: 0, from: null, median: null });
   });
@@ -78,8 +82,12 @@ describe('what the table leaves out', () => {
   const rows = [row('a', 90), row('a', 95), row('b', 120)];
 
   it('is said when it holds clearly fewer places than there are', () => {
-    expect(listGap({ places: 1309, from: 90, median: 480 }, rows)).toBe('La lista trae 2 de los 1.309 lugares, empezando por los más baratos: el resto está en el buscador.');
-    expect(listGap({ places: 2, from: 90, median: null, atLeast: true }, rows)).toBe('La lista trae 2 lugares, empezando por los más baratos: hay más en el buscador.');
+    expect(listGap({ places: 1309, from: 90, median: 480 }, rows)).toBe('La lista trae 2 de los 1.309 lugares, empezando por los más baratos: hay más en el buscador.');
+    expect(listGap({ places: 2, from: 90, median: null, atLeast: true }, rows)).toBe('La lista trae 2 lugares, empezando por los más baratos: puede haber más en el buscador.');
+  });
+
+  it('does not call the rest dearer, nor send to the search, when the total counts the variants', () => {
+    expect(listGap({ places: 91, from: 90, median: 480 }, rows, true)).toBe('La lista trae 2 de los 91 lugares: el total cuenta también los que venden una variante.');
   });
 
   it('is nothing when the table holds them all, or has no rows', () => {

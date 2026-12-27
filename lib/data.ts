@@ -454,19 +454,27 @@ export const dishSummary = cache(async (dish: Dish, location: Location = NATIONW
 /** Every city at once, for nationwide reads (one object, so React's cache can share the answer). */
 export const NATIONWIDE: Location = {};
 
-/** Price summary of a dish in every city that sells it, most places first. */
-export const dishByCity = cache(async (dish: Dish): Promise<Result<PriceGroup[]>> => {
+export interface CityGroups {
+  /** Most places first. */
+  groups: PriceGroup[];
+  /** false: grouped from a read that ran out of pages, so the count and the price of each city are of its cheap end. */
+  complete: boolean;
+}
+
+/** Price summary of a dish in every city that sells it. */
+export const dishByCity = cache(async (dish: Dish): Promise<Result<CityGroups>> => {
   if (countsOwnRows(dish)) {
     // Grouped from the dish's own rows, so a broad word does not count other dishes.
     const offers = await dishOffers(dish, NATIONWIDE);
     if (!offers.ok) return offers;
     const byCity = new Map<string, ProductHit[]>();
     for (const hit of offers.value.hits) if (hit.vendor.city) byCity.set(hit.vendor.city, [...(byCity.get(hit.vendor.city) ?? []), hit]);
-    return { ok: true, value: [...byCity].map(([city, hits]) => ({ city, ...summarize(hits) })).sort((a, b) => b.vendors - a.vendors) };
+    const groups = [...byCity].map(([city, hits]) => ({ city, ...summarize(hits) })).sort((a, b) => b.vendors - a.vendors);
+    return { ok: true, value: { groups, complete: offers.value.complete } };
   }
   return attempt(async () => {
     const { groups } = await priceStats({ q: dish.query, match: 'name', exclude: dish.exclude }, 'city');
-    return groups.filter((group) => group.city && group.vendors > 0).sort((a, b) => b.vendors - a.vendors);
+    return { groups: groups.filter((group) => group.city && group.vendors > 0).sort((a, b) => b.vendors - a.vendors), complete: true };
   });
 });
 

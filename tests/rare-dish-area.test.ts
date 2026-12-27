@@ -7,7 +7,7 @@ const searchPlaceProducts = vi.fn();
 const zones = vi.fn();
 vi.mock('@/lib/catalog', async (original) => ({ ...(await original<object>()), searchProducts, searchPlaceProducts, zones }));
 
-const { NATIONWIDE, dishCartaLines, dishLines, dishSummary } = await import('@/lib/data');
+const { NATIONWIDE, dishByCity, dishCartaLines, dishLines, dishSummary } = await import('@/lib/data');
 const { getDish, allDishPages } = await import('@/lib/dish');
 const { hitsIn } = await import('@/lib/sub-area');
 
@@ -58,6 +58,24 @@ describe('a rare dish in one area', () => {
     expect(await dishSummary(many, { city: 'montevideo' })).toMatchObject({ vendors: 3, median: 300 });
     searchProducts.mockImplementation(async ({ limit }: ProductQuery) => ({ items: Array(100).fill(COUNTRY[0]), total: 5000, page: 1, limit }));
     expect(await dishSummary({ ...many }, { city: 'montevideo' })).toBeNull();
+  });
+
+  it('says whether the count of each city comes from every line', async () => {
+    expect(await dishByCity(rare)).toMatchObject({
+      ok: true,
+      value: {
+        complete: true,
+        groups: [
+          { city: 'montevideo', vendors: 2 },
+          { city: 'salto', vendors: 1 },
+        ],
+      },
+    });
+    // "Rolls de sushi" is curated and everyday, but its "roll" has 1,450 lines: its cities come from a cut read too.
+    const rolls = getDish('rolls-de-sushi')!;
+    const roll = { ...COUNTRY[0], product: { ...COUNTRY[0].product, name: 'Sushi roll' } };
+    searchProducts.mockImplementation(async ({ limit }: ProductQuery) => ({ items: Array(100).fill(roll), total: 1450, page: 1, limit }));
+    expect(await dishByCity(rolls)).toMatchObject({ ok: true, value: { complete: false } });
   });
 
   it('reads one or two pages more when that makes the answer whole', async () => {

@@ -60,8 +60,9 @@ function dishCard(dish: Dish, numbers: DishNumbers, where: string): Card {
 async function dishPage(dish: Dish | undefined): Promise<Card | null> {
   if (!dish) return null;
   const live = await countryNumbers(dish);
-  // The last taxonomy build has the country's numbers too: they stand in for a failed read.
-  return dishCard(dish, live.places > 0 ? live : { places: dish.vendors, from: dish.min, median: dish.median }, 'en Uruguay');
+  // The last taxonomy build has the country's numbers too: they stand in for a failed read, also when some own menus answered.
+  const partial = live.places === 0 || (live.atLeast && dish.vendors >= live.places);
+  return dishCard(dish, !partial ? live : { places: dish.vendors, from: dish.min, median: dish.median }, 'en Uruguay');
 }
 
 async function dishInZone(slug: string, zona: string): Promise<Card | null> {

@@ -41,7 +41,25 @@ describe("a dish's page in a city", () => {
     const html = page(false);
     expect(html).not.toContain('Mediana</dt>');
     expect(html).toContain('Lugares, al menos</dt>');
-    expect(html).toContain('hay más en el buscador');
+    expect(html).toContain('puede haber más en el buscador');
+  });
+
+  it('explains a total that counts the variants, without calling them dearer', () => {
+    const base = getDish(allDishPages().find((entry) => entry.variants > 0 && entry.vendors > 20 && !entry.curated)!.slug)!;
+    const html = renderToStaticMarkup(
+      createElement(DishView, {
+        dish: base,
+        scope: 'en Uruguay',
+        path: `/plato/${base.slug}`,
+        crumbs: [],
+        offers: { ok: true, value: { hits, summary, complete: true } },
+        rows: offerRows(hits),
+        searchHref: '/buscar',
+        inCountry: true,
+      }),
+    );
+    expect(html).toContain('el total cuenta también los que venden una variante');
+    expect(html).not.toContain('empezando por los más baratos');
   });
 
   it("asks for the main photo at the size it is shown, before the page's other images", () => {

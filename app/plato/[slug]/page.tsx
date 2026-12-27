@@ -44,9 +44,9 @@ export default async function DishPage({ params }: { params: Params }) {
   const [offers, rows, byCity, barrios] = await Promise.all([dishOffers(dish, location), dishRows(dish, location), dishByCity(dish), local ? montevideoBarrios() : []]);
   keepLastGood(offers);
   const path = `/plato/${dish.slug}`;
-  const cities = byCity.ok ? byCity.value : [];
+  const cities = byCity.ok ? byCity.value.groups : [];
   // The count of each city would be of the places read only: often the cheap end.
-  const cut = !local && offers.ok && missesPlaces(dish, offers.value);
+  const cut = byCity.ok && (!byCity.value.complete || (!local && offers.ok && missesPlaces(dish, offers.value)));
 
   return (
     <DishView
