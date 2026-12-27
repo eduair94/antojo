@@ -54,7 +54,7 @@ export function OfferList({ hits, own, caption, startRank = 1, highlightFirst = 
     if (!hit.product.image) continue;
     photoIndex.set(`${hit.vendor.id}-${hit.product.id}`, photos.length);
     photos.push({
-      src: thumbnail(hit.product.image, 600),
+      src: hit.product.image,
       alt: `${hit.product.name}, foto publicada por ${hit.vendor.name ?? 'el local'}`,
       title: hit.product.name,
       detail: [hit.vendor.name, price(hit.product.price), seen(hit.product.observedAt)].filter(Boolean).join(' · '),

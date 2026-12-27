@@ -7,11 +7,12 @@ import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from '@/com
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { track } from '@/lib/analytics';
+import { thumbnail } from '@/lib/format';
 import { useOverlayBack } from '@/lib/use-overlay-back';
 import { cn } from '@/lib/utils';
 
 export interface GalleryPhoto {
-  /** Full-size image URL. */
+  /** The image as published; each viewer asks for the size it shows (`thumbnail`). */
   src: string;
   alt: string;
   /** Main caption line (the product). */
@@ -154,10 +155,16 @@ function Lightbox({ photos, label, context, start, onClose }: { photos: GalleryP
             <CarouselContent className="ml-0 h-full">
               {photos.map((item, itemIndex) => (
                 <CarouselItem key={`${item.src}-${itemIndex}`} className="flex h-full items-center justify-center pl-0" aria-label={`Foto ${itemIndex + 1} de ${photos.length}`}>
-                  {/* Restaurant photos come from the menus' CDN or the restaurant's own site as-is (no optimization quota spent); no referrer, as the crawler checked them. */}
+                  {/* 1200 px, sharp on any phone: the files restaurants upload weigh three times that or more. No referrer, as the crawler checked them. */}
                   {isNear(itemIndex, current, photos.length) ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={item.src} alt={item.alt} referrerPolicy="no-referrer" className="max-h-full max-w-full object-contain select-none" draggable={false} />
+                    <img
+                      src={thumbnail(item.src, 600)}
+                      alt={item.alt}
+                      referrerPolicy="no-referrer"
+                      className="max-h-full max-w-full object-contain select-none"
+                      draggable={false}
+                    />
                   ) : null}
                 </CarouselItem>
               ))}

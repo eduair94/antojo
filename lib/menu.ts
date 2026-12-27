@@ -1,7 +1,7 @@
 import type { MenuItem, MenuSection } from '@/components/vendor/menu-browser';
 import type { GalleryPhoto } from '@/components/gallery/photo-gallery';
 import { dishPath } from '@/lib/dish-path';
-import { amount, count, thumbnail } from '@/lib/format';
+import { amount, count } from '@/lib/format';
 import { hasPage, placesOf, type DishEntry } from '@/lib/taxonomy/schema';
 import { normalize } from '@/lib/text';
 
@@ -80,7 +80,7 @@ export function menuGallery(sections: readonly MenuSection[], placeName: string)
       if (!item.image) continue;
       photoIndex.set(item.id, photos.length);
       photos.push({
-        src: thumbnail(item.image, 600),
+        src: item.image,
         alt: `${item.name} en ${placeName}`,
         title: item.name,
         detail: shownPrice(item),
