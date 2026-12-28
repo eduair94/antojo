@@ -231542,6 +231542,20 @@
    "queso"
   ]
  },
+ "2e5e1b3c-37b8-4871-91a8-4bcffb89abee": {
+  "kind": "foto",
+  "matches": true,
+  "seen": "porción de tarta con tomate",
+  "appeal": 3,
+  "serving": "plato",
+  "portion": "individual",
+  "pieces": null,
+  "ingredients": [
+   "tomate",
+   "masa",
+   "queso"
+  ]
+ },
  "2e61c46c-67d1-4f99-96f0-7fe74d12e0ba": {
   "kind": "foto",
   "matches": true,
@@ -1186918,6 +1186932,19 @@
   "portion": "individual",
   "pieces": null,
   "ingredients": []
+ },
+ "f1f6b0be-ea78-4a61-87b1-4e6f02117c2e": {
+  "kind": "foto",
+  "matches": true,
+  "seen": "café latte con arte en espuma",
+  "appeal": 4,
+  "serving": "plato",
+  "portion": "individual",
+  "pieces": null,
+  "ingredients": [
+   "café",
+   "leche espumada"
+  ]
  },
  "f1f7a129-afe3-4612-ae06-fe979bff6136": {
   "kind": "generica",
