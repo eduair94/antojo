@@ -8,9 +8,15 @@ rules_version = '2';
 // Tested: npm run test:rules (tests/firestore-rules.test.ts, against the emulator)
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Google and the email's link both prove the address. An anonymous account does not, nor
+    // one made with a password on somebody else's email through Firebase's API: its owner
+    // would get that same account when they sign in by link.
+    function proven() {
+      return request.auth != null && request.auth.token.get('email_verified', false) == true;
+    }
     // One document per person that only they read and write: a list and the date it changed.
     function mine(uid) {
-      return request.auth != null && request.auth.uid == uid;
+      return proven() && request.auth.uid == uid;
     }
     function isList(max) {
       let data = request.resource.data;
@@ -82,8 +88,7 @@ service cloud.firestore {
         let data = request.resource.data;
         return data.keys().hasOnly(['slot', 'key', 'author', 'title', 'intro', 'entries', 'updatedAt'])
           && ownsSlot(data.slot)
-          // Google and the email's link both prove the address; an anonymous or password account does not.
-          && request.auth.token.get('email_verified', false) == true
+          && proven()
           && data.key is string && data.key.matches('^[a-z0-9]{10}$')
           && text(data.author, 40)
           && text(data.title, 80) && data.title.size() > 0

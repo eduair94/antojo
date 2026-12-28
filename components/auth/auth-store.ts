@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 import { addressStore } from '@/components/address/address-store';
-import { startSavedLists, unsavedLists, clearSavedLists, type SavedLists } from '@/components/saved/saved-lists';
+import { clearSavedLists, clearSyncedLists, startSavedLists, unsavedLists, type SavedLists } from '@/components/saved/saved-lists';
 import { EMPTY_BOOK, parseBook, resolveSync, toStored, type AddressBook } from '@/lib/addresses';
 import { track } from '@/lib/analytics';
 import { LINK_KEY, signInProblem, signInUrl } from '@/lib/sign-in';
@@ -139,6 +139,8 @@ async function start(): Promise<FirebaseServices> {
     stopSyncing();
     if (!firebaseUser) {
       storage()?.removeItem(SESSION_KEY);
+      // Signed out from another tab, maybe one opened before the site had all these lists: they are the account's.
+      if (state.status === 'signed-in') clearSyncedLists();
       // Not over a sign-in in progress, nor over "we sent you a link" or an error.
       if (state.status === 'unknown' || state.status === 'signed-in') setState({ status: 'signed-out' });
       return;

@@ -2,7 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSavedStore } from '@/components/saved/saved-store';
 import { parseItems, parsePending, putItem, type SavedItem } from '@/lib/saved-list';
 
-const toItem = (row: unknown) => row as SavedItem;
+type Row = SavedItem & { title?: string };
+/** Reading cleans the text, as every list does. */
+const toItem = (row: unknown): Row => {
+  const { title, ...rest } = row as Row;
+  return title === undefined ? rest : { ...rest, title: title.trim() };
+};
 const parse = (value: unknown) => {
   const raw = (value ?? {}) as { items?: unknown; pending?: unknown };
   return { items: parseItems(raw.items, toItem, 10), pending: parsePending(raw.pending) };
@@ -13,10 +18,12 @@ const ids = (store: ReturnType<typeof tab>) => store.get().items.map(({ id }) =>
 
 describe('a saved list open in two tabs', () => {
   let disk: Map<string, string>;
+  let heard: ((event: object) => void)[];
   beforeEach(() => {
     disk = new Map();
     vi.stubGlobal('localStorage', { getItem: (key: string) => disk.get(key) ?? null, setItem: (key: string, value: string) => void disk.set(key, value) });
-    vi.stubGlobal('window', { addEventListener: () => {}, removeEventListener: () => {} });
+    heard = [];
+    vi.stubGlobal('window', { addEventListener: (_: string, listener: (event: object) => void) => void heard.push(listener), removeEventListener: () => {} });
   });
   afterEach(() => vi.unstubAllGlobals());
 
@@ -31,6 +38,27 @@ describe('a saved list open in two tabs', () => {
     a.subscribe(() => {});
     a.set(putItem(a.get(), { id: 'de-a', savedAt: 3 }, 10));
     expect(ids(tab())).toEqual(['de-a', 'de-b']);
+  });
+
+  it('leaves what is being typed as it is when the other tab writes the same back, cleaned', () => {
+    const editor = tab();
+    editor.subscribe(() => {});
+    editor.set(putItem(editor.get(), { id: 'x', savedAt: 5, title: 'Mis ' } as Row, 10));
+    disk.set('lista', JSON.stringify({ items: [{ id: 'x', savedAt: 5, title: 'Mis' }], pending: [] }));
+    heard[0]({ key: 'lista' });
+    expect(editor.get()).toEqual({ items: [{ id: 'x', savedAt: 5, title: 'Mis ' }], pending: [] });
+    // Typed on while the other tab was writing what it knew: that goes back to it.
+    editor.set(putItem(editor.get(), { id: 'x', savedAt: 6, title: 'Mis pi' } as Row, 10));
+    disk.set('lista', JSON.stringify({ items: [{ id: 'x', savedAt: 5, title: 'Mis' }], pending: [] }));
+    heard[0]({ key: 'lista' });
+    expect(JSON.parse(disk.get('lista')!)).toEqual({ items: [{ id: 'x', savedAt: 6, title: 'Mis pi' }], pending: ['x'] });
+    // A real change of the other tab is taken, and so is its clearing the list (signing out).
+    disk.set('lista', JSON.stringify({ items: [{ id: 'x', savedAt: 7, title: 'Otras' }], pending: ['x'] }));
+    heard[0]({ key: 'lista' });
+    expect(editor.get().items).toEqual([{ id: 'x', savedAt: 7, title: 'Otras' }]);
+    disk.set('lista', JSON.stringify({ items: [], pending: [] }));
+    heard[0]({ key: 'lista' });
+    expect(editor.get()).toEqual({ items: [], pending: [] });
   });
 
   it('answers the same object while nothing changed', () => {
