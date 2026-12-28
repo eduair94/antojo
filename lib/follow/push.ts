@@ -16,7 +16,7 @@ export interface VapidKeys {
   privateKey: string;
 }
 
-/** `gone`: the browser took the permission away or no longer exists. `later`: nobody took it. */
+/** `gone`: the browser took the permission away or no longer exists. `later`: nobody took it, for sure. `refused`: it did not leave, or nobody knows. */
 export type PushOutcome = 'sent' | 'gone' | 'later' | 'refused';
 
 export const newVapidKeys = (): VapidKeys => generateVAPIDKeys();
@@ -39,6 +39,10 @@ export function parseDevice(value: unknown): Device | null {
 /** fetch works out the length by itself. */
 const headersOf = (headers: Record<string, unknown>) =>
   Object.fromEntries(Object.entries(headers).flatMap(([name, value]) => (name === 'Content-Length' ? [] : [[name, String(value)]])));
+
+/** The connection was never made: the only failures without an answer that prove the notice was not taken. */
+const NOT_CONNECTED = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'EHOSTUNREACH', 'ENETUNREACH', 'UND_ERR_CONNECT_TIMEOUT']);
+const neverConnected = (error: unknown): boolean => error instanceof Error && NOT_CONNECTED.has((error.cause as { code?: string } | undefined)?.code ?? '');
 
 /** A notice nobody received in a day is old news: the push service drops it. */
 const TTL_SECONDS = 86_400;
@@ -69,9 +73,10 @@ export function pushSender(keys: VapidKeys, send: typeof fetch = fetch): (device
       });
       if (response.ok) return 'sent';
       if (response.status === 404 || response.status === 410) return 'gone';
-      return response.status === 429 || response.status >= 500 ? 'later' : 'refused';
-    } catch {
-      return 'later';
+      // A gateway that lost the answer (502, 504) may have passed the notice on.
+      return [429, 500, 503].includes(response.status) ? 'later' : 'refused';
+    } catch (error) {
+      return neverConnected(error) ? 'later' : 'refused';
     }
   };
 }

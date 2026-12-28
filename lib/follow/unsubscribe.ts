@@ -5,8 +5,8 @@ import { MAIL_COLORS } from './digest';
 import { FOLLOWS_PATH } from './ids';
 
 /**
- * The unsubscribe link of every email: a random reference of the person,
- * signed, so it works without signing in and nobody can make one for somebody
+ * The unsubscribe link of every email: a reference of the person that is always
+ * the same and only we can make (lib/follow/store.ts), signed, so it works without signing in and nobody can make one for somebody
  * else. It says nothing about who it is, and it does not expire: an old email
  * must still be able to stop them. Mail programs POST to it (RFC 8058); opened
  * in a browser it shows a button, because scanners open every link of an email.

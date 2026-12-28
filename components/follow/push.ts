@@ -57,9 +57,8 @@ export async function turnOnPush(serverKey: string): Promise<Answer> {
 export async function turnOffPush(): Promise<Answer | null> {
   const known = await subscription().catch(() => null);
   if (!known) return null;
-  const answer = await removeBrowser(known.endpoint);
-  // Also when our server did not hear: the push service answers that it is gone and the server forgets it.
-  await known.unsubscribe().catch(() => false);
+  // The browser first, without waiting for our server: it may not hear, and then the push service tells it that this one is gone.
+  const [answer] = await Promise.all([removeBrowser(known.endpoint), known.unsubscribe().catch(() => false)]);
   return answer;
 }
 

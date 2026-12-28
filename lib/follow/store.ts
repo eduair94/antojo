@@ -1,5 +1,5 @@
 import 'server-only';
-import { randomBytes } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import { chmodSync, mkdirSync } from 'node:fs';
 import { readdir, rename, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -20,7 +20,8 @@ import { MAX_DEVICES, MAX_FOLLOWS, type FollowKind } from './subject';
  *   by email and by push. A notice moves them BEFORE it is sent (`claim`), so a
  *   process that dies halfway never sends the same news twice.
  * - Personal data is the account id, its verified email and its browsers' push
- *   addresses. They go when the person stops following the last thing.
+ *   addresses. They go at once when the person stops following everything, and
+ *   with the next day's housekeeping when they took out the last thing by hand.
  *
  * Every release may open the file: change the tables only by adding to them.
  * `subjects` keeps its rowid: its rows hold a few KB of memory, and without one
@@ -204,7 +205,7 @@ export class FollowStore {
     );
     const news = new Map<string, FollowEntry['news']>();
     for (const row of this.all<{ subject: string; at: number; body: string }>(
-      'SELECT n.subject, n.at, n.body FROM follows f JOIN news n ON n.subject = f.subject WHERE f.uid = ? AND n.at > f.created ORDER BY n.n DESC',
+      'SELECT n.subject, n.at, n.body FROM follows f JOIN news n ON n.subject = f.subject WHERE f.uid = ? AND n.found > f.created ORDER BY n.n DESC',
       uid,
     )) {
       news.set(row.subject, [...(news.get(row.subject) ?? []), { at: row.at, news: JSON.parse(row.body) as News }]);
@@ -217,25 +218,28 @@ export class FollowStore {
     };
   }
 
+  /** Names an account in its unsubscribe links: always the same one, so the link of an old email works also after leaving and coming back. */
+  private refOf(uid: string): string {
+    const key = this.setting('ref', () => randomBytes(32).toString('base64url'));
+    return createHmac('sha256', key).update(uid).digest().subarray(0, 16).toString('base64url');
+  }
+
   /** Follows something. `instead`: what it takes the place of (the same dish in another city). */
   follow(uid: string, email: string | null, subject: { id: string; name: string; href: string }, now: number, instead?: string): FollowOutcome {
     return this.transaction(() => {
-      this.run(
-        'INSERT INTO people (uid, ref, email, created) VALUES (?, ?, ?, ?) ON CONFLICT (uid) DO UPDATE SET email = excluded.email',
-        uid,
-        randomBytes(16).toString('base64url'),
-        email,
-        now,
-      );
-      if (instead && instead !== subject.id) this.drop(uid, instead);
-      if (this.one('SELECT 1 FROM follows WHERE uid = ? AND subject = ?', uid, subject.id)) return 'ok';
-      const total = this.one<{ total: number }>('SELECT count(*) AS total FROM follows WHERE uid = ?', uid)!.total;
-      const known = this.one('SELECT 1 FROM subjects WHERE id = ?', subject.id);
-      const outcome = total >= MAX_FOLLOWS ? 'full' : !known && this.subjects() >= MAX_SUBJECTS ? 'busy' : 'ok';
-      if (outcome !== 'ok') {
-        this.forgetIfEmpty(uid);
-        return outcome;
+      const follows = (id: string) => Boolean(this.one('SELECT 1 FROM follows WHERE uid = ? AND subject = ?', uid, id));
+      const leaves = instead && instead !== subject.id && follows(instead) ? instead : null;
+      if (follows(subject.id)) {
+        if (leaves) this.drop(uid, leaves);
+        return 'ok';
       }
+      // Refused before anything changes: what it takes the place of stays followed.
+      const freed = leaves ? 1 : 0;
+      const known = this.one('SELECT 1 FROM subjects WHERE id = ?', subject.id);
+      if (this.one<{ total: number }>('SELECT count(*) AS total FROM follows WHERE uid = ?', uid)!.total - freed >= MAX_FOLLOWS) return 'full';
+      if (!known && this.subjects() - freed >= MAX_SUBJECTS) return 'busy';
+      this.run('INSERT INTO people (uid, ref, email, created) VALUES (?, ?, ?, ?) ON CONFLICT (uid) DO UPDATE SET email = excluded.email', uid, this.refOf(uid), email, now);
+      if (leaves) this.drop(uid, leaves);
       this.run(
         'INSERT INTO subjects (id, name, href) VALUES (?, ?, ?) ON CONFLICT (id) DO UPDATE SET name = excluded.name, href = excluded.href, gone = 0',
         subject.id,
@@ -248,11 +252,9 @@ export class FollowStore {
     });
   }
 
+  /** The person stays until the next housekeeping, also with nothing followed: "Deshacer" brings back how they wanted to be told, and one notice a day stays one. */
   unfollow(uid: string, id: string): void {
-    this.transaction(() => {
-      this.drop(uid, id);
-      this.forgetIfEmpty(uid);
-    });
+    this.transaction(() => this.drop(uid, id));
   }
 
   private drop(uid: string, id: string): void {
@@ -261,17 +263,12 @@ export class FollowStore {
     this.run('DELETE FROM subjects WHERE id = ? AND NOT EXISTS (SELECT 1 FROM follows WHERE subject = ?)', id, id);
   }
 
-  /** An account that follows nothing leaves nothing here: its email and browsers go too. */
-  private forgetIfEmpty(uid: string): void {
-    this.run('DELETE FROM people WHERE uid = ? AND NOT EXISTS (SELECT 1 FROM follows WHERE uid = ?)', uid, uid);
-  }
-
-  /** Everything about an account. */
+  /** Everything about an account, now: what it follows, its email, its browsers. */
   forget(uid: string): void {
     this.transaction(() => {
       const followed = this.all<{ subject: string }>('SELECT subject FROM follows WHERE uid = ?', uid);
       for (const { subject } of followed) this.drop(uid, subject);
-      this.forgetIfEmpty(uid);
+      this.run('DELETE FROM people WHERE uid = ?', uid);
     });
   }
 
@@ -298,11 +295,11 @@ export class FollowStore {
   /** A browser that gets push notices; the oldest leaves when there are too many. False for an account that follows nothing. */
   addDevice(uid: string, device: Device, now: number): boolean {
     return this.transaction(() => {
-      if (!this.person(uid)) return false;
+      if (!this.one('SELECT 1 FROM follows WHERE uid = ?', uid)) return false;
       const first = !this.one('SELECT 1 FROM devices WHERE uid = ?', uid);
       // A browser is one person's: signing in with another account takes it over.
       this.run(
-        'INSERT INTO devices (endpoint, uid, p256dh, auth, created) VALUES (?, ?, ?, ?, ?) ON CONFLICT (endpoint) DO UPDATE SET uid = excluded.uid, p256dh = excluded.p256dh, auth = excluded.auth',
+        'INSERT INTO devices (endpoint, uid, p256dh, auth, created) VALUES (?, ?, ?, ?, ?) ON CONFLICT (endpoint) DO UPDATE SET uid = excluded.uid, p256dh = excluded.p256dh, auth = excluded.auth, created = excluded.created',
         device.endpoint,
         uid,
         device.p256dh,
@@ -364,7 +361,7 @@ export class FollowStore {
     const reachable = channel === 'mail' ? 'p.mail = 1 AND p.email IS NOT NULL' : 'EXISTS (SELECT 1 FROM devices d WHERE d.uid = p.uid)';
     return this.all<{ uid: string }>(
       `SELECT p.uid FROM people p WHERE p.paused = 0 AND ${reachable}
-       AND EXISTS (SELECT 1 FROM follows f JOIN news n ON n.subject = f.subject AND n.n > f.${MARK[channel]} WHERE f.uid = p.uid AND n.at > f.created AND n.found >= ?)
+       AND EXISTS (SELECT 1 FROM follows f JOIN news n ON n.subject = f.subject AND n.n > f.${MARK[channel]} WHERE f.uid = p.uid AND n.found >= ?)
        AND NOT EXISTS (SELECT 1 FROM notices t WHERE t.uid = p.uid AND t.day = ? AND t.channel = ? AND NOT (t.status = 'retry' AND t.tries < ? AND t.next_try <= ?))
        LIMIT ?`,
       now - NEWS_SENT_DAYS * DAY_MS,
@@ -386,7 +383,7 @@ export class FollowStore {
       if (channel === 'push' && devices.length === 0) return null;
       const rows = this.all<{ id: string; name: string; href: string; n: number; body: string }>(
         `SELECT s.id, s.name, s.href, n.n, n.body FROM follows f JOIN subjects s ON s.id = f.subject JOIN news n ON n.subject = f.subject AND n.n > f.${mark}
-         WHERE f.uid = ? AND n.at > f.created AND n.found >= ? ORDER BY n.n`,
+         WHERE f.uid = ? AND n.found >= ? ORDER BY n.n`,
         uid,
         now - NEWS_SENT_DAYS * DAY_MS,
       );
@@ -457,12 +454,13 @@ export class FollowStore {
     this.run('DELETE FROM lease WHERE name = ? AND holder = ?', name, holder);
   }
 
-  /** Once a day: old news and notices go, and a copy of the file is made. */
+  /** Once a day: old news and notices go, with the accounts that follow nothing any more, and a copy of the file is made. */
   async housekeep(today: number, now: number): Promise<void> {
     const done = this.one<{ value: string }>('SELECT value FROM meta WHERE key = ?', 'housekept');
     if (done && Number(done.value) >= today) return;
     this.run('DELETE FROM news WHERE found < ?', now - NEWS_KEPT_DAYS * DAY_MS);
     this.run('DELETE FROM notices WHERE day < ?', today - NEWS_KEPT_DAYS);
+    this.run('DELETE FROM people WHERE NOT EXISTS (SELECT 1 FROM follows f WHERE f.uid = people.uid)');
     await this.backup(new Date(now).toISOString().slice(0, 10));
     this.run('INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value', 'housekept', String(today));
   }

@@ -1,5 +1,5 @@
 import 'server-only';
-import { CatalogError, fullMenu, place as readPlace, searchPlaceProducts, searchProducts, type PlaceDetail, type Product, type ProductHit } from '../catalog';
+import { CatalogError, catalogNow, fullMenu, place as readPlace, searchPlaceProducts, searchProducts, type PlaceDetail, type Product, type ProductHit } from '../catalog';
 import { NATIONWIDE, cartaIsDish, dishSellers, onlyPriced, searchSpellings, type Result } from '../data';
 import { getDish, getDrink, movedDishPath, type Dish } from '../dish';
 import { dishPath } from '../dish-path';
@@ -254,11 +254,13 @@ export const catalogReader: FollowReader = {
   async read(id, memory, today) {
     const subject = parseSubject(id);
     if (!subject) return null;
+    // The starting point is what the page showed, stored answers included; from then on, what the catalog says today.
+    const look = memory === null ? <T>(work: () => Promise<T>) => work() : catalogNow;
     if (subject.kind === 'lugar') {
-      const menu = await readMenu(subject);
+      const menu = await look(() => readMenu(subject));
       return menu && inMs(compareMenu(memory as MenuMemory | null, menu, today));
     }
-    const sellers = await (subject.kind === 'plato' ? readDish(subject) : readSearch(subject));
+    const sellers = await look(() => (subject.kind === 'plato' ? readDish(subject) : readSearch(subject)));
     return sellers && inMs(compareSellers(memory as SellersMemory | null, sellers, today));
   },
   // Until the places' own menus are read, a dish looks dearer than it is, and the day after it would look like a drop.

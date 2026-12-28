@@ -10,9 +10,9 @@ import type { FollowKind } from '@/lib/follow/subject';
 import { noteVisit } from '@/lib/follow/visits';
 import { cn } from '@/lib/utils';
 import { FollowButton } from './follow-button';
-import { readVisits, restOffers, writeVisits } from './follow-notice-bus';
 import { followKind } from './use-follow';
 import { useFollowing } from './follow-store';
+import { readVisits, restOffers, writeVisits } from './visit-store';
 
 /** What following each thing gives, next to its button. */
 const GIVES: Record<FollowKind, string> = {

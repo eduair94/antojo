@@ -57,6 +57,16 @@ describe('a catalog read with an answer on disk', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it.each([1, 19])('asks the catalog for the job of the notices, whatever is on disk (%i h old)', async (hours) => {
+    await store(() => catalog.vendor('1'), branch('Bar Uno'), hours);
+    fetchMock.mockImplementationOnce(() => new Promise((resolve) => setTimeout(() => resolve(ok(branch('Bar Dos'))), 100)));
+    await expect(catalog.catalogNow(() => catalog.vendor('1'))).resolves.toEqual(branch('Bar Dos'));
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({ cache: 'no-store' });
+    // A failure is a failure there, not yesterday's answer.
+    fetchMock.mockResolvedValueOnce(new Response('{}', { status: 500 }));
+    await expect(catalog.catalogNow(() => catalog.vendor('1'))).rejects.toThrow('500');
+  });
+
   it.each([5, 48])('asks the catalog when the stored file cannot be read (%i h old)', async (hours) => {
     await store(() => catalog.vendor('1'), branch('Bar Uno'), hours);
     const [name] = await files();

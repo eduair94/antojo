@@ -1,4 +1,5 @@
 import 'server-only';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { REWRITE_AFTER_MS, sharedAnswerStore, storable } from './answer-store';
 import { BUILD_REQUESTS_PER_WORKER } from './build-load';
 import { http1Dispatcher, type Dispatcher } from './http1';
@@ -405,6 +406,18 @@ const MAX_IN_FLIGHT = BUILDING ? BUILD_REQUESTS_PER_WORKER : 16;
 /** A request that hangs gives its slot back after this long (and is not sent again). */
 const TIMEOUT_MS = BUILDING ? 60_000 : 15_000;
 const inFlight = limitConcurrency(MAX_IN_FLIGHT);
+/** What nobody is waiting for takes at most these of the slots, so pages always have the rest. */
+const BACKGROUND_IN_FLIGHT = 6;
+const inBackground = limitConcurrency(BACKGROUND_IN_FLIGHT);
+const background = new AsyncLocalStorage<true>();
+
+/**
+ * Runs work of a job, not of a page: its catalog reads ask the catalog and wait
+ * for today's answer, never a stored one, and leave most of the slots to the
+ * visitors. A read that fails, fails. What they bring is stored, so the pages
+ * that show the same find it fresh.
+ */
+export const catalogNow = <T>(work: () => Promise<T>): Promise<T> => background.run(true, work);
 
 function retryable(status: number): boolean {
   return status === 429 || status === 502 || status === 503 || status === 504;
@@ -438,17 +451,19 @@ function send(url: URL, key: string): Promise<{ response: Response; body: unknow
     dispatcher = http1Dispatcher();
     if (!dispatcher) console.warn('[catalog] no HTTP/1.1 agent on this Node; using fetch defaults');
   }
-  return inFlight(async () => {
+  const job = background.getStore() === true;
+  const ask = async () => {
     const response = await fetch(url, {
       headers: { 'X-API-Key': key, Accept: 'application/json' },
-      next: { revalidate: REVALIDATE_SECONDS, tags: ['catalog'] },
+      ...(job ? { cache: 'no-store' } : { next: { revalidate: REVALIDATE_SECONDS, tags: ['catalog'] } }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
       // Node's fetch option; Next's fetch passes it through untouched.
       ...(dispatcher ? { dispatcher } : {}),
     } as RequestInit);
     const body: unknown = response.ok ? await response.json() : await response.json().catch(() => null);
     return { response, body };
-  });
+  };
+  return job ? inBackground(() => inFlight(ask)) : inFlight(ask);
 }
 
 /** The catalog is down or too slow, as opposed to an answer it gave on purpose (400, 404). */
@@ -492,8 +507,8 @@ async function get<T>(path: string, params: Params = {}, { publicPoint = false }
   const { base, key } = config();
   const url = urlOf(path, params, base);
   const store = publicPoint || storable(url) ? sharedAnswerStore() : null;
-  // A build waits for today's answers: its pages are the first ones everybody sees.
-  const age = BUILDING ? null : ((await store?.age(url.href)) ?? null);
+  // A build waits for today's answers: its pages are the first ones everybody sees. So does a job (`catalogNow`).
+  const age = BUILDING || background.getStore() ? null : ((await store?.age(url.href)) ?? null);
   const recent = age !== null && age <= RECENT_MS;
   // Requests are already queueing: one more to refresh an answer would only hold back the pages that have none.
   const enough = age !== null && (age < REWRITE_AFTER_MS || inFlight.waiting() > (recent ? 0 : MAX_REFRESH_QUEUE - 1));
@@ -511,7 +526,8 @@ async function get<T>(path: string, params: Params = {}, { publicPoint = false }
   const outcome = age === null ? await asked : await within(patient ? OLD_WAIT_MS : RECENT_WAIT_MS, asked, null);
   if (patient && !outcome) slowUntil = Date.now() + SLOW_FOR_MS;
   if (outcome && 'body' in outcome) return outcome.body;
-  if (outcome && !unavailable(outcome.error)) throw outcome.error;
+  // A job compares today with yesterday: an older answer in place of a failure would be a wrong one.
+  if (outcome && (background.getStore() || !unavailable(outcome.error))) throw outcome.error;
   const last = await store?.recall<T>(url.href);
   if (!last) {
     const final = outcome ?? (await asked);

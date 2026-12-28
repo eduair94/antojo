@@ -21,7 +21,7 @@ function decoded(header: string): string {
   );
 }
 
-/** A mail server that keeps what it is given, for tests: nothing leaves this machine. `answers` says what it replies to a command, by its first word. */
+/** A mail server that keeps what it is given, for tests: nothing leaves this machine. `answers` says what it replies to a command, by its first word; 'cut' hangs up instead. */
 export async function fakeSmtp(): Promise<{ port: number; mails: ReceivedMail[]; answers: Map<string, string>; close: () => Promise<void> }> {
   const mails: ReceivedMail[] = [];
   const answers = new Map<string, string>();
@@ -32,7 +32,7 @@ export async function fakeSmtp(): Promise<{ port: number; mails: ReceivedMail[];
     let to: string[] = [];
     let data: string | null = null;
     let pending = '';
-    const say = (line: string) => socket.write(`${line}\r\n`);
+    const say = (line: string) => (line === 'cut' ? socket.destroy() : socket.write(`${line}\r\n`));
     say('220 fake');
     socket.on('data', (chunk) => {
       pending += chunk.toString('utf8');

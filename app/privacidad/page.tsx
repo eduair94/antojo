@@ -67,7 +67,8 @@ export default function PrivacyPage() {
             <Link href={FOLLOWS_PATH} className={LINK}>
               tus avisos
             </Link>{' '}
-            podés pausarlos, apagarlos o dejar de seguir todo: ahí borramos tu correo y tus dispositivos en el momento, y de las copias de seguridad en siete días.
+            podés pausarlos, apagarlos o dejar de seguir todo: ahí borramos tu correo y tus dispositivos en el momento (al día siguiente, si sacaste las cosas de a una), y de las
+            copias de seguridad en siete días.
           </p>
         </section>
 

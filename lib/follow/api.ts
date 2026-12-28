@@ -30,9 +30,16 @@ export interface FollowLimits {
   perPerson: RateWindow;
   /** New follows: each one may cost a reading of the catalog. */
   newADay: RateWindow;
+  /** The same for one address, whatever accounts it makes. */
+  newADayPerIp: RateWindow;
 }
 
-export const newFollowLimits = (): FollowLimits => ({ perIp: new RateWindow(120, 60_000), perPerson: new RateWindow(60, 60_000), newADay: new RateWindow(100, 86_400_000) });
+export const newFollowLimits = (): FollowLimits => ({
+  perIp: new RateWindow(120, 60_000),
+  perPerson: new RateWindow(60, 60_000),
+  newADay: new RateWindow(100, 86_400_000),
+  newADayPerIp: new RateWindow(500, 86_400_000),
+});
 
 /** The counters of this process: every route takes from the same ones. */
 export const followLimits = newFollowLimits();
@@ -93,7 +100,7 @@ export async function handleFollows(request: Request, api: FollowApi): Promise<R
     case 'GET':
       break;
     case 'POST': {
-      const refused = await follow(service, caller, body, api, now());
+      const refused = await follow(service, caller, body, api, now(), clientIp(request.headers));
       if (refused) return refused;
       break;
     }
@@ -114,10 +121,12 @@ export async function handleFollows(request: Request, api: FollowApi): Promise<R
   return json(view(service, caller));
 }
 
-async function follow({ store, reader }: FollowService, caller: Caller, body: Body, { limits, defer }: FollowApi, at: number): Promise<Response | null> {
+async function follow({ store, reader }: FollowService, caller: Caller, body: Body, { limits, defer }: FollowApi, at: number, ip: string): Promise<Response | null> {
   const subject = parseSubject(body.id);
   if (!subject) return problem('Eso no se puede seguir.', 400);
-  if (!limits.newADay.take(caller.uid, at)) return problem('Hoy ya sumaste muchas cosas. Seguí mañana.', 429, { 'Retry-After': '3600' });
+  // An account without a proved mailbox costs nothing to make, and the things followed by everybody together have a limit.
+  if (!caller.email) return problem('Para seguir algo, ingresá con Google o con el enlace que te mandamos por correo.', 403);
+  if (!limits.newADay.take(caller.uid, at) || !limits.newADayPerIp.take(ip, at)) return problem('Hoy ya sumaste muchas cosas. Seguí mañana.', 429, { 'Retry-After': '3600' });
   let named;
   try {
     named = await reader.resolve(subject.id);

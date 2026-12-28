@@ -1,5 +1,5 @@
 import 'server-only';
-import type { SendMailOptions } from 'nodemailer';
+import type { SendMailOptions, Transporter } from 'nodemailer';
 
 /**
  * Mail through the box's own relay: box13's 127.0.0.1:2525 is a tunnel to
@@ -23,9 +23,9 @@ export function relayFromEnv(env: Record<string, string | undefined>): Relay | n
   return null;
 }
 
-export async function sendThroughRelay({ host, port }: Relay, message: SendMailOptions): Promise<void> {
+async function transportTo({ host, port }: Relay): Promise<Transporter> {
   const { createTransport } = await import('nodemailer');
-  const transport = createTransport({
+  return createTransport({
     host,
     port,
     secure: false,
@@ -35,5 +35,13 @@ export async function sendThroughRelay({ host, port }: Relay, message: SendMailO
     greetingTimeout: 10_000,
     socketTimeout: 20_000,
   });
-  await transport.sendMail(message);
+}
+
+export async function sendThroughRelay(relay: Relay, message: SendMailOptions): Promise<void> {
+  await (await transportTo(relay)).sendMail(message);
+}
+
+/** Greets the relay and leaves; throws when it is not there. */
+export async function greetRelay(relay: Relay): Promise<void> {
+  await (await transportTo(relay)).verify();
 }

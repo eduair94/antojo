@@ -70,7 +70,7 @@ export function NoticeSettings({ book }: { book: FollowBookView }) {
   };
 
   if (empty) {
-    // With nothing followed there is nothing to be told, and our server holds nothing of the account.
+    // With nothing followed there is nothing to be told.
     return said ? (
       <p role="status" className="text-sm text-muted-foreground">
         {said.text}
@@ -87,11 +87,7 @@ export function NoticeSettings({ book }: { book: FollowBookView }) {
           ) : (
             <p className="py-2 text-sm">Tu cuenta no tiene un correo confirmado: los avisos llegan sólo como notificación.</p>
           )}
-          {book.email ? (
-            <p className="pb-1 text-sm break-words text-muted-foreground" data-clarity-mask="true">
-              {book.email}
-            </p>
-          ) : null}
+          {book.email ? <p className="pb-1 text-sm break-words text-muted-foreground">{book.email}</p> : null}
         </div>
         <div className="py-2">
           {push === null || push.support === 'yes' ? (

@@ -8,6 +8,7 @@ import { clockToken } from '@/lib/follow/clock';
 import { runStep, type JobDeps, type StepReport } from '@/lib/follow/job';
 import { parseDevice } from '@/lib/follow/push';
 import { followService, handleRound, type FollowService } from '@/lib/follow/server';
+import { RateWindow } from '@/lib/rate-window';
 import { fakeSmtp } from './fixtures/fake-smtp';
 
 /**
@@ -33,6 +34,7 @@ let now: number;
 let asked: string[];
 let pushes: { url: string; headers: Record<string, string>; bytes: number }[];
 let pushStatus: number;
+let pushFailure: Error | null;
 let smtp: Awaited<ReturnType<typeof fakeSmtp>>;
 let dir: string;
 let service: FollowService;
@@ -104,6 +106,7 @@ beforeEach(async () => {
   asked = [];
   pushes = [];
   pushStatus = 201;
+  pushFailure = null;
   smtp = await fakeSmtp();
   dir = mkdtempSync(join(tmpdir(), 'antojo-avisos-'));
   vi.stubEnv('CATALOG_API_KEY', 'test-key');
@@ -111,6 +114,7 @@ beforeEach(async () => {
   vi.stubGlobal('fetch', async (input: string | URL, init?: RequestInit) => {
     const url = new URL(input);
     if (url.host === 'catalog.test') return catalog(url);
+    if (pushFailure) throw pushFailure;
     pushes.push({ url: url.href, headers: init?.headers as Record<string, string>, bytes: (init?.body as Uint8Array).length });
     return new Response(null, { status: pushStatus });
   });
@@ -284,9 +288,23 @@ describe('when something fails halfway', () => {
     expect(smtp.mails).toHaveLength(1);
   });
 
-  it('never sends twice when the answer was lost after handing it over, nor when it is refused', async () => {
+  it('waits for a mail server that is not there, without spending the news', async () => {
+    await follow('leo', PLACE);
     await changed();
-    smtp.answers.set('.', '554 no');
+    await smtp.close();
+    expect(await round()).toMatchObject({ mails: 0, waiting: 1 });
+    const sent: string[] = [];
+    now += 3_600_000;
+    expect(await round({ mail: async (to) => (sent.push(to), 'sent') })).toMatchObject({ mails: 2 });
+    expect(sent.sort()).toEqual(['ana@example.com', 'leo@example.com']);
+  });
+
+  it.each([
+    ['the answer was lost after handing it over', 'cut'],
+    ['it is refused', '554 no'],
+  ])('never sends twice when %s', async (_, answer) => {
+    await changed();
+    smtp.answers.set('.', answer);
     expect(await round()).toMatchObject({ mails: 0, waiting: 0 });
     smtp.answers.clear();
     now += 3_600_000;
@@ -358,6 +376,23 @@ describe('push notices', () => {
     expect(await round()).toMatchObject({ pushes: 1 });
   });
 
+  it.each([
+    ['the answer was lost: it may have arrived', new DOMException('timeout', 'TimeoutError'), 0],
+    ['the connection was never made: it did not', new TypeError('fetch failed', { cause: { code: 'ECONNREFUSED' } }), 1],
+  ])('when %s', async (_, error, again) => {
+    await follow('ana', PLACE);
+    await call('ana', 'PUT', browser(), handlePush);
+    await call('ana', 'PATCH', { mail: false });
+    await round();
+    now += DAY;
+    cheaper();
+    pushFailure = error;
+    expect(await round()).toMatchObject({ pushes: 0, waiting: again });
+    pushFailure = null;
+    now += 3_600_000;
+    expect(await round()).toMatchObject({ pushes: again });
+  });
+
   it('go only to the push services of browsers', async () => {
     const good = browser();
     expect(parseDevice(good)).not.toBeNull();
@@ -407,6 +442,15 @@ describe('/api/seguir', () => {
     world.down = true;
     expect((await follow('ana', 'lugar:app:7')).status).toBe(503);
     expect(service.store.counts().people).toBe(0);
+  });
+
+  it('is for accounts with a proved mailbox, and one address cannot fill it with many of them', async () => {
+    expect((await follow('nomail', PLACE)).status).toBe(403);
+    expect(service.store.counts().people).toBe(0);
+    api.limits.newADayPerIp = new RateWindow(2, DAY);
+    expect((await follow('ana', PLACE)).status).toBe(200);
+    expect((await follow('leo', PLACE)).status).toBe(200);
+    expect((await follow('eva', PLACE)).status).toBe(429);
   });
 
   it('refuses a flood', async () => {
@@ -483,6 +527,19 @@ describe('the unsubscribe link', () => {
     now += DAY;
     world.menus[1] = [{ id: 'a', name: 'Muzzarella', price: 700 }];
     expect(await round()).toMatchObject({ mails: 0 });
+  });
+
+  it('works from an old email after leaving and coming back', async () => {
+    await follow('ana', PLACE);
+    await round();
+    now += DAY;
+    cheaper();
+    await round();
+    const url = /List-Unsubscribe: <([^>]+)>/.exec(smtp.mails[0].raw)![1];
+    await call('ana', 'DELETE', { all: true });
+    await follow('ana', PLACE);
+    open(url, 'POST');
+    expect((await (await call('ana', 'GET')).json()).mail).toBe(false);
   });
 
   it('refuses one nobody signed', async () => {

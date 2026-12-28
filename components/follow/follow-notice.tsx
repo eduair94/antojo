@@ -6,9 +6,10 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { FOLLOWS_PATH } from '@/lib/follow/ids';
 import type { FollowBookView } from '@/lib/follow/view';
-import { onFollowNews, restOffers, type FollowNews } from './follow-notice-bus';
+import { onFollowNews, type FollowNews } from './follow-notice-bus';
 import { useFollowBook, useFollowing } from './follow-store';
 import { useFollow } from './use-follow';
+import { restOffers } from './visit-store';
 
 const SHOWN_MS = 9_000;
 
@@ -65,7 +66,7 @@ export function FollowNotice() {
   const followed = shown?.type === 'followed' ? book?.follows.find(({ id }) => id === shown.id) : undefined;
   return (
     <div data-site-chrome="bottom" className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:pb-5">
-      <div role="status" className="mx-auto max-w-md">
+      <div role="status" className="mx-auto max-w-md" data-clarity-mask="true">
         {shown ? (
           <div className="pointer-events-auto flex items-center gap-2 rounded-2xl border border-border bg-card py-2 pr-2 pl-4 text-sm shadow-lg">
             {shown.type === 'offer' ? (

@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import { loadFirebase } from '@/components/auth/firebase';
 import type { FollowBookView } from '@/lib/follow/view';
+import { forgetVisits } from './visit-store';
 
 /**
  * What the account follows, as this browser knows it. The list lives on our
@@ -125,8 +126,9 @@ export function enterFollows(uid: string): void {
 
 /** The account goes out: this device forgets what it follows and gets no more of its notices. Before the session ends. */
 export async function leaveFollows(): Promise<void> {
-  const { leavePush } = await import('./push');
-  // Without connection nobody waits long to sign out; the push service then drops the browser by itself.
-  await Promise.race([leavePush(), new Promise((resolve) => setTimeout(resolve, 3000))]);
+  // Without connection nobody waits long to sign out, nor is kept in; the push service then drops the browser by itself.
+  const push = import('./push').then(({ leavePush }) => leavePush()).catch(() => {});
+  await Promise.race([push, new Promise((resolve) => setTimeout(resolve, 3000))]);
+  forgetVisits();
   set(NOTHING, null);
 }

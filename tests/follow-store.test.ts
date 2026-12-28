@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { News } from '@/lib/follow/news';
-import { FollowStore, MAX_TRIES } from '@/lib/follow/store';
+import { FollowStore, MAX_SUBJECTS, MAX_TRIES } from '@/lib/follow/store';
 import { MAX_DEVICES, MAX_FOLLOWS } from '@/lib/follow/subject';
 
 const NOW = Date.parse('2026-12-28T15:00:00Z');
@@ -45,16 +45,44 @@ describe('following', () => {
     expect(store.book('ana', null).follows).toHaveLength(MAX_FOLLOWS);
   });
 
-  it('forgets the person, their email and their browsers with the last thing they follow', () => {
+  it('keeps what it had when the new one does not fit', () => {
+    store.follow('ana', null, bar, NOW);
+    store.follow('leo', null, bar, NOW);
+    const { DatabaseSync } = process.getBuiltinModule('node:sqlite');
+    const db = new DatabaseSync(join(dir, 'follows.db'));
+    db.exec(
+      `WITH RECURSIVE i (n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM i WHERE n < ${MAX_SUBJECTS}) INSERT INTO subjects (id, name, href) SELECT 'lugar:app:x' || n, 'x', '/x' FROM i`,
+    );
+    db.close();
+    expect(store.follow('ana', null, other, NOW, bar.id)).toBe('busy');
+    expect(store.book('ana', null).follows.map(({ id }) => id)).toEqual([bar.id]);
+    expect(store.follow('eva', null, other, NOW)).toBe('busy');
+    expect(store.counts().people).toBe(2);
+  });
+
+  it('forgets the person, their email and their browsers when they leave everything', () => {
     store.follow('ana', 'ana@example.com', bar, NOW);
     store.follow('ana', 'ana@example.com', other, NOW);
     store.follow('leo', 'leo@example.com', bar, NOW);
     store.addDevice('ana', device(1), NOW);
     store.unfollow('ana', other.id);
     expect(store.counts()).toEqual({ people: 2, subjects: 1, follows: 2, devices: 1 });
-    store.unfollow('ana', bar.id);
+    store.forget('ana');
     expect(store.counts()).toEqual({ people: 1, subjects: 1, follows: 1, devices: 0 });
     store.forget('leo');
+    expect(store.counts()).toEqual({ people: 0, subjects: 0, follows: 0, devices: 0 });
+  });
+
+  it('brings back how they wanted to be told when the last thing removed is followed again, and forgets them the next day', async () => {
+    store.follow('ana', 'ana@example.com', bar, NOW);
+    store.addDevice('ana', device(1), NOW);
+    store.prefer('ana', { mail: false });
+    store.unfollow('ana', bar.id);
+    expect(store.addDevice('ana', device(2), NOW)).toBe(false);
+    store.follow('ana', 'ana@example.com', bar, NOW + 1000);
+    expect(store.book('ana', 'ana@example.com')).toMatchObject({ mail: false, devices: 1, follows: [{ id: bar.id }] });
+    store.unfollow('ana', bar.id);
+    await store.housekeep(TODAY, NOW + DAY);
     expect(store.counts()).toEqual({ people: 0, subjects: 0, follows: 0, devices: 0 });
   });
 
@@ -66,6 +94,14 @@ describe('following', () => {
     expect(store.book('ana', null).devices).toBe(MAX_DEVICES);
     store.addDevice('leo', device(MAX_DEVICES), NOW);
     expect(store.book('ana', null).devices).toBe(MAX_DEVICES - 1);
+    // The one that comes from another account is the newest of the one that has it now.
+    for (let n = 10; n < 10 + MAX_DEVICES; n++) store.addDevice('eva', device(n), NOW + n);
+    store.follow('eva', null, bar, NOW);
+    for (let n = 10; n < 10 + MAX_DEVICES; n++) store.addDevice('eva', device(n), NOW + n);
+    store.addDevice('eva', device(1), NOW + 100);
+    expect(store.book('eva', null).devices).toBe(MAX_DEVICES);
+    store.addDevice('ana', device(1), NOW + 200);
+    expect([store.book('eva', null).devices, store.book('ana', null).devices]).toEqual([MAX_DEVICES - 1, MAX_DEVICES - 1]);
     // Nobody takes out the browser of another account.
     store.removeDevice(device(MAX_DEVICES).endpoint, 'ana');
     expect(store.book('leo', null).devices).toBe(1);
@@ -87,15 +123,20 @@ describe('telling', () => {
     expect(told('ana', 'mail', TODAY + 1, NOW + DAY)).toBeNull();
   });
 
-  it('does not tell what was there before following', () => {
+  it('does not tell what was found before following', () => {
     store.follow('leo', 'leo@example.com', bar, NOW - DAY);
     change(TODAY, NOW - 1000);
     store.follow('ana', 'ana@example.com', bar, NOW);
-    // Read later, but about a price the page already showed.
-    change(TODAY + 1, NOW - 500);
-    expect(told('ana', 'mail', TODAY + 1)).toBeNull();
+    expect(told('ana')).toBeNull();
     expect(store.book('ana', null).follows[0].news).toEqual([]);
-    expect(told('leo', 'mail', TODAY + 1)).toEqual(['Bar Uno']);
+    expect(told('leo')).toEqual(['Bar Uno']);
+  });
+
+  it('tells what is found after following, also when the catalog saw it a little before: the page may have shown an older answer', () => {
+    store.follow('ana', 'ana@example.com', bar, NOW);
+    store.saveReading(bar.id, { memory: {}, news: [news], at: NOW - DAY / 2 }, TODAY + 1, NOW + DAY);
+    expect(store.book('ana', 'ana@example.com').follows[0].news).toHaveLength(1);
+    expect(told('ana', 'mail', TODAY + 1, NOW + DAY)).toEqual(['Bar Uno']);
   });
 
   it('reads one followed thing once a day, whichever release gets there first', () => {
