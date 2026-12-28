@@ -1,10 +1,13 @@
 'use client';
 
-import { CircleUserRound, LogOut } from 'lucide-react';
-import { useEffect } from 'react';
+import { CircleUserRound, ListOrdered, LogOut } from 'lucide-react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
+import { OWN_TOPS_PATH } from '@/lib/own-tops';
 import { waysIn } from '@/lib/sign-in';
 import { bootAuth, signOut, useAuth, type AccountUser } from './auth-store';
 import { SignInForm } from './sign-in-form';
@@ -43,18 +46,26 @@ export function AccountPanel() {
           </div>
         </div>
         <p className="text-sm text-muted-foreground" role="status">
-          {auth.syncError || auth.favoritesError
-            ? 'No pudimos guardar tus direcciones y favoritos en tu cuenta. Siguen en este dispositivo.'
-            : ['Tus direcciones y favoritos se guardan en tu cuenta.', waysIn(auth.user.providers)].filter(Boolean).join(' ')}
+          {auth.syncError || auth.listsError
+            ? 'No pudimos guardar lo último en tu cuenta. Sigue en este dispositivo.'
+            : ['Tus direcciones, favoritos y tops se guardan en tu cuenta.', waysIn(auth.user.providers)].filter(Boolean).join(' ')}
         </p>
-        <Button variant="outline" className="w-full" onClick={() => void signOut()}>
+        <Button variant="outline" className="w-full" asChild>
+          <Link href={OWN_TOPS_PATH}>
+            <ListOrdered aria-hidden="true" />
+            Mis tops
+          </Link>
+        </Button>
+        <Button variant="ghost" className="w-full" onClick={() => void signOut()}>
           <LogOut aria-hidden="true" />
           Cerrar sesión
         </Button>
         {/* A button of its own: a second tap on the one above must not confirm the loss. */}
         {auth.unsaved ? (
           <div role="alert" className="space-y-2 text-sm">
-            <p className="font-medium text-destructive">Hay favoritos que no llegaron a tu cuenta. Si cerrás sesión ahora se pierden: probá de nuevo cuando tengas conexión.</p>
+            <p className="font-medium text-destructive">
+              Hay cosas guardadas que no llegaron a tu cuenta. Si cerrás sesión ahora se pierden: probá de nuevo cuando tengas conexión.
+            </p>
             <Button variant="destructive" className="w-full" onClick={() => void signOut({ discard: true })}>
               Cerrar sesión y perderlos
             </Button>
@@ -66,7 +77,7 @@ export function AccountPanel() {
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">Ingresá para tener tus direcciones y favoritos en todos tus dispositivos.</p>
+      <p className="text-sm text-muted-foreground">Ingresá para tener tus direcciones, favoritos y tops en todos tus dispositivos.</p>
       <SignInForm />
     </div>
   );
@@ -76,9 +87,13 @@ export function AccountPanel() {
 export function AccountMenu({ className }: { className?: string }) {
   const auth = useAuth();
   const signedIn = auth.status === 'signed-in';
+  // The header stays through a page change: a link inside closes the panel.
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  useEffect(() => setOpen(false), [pathname]);
 
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button variant="ghost" size={signedIn ? 'icon' : 'default'} className={className} aria-label={signedIn ? 'Tu cuenta' : undefined}>
           {signedIn ? (

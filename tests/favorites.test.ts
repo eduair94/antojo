@@ -47,7 +47,7 @@ describe('favorites', () => {
     let book = EMPTY_FAVORITES;
     for (let n = 1; n <= MAX_FAVORITES + 1; n++) book = addFavorite(book, fav(n));
     expect(book.items).toHaveLength(MAX_FAVORITES);
-    expect(readFileSync('firestore.rules', 'utf8')).toContain(`request.resource.data.items.size() <= ${MAX_FAVORITES}\n`);
+    expect(readFileSync('firestore.rules', 'utf8')).toMatch(new RegExp(`match /antojo_favorites/\\{uid\\} \\{[^}]*isList\\(${MAX_FAVORITES}\\);`));
   });
 
   it('come back from storage as they went in, and broken or hostile rows do not', () => {

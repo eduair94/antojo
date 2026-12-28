@@ -28,12 +28,12 @@ export default function PrivacyPage() {
         <section aria-labelledby="datos" className="space-y-3">
           <SectionHeading id="datos" title="Lo que queda en tu navegador" />
           <p>
-            Las direcciones de entrega que agregás, tus favoritos y tus búsquedas recientes se guardan en este navegador (almacenamiento local). No salen de tu equipo salvo que
-            inicies sesión, con estas excepciones: al abrir tus favoritos le preguntamos a nuestro servidor el precio y los contactos de hoy de esos locales y platos, sin decirle
-            quién sos y sin guardar la lista. Si pusiste tu dirección, para buscar qué locales te quedan cerca le mandamos sólo el punto del mapa, redondeado (a unos 100 metros en
-            la página de un plato, a unos 10 en el buscador), sin la calle ni quién sos. Para ubicar una calle, tu búsqueda pasa por el servicio de direcciones del Estado (IDE
-            Uruguay) o por OpenStreetMap, también sin decirles quién sos. Si tocás «Usar mi ubicación» o movés el punto en el mapa, esos servicios reciben el punto exacto para
-            decirnos qué calle es. Las coordenadas se borran de toda dirección web que se mide.
+            Las direcciones de entrega que agregás, tus favoritos, lo que marcaste como probado, los tops que armás y tus búsquedas recientes se guardan en este navegador
+            (almacenamiento local). No salen de tu equipo salvo que inicies sesión, con estas excepciones: al abrir tus favoritos le preguntamos a nuestro servidor el precio y los
+            contactos de hoy de esos locales y platos, sin decirle quién sos y sin guardar la lista. Si pusiste tu dirección, para buscar qué locales te quedan cerca le mandamos
+            sólo el punto del mapa, redondeado (a unos 100 metros en la página de un plato, a unos 10 en el buscador), sin la calle ni quién sos. Para ubicar una calle, tu búsqueda
+            pasa por el servicio de direcciones del Estado (IDE Uruguay) o por OpenStreetMap, también sin decirles quién sos. Si tocás «Usar mi ubicación» o movés el punto en el
+            mapa, esos servicios reciben el punto exacto para decirnos qué calle es. Las coordenadas se borran de toda dirección web que se mide.
           </p>
         </section>
 
@@ -41,12 +41,18 @@ export default function PrivacyPage() {
           <SectionHeading id="cuenta" title="Si iniciás sesión" />
           <p>
             Podés entrar con Google o con un enlace que te mandamos por correo; en los dos casos la cuenta la maneja Google Firebase, que guarda tu correo (y tu nombre y foto, si
-            entrás con Google). Ahí guardamos tu libreta de direcciones y tus favoritos, para verlos en otros dispositivos. Sólo vos podés leerlos. Tu correo lo usamos sólo para
-            que entres. Para borrar todo, cerrá sesión y{' '}
+            entrás con Google). Ahí guardamos tu libreta de direcciones, tus favoritos, lo que probaste y tus tops, para verlos en otros dispositivos. Sólo vos podés leerlos. Tu
+            correo lo usamos sólo para que entres. Para borrar todo, cerrá sesión y{' '}
             <a href={FEEDBACK_HASH.suggestion} className={LINK}>
               escribinos
             </a>
             .
+          </p>
+          <p>
+            Un top tuyo es privado hasta que creás su enlace. Entonces cualquiera con el enlace ve el título, los lugares o platos, tus notas y el nombre que elegiste para
+            firmarlo; nunca tu correo. Antes de publicarlo te mostramos esa firma: te sugerimos tu primer nombre y podés cambiarlo o dejarla vacía. Les pedimos a los buscadores que
+            no lo muestren. Lo dejás de compartir cuando quieras: la página desaparece en un minuto y la imagen del enlace en unos diez, aunque una app de mensajes puede guardar su
+            propia copia de la vista previa.
           </p>
         </section>
 

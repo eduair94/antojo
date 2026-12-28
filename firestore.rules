@@ -5,28 +5,95 @@ rules_version = '2';
 // These are the project's whole ruleset: deploying them replaces any other
 // rules, so merge first if another app starts using Firestore there.
 // Deploy: scripts/deploy-firestore-rules.sh
+// Tested: npm run test:rules (tests/firestore-rules.test.ts, against the emulator)
 service cloud.firestore {
   match /databases/{database}/documents {
+    // One document per person that only they read and write: a list and the date it changed.
+    function mine(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function isList(max) {
+      let data = request.resource.data;
+      return data.keys().hasOnly(['items', 'updatedAt'])
+        && data.items is list
+        && data.items.size() <= max
+        && data.updatedAt is timestamp;
+    }
+
     // Antojo: each signed-in visitor reads and writes only their own address book.
     match /antojo_users/{uid} {
-      allow read, delete: if request.auth != null && request.auth.uid == uid;
-      allow create, update: if request.auth != null
-        && request.auth.uid == uid
+      allow read, delete: if mine(uid);
+      allow create, update: if mine(uid)
         && request.resource.data.keys().hasOnly(['items', 'selectedId', 'updatedAt'])
         && request.resource.data.items is list
         && request.resource.data.items.size() <= 8
         && (request.resource.data.selectedId == null || request.resource.data.selectedId is string)
         && request.resource.data.updatedAt is timestamp;
     }
-    // Antojo: each signed-in visitor reads and writes only their own favorites (lib/favorites.ts, MAX_FAVORITES).
+    // Antojo: favorites (lib/favorites.ts, MAX_FAVORITES).
     match /antojo_favorites/{uid} {
-      allow read, delete: if request.auth != null && request.auth.uid == uid;
-      allow create, update: if request.auth != null
-        && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['items', 'updatedAt'])
-        && request.resource.data.items is list
-        && request.resource.data.items.size() <= 100
-        && request.resource.data.updatedAt is timestamp;
+      allow read, delete: if mine(uid);
+      allow create, update: if mine(uid) && isList(100);
+    }
+    // Antojo: "Lo probé" (lib/tried.ts, MAX_TRIED).
+    match /antojo_tried/{uid} {
+      allow read, delete: if mine(uid);
+      allow create, update: if mine(uid) && isList(1000);
+    }
+    // Antojo: the tops people make, private (lib/own-tops.ts, STORED_TOPS).
+    match /antojo_own_tops/{uid} {
+      allow read, delete: if mine(uid);
+      allow create, update: if mine(uid) && isList(60);
+    }
+
+    // Antojo: the public copy of a shared top (lib/own-tops.ts). Anyone may read one
+    // whose address they have; nobody can list them. The id is the hash of the account
+    // and a slot from 0 to 9: that says who may write it and that an account has ten
+    // at most, with no trace of the account in the document.
+    // `hidden` is the site owner's: scripts/hide-shared-top.sh sets it, past these rules.
+    match /antojo_shared_tops/{id} {
+      function ownsSlot(slot) {
+        return request.auth != null
+          && slot is int && slot >= 0 && slot < 10
+          && id == hashing.sha256(request.auth.uid + ':' + string(slot)).toHexString().lower()[0:20];
+      }
+      function isHidden() {
+        return resource != null && resource.data.get('hidden', false) == true;
+      }
+      function text(value, max) {
+        return value is string && value.size() <= max;
+      }
+      // A rule may evaluate 1,000 expressions, so an entry is measured whole; the
+      // site cuts each of its texts when it reads them (parseSharedTop).
+      function entryOk(entries, i) {
+        return entries.size() <= i || (
+          entries[i].keys().hasOnly(['name', 'href', 'detail', 'image', 'note'])
+          && entries[i].values().join('').size() <= 1000
+        );
+      }
+      function entriesOk(e) {
+        return e is list && e.size() >= 2 && e.size() <= 20
+          && entryOk(e, 0) && entryOk(e, 1) && entryOk(e, 2) && entryOk(e, 3) && entryOk(e, 4)
+          && entryOk(e, 5) && entryOk(e, 6) && entryOk(e, 7) && entryOk(e, 8) && entryOk(e, 9)
+          && entryOk(e, 10) && entryOk(e, 11) && entryOk(e, 12) && entryOk(e, 13) && entryOk(e, 14)
+          && entryOk(e, 15) && entryOk(e, 16) && entryOk(e, 17) && entryOk(e, 18) && entryOk(e, 19);
+      }
+      function topOk() {
+        let data = request.resource.data;
+        return data.keys().hasOnly(['slot', 'key', 'author', 'title', 'intro', 'entries', 'updatedAt'])
+          && ownsSlot(data.slot)
+          && data.key is string && data.key.matches('^[a-z0-9]{10}$')
+          && text(data.author, 40)
+          && text(data.title, 80) && data.title.size() > 0
+          && text(data.intro, 280)
+          && data.updatedAt == request.time
+          && entriesOk(data.entries);
+      }
+
+      allow get: if !isHidden() || ownsSlot(resource.data.slot);
+      // One that was taken down stays: deleting it would free its address for the same thing again.
+      allow delete: if resource == null || (ownsSlot(resource.data.slot) && !isHidden());
+      allow create, update: if !isHidden() && topOk();
     }
     // Everything else stays closed.
   }

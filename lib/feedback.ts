@@ -9,8 +9,8 @@
 export const FEEDBACK_KINDS = ['suggestion', 'bug'] as const;
 export type FeedbackKind = (typeof FEEDBACK_KINDS)[number];
 
-/** Where the form was opened from (analytics and the stored record); `link` = a `#sugerencia` / `#reportar-error` deep link. */
-export const FEEDBACK_SOURCES = ['footer', 'menu', 'error', 'link'] as const;
+/** Where the form was opened from (analytics and the stored record); `link` = a `#sugerencia` / `#reportar-error` deep link, `top` = "Reportar" on a top somebody shared. */
+export const FEEDBACK_SOURCES = ['footer', 'menu', 'error', 'link', 'top'] as const;
 export type FeedbackSource = (typeof FEEDBACK_SOURCES)[number];
 
 export const FEEDBACK_MESSAGE_MIN = 10;
@@ -41,6 +41,19 @@ export const FEEDBACK_COPY: Record<FeedbackKind, { entry: string; title: string;
     prefix: 'BUG',
   },
 };
+
+/** Reporting what a visitor published: the same form as a bug, in its own words. */
+export const REPORT_TOP_COPY = {
+  title: 'Reportar este top',
+  label: '¿Qué tiene de malo?',
+  placeholder: 'Por ejemplo: insulta a alguien, es publicidad o tiene datos personales.',
+};
+
+/** The report with the page it is about: without it nobody can take anything down. */
+export function topReport(path: string, message: string): string {
+  const which = `\n\nTop compartido: ${path}`;
+  return message.slice(0, FEEDBACK_MESSAGE_MAX - which.length) + which;
+}
 
 export const FEEDBACK_HEADING = '¿Algo para mejorar?';
 

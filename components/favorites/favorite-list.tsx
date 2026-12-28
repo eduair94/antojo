@@ -175,7 +175,7 @@ export function FavoriteList() {
           <Group id="restaurantes" title="Restaurantes" items={shown.filter((item) => item.kind === 'lugar')} onRemove={remove} />
         </>
       )}
-      {auth.status === 'signed-in' && !auth.syncError && !auth.favoritesError ? null : (
+      {auth.status === 'signed-in' && !auth.syncError && !auth.listsError ? null : (
         <section aria-label="Tu cuenta" className="max-w-md rounded-2xl border border-border bg-card p-4">
           <AccountPanel />
         </section>

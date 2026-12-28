@@ -1,10 +1,22 @@
 import { TOP_TIER_ORDER, TOP_TIERS, type TopEntry, type TopTier } from '@/lib/tops/schema';
+import { TriedTick } from '@/components/my-tops/tried-button';
+import { triedEntryId } from '@/lib/tried';
 import { EntryMark } from './entry-mark';
 import { TileReach } from './top-reach';
 import { TierBadge } from './tier-badge';
 
 /** The tier list at a glance: a row per tier with its places, each leading to its card further down. */
-export function TierBoard({ entries, label, names }: { entries: readonly TopEntry[]; label: string; names?: Record<TopTier, string> }) {
+export function TierBoard({
+  entries,
+  label,
+  names,
+  top,
+}: {
+  entries: readonly TopEntry[];
+  label: string;
+  names?: Record<TopTier, string>;
+  /** Slug of the ranking. */ top: string;
+}) {
   const rows = TOP_TIER_ORDER.map((tier) => ({ tier, places: entries.filter((entry) => entry.tier === tier) })).filter(({ places }) => places.length > 0);
   return (
     <ul aria-label={label} className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
@@ -29,6 +41,7 @@ export function TierBoard({ entries, label, names }: { entries: readonly TopEntr
                       {entry.name}
                       <TileReach points={entry.points} />
                     </span>
+                    <TriedTick id={triedEntryId(top, entry.slug)} />
                   </a>
                 </li>
               ))}

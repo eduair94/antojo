@@ -8,6 +8,7 @@
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "test:rules": "npx --yes firebase-tools@15 emulators:exec --only firestore --project cambiouruguay-d69e9 \"npx vitest run tests/firestore-rules.test.ts\"",
     "emulators": "npx --yes firebase-tools@15 emulators:start --only auth,firestore --project cambiouruguay-d69e9",
     "format": "prettier --write .",
     "taxonomy:dump": "tsx scripts/taxonomy/catalog-dump.ts",

@@ -16,6 +16,8 @@ import { menuPhotos, ownPhotos } from '../menu-photos';
 import { offerLook, showsFood } from '../photo-insight';
 import { loadBranch, loadPlace, placeCity } from '../place-reads';
 import { kindInfo, ratingText } from '../places';
+import { signedBy } from '../own-tops';
+import { readSharedTop } from '../shared-tops';
 import { photoInsight } from '../taxonomy';
 import { CATEGORIES, CUISINES, type CategorySlug, type CuisineSlug } from '../taxonomy/schema';
 import { allTops, topBySlug, type Top } from '../tops';
@@ -241,6 +243,25 @@ function topCard(top: Top | undefined, view: 'gente' | 'fuentes'): Card | null {
   };
 }
 
+/** /tops/compartido/<address>/<version>: a top somebody shared, by its version, so an old card never stands for a new list. */
+export const isSharedTop = (segments: readonly string[]): boolean => segments.length === 4 && segments[0] === 'tops' && segments[1] === 'compartido';
+
+async function sharedTopCard(address: string, version: string, visitor: string): Promise<Card | null> {
+  const top = await readSharedTop(address, visitor);
+  if (!top || String(top.updatedAt) !== version) return null;
+  return {
+    lead: signedBy(top.author),
+    title: top.title,
+    detail: `${count(top.entries.length)} puestos, en Antojo`,
+    visual: {
+      type: 'board',
+      heading: 'Los primeros',
+      rows: top.entries.slice(0, 4).map(({ name }, index) => ({ label: name, mark: String(index + 1) })),
+      image: illustration('tops'),
+    },
+  };
+}
+
 /* ---------- Pages of the site ---------- */
 
 const PAGES: Record<string, () => Promise<Card> | Card> = {
@@ -383,9 +404,10 @@ export async function homeCard(): Promise<Card> {
 }
 
 /** The card of a page, or null when there is no such page. Catalog outages propagate. */
-export async function cardFor(segments: readonly string[]): Promise<Card | null> {
+export async function cardFor(segments: readonly string[], visitor = 'unknown'): Promise<Card | null> {
   const [section, slug, sub, ...rest] = segments;
   if (!section) return homeCard();
+  if (isSharedTop(segments)) return sharedTopCard(sub, rest[0], visitor);
   if (rest.length) return null;
   if (!slug) return Object.hasOwn(PAGES, section) ? PAGES[section]() : null;
   if (sub) {

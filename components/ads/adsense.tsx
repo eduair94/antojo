@@ -1,6 +1,8 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
+import { SHARED_TOPS_PATH } from '@/lib/own-tops';
 import { SITE } from '@/lib/site';
 
 const SRC = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE.adsenseClient}`;
@@ -16,13 +18,16 @@ const SRC = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?clie
  * wait in `window.adsbygoogle` until the tag runs.
  */
 export function AdSense() {
+  // Tops written by visitors carry no ads: nobody checked their words before they were up.
+  const allowed = !usePathname()?.startsWith(SHARED_TOPS_PATH);
   useEffect(() => {
+    if (!allowed) return;
     if (document.querySelector(`script[src="${SRC}"]`)) return;
     const tag = document.createElement('script');
     tag.async = true;
     tag.crossOrigin = 'anonymous';
     tag.src = SRC;
     document.head.appendChild(tag);
-  }, []);
+  }, [allowed]);
   return null;
 }

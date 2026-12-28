@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanPath, feedbackMail, isTestMessage, kindFromHash, TICKET_PATTERN, ticketId, validateFeedback, type FeedbackRecord } from '@/lib/feedback';
+import { cleanPath, feedbackMail, isTestMessage, kindFromHash, TICKET_PATTERN, ticketId, topReport, validateFeedback, type FeedbackRecord } from '@/lib/feedback';
 import { feedbackDepsFromEnv, feedbackLimits, fileStore, handleFeedback, type FeedbackDeps } from '@/lib/feedback-server';
 import { RateWindow } from '@/lib/rate-window';
 
@@ -10,6 +10,15 @@ const ORIGIN = 'https://antojo.cambio-uruguay.com';
 const valid = { kind: 'suggestion', source: 'footer', message: 'Me gustaría filtrar por barrio y precio a la vez.', elapsedMs: 5000, website: '' };
 
 describe('validateFeedback', () => {
+  it('accepts a report of a shared top, which says which one', () => {
+    const message = topReport('/tops/compartido/abc-def', 'Insulta a una persona.');
+    const result = validateFeedback({ ...valid, kind: 'bug', source: 'top', message });
+    expect(result).toEqual({ ok: true, spam: false, value: { kind: 'bug', source: 'top', message: 'Insulta a una persona.\n\nTop compartido: /tops/compartido/abc-def' } });
+    const long = topReport('/tops/compartido/x', 'a'.repeat(4000));
+    expect(validateFeedback({ ...valid, message: long }).ok).toBe(true);
+    expect(long.endsWith('/tops/compartido/x')).toBe(true);
+  });
+
   it('accepts a suggestion and trims it', () => {
     const result = validateFeedback({ ...valid, message: '  Me gustaría filtrar por barrio.\r\n  ', email: ' ana@example.com ' });
     expect(result).toEqual({ ok: true, spam: false, value: { kind: 'suggestion', source: 'footer', message: 'Me gustaría filtrar por barrio.', email: 'ana@example.com' } });

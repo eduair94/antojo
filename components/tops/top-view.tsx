@@ -1,8 +1,10 @@
+import { ListChecks } from 'lucide-react';
 import type { Metadata } from 'next';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { ChipList } from '@/components/layout/chip-list';
 import { JsonLd } from '@/components/layout/json-ld';
 import { PageHeader, SectionHeading } from '@/components/layout/page-header';
+import { TopProgress } from '@/components/my-tops/top-progress';
 import { Dedication } from '@/components/tops/dedication';
 import { SourceList } from '@/components/tops/source-list';
 import { TierBoard } from '@/components/tops/tier-board';
@@ -21,6 +23,7 @@ import { brandLines, foodLines } from '@/lib/tops/live';
 import { CARTA_TIERS, type BroadList, type TopList, type TopView as View } from '@/lib/tops/schema';
 import { broadText, cartaText, listText } from '@/lib/tops/text';
 import { describe, fitTitle, pageMetadata } from '@/lib/seo';
+import { triedEntryId, type NewTried } from '@/lib/tried';
 
 /** Cards that read the place's menu: the rest link to it. Every one is up to four requests to the catalog. */
 const WITH_MENU = 30;
@@ -69,6 +72,13 @@ export async function TopView({ top, view }: { top: Top; view: View }) {
   );
   keepLastGood(...reads);
   const lines = reads.map((read) => (read.ok ? read.value : []));
+  const checklist = entries.map((entry): NewTried => ({
+    id: triedEntryId(top.slug, entry.slug),
+    name: entry.name,
+    ...(entry.href ? { href: entry.href } : {}),
+    detail: entry.kind === 'marca' ? 'Marca envasada' : entry.cities.slice(0, 2).join(', '),
+    ...(entry.logo ? { image: entry.logo } : {}),
+  }));
 
   return (
     <>
@@ -102,11 +112,17 @@ export async function TopView({ top, view }: { top: Top; view: View }) {
         <p className="text-sm text-muted-foreground">
           {list.carta ? 'Comparados' : 'Contadas'} el {shortDate(`${topsUpdated()}T12:00:00Z`)}. Tocá un local para ver qué dicen y qué pedir.
         </p>
+        {/* The checklist is under the board, which on a phone is several screens long. */}
+        <a href="#probaste" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-primary underline underline-offset-4 hover:decoration-2">
+          <ListChecks className="size-4" aria-hidden="true" />
+          Marcá los que probaste y armá tu top
+        </a>
       </PageHeader>
 
       <section aria-label="Tier list" className="mb-12">
         <TopReachBar places={entries.flatMap(({ points }) => (points.length > 0 ? [points] : []))} />
-        <TierBoard entries={entries} label={`Tier list: ${top.name.toLowerCase()}`} names={list.carta ? CARTA_TIERS : undefined} />
+        <TierBoard entries={entries} label={`Tier list: ${top.name.toLowerCase()}`} names={list.carta ? CARTA_TIERS : undefined} top={top.slug} />
+        <TopProgress food={top.name} entries={checklist} />
       </section>
 
       <section aria-labelledby="detalle" className="mb-12">
@@ -119,6 +135,7 @@ export async function TopView({ top, view }: { top: Top; view: View }) {
               position={index + 1}
               lines={lines[index] ?? []}
               fromMenus={list.carta !== undefined}
+              tried={checklist[index]}
               buyHref={entry.kind === 'marca' && lines[index]?.length > 0 ? `/buscar?q=${encodeURIComponent(brandQuery(entry.name))}` : null}
             />
           ))}

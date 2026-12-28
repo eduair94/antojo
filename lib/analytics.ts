@@ -44,6 +44,12 @@ export type AnalyticsEvent =
   | { name: 'direct_contact'; params: { vendor_id: string; channel: 'phone' | 'whatsapp' | 'website' | 'instagram' } }
   /** A heart tapped: what kind of thing, never which one. */
   | { name: 'favorite'; params: { kind: 'lugar' | 'linea' | 'plato'; action: 'add' | 'remove' } }
+  /** "Lo probé" on a place of a top or on a dish: what kind of thing, never which one. */
+  | { name: 'tried'; params: { kind: 'lugar' | 'plato'; action: 'add' | 'remove' } }
+  /** A visitor's own top: made (from what, with how many entries), published, taken back or deleted. Never its words. */
+  | { name: 'own_top'; params: { action: 'create'; from: 'empty' | 'ranking' | 'tried' | 'shared'; entries: number } | { action: 'share' | 'unshare' | 'delete' } }
+  /** The link of a shared top handed on: by its author or from its page. */
+  | { name: 'top_share'; params: { method: 'native' | 'copy'; from: 'author' | 'page' } }
   | { name: 'menu_filter'; params: { vendor_id: string } }
   /** A creator's video on a place's page: played here, or opened on its platform. */
   | { name: 'creator_video'; params: { vendor_id: string; platform: 'tiktok' | 'instagram' | 'youtube'; action: 'play' | 'open' } }

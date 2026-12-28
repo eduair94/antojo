@@ -40,7 +40,7 @@ Delivery apps are organised by restaurant and promotion. Antojo is organised by 
 - **Ordering in a tap or two**: call, WhatsApp, the place's website or the delivery app. With your address set, it says whether the place is near before you call.
 - **[Map](https://antojate.uy/mapa)**: each place around you with its cheapest price on the pin; filter by open now, price, delivery or pickup.
 - **[Restaurants](https://antojate.uy/restaurantes)**: places on Google Maps by city, kind and cuisine ([Chinese food in Montevideo](https://antojate.uy/cocina/china/montevideo)), including the ones on no delivery app.
-- **[Tops](https://antojate.uy/tops)**: tier lists built by counting public opinions, with links to the conversations.
+- **[Tops](https://antojate.uy/tops)**: tier lists built by counting public opinions, with links to the conversations. Mark the places you tried, make [your own top](https://antojate.uy/mis-tops) and share it with a link.
 - **[Creator videos](https://antojate.uy/videos)**: what food creators said about each place.
 - **[Exotic dishes](https://antojate.uy/exoticos)**: food that almost nobody else in the country sells.
 - **[Price changes](https://antojate.uy/subas)** and **[market data](https://antojate.uy/analiticas)**: what went up, and what each barrio charges.
@@ -83,12 +83,13 @@ npm run dev                  # http://localhost:3000
 
 **The site itself needs a catalog key**, even though the public API does not. [Ask for one in an issue](https://github.com/eduair94/antojo/issues/new?title=Clave%20para%20la%20API%20de%20Antojo). Without it the site still builds and starts, and the tests pass, but pages show a notice where the prices would be. That is enough for work on text, styles or the pure modules in `lib/`.
 
-| Variable            | Purpose                                                                                                   |
-| ------------------- | --------------------------------------------------------------------------------------------------------- |
-| `CATALOG_API_KEY`   | Catalog API key. Server-side only: it never reaches the browser.                                          |
-| `CATALOG_API_URL`   | Base URL of the catalog API.                                                                              |
-| `SITE_URL`          | Public URL, used for canonicals, the sitemap and Open Graph.                                              |
-| `CATALOG_STORE_DIR` | Optional folder for the last good answer to each catalog request, shown when the catalog does not answer. |
+| Variable                         | Purpose                                                                                                   |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `CATALOG_API_KEY`                | Catalog API key. Server-side only: it never reaches the browser.                                          |
+| `CATALOG_API_URL`                | Base URL of the catalog API.                                                                              |
+| `SITE_URL`                       | Public URL, used for canonicals, the sitemap and Open Graph.                                              |
+| `CATALOG_STORE_DIR`              | Optional folder for the last good answer to each catalog request, shown when the catalog does not answer. |
+| `NEXT_PUBLIC_FIREBASE_EMULATORS` | Optional host of the Firebase emulators (`localhost`), so that nothing touches the real accounts.         |
 
 | Command                                       | What it does                                             |
 | --------------------------------------------- | -------------------------------------------------------- |
@@ -96,6 +97,8 @@ npm run dev                  # http://localhost:3000
 | `npm test`                                    | Unit tests (Vitest).                                     |
 | `npm run typecheck`                           | Route types and `tsc --noEmit`.                          |
 | `npm run format` / `npm run format:check`     | Prettier.                                                |
+| `npm run emulators`                           | Firebase emulators, to try accounts (Java 21 or newer).  |
+| `npm run test:rules`                          | The Firestore rules against the emulator.                |
 
 <details>
 <summary><b>Data scripts</b> (maintainers: they need private keys, and some cost money)</summary>
@@ -139,7 +142,7 @@ flowchart LR
 - **The taxonomy** is what makes searching by dish possible: Claude labels each product name with its dish, type, cuisine, diet and rarity, and groups the variants of a dish under it (empanadas: beef, chicken, ham and cheese…). The labels are committed in `data/taxonomy`; hand fixes live in `overrides.json` and win over the model.
 - **Deploys**: a push to `main` that passes CI is built and switched on without downtime, and only CI touches production. See [deploy/box13/README.md](deploy/box13/README.md).
 
-Built with [Next.js](https://nextjs.org) 16 (App Router), React 19, TypeScript, [Tailwind CSS](https://tailwindcss.com) v4, [shadcn/ui](https://ui.shadcn.com), [MapLibre](https://maplibre.org), [Motion](https://motion.dev), [Firebase](https://firebase.google.com) (optional sign-in) and [Vitest](https://vitest.dev).
+Built with [Next.js](https://nextjs.org) 16 (App Router), React 19, TypeScript, [Tailwind CSS](https://tailwindcss.com) v4, [shadcn/ui](https://ui.shadcn.com), [MapLibre](https://maplibre.org), [Motion](https://motion.dev), [Firebase](https://firebase.google.com) (optional sign-in and saved lists) and [Vitest](https://vitest.dev).
 
 ## Project layout
 
@@ -177,7 +180,7 @@ The build has to pass without `CATALOG_API_KEY`; CI has none. Never put a key in
 - **Delivery areas are estimates**: hardly any place publishes one, so Antojo draws 3 km around the address and says so. The restaurant confirms.
 - **Rankings** publish counts, a sentence in our words and links to the sources, never who said what.
 - **AI** wrote the dish labels and descriptions and painted the reference pictures; the site says so where they appear.
-- **Addresses and favorites** stay in the visitor's browser, and in their account only if they sign in. A search for places nearby sends the point to the server, without the street or who is asking. Coordinates are removed from what goes to analytics. The full policy is on [antojate.uy/privacidad](https://antojate.uy/privacidad).
+- **Addresses, favorites, the dishes and places someone tried and their own tops** stay in the visitor's browser, and in their account only if they sign in. A top is public only when its author publishes it, under the name they choose. A search for places nearby sends the point to the server, without the street or who is asking. Coordinates are removed from what goes to analytics. The full policy is on [antojate.uy/privacidad](https://antojate.uy/privacidad).
 
 ## License
 

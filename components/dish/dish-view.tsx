@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { FavoriteButton } from '@/components/favorites/favorite-button';
+import { TriedButton } from '@/components/my-tops/tried-button';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { JsonLd } from '@/components/layout/json-ld';
 import { Notice, SectionHeading, Stat } from '@/components/layout/page-header';
@@ -27,6 +28,7 @@ import { PhotoStrip } from './photo-strip';
 import { AdSlot } from '@/components/ads/ad-slot';
 import { TopTeaser } from '@/components/tops/top-teaser';
 import { topOfDish } from '@/lib/tops';
+import { triedDishId } from '@/lib/tried';
 import type { UnpricedRow } from '@/lib/unpriced';
 import { cn } from '@/lib/utils';
 
@@ -147,6 +149,7 @@ export function DishView({ dish, place, scope, path, crumbs, offers, rows, unpri
             <FavoriteButton favorite={{ id: dishId(dishPath(dish)), kind: 'plato', name: dish.name, href: path, ...(hero ? { image: hero } : {}), order: {} }} />
           </div>
           <DishBadges category={dish.category} cuisine={dish.cuisine} rarity={dish.rarity} diets={dish.diets} drinkType={dish.drinkType} />
+          <TriedButton item={{ id: triedDishId(dishPath(dish)), name: dish.name, href: dishPath(dish), ...(hero ? { image: hero } : {}) }} />
           {dish.summary ? (
             <div className="max-w-2xl space-y-1">
               <p className="text-lg text-muted-foreground">{dish.summary}</p>
