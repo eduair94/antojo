@@ -67,7 +67,8 @@ export interface VendorDetail extends Vendor {
   googlePlace?: PlaceDetail | null;
 }
 
-export type PlaceKind = 'restaurant' | 'pizzeria' | 'burger' | 'sushi' | 'parrilla' | 'fast_food' | 'rotiseria' | 'takeaway' | 'cafe' | 'bakery' | 'ice_cream' | 'bar';
+export type PlaceKind =
+  'restaurant' | 'pizzeria' | 'burger' | 'sushi' | 'parrilla' | 'fast_food' | 'rotiseria' | 'takeaway' | 'cafe' | 'bakery' | 'ice_cream' | 'bar' | 'liquor_store';
 
 /** A place to eat as Google Maps lists it, with or without a delivery-app branch. */
 export interface Place {
@@ -247,6 +248,7 @@ export interface PlaceMedia {
   checkedAt: string;
 }
 
+/** Places to eat; only `kinds` also counts liquor stores. */
 export interface PlaceFacets {
   total: number;
   onPedidosYa: number;
@@ -259,6 +261,7 @@ export type PlaceSort = 'score' | 'rating' | 'reviews' | 'name' | 'distance';
 export interface PlaceQuery extends Location {
   q?: string;
   department?: string;
+  /** Without kinds, words or category the catalog answers places to eat, no liquor stores. */
   kinds?: PlaceKind[];
   /** Text of Google's category ("chino" finds "Restaurante chino"). */
   category?: string;

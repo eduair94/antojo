@@ -25,8 +25,8 @@ const plain = (word: string) => normalize(word).replace(/s$/, '');
 function kindLinks(q: string, city: string): NamedLink[] {
   const word = plain(q);
   const info = KINDS.find(({ slug, label, one, heading, also }) => [slug.replaceAll('-', ' '), label, one, heading, also].some((name) => name && plain(name) === word));
-  // Montevideo has a page of every kind; elsewhere the directory filters by it.
-  const href = info && (city === DEFAULT_ZONE ? kindPath(city, info.kind) : directoryHref({ city, kind: info }));
+  // Montevideo has a page of every kind of place to eat; elsewhere, and for shops, the directory filters by it.
+  const href = info && (city === DEFAULT_ZONE && !info.shop ? kindPath(city, info.kind) : directoryHref({ city, kind: info }));
   return info && href ? [{ href, label: `${info.heading ?? info.label} en ${cityName(city)}` }] : [];
 }
 

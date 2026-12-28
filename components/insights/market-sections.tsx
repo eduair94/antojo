@@ -6,7 +6,7 @@ import type { Result } from '@/lib/data';
 import { count, monthYear, percent, price, seen } from '@/lib/format';
 import { heatLevel, type ChangeSummary, type MixRow } from '@/lib/insights';
 import { BARRIO_REACH_KM, competitionLevel, MIN_BARRIO_PLACES, MIN_BARRIO_PRICES, type DatasetFacts, type PlacesMix, type StapleMarket, type TaxonomyFacts } from '@/lib/market';
-import { directoryHref, KINDS } from '@/lib/places';
+import { directoryHref, EATING_KINDS } from '@/lib/places';
 import { SITE } from '@/lib/site';
 import { CATEGORIES, CUISINES, DRINK_TYPES, type CategorySlug, type CuisineSlug, type DrinkTypeSlug } from '@/lib/taxonomy/schema';
 import { BarList } from './bar-list';
@@ -411,7 +411,7 @@ export function PlacesSection({ places }: { places: Result<PlacesMix> }) {
           >
             <BarList
               label="Lugares para comer por tipo"
-              rows={KINDS.map((info) => ({ info, total: places.value.facets.kinds.find((kind) => kind.kind === info.kind)?.places ?? 0 }))
+              rows={EATING_KINDS.map((info) => ({ info, total: places.value.facets.kinds.find((kind) => kind.kind === info.kind)?.places ?? 0 }))
                 .filter((row) => row.total > 0)
                 .sort((a, b) => b.total - a.total)
                 .map(({ info, total }) => ({
@@ -428,13 +428,13 @@ export function PlacesSection({ places }: { places: Result<PlacesMix> }) {
             <HeatTable
               caption="Lugares para comer por tipo en las ciudades con más locales"
               corner="Ciudad"
-              columns={KINDS.map((info) => ({ key: info.kind, label: info.label }))}
+              columns={EATING_KINDS.map((info) => ({ key: info.kind, label: info.label }))}
               scale={['Menos del 10 %', '10 a 19 %', '20 a 29 %', '30 % o más']}
               rows={places.value.byCity.map((city) => ({
                 key: city.city,
                 label: city.name,
                 href: `/restaurantes/${city.city}`,
-                cells: KINDS.map((info) => {
+                cells: EATING_KINDS.map((info) => {
                   const total = city.kinds[info.kind] ?? 0;
                   return {
                     value: total,

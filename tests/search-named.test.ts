@@ -26,6 +26,7 @@ describe('namedLinks', () => {
     expect(hrefs('heladería')).toEqual(['/restaurantes/montevideo/heladerias']);
     expect(hrefs('comida rápida')).toEqual(['/restaurantes/montevideo/comida-rapida']);
     expect(hrefs('parrilladas')).toEqual(['/restaurantes/montevideo/parrillas']);
+    expect(hrefs('licorerías')).toEqual(['/restaurantes?ciudad=montevideo&tipo=licorerias']);
     expect(hrefs('bares', 'salto')).toEqual(['/restaurantes?ciudad=salto&tipo=bares']);
   });
 

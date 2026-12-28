@@ -38,10 +38,11 @@ describe('a place nobody opened before, while the catalog hangs', () => {
     const others = Array.from({ length: 100 }, (_, at) => ({ ...row, id: `${at + 1}`, name: `Bar ${at}` }));
     fetchMock.mockImplementation(async (url: URL) => {
       if (url.pathname !== '/v1/places') return json({ items: [], cities: [], total: 0 });
+      if (url.searchParams.get('kind') === 'liquor_store') return json({ items: [{ ...row, id: '777', name: 'Vinoteca', kind: 'liquor_store' }], total: 1, page: 1, limit: 100 });
       return json({ items: url.searchParams.get('page') === '1' ? others : [row], total: 101, page: 1, limit: 100 });
     });
     await sitemap().catch(() => {});
-    await vi.waitFor(async () => expect((await readdir(dir, { recursive: true })).filter((name) => name.endsWith('.gz')).length).toBeGreaterThanOrEqual(2));
+    await vi.waitFor(async () => expect((await readdir(dir, { recursive: true })).filter((name) => name.endsWith('.gz')).length).toBeGreaterThanOrEqual(3));
   });
 
   beforeEach(() => void fetchMock.mockReset());
@@ -60,6 +61,11 @@ describe('a place nobody opened before, while the catalog hangs', () => {
     fetchMock.mockClear();
     expect(await reads.hasNamesake(place!)).toBe(false);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('knows the shops too, which are listed apart', async () => {
+    fetchMock.mockRejectedValue(timedOut());
+    expect(await reads.loadPlace('vinoteca-777')).toMatchObject({ name: 'Vinoteca', kind: 'liquor_store', partial: true });
   });
 
   it('still fails for a place the listing does not have', async () => {

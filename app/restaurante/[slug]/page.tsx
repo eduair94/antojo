@@ -37,7 +37,7 @@ import { menuHistory, menuHistoryLede } from '@/lib/menu-history';
 import { menuFromPictures, menuSearchLede, menuSourceText } from '@/lib/menu-research';
 import { googleIntervals, openingSpec, weeklyHours } from '@/lib/opening';
 import { renderAgainSoon } from '@/lib/render-again';
-import { hoursRows, kindInfo, kindPath, menuHeading, placePath, ratingText } from '@/lib/places';
+import { directoryHref, hoursRows, kindInfo, kindPath, menuHeading, placeCategory, placePath, ratingText } from '@/lib/places';
 import { absolute } from '@/lib/site';
 import { AdSlot } from '@/components/ads/ad-slot';
 import { PlacingLinks } from '@/components/tops/placing-links';
@@ -69,6 +69,7 @@ const SCHEMA_TYPE: Record<PlaceKind, string> = {
   bar: 'BarOrPub',
   bakery: 'Bakery',
   ice_cream: 'IceCreamShop',
+  liquor_store: 'LiquorStore',
 };
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
@@ -83,10 +84,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (detail.partial) {
     return pageMetadata({
       title: fitTitle(detail.phone ? `${who}: teléfono y ubicación` : `${who}: ubicación`, who),
-      description: describe(
-        `${detail.name}: ${(detail.category ?? kindInfo(detail.kind).one).toLowerCase()} en ${detail.address ?? city}.`,
-        rating && `Puntaje ${rating} en Google Maps.`,
-      ),
+      description: describe(`${detail.name}: ${placeCategory(detail).toLowerCase()} en ${detail.address ?? city}.`, rating && `Puntaje ${rating} en Google Maps.`),
       path: placePath(detail),
     });
   }
@@ -99,7 +97,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return pageMetadata({
     title: fitTitle(...promises.map((promise) => `${who}: ${promise}`), who),
     description: describe(
-      `${detail.name}: ${(detail.category ?? kindInfo(detail.kind).one).toLowerCase()} en ${detail.street ? [detail.street, city].filter(Boolean).join(', ') : (detail.address ?? city)}.`,
+      `${detail.name}: ${placeCategory(detail).toLowerCase()} en ${detail.street ? [detail.street, city].filter(Boolean).join(', ') : (detail.address ?? city)}.`,
       ownMenu > 0 && `Carta con ${count(ownMenu)} precios.`,
       !ownMenu && detail.vendorIds.length > 0 && 'Su carta con precios.',
       rating && `Puntaje ${rating} en Google Maps.`,
@@ -190,9 +188,12 @@ export default async function PlacePage({ params }: { params: Params }) {
         items={[
           { name: 'Inicio', href: '/' },
           { name: 'Restaurantes', href: '/restaurantes' },
-          ...(detail.city && city ? [{ name: city, href: `/restaurantes/${detail.city}` }] : []),
+          // The pages of a city are made of its places to eat: a town with only shops has none.
+          ...(detail.city && city && !kind.shop ? [{ name: city, href: `/restaurantes/${detail.city}` }] : []),
           // A closed place is not counted in its city, so that page may not exist.
-          ...(detail.city && detail.kind !== 'restaurant' && !detail.closed ? [{ name: kind.label, href: kindPath(detail.city, detail.kind) }] : []),
+          ...(detail.city && detail.kind !== 'restaurant' && !detail.closed
+            ? [{ name: kind.label, href: kind.shop ? directoryHref({ city: detail.city, kind }) : kindPath(detail.city, detail.kind) }]
+            : []),
           { name: detail.name, href: path },
         ]}
       />
@@ -217,7 +218,7 @@ export default async function PlacePage({ params }: { params: Params }) {
           hasMap: detail.mapsUrl,
           ...(detail.priceRange ? { priceRange: detail.priceRange } : {}),
           ...openingSpec(googleIntervals(detail.openingHours)),
-          ...(menu?.items.length ? { hasMenu: absolute(`${path}#carta`) } : {}),
+          ...(menu?.items.length && !kind.shop ? { hasMenu: absolute(`${path}#carta`) } : {}),
           sameAs: [detail.website, detail.instagram ? `https://www.instagram.com/${detail.instagram}/` : null, detail.facebook].filter(Boolean),
         }}
       />
@@ -225,7 +226,7 @@ export default async function PlacePage({ params }: { params: Params }) {
       <PlaceHeader
         name={detail.name}
         logo={logo}
-        category={detail.category ?? kind.one}
+        category={placeCategory(detail)}
         address={detail.address ? <AddressLink address={detail.address} mapUrl={detail.mapsUrl} placeId={detail.id} /> : null}
         ratings={detail.rating ? <PlaceRating value={detail.rating} ratings={detail.ratingCount} source="en Google Maps" /> : null}
         contact={

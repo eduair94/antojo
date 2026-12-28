@@ -100,8 +100,14 @@ function anyDelivers(products: DumpedProduct[]): boolean | null {
   return products.every((product) => product.delivers === false) ? false : null;
 }
 
+/** Without the bottles of liquor stores, unless nobody else sells it: next to the glass others serve they bend the typical price. */
+function withoutShops(products: DumpedProduct[]): DumpedProduct[] {
+  return products.some((product) => !product.shop && !product.unpriced) ? products.filter((product) => !product.shop) : products;
+}
+
 /** Who sells some products and for how much. */
-function numbersOf(all: DumpedProduct[]): FamilyNumbers {
+function numbersOf(found: DumpedProduct[]): FamilyNumbers {
+  const all = withoutShops(found);
   const products = all.filter((product) => !product.unpriced);
   const sellers = new Set(products.map((product) => product.vendorId));
   const unpriced = new Set(all.filter((product) => product.unpriced && !sellers.has(product.vendorId)).map((product) => product.vendorId)).size;
@@ -153,6 +159,7 @@ export function buildIndex(
 
   const dishes: DishEntry[] = [];
   for (const [slug, group] of groups) {
+    group.products = withoutShops(group.products);
     const numbers = numbersOf(group.products);
     const cityCounts = new Map<string, number>();
     for (const product of group.products) if (product.city && !product.unpriced) cityCounts.set(product.city, (cityCounts.get(product.city) ?? 0) + 1);

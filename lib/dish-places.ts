@@ -9,6 +9,11 @@ import { count } from './format';
 import { median } from './insights';
 import type { OfferRow } from './offer-table';
 import { lowestPrice } from './own-price';
+import { kindInfo } from './places';
+
+/** Whether only liquor stores sell a dish: `sellers` are its app branches, `lines` its own-menu lines. */
+export const onlyShopsSell = (sellers: ReadonlySet<string>, lines: readonly PlaceProductHit[]): boolean =>
+  sellers.size === 0 && lines.every(({ place }) => place && kindInfo(place.kind).shop);
 
 /**
  * The own-menu lines a dish's table adds: those of places off the app, and
@@ -16,9 +21,14 @@ import { lowestPrice } from './own-price';
  * does is already a row, with both prices). `sellers` are the app branches
  * with a row; when that list was cut (`complete` false) a place on the app
  * may just be past the cut, so only places off the app are added.
+ *
+ * A liquor store sells the bottle, not the glass others serve: one price next
+ * to the other says nothing, and would bend the typical price. Its lines are
+ * the answer only for what nobody else sells (rakija).
  */
 export function linesOffApp(lines: readonly PlaceProductHit[], sellers: ReadonlySet<string>, complete: boolean): PlaceProductHit[] {
-  return lines.filter(({ place }) => place && (place.vendorIds.length === 0 || (complete && !place.vendorIds.some((branch) => sellers.has(branch)))));
+  const added = lines.filter(({ place }) => place && (place.vendorIds.length === 0 || (complete && !place.vendorIds.some((branch) => sellers.has(branch)))));
+  return onlyShopsSell(sellers, added) ? added : added.filter(({ place }) => !kindInfo(place!.kind).shop);
 }
 
 /** A read of a dish's lines in an area, as far as its reach matters. */

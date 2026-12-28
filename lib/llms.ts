@@ -1,5 +1,5 @@
 import 'server-only';
-import { cities, overview, placeFacets } from './catalog';
+import { cities, overview, placeFacets, type PlaceFacets } from './catalog';
 import { attempt } from './data';
 import { allDishPages, allDrinkPages, countPagesBy, curatedDishes, type Dish } from './dish';
 import { dishPath } from './dish-path';
@@ -61,6 +61,14 @@ export function dishIndex(): Pick<LlmsSnapshot, 'dishPages' | 'drinkPages' | 'ca
   };
 }
 
+/** How many places of each kind: the ones to eat at, or the shops. */
+function kindCounts(facets: PlaceFacets, shops: boolean): { label: string; places: number }[] {
+  return facets.kinds.flatMap((row) => {
+    const info = kindInfo(row.kind);
+    return Boolean(info.shop) === shops ? [{ label: info.label, places: row.places }] : [];
+  });
+}
+
 export async function llmsSnapshot(now = new Date()): Promise<LlmsSnapshot> {
   const [stats, facets, cityList, zones, barrios] = await Promise.all([
     attempt(() => overview()),
@@ -100,7 +108,8 @@ export async function llmsSnapshot(now = new Date()): Promise<LlmsSnapshot> {
           total: facets.value.total,
           onApp: facets.value.onPedidosYa,
           departments: new Set(facets.value.cities.map((city) => city.department).filter(Boolean)).size,
-          kinds: facets.value.kinds.map((kind) => ({ label: kindInfo(kind.kind).label, places: kind.places })),
+          kinds: kindCounts(facets.value, false),
+          shops: kindCounts(facets.value, true),
         }
       : null,
     menuCities,

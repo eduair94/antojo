@@ -6,7 +6,7 @@ import { hasPage } from '@/lib/taxonomy/schema';
 
 const item = (name: string, places: Partial<OwnMenuItem['places'][number]>[], product: Partial<OwnMenuItem['product']> = {}): OwnMenuItem => ({
   product: { id: name, name, description: null, section: null, price: 500, currency: 'UYU', image: null, ...product },
-  places: places.map((place, index) => ({ id: String(index + 1), city: 'montevideo', vendorIds: [], closed: null, ...place })),
+  places: places.map((place, index) => ({ id: String(index + 1), kind: 'restaurant', city: 'montevideo', vendorIds: [], closed: null, ...place })),
 });
 const app = (vendorId: string, name: string): DumpedProduct => ({ id: name, vendorId, city: 'montevideo', name, description: null, section: null, price: 450, image: null });
 
@@ -37,8 +37,8 @@ describe('own menus in the taxonomy', () => {
 
   it('gives a rare dish nobody prices its page, with no price and once per place', () => {
     const places = [
-      { id: '9', city: 'montevideo', vendorIds: [], closed: null },
-      { id: '10', city: 'montevideo', vendorIds: ['v1'], closed: null },
+      { id: '9', kind: 'restaurant' as const, city: 'montevideo', vendorIds: [], closed: null },
+      { id: '10', kind: 'restaurant' as const, city: 'montevideo', vendorIds: ['v1'], closed: null },
     ];
     const boerek = { dish: { id: 'd1', name: 'Boerek de verdura', description: null, section: null }, places };
     const products = unpricedProducts([boerek], [app('v1', 'Boerek de verdura')]);
@@ -48,8 +48,21 @@ describe('own menus in the taxonomy', () => {
     expect(hasPage(dish)).toBe(true);
   });
 
+  it('counts the bottles of a liquor store only when nobody else sells the drink', () => {
+    const label = (dish: string) => ({ dish, category: 'bebidas-alcoholicas', cuisine: 'uruguaya', rarity: 1 });
+    const names = { grappamiel: label('Grappamiel'), rakija: label('Rakija') } as never;
+    const bottles = ownMenuProducts(
+      [item('Grappamiel', [{ id: '9', kind: 'liquor_store' }], { price: 900 }), item('Rakija', [{ id: '9', kind: 'liquor_store' }], { price: 990 })],
+      [],
+    );
+    const dishes = buildIndex([app('v1', 'Grappamiel'), ...bottles], names, {});
+    const numbers = (slug: string) => dishes.find((dish) => dish.slug === slug);
+    expect(numbers('grappamiel')).toMatchObject({ vendors: 1, products: 1, median: 450 });
+    expect(numbers('rakija')).toMatchObject({ vendors: 1, products: 1, median: 990 });
+  });
+
   it('never counts the places without a price among those that sell the dish', () => {
-    const place = (id: string, vendorIds: string[] = []) => ({ id, city: 'montevideo', vendorIds, closed: null });
+    const place = (id: string, vendorIds: string[] = []) => ({ id, kind: 'restaurant' as const, city: 'montevideo', vendorIds, closed: null });
     const sold = [app('v1', 'Ramen'), app('v2', 'Ramen')];
     const named = { dish: { id: 'd1', name: 'Ramen picante', description: null, section: null }, places: [place('9'), place('10', ['v2']), place('11')] };
     const label = { dish: 'Ramen', category: 'pastas', cuisine: 'japonesa', rarity: 1 } as const;
