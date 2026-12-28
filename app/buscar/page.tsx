@@ -20,7 +20,7 @@ import { SearchFilters } from '@/components/search/search-filters';
 import { SearchSort } from '@/components/search/search-sort';
 import { searchProducts, type ProductHit } from '@/lib/catalog';
 import { acceptsDirectOrders } from '@/lib/contacts';
-import { attempt, kindLines, onlyPriced, searchOwnMenus, searchSpellings, searchUnpriced } from '@/lib/data';
+import { attempt, coversApp, kindLines, onlyPriced, searchOwnMenus, searchSpellings, searchUnpriced } from '@/lib/data';
 import { appHandover } from '@/lib/delivery';
 import { hasPage, showcaseRare, toDishes, toExplorer } from '@/lib/dish';
 import { ownMenus } from '@/lib/own-menus';
@@ -48,6 +48,7 @@ import { matchesCuisine, matchesKinds } from '@/lib/dish-filter';
 import { dishOfProduct, findDishes, menuSpellings, nearDishes, spellingSuggestion } from '@/lib/taxonomy';
 import { statedDiets } from '@/lib/taxonomy/diets';
 import { CATEGORIES, CATEGORY_SLUGS, CUISINES, NON_DISH_CATEGORIES, type Rarity } from '@/lib/taxonomy/schema';
+import { unpricedRows } from '@/lib/unpriced';
 import { AdSlot } from '@/components/ads/ad-slot';
 import { pageMetadata } from '@/lib/seo';
 
@@ -135,6 +136,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           spellings,
         )
       : null;
+  // Who makes it without saying what it costs: only when no filter asks for something nobody knows of them.
+  const asksMore = Boolean(state.min || state.max || state.unidades || state.oferta || state.foto || state.entrega || postFilter);
+  const unpricedSearch = state.q && page === 1 && !asksMore ? searchUnpriced([state.q, ...spellings], place.location) : null;
   const menus = ownMenus();
   const lineFilters = {
     ...place.location,
@@ -153,7 +157,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     : state.q
       ? await searchSpellings({ ...lineFilters, q: state.q, match: 'name', perVendor: 2, page, limit: postFilter ? FILTER_POOL : PAGE_SIZE }, spellings)
       : await attempt(() => searchProducts({ ...lineFilters, match: 'name', perVendor: 2, page, limit: postFilter ? FILTER_POOL : PAGE_SIZE }));
-  const placeHits = (await placeSearch) ?? [];
+  const { items: placeHits, complete: ownMenusComplete } = (await placeSearch) ?? { items: [], complete: false };
   // Drink rows only when the visitor asks for something (words or a kind of drink): the newest-lines feed stays food.
   const own = await menus;
   const kept = !result.ok
@@ -184,19 +188,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const total = result.ok ? result.value.total : 0;
   const stats = result.ok ? result.value.stats : undefined;
   const pages = postFilter ? 1 : Math.min(50, Math.ceil(total / PAGE_SIZE));
-  // Who makes it without saying what it costs: only when no filter asks for something nobody knows of them.
-  const everyLine = result.ok && !postFilter && total <= PAGE_SIZE;
-  const asksMore = Boolean(state.min || state.max || state.unidades || state.oferta || state.foto || postFilter);
-  const unpriced =
-    state.q && page === 1 && !asksMore
-      ? await searchUnpriced(
-          [state.q, ...spellings],
-          place.location,
-          new Set([...hits.map(({ vendor }) => vendor.id), ...placeHits.flatMap((hit) => (hit.place ? [`carta:${hit.place.id}`] : []))]),
-          everyLine,
-          UNPRICED_PLACES,
-        )
-      : [];
+  // A search in several spellings has statistics only when each one was read whole.
+  const appComplete = result.ok && total <= PAGE_SIZE && (spellings.length === 0 || stats !== undefined) && coversApp(place.location);
+  const priced = [...(result.ok ? result.value.items.map(({ vendor }) => vendor.id) : []), ...placeHits.flatMap((hit) => (hit.place ? [`carta:${hit.place.id}`] : []))];
+  const unpriced = unpricedRows((await unpricedSearch) ?? [], { ids: new Set(priced), appComplete, ownMenusComplete }).slice(0, UNPRICED_PLACES);
   // Words that name a barrio, a city, a kind of place or a chain have a page of their own.
   const zones = state.q ? await allZones() : [];
   const named = state.q ? namedLinks(state.q, zones, searchCity(place, zones)) : [];

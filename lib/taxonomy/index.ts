@@ -12,6 +12,7 @@ import {
   DRINK_CATEGORIES,
   hasPage,
   NON_DISH_CATEGORIES,
+  makersOf,
   placesOf,
   type CategorySlug,
   type Classification,
@@ -123,6 +124,7 @@ export interface DishFilter {
   cuisines?: readonly CuisineSlug[];
   minRarity?: Rarity;
   diet?: DietSlug;
+  /** Places known to make it, with a price or without one. */
   minVendors?: number;
 }
 
@@ -157,7 +159,7 @@ export function findDishes(filter: DishFilter, limit = 48): DishEntry[] {
       matchesCuisine(dish.cuisine, filter.cuisines ?? []) &&
       (filter.minRarity == null || dish.rarity >= filter.minRarity) &&
       (!filter.diet || dish.diets.includes(filter.diet)) &&
-      placesOf(dish) >= (filter.minVendors ?? 1) &&
+      makersOf(dish) >= (filter.minVendors ?? 1) &&
       (!needle || needles.some((word) => namesOf(dish).all.includes(word))),
   );
   if (needle) {

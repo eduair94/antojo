@@ -10,7 +10,10 @@ import { RarityBadge } from './dish-badges';
 import { DishChannels } from './dish-channels';
 
 /** What a card shows; a plain object, so client components (filtered lists) can render cards too. */
-export type DishCardData = Pick<Dish, 'slug' | 'name' | 'cuisine' | 'rarity' | 'vendors' | 'appVendors' | 'delivers' | 'median' | 'illustration' | 'photos' | 'drinkType'> &
+export type DishCardData = Pick<
+  Dish,
+  'slug' | 'name' | 'cuisine' | 'rarity' | 'vendors' | 'unpriced' | 'appVendors' | 'delivers' | 'median' | 'illustration' | 'photos' | 'drinkType'
+> &
   Partial<Pick<Dish, 'variants'>>;
 
 /**
@@ -94,6 +97,8 @@ export function DishCard({
                 </>
               ) : null}
             </>
+          ) : dish.unpriced ? (
+            'Sin precio publicado'
           ) : (
             'Precios en la página'
           )}

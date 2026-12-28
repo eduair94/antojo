@@ -45,6 +45,7 @@ import { dishOfProduct } from '@/lib/taxonomy';
 import { placings } from '@/lib/tops';
 import { describe, fitTitle, pageMetadata } from '@/lib/seo';
 import { hasNamesake, loadBranch, loadPlace, placeCity } from '@/lib/place-reads';
+import { withoutPrice } from '@/lib/unpriced';
 
 export const revalidate = 1800;
 
@@ -171,6 +172,8 @@ export default async function PlacePage({ params }: { params: Params }) {
   const logo = media?.logo ?? branch?.detail?.logo ?? null;
   // Its own menu says what it charges at the place; the app's stands in when it publishes none.
   const lines = menu?.items.length ? menu.items : (branch?.lines ?? []);
+  // Without its app menu nobody knows which of them have a price there.
+  const unpriced = branch && !branch.menuRead ? [] : withoutPrice(detail.dishes ?? [], [...(menu?.items ?? []), ...(branch?.lines ?? [])], dishOfProduct);
   const photos = [...ownPhotos(media), ...menuPhotos([...(menu?.items ?? []), ...(branch?.lines ?? [])])];
 
   const facts: PlaceFact[] = [
@@ -384,7 +387,7 @@ export default async function PlacePage({ params }: { params: Params }) {
         </section>
       ) : null}
 
-      <PlaceDishes dishes={detail.dishes ?? []} placeId={detail.id} name={detail.name} />
+      <PlaceDishes dishes={unpriced} placeId={detail.id} name={detail.name} />
 
       {history ? (
         <section aria-labelledby="cambios" className="mb-10">

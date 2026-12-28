@@ -79,7 +79,8 @@ export function signatureDishes(lines: readonly Line[], dishOf: DishOf, limit = 
       currency: line.currency === 'USD' ? 'USD' : 'UYU',
       href: dishPath(dish),
       rarity: dish.rarity,
-      places: dish.vendors,
+      // The place itself sells it, whatever the last index counted.
+      places: Math.max(1, dish.vendors),
     });
   }
   return [...dishes.values()].sort((a, b) => b.rarity - a.rarity || a.places - b.places).slice(0, limit);

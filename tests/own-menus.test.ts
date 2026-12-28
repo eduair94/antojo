@@ -44,7 +44,17 @@ describe('own menus in the taxonomy', () => {
     const products = unpricedProducts([boerek], [app('v1', 'Boerek de verdura')]);
     expect(products.map((product) => [product.vendorId, product.price])).toEqual([['carta:9', null]]);
     const [dish] = buildIndex(products, { 'boerek de verdura': { dish: 'Börek de verdura', category: 'pastas', cuisine: 'medio-oriente', rarity: 3 } } as never, {});
-    expect(dish).toMatchObject({ vendors: 1, min: null, median: null });
+    expect(dish).toMatchObject({ vendors: 0, unpriced: 1, products: 0, cities: [], min: null, median: null });
     expect(hasPage(dish)).toBe(true);
+  });
+
+  it('never counts the places without a price among those that sell the dish', () => {
+    const place = (id: string, vendorIds: string[] = []) => ({ id, city: 'montevideo', vendorIds, closed: null });
+    const sold = [app('v1', 'Ramen'), app('v2', 'Ramen')];
+    const named = { dish: { id: 'd1', name: 'Ramen picante', description: null, section: null }, places: [place('9'), place('10', ['v2']), place('11')] };
+    const label = { dish: 'Ramen', category: 'pastas', cuisine: 'japonesa', rarity: 1 } as const;
+    const [dish] = buildIndex([...sold, ...unpricedProducts([named], sold)], { ramen: label, 'ramen picante': label } as never, {});
+    expect(dish).toMatchObject({ vendors: 2, unpriced: 2, products: 2, median: 450 });
+    expect(buildIndex(sold, { ramen: label } as never, {})[0]).not.toHaveProperty('unpriced');
   });
 });

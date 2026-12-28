@@ -73,6 +73,7 @@ export function longDate(iso: string): string {
 const link = (label: string, path: string) => `[${label}](${absolute(path)})`;
 
 function dishLine(dish: DishLine, withSummary = false): string {
+  if (dish.vendors === 0) return `- ${link(dish.name, dish.path)}: sin precio publicado.${withSummary && dish.summary ? ` ${dish.summary}` : ''}`;
   const numbers = [`${count(dish.vendors)} ${dish.vendors === 1 ? 'lugar' : 'lugares'}`, dish.median != null ? `mediana ${price(dish.median)}` : null].filter(Boolean).join(', ');
   const summary = withSummary && dish.summary ? ` ${dish.summary}` : '';
   return `- ${link(dish.name, dish.path)}: ${numbers}.${summary}`;

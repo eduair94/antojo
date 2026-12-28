@@ -6,7 +6,7 @@ import { getDish, type Dish } from './dish';
 import { heatLevel, menuMix, nearestZone, spread, summarizeChanges, zoneIndexes, type ChangeSummary, type MixRow, type Spread, type ZoneIndex } from './insights';
 import { montevideoBarrios, zoneSlug } from './location';
 import { classify, taxonomyDishes } from './taxonomy';
-import { NON_DISH_CATEGORIES, type CategorySlug, type CuisineSlug, type DrinkTypeSlug, type Rarity } from './taxonomy/schema';
+import { NON_DISH_CATEGORIES, makersOf, type CategorySlug, type CuisineSlug, type DrinkTypeSlug, type Rarity } from './taxonomy/schema';
 
 /**
  * Data behind /analiticas: the taxonomy index (local, always available) plus a
@@ -67,7 +67,7 @@ export function taxonomyFacts(): TaxonomyFacts {
     dishes: dishes.length,
     drinks: taxonomyDishes().filter((entry) => entry.drinkType).length,
     rarity,
-    singlePlace: dishes.filter((entry) => entry.vendors <= 1).length,
+    singlePlace: dishes.filter((entry) => makersOf(entry) <= 1).length,
   };
 }
 

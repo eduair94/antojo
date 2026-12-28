@@ -11,6 +11,7 @@ import {
   UNINDEXED_CATEGORIES,
   hasPage,
   isDrinkCategory,
+  makersOf,
   type Classification,
   type DishEntry,
   type DishRedirects,
@@ -100,10 +101,14 @@ function anyDelivers(products: DumpedProduct[]): boolean | null {
 }
 
 /** Who sells some products and for how much. */
-function numbersOf(products: DumpedProduct[]): FamilyNumbers {
+function numbersOf(all: DumpedProduct[]): FamilyNumbers {
+  const products = all.filter((product) => !product.unpriced);
+  const sellers = new Set(products.map((product) => product.vendorId));
+  const unpriced = new Set(all.filter((product) => product.unpriced && !sellers.has(product.vendorId)).map((product) => product.vendorId)).size;
   const prices = products.map((product) => product.price).filter((price): price is number => price != null && price >= MIN_REAL_PRICE);
   return {
-    vendors: new Set(products.map((product) => product.vendorId)).size,
+    vendors: sellers.size,
+    ...(unpriced ? { unpriced } : {}),
     appVendors: new Set(products.filter((product) => !product.ownMenu).map((product) => product.vendorId)).size,
     delivers: anyDelivers(products),
     min: prices.length ? prices.reduce((least, price) => Math.min(least, price), Infinity) : null,
@@ -150,7 +155,7 @@ export function buildIndex(
   for (const [slug, group] of groups) {
     const numbers = numbersOf(group.products);
     const cityCounts = new Map<string, number>();
-    for (const product of group.products) if (product.city) cityCounts.set(product.city, (cityCounts.get(product.city) ?? 0) + 1);
+    for (const product of group.products) if (product.city && !product.unpriced) cityCounts.set(product.city, (cityCounts.get(product.city) ?? 0) + 1);
     const photos: string[] = [];
     const photoVendors = new Set<string>();
     for (const product of group.products) {
@@ -174,14 +179,15 @@ export function buildIndex(
       name,
       category,
       cuisine: verdict?.cuisine ?? mode(group.labels.map((label) => label.cuisine)),
-      rarity: rarityFor(verdict ? [verdict.rarity] : group.labels.map((label) => label.rarity), numbers.vendors),
+      rarity: rarityFor(verdict ? [verdict.rarity] : group.labels.map((label) => label.rarity), makersOf(numbers)),
       diets: [...dietVotes.entries()].filter(([, votes]) => votes * 2 >= group.products.length).map(([diet]) => diet) as DishEntry['diets'],
       query: bestQuery(name, group.keys),
       summary: summaries[slug] ?? '',
       vendors: numbers.vendors,
+      ...(numbers.unpriced ? { unpriced: numbers.unpriced } : {}),
       appVendors: numbers.appVendors,
       delivers: numbers.delivers,
-      products: group.products.length,
+      products: group.products.filter((product) => !product.unpriced).length,
       cities: [...cityCounts.entries()].sort((a, b) => b[1] - a[1]).map(([city]) => city),
       min: numbers.min,
       median: numbers.median,

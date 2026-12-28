@@ -254,9 +254,7 @@ export function SearchBox({
                   >
                     {rarity >= 2 ? <Sparkles className="text-ember" aria-label="Poco común" /> : <span className="size-4" aria-hidden="true" />}
                     <span className="flex-1 truncate">{name}</span>
-                    <span className="tabular text-xs text-muted-foreground">
-                      {places} {places === 1 ? 'lugar' : 'lugares'}
-                    </span>
+                    <span className="tabular text-xs text-muted-foreground">{places === 0 ? 'sin precio' : `${places} ${places === 1 ? 'lugar' : 'lugares'}`}</span>
                   </CommandItem>
                 );
               })}

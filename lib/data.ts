@@ -6,6 +6,7 @@ import {
   searchPlaceProducts,
   searchProducts,
   type Location,
+  type PlaceDishHit,
   type PlaceProductHit,
   type PlaceProductQuery,
   type PriceChange,
@@ -31,6 +32,7 @@ import { placePath } from './places';
 import { hitsIn, placeHitsIn, type SubArea } from './sub-area';
 import { isDishProduct, isDrinkProduct, photoInsight } from './taxonomy';
 import { pricedPlaces, unpricedRows, type UnpricedRow } from './unpriced';
+import { within } from './within';
 
 /** Menus older than this are not shown as current prices. */
 export const FRESH_DAYS = 30;
@@ -271,23 +273,28 @@ export async function searchSpellings(query: ProductQuery & { q: string; perVend
   };
 }
 
+interface OwnMenuLines {
+  items: PlaceProductHit[];
+  /** Those are all there is: nothing failed nor was cut. */
+  complete: boolean;
+}
+
 /**
  * The lines of places' own menus for a search by words: those of the words as
  * typed and, when they leave room, of the dish's other spellings, in one
  * order. An extra of the page: a search that fails adds nothing.
  */
-export async function searchOwnMenus(
-  query: PlaceProductQuery & { q: string; sort: 'distance' | 'price_asc'; limit: number },
-  others: readonly string[],
-): Promise<PlaceProductHit[]> {
-  const read = async (q: string) => {
+export async function searchOwnMenus(query: PlaceProductQuery & { q: string; sort: 'distance' | 'price_asc'; limit: number }, others: readonly string[]): Promise<OwnMenuLines> {
+  const read = async (q: string): Promise<OwnMenuLines> => {
     const answer = await attempt(() => searchPlaceProducts({ ...query, q, match: 'name' }));
-    return answer.ok ? answer.value.items : [];
+    return answer.ok ? { items: answer.value.items, complete: answer.value.total <= answer.value.items.length } : { items: [], complete: false };
   };
   const typed = await read(query.q);
-  if (others.length === 0 || typed.length >= query.limit) return typed;
-  const all = new Map([...typed, ...(await Promise.all(others.map(read))).flat()].map((hit) => [hit.product.id, hit]));
-  return [...all.values()].sort(ownMenuOrder(query.sort)).slice(0, query.limit);
+  if (others.length === 0) return typed;
+  if (typed.items.length >= query.limit) return { ...typed, complete: false };
+  const reads = [typed, ...(await Promise.all(others.map(read)))];
+  const all = new Map(reads.flatMap(({ items }) => items).map((hit) => [hit.product.id, hit]));
+  return { items: [...all.values()].sort(ownMenuOrder(query.sort)).slice(0, query.limit), complete: all.size <= query.limit && reads.every(({ complete }) => complete) };
 }
 
 /** The catalog's statistics over the query would count rows that are not the dish: summarize the dish's own rows. */
@@ -325,7 +332,7 @@ export async function cartaLines(query: Omit<PlaceProductQuery, 'page' | 'limit'
 }
 
 /** The same, and whether those pages were all there is. */
-async function readCarta(query: Omit<PlaceProductQuery, 'page' | 'limit'>, pages: number): Promise<{ items: PlaceProductHit[]; complete: boolean }> {
+async function readCarta(query: Omit<PlaceProductQuery, 'page' | 'limit'>, pages: number): Promise<OwnMenuLines> {
   const first = await searchPlaceProducts({ ...query, limit: CARTA_PAGE, page: 1 });
   const last = Math.min(pages, Math.ceil(first.total / CARTA_PAGE));
   const rest = await Promise.all(Array.from({ length: Math.max(0, last - 1) }, (_, index) => searchPlaceProducts({ ...query, limit: CARTA_PAGE, page: index + 2 })));
@@ -337,31 +344,36 @@ async function readCarta(query: Omit<PlaceProductQuery, 'page' | 'limit'>, pages
  * the dish's searches (the first one read deeper). A failure is no rows, not
  * an error: the app rows still make the page.
  */
-export const dishCartaLines = cache(async (dish: Dish, location: Location): Promise<PlaceProductHit[]> => {
+export async function dishCartaLines(dish: Dish, location: Location): Promise<PlaceProductHit[]> {
+  return (await readOwnMenus(dish, location)).items;
+}
+
+const readOwnMenus = cache(async (dish: Dish, location: Location): Promise<OwnMenuLines> => {
   const area = await areaOfRareDish(dish, location);
   if (area) {
     const country = await askCarta(dish, NATIONWIDE);
-    if (country.complete) return placeHitsIn(area, country.lines);
+    // The catalog is not answering: asking it again for the area would only make the visitor wait twice.
+    if (country.complete || country.failed) return { items: placeHitsIn(area, country.items), complete: country.complete };
   }
-  return (await askCarta(dish, location)).lines;
+  return askCarta(dish, location);
 });
 
-const askCarta = cache(async (dish: Dish, location: Location): Promise<{ lines: PlaceProductHit[]; complete: boolean }> => {
+const askCarta = cache(async (dish: Dish, location: Location): Promise<OwnMenuLines & { failed?: true }> => {
   try {
     const searches = await Promise.all(
       dish.queries.map((q, index) => readCarta({ q, match: 'name', exclude: dish.exclude, ...location, sort: 'price_asc' }, index === 0 ? CARTA_PAGES : 1)),
     );
     const seen = new Set<string>();
-    const lines = searches
-      .flatMap(({ items }) => items)
+    const items = searches
+      .flatMap((search) => search.items)
       .filter((hit) => {
         const key = `${hit.place?.id}|${hit.product.id}`;
         return cartaIsDish(dish, hit) && !seen.has(key) && seen.add(key);
       });
-    return { lines, complete: searches.every(({ complete }) => complete) };
+    return { items, complete: searches.every(({ complete }) => complete) };
   } catch (error) {
     console.error('[catalog] own menus:', error instanceof Error ? error.message : JSON.stringify(error));
-    return { lines: [], complete: true };
+    return { items: [], complete: false, failed: true };
   }
 });
 
@@ -371,37 +383,44 @@ const askCarta = cache(async (dish: Dish, location: Location): Promise<{ lines: 
  * own menu when it lists the same line, plus the own-menu lines of places
  * whose app menu does not show the dish or that are not on the app.
  */
-export const dishRows = cache(async (dish: Dish, location: Location): Promise<OfferRow[]> => {
-  const [reading, offers, own, carta] = await Promise.all([readDish(dish, location), dishOffers(dish, location), ownMenus(), dishCartaLines(dish, location)]);
-  const app = reading.ok ? reading.value.lines : offers.ok ? offers.value.hits : [];
-  const sellers = new Set(app.map((hit) => hit.vendor.id));
-  return [...offerRows(app, own), ...cartaRows(linesOffApp(carta, sellers, reading.ok && reading.value.complete))];
-});
-
-/** Dishes without a price one search answers, more than any dish has. */
-const UNPRICED_POOL = 100;
-
-/**
- * Places that make a dish and do not publish its price, those of `rows` left
- * out (`complete`: the rows are every line of the dish there). An extra of
- * the page: a search that fails adds nothing.
- */
-export async function unpricedPlaces(dish: Dish, location: Location, rows: readonly OfferRow[], complete: boolean): Promise<UnpricedRow[]> {
-  const searches = await Promise.all(dish.queries.map((q) => attempt(() => searchPlaceDishes({ q, exclude: dish.exclude, ...location, limit: UNPRICED_POOL }))));
-  const hits = searches
-    .flatMap((search) => (search.ok ? search.value.items : []))
-    .filter(({ dish: line, place }) => productIsDish(dish, { name: line.name, section: line.section, description: line.description, place: place?.name }));
-  return unpricedRows(hits, pricedPlaces(rows), complete);
+export async function dishRows(dish: Dish, location: Location): Promise<OfferRow[]> {
+  return (await dishTable(dish, location)).rows;
 }
 
-/** The same for the words of a search, in every spelling of the dish; `priced` are the places its other lists show. */
-export async function searchUnpriced(words: readonly string[], location: Location, priced: ReadonlySet<string>, complete: boolean, limit: number): Promise<UnpricedRow[]> {
-  const searches = await Promise.all(words.map((q) => attempt(() => searchPlaceDishes({ q, ...location, limit }))));
+/** The rows of dishRows and whether each side, the app and the own menus, was read whole. */
+const dishTable = cache(async (dish: Dish, location: Location): Promise<{ rows: OfferRow[]; appComplete: boolean; ownMenusComplete: boolean }> => {
+  const [reading, offers, own, carta] = await Promise.all([readDish(dish, location), dishOffers(dish, location), ownMenus(), readOwnMenus(dish, location)]);
+  const app = reading.ok ? reading.value.lines : offers.ok ? offers.value.hits : [];
+  const sellers = new Set(app.map((hit) => hit.vendor.id));
+  const appComplete = reading.ok && reading.value.complete;
+  return { rows: [...offerRows(app, own), ...cartaRows(linesOffApp(carta.items, sellers, appComplete))], appComplete, ownMenusComplete: carta.complete };
+});
+
+/** Dishes without a price one search answers: a place that names eight pizzas does not hide the other places. */
+const UNPRICED_POOL = 100;
+/** The longest a visitor waits for them; `next build` has none waiting. */
+const UNPRICED_WAIT_MS = process.env.NEXT_PHASE === 'phase-production-build' ? 60_000 : 2500;
+
+/** What places name without a price for some searches. An extra of the page: a search that fails or takes too long adds nothing. */
+export async function searchUnpriced(words: readonly string[], location: Location, exclude?: string[]): Promise<PlaceDishHit[]> {
+  const searches = Promise.all(words.map((q) => attempt(() => searchPlaceDishes({ q, exclude, ...location, limit: UNPRICED_POOL }))));
+  return (await within(UNPRICED_WAIT_MS, searches, [])).flatMap((search) => (search.ok ? search.value.items : []));
+}
+
+/**
+ * Whether the app's lines read for a location can say that a place there has
+ * none. Not around a point: the app and Google put a place some metres apart,
+ * so one at the edge may have its price just outside the circle.
+ */
+export const coversApp = (location: Location) => location.radiusKm == null;
+
+/** Places that make a dish and do not publish its price. */
+export async function unpricedPlaces(dish: Dish, location: Location): Promise<UnpricedRow[]> {
+  const [{ rows, appComplete, ownMenusComplete }, hits] = await Promise.all([dishTable(dish, location), searchUnpriced(dish.queries, location, dish.exclude)]);
   return unpricedRows(
-    searches.flatMap((search) => (search.ok ? search.value.items : [])),
-    priced,
-    complete,
-  ).slice(0, limit);
+    hits.filter(({ dish: line, place }) => productIsDish(dish, { name: line.name, section: line.section, description: line.description, place: place?.name })),
+    { ids: pricedPlaces(rows), appComplete: appComplete && coversApp(location), ownMenusComplete },
+  );
 }
 
 /** A row's photo and what the photo model saw in it: a logo or a picture without food does not count as the line's photo. */

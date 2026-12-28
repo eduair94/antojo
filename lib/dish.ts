@@ -35,6 +35,8 @@ export interface Dish {
   photos: string[];
   /** Nationwide numbers from the last taxonomy build; live numbers come from the catalog. */
   vendors: number;
+  /** Places that name it and price it nowhere, on top of `vendors`; absent when there are none. */
+  unpriced?: number;
   /** How many of `vendors` sell it on PedidosYa; the rest only list it on their own menu. */
   appVendors: number;
   /** Somebody delivers it; false: every place is pickup only; null: no source says (own menus). */
@@ -84,7 +86,7 @@ const dishName = (slug: string) => curatedDish(slug)?.name ?? taxonomyDish(slug)
 const entryHasPage = (entry: DishEntry) => hasPage(entry) || curatedDish(entry.slug) !== undefined;
 
 /** Where a dish stands in its family, and its numbers: those of a base dish count every variant. */
-function familyFields(slug: string, entry: DishEntry | undefined): Pick<Dish, 'family' | 'variants' | 'vendors' | 'appVendors' | 'delivers' | 'min' | 'median'> {
+function familyFields(slug: string, entry: DishEntry | undefined): Pick<Dish, 'family' | 'variants' | 'vendors' | 'unpriced' | 'appVendors' | 'delivers' | 'min' | 'median'> {
   const numbers = entry?.whole ?? entry;
   const base = entry?.family ? taxonomyDish(entry.family) : undefined;
   return {
@@ -92,6 +94,7 @@ function familyFields(slug: string, entry: DishEntry | undefined): Pick<Dish, 'f
     family: entry?.family && entry.variant && base && entryHasPage(base) ? { slug: entry.family, name: dishName(entry.family), variant: entry.variant } : null,
     variants: variantEntries(slug).filter(entryHasPage).length,
     vendors: numbers?.vendors ?? 0,
+    unpriced: numbers?.unpriced,
     appVendors: numbers?.appVendors ?? 0,
     delivers: numbers?.delivers ?? null,
     min: numbers?.min ?? null,
@@ -311,6 +314,7 @@ export function toExplorer(dish: Dish): ExplorerDish {
     rarity: dish.rarity,
     diets: dish.diets,
     vendors: dish.vendors,
+    unpriced: dish.unpriced,
     appVendors: dish.appVendors,
     delivers: dish.delivers,
     median: dish.median,

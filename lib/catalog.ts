@@ -3,6 +3,7 @@ import { REWRITE_AFTER_MS, sharedAnswerStore, storable } from './answer-store';
 import { BUILD_REQUESTS_PER_WORKER } from './build-load';
 import { http1Dispatcher, type Dispatcher } from './http1';
 import { limitConcurrency } from './limit';
+import { within } from './within';
 
 /**
  * Server-side client for the Uruguay food catalog API.
@@ -475,17 +476,6 @@ const MAX_REFRESH_QUEUE = 8;
 
 type Outcome<T> = { body: T } | { error: unknown };
 
-/** The outcome, or null when it is not there after `ms`. */
-async function within<T>(ms: number, outcome: Promise<Outcome<T>>): Promise<Outcome<T> | null> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const late = new Promise<null>((resolve) => (timer = setTimeout(resolve, ms, null)));
-  try {
-    return await Promise.race([outcome, late]);
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 /**
  * A catalog read. The last good answer to the same request (lib/answer-store.ts)
  * stands in when the catalog is slow or down, so the visitor does not wait for
@@ -515,7 +505,7 @@ async function get<T>(path: string, params: Params = {}, { publicPoint = false }
     (error: unknown): Outcome<T> => ({ error }),
   );
   const patient = !recent && Date.now() >= slowUntil;
-  const outcome = age === null ? await asked : await within(patient ? OLD_WAIT_MS : RECENT_WAIT_MS, asked);
+  const outcome = age === null ? await asked : await within(patient ? OLD_WAIT_MS : RECENT_WAIT_MS, asked, null);
   if (patient && !outcome) slowUntil = Date.now() + SLOW_FOR_MS;
   if (outcome && 'body' in outcome) return outcome.body;
   if (outcome && !unavailable(outcome.error)) throw outcome.error;
@@ -725,7 +715,6 @@ export async function storedPlaces(query: PlaceQuery): Promise<Page<Place> | nul
   return last?.body ?? null;
 }
 
-/** Dishes on restaurants' own menus (places mostly off the delivery apps). */
 /** Places that name a dish and whose price nobody published, the nearest first when there is a point. */
 export function searchPlaceDishes(query: Location & { q: string; exclude?: string[]; limit?: number }): Promise<Page<PlaceDishHit>> {
   return get('/v1/place-dishes', {
@@ -737,6 +726,7 @@ export function searchPlaceDishes(query: Location & { q: string; exclude?: strin
   });
 }
 
+/** Dishes on restaurants' own menus (places mostly off the delivery apps). */
 export function searchPlaceProducts(query: PlaceProductQuery): Promise<Page<PlaceProductHit>> {
   return get('/v1/place-products', {
     ...locationParams(query),

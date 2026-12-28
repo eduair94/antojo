@@ -3,6 +3,7 @@
  * indexes and change summaries. Pure (no catalog calls), tested in
  * tests/insights.test.ts. lib/market.ts feeds them catalog and taxonomy data.
  */
+import { makersOf } from './taxonomy/schema';
 import type { PriceChange } from './catalog';
 
 export function median(values: number[]): number | null {
@@ -61,6 +62,7 @@ export function weightedMedian(items: { value: number; weight: number }[]): numb
 /** One dish of the taxonomy index, as the mix needs it. */
 export interface MixEntry {
   vendors: number;
+  unpriced?: number;
   median: number | null;
 }
 
@@ -92,7 +94,7 @@ export function menuMix<T extends MixEntry, K extends string>(entries: T[], keyO
       dishes: list.length,
       offers: list.reduce((sum, entry) => sum + entry.vendors, 0),
       median: weightedMedian(list.filter((entry) => entry.median != null).map((entry) => ({ value: entry.median!, weight: entry.vendors }))),
-      single: list.filter((entry) => entry.vendors <= 1).length,
+      single: list.filter((entry) => makersOf(entry) <= 1).length,
     }))
     .sort((a, b) => b.offers - a.offers);
 }

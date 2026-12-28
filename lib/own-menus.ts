@@ -2,6 +2,7 @@ import 'server-only';
 import { place as readPlace, searchPlaces, type Place } from './catalog';
 import { ownPrices, type OwnPrices } from './own-price';
 import { placePath } from './places';
+import { within } from './within';
 
 /**
  * The own menus (their websites) of the places that are also on the delivery
@@ -94,13 +95,5 @@ export async function ownMenus(): Promise<OwnMenus> {
     return kept.menus;
   }
   if (BUILDING) return refresh();
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const late = new Promise<OwnMenus>((resolve) => {
-    timer = setTimeout(() => resolve(NONE), FIRST_READ_MS);
-  });
-  try {
-    return await Promise.race([refresh(), late]);
-  } finally {
-    clearTimeout(timer);
-  }
+  return within(FIRST_READ_MS, refresh(), NONE);
 }

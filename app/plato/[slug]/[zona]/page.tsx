@@ -31,7 +31,7 @@ async function resolve(params: Params) {
   if (!dish || !zone) return null;
   const location = zoneLocation(zone);
   const [offers, rows] = await Promise.all([dishOffers(dish, location), dishRows(dish, location)]);
-  return { dish, zone, offers, rows };
+  return { dish, zone, location, offers, rows };
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
@@ -50,9 +50,9 @@ export default async function DishInZonePage({ params }: { params: Params }) {
     if (moved) permanentRedirect(moved);
     notFound();
   }
-  const { dish, zone, offers, rows } = found;
+  const { dish, zone, location, offers, rows } = found;
   keepLastGood(offers);
-  const unpriced = await unpricedPlaces(dish, zoneLocation(zone), rows, offers.ok && offers.value.complete);
+  const unpriced = await unpricedPlaces(dish, location);
   const path = `/plato/${dish.slug}/${zoneSlug(zone)}`;
   const isBarrio = zone.kind !== 'city';
   const scope = isBarrio ? `a 2 km de ${zone.name}` : `en ${zone.name}`;

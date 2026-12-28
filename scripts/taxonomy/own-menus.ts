@@ -50,5 +50,7 @@ export function ownMenuProducts(items: readonly OwnMenuItem[], app: Known): Dump
 /** The same for the dishes known without a price, so one that nobody prices gets its page too. */
 export function unpricedProducts(items: readonly UnpricedItem[], known: Known): DumpedProduct[] {
   const listed = linesOf(known);
-  return items.flatMap(({ dish: { id, name, description, section }, places }) => perPlace({ id, name, description, section, price: null, image: null }, places, listed));
+  return items.flatMap(({ dish: { id, name, description, section }, places }) =>
+    perPlace({ id, name, description, section, price: null, image: null }, places, listed).map((product) => ({ ...product, unpriced: true as const })),
+  );
 }

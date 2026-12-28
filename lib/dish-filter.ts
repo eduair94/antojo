@@ -29,6 +29,8 @@ export interface ExplorerDish {
   rarity: Rarity;
   diets: DietSlug[];
   vendors: number;
+  /** Places that name it and price it nowhere, on top of `vendors`. */
+  unpriced?: number;
   /** How many variants of it have a page (a base dish: "Empanadas"). */
   variants: number;
   /** How many of `vendors` sell it on PedidosYa; the rest only list it on their own menu. */

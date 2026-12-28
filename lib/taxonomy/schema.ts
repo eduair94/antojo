@@ -151,7 +151,10 @@ export interface DishEntry {
   query: string;
   /** One factual sentence: what the dish is. Empty until described. */
   summary: string;
+  /** Places that sell it, on the app or on their own menu. */
   vendors: number;
+  /** Places that name it and price it nowhere, on top of `vendors`: they earn a dish its page and enter no other number. */
+  unpriced?: number;
   /** How many of `vendors` sell it on PedidosYa; the rest only list it on their own menu. */
   appVendors: number;
   /** Somebody delivers it; false: every place is pickup only; null: no source says (own menus). */
@@ -175,17 +178,25 @@ export interface DishEntry {
 }
 
 /** The numbers of a dish and all its variants together. */
-export type FamilyNumbers = Pick<DishEntry, 'vendors' | 'appVendors' | 'delivers' | 'min' | 'median'>;
+export type FamilyNumbers = Pick<DishEntry, 'vendors' | 'unpriced' | 'appVendors' | 'delivers' | 'min' | 'median'>;
 
 /** How many places sell a dish, any variant of it for a base dish. */
 export function placesOf(entry: { vendors: number; whole?: { vendors: number } }): number {
   return entry.whole?.vendors ?? entry.vendors;
 }
 
-/** A dish gets its own page when two places sell it (any variant of it, for a base dish), or one sells it and it is rare. */
-export function hasPage(entry: { vendors: number; rarity: number; whole?: { vendors: number } }): boolean {
-  const vendors = placesOf(entry);
-  return vendors >= 2 || (entry.rarity >= 2 && vendors >= 1);
+type Makers = Pick<DishEntry, 'vendors' | 'unpriced'>;
+
+/** How many places are known to make it, with a price or without one. */
+export function makersOf(entry: Makers & { whole?: Makers }): number {
+  const { vendors, unpriced = 0 } = entry.whole ?? entry;
+  return vendors + unpriced;
+}
+
+/** A dish gets its own page when two places make it (any variant of it, for a base dish), or one makes it and it is rare. */
+export function hasPage(entry: Makers & { rarity: number; whole?: Makers }): boolean {
+  const makers = makersOf(entry);
+  return makers >= 2 || (entry.rarity >= 2 && makers >= 1);
 }
 
 /**
