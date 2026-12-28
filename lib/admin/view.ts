@@ -73,8 +73,9 @@ export function sourceRows(watch: WatchReport | null, now: number): SourceRow[] 
     const name = SOURCE_NAMES[source] ?? source;
     const incident = open.get(source);
     if (incident) {
+      const since = Number.isNaN(Date.parse(incident.since)) ? '' : ` (${ago(incident.since, now)})`;
       const repairs = incident.repairs ? ` Reparaciones intentadas: ${incident.repairs}.` : '';
-      return { source, name, level: 'problem', text: `${incident.text} (${ago(incident.since, now)}).${repairs}` };
+      return { source, name, level: 'problem', text: `${incident.text}${since}.${repairs}` };
     }
     if (watch.muted.includes(source)) return { source, name, level: 'unknown', text: 'Pausado a propósito' };
     if (stale || watch.unread.includes(source)) return { source, name, level: 'unknown', text: 'Sin datos en el último control' };

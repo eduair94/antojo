@@ -37,6 +37,20 @@ async function transportTo({ host, port }: Relay): Promise<Transporter> {
   });
 }
 
+/**
+ * What a failed send means. `later`: the relay said "not now" (4xx), so it surely
+ * did not take the message and it may be sent again. `refused`: it said no.
+ * `lost`: it may have failed after the relay took the message, and nodemailer
+ * reports that with the same code as a relay that never answered: sending it
+ * again could deliver it twice.
+ */
+export type SendFailure = 'later' | 'refused' | 'lost';
+
+export function sendFailure(error: unknown): SendFailure {
+  const { responseCode = 0 } = error as { responseCode?: number };
+  return !responseCode ? 'lost' : responseCode < 500 ? 'later' : 'refused';
+}
+
 export async function sendThroughRelay(relay: Relay, message: SendMailOptions): Promise<void> {
   await (await transportTo(relay)).sendMail(message);
 }

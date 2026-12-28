@@ -80,7 +80,7 @@ describe('GET /api/admin/progreso', () => {
 });
 
 describe('the watchdog', () => {
-  const EMPTY: WatchdogMemory = { lastLook: null, missed: 0, toldAt: null };
+  const EMPTY: WatchdogMemory = { lastLook: null, missed: 0, roundAt: null, toldAt: null };
   /** Rounds every 15 minutes as the server does them, from NOW; what was sent, with its hour. */
   const rounds = (hours: number, lookAt: (now: number) => number | null, from: WatchdogMemory = EMPTY) => {
     let memory = from;
@@ -117,20 +117,22 @@ describe('the watchdog', () => {
 
   it('is quiet while looks arrive, and when one read fails after hours without rounds', () => {
     expect(rounds(48, (now) => now - 20 * MIN).sent).toEqual([]);
-    const before = { lastLook: NOW - 3 * HOUR, missed: 0, toldAt: null };
-    expect(rounds(1, (now) => (now === NOW ? null : now - 5 * MIN), before).sent).toEqual([]);
+    for (const missed of [0, 1]) {
+      const before = { lastLook: NOW - 3 * HOUR, missed, roundAt: NOW - 3 * HOUR, toldAt: null };
+      expect(rounds(1, (now) => (now === NOW ? null : now - 5 * MIN), before).sent).toEqual([]);
+    }
   });
 
   it('reads a broken memory as an empty one', () => {
     for (const raw of ['', '{', 'null', '{"lastLook":"ayer"}']) expect(parseMemory(raw)).toEqual(EMPTY);
-    const memory = { lastLook: NOW, missed: 2, toldAt: NOW };
+    const memory = { lastLook: NOW, missed: 2, roundAt: NOW, toldAt: NOW };
     expect(parseMemory(JSON.stringify(memory))).toEqual(memory);
   });
 
   describe('one round', () => {
     const setup = (over: Partial<WatchdogDeps> = {}) => {
-      let memory: WatchdogMemory = { lastLook: NOW, missed: 1, toldAt: null };
-      const mail = vi.fn(async (_: { subject: string; text: string }) => {});
+      let memory: WatchdogMemory = { lastLook: NOW, missed: 1, roundAt: NOW + 3 * HOUR - 15 * MIN, toldAt: null };
+      const mail = vi.fn<WatchdogDeps['mail']>(async () => 'sent');
       const deps: WatchdogDeps = {
         lastLook: async () => iso(NOW),
         recall: async () => memory,
@@ -155,10 +157,15 @@ describe('the watchdog', () => {
       expect(dark.mail.mock.lastCall![0].text).toContain('corte de luz');
     });
 
-    it('tries again when the email fails, and sends none it could not write down', async () => {
-      const unsent = setup({ mail: down });
-      await expect(unsent.run()).rejects.toThrow('down');
+    it('sends again only what the relay surely did not take, and nothing it could not write down', async () => {
+      const unsent = setup({ mail: async () => 'later' });
+      expect(await unsent.run()).toBeNull();
       expect(unsent.memory().toldAt).toBeNull();
+      for (const outcome of ['lost', 'refused'] as const) {
+        const maybe = setup({ mail: async () => outcome });
+        expect(await maybe.run()).toBeNull();
+        expect(maybe.memory().toldAt).toBe(NOW + 3 * HOUR);
+      }
       const unwritten = setup({ keep: down });
       await expect(unwritten.run()).rejects.toThrow('down');
       expect(unwritten.mail).not.toHaveBeenCalled();

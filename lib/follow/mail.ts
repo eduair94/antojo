@@ -1,5 +1,5 @@
 import 'server-only';
-import { greetRelay, sendThroughRelay, type Relay } from '../mail-relay';
+import { greetRelay, sendFailure, sendThroughRelay, type Relay } from '../mail-relay';
 import { SITE } from '../site';
 import type { DigestMail } from './digest';
 import type { MailOutcome } from './job';
@@ -17,11 +17,9 @@ const HEARD_MS = 10_000;
 
 /**
  * Sends one email. It may be sent again (`later`) only when the relay surely did
- * not take it: it was not there when greeted, or it said "not now" (4xx). Any
- * other failure may have come after it took the message, and nodemailer reports
- * those with the same code as a relay that never answered; twice is worse than
- * never. The greeting before keeps a relay that is down from costing people their
- * news, and after a `lost` one the job rests an hour.
+ * not take it: it was not there when greeted, or it said "not now" (`sendFailure`);
+ * twice is worse than never. The greeting before keeps a relay that is down from
+ * costing people their news, and after a `lost` one the job rests an hour.
  */
 export function followMailer(relay: Relay, from: string, now = Date.now): (to: string, mail: DigestMail, unsubscribeUrl: string) => Promise<MailOutcome> {
   let heard = -Infinity;
@@ -51,8 +49,7 @@ export function followMailer(relay: Relay, from: string, now = Date.now): (to: s
       heard = now();
       return 'sent';
     } catch (error) {
-      const { responseCode = 0 } = error as SendError;
-      return failed(error, !responseCode ? 'lost' : responseCode < 500 ? 'later' : 'refused');
+      return failed(error, sendFailure(error));
     }
   };
 }

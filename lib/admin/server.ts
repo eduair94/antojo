@@ -3,7 +3,7 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { adminProgress, catalogNow, harvestStatus } from '../catalog';
 import { verifierFromEnv } from '../follow/id-token';
-import { relayFromEnv, sendThroughRelay } from '../mail-relay';
+import { greetRelay, relayFromEnv, sendFailure, sendThroughRelay, type SendFailure } from '../mail-relay';
 import { RateWindow } from '../rate-window';
 import { SITE } from '../site';
 import { adminsFromEnv } from './access';
@@ -43,7 +43,21 @@ export function watchdogDeps(env: Record<string, string | undefined> = process.e
       await writeFile(draft, JSON.stringify(memory));
       await rename(draft, file);
     },
-    mail: ({ subject, text }) => sendThroughRelay(relay, { from: { name: SITE.name, address: from }, to, subject, text }),
+    mail: async ({ subject, text }) => {
+      const failed = (error: unknown, outcome: SendFailure) => {
+        console.error(`[admin] the email did not leave (${outcome}):`, error instanceof Error ? error.message : error);
+        return outcome;
+      };
+      try {
+        await greetRelay(relay);
+      } catch (error) {
+        return failed(error, 'later');
+      }
+      return sendThroughRelay(relay, { from: { name: SITE.name, address: from }, to, subject, text }).then(
+        () => 'sent' as const,
+        (error: unknown) => failed(error, sendFailure(error)),
+      );
+    },
     now: Date.now,
   };
 }

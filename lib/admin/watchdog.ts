@@ -1,3 +1,4 @@
+import type { SendFailure } from '../mail-relay';
 import { absolute } from '../site';
 import { ADMIN_PATH } from './path';
 
@@ -13,6 +14,8 @@ export interface WatchdogMemory {
   lastLook: number | null;
   /** Rounds in a row without a fresh look: a single failed read is not a silence. */
   missed: number;
+  /** When the last round was (ms): one missed before a gap says nothing about now. */
+  roundAt: number | null;
   /** Last email about the silence that is going on; null when all is well. */
   toldAt: number | null;
 }
@@ -21,17 +24,20 @@ export const ADMIN_ROUND_PATH = '/api/admin/ronda';
 export const ADMIN_ROUND_MS = 15 * 60_000;
 /** Older than this, a look says nothing about now: the watcher missed three in a row. */
 export const FRESH_MS = 70 * 60_000;
+/** Rounds further apart than this are not in a row. */
+const GAP_MS = 3 * ADMIN_ROUND_MS;
 export const SILENCE_MS = 2 * 3_600_000;
 const REPEAT_MS = 24 * 3_600_000;
 
 export type Notice = 'silent' | 'back' | null;
 
 export function decide(before: WatchdogMemory, lookAt: number | null, now: number): { memory: WatchdogMemory; notice: Notice } {
-  if (lookAt !== null && now - lookAt < FRESH_MS) return { memory: { lastLook: lookAt, missed: 0, toldAt: null }, notice: before.toldAt === null ? null : 'back' };
+  if (lookAt !== null && now - lookAt < FRESH_MS) return { memory: { lastLook: lookAt, missed: 0, roundAt: now, toldAt: null }, notice: before.toldAt === null ? null : 'back' };
   const lastLook = lookAt ?? before.lastLook;
-  const missed = before.missed + 1;
+  const inARow = before.roundAt !== null && now - before.roundAt < GAP_MS;
+  const missed = inARow ? before.missed + 1 : 1;
   const silent = lastLook !== null && missed > 1 && now - lastLook >= SILENCE_MS && (before.toldAt === null || now - before.toldAt >= REPEAT_MS);
-  return { memory: { lastLook, missed, toldAt: silent ? now : before.toldAt }, notice: silent ? 'silent' : null };
+  return { memory: { lastLook, missed, roundAt: now, toldAt: silent ? now : before.toldAt }, notice: silent ? 'silent' : null };
 }
 
 export function parseMemory(raw: string): WatchdogMemory {
@@ -42,7 +48,7 @@ export function parseMemory(raw: string): WatchdogMemory {
   } catch {
     // No file yet, or one cut short: start again.
   }
-  return { lastLook: number(kept?.lastLook), missed: number(kept?.missed) ?? 0, toldAt: number(kept?.toldAt) };
+  return { lastLook: number(kept?.lastLook), missed: number(kept?.missed) ?? 0, roundAt: number(kept?.roundAt), toldAt: number(kept?.toldAt) };
 }
 
 const clock = (at: number) => new Date(at).toLocaleString('es-UY', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Montevideo' });
@@ -64,10 +70,11 @@ export interface WatchdogDeps {
   lastLook: () => Promise<string | null>;
   recall: () => Promise<WatchdogMemory>;
   keep: (memory: WatchdogMemory) => Promise<void>;
-  mail: (message: { subject: string; text: string }) => Promise<void>;
+  mail: (message: { subject: string; text: string }) => Promise<'sent' | SendFailure>;
   now: () => number;
 }
 
+/** One round; the email that left, if any. */
 export async function watchdogStep({ lastLook, recall, keep, mail, now }: WatchdogDeps): Promise<Notice> {
   const before = await recall();
   let reached = true;
@@ -76,16 +83,11 @@ export async function watchdogStep({ lastLook, recall, keep, mail, now }: Watchd
     return null;
   });
   const { memory, notice } = decide(before, look ? Date.parse(look) : null, now());
-  // Kept first, so a folder that cannot be written does not repeat the email on every round; undone when the email
-  // fails, so the next round sends it.
+  // Kept first, so a folder that cannot be written does not repeat the email on every round; undone when the relay
+  // surely did not take it, so the next round sends it. One that may have left is not sent twice.
   await keep(memory);
-  if (notice) {
-    try {
-      await mail(noticeMail(notice, memory.lastLook, reached));
-    } catch (error) {
-      await keep({ ...memory, toldAt: before.toldAt });
-      throw error;
-    }
-  }
-  return notice;
+  if (!notice) return null;
+  const outcome = await mail(noticeMail(notice, memory.lastLook, reached));
+  if (outcome === 'later') await keep({ ...memory, toldAt: before.toldAt });
+  return outcome === 'sent' ? notice : null;
 }

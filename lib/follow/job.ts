@@ -1,4 +1,5 @@
 import 'server-only';
+import type { SendFailure } from '../mail-relay';
 import { digestItems, digestMail, digestPush, type DigestMail, type PushMessage } from './digest';
 import { uyDay } from './news';
 import type { FollowReader } from './read';
@@ -17,8 +18,7 @@ import type { Device, FollowStore, Notice } from './store';
  * cost grows with what is followed, not with who follows. Measured on the live
  * catalog: see "What the job costs" in deploy/box13/README.md.
  */
-/** `later`: surely not taken. `lost`: nobody knows whether it was. */
-export type MailOutcome = 'sent' | 'later' | 'refused' | 'lost';
+export type MailOutcome = 'sent' | SendFailure;
 
 export interface JobDeps {
   store: FollowStore;
