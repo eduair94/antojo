@@ -21,6 +21,8 @@ export interface KindInfo {
   also?: string;
   /** Curated dishes (lib/dishes.ts) whose price in the city that page shows. */
   dishes: string[];
+  /** Not a place to eat: left out of what is said of those (totals, shares, "lugares para comer"). */
+  shop?: true;
 }
 
 /** Display order: what people look for first. */
@@ -51,7 +53,20 @@ export const KINDS: KindInfo[] = [
   { kind: 'bar', slug: 'bares', label: 'Bares', one: 'Bar', dishes: ['chivito-al-pan', 'hamburguesa', 'papas-fritas'] },
   { kind: 'bakery', slug: 'panaderias', label: 'Panaderías y confiterías', one: 'Panadería', dishes: ['medialunas', 'alfajor'] },
   { kind: 'ice_cream', slug: 'heladerias', label: 'Heladerías', one: 'Heladería', dishes: ['helado'] },
+  {
+    kind: 'liquor_store',
+    slug: 'licorerias',
+    label: 'Licorerías y vinotecas',
+    one: 'Licorería',
+    heading: 'Licorerías y vinotecas',
+    also: 'venta de bebidas',
+    dishes: [],
+    shop: true,
+  },
 ];
+
+/** The kinds of place to eat. */
+export const EATING_KINDS = KINDS.filter((info) => !info.shop);
 
 const BY_KIND = new Map(KINDS.map((info) => [info.kind, info]));
 const BY_SLUG = new Map(KINDS.map((info) => [info.slug, info]));
@@ -60,12 +75,24 @@ export function kindInfo(kind: PlaceKind): KindInfo {
   return BY_KIND.get(kind) ?? KINDS[0];
 }
 
+/** What a place is, in Google's words. Its Spanish calls some liquor stores "Tienda de licores del estado", and Uruguay has none of those. */
+export function placeCategory(place: Pick<Place, 'category' | 'kind'>): string {
+  return place.category && !/ del estado$/i.test(place.category) ? place.category : kindInfo(place.kind).one;
+}
+
 export function kindBySlug(slug: string | undefined): KindInfo | undefined {
   return slug ? BY_SLUG.get(slug) : undefined;
 }
 
-/** How the sitemap lists every place, 100 a page. lib/listed-places.ts finds the stored pages by the same request, so both must ask alike. */
-export const PLACE_LISTING = { sort: 'name', limit: 100 } as const satisfies PlaceQuery;
+/**
+ * How the sitemap lists every place, 100 a page: the places to eat, then the
+ * shops, which the catalog lists only when asked. lib/listed-places.ts finds
+ * the stored pages by the same requests, so both must ask alike.
+ */
+export const PLACE_LISTINGS: readonly PlaceQuery[] = [
+  { sort: 'name', limit: 100 },
+  { sort: 'name', limit: 100, kinds: KINDS.filter((info) => info.shop).map((info) => info.kind) },
+];
 
 /** Fewer places of a kind than this in a city, and its page is too thin to index or to list in the sitemap. */
 export const MIN_KIND_PLACES = 5;

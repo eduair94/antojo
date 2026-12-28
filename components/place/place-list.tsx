@@ -5,7 +5,7 @@ import { cityName, distance } from '@/lib/format';
 import { PlaceLogo } from './place-logo';
 import { menuNotFound } from '@/lib/menu-research';
 import { NO_PHONE_LABEL } from '@/lib/phone-search';
-import { kindInfo, placePath, ratingText } from '@/lib/places';
+import { placeCategory, placePath, ratingText } from '@/lib/places';
 
 function where(place: Place): string | null {
   const near = distance(place.distanceMeters);
@@ -36,7 +36,7 @@ export function PlaceList({ places, caption }: { places: Place[]; caption: strin
               {place.logo ? <PlaceLogo src={place.logo} size="small" /> : null}
               <div className="min-w-0 flex-1 space-y-1">
                 <p className="leading-snug font-bold break-words">{place.name}</p>
-                <p className="text-sm text-muted-foreground">{place.category ?? kindInfo(place.kind).one}</p>
+                <p className="text-sm text-muted-foreground">{placeCategory(place)}</p>
                 {location ? (
                   <p className="flex items-center gap-1 text-sm text-muted-foreground">
                     <MapPin className="size-3.5 shrink-0" aria-hidden="true" />

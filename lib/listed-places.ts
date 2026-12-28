@@ -1,6 +1,6 @@
 import 'server-only';
-import { storedPlaces, type Place, type PlaceDetail } from './catalog';
-import { PLACE_LISTING } from './places';
+import { storedPlaces, type Place, type PlaceDetail, type PlaceQuery } from './catalog';
+import { PLACE_LISTINGS } from './places';
 
 /**
  * A place's row in the listing the sitemap reads every day, from the answers
@@ -16,16 +16,18 @@ const MAX_PAGES = 200;
 const BATCH = 16;
 const HOUR = 3_600_000;
 
-/** Which page of the listing each place is on. Reading all 151 pages takes about a second, so it is kept for an hour. */
-let index: { builtAt: number; pageOf: Promise<Map<string, number>> } | null = null;
+/** Which page of the listings each place is on. Reading all 151 pages takes about a second, so it is kept for an hour. */
+let index: { builtAt: number; pageOf: Promise<Map<string, PlaceQuery>> } | null = null;
 
-async function buildIndex(): Promise<Map<string, number>> {
-  const pageOf = new Map<string, number>();
-  for (let first = 1; first <= MAX_PAGES; first += BATCH) {
-    const numbers = Array.from({ length: Math.min(BATCH, MAX_PAGES - first + 1) }, (_, offset) => first + offset);
-    const pages = await Promise.all(numbers.map((page) => storedPlaces({ ...PLACE_LISTING, page })));
-    pages.forEach((page, at) => page?.items.forEach((item) => pageOf.set(item.id, numbers[at])));
-    if (pages.every((page) => !page)) break;
+async function buildIndex(): Promise<Map<string, PlaceQuery>> {
+  const pageOf = new Map<string, PlaceQuery>();
+  for (const listing of PLACE_LISTINGS) {
+    for (let first = 1; first <= MAX_PAGES; first += BATCH) {
+      const queries = Array.from({ length: Math.min(BATCH, MAX_PAGES - first + 1) }, (_, offset) => ({ ...listing, page: first + offset }));
+      const pages = await Promise.all(queries.map((query) => storedPlaces(query)));
+      pages.forEach((page, at) => page?.items.forEach((item) => pageOf.set(item.id, queries[at])));
+      if (pages.every((page) => !page)) break;
+    }
   }
   return pageOf;
 }
@@ -53,9 +55,9 @@ function fromRow(row: Place): PlaceDetail {
 /** The place as the stored listing knows it, or null when it is not there. */
 export async function listedPlace(id: string): Promise<PlaceDetail | null> {
   if (!index || Date.now() - index.builtAt > HOUR) index = { builtAt: Date.now(), pageOf: buildIndex() };
-  const page = (await index.pageOf).get(id);
-  if (!page) return null;
-  const row = (await storedPlaces({ ...PLACE_LISTING, page }))?.items.find((item) => item.id === id);
+  const query = (await index.pageOf).get(id);
+  if (!query) return null;
+  const row = (await storedPlaces(query))?.items.find((item) => item.id === id);
   // The listing was read again meanwhile and the place moved to another page: look it up afresh next time.
   if (!row) index = null;
   return row ? fromRow(row) : null;

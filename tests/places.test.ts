@@ -8,6 +8,7 @@ import {
   kindBySlug,
   menuHeading,
   parseDirectorySearch,
+  placeCategory,
   placeIdFromSlug,
   placePath,
   ratingText,
@@ -21,6 +22,14 @@ describe('place URLs', () => {
     expect(placeIdFromSlug('16917331157756737555')).toBe('16917331157756737555');
     expect(placeIdFromSlug('tsubo')).toBeNull();
     expect(placePath({ id: '1', name: '¡¡!!' })).toBe('/restaurante/lugar-1');
+  });
+});
+
+describe('placeCategory', () => {
+  it("says what Google says, but never that a shop is the State's", () => {
+    expect(placeCategory({ kind: 'liquor_store', category: 'Vinoteca' })).toBe('Vinoteca');
+    expect(placeCategory({ kind: 'liquor_store', category: 'Tienda de licores del estado' })).toBe('Licorería');
+    expect(placeCategory({ kind: 'cafe', category: null })).toBe('Cafetería');
   });
 });
 

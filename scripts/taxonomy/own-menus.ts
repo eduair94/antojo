@@ -5,13 +5,14 @@
  * tested in tests/own-menus.test.ts.
  */
 import type { Place, PlaceDish, PlaceProduct } from '../../lib/catalog';
+import { kindInfo } from '../../lib/places';
 import { productKey } from '../../lib/text';
 import type { DumpedProduct } from './common';
 
 /** One line of the catalog's /v1/place-products/export: an item and every place that shares its menu. */
 export interface OwnMenuItem {
   product: Pick<PlaceProduct, 'id' | 'name' | 'description' | 'section' | 'price' | 'currency' | 'image'>;
-  places: Pick<Place, 'id' | 'city' | 'vendorIds' | 'closed'>[];
+  places: Pick<Place, 'id' | 'kind' | 'city' | 'vendorIds' | 'closed'>[];
 }
 
 /** One line of the catalog's /v1/place-dishes/export: a dish nobody prices and every place that makes it. */
@@ -28,7 +29,7 @@ function perPlace(line: Line, places: OwnMenuItem['places'], listed: ReadonlySet
   return places.flatMap((place) =>
     place.closed === 'permanent' || place.vendorIds.some((branch) => listed.has(lineOf(branch, line.name)))
       ? []
-      : [{ ...line, vendorId: place.vendorIds[0] ?? `carta:${place.id}`, city: place.city, ownMenu: true as const }],
+      : [{ ...line, vendorId: place.vendorIds[0] ?? `carta:${place.id}`, city: place.city, ownMenu: true as const, ...(kindInfo(place.kind).shop ? { shop: true as const } : {}) }],
   );
 }
 

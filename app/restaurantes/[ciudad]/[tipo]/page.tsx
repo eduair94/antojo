@@ -112,7 +112,7 @@ export default async function CityKindPage({ params }: { params: Params }) {
 
       {otherKinds.length > 0 ? (
         <section aria-labelledby="otros" className="mb-12">
-          <SectionHeading id="otros" title={`Más lugares para comer en ${city.name}`} />
+          <SectionHeading id="otros" title={`Más lugares en ${city.name}`} />
           <ChipList items={otherKinds.map((row) => ({ href: kindChipHref(slug, row.kind, row.places), label: kindInfo(row.kind).label, meta: count(row.places) }))} />
         </section>
       ) : null}

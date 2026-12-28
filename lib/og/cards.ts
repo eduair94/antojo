@@ -15,8 +15,8 @@ import { allZones, montevideoBarrios, zoneBySlug, zoneLabel, zoneLocation } from
 import { menuPhotos, ownPhotos } from '../menu-photos';
 import { offerLook, showsFood } from '../photo-insight';
 import { loadBranch, loadPlace, placeCity } from '../place-reads';
-import { kindInfo, ratingText } from '../places';
 import { signedBy } from '../own-tops';
+import { kindInfo, placeCategory, ratingText } from '../places';
 import { readSharedTop } from '../shared-tops';
 import { photoInsight } from '../taxonomy';
 import { CATEGORIES, CUISINES, type CategorySlug, type CuisineSlug } from '../taxonomy/schema';
@@ -123,7 +123,10 @@ async function zoneCard(slug: string, kind: 'ciudad' | 'barrio'): Promise<Card |
 async function cityCard(slug: string): Promise<Card | null> {
   const city = await cityPlaces(slug);
   if (!city) return null;
-  const kinds = [...city.facets.kinds].sort((a, b) => b.places - a.places).slice(0, 4);
+  const kinds = city.facets.kinds
+    .filter((row) => !kindInfo(row.kind).shop)
+    .sort((a, b) => b.places - a.places)
+    .slice(0, 4);
   return {
     lead: 'Restaurantes en',
     title: city.name,
@@ -215,7 +218,7 @@ async function placeCard(slug: string): Promise<Card | null> {
   const photo = [...ownPhotos(detail.media), ...menuPhotos([...(detail.menu?.items ?? []), ...(branch?.lines ?? [])])][0]?.src;
   const fallback = KIND_IMAGES[detail.kind];
   return {
-    lead: detail.category ?? kindInfo(detail.kind).one,
+    lead: placeCategory(detail),
     title: detail.name,
     detail: [detail.street, placeCity(detail)].filter(Boolean).join(', '),
     figure: prices > 0 ? { value: count(prices), label: prices === 1 ? 'precio en su carta' : 'precios en su carta' } : undefined,

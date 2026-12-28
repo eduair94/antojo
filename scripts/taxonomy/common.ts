@@ -36,6 +36,8 @@ export interface DumpedProduct {
   ownMenu?: true;
   /** The place names it and nobody publishes its price: it never counts among the places that sell the dish. */
   unpriced?: true;
+  /** A liquor store's: it counts only for what nobody else sells, like the rows of a dish's page (linesOffApp in lib/dish-places.ts). */
+  shop?: true;
   /** Whether the place delivers, as the delivery app says; null or absent when no source does. */
   delivers?: boolean | null;
 }
