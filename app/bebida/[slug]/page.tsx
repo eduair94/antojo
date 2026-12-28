@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { DishView, dishSearchHref } from '@/components/dish/dish-view';
 import { ChipList } from '@/components/layout/chip-list';
 import { SectionHeading } from '@/components/layout/page-header';
-import { NATIONWIDE, dishByCity, dishOffers, dishRows } from '@/lib/data';
+import { NATIONWIDE, dishByCity, dishOffers, dishRows, unpricedPlaces } from '@/lib/data';
 import { getDrink, movedDishPath } from '@/lib/dish';
 import { drinksPath } from '@/lib/dish-path';
 import { cityName, count, price } from '@/lib/format';

@@ -5,7 +5,7 @@ import { DishView, dishSearchHref } from '@/components/dish/dish-view';
 import { ChipList } from '@/components/layout/chip-list';
 import { SectionHeading } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
-import { dishOffers, dishRows } from '@/lib/data';
+import { dishOffers, dishRows, unpricedPlaces } from '@/lib/data';
 import { getDish, movedDishPath } from '@/lib/dish';
 import { dishNumbers } from '@/lib/dish-places';
 import { keepLastGood } from '@/lib/keep-last-good';
