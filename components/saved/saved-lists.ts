@@ -38,6 +38,11 @@ export function startSavedLists(services: FirebaseServices, uid: string, onResul
 /** Something here has not reached the account. */
 export const unsavedLists = (): boolean => stores.some((store) => store.get().pending.length > 0);
 
+/** Clears the lists the account has whole; one with something it lacks stays, or that would be lost. */
+export function clearSyncedLists(): void {
+  for (const store of stores) if (store.get().pending.length === 0) store.clear();
+}
+
 export function clearSavedLists(): void {
   for (const store of stores) store.clear();
 }

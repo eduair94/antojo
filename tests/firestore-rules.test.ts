@@ -1,6 +1,6 @@
 import { deleteApp, initializeApp, type FirebaseApp } from 'firebase/app';
 import { collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs, getFirestore, serverTimestamp, setDoc, Timestamp, type Firestore } from 'firebase/firestore/lite';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FIREBASE_CONFIG } from '@/lib/firebase-config';
 import { MAX_ENTRIES, MAX_SHARED, slotId, toPublic, type OwnTop } from '@/lib/own-tops';
 
@@ -9,6 +9,10 @@ import { MAX_ENTRIES, MAX_SHARED, slotId, toPublic, type OwnTop } from '@/lib/ow
  * `npm run test:rules`, which starts the emulator (it needs Java 21) and sets
  * FIRESTORE_EMULATOR_HOST; without it, as in CI, there is nothing to ask.
  */
+/** The site's own sharing code, on the emulator (components/my-tops/own-top-store.ts). */
+const services = vi.hoisted(() => ({ current: null as unknown }));
+vi.mock('@/components/auth/firebase', () => ({ loadFirebase: async () => services.current }));
+
 const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST;
 const PROJECT = FIREBASE_CONFIG.projectId;
 
@@ -70,6 +74,10 @@ describe.runIf(EMULATOR)('firestore.rules', () => {
     await refused(getDoc(doc(beto, list, 'ana')));
     await refused(getDoc(doc(nobody, list, 'ana')));
     await refused(setDoc(doc(beto, list, 'ana'), body));
+    // Made with a password on somebody's email before they came: it can neither read nor leave anything.
+    const unproven = as('ana', false);
+    await refused(setDoc(doc(unproven, list, 'ana'), body));
+    await refused(getDoc(doc(unproven, list, 'ana')));
     await refused(setDoc(doc(ana, list, 'ana'), { ...body, more: 1 }));
     await refused(setDoc(doc(ana, list, 'ana'), { ...body, items: Array.from({ length: 1001 }, () => 0) }));
     await deleteDoc(doc(ana, list, 'ana'));
@@ -153,6 +161,37 @@ describe.runIf(EMULATOR)('firestore.rules', () => {
     await hide(id, false);
     expect((await getDoc(shared(nobody))).exists()).toBe(true);
     await setDoc(shared(ana), copy());
+  });
+
+  it('the addresses are for an account with a proven email', async () => {
+    const book = { items: [], selectedId: null, updatedAt: serverTimestamp() };
+    await setDoc(doc(ana, 'antojo_users', 'ana'), book);
+    expect((await getDoc(doc(ana, 'antojo_users', 'ana'))).exists()).toBe(true);
+    await refused(setDoc(doc(as('ana', false), 'antojo_users', 'ana'), book));
+    await refused(getDoc(doc(as('ana', false), 'antojo_users', 'ana')));
+  });
+
+  it('the site shares another top when the first place of the account was taken down', async () => {
+    const firestore = await import('firebase/firestore/lite');
+    services.current = { db: ana, firestore, auth: { authStateReady: async () => {}, currentUser: { uid: 'ana' } } };
+    const { createTop, deleteTop, ownTopList, shareTop, unshareTop } = await import('@/components/my-tops/own-top-store');
+    const { entries } = top();
+    const first = createTop('empty', 'Mis pizzas', entries)!;
+    expect(await shareTop(first, 'Ana')).toEqual({ ok: true });
+    await hide(id, true);
+    expect(await shareTop(first, 'Ana')).toMatchObject({ ok: false, error: expect.stringContaining('Retiramos') });
+    // Deleted here: its hidden copy is read, not written, and Firestore verifies that read against the rules.
+    deleteTop(first);
+    const second = createTop('empty', 'Mis ramen', entries)!;
+    expect(await shareTop(second, 'Ana')).toEqual({ ok: true });
+    expect(ownTopList.store.get().items.find((item) => item.id === second)?.shared?.slot).toBe(1);
+    expect((await getDoc(shared(nobody, await slotId('ana', 1)))).data()?.title).toBe('Mis ramen');
+    // And again with the place free in the list but hidden there.
+    const third = createTop('empty', 'Mis helados', entries)!;
+    expect(await shareTop(third, 'Ana')).toEqual({ ok: true });
+    await hide(await slotId('ana', 2), true);
+    expect(await unshareTop(third)).toEqual({ ok: true });
+    expect(ownTopList.store.get().items.find((item) => item.id === third)?.shared).toBeUndefined();
   });
 
   it('everything else stays closed', async () => {

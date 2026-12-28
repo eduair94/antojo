@@ -63,6 +63,57 @@ describe('reading shared tops', () => {
     const tried = await Promise.allSettled(Array.from({ length: 10 }, (_, n) => read(address(n), 'one')));
     expect(tried.filter(({ status }) => status === 'fulfilled')).toHaveLength(6);
     await Promise.allSettled(Array.from({ length: 100 }, (_, n) => read(address(100 + n), `visitor-${n}`)));
-    expect(request).toHaveBeenCalledTimes(20);
+    // Ten for addresses not seen before; the other ten wait for tops known to be real.
+    expect(request).toHaveBeenCalledTimes(10);
+  });
+
+  /** Made-up addresses, each from another visitor, during `minutes`; `each` runs once a minute. */
+  async function flood(minutes: number, each: (minute: number) => Promise<void>) {
+    let n = 1000;
+    for (let minute = 1; minute <= minutes; minute++) {
+      vi.advanceTimersByTime(60_000);
+      await Promise.allSettled(Array.from({ length: 60 }, () => read(address(++n), `visitor-${n}`)));
+      await each(minute);
+    }
+  }
+
+  it('sees a top taken down while somebody floods made-up addresses, and keeps the others up', async () => {
+    let down = false;
+    request.mockImplementation(async (url) => {
+      const id = String(url).split('/').at(-1)!;
+      if (id === address(1).split('-')[0]) return down ? answer(403) : answer(200, document);
+      return id === address(2).split('-')[0] ? answer(200, document) : answer(404);
+    });
+    await read(address(1), 'a');
+    await read(address(2), 'a');
+    await flood(3, async () => {
+      expect(await read(address(1), 'b')).not.toBeNull();
+    });
+    down = true;
+    await flood(15, async () => {
+      expect(await read(address(1), 'b')).toBeNull();
+      expect(await read(address(2), 'c')).toMatchObject({ title: 'Mis pizzas' });
+    });
+  });
+
+  it('never shows an answer older than five minutes, whatever the reason', async () => {
+    await read(address(1), 'a');
+    request.mockImplementation(async () => answer(503));
+    vi.advanceTimersByTime(4 * 60_000);
+    expect(await read(address(1), 'b')).not.toBeNull();
+    vi.advanceTimersByTime(61_000);
+    await expect(read(address(1), 'c')).rejects.toThrow('503');
+  });
+
+  it('stops asking for a visitor who keeps trying addresses with nothing behind', async () => {
+    request.mockImplementation(async () => answer(404));
+    let n = 0;
+    for (let minute = 0; minute < 9; minute++) {
+      await Promise.allSettled(Array.from({ length: 6 }, () => read(address(++n), `2800:a4:1:1::${n}`)));
+      vi.advanceTimersByTime(60_000);
+    }
+    expect(request.mock.calls.length).toBeLessThanOrEqual(12);
+    request.mockImplementation(async () => answer(200, document));
+    expect(await read(address(999), 'somebody else')).not.toBeNull();
   });
 });

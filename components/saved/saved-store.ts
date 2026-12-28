@@ -48,9 +48,31 @@ export function createSavedStore<T extends SavedItem>({ key, collection, parse }
   const notify = () => {
     for (const listener of listeners) listener();
   };
+  /**
+   * Another tab wrote the list. An item that says the same once cleaned stays as
+   * it is here, or the space somebody just typed would go; one changed here
+   * after what the other tab knew stays too, and goes back to it.
+   */
   const onStorage = (event: StorageEvent) => {
     if (event.key !== key) return;
-    load();
+    const before = current;
+    const theirs = load();
+    if (before && before !== theirs) {
+      const here = new Map(before.items.map((item) => [item.id, item]));
+      const cleaned = new Map(parse(before).items.map((item) => [item.id, JSON.stringify(item)]));
+      const newer: string[] = [];
+      const items = theirs.items.map((item) => {
+        const own = here.get(item.id);
+        if (!own) return item;
+        if (own.savedAt > item.savedAt) newer.push(item.id);
+        else if (cleaned.get(item.id) !== JSON.stringify(item)) return item;
+        return own;
+      });
+      items.sort((a, b) => b.savedAt - a.savedAt);
+      const book = { items, pending: [...new Set([...theirs.pending, ...newer])] };
+      if (newer.length > 0) return store.set(book);
+      current = book;
+    }
     notify();
   };
   const store: SavedStore<T> = {

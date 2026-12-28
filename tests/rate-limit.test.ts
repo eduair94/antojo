@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clientIp, createRateLimiter } from '@/lib/rate-limit';
+import { clientIp, clientNetwork, createRateLimiter } from '@/lib/rate-limit';
 
 describe('createRateLimiter', () => {
   it('lets `limit` requests through per key and window, then refuses', () => {
@@ -13,6 +13,16 @@ describe('createRateLimiter', () => {
     expect(limiter.take('a')).toBe(true);
   });
 
+  it('says whether a key has none left, without spending one', () => {
+    let now = 0;
+    const limiter = createRateLimiter({ limit: 1, windowMs: 1000, now: () => now });
+    expect(limiter.spent('a')).toBe(false);
+    limiter.take('a');
+    expect(limiter.spent('a')).toBe(true);
+    now = 1000;
+    expect(limiter.spent('a')).toBe(false);
+  });
+
   it('forgets old windows so the table does not grow without end', () => {
     let now = 0;
     const limiter = createRateLimiter({ limit: 1, windowMs: 1000, now: () => now, maxKeys: 3 });
@@ -20,6 +30,17 @@ describe('createRateLimiter', () => {
     now = 5000;
     limiter.take('e');
     expect(limiter.size()).toBeLessThanOrEqual(3);
+  });
+});
+
+describe('clientNetwork', () => {
+  it('is the /64 of an IPv6 address, and an IPv4 one as it is', () => {
+    expect(clientNetwork('2800:a4:12:3400:1:2:3:4')).toBe('2800:a4:12:3400');
+    expect(clientNetwork('2800:00a4:12:3400::9')).toBe('2800:a4:12:3400');
+    expect(clientNetwork('2800:a4::1')).toBe('2800:a4:0:0');
+    expect(clientNetwork('200.40.1.2')).toBe('200.40.1.2');
+    expect(clientNetwork('::ffff:200.40.1.2')).toBe('::ffff:200.40.1.2');
+    expect(clientNetwork('unknown')).toBe('unknown');
   });
 });
 

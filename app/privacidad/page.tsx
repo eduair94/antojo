@@ -53,8 +53,8 @@ export default function PrivacyPage() {
           <p>
             Un top tuyo es privado hasta que creás su enlace. Entonces cualquiera con el enlace ve el título, los lugares o platos, tus notas y el nombre que elegiste para
             firmarlo; nunca tu correo. Antes de publicarlo te mostramos esa firma: te sugerimos tu primer nombre y podés cambiarlo o dejarla vacía. Les pedimos a los buscadores que
-            no lo muestren. Lo dejás de compartir cuando quieras: la página desaparece en un minuto y la imagen del enlace en unos diez, aunque una app de mensajes puede guardar su
-            propia copia de la vista previa.
+            no lo muestren. Lo dejás de compartir cuando quieras: la página desaparece en un minuto (cinco como mucho) y la imagen del enlace en diez como mucho, aunque una app de
+            mensajes puede guardar su propia copia de la vista previa.
           </p>
         </section>
 

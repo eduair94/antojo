@@ -11,8 +11,8 @@ import { clientIp } from '@/lib/rate-limit';
  */
 
 const DAY = 86_400;
-/** A top a visitor shared can be taken back: its picture must not outlive it for a day. */
-const SHARED_TOP = 600;
+/** A top a visitor shared can be taken back: with the five minutes its text may last (lib/shared-tops.ts), its picture is gone in ten at worst. */
+const SHARED_TOP = 300;
 /** A card takes about a quarter of a second of processor: crawlers wait their turn, pages do not. */
 const inTurn = limitConcurrency(2);
 /** The last cards drawn, for the several networks that ask for the same one and for addresses with odd parameters. */
@@ -38,7 +38,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ path
   const shared = isSharedTop(segments);
   const keep = shared ? SHARED_TOP : DAY;
   const age = known ? Math.floor((Date.now() - known.at) / 1000) : Infinity;
-  // What is left, not another ten minutes: once taken back, the caches must not add up.
+  // What is left, not another five minutes: once taken back, the caches must not add up.
   if (known && age < keep) return shared ? jpeg(known.image, keep - age, 0) : jpeg(known.image, keep);
 
   try {
