@@ -61,6 +61,18 @@ describe('a saved list open in two tabs', () => {
     expect(editor.get()).toEqual({ items: [], pending: [] });
   });
 
+  it('takes what the other tab read from the account, even with an older date, when nothing is owed here', () => {
+    const idle = tab();
+    idle.subscribe(() => {});
+    idle.set({ items: [{ id: 'x', savedAt: 9, title: 'Vieja' }], pending: [] });
+    // Edited on another device whose clock runs behind; the other tab brought it from the account.
+    const fresh = JSON.stringify({ items: [{ id: 'x', savedAt: 8, title: 'Nueva' }], pending: [] });
+    disk.set('lista', fresh);
+    heard[0]({ key: 'lista' });
+    expect(idle.get()).toEqual({ items: [{ id: 'x', savedAt: 8, title: 'Nueva' }], pending: [] });
+    expect(disk.get('lista')).toBe(fresh);
+  });
+
   it('answers the same object while nothing changed', () => {
     const a = tab();
     a.set(putItem(a.get(), { id: 'x', savedAt: 1 }, 10));
