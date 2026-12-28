@@ -21,7 +21,7 @@ import { productIsDish, type Dish } from './dish';
 import { linesOffApp } from './dish-places';
 import type { MenuLine } from './dish-rule';
 import { allZones } from './location';
-import { lineOrder as catalogOrder, mergeLines } from './line-order';
+import { lineOrder as catalogOrder, mergeLines, ownMenuOrder } from './line-order';
 import type { OfferRow } from './offer-table';
 import { ownMenus, type OwnMenus } from './own-menus';
 import { ownPriceOf } from './own-price';
@@ -231,6 +231,60 @@ export async function kindLines(
   if (dishes.length > 0 && lists.length === 0) return attempt(() => Promise.reject((reads[0] as PromiseRejectedResult).reason));
   const items = mergeLines(lists, query.sort ?? 'price_asc', perVendor);
   return { ok: true, value: { items, total: items.length, page: 1, limit: items.length } };
+}
+
+/** Lines one catalog page holds, and the pages read of each spelling: "lehmeyun", the most written one, has 234 lines in Montevideo. */
+const SPELLING_PAGE = 100;
+const SPELLING_PAGES = 3;
+
+/**
+ * A search by words that also reads the other spellings of a dish ("burek" →
+ * "bureca", lib/spelling-groups.ts) and shows them all as one list: in one
+ * order, counted together and with its own pages.
+ */
+export async function searchSpellings(query: ProductQuery & { q: string; perVendor: number; limit: number }, others: readonly string[]): Promise<Result<ProductSearch>> {
+  if (others.length === 0) return attempt(() => searchProducts(query));
+  const read = (q: string, page: number) => searchProducts({ ...query, q, page, limit: SPELLING_PAGE });
+  const readAll = async (q: string) => {
+    const first = await read(q, 1);
+    const pages = Math.ceil(first.total / SPELLING_PAGE);
+    const rest = await Promise.all(Array.from({ length: Math.min(pages, SPELLING_PAGES) - 1 }, (_, index) => read(q, index + 2)));
+    return { items: [first, ...rest].flatMap((page) => page.items), complete: pages <= SPELLING_PAGES };
+  };
+  const [typed, ...reads] = await Promise.allSettled([query.q, ...others].map(readAll));
+  if (typed.status === 'rejected') return attempt(() => Promise.reject(typed.reason));
+  const lists = [typed.value, ...reads.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : []))];
+  const items = mergeLines(
+    lists.map((list) => list.items),
+    query.sort ?? 'price_asc',
+    query.perVendor,
+  );
+  const page = query.page ?? 1;
+  const complete = lists.length === others.length + 1 && lists.every((list) => list.complete);
+  const start = (page - 1) * query.limit;
+  return {
+    ok: true,
+    value: { items: items.slice(start, start + query.limit), total: items.length, page, limit: query.limit, stats: complete ? summarize(onlyPriced(items)) : undefined },
+  };
+}
+
+/**
+ * The lines of places' own menus for a search by words: those of the words as
+ * typed and, when they leave room, of the dish's other spellings, in one
+ * order. An extra of the page: a search that fails adds nothing.
+ */
+export async function searchOwnMenus(
+  query: PlaceProductQuery & { q: string; sort: 'distance' | 'price_asc'; limit: number },
+  others: readonly string[],
+): Promise<PlaceProductHit[]> {
+  const read = async (q: string) => {
+    const answer = await attempt(() => searchPlaceProducts({ ...query, q, match: 'name' }));
+    return answer.ok ? answer.value.items : [];
+  };
+  const typed = await read(query.q);
+  if (others.length === 0 || typed.length >= query.limit) return typed;
+  const all = new Map([...typed, ...(await Promise.all(others.map(read))).flat()].map((hit) => [hit.product.id, hit]));
+  return [...all.values()].sort(ownMenuOrder(query.sort)).slice(0, query.limit);
 }
 
 /** The catalog's statistics over the query would count rows that are not the dish: summarize the dish's own rows. */

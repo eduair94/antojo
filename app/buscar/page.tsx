@@ -17,9 +17,9 @@ import { SearchNear } from '@/components/search/search-near';
 import { SearchBox } from '@/components/search/search-box';
 import { SearchFilters } from '@/components/search/search-filters';
 import { SearchSort } from '@/components/search/search-sort';
-import { searchPlaceProducts, searchProducts, type ProductHit } from '@/lib/catalog';
+import { searchProducts, type ProductHit } from '@/lib/catalog';
 import { acceptsDirectOrders } from '@/lib/contacts';
-import { attempt, kindLines, onlyPriced } from '@/lib/data';
+import { attempt, kindLines, onlyPriced, searchOwnMenus, searchSpellings } from '@/lib/data';
 import { appHandover } from '@/lib/delivery';
 import { hasPage, showcaseRare, toDishes, toExplorer } from '@/lib/dish';
 import { ownMenus } from '@/lib/own-menus';
@@ -44,7 +44,7 @@ import { kindSample } from '@/lib/line-order';
 import { namedLinks, nothingFound, searchCity } from '@/lib/search-named';
 import { dishPath } from '@/lib/dish-path';
 import { matchesCuisine, matchesKinds } from '@/lib/dish-filter';
-import { dishOfProduct, findDishes, nearDishes, spellingSuggestion } from '@/lib/taxonomy';
+import { dishOfProduct, findDishes, menuSpellings, nearDishes, spellingSuggestion } from '@/lib/taxonomy';
 import { statedDiets } from '@/lib/taxonomy/diets';
 import { CATEGORIES, CATEGORY_SLUGS, CUISINES, NON_DISH_CATEGORIES, type Rarity } from '@/lib/taxonomy/schema';
 import { AdSlot } from '@/components/ads/ad-slot';
@@ -124,18 +124,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   // Dine-in menus read from the places' own sites. Only the price range applies:
   // the other filters describe delivery rows (offers, photos, units, contacts).
   // No source says these places deliver, so "Con delivery" leaves them out.
+  const spellings = state.q ? menuSpellings(state.q) : [];
   const placeSearch =
     state.q && !state.entrega
-      ? attempt(() =>
-          searchPlaceProducts({
-            q: state.q,
-            match: 'name',
-            ...place.location,
-            minPrice: state.min,
-            maxPrice: state.max,
-            sort: place.hasPoint ? 'distance' : 'price_asc',
-            limit: PLACE_PRODUCTS,
-          }),
+      ? searchOwnMenus(
+          { q: state.q, ...place.location, minPrice: state.min, maxPrice: state.max, sort: place.hasPoint ? 'distance' : 'price_asc', limit: PLACE_PRODUCTS },
+          spellings,
         )
       : null;
   const menus = ownMenus();
@@ -153,9 +147,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   // Otherwise the same search with or without words; without, it lists every menu line, newest first by default.
   const result = byKind
     ? await kindLines(kindSample(dishes, [...state.cat, ...state.bebida], KIND_DISHES), lineFilters, 2)
-    : await attempt(() => searchProducts({ ...lineFilters, q: state.q, match: 'name', perVendor: 2, page, limit: postFilter ? FILTER_POOL : PAGE_SIZE }));
-  const placeResult = await placeSearch;
-  const placeHits = placeResult?.ok ? placeResult.value.items : [];
+    : state.q
+      ? await searchSpellings({ ...lineFilters, q: state.q, match: 'name', perVendor: 2, page, limit: postFilter ? FILTER_POOL : PAGE_SIZE }, spellings)
+      : await attempt(() => searchProducts({ ...lineFilters, match: 'name', perVendor: 2, page, limit: postFilter ? FILTER_POOL : PAGE_SIZE }));
+  const placeHits = (await placeSearch) ?? [];
   // Drink rows only when the visitor asks for something (words or a kind of drink): the newest-lines feed stays food.
   const own = await menus;
   const kept = !result.ok

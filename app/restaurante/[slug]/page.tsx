@@ -60,6 +60,7 @@ const SCHEMA_TYPE: Record<PlaceKind, string> = {
   pizzeria: 'Restaurant',
   burger: 'FastFoodRestaurant',
   sushi: 'Restaurant',
+  rotiseria: 'FoodEstablishment',
   takeaway: 'FoodEstablishment',
   fast_food: 'FastFoodRestaurant',
   cafe: 'CafeOrCoffeeShop',

@@ -1,4 +1,4 @@
-import type { ProductHit, ProductSort } from './catalog';
+import type { PlaceProductHit, ProductHit, ProductSort } from './catalog';
 
 /**
  * Ordering and merging of catalog lines read by several searches, the same
@@ -26,6 +26,14 @@ export function lineOrder(sort: ProductSort): (a: ProductHit, b: ProductHit) => 
     case 'newest':
       return (a, b) => Date.parse(b.product.observedAt) - Date.parse(a.product.observedAt);
   }
+}
+
+/** The order the catalog gives lines of own menus: by price, pesos before dollars, after the distance when asked for. */
+export function ownMenuOrder(sort: 'distance' | 'price_asc'): (a: PlaceProductHit, b: PlaceProductHit) => number {
+  const byPrice = (a: PlaceProductHit, b: PlaceProductHit) => Number(a.product.currency === 'USD') - Number(b.product.currency === 'USD') || a.product.price - b.product.price;
+  if (sort === 'price_asc') return byPrice;
+  const away = (hit: PlaceProductHit) => hit.place?.distanceMeters ?? Number.MAX_SAFE_INTEGER;
+  return (a, b) => away(a) - away(b) || byPrice(a, b);
 }
 
 /** Several searches' lines as one: no repeats, in `sort` order, at most `perVendor` per place. */

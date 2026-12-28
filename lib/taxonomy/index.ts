@@ -5,6 +5,7 @@ import { matchesCuisine, matchesKinds } from '../dish-filter';
 import { wordFrequency } from '../dish-query';
 import { closestDishes, indexDishWords, type DishWords } from '../near-dishes';
 import { buildVocabulary, correctQuery, type Vocabulary } from '../spelling';
+import { otherSpellings, sameButPlural } from '../spelling-groups';
 import { photoId, type PhotoInsight } from '../photo-insight';
 import { normalize, productKey } from '../text';
 import {
@@ -125,9 +126,30 @@ export interface DishFilter {
   minVendors?: number;
 }
 
+let menuWordsCache: Set<string> | null = null;
+
+/** Whether some menu writes a word, in singular or plural. */
+function onSomeMenu(word: string): boolean {
+  menuWordsCache ??= new Set(taxonomyDishes().flatMap((dish) => dish.names.flatMap((key) => key.split(' '))));
+  return menuWordsCache.has(word) || menuWordsCache.has(`${word}s`);
+}
+
+/** A dish's names as `findDishes` reads them, worked out once: the index has thousands and /buscar goes through it on every visit. */
+const spelledNames = new WeakMap<DishEntry, { name: string; all: string }>();
+function namesOf(dish: DishEntry): { name: string; all: string } {
+  let names = spelledNames.get(dish);
+  if (!names) {
+    const name = normalize(dish.name);
+    spelledNames.set(dish, (names = { name, all: [name, ...dish.names].join('\n') }));
+  }
+  return names;
+}
+
 /** Dishes of the index matching a filter, most places first (rarest first when asking for rare ones). */
 export function findDishes(filter: DishFilter, limit = 48): DishEntry[] {
   const needle = filter.q ? normalize(filter.q) : null;
+  // "burek" also finds the börek written "bureca" (lib/spelling-groups.ts).
+  const needles = needle ? [needle, ...otherSpellings(needle, onSomeMenu)] : [];
   const matches = taxonomyDishes().filter(
     (dish) =>
       (!filter.kind || (filter.kind === 'bebidas') === Boolean(dish.drinkType)) &&
@@ -136,11 +158,11 @@ export function findDishes(filter: DishFilter, limit = 48): DishEntry[] {
       (filter.minRarity == null || dish.rarity >= filter.minRarity) &&
       (!filter.diet || dish.diets.includes(filter.diet)) &&
       placesOf(dish) >= (filter.minVendors ?? 1) &&
-      (!needle || normalize(dish.name).includes(needle) || dish.names.some((key) => key.includes(needle))),
+      (!needle || needles.some((word) => namesOf(dish).all.includes(word))),
   );
   if (needle) {
-    // Names that start with the query first ("ramen" before "ensalada con fideos de ramen").
-    const starts = (dish: DishEntry) => (normalize(dish.name).startsWith(needle) ? 0 : 1);
+    // Names that start with the query first ("ramen" before "ensalada con fideos de ramen"), in any of its spellings.
+    const starts = (dish: DishEntry) => (needles.some((word) => namesOf(dish).name.startsWith(word)) ? 0 : 1);
     matches.sort((a, b) => starts(a) - starts(b) || placesOf(b) - placesOf(a));
   } else if (filter.minRarity != null && filter.minRarity >= 2) {
     matches.sort((a, b) => b.rarity - a.rarity || placesOf(b) - placesOf(a));
@@ -148,6 +170,12 @@ export function findDishes(filter: DishFilter, limit = 48): DishEntry[] {
     matches.sort((a, b) => placesOf(b) - placesOf(a));
   }
   return matches.slice(0, limit);
+}
+
+/** The other spellings of a search that some menu uses: each one is a catalog search, so the rest are not worth asking. */
+export function menuSpellings(q: string): string[] {
+  const typed = normalize(q);
+  return otherSpellings(typed, onSomeMenu).filter((other) => !sameButPlural(other, typed));
 }
 
 let vocabularyCache: Vocabulary | null = null;

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound, permanentRedirect } from 'next/navigation';
+import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { ChipList } from '@/components/layout/chip-list';
 import { Notice, PageHeader, SectionHeading } from '@/components/layout/page-header';
@@ -53,7 +53,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 /** One kind of place in one city ("Parrillas en Montevideo"): the best rated, what their dishes cost there, and the city's other kinds. */
 export default async function CityKindPage({ params }: { params: Params }) {
   const found = await resolve(params);
-  if (!found) notFound();
+  if (!found) {
+    // Rotiserías were counted as food to take away until 2026-12-28: a city whose only ones were those keeps its old address.
+    const { ciudad, tipo } = await params;
+    if (tipo === kindInfo('takeaway').slug && (await cityKind(ciudad, kindInfo('rotiseria').slug))) redirect(kindPath(ciudad, 'rotiseria'));
+    notFound();
+  }
   const { slug, city, kind, total } = found;
   const path = kindPath(slug, kind.kind);
   if (kind.kind === 'restaurant') permanentRedirect(path);

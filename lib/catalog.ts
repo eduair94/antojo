@@ -66,7 +66,7 @@ export interface VendorDetail extends Vendor {
   googlePlace?: PlaceDetail | null;
 }
 
-export type PlaceKind = 'restaurant' | 'pizzeria' | 'burger' | 'sushi' | 'parrilla' | 'fast_food' | 'takeaway' | 'cafe' | 'bakery' | 'ice_cream' | 'bar';
+export type PlaceKind = 'restaurant' | 'pizzeria' | 'burger' | 'sushi' | 'parrilla' | 'fast_food' | 'rotiseria' | 'takeaway' | 'cafe' | 'bakery' | 'ice_cream' | 'bar';
 
 /** A place to eat as Google Maps lists it, with or without a delivery-app branch. */
 export interface Place {
