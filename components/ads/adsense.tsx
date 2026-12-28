@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
+import { ADMIN_PATH } from '@/lib/admin/view';
 import { SHARED_TOPS_PATH } from '@/lib/own-tops';
 import { SITE } from '@/lib/site';
 
@@ -18,8 +19,9 @@ const SRC = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?clie
  * wait in `window.adsbygoogle` until the tag runs.
  */
 export function AdSense() {
-  // Tops written by visitors carry no ads: nobody checked their words before they were up.
-  const allowed = !usePathname()?.startsWith(SHARED_TOPS_PATH);
+  // Tops written by visitors carry no ads: nobody checked their words before they were up. Nor does the owner's panel.
+  const pathname = usePathname();
+  const allowed = !pathname?.startsWith(SHARED_TOPS_PATH) && !pathname?.startsWith(ADMIN_PATH);
   useEffect(() => {
     if (!allowed) return;
     if (document.querySelector(`script[src="${SRC}"]`)) return;

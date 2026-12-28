@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { loadFirebase } from '@/components/auth/firebase';
+import { accountFetch } from '@/components/auth/account-fetch';
 import type { FollowBookView } from '@/lib/follow/view';
 import { forgetVisits } from './visit-store';
 
@@ -89,19 +89,16 @@ const OFFLINE = 'No pudimos conectarnos. Probá de nuevo en un rato.';
 /** One request with the account's session; every answer is the whole book. */
 async function ask(method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE', body?: object, path = ''): Promise<Answer> {
   try {
-    const { auth } = await loadFirebase();
-    await auth.authStateReady();
-    const user = auth.currentUser;
-    if (!user) return { ok: false, error: 'Ingresá de nuevo a tu cuenta.' };
-    const response = await fetch(`/api/seguir${path}`, {
+    const asked = await accountFetch(`/api/seguir${path}`, {
       method,
-      headers: { authorization: `Bearer ${await user.getIdToken()}`, ...(body ? { 'content-type': 'application/json' } : {}) },
-      ...(body ? { body: JSON.stringify(body) } : {}),
+      ...(body ? { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}),
     });
+    if (!asked) return { ok: false, error: 'Ingresá de nuevo a tu cuenta.' };
+    const { response, uid } = asked;
     const answer = (await response.json()) as FollowBookView & { error?: string };
     if (!response.ok) return { ok: false, error: answer.error ?? OFFLINE };
     // Signed out while it was on its way: this device keeps nothing.
-    if (auth.currentUser?.uid === user.uid) set({ ids: answer.follows.map(({ id }) => id), book: answer }, user.uid);
+    if (asked.current()) set({ ids: answer.follows.map(({ id }) => id), book: answer }, uid);
     return { ok: true, book: answer };
   } catch {
     return { ok: false, error: OFFLINE };

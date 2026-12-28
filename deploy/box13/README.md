@@ -60,6 +60,16 @@ curl -s https://antojate.uy/api/health
 
 ISR pages regenerate inside the live release; a deploy starts from the build's pages again.
 
+## The owner's panel and its watchdog
+
+`/admin` (`lib/admin`) needs nothing on the server: `ADMIN_EMAIL_SHA256` in `production.env` says who may open
+it (`printf '%s' address-in-lower-case | sha256sum`) and the first release with `ADMIN_DIR` makes the folder.
+
+- Every 15 minutes the live release asks the catalog when the sources were last looked at. With nothing fresh for
+  two hours it sends an email to `FEEDBACK_MAIL_TO`, once a day while it lasts, and one more when it is back.
+- **Look at it**: `journalctl -u 'antojo@*' | grep '\[admin\]'`; what was told is in `/opt/antojo/admin/watchdog.json`.
+- **Stop it**: take `ADMIN_DIR` out of `production.env` and push.
+
 ## Notices ("Seguir")
 
 The site itself reads once a day what people follow and tells them what changed (`lib/follow`). There is

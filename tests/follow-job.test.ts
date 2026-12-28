@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { handleFollows, handlePush, handleUnsubscribe, newFollowLimits, type FollowApi } from '@/lib/follow/api';
-import { clockToken } from '@/lib/follow/clock';
+import { clockToken } from '@/lib/clock';
 import { runStep, type JobDeps, type StepReport } from '@/lib/follow/job';
 import { parseDevice } from '@/lib/follow/push';
 import { followService, handleRound, type FollowService } from '@/lib/follow/server';

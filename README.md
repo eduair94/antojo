@@ -92,6 +92,8 @@ npm run dev                  # http://localhost:3000
 | `CATALOG_STORE_DIR`              | Optional folder for the last good answer to each catalog request, shown when the catalog does not answer. |
 | `NEXT_PUBLIC_FIREBASE_EMULATORS` | Optional host of the Firebase emulators (`localhost`), so that nothing touches the real accounts.         |
 | `FOLLOWS_DIR`                    | Optional folder for what accounts follow. Without it "Seguir" answers that it is not available.           |
+| `ADMIN_EMAIL_SHA256`             | Optional SHA-256 of the addresses that may open `/admin`, comma-separated. Without it nobody can.         |
+| `ADMIN_DIR`                      | Optional folder of the watchdog of the data sources. Without it no email is sent about them.              |
 
 | Command                                       | What it does                                             |
 | --------------------------------------------- | -------------------------------------------------------- |

@@ -1,5 +1,6 @@
 import 'server-only';
 import { AsyncLocalStorage } from 'node:async_hooks';
+import type { AdminProgress, HarvestStatus } from './admin/report';
 import { REWRITE_AFTER_MS, sharedAnswerStore, storable } from './answer-store';
 import { BUILD_REQUESTS_PER_WORKER } from './build-load';
 import { http1Dispatcher, type Dispatcher } from './http1';
@@ -767,6 +768,11 @@ export function searchPlaceProducts(query: PlaceProductQuery): Promise<Page<Plac
 export function place(id: string): Promise<PlaceDetail> {
   return get(`/v1/places/${encodeURIComponent(id)}`);
 }
+
+/** The owner's report behind /admin: how far places and menus have come, and what the watcher of the sources saw. Only this site's key may read it. */
+export const adminProgress = (): Promise<AdminProgress> => get('/v1/admin/progress');
+/** The open report of the delivery app's harvester. */
+export const harvestStatus = (): Promise<HarvestStatus> => get('/status.json');
 
 export function placeFacets(params: { city?: string; department?: string; onApp?: boolean } = {}): Promise<PlaceFacets> {
   return get('/v1/places/facets', { city: params.city, department: params.department, on_pedidosya: params.onApp });

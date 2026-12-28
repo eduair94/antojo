@@ -1,7 +1,7 @@
 import 'server-only';
-import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { fromOwnClock } from '../clock-caller';
 import { relayFromEnv } from '../mail-relay';
-import { clockToken } from './clock';
 import { verifierFromEnv, type VerifyToken } from './id-token';
 import { runStep, type JobDeps, type StepReport } from './job';
 import { followMailer } from './mail';
@@ -66,9 +66,7 @@ export function follows(): FollowService | null {
 
 /** One step of the daily job, for the clock of this same process only. */
 export async function handleRound(request: Request, service: FollowService | null): Promise<Response> {
-  const sent = Buffer.from(request.headers.get('x-antojo-ronda') ?? '');
-  const own = Buffer.from(clockToken());
-  if (sent.length !== own.length || !timingSafeEqual(sent, own)) return new Response(null, { status: 404 });
+  if (!fromOwnClock(request)) return new Response(null, { status: 404 });
   if (!service) return Response.json({ more: false });
   const report: StepReport = await runStep(service.job);
   const { read, failed, mails, pushes, waiting } = report;
