@@ -74,6 +74,15 @@ group('dish pages', () => {
     expect(beer.alternates?.canonical).toBe('/bebida/ipa');
   });
 
+  it('promises no prices for a dish nobody prices', () => {
+    const none = { places: 0, from: null, median: null };
+    const meta = dishMetadata({ ...ramen, vendors: 0, unpriced: 2 }, none);
+    expect(meta.title).toBe('Ramen: dónde comer en Uruguay');
+    expect(meta.description).toBe('Ramen en Uruguay: qué locales lo hacen y cómo consultarles. Sopa japonesa de fideos en caldo.');
+    // Sold with a price, only not read this time.
+    expect(dishMetadata({ ...ramen, vendors: 9, unpriced: 2 }, none).title).toContain('precios');
+  });
+
   it('names the place in a dish-in-zone page', () => {
     const meta = dishInZoneMetadata(ramen, { places: 2, from: 500, median: 600 }, { name: 'Pocitos', label: 'Pocitos, Montevideo', slug: 'pocitos', isCity: false }, false);
     expect(meta.title).toBe('Ramen en Pocitos: dónde comer y precios');

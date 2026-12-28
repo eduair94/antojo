@@ -172,8 +172,9 @@ export default async function PlacePage({ params }: { params: Params }) {
   const logo = media?.logo ?? branch?.detail?.logo ?? null;
   // Its own menu says what it charges at the place; the app's stands in when it publishes none.
   const lines = menu?.items.length ? menu.items : (branch?.lines ?? []);
-  // Without its app menu nobody knows which of them have a price there.
-  const unpriced = branch && !branch.menuRead ? [] : withoutPrice(detail.dishes ?? [], [...(menu?.items ?? []), ...(branch?.lines ?? [])], dishOfProduct);
+  // Only the first branch's app menu is read here: when that failed, or there are more ("Bar Carlitos - Pizzas"), nobody knows which of them have a price.
+  const unpriced =
+    detail.vendorIds.length > 1 || (branch && !branch.menuRead) ? [] : withoutPrice(detail.dishes ?? [], [...(menu?.items ?? []), ...(branch?.lines ?? [])], dishOfProduct);
   const photos = [...ownPhotos(media), ...menuPhotos([...(menu?.items ?? []), ...(branch?.lines ?? [])])];
 
   const facts: PlaceFact[] = [

@@ -22,7 +22,7 @@ import { appHandover } from './delivery';
 import { productIsDish, type Dish } from './dish';
 import { linesOffApp } from './dish-places';
 import type { MenuLine } from './dish-rule';
-import { allZones } from './location';
+import { DEFAULT_ZONE, allZones } from './location';
 import { lineOrder as catalogOrder, mergeLines, ownMenuOrder } from './line-order';
 import type { OfferRow } from './offer-table';
 import { ownMenus, type OwnMenus } from './own-menus';
@@ -410,9 +410,11 @@ export async function searchUnpriced(words: readonly string[], location: Locatio
 /**
  * Whether the app's lines read for a location can say that a place there has
  * none. Not around a point: the app and Google put a place some metres apart,
- * so one at the edge may have its price just outside the circle.
+ * so one at the edge may have its price just outside the circle. Nor in a
+ * city: they file 23 places in different ones (Maldonado, Punta del Este), none
+ * of them in Montevideo (2026-12-27).
  */
-export const coversApp = (location: Location) => location.radiusKm == null;
+export const coversApp = ({ radiusKm, city }: Location) => radiusKm == null && (!city || city === DEFAULT_ZONE);
 
 /** Places that make a dish and do not publish its price. */
 export async function unpricedPlaces(dish: Dish, location: Location): Promise<UnpricedRow[]> {

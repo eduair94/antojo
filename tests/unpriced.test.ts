@@ -88,6 +88,11 @@ describe("a dish's places without a price", () => {
     expect(ids(await unpricedPlaces({ ...base }, { lat: -34.9, lng: -56.1, radiusKm: 2 }))).toEqual(['menu', 'neither']);
   });
 
+  it("leave out the app's in a city the app and Google may not agree on", async () => {
+    expect(ids(await unpricedPlaces({ ...base }, { city: 'maldonado' }))).not.toContain('app');
+    expect(ids(await unpricedPlaces({ ...base }, { city: 'montevideo' }))).toContain('app');
+  });
+
   it('do not hold the page', async () => {
     vi.useFakeTimers();
     try {

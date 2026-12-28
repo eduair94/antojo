@@ -7,7 +7,7 @@ import { describe, fitTitle, pageMetadata } from './seo';
 
 /** Title and description of a dish or drink page, in the country or in one place. Pure, tested in tests/seo.test.ts. */
 
-type Named = Pick<Dish, 'slug' | 'name' | 'summary' | 'drinkType'>;
+type Named = Pick<Dish, 'slug' | 'name' | 'summary' | 'drinkType'> & Partial<Pick<Dish, 'vendors' | 'unpriced'>>;
 
 /** "Ramen en 15 lugares de Uruguay, desde $290. Precio típico: $560." The name goes first and as written: brands keep their capitals. */
 export function numbersSentence(name: string, { places, from, median, atLeast }: DishNumbers, where: string): string {
@@ -25,6 +25,14 @@ export function soldMost(dishes: readonly Pick<Dish, 'name' | 'median'>[]): stri
 
 export function dishMetadata(dish: Named, numbers: DishNumbers): Metadata {
   const verb = dish.drinkType ? 'pedir' : 'comer';
+  // Known only from places that publish no price: promise none.
+  if (numbers.places === 0 && !dish.vendors && dish.unpriced) {
+    return pageMetadata({
+      title: fitTitle(`${dish.name}: dónde ${verb} en Uruguay`, `${dish.name}: dónde ${verb}`, dish.name),
+      description: describe(`${dish.name} en Uruguay: qué locales lo hacen y cómo consultarles.`, dish.summary),
+      path: dishPath(dish),
+    });
+  }
   return pageMetadata({
     title: fitTitle(`${dish.name}: dónde ${verb} y precios en Uruguay`, `${dish.name}: dónde ${verb} y a qué precio`, `${dish.name}: dónde ${verb}`, dish.name),
     description: describe(numbersSentence(dish.name, numbers, 'de Uruguay'), dish.summary, 'Compará cartas, fotos y distancia.'),
