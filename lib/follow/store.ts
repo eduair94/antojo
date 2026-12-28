@@ -329,6 +329,10 @@ export class FollowStore {
     return this.all<{ id: string }>('SELECT id FROM subjects WHERE read_day < ? AND next_try <= ? ORDER BY read_day, id LIMIT ?', today, now, limit).map(({ id }) => id);
   }
 
+  hrefOf(id: string): string | undefined {
+    return this.one<{ href: string }>('SELECT href FROM subjects WHERE id = ?', id)?.href;
+  }
+
   memory<M>(id: string): M | null {
     const row = this.one<{ memory: string | null }>('SELECT memory FROM subjects WHERE id = ?', id);
     return row?.memory ? (JSON.parse(row.memory) as M) : null;

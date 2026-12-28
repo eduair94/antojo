@@ -207,6 +207,21 @@ describe('from following to the notice', () => {
     expect(smtp.mails.every(({ to }) => to.length === 1)).toBe(true);
   });
 
+  it('has the page of what changed drawn again before anybody comes from the notice', async () => {
+    for (const id of [PLACE, RAMEN, 'busqueda:q=ramen']) await follow('ana', id);
+    const opened: string[] = [];
+    const warm = async (href: string) => void opened.push(href);
+    await round({ warm });
+    now += DAY;
+    expect(await round({ warm })).toMatchObject({ read: 3 });
+    expect(opened).toEqual([]);
+    now += DAY;
+    cheaper();
+    world.ramen[0].line = { id: 'r1', name: 'Ramen', price: 400 };
+    expect(await round({ warm })).toMatchObject({ read: 3, mails: 1 });
+    expect(opened.sort()).toEqual(['/local/1', '/plato/ramen']);
+  });
+
   it('puts everything of the day in one email', async () => {
     await follow('ana', PLACE);
     await follow('ana', RAMEN);

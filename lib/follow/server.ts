@@ -46,6 +46,9 @@ export function followService(dir: string, env: Record<string, string | undefine
       mail: relay && from ? followMailer(relay, from) : null,
       push: pushSender(vapid),
       unsubscribeUrl: (ref) => unsubscribeUrl(ref, signingKey),
+      warm: async (href) => {
+        if (env.PORT) await (await fetch(`http://127.0.0.1:${env.PORT}${href}`, { cache: 'no-store', signal: AbortSignal.timeout(15_000) })).arrayBuffer();
+      },
       off: env.FOLLOWS_JOB === 'off',
       holder: randomUUID(),
     },

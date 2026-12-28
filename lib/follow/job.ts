@@ -27,6 +27,8 @@ export interface JobDeps {
   mail: ((to: string, mail: DigestMail, unsubscribeUrl: string) => Promise<MailOutcome>) | null;
   push: (device: Device, message: PushMessage) => Promise<PushOutcome>;
   unsubscribeUrl: (ref: string) => string;
+  /** Opens a page of the site, so it is drawn again before somebody comes from a notice: a cached page shows its old prices to the first visitor. */
+  warm?: (href: string) => Promise<void>;
   /** Stopped by hand (FOLLOWS_JOB=off): nothing is read nor sent, and what has to be forgotten still is. */
   off?: boolean;
   /** This process: two releases overlap in a deploy and only one works. */
@@ -63,7 +65,18 @@ const BUDGET_MS = 40_000;
 const hourOf = (ms: number) => new Date(ms - 3 * 3_600_000).getUTCHours();
 const said = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-export async function runStep({ store, reader, mail, push, unsubscribeUrl, off = false, holder, now = Date.now, budgetMs = BUDGET_MS }: JobDeps): Promise<StepReport> {
+export async function runStep({
+  store,
+  reader,
+  mail,
+  push,
+  unsubscribeUrl,
+  warm = async () => {},
+  off = false,
+  holder,
+  now = Date.now,
+  budgetMs = BUDGET_MS,
+}: JobDeps): Promise<StepReport> {
   const report: StepReport = { read: 0, failed: 0, mails: 0, pushes: 0, waiting: 0, more: false };
   const started = now();
   const hour = hourOf(started);
@@ -92,14 +105,18 @@ export async function runStep({ store, reader, mail, push, unsubscribeUrl, off =
 
   async function readSome() {
     const queue = store.toRead(today, now(), 500);
+    const changed: string[] = [];
     const worker = async () => {
       while (queue.length > 0 && inTime()) {
         const id = queue.shift()!;
         const kind = id.slice(0, id.indexOf(':'));
         try {
           const reading = await reader.read(id, store.memory(id), today);
-          if (reading) store.saveReading(id, reading, today, now());
-          else store.saveGone(id, today);
+          if (reading) {
+            const saved = store.saveReading(id, reading, today, now());
+            // A search is drawn for each visitor: there is no page to draw again.
+            if (saved && reading.news.length > 0 && kind !== 'busqueda') changed.push(store.hrefOf(id)!);
+          } else store.saveGone(id, today);
           report.read++;
         } catch (error) {
           // The id may hold somebody's search: the log says the kind only.
@@ -110,6 +127,11 @@ export async function runStep({ store, reader, mail, push, unsubscribeUrl, off =
       }
     };
     await Promise.all(Array.from({ length: READERS }, worker));
+    // One by one, after the readings: what they brought is on disk by now. A busy day ends the reading late, so this has as long again.
+    for (const href of new Set(changed)) {
+      if (now() - started > 2 * budgetMs) return;
+      await warm(href).catch(() => {});
+    }
   }
 
   async function tellSome(channel: Notice['channel']) {
