@@ -38,10 +38,11 @@ export default function PrivacyPage() {
         </section>
 
         <section aria-labelledby="cuenta" className="space-y-3">
-          <SectionHeading id="cuenta" title="Si iniciás sesión con Google" />
+          <SectionHeading id="cuenta" title="Si iniciás sesión" />
           <p>
-            Guardamos tu libreta de direcciones y tus favoritos en tu cuenta (Google Firebase), para verlos en otros dispositivos. Sólo vos podés leerlos. Para borrarlos, cerrá
-            sesión y{' '}
+            Podés entrar con Google o con un enlace que te mandamos por correo; en los dos casos la cuenta la maneja Google Firebase, que guarda tu correo (y tu nombre y foto, si
+            entrás con Google). Ahí guardamos tu libreta de direcciones y tus favoritos, para verlos en otros dispositivos. Sólo vos podés leerlos. Tu correo lo usamos sólo para
+            que entres. Para borrar todo, cerrá sesión y{' '}
             <a href={FEEDBACK_HASH.suggestion} className={LINK}>
               escribinos
             </a>

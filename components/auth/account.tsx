@@ -1,11 +1,13 @@
 'use client';
 
-import { CircleUserRound, LoaderCircle, LogIn, LogOut } from 'lucide-react';
+import { CircleUserRound, LogOut } from 'lucide-react';
 import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
-import { bootAuth, signIn, signOut, useAuth, type AccountUser } from './auth-store';
+import { waysIn } from '@/lib/sign-in';
+import { bootAuth, signOut, useAuth, type AccountUser } from './auth-store';
+import { SignInForm } from './sign-in-form';
 
 /** Restores a previous session after the page loads (renders nothing). */
 export function AuthBoot() {
@@ -33,13 +35,17 @@ export function AccountPanel() {
           <Avatar user={auth.user} className="size-10" />
           <div className="min-w-0">
             <p className="truncate font-semibold">{auth.user.name ?? 'Tu cuenta'}</p>
-            {auth.user.email ? <p className="truncate text-sm text-muted-foreground">{auth.user.email}</p> : null}
+            {auth.user.email ? (
+              <p className="truncate text-sm text-muted-foreground" data-clarity-mask="true">
+                {auth.user.email}
+              </p>
+            ) : null}
           </div>
         </div>
         <p className="text-sm text-muted-foreground" role="status">
           {auth.syncError || auth.favoritesError
             ? 'No pudimos guardar tus direcciones y favoritos en tu cuenta. Siguen en este dispositivo.'
-            : 'Tus direcciones y favoritos se guardan en tu cuenta.'}
+            : ['Tus direcciones y favoritos se guardan en tu cuenta.', waysIn(auth.user.providers)].filter(Boolean).join(' ')}
         </p>
         <Button variant="outline" className="w-full" onClick={() => void signOut()}>
           <LogOut aria-hidden="true" />
@@ -58,17 +64,10 @@ export function AccountPanel() {
     );
   }
 
-  const working = auth.status === 'working';
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       <p className="text-sm text-muted-foreground">Ingresá para tener tus direcciones y favoritos en todos tus dispositivos.</p>
-      <Button className="w-full" onClick={() => void signIn()} disabled={working}>
-        {working ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <LogIn aria-hidden="true" />}
-        Ingresar con Google
-      </Button>
-      <p role="status" className="text-sm text-destructive empty:hidden">
-        {auth.status === 'signed-out' && auth.error ? auth.error : ''}
-      </p>
+      <SignInForm />
     </div>
   );
 }

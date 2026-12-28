@@ -11,6 +11,7 @@ import { SiteHeader } from '@/components/layout/site-header';
 import { MotionProvider } from '@/components/motion/motion-provider';
 import { AddressProvider } from '@/components/address/address-provider';
 import { AuthBoot } from '@/components/auth/account';
+import { SignInPromptHost } from '@/components/auth/sign-in-prompt';
 import { FeedbackHost } from '@/components/feedback/feedback-host';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { CARD_HEIGHT, CARD_WIDTH, cardPath } from '@/lib/og/path';
@@ -83,6 +84,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <BottomNav />
                 <ScrollChrome />
                 <AuthBoot />
+                <SignInPromptHost />
                 <FeedbackHost />
               </TooltipProvider>
             </AddressProvider>

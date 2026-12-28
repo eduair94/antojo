@@ -1,6 +1,7 @@
 'use client';
 
 import { Heart } from 'lucide-react';
+import { offerSignIn } from '@/components/auth/ask-sign-in';
 import { track } from '@/lib/analytics';
 import { addFavorite, isFavorite, removeFavorite, type NewFavorite } from '@/lib/favorites';
 import { cn } from '@/lib/utils';
@@ -9,7 +10,8 @@ import { favoriteStore, useFavorites } from './favorite-store';
 /**
  * The heart that saves a place, a menu line or a dish, as on the delivery
  * apps. `photo` is the round one over a card's photo; `label` says "Guardar".
- * No account needed.
+ * No account needed: it is saved here first, and then the sign-in prompt offers
+ * to keep it in one (not again for days after a "no").
  */
 export function FavoriteButton({
   favorite,
@@ -28,6 +30,7 @@ export function FavoriteButton({
     const book = favoriteStore.get();
     favoriteStore.set(saved ? removeFavorite(book, favorite.id) : addFavorite(book, { ...favorite, savedAt: Date.now() }));
     if (saved) onRemove?.();
+    else void offerSignIn('favorite');
     track({ name: 'favorite', params: { kind: favorite.kind, action: saved ? 'remove' : 'add' } });
   };
   const title = favorite.kind === 'linea' && favorite.detail ? `${favorite.name} de ${favorite.detail}` : favorite.name;

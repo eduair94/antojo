@@ -17,6 +17,12 @@ describe('withoutCoordinates', () => {
     expect(hasCoordinates('/buscar?q=pizza&amp;lat=-34.9011')).toBe(true);
   });
 
+  it('drops the code of a sign-in link too, and keeps the recorder away from it', () => {
+    const link = 'https://antojate.uy/ingresar?volver=%2Ffavoritos&oobCode=secret&mode=signIn';
+    expect(withoutCoordinates(link)).toBe('https://antojate.uy/ingresar?volver=%2Ffavoritos&mode=signIn');
+    expect(hasCoordinates(link)).toBe(true);
+  });
+
   it('returns URLs without coordinates untouched', () => {
     expect(withoutCoordinates('https://antojo.cambio-uruguay.com/plato/pizza')).toBe('https://antojo.cambio-uruguay.com/plato/pizza');
     expect(withoutCoordinates('/plato/pizza?zona=centro')).toBe('/plato/pizza?zona=centro');

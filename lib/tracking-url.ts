@@ -2,10 +2,12 @@
  * The point of a delivery address travels in `/buscar` URLs as `lat`/`lng`
  * (4 decimals, about 11 m). It must never reach a third party: analytics get
  * the URL without it, session recording stops while it is in the URL, and
- * error reports drop it.
+ * error reports drop it. The code of a sign-in link (`oobCode`) is treated the
+ * same: /ingresar takes it out of the URL at once (lib/sign-in.ts), this is
+ * the second lock.
  */
-/** `lat`/`lng`, also when a copied link HTML-escaped the separator (`&amp;lat=` parses as `amp;lat`). */
-const COORDINATE_NAME = /(^|;)(lat|lng)$/;
+/** `lat`/`lng` (and `oobCode`), also when a copied link HTML-escaped the separator (`&amp;lat=` parses as `amp;lat`). */
+const COORDINATE_NAME = /(^|;)(lat|lng|oobCode)$/;
 
 function isCoordinate(name: string): boolean {
   return COORDINATE_NAME.test(name);
