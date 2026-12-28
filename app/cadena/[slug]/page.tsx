@@ -8,10 +8,10 @@ import { Notice, PageHeader, SectionHeading } from '@/components/layout/page-hea
 import { Button } from '@/components/ui/button';
 import { MenuBrowser } from '@/components/vendor/menu-browser';
 import { loadChain, loadChainMenu } from '@/lib/chain-reads';
-import { branchesByCity, branchLabel, chainPath, MIN_BRANCHES, priceGaps } from '@/lib/chains';
+import { branchesByCity, branchLabel, chainPath, classicLines, MIN_BRANCHES, priceGaps } from '@/lib/chains';
 import { cityName, count, price, seen } from '@/lib/format';
 import { keepLastGood } from '@/lib/keep-last-good';
-import { bySection } from '@/lib/menu';
+import { bySection, shownPrice } from '@/lib/menu';
 import { describe, fitTitle, pageMetadata } from '@/lib/seo';
 import { dishOfProduct } from '@/lib/taxonomy';
 import { CATEGORIES } from '@/lib/taxonomy/schema';
@@ -53,6 +53,7 @@ export default async function ChainPage({ params }: { params: Params }) {
   const cities = new Set(branches.map((branch) => branch.city)).size;
   const lines = menu.ok ? menu.value.lines : [];
   const sections = bySection(lines, { dishOf: dishOfProduct });
+  const classics = classicLines(chain, lines);
   const { differ, example } = priceGaps(lines);
   const chips = listed.map((branch) => {
     const city = cityName(branch.city);
@@ -76,6 +77,27 @@ export default async function ChainPage({ params }: { params: Params }) {
       >
         <p className="text-sm text-muted-foreground">Antojo es independiente: esta no es la página oficial de {chain.name}.</p>
       </PageHeader>
+
+      {classics.length > 0 ? (
+        <section aria-labelledby="clasicos" className="mb-10">
+          <SectionHeading
+            id="clasicos"
+            title={`Los clásicos de ${chain.name}`}
+            lede={`Precio de lista para delivery.${classics.some((line) => line.range) && menu.ok ? ` Donde hay dos, son el menor y el mayor entre ${count(menu.value.read)} de sus ${count(branches.length)} locales.` : ''}`}
+          />
+          <ul className="grid rounded-xl border border-border bg-card px-4 sm:grid-cols-2 sm:gap-x-10">
+            {classics.map((line) => (
+              <li key={line.id} className="flex items-baseline justify-between gap-4 border-t border-border py-2.5 first:border-t-0 sm:nth-2:border-t-0">
+                <span className="min-w-0">{line.name}</span>
+                <span className="tabular shrink-0 font-semibold">{shownPrice({ price: line.price, currency: 'UYU', range: line.range ?? undefined })}</span>
+              </li>
+            ))}
+          </ul>
+          <Button variant="outline" asChild className="mt-3 h-10">
+            <a href="#carta">Ver la carta completa</a>
+          </Button>
+        </section>
+      ) : null}
 
       <section aria-labelledby="locales" className="mb-10">
         <SectionHeading id="locales" title="Locales" lede="Abrí el tuyo para ver sus precios de hoy, su horario y si llega a tu dirección." />

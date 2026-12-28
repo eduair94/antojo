@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { MenuItem } from '@/components/vendor/menu-browser';
 import type { Vendor } from '@/lib/catalog';
-import { branchesByCity, branchLabel, chainBySlug, chainMenu, chainOf, CHAINS, menusToCompare, priceGaps, sectionName } from '@/lib/chains';
+import { branchesByCity, branchLabel, chainBySlug, chainMenu, chainOf, CHAINS, classicLines, menusToCompare, priceGaps, sectionName } from '@/lib/chains';
 import { shownPrice } from '@/lib/menu';
 
 const line = (name: string, price: number, more: Partial<{ originalPrice: number; section: string; image: string; units: number }> = {}) => ({
@@ -137,6 +137,14 @@ describe('the menu of a chain', () => {
     ]);
     expect(priceGaps(menu)).toEqual({ differ: 2, example: { name: 'Lehmeyun', lowest: 500, highest: 560 } });
     expect(priceGaps([])).toEqual({ differ: 0, example: null });
+  });
+
+  it('puts the classics first, in the order people ask for them, and leaves out what the menu no longer has', () => {
+    const chain = { classics: ['Helado 1 kg', 'Helado 1/2 kg', 'Bombón escocés (unidad)', 'Balde 5 kg'] };
+    const menu = [line('BOMBON ESCOCES (UNIDAD)', 85), line('Helado 1/2 Kg', 340), line('Helado 1/4 Kg', 210), line('Helado 1 kg', 610)];
+    expect(classicLines(chain, menu).map(({ price }) => price)).toEqual([610, 340, 85]);
+    expect(classicLines(chain, menu.slice(1))).toEqual([]);
+    expect(classicLines({}, menu)).toEqual([]);
   });
 
   it('writes a section in capitals like the rest of the site', () => {

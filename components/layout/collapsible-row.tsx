@@ -134,7 +134,7 @@ export function CollapsibleRow({
           >
             {/* The visible word starts the accessible name (WCAG 2.5.3); the rest says what it unfolds. */}
             {open ? 'Menos' : hidden ? `+${hidden}` : 'Más'}
-            <span className="sr-only"> {label.toLowerCase()}</span>
+            <span className="sr-only"> {label.charAt(0).toLowerCase() + label.slice(1)}</span>
             <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} aria-hidden="true" />
           </button>
         ) : null}

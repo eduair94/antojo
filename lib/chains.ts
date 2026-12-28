@@ -24,24 +24,101 @@ export interface Chain {
   prefix: RegExp;
   /** Words the catalog finds its branches by. */
   query: string;
+  /** What people ask its price of, best known first, named as its menu names it: shown before the whole menu. */
+  classics?: readonly string[];
 }
 
 const APOSTROPHE = "['´`’]?";
 
 export const CHAINS: readonly Chain[] = [
-  { slug: 'grido', name: 'Grido', sells: 'heladería', category: 'helados', prefix: /^grido\b( helados?\b)?/i, query: 'grido' },
-  { slug: 'mcdonalds', name: "McDonald's", sells: 'hamburguesas', category: 'hamburguesas', prefix: new RegExp(`^mc ?donald${APOSTROPHE}s\\b`, 'i'), query: "mcdonald's" },
+  {
+    slug: 'grido',
+    name: 'Grido',
+    sells: 'heladería',
+    category: 'helados',
+    prefix: /^grido\b( helados?\b)?/i,
+    query: 'grido',
+    classics: [
+      'Helado 1 kg',
+      'Helado 1/2 kg',
+      'Helado 1/4 Kg',
+      'Grido Familiar Pote 3L N°1',
+      'Almendrado (unidad)',
+      'Bombón escocés (unidad)',
+      'Alfajor helado Cookies and Cream',
+      'Torta Grido rellena (12 porciones)',
+    ],
+  },
+  {
+    slug: 'mcdonalds',
+    name: "McDonald's",
+    sells: 'hamburguesas',
+    category: 'hamburguesas',
+    prefix: new RegExp(`^mc ?donald${APOSTROPHE}s\\b`, 'i'),
+    query: "mcdonald's",
+    classics: [
+      'Big Mac',
+      'McCombo Grande Big Mac',
+      'Cuarto de Libra con Queso',
+      'McCombo Grande Cuarto de Libra con Queso',
+      'Chicken McNuggets 10 unidades',
+      'Cajita Feliz Hamburguesa',
+      'McFlurry Oreo',
+      'Triple Hamburguesa con queso',
+    ],
+  },
   { slug: 'subway', name: 'Subway', sells: 'sándwiches', category: 'sandwiches', prefix: /^subway\b/i, query: 'subway' },
   { slug: 'bocatti', name: 'Bocatti', sells: 'empanadas', category: 'empanadas', prefix: /^bocatti\b( empanadas\b)?/i, query: 'bocatti' },
-  { slug: 'burger-king', name: 'Burger King', sells: 'hamburguesas', category: 'hamburguesas', prefix: /^burger king\b/i, query: 'burger king' },
+  {
+    slug: 'burger-king',
+    name: 'Burger King',
+    sells: 'hamburguesas',
+    category: 'hamburguesas',
+    prefix: /^burger king\b/i,
+    query: 'burger king',
+    classics: ['Whopper', 'Combo Whopper', 'Doble Whopper', 'Mega Stacker 2.0', 'Combo Mega Stacker 2.0', 'Big King', 'Nuggets X10', 'King Jr Hamburguesa'],
+  },
   { slug: 'pagnifique', name: 'Pagnifique', sells: 'panadería', category: 'panaderia', prefix: /^pagnifique\b(?!.*\bresto\b)/i, query: 'pagnifique' },
-  { slug: 'freddo', name: 'Freddo', sells: 'heladería', category: 'helados', prefix: /^freddo\b/i, query: 'freddo' },
-  { slug: 'la-pasiva', name: 'La Pasiva', sells: 'panchos, pizza y chivitos', category: 'chivitos', prefix: /^la pasiva\b/i, query: 'la pasiva' },
+  {
+    slug: 'freddo',
+    name: 'Freddo',
+    sells: 'heladería',
+    category: 'helados',
+    prefix: /^freddo\b/i,
+    query: 'freddo',
+    classics: ['Helado 1 kg', 'Helado 1/2 Kg', 'Helado 1/4 Kg', 'Cucurucho'],
+  },
+  {
+    slug: 'la-pasiva',
+    name: 'La Pasiva',
+    sells: 'panchos, pizza y chivitos',
+    category: 'chivitos',
+    prefix: /^la pasiva\b/i,
+    query: 'la pasiva',
+    classics: [
+      'Pancho',
+      'Pancho con muzzarella',
+      'Chivito canadiense al plato',
+      'Chivito al pan con fritas',
+      'Pizza muzzarella',
+      'Fainá',
+      'Húngara con muzzarella',
+      'Milanesa napolitana',
+    ],
+  },
   { slug: 'starbucks', name: 'Starbucks', sells: 'cafetería', category: 'desayunos-y-meriendas', prefix: /^starbucks\b/i, query: 'starbucks' },
   { slug: 'milanga-mia', name: 'Milanga Mía', sells: 'milanesas', category: 'milanesas', prefix: /^milanga m[ií]a(?!\p{L})/iu, query: 'milanga mia' },
   { slug: 'sbarro', name: 'Sbarro', sells: 'pizza', category: 'pizzas', prefix: /^sbarro\b/i, query: 'sbarro' },
   // "Mostaza Café & Postres" and "Mostaza Liviano" are other menus of the same doors.
-  { slug: 'mostaza', name: 'Mostaza', sells: 'hamburguesas', category: 'hamburguesas', prefix: /^mostaza\b(?![\s-]*(?:liviano|caf[eé]))/i, query: 'mostaza' },
+  {
+    slug: 'mostaza',
+    name: 'Mostaza',
+    sells: 'hamburguesas',
+    category: 'hamburguesas',
+    prefix: /^mostaza\b(?![\s-]*(?:liviano|caf[eé]))/i,
+    query: 'mostaza',
+    classics: ['Mega Cuarto', 'Combo Mega Cuarto', 'Mega Taste', 'Combo Mega Taste', 'Combo Mega Cheese Bacon', 'Nuggets x10', 'Cajita Mostaza Nuggets', 'Sundae a elección'],
+  },
   { slug: 'la-cigale', name: 'La Cigale', sells: 'heladería', category: 'helados', prefix: /^(?:helader[ií]a )?la cigale\b/i, query: 'la cigale' },
   { slug: 'rodelu', name: 'Rodelú', sells: 'pizzería', category: 'pizzas', prefix: /^pizzer[ií]a rodel[uú](?!\p{L})/iu, query: 'rodelu' },
   {
@@ -63,7 +140,24 @@ export const CHAINS: readonly Chain[] = [
     query: 'medialunas calentitas',
   },
   { slug: 'lo-de-pepe', name: 'Lo de Pepe', sells: 'chivitos', category: 'chivitos', prefix: /^lo de pepe\b/i, query: 'lo de pepe' },
-  { slug: 'kfc', name: 'KFC', sells: 'pollo frito', category: 'pollo', prefix: /^kfc\b/i, query: 'kfc' },
+  {
+    slug: 'kfc',
+    name: 'KFC',
+    sells: 'pollo frito',
+    category: 'pollo',
+    prefix: /^kfc\b/i,
+    query: 'kfc',
+    classics: [
+      'Bucket Mixto',
+      'Trio Bucket',
+      'Bucket Sanders',
+      'Kentucky Chicken Sandwich',
+      'Combo Kentucky Chicken Sandwich',
+      'Nuggets x 10',
+      'Pop Mediano',
+      'Combo Twister Deluxe',
+    ],
+  },
   { slug: 'luccianos', name: "Lucciano's", sells: 'heladería', category: 'helados', prefix: new RegExp(`^lucciano${APOSTROPHE}s\\b`, 'i'), query: "lucciano's" },
   { slug: 'dominos', name: "Domino's", sells: 'pizza', category: 'pizzas', prefix: new RegExp(`^domino${APOSTROPHE}s\\b( pizza\\b)?`, 'i'), query: "domino's" },
 ];
@@ -163,6 +257,16 @@ export function chainMenu(menus: readonly (readonly ChainProduct[])[]): ChainLin
 export function sectionName(section: string): string {
   const name = section.replace(/(?: desde)? \d{1,2} ?% ?off\b/i, '');
   return name === name.toUpperCase() && /\p{L}{4}/u.test(name) ? name.charAt(0) + name.slice(1).toLowerCase() : name;
+}
+
+/** Fewer classics found than this, and the block says too little to stand above the menu. */
+const MIN_CLASSICS = 3;
+
+/** The menu's lines for a chain's `classics`, in that order; none when the menu has too few of them (a product renamed is left out, never guessed). */
+export function classicLines<T extends { name: string }>(chain: Pick<Chain, 'classics'>, menu: readonly T[]): T[] {
+  const byName = new Map(menu.map((line) => [lineKey(line.name), line]));
+  const found = (chain.classics ?? []).flatMap((name) => byName.get(lineKey(name)) ?? []);
+  return found.length >= MIN_CLASSICS ? found : [];
 }
 
 /** Further apart than this, two lines of one name may be two sizes: no example of a price that changes by branch. */
