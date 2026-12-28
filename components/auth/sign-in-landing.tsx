@@ -66,7 +66,7 @@ export function SignInLanding() {
           <strong className="break-all" data-clarity-mask="true">
             {outcome.email}
           </strong>
-          . Para usar el enlace de otro correo, primero cerrá esa sesión.
+          . {outcome.known ? 'El enlace es de otro correo: para usarlo, primero cerrá esa sesión.' : 'Si el enlace llegó a ese correo, no tenés que hacer nada más.'}
         </p>
         {auth.status === 'signed-in' && auth.unsaved ? (
           <p role="alert" className="font-medium text-destructive">
@@ -74,7 +74,9 @@ export function SignInLanding() {
           </p>
         ) : null}
         <div className="flex flex-wrap gap-2">
+          <Button onClick={() => navigate(safeReturn(new URLSearchParams(window.location.search).get('volver')))}>Seguir con esta cuenta</Button>
           <Button
+            variant="outline"
             disabled={busy}
             onClick={async () => {
               setBusy(true);
@@ -83,10 +85,7 @@ export function SignInLanding() {
               setBusy(false);
             }}
           >
-            Cerrar sesión y seguir
-          </Button>
-          <Button variant="outline" onClick={() => navigate(safeReturn(new URLSearchParams(window.location.search).get('volver')))}>
-            Seguir como estoy
+            Cerrar sesión y usar el enlace
           </Button>
         </div>
       </div>

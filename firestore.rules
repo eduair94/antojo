@@ -82,6 +82,8 @@ service cloud.firestore {
         let data = request.resource.data;
         return data.keys().hasOnly(['slot', 'key', 'author', 'title', 'intro', 'entries', 'updatedAt'])
           && ownsSlot(data.slot)
+          // Google and the email's link both prove the address; an anonymous or password account does not.
+          && request.auth.token.get('email_verified', false) == true
           && data.key is string && data.key.matches('^[a-z0-9]{10}$')
           && text(data.author, 40)
           && text(data.title, 80) && data.title.size() > 0

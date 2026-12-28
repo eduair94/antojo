@@ -50,8 +50,15 @@ export const LINK_KEY = 'antojo:enlace';
 
 /** A page of this site to go back to; the home for anything else. Never another host, never the sign-in page again. */
 export function safeReturn(value: string | null | undefined): string {
-  if (!value || value.length > 500 || !/^\/(?![/\\])/.test(value) || /[\u0000-\u001f\\]/.test(value)) return '/';
-  return value.split(/[?#]/)[0] === SIGN_IN_PATH ? '/' : value;
+  if (!value || value.length > 500 || !value.startsWith('/') || /[\u0000-\u001f\\]/.test(value)) return '/';
+  try {
+    // Read as the browser will: "/.//evil.com" becomes the path "//evil.com", which is another host.
+    const { origin, pathname, search, hash } = new URL(value, 'https://x.invalid');
+    if (origin !== 'https://x.invalid' || pathname.startsWith('//') || pathname === SIGN_IN_PATH) return '/';
+    return pathname + search + hash;
+  } catch {
+    return '/';
+  }
 }
 
 /** Where the email's link lands. The page to go back to travels in it, so without the visitor's address point. */

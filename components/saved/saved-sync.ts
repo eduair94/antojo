@@ -5,6 +5,8 @@ import { resolveItems, settleItems, type SavedItem } from '@/lib/saved-list';
 import type { SavedStore } from './saved-store';
 
 const WRITE_DELAY_MS = 800;
+/** Coming back to a page left open for longer reads the account again: what another device changed must not be overwritten from here. */
+const STALE_MS = 60_000;
 
 export type Transaction = Parameters<Parameters<FirebaseServices['firestore']['runTransaction']>[1]>[0];
 
@@ -47,6 +49,7 @@ export function startSavedSync<T extends SavedItem>(
   let stopped = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let queue = Promise.resolve();
+  let exchangedAt = 0;
 
   const exchange = async () => {
     if (stopped) return;
@@ -62,14 +65,20 @@ export function startSavedSync<T extends SavedItem>(
       return items;
     });
     if (stopped) return;
+    exchangedAt = Date.now();
     store.set(settleItems(sent, store.get(), merged, max, resolve));
     onResult(true);
   };
   /** One exchange at a time; a failed one leaves its changes pending for the next. */
-  const sync = () => (queue = queue.then(exchange).catch(() => (stopped ? undefined : onResult(false))));
+  const sync = () =>
+    (queue = queue.then(exchange).catch(() => {
+      // Only reading again, with nothing of theirs waiting: not a problem to tell them about.
+      if (!stopped && (exchangedAt === 0 || store.get().pending.length > 0)) onResult(false);
+    }));
   /** What waits goes when the connection or the visitor comes back, and when they leave: a deleted top must not stay public until the next visit. */
   const retry = () => {
-    if (store.get().pending.length === 0) return;
+    const back = document.visibilityState === 'visible' && Date.now() - exchangedAt > STALE_MS;
+    if (store.get().pending.length === 0 && !back) return;
     clearTimeout(timer);
     void sync();
   };

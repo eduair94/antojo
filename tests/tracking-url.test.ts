@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { countsAsPageView, gaPageFieldsScript, hasCoordinates, pageFields, withoutCoordinates } from '@/lib/tracking-url';
+import { sharedPath } from '@/lib/own-tops';
+import { countsAsPageView, gaPageFieldsScript, hasCoordinates, isUnrecorded, pageFields, pageTitle, SHARED_TOP_TITLE, withoutCoordinates } from '@/lib/tracking-url';
 
 describe('withoutCoordinates', () => {
   it('drops lat and lng and keeps every other parameter', () => {
@@ -60,6 +61,25 @@ describe('pageFields', () => {
   });
 });
 
+describe('a top a visitor shared', () => {
+  const shared = `https://antojate.uy${sharedPath('a'.repeat(20) + '-' + 'b'.repeat(10))}`;
+  it('is measured without its address or its title', () => {
+    expect(pageFields(`${shared}?x=1`, shared)).toEqual({
+      page_location: 'https://antojate.uy/tops/compartido',
+      page_referrer: 'https://antojate.uy/tops/compartido',
+      page_title: SHARED_TOP_TITLE,
+    });
+    expect(pageTitle(shared, 'https://antojate.uy/tops', 'El título de otra persona')).toBe(SHARED_TOP_TITLE);
+    expect(pageTitle('https://antojate.uy/tops', shared, 'El título de otra persona')).toBe('/tops');
+    expect(pageTitle('https://antojate.uy/tops', 'https://antojate.uy/', 'Tops')).toBe('Tops');
+  });
+  it('is not recorded, like a page with a point', () => {
+    expect(isUnrecorded(new URL(shared).pathname)).toBe(true);
+    expect(isUnrecorded('/buscar?lat=-34.9&lng=-56.1')).toBe(true);
+    expect(isUnrecorded('/tops/pizzas')).toBe(false);
+  });
+});
+
 describe('gaPageFieldsScript', () => {
   /** Runs the inline script as the browser would, and returns what it handed to gtag. */
   function run(href: string, referrer: string): unknown[][] {
@@ -74,6 +94,7 @@ describe('gaPageFieldsScript', () => {
       ['https://antojo.cambio-uruguay.com/buscar?q=pizza&lat=-34.9011&lng=-56.1645&envio=1', ''],
       ['https://antojo.cambio-uruguay.com/buscar?q=pizza&amp;lat=-34.9&amp;lng=-56.1', 'https://www.google.com/'],
       ['https://antojo.cambio-uruguay.com/plato/pizza', 'https://antojo.cambio-uruguay.com/buscar?lat=-34.9&lng=-56.1&q=sushi'],
+      ['https://antojate.uy/tops/compartido/abc-def?fbclid=1', 'https://antojate.uy/tops/compartido/otro'],
     ];
     for (const [href, referrer] of cases) expect(run(href, referrer)).toEqual([['set', pageFields(href, referrer)]]);
   });

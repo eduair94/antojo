@@ -2,7 +2,7 @@
 
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
-import { countsAsPageView, pageFields } from '@/lib/tracking-url';
+import { countsAsPageView, pageFields, pageTitle } from '@/lib/tracking-url';
 
 /**
  * Reports client-side navigations to GA4 as page views, and pins the page
@@ -29,9 +29,10 @@ export function PageViews({ gaId }: { gaId?: string }) {
     }
     // gtag may still be loading; its queue (dataLayer) keeps the event until then.
     const send = () => {
-      const fields = pageFields(window.location.href, document.referrer);
+      const { href, origin } = window.location;
+      const fields = { ...pageFields(href, document.referrer), page_title: pageTitle(href, origin + previous, document.title) };
       window.gtag?.('set', fields);
-      window.gtag?.('event', 'page_view', { ...fields, page_title: document.title });
+      window.gtag?.('event', 'page_view', fields);
     };
     if (window.gtag) send();
     else {

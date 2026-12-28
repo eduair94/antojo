@@ -13,12 +13,12 @@ const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST;
 const PROJECT = FIREBASE_CONFIG.projectId;
 
 const apps: FirebaseApp[] = [];
-function as(uid: string | null): Firestore {
+function as(uid: string | null, verified = true): Firestore {
   const app = initializeApp({ projectId: PROJECT, apiKey: 'emulator' }, `${uid}-${apps.length}`);
   apps.push(app);
   const db = getFirestore(app);
   const [host, port] = EMULATOR!.split(':');
-  connectFirestoreEmulator(db, host, Number(port), uid ? { mockUserToken: { sub: uid } } : {});
+  connectFirestoreEmulator(db, host, Number(port), uid ? { mockUserToken: { sub: uid, email_verified: verified } } : {});
   return db;
 }
 
@@ -86,6 +86,8 @@ describe.runIf(EMULATOR)('firestore.rules', () => {
   it('is written and deleted only by the account its address comes from', async () => {
     await refused(setDoc(shared(beto), copy()));
     await refused(setDoc(shared(nobody), copy()));
+    // An account that never proved an email (anonymous, a password made through Firebase's API).
+    await refused(setDoc(shared(as('ana', false)), copy()));
     await setDoc(shared(ana), copy());
     await refused(setDoc(shared(beto), copy()));
     await refused(deleteDoc(shared(beto)));
