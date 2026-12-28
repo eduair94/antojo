@@ -10,8 +10,9 @@ TOKEN="$(gcloud auth print-access-token)"
 API="https://firebaserules.googleapis.com/v1/projects/$PROJECT"
 auth=(-H "Authorization: Bearer $TOKEN" -H "x-goog-user-project: $PROJECT" -H "Content-Type: application/json")
 
-body="$(node -e 'const fs=require("fs");process.stdout.write(JSON.stringify({source:{files:[{name:"firestore.rules",content:fs.readFileSync(process.argv[1],"utf8")}]}}))' "$RULES")"
-ruleset="$(curl -sf "${auth[@]}" -X POST "$API/rulesets" -d "$body" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).name))')"
+# Through a pipe: as an argument, Windows writes the accents of the comments in another encoding.
+body() { node -e 'const fs=require("fs");process.stdout.write(JSON.stringify({source:{files:[{name:"firestore.rules",content:fs.readFileSync(process.argv[1],"utf8")}]}}))' "$RULES"; }
+ruleset="$(body | curl -sf "${auth[@]}" -X POST "$API/rulesets" --data-binary @- | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).name))')"
 echo "ruleset: $ruleset"
 
 release="projects/$PROJECT/releases/cloud.firestore"
