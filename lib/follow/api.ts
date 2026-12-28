@@ -1,5 +1,5 @@
 import 'server-only';
-import { clientIp } from '../rate-limit';
+import { clientIp, clientNetwork } from '../rate-limit';
 import { RateWindow } from '../rate-window';
 import type { Caller } from './id-token';
 import { parseDevice } from './push';
@@ -50,13 +50,16 @@ const HEADERS = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Refer
 const json = (body: object, status = 200, extra: Record<string, string> = {}) => Response.json(body, { status, headers: { ...HEADERS, ...extra } });
 const problem = (error: string, status: number, extra?: Record<string, string>) => json({ error }, status, extra);
 
+/** Who the limits per address count: a whole IPv6 network is one. */
+const addressOf = (request: Request) => clientNetwork(clientIp(request.headers));
+
 type Body = Record<string, unknown>;
 
 /** Who asks and what, or the answer that refuses them. */
 async function admit(request: Request, { service, limits, now = Date.now }: FollowApi): Promise<Response | { service: FollowService; caller: Caller; body: Body }> {
   if (!service) return problem('Los avisos no están disponibles en este momento.', 503);
   const busy = problem('Muchos pedidos seguidos. Probá de nuevo en un minuto.', 429, { 'Retry-After': '60' });
-  if (!limits.perIp.take(clientIp(request.headers), now())) return busy;
+  if (!limits.perIp.take(addressOf(request), now())) return busy;
   const token = /^Bearer (\S+)$/.exec(request.headers.get('authorization') ?? '')?.[1];
   let caller: Caller | null;
   try {
@@ -100,7 +103,7 @@ export async function handleFollows(request: Request, api: FollowApi): Promise<R
     case 'GET':
       break;
     case 'POST': {
-      const refused = await follow(service, caller, body, api, now(), clientIp(request.headers));
+      const refused = await follow(service, caller, body, api, now(), addressOf(request));
       if (refused) return refused;
       break;
     }
@@ -186,7 +189,7 @@ export function handleUnsubscribe(request: Request, { service, limits, now = Dat
   if (!service) return problem('Los avisos no están disponibles en este momento.', 503);
   // Mail programs post from their own servers, many people behind one address: a wrong signature is what is counted.
   const ref = readUnsubscribe(new URL(request.url).searchParams.get(UNSUBSCRIBE_PARAM), service.signingKey);
-  if (!ref) return limits.perIp.take(clientIp(request.headers), now()) ? page('bad', 400) : problem('Muchos pedidos seguidos.', 429, { 'Retry-After': '60' });
+  if (!ref) return limits.perIp.take(addressOf(request), now()) ? page('bad', 400) : problem('Muchos pedidos seguidos.', 429, { 'Retry-After': '60' });
   if (request.method !== 'POST') return page('ask');
   service.store.stopMail(ref);
   return page('done');
