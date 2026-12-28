@@ -3,7 +3,10 @@ import { randomBytes } from 'node:crypto';
 import { appendFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { FEEDBACK_BODY_MAX_BYTES, feedbackMail, isTestMessage, ticketId, validateFeedback, type FeedbackRecord } from './feedback';
+import { relayFromEnv, sendThroughRelay, type Relay } from './mail-relay';
+import { clientIp } from './rate-limit';
 import { RateWindow } from './rate-window';
+import { sameOrigin } from './same-origin';
 import { SITE } from './site';
 
 /**
@@ -47,25 +50,6 @@ const HEADERS = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Refer
 
 function json(body: Record<string, unknown>, status = 200, extra: Record<string, string> = {}): Response {
   return Response.json(body, { status, headers: { ...HEADERS, ...extra } });
-}
-
-/** The visitor's address as Cloudflare saw it; the tunnel is the only way in. */
-function clientIp(headers: Headers): string {
-  return headers.get('cf-connecting-ip')?.trim() || headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
-}
-
-/** A browser posting from one of this site's own pages (the Origin header is always sent on a POST). */
-function sameOrigin(headers: Headers): boolean {
-  const origin = headers.get('origin');
-  if (!origin) return false;
-  let host: string;
-  try {
-    host = new URL(origin).host;
-  } catch {
-    return false;
-  }
-  const allowed = [headers.get('x-forwarded-host'), headers.get('host'), new URL(SITE.url).host].filter(Boolean);
-  return allowed.includes(host);
 }
 
 export async function handleFeedback(request: Request, deps: FeedbackDeps): Promise<Response> {
@@ -146,8 +130,6 @@ export async function handleFeedback(request: Request, deps: FeedbackDeps): Prom
   return json({ ok: false, error: 'No pudimos guardar tu mensaje ahora. Probá de nuevo en un minuto.' }, 503);
 }
 
-const LOOPBACK = new Set(['127.0.0.1', '::1', 'localhost']);
-
 /** Appends each record as one JSON line to `<dir>/feedback.jsonl` (owner-only file). */
 export function fileStore(dir: string): (record: FeedbackRecord) => Promise<void> {
   return async (record) => {
@@ -156,26 +138,11 @@ export function fileStore(dir: string): (record: FeedbackRecord) => Promise<void
   };
 }
 
-/**
- * Mail through the box's own relay: box13's 127.0.0.1:2525 is a tunnel to
- * Postfix on 104, which signs and delivers (SPF of the sender's domain lists
- * it). Plain SMTP without login, so only a loopback host is accepted.
- */
-export function smtpNotify(options: { host: string; port: number; from: string; to: string }): (record: FeedbackRecord) => Promise<void> {
+/** The owner's notice of one message, through the box's own relay (lib/mail-relay.ts). */
+export function smtpNotify(options: Relay & { from: string; to: string }): (record: FeedbackRecord) => Promise<void> {
   return async (record) => {
-    const { createTransport } = await import('nodemailer');
-    const transport = createTransport({
-      host: options.host,
-      port: options.port,
-      secure: false,
-      // The relay's certificate is the panel's self-signed one; the hop never leaves the machine.
-      ignoreTLS: true,
-      connectionTimeout: 10_000,
-      greetingTimeout: 10_000,
-      socketTimeout: 20_000,
-    });
     const mail = feedbackMail(record, SITE.url);
-    await transport.sendMail({
+    await sendThroughRelay(options, {
       from: { name: SITE.name, address: options.from },
       to: options.to,
       ...(record.email ? { replyTo: record.email } : {}),
@@ -189,18 +156,12 @@ export function smtpNotify(options: { host: string; port: number; from: string; 
 /** Store and mail from the environment (deploy/box13/production.env, the secret FEEDBACK_MAIL_TO). */
 export function feedbackDepsFromEnv(env: Record<string, string | undefined>, defer: FeedbackDeps['defer'], limits: FeedbackDeps['limits']): FeedbackDeps {
   const dir = env.FEEDBACK_DIR?.trim();
-  const host = env.FEEDBACK_SMTP_HOST?.trim();
-  const port = Number(env.FEEDBACK_SMTP_PORT ?? 25);
   const from = env.FEEDBACK_MAIL_FROM?.trim();
   const to = env.FEEDBACK_MAIL_TO?.trim();
-  let notify: FeedbackDeps['notify'] = null;
-  if (host && from && to && Number.isInteger(port) && port > 0) {
-    if (LOOPBACK.has(host)) notify = smtpNotify({ host, port, from, to });
-    else console.warn(`[feedback] FEEDBACK_SMTP_HOST ${host} is not a loopback address: mail is off (the relay is used without login)`);
-  }
+  const relay = from && to ? relayFromEnv(env) : null;
   return {
     store: dir ? fileStore(dir) : null,
-    notify,
+    notify: relay && from && to ? smtpNotify({ ...relay, from, to }) : null,
     defer,
     now: () => new Date(),
     random: (size) => randomBytes(size),
