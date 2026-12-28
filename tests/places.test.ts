@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { directoryHref, directoryQuery, hoursRows, kindBySlug, menuHeading, parseDirectorySearch, placeIdFromSlug, placePath, ratingText } from '@/lib/places';
+import {
+  directoryChips,
+  directoryFields,
+  directoryHref,
+  directoryQuery,
+  hoursRows,
+  kindBySlug,
+  menuHeading,
+  parseDirectorySearch,
+  placeIdFromSlug,
+  placePath,
+  ratingText,
+} from '@/lib/places';
 
 describe('place URLs', () => {
   it('puts a readable name before the Google id and reads the id back', () => {
@@ -58,6 +70,31 @@ describe('directory search', () => {
     expect(directoryHref({})).toBe('/restaurantes');
     expect(directoryQuery(search, 24)).toEqual({ q: undefined, city: 'salto', kinds: ['bar'], onApp: false, hasMenu: true, sort: 'name', page: 2, limit: 24 });
     expect(kindBySlug('heladerias')?.label).toBe('Heladerías');
+  });
+});
+
+describe('directory controls', () => {
+  const search = parseDirectorySearch({ q: 'sushi', ciudad: 'salto', tipo: 'bares', envio: '1', carta: '1', orden: 'nombre', pagina: '4' });
+
+  it('gives each chosen filter a link that takes only it off and goes back to the first page', () => {
+    expect(directoryChips(search)).toEqual([
+      { key: 'ciudad', label: 'Salto', removeHref: '/restaurantes?q=sushi&tipo=bares&envio=1&carta=1&orden=nombre' },
+      { key: 'tipo', label: 'Bares', removeHref: '/restaurantes?q=sushi&ciudad=salto&envio=1&carta=1&orden=nombre' },
+      { key: 'envio', label: 'Con delivery', removeHref: '/restaurantes?q=sushi&ciudad=salto&tipo=bares&carta=1&orden=nombre' },
+      { key: 'carta', label: 'Con carta y precios', removeHref: '/restaurantes?q=sushi&ciudad=salto&tipo=bares&envio=1&orden=nombre' },
+    ]);
+    expect(directoryChips(parseDirectorySearch({ q: 'sushi', orden: 'nombre' }))).toEqual([]);
+    expect(directoryChips(parseDirectorySearch({ fuera: '1', sincarta: '1' })).map((chip) => chip.key)).toEqual(['fuera', 'sincarta']);
+  });
+
+  it('carries the rest of the search in a form that changes one thing, without the page', () => {
+    expect(directoryFields(search, ['orden'])).toEqual([
+      ['q', 'sushi'],
+      ['ciudad', 'salto'],
+      ['tipo', 'bares'],
+      ['envio', '1'],
+      ['carta', '1'],
+    ]);
   });
 });
 

@@ -33,12 +33,17 @@ export function formQuery(data: FormData): URLSearchParams {
  * filters were applied (names only, never values such as coordinates).
  * `autoApply` submits on every pill, switch or select change (the sidebar);
  * the phone sheet waits for its button instead.
+ * `carry` is the id of a text box outside this form whose words go along as they
+ * are now, so what was typed there and not sent yet is not lost.
  */
-export function TrackedFilterForm({ autoApply = false, ...props }: ComponentProps<'form'> & { autoApply?: boolean }) {
+export function TrackedFilterForm({ autoApply = false, carry, ...props }: ComponentProps<'form'> & { autoApply?: boolean; carry?: string }) {
   const { navigate } = useNavigation();
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const query = formQuery(new FormData(event.currentTarget));
+    const data = new FormData(event.currentTarget);
+    const carried = carry ? document.getElementById(carry) : null;
+    if (carried instanceof HTMLInputElement) data.set(carried.name, carried.value);
+    const query = formQuery(data);
     const used = [...query.keys()].filter((name) => name !== 'q' && name !== 'lat' && name !== 'lng');
     track({ name: 'filter_apply', params: { filters: used.sort().join(',') || 'none' } });
     const action = event.currentTarget.getAttribute('action') ?? window.location.pathname;

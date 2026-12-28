@@ -13,16 +13,6 @@ export function Field({ id, label, children, hint }: { id: string; label: string
   );
 }
 
-/** Checkbox sending name=1 when ticked; 40 px tall for touch. */
-export function Check({ id, name, label, checked }: { id: string; name: string; label: string; checked: boolean }) {
-  return (
-    <label htmlFor={id} className="flex min-h-10 cursor-pointer items-center gap-3 text-sm">
-      <input id={id} type="checkbox" name={name} value="1" defaultChecked={checked} className="size-4 accent-primary" />
-      {label}
-    </label>
-  );
-}
-
 /**
  * On/off option as a switch row (label left, switch right), sending name=1
  * when on. With `onCheckedChange` it is controlled by `checked` (lists

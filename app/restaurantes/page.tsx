@@ -62,34 +62,24 @@ export default async function PlacesPage({ searchParams }: { searchParams: Promi
         ]}
       />
       <PageHeader
+        className="mb-4"
         title={title(search)}
         lede={
-          totals && !search.city && !search.offApp && !search.delivery
-            ? `${count(totals.total)} lugares para comer en todo el país, según Google Maps. ${count(totals.total - totals.onPedidosYa)} no están en apps de delivery: acá ves cómo pedirles directo. Los que sí están muestran su carta con precios.`
-            : 'Lugares para comer según Google Maps, con teléfono, horario y dirección. Los que están en apps de delivery muestran su carta con precios.'
+          totals && !filtered(search)
+            ? `${count(totals.total - totals.onPedidosYa)} de ${count(totals.total)} no están en apps de delivery: acá ves cómo pedirles directo.`
+            : 'Con teléfono, horario y dirección, según Google Maps.'
         }
       />
 
-      <div className="mb-6 space-y-3">
+      <div className="mb-4">
         <PlaceFilters search={search} cities={cityOptions} />
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" asChild>
-            <Link href="/videos">
-              <Play aria-hidden="true" /> Lugares con videos de influencers
-            </Link>
-          </Button>
-          <Button variant="outline" asChild>
-            <Link href="/cadenas">
-              <Store aria-hidden="true" /> Cadenas: precios y locales
-            </Link>
-          </Button>
-        </div>
       </div>
 
       {totals && totals.kinds.length > 1 && !search.kind ? (
         <ChipList
-          className="mb-8"
+          className="mb-6"
           label="Filtrar por tipo"
+          rows={1}
           items={totals.kinds.map((row) => ({ href: directoryHref({ ...search, kind: kindInfo(row.kind), page: 1 }), label: kindInfo(row.kind).label, meta: count(row.places) }))}
         />
       ) : null}
@@ -98,7 +88,11 @@ export default async function PlacesPage({ searchParams }: { searchParams: Promi
         <SectionHeading
           id="lugares"
           title={results.ok ? `${count(results.value.total)} lugares` : 'Lugares'}
-          lede={results.ok && results.value.total > 0 ? 'Puntaje y opiniones de Google Maps. El orden pesa el puntaje por la cantidad de opiniones.' : undefined}
+          lede={
+            results.ok && results.value.total > 0
+              ? `Puntaje y opiniones de Google Maps.${search.sort === 'score' ? ' El orden pesa el puntaje por la cantidad de opiniones.' : ''}`
+              : undefined
+          }
         />
         {!results.ok ? (
           <Notice report>No pudimos leer los lugares en este momento. Probá de nuevo en un rato.</Notice>
@@ -117,6 +111,19 @@ export default async function PlacesPage({ searchParams }: { searchParams: Promi
           </>
         )}
       </section>
+
+      <div className="mt-8 flex flex-wrap gap-2">
+        <Button variant="outline" asChild>
+          <Link href="/videos">
+            <Play aria-hidden="true" /> Lugares con videos de influencers
+          </Link>
+        </Button>
+        <Button variant="outline" asChild>
+          <Link href="/cadenas">
+            <Store aria-hidden="true" /> Cadenas: precios y locales
+          </Link>
+        </Button>
+      </div>
 
       {totals && !search.city && totals.cities.length > 0 ? (
         <section aria-labelledby="ciudades" className="mt-12">

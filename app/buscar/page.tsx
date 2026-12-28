@@ -1,4 +1,4 @@
-import { MapPinned, X } from 'lucide-react';
+import { MapPinned } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { TrackView } from '@/components/analytics/track-view';
@@ -11,7 +11,7 @@ import { ChipList } from '@/components/layout/chip-list';
 import { Notice, SectionHeading } from '@/components/layout/page-header';
 import { Pager } from '@/components/layout/pager';
 import { ViewToggle } from '@/components/layout/view-toggle';
-import { RevealItem } from '@/components/motion/reveal';
+import { AppliedFilters } from '@/components/search/applied-filters';
 import { FilterSheet } from '@/components/search/filter-sheet';
 import { QuickFilters } from '@/components/search/quick-filters';
 import { SearchNear } from '@/components/search/search-near';
@@ -332,23 +332,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                 En <strong className="text-foreground">{place.label}</strong>
               </p>
             )}
-            {chips.length > 0 ? (
-              <ul className="flex flex-wrap gap-2" aria-label="Filtros aplicados">
-                {chips.map((filter, index) => (
-                  <RevealItem key={`${filter.key}-${filter.label}`} index={index}>
-                    <Link
-                      href={filter.removeHref}
-                      scroll={false}
-                      className="inline-flex h-8 items-center gap-1 rounded-full bg-secondary px-3 text-sm font-medium text-secondary-foreground hover:bg-secondary/80 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-                    >
-                      {filter.label}
-                      <X className="size-3.5" aria-hidden="true" />
-                      <span className="sr-only">(quitar filtro)</span>
-                    </Link>
-                  </RevealItem>
-                ))}
-              </ul>
-            ) : null}
+            <AppliedFilters filters={chips} />
           </div>
           {state.q && stats && stats.products > 0 && !postFilter ? (
             <p className="tabular text-muted-foreground" role="status">

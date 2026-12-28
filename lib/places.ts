@@ -4,6 +4,7 @@
  * tests/places.test.ts.
  */
 import type { Place, PlaceKind, PlaceQuery, PlaceSort } from './catalog';
+import { cityName } from './format';
 import { slugify } from './text';
 
 export interface KindInfo {
@@ -196,7 +197,7 @@ export function parseDirectorySearch(params: Params): DirectorySearch {
   };
 }
 
-export function directoryHref(search: Partial<DirectorySearch>): string {
+function directoryParams(search: Partial<DirectorySearch>): URLSearchParams {
   const params = new URLSearchParams();
   if (search.q) params.set('q', search.q);
   if (search.city) params.set('ciudad', search.city);
@@ -207,7 +208,44 @@ export function directoryHref(search: Partial<DirectorySearch>): string {
   else if (search.withoutMenu) params.set('sincarta', '1');
   if (search.sort && search.sort !== 'score') params.set('orden', SORT_WORDS[search.sort]);
   if (search.page && search.page > 1) params.set('pagina', String(search.page));
-  const query = params.toString();
+  return params;
+}
+
+/** The search as hidden fields of a form that changes only `without`; a changed search starts at its first page. */
+export function directoryFields(search: DirectorySearch, without: readonly string[]): [name: string, value: string][] {
+  return [...directoryParams({ ...search, page: 1 })].filter(([name]) => !without.includes(name));
+}
+
+export interface AppliedFilter {
+  key: string;
+  label: string;
+  removeHref: string;
+}
+
+/** What is chosen in the panel, each with the link that takes it off. The words and the order have their own controls. */
+export function directoryChips(search: DirectorySearch): AppliedFilter[] {
+  const chip = (key: string, label: string | undefined | false, patch: Partial<DirectorySearch>) =>
+    label ? [{ key, label, removeHref: directoryHref({ ...search, ...patch, page: 1 }) }] : [];
+  return [
+    ...chip('ciudad', search.city && cityName(search.city), { city: undefined }),
+    ...chip('tipo', search.kind?.label, { kind: undefined }),
+    ...chip('envio', search.delivery && 'Con delivery', { delivery: false }),
+    ...chip('fuera', search.offApp && 'Fuera de apps de delivery', { offApp: false }),
+    ...chip('carta', search.withMenu && 'Con carta y precios', { withMenu: false }),
+    ...chip('sincarta', search.withoutMenu && 'Sin carta todavía', { withoutMenu: false }),
+  ];
+}
+
+/** The orders of the directory, as its select shows them. */
+export const DIRECTORY_SORTS: readonly { value: SortWord; label: string }[] = [
+  { value: 'mejores', label: 'Mejor puntuados' },
+  { value: 'populares', label: 'Más opiniones' },
+  { value: 'nombre', label: 'Por nombre' },
+];
+export const directorySortWord = (sort: DirectorySearch['sort']): SortWord => SORT_WORDS[sort];
+
+export function directoryHref(search: Partial<DirectorySearch>): string {
+  const query = directoryParams(search).toString();
   return query ? `/restaurantes?${query}` : '/restaurantes';
 }
 
