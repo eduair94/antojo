@@ -35,7 +35,8 @@ describe('a catalog read with an answer on disk', () => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
-    await rm(dir, { recursive: true, force: true });
+    // An answer may still be on its way to the disk: the folder is emptied again until it goes.
+    await rm(dir, { recursive: true, force: true, maxRetries: 3 });
   });
 
   const files = async () => (await readdir(dir, { recursive: true })).filter((name) => name.endsWith('.gz'));
