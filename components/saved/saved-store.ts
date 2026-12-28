@@ -51,7 +51,9 @@ export function createSavedStore<T extends SavedItem>({ key, collection, parse }
   /**
    * Another tab wrote the list. An item that says the same once cleaned stays as
    * it is here, or the space somebody just typed would go; one changed here
-   * after what the other tab knew stays too, and goes back to it.
+   * after what the other tab knew stays too, and goes back to it. Only what this
+   * device still owes the account counts as changed here: the rest came from it,
+   * and the other tab may bring an edit of another device, whose clock differs.
    */
   const onStorage = (event: StorageEvent) => {
     if (event.key !== key) return;
@@ -64,7 +66,7 @@ export function createSavedStore<T extends SavedItem>({ key, collection, parse }
       const items = theirs.items.map((item) => {
         const own = here.get(item.id);
         if (!own) return item;
-        if (own.savedAt > item.savedAt) newer.push(item.id);
+        if (own.savedAt > item.savedAt && before.pending.includes(item.id)) newer.push(item.id);
         else if (cleaned.get(item.id) !== JSON.stringify(item)) return item;
         return own;
       });
