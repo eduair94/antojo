@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import type { ProductHit } from '@/lib/catalog';
 import { allDishPages, getDish } from '@/lib/dish';
+import type { UnpricedRow } from '@/lib/unpriced';
 
 // The table filters in the browser; what surrounds it is what is tested.
 vi.mock('@/components/dish/offer-table', () => ({ OfferTable: () => null }));
@@ -18,7 +19,7 @@ const hit = (vendor: string, price: number) =>
   }) as unknown as ProductHit;
 const hits = [hit('1', 90), hit('2', 110), hit('3', 120)];
 const summary = { products: 3, vendors: 3, min: 90, max: 120, avg: 107, median: 110 };
-const page = (complete: boolean) =>
+const page = (complete: boolean, unpriced: UnpricedRow[] = []) =>
   renderToStaticMarkup(
     createElement(DishView, {
       dish,
@@ -28,6 +29,7 @@ const page = (complete: boolean) =>
       crumbs: [],
       offers: { ok: true, value: { hits, summary, complete } },
       rows: offerRows(hits),
+      unpriced,
       searchHref: '/buscar',
     }),
   );
@@ -60,6 +62,21 @@ describe("a dish's page in a city", () => {
     );
     expect(html).toContain('el total cuenta también los que venden una variante');
     expect(html).not.toContain('empezando por los más baratos');
+  });
+
+  it('lists apart, with its source, a place that makes it and does not publish the price', () => {
+    const row = {
+      dish: { id: 'd', name: dish.name, readFrom: 'text', sourceUrl: 'https://www.instagram.com/p/x/', publishedAt: '2026-12-20T00:00:00Z', seenAt: '2026-12-27T00:00:00Z' },
+      place: { id: '77', name: 'Casa Armenia', street: 'Calle 1', city: 'montevideo', cityName: 'Montevideo', distanceMeters: null, vendorIds: [] },
+      branches: 1,
+    } as unknown as UnpricedRow;
+    const html = page(true, [row]);
+    expect(html).toContain('Casa Armenia');
+    expect(html).toContain('Sin precio publicado');
+    expect(html).toContain('href="https://www.instagram.com/p/x/"');
+    // It counts for nothing: three places have a price.
+    expect(html).toMatch(/Lugares<\/dt><dd[^>]*>3</);
+    expect(page(true)).not.toContain('Sin precio publicado');
   });
 
   it("asks for the main photo at the size it is shown, before the page's other images", () => {

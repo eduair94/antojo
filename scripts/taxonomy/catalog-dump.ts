@@ -1,6 +1,6 @@
 /**
  * Step 1 of the taxonomy: read every current product of the catalog API, and
- * every item of restaurants' own menus, into .cache/taxonomy/products.json
+ * every item of restaurants' own menus and every dish known without a price, into .cache/taxonomy/products.json
  * (git-ignored). Prices stay out of git.
  *
  *   npx tsx scripts/taxonomy/catalog-dump.ts
@@ -13,7 +13,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { appHandover } from '../../lib/delivery';
 import { CACHE_DIR, PRODUCTS_FILE, env, type DumpedProduct } from './common';
-import { ownMenuProducts, type OwnMenuItem } from './own-menus';
+import { ownMenuProducts, unpricedProducts, type OwnMenuItem, type UnpricedItem } from './own-menus';
 
 const PAGE_SIZE = 1000;
 const RETRIES = 5;
@@ -84,8 +84,12 @@ async function main() {
   for await (const item of readExport<OwnMenuItem>(`${base}/v1/place-products/export`, key)) items.push(item);
   const own = ownMenuProducts(items, app);
   // After the app's: a dish shows the app's photos first, which the photo model has looked at.
-  const products = [...app, ...own];
-  console.log(`${app.length} products on the app, ${own.length} more on own menus (${items.length} items read)`);
+  const priced = [...app, ...own];
+  const named: UnpricedItem[] = [];
+  for await (const item of readExport<UnpricedItem>(`${base}/v1/place-dishes/export`, key)) named.push(item);
+  const unpriced = unpricedProducts(named, priced);
+  const products = [...priced, ...unpriced];
+  console.log(`${app.length} products on the app, ${own.length} more on own menus (${items.length} items read), ${unpriced.length} without a price (${named.length} read)`);
 
   await mkdir(CACHE_DIR, { recursive: true });
   await writeFile(PRODUCTS_FILE, JSON.stringify(products));

@@ -39,6 +39,7 @@ with an error (the JSON `error` says why). Lists are cut to 30 rows in the outpu
 | Price rises or drops                                   | `changes --city montevideo --kind price --sort increase`                                 |
 | Restaurants not on delivery apps, phone, hours         | `places parrilla --city salto --on-pedidosya no` → `place <id>`                          |
 | Dishes from restaurants' own websites                  | `place-products "milanesa" --city montevideo`                                            |
+| Who makes a dish when nobody publishes its price       | `place-dishes "borek"`                                                                   |
 | Valid cities and neighbourhoods                        | `cities`, `zones --city montevideo`                                                      |
 | How big and how fresh the data is                      | `overview`, `status`                                                                     |
 | Anything else in the API reference                     | `call /v1/... --query "a=1&b=2"`                                                         |
@@ -68,6 +69,7 @@ how long; after that, wait instead of looping, and keep batches small (prefer on
 - Say prices are menu prices in UYU from PedidosYa (or from the restaurant's own site
   for `place-products`), and give the date they were read (`observedAt`, as a date).
   They can have changed since; the order in the app has the final price.
+- `place-dishes` rows have no price: say the place names the dish and where (`sourceUrl`), and suggest asking the place.
 - Distances are straight lines. They do not mean the place delivers there.
 - For "how much does X cost", quote the median and the range from `stats`, with the
   number of places, not a single row.

@@ -2,6 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import {
   priceStats,
+  searchPlaceDishes,
   searchPlaceProducts,
   searchProducts,
   type Location,
@@ -29,6 +30,7 @@ import { offerLook, showsFood } from './photo-insight';
 import { placePath } from './places';
 import { hitsIn, placeHitsIn, type SubArea } from './sub-area';
 import { isDishProduct, isDrinkProduct, photoInsight } from './taxonomy';
+import { pricedPlaces, unpricedRows, type UnpricedRow } from './unpriced';
 
 /** Menus older than this are not shown as current prices. */
 export const FRESH_DAYS = 30;
@@ -375,6 +377,32 @@ export const dishRows = cache(async (dish: Dish, location: Location): Promise<Of
   const sellers = new Set(app.map((hit) => hit.vendor.id));
   return [...offerRows(app, own), ...cartaRows(linesOffApp(carta, sellers, reading.ok && reading.value.complete))];
 });
+
+/** Dishes without a price one search answers, more than any dish has. */
+const UNPRICED_POOL = 100;
+
+/**
+ * Places that make a dish and do not publish its price, those of `rows` left
+ * out (`complete`: the rows are every line of the dish there). An extra of
+ * the page: a search that fails adds nothing.
+ */
+export async function unpricedPlaces(dish: Dish, location: Location, rows: readonly OfferRow[], complete: boolean): Promise<UnpricedRow[]> {
+  const searches = await Promise.all(dish.queries.map((q) => attempt(() => searchPlaceDishes({ q, exclude: dish.exclude, ...location, limit: UNPRICED_POOL }))));
+  const hits = searches
+    .flatMap((search) => (search.ok ? search.value.items : []))
+    .filter(({ dish: line, place }) => productIsDish(dish, { name: line.name, section: line.section, description: line.description, place: place?.name }));
+  return unpricedRows(hits, pricedPlaces(rows), complete);
+}
+
+/** The same for the words of a search, in every spelling of the dish; `priced` are the places its other lists show. */
+export async function searchUnpriced(words: readonly string[], location: Location, priced: ReadonlySet<string>, complete: boolean, limit: number): Promise<UnpricedRow[]> {
+  const searches = await Promise.all(words.map((q) => attempt(() => searchPlaceDishes({ q, ...location, limit }))));
+  return unpricedRows(
+    searches.flatMap((search) => (search.ok ? search.value.items : [])),
+    priced,
+    complete,
+  ).slice(0, limit);
+}
 
 /** A row's photo and what the photo model saw in it: a logo or a picture without food does not count as the line's photo. */
 function photoFields(image: string | null): Pick<OfferRow, 'image' | 'look'> {

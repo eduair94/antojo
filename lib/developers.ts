@@ -129,6 +129,7 @@ export const MCP_TOOLS: Array<{ name: string; does: string }> = [
   { name: 'price_changes', does: 'Subas y bajas de precio, productos nuevos y quitados.' },
   { name: 'search_places', does: 'Todos los lugares para comer de Google Maps, estén o no en PedidosYa.' },
   { name: 'search_place_products', does: 'Platos de las cartas que los restaurantes publican en su propia web.' },
+  { name: 'search_place_dishes', does: 'Platos que un local nombra en su web o su Instagram sin decir el precio.' },
   { name: 'list_cities', does: 'Ciudades con locales y productos.' },
   { name: 'list_zones', does: 'Barrios y localidades para buscar cerca.' },
   { name: 'dataset_stats', does: 'Cuántos datos hay y de cuándo es la última carta leída.' },

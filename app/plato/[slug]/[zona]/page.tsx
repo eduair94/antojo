@@ -52,6 +52,7 @@ export default async function DishInZonePage({ params }: { params: Params }) {
   }
   const { dish, zone, offers, rows } = found;
   keepLastGood(offers);
+  const unpriced = await unpricedPlaces(dish, zoneLocation(zone), rows, offers.ok && offers.value.complete);
   const path = `/plato/${dish.slug}/${zoneSlug(zone)}`;
   const isBarrio = zone.kind !== 'city';
   const scope = isBarrio ? `a 2 km de ${zone.name}` : `en ${zone.name}`;
@@ -77,6 +78,7 @@ export default async function DishInZonePage({ params }: { params: Params }) {
       ]}
       offers={offers}
       rows={rows}
+      unpriced={unpriced}
       searchHref={dishSearchHref(dish, zoneSlug(zone))}
     >
       <section aria-label="Seguir buscando" className="mb-10 grid gap-8 md:grid-cols-2">

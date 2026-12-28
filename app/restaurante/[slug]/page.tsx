@@ -13,6 +13,7 @@ import { Notice, SectionHeading } from '@/components/layout/page-header';
 import { MenuHistoryList } from '@/components/place/menu-history';
 import { MenuResearchNote } from '@/components/place/menu-research-note';
 import { MenuPreview } from '@/components/place/menu-preview';
+import { PlaceDishes } from '@/components/place/unpriced-list';
 import { MenuProfile } from '@/components/place/menu-profile';
 import { PlaceBio } from '@/components/place/place-bio';
 import { PlaceList } from '@/components/place/place-list';
@@ -382,6 +383,8 @@ export default async function PlacePage({ params }: { params: Params }) {
           <p className="mt-3 text-sm text-muted-foreground">Mientras tanto, pedile la carta por teléfono o WhatsApp. La volvemos a buscar cada tanto.</p>
         </section>
       ) : null}
+
+      <PlaceDishes dishes={detail.dishes ?? []} placeId={detail.id} name={detail.name} />
 
       {history ? (
         <section aria-labelledby="cambios" className="mb-10">

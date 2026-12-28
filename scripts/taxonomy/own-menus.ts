@@ -4,7 +4,7 @@
  * place may not be there, or its menu there may leave the dish out. Pure,
  * tested in tests/own-menus.test.ts.
  */
-import type { Place, PlaceProduct } from '../../lib/catalog';
+import type { Place, PlaceDish, PlaceProduct } from '../../lib/catalog';
 import { productKey } from '../../lib/text';
 import type { DumpedProduct } from './common';
 
@@ -14,30 +14,41 @@ export interface OwnMenuItem {
   places: Pick<Place, 'id' | 'city' | 'vendorIds' | 'closed'>[];
 }
 
+/** One line of the catalog's /v1/place-dishes/export: a dish nobody prices and every place that makes it. */
+export interface UnpricedItem {
+  dish: Pick<PlaceDish, 'id' | 'name' | 'description' | 'section'>;
+  places: OwnMenuItem['places'];
+}
+
+type Known = readonly Pick<DumpedProduct, 'vendorId' | 'name'>[];
+type Line = Pick<DumpedProduct, 'id' | 'name' | 'description' | 'section' | 'price' | 'image'>;
+
+/** One product per open place that makes it, except the places on the app whose menu there (`listed`) already has it. */
+function perPlace(line: Line, places: OwnMenuItem['places'], listed: ReadonlySet<string>): DumpedProduct[] {
+  return places.flatMap((place) =>
+    place.closed === 'permanent' || place.vendorIds.some((branch) => listed.has(lineOf(branch, line.name)))
+      ? []
+      : [{ ...line, vendorId: place.vendorIds[0] ?? `carta:${place.id}`, city: place.city, ownMenu: true as const }],
+  );
+}
+
+const lineOf = (vendorId: string, name: string) => `${vendorId}|${productKey(name)}`;
+const linesOf = (known: Known) => new Set(known.map((product) => lineOf(product.vendorId, product.name)));
+
 /**
  * One product per item and open place. A place that is also on the app keeps
  * its app branch as the seller, so it counts once, and adds only the items
  * its app menu does not list. Dollar prices are left out: medians are pesos.
  */
-export function ownMenuProducts(items: readonly OwnMenuItem[], app: readonly Pick<DumpedProduct, 'vendorId' | 'name'>[]): DumpedProduct[] {
-  const line = (vendorId: string, name: string) => `${vendorId}|${productKey(name)}`;
-  const listed = new Set(app.map((product) => line(product.vendorId, product.name)));
-  return items.flatMap(({ product, places }) =>
-    places.flatMap((place) => {
-      if (place.closed === 'permanent' || place.vendorIds.some((branch) => listed.has(line(branch, product.name)))) return [];
-      return [
-        {
-          id: product.id,
-          vendorId: place.vendorIds[0] ?? `carta:${place.id}`,
-          city: place.city,
-          name: product.name,
-          description: product.description,
-          section: product.section,
-          price: product.currency === 'UYU' ? product.price : null,
-          image: product.image ?? null,
-          ownMenu: true as const,
-        },
-      ];
-    }),
+export function ownMenuProducts(items: readonly OwnMenuItem[], app: Known): DumpedProduct[] {
+  const listed = linesOf(app);
+  return items.flatMap(({ product: { id, name, description, section, price, currency, image }, places }) =>
+    perPlace({ id, name, description, section, price: currency === 'UYU' ? price : null, image: image ?? null }, places, listed),
   );
+}
+
+/** The same for the dishes known without a price, so one that nobody prices gets its page too. */
+export function unpricedProducts(items: readonly UnpricedItem[], known: Known): DumpedProduct[] {
+  const listed = linesOf(known);
+  return items.flatMap(({ dish: { id, name, description, section }, places }) => perPlace({ id, name, description, section, price: null, image: null }, places, listed));
 }

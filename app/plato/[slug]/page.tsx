@@ -43,6 +43,7 @@ export default async function DishPage({ params }: { params: Params }) {
   const location = local ? MONTEVIDEO : NATIONWIDE;
   const [offers, rows, byCity, barrios] = await Promise.all([dishOffers(dish, location), dishRows(dish, location), dishByCity(dish), local ? montevideoBarrios() : []]);
   keepLastGood(offers);
+  const unpriced = await unpricedPlaces(dish, location, rows, offers.ok && offers.value.complete);
   const path = `/plato/${dish.slug}`;
   const cities = byCity.ok ? byCity.value.groups : [];
   // The count of each city would be of the places read only: often the cheap end.
@@ -61,6 +62,7 @@ export default async function DishPage({ params }: { params: Params }) {
       ]}
       offers={offers}
       rows={rows}
+      unpriced={unpriced}
       searchHref={dishSearchHref(dish, local ? 'montevideo' : undefined)}
       inCountry={!local}
     >

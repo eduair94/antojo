@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import type { GalleryPhoto } from '@/components/gallery/photo-gallery';
 import type { ProductHit } from '@/lib/catalog';
 import type { DishOffers, Result } from '@/lib/data';
+import { UnpricedPlaces } from '@/components/place/unpriced-list';
 import { relatedDishes, type Dish } from '@/lib/dish';
 import { dishNumbers, indexNumbers, listGap } from '@/lib/dish-places';
 import { count, price, seen, thumbnail } from '@/lib/format';
@@ -26,6 +27,7 @@ import { PhotoStrip } from './photo-strip';
 import { AdSlot } from '@/components/ads/ad-slot';
 import { TopTeaser } from '@/components/tops/top-teaser';
 import { topOfDish } from '@/lib/tops';
+import type { UnpricedRow } from '@/lib/unpriced';
 import { cn } from '@/lib/utils';
 
 interface Props {
@@ -39,6 +41,8 @@ interface Props {
   offers: Result<DishOffers>;
   /** The table's rows (dishRows): every line of the dish in the place, own-menu prices and own-menu lines the app lacks included. */
   rows: OfferRow[];
+  /** Places that make it and do not publish its price (unpricedPlaces). */
+  unpriced?: UnpricedRow[];
   /** Opens the same search on /buscar with filters. */
   searchHref: string;
   /** Places named in the page's structured data. */
@@ -75,6 +79,9 @@ function galleryPhotos(dish: Dish, hits: ProductHit[], rows: OfferRow[]): Galler
   return photos.slice(0, 24);
 }
 
+/** Places without a price shown under the table. */
+const UNPRICED_SHOWN = 12;
+
 interface ListedPlace {
   name: string;
   /** Its page on this site. */
@@ -90,7 +97,7 @@ function listedPlaces(hits: ProductHit[], rows: OfferRow[], limit: number): List
 }
 
 /** A dish in one place: what it is, its numbers, real photos, and the places ranked by price. */
-export function DishView({ dish, place, scope, path, crumbs, offers, rows, searchHref, shown = 12, inCountry = false, children }: Props) {
+export function DishView({ dish, place, scope, path, crumbs, offers, rows, unpriced = [], searchHref, shown = 12, inCountry = false, children }: Props) {
   const hits = offers.ok ? offers.value.hits : [];
   const photos = galleryPhotos(dish, hits, rows);
   const listed = listedPlaces(hits, rows, shown);
@@ -226,6 +233,12 @@ export function DishView({ dish, place, scope, path, crumbs, offers, rows, searc
           <Notice report={!offers.ok}>{offers.ok ? `Todavía no vimos ${dish.name.toLowerCase()} con precio ${scope}.` : offers.error}</Notice>
         )}
       </section>
+
+      <UnpricedPlaces
+        rows={unpriced.slice(0, UNPRICED_SHOWN)}
+        title="También lo hacen, sin precio publicado"
+        lede={`${unpriced.length > UNPRICED_SHOWN ? `${UNPRICED_SHOWN} de los ${count(unpriced.length)} lugares` : 'Lugares'} que lo nombran en su web o su Instagram y no dicen cuánto cuesta. Preguntales antes de ir.`}
+      />
 
       {photos.length > 1 ? (
         <section aria-labelledby="fotos" className="mb-10">

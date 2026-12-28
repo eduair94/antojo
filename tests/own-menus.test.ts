@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildIndex } from '../scripts/taxonomy/build-index';
 import type { DumpedProduct } from '../scripts/taxonomy/common';
-import { ownMenuProducts, type OwnMenuItem } from '../scripts/taxonomy/own-menus';
+import { ownMenuProducts, unpricedProducts, type OwnMenuItem } from '../scripts/taxonomy/own-menus';
 import { hasPage } from '@/lib/taxonomy/schema';
 
 const item = (name: string, places: Partial<OwnMenuItem['places'][number]>[], product: Partial<OwnMenuItem['product']> = {}): OwnMenuItem => ({
@@ -32,6 +32,19 @@ describe('own menus in the taxonomy', () => {
     const products = ownMenuProducts([item('Shio pan', [{ id: '9' }])], []);
     const [dish] = buildIndex(products, { 'shio pan': { dish: 'Shio pan', category: 'panaderia', cuisine: 'japonesa', rarity: 3 } }, {});
     expect(dish).toMatchObject({ slug: 'shio-pan', vendors: 1, appVendors: 0, delivers: null, rarity: 3, min: 500 });
+    expect(hasPage(dish)).toBe(true);
+  });
+
+  it('gives a rare dish nobody prices its page, with no price and once per place', () => {
+    const places = [
+      { id: '9', city: 'montevideo', vendorIds: [], closed: null },
+      { id: '10', city: 'montevideo', vendorIds: ['v1'], closed: null },
+    ];
+    const boerek = { dish: { id: 'd1', name: 'Boerek de verdura', description: null, section: null }, places };
+    const products = unpricedProducts([boerek], [app('v1', 'Boerek de verdura')]);
+    expect(products.map((product) => [product.vendorId, product.price])).toEqual([['carta:9', null]]);
+    const [dish] = buildIndex(products, { 'boerek de verdura': { dish: 'Börek de verdura', category: 'pastas', cuisine: 'medio-oriente', rarity: 3 } } as never, {});
+    expect(dish).toMatchObject({ vendors: 1, min: null, median: null });
     expect(hasPage(dish)).toBe(true);
   });
 });

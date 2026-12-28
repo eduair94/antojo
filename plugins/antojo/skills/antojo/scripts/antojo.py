@@ -171,6 +171,10 @@ def cmd_place_products(a):
     return request("/v1/place-products", q)
 
 
+def cmd_place_dishes(a):
+    return request("/v1/place-dishes", dict(where(a), q=a.query, match=a.match, exclude=a.exclude, **paging(a)))
+
+
 def cmd_cities(a):
     return request("/v1/cities")
 
@@ -296,6 +300,13 @@ def build_parser():
     loc(sp)
     text_filters(sp)
     sp.add_argument("--sort", choices=["price_asc", "price_desc", "unit_price_asc", "unit_price_desc", "distance"])
+    pages(sp)
+
+    sp = add("place-dishes", cmd_place_dishes, "Places that name a dish without publishing its price")
+    sp.add_argument("query")
+    loc(sp)
+    sp.add_argument("--match", choices=["name", "menu"])
+    sp.add_argument("--exclude", help="comma list of words to drop")
     pages(sp)
 
     add("cities", cmd_cities, "Cities with their number of places and products")

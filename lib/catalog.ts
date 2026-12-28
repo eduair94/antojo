@@ -171,6 +171,28 @@ export interface PlaceProductHit {
   branches: number;
 }
 
+/** A dish a place names without saying what it costs, on its website, its Instagram or a menu without prices. */
+export interface PlaceDish {
+  id: string;
+  name: string;
+  section: string | null;
+  description: string | null;
+  /** `picture`: read from a photo of the menu by a model; `text`: written like that on the page. */
+  readFrom: 'text' | 'picture';
+  sourceUrl: string;
+  /** When the place published it (an Instagram post); null for a website. */
+  publishedAt: string | null;
+  seenAt: string;
+  firstSeenAt: string;
+}
+
+export interface PlaceDishHit {
+  dish: PlaceDish;
+  place: Place | null;
+  /** Places that share the source (a chain's site). */
+  branches: number;
+}
+
 export interface PlaceProductQuery extends Location {
   q?: string;
   match?: 'name' | 'menu' | 'full';
@@ -204,6 +226,8 @@ export interface PlaceDetail extends Place {
   lastSeenAt: string;
   /** Menu read from its own website or Instagram, in the order it lists it; null when it publishes none. */
   menu?: PlaceMenu | null;
+  /** What it says it makes and does not price; its priced menu's dishes left out. */
+  dishes?: PlaceDish[];
   /** Where its menu was looked for; null before the first look. */
   menuResearch?: MenuResearch | null;
   /** True when the catalog did not answer and only the place's row of the listing is known (lib/listed-places.ts): hours, services and menu are unread, not missing. */
@@ -702,6 +726,17 @@ export async function storedPlaces(query: PlaceQuery): Promise<Page<Place> | nul
 }
 
 /** Dishes on restaurants' own menus (places mostly off the delivery apps). */
+/** Places that name a dish and whose price nobody published, the nearest first when there is a point. */
+export function searchPlaceDishes(query: Location & { q: string; exclude?: string[]; limit?: number }): Promise<Page<PlaceDishHit>> {
+  return get('/v1/place-dishes', {
+    ...locationParams(query),
+    q: query.q,
+    match: 'name',
+    exclude: query.exclude?.length ? query.exclude.slice(0, 20).join(',') : undefined,
+    limit: query.limit,
+  });
+}
+
 export function searchPlaceProducts(query: PlaceProductQuery): Promise<Page<PlaceProductHit>> {
   return get('/v1/place-products', {
     ...locationParams(query),

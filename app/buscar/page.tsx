@@ -6,6 +6,7 @@ import { DishCollection } from '@/components/dish/dish-collection';
 import { DishGrid } from '@/components/dish/dish-card';
 import { OfferList, type OwnPriceByRow } from '@/components/dish/offer-list';
 import { PlaceProductList } from '@/components/place/place-product-list';
+import { UnpricedPlaces } from '@/components/place/unpriced-list';
 import { ChipList } from '@/components/layout/chip-list';
 import { Notice, SectionHeading } from '@/components/layout/page-header';
 import { Pager } from '@/components/layout/pager';
@@ -19,7 +20,7 @@ import { SearchFilters } from '@/components/search/search-filters';
 import { SearchSort } from '@/components/search/search-sort';
 import { searchProducts, type ProductHit } from '@/lib/catalog';
 import { acceptsDirectOrders } from '@/lib/contacts';
-import { attempt, kindLines, onlyPriced, searchOwnMenus, searchSpellings } from '@/lib/data';
+import { attempt, kindLines, onlyPriced, searchOwnMenus, searchSpellings, searchUnpriced } from '@/lib/data';
 import { appHandover } from '@/lib/delivery';
 import { hasPage, showcaseRare, toDishes, toExplorer } from '@/lib/dish';
 import { ownMenus } from '@/lib/own-menus';
@@ -59,6 +60,8 @@ const KIND_DISHES = 8;
 const KIND_LINES = 48;
 /** Dishes from restaurants' own menus shown under the delivery results. */
 const PLACE_PRODUCTS = 8;
+/** Places that make it and do not publish the price. */
+const UNPRICED_PLACES = 8;
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Params> }): Promise<Metadata> {
   const { q, said } = parseSearch(await searchParams);
@@ -181,11 +184,24 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const total = result.ok ? result.value.total : 0;
   const stats = result.ok ? result.value.stats : undefined;
   const pages = postFilter ? 1 : Math.min(50, Math.ceil(total / PAGE_SIZE));
+  // Who makes it without saying what it costs: only when no filter asks for something nobody knows of them.
+  const everyLine = result.ok && !postFilter && total <= PAGE_SIZE;
+  const asksMore = Boolean(state.min || state.max || state.unidades || state.oferta || state.foto || postFilter);
+  const unpriced =
+    state.q && page === 1 && !asksMore
+      ? await searchUnpriced(
+          [state.q, ...spellings],
+          place.location,
+          new Set([...hits.map(({ vendor }) => vendor.id), ...placeHits.flatMap((hit) => (hit.place ? [`carta:${hit.place.id}`] : []))]),
+          everyLine,
+          UNPRICED_PLACES,
+        )
+      : [];
   // Words that name a barrio, a city, a kind of place or a chain have a page of their own.
   const zones = state.q ? await allZones() : [];
   const named = state.q ? namedLinks(state.q, zones, searchCity(place, zones)) : [];
   // Words that found nothing at all (no dish, no menu line): offer the closest dish words ("chivto" → "chivito"), else the closest dishes.
-  const found = dishes.length + hits.length + placeHits.length;
+  const found = dishes.length + hits.length + placeHits.length + unpriced.length;
   const lost = state.q && result.ok && found === 0 && named.length === 0 ? state.q : null;
   const suggestion = lost ? spellingSuggestion(lost) : null;
   const near = lost && !suggestion ? toDishes(nearDishes(lost)) : [];
@@ -419,6 +435,16 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             />
             <PlaceProductList hits={placeHits} caption={`${state.q} en cartas de restaurantes`} />
           </section>
+        ) : null}
+
+        {unpriced.length > 0 ? (
+          <div className="mt-10">
+            <UnpricedPlaces
+              rows={unpriced}
+              title="Lo hacen, sin precio publicado"
+              lede="Locales que lo nombran en su web o su Instagram y no dicen cuánto cuesta. Preguntales antes de ir."
+            />
+          </div>
         ) : null}
 
         {state.q ? null : hasDishFilters(state) ? (
