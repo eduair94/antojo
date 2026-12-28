@@ -27,7 +27,23 @@ describe('when the prompt comes up by itself', () => {
 describe('the page to go back to', () => {
   it('is always one of this site', () => {
     expect(safeReturn('/mis-tops?top=abc')).toBe('/mis-tops?top=abc');
-    for (const bad of [null, '', 'https://evil.com', '//evil.com', '/\\evil.com', 'javascript:alert(1)', '/a\\b', '/a\nb', `/${'x'.repeat(600)}`, '/ingresar?volver=/x'])
+    for (const bad of [
+      null,
+      '',
+      'https://evil.com',
+      '//evil.com',
+      '/\\evil.com',
+      'javascript:alert(1)',
+      '/a\\b',
+      '/a\nb',
+      `/${'x'.repeat(600)}`,
+      '/ingresar?volver=/x',
+      '/.//evil.com/%25',
+      '/..//evil.com/x',
+      '/a/..//evil.com',
+      '/%2e//evil.com',
+      '/x/../ingresar',
+    ])
       expect(safeReturn(bad), String(bad)).toBe('/');
   });
 

@@ -44,7 +44,7 @@ export function TopEditor({ top, onDelete }: { top: OwnTop; onDelete: (top: OwnT
   };
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-3xl" data-clarity-mask="true">
       <Link href={OWN_TOPS_PATH} className="mb-2 inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline">
         <ArrowLeft className="size-4" aria-hidden="true" />
         Mis tops

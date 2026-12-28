@@ -219,7 +219,8 @@ export type LinkOutcome =
   /** Opened in another browser than the one that asked for it: say which email it went to. */
   | { status: 'needs-email'; error?: string }
   /** Someone is signed in here already: their lists must not end up in the other account. */
-  | { status: 'other-account'; email: string }
+  /** `known`: whether we know the link went to another email. Asked for elsewhere, or used already, it may well be theirs. */
+  | { status: 'other-account'; email: string; known: boolean }
   /** Not a sign-in link, already used or too old. */
   | { status: 'dead'; error: string }
   | { status: 'failed'; error: string };
@@ -256,7 +257,7 @@ export async function finishSignInLink(typed?: string): Promise<LinkOutcome> {
       dropLink();
       return { status: 'signed-in' };
     }
-    if (auth.currentUser) return { status: 'other-account', email: current ?? 'otra cuenta' };
+    if (auth.currentUser) return { status: 'other-account', email: current ?? 'otra cuenta', known: Boolean(email) };
     if (!email) return { status: 'needs-email' };
     try {
       await authModule.signInWithEmailLink(auth, email, link);

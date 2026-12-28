@@ -2,7 +2,7 @@
 
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
-import { hasCoordinates } from '@/lib/tracking-url';
+import { isUnrecorded } from '@/lib/tracking-url';
 
 declare global {
   interface Window {
@@ -26,7 +26,8 @@ function loadClarity(id: string): void {
  * it never starts on a URL with coordinates (`lat`/`lng` of a delivery
  * address) and stops before the browser moves to one. The history hooks run
  * before Clarity's own (installed first, and Clarity only reacts while it is
- * running), so no recorded page ever carries the point.
+ * running), so no recorded page ever carries the point. The tops visitors
+ * share are not recorded either: their text is a stranger's.
  */
 export function ClarityRecorder({ id }: { id: string }) {
   const pathname = usePathname();
@@ -41,15 +42,15 @@ export function ClarityRecorder({ id }: { id: string }) {
     };
     const { pushState, replaceState } = window.history;
     window.history.pushState = function (data: unknown, unused: string, url?: string | URL | null) {
-      if (hasCoordinates(url)) stop();
+      if (isUnrecorded(url)) stop();
       return pushState.call(this, data, unused, url);
     };
     window.history.replaceState = function (data: unknown, unused: string, url?: string | URL | null) {
-      if (hasCoordinates(url)) stop();
+      if (isUnrecorded(url)) stop();
       return replaceState.call(this, data, unused, url);
     };
     const onPopState = () => {
-      if (hasCoordinates(window.location.href)) stop();
+      if (isUnrecorded(window.location.href)) stop();
     };
     window.addEventListener('popstate', onPopState, true);
     return () => {
@@ -60,7 +61,7 @@ export function ClarityRecorder({ id }: { id: string }) {
   }, []);
 
   useEffect(() => {
-    if (hasCoordinates(window.location.href) || running.current) return;
+    if (isUnrecorded(window.location.href) || running.current) return;
     if (window.clarity) window.clarity('start');
     else loadClarity(id);
     running.current = true;

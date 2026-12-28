@@ -23,26 +23,40 @@ const EMPTY: SavedBook<never> = { items: [], pending: [] };
 export function createSavedStore<T extends SavedItem>({ key, collection, parse }: { key: string; collection: string; parse: (value: unknown) => SavedBook<T> }): SavedStore<T> {
   const listeners = new Set<() => void>();
   let current: SavedBook<T> | null = null;
+  /** What the browser held when `current` was read or written. */
+  let raw: string | null = null;
 
-  const load = (): SavedBook<T> => {
+  const stored = (): string | null => {
     try {
-      return parse(JSON.parse(localStorage.getItem(key) ?? 'null'));
+      return localStorage.getItem(key);
     } catch {
-      return EMPTY;
+      return null;
     }
+  };
+  /** `current`, read again when another tab changed it: with nobody subscribed here, no event says so. */
+  const load = (): SavedBook<T> => {
+    const now = stored();
+    if (current && now === raw) return current;
+    raw = now;
+    try {
+      current = parse(JSON.parse(now ?? 'null'));
+    } catch {
+      current = EMPTY;
+    }
+    return current;
   };
   const notify = () => {
     for (const listener of listeners) listener();
   };
   const onStorage = (event: StorageEvent) => {
     if (event.key !== key) return;
-    current = load();
+    load();
     notify();
   };
   const store: SavedStore<T> = {
     collection,
     parse,
-    get: () => (current ??= load()),
+    get: () => (current && listeners.size ? current : load()),
     set: (book) => {
       if (book === current) return;
       current = book;
@@ -51,11 +65,15 @@ export function createSavedStore<T extends SavedItem>({ key, collection, parse }
       } catch {
         // Private mode or full storage: the list still works for this visit.
       }
+      raw = stored();
       notify();
     },
     clear: () => store.set(EMPTY),
     subscribe: (listener) => {
-      if (!listeners.size) window.addEventListener('storage', onStorage);
+      if (!listeners.size) {
+        window.addEventListener('storage', onStorage);
+        load();
+      }
       listeners.add(listener);
       return () => {
         listeners.delete(listener);

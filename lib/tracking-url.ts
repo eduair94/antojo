@@ -42,29 +42,63 @@ export function hasCoordinates(url: string | URL | null | undefined): boolean {
   }
 }
 
+/** Tops shared by visitors: their title is text of a stranger, and their address opens them. Same start as SHARED_TOPS_PATH (lib/own-tops.ts). */
+const SHARED_TOP = /^(https?:\/\/[^/]+\/tops\/compartido)\/.*/;
+export const SHARED_TOP_TITLE = 'Top compartido';
+
+function isSharedTop(href: string): boolean {
+  return SHARED_TOP.test(href);
+}
+
+/** Pages session recording stays away from: the visitor's point in the URL, or a stranger's text. */
+export function isUnrecorded(url: string | URL | null | undefined): boolean {
+  if (!url) return false;
+  try {
+    return hasCoordinates(url) || isSharedTop(new URL(String(url), 'https://x.invalid').href);
+  } catch {
+    return false;
+  }
+}
+
+const measured = (href: string) => withoutCoordinates(href).replace(SHARED_TOP, '$1');
+
 /**
  * The page fields GA4 stamps on every event, coordinates removed. gtag would
  * otherwise read them from `document.location` / `document.referrer` for its
  * own events (user_engagement, scroll, click) and for ours. The referrer stays
  * the document's, as gtag sends it, so traffic sources do not change.
  */
-export function pageFields(href: string, referrer: string): { page_location: string; page_referrer?: string } {
-  return { page_location: withoutCoordinates(href), ...(referrer ? { page_referrer: withoutCoordinates(referrer) } : {}) };
+export function pageFields(href: string, referrer: string): { page_location: string; page_referrer?: string; page_title?: string } {
+  return {
+    page_location: measured(href),
+    ...(referrer ? { page_referrer: measured(referrer) } : {}),
+    ...(isSharedTop(href) ? { page_title: SHARED_TOP_TITLE } : {}),
+  };
 }
 
 /**
  * Inline browser script (ES5) that pins GA4's page fields without coordinates
  * before the tag's `config` runs: gtag sends its own page_view on load (GA4's
  * enhanced measurement "page loads" cannot be turned off) with whatever URL it
- * has then. Same rule as pageFields; `gtag` must already be defined.
+ * has then, and a shared top's address and title. Same rule as pageFields;
+ * `gtag` must already be defined.
  */
 export function gaPageFieldsScript(): string {
   return (
-    `(function(){var re=${COORDINATE_NAME};` +
+    `(function(){var re=${COORDINATE_NAME},top=${SHARED_TOP};` +
     'function clean(h){try{var u=new URL(h),k=[];u.searchParams.forEach(function(v,n){if(re.test(n))k.push(n)});' +
-    'if(!k.length)return h;k.forEach(function(n){u.searchParams.delete(n)});return u.toString()}catch(e){return h}}' +
-    "var f={page_location:clean(location.href)};if(document.referrer)f.page_referrer=clean(document.referrer);gtag('set',f)})();"
+    "if(k.length){k.forEach(function(n){u.searchParams.delete(n)});h=u.toString()}}catch(e){}return h.replace(top,'$1')}" +
+    `var f={page_location:clean(location.href)};if(document.referrer)f.page_referrer=clean(document.referrer);if(top.test(location.href))f.page_title='${SHARED_TOP_TITLE}';gtag('set',f)})();`
   );
+}
+
+/**
+ * The title GA4 gets with a page change. Leaving a shared top the browser's
+ * title may still be that top's, so the path stands in for it.
+ */
+export function pageTitle(href: string, previous: string, title: string): string {
+  if (isSharedTop(href)) return SHARED_TOP_TITLE;
+  return isSharedTop(previous) ? new URL(href).pathname : title;
 }
 
 /** Pages that keep their own state (filters, the point) in the URL as the visitor works: rewriting it is not a new page. */

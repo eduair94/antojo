@@ -19,12 +19,13 @@ const inTurn = limitConcurrency(2);
 const drawn = new Map<string, { at: number; image: Buffer }>();
 const KEPT = 150;
 
-function jpeg(image: Buffer, seconds: number): Response {
+/** `again`: how long a cache may still show it while it asks for a new one. */
+function jpeg(image: Buffer, seconds: number, again = seconds): Response {
   return new Response(new Uint8Array(image), {
     headers: {
       'content-type': 'image/jpeg',
       'content-length': String(image.length),
-      'cache-control': `public, max-age=${seconds}, s-maxage=${seconds}, stale-while-revalidate=${seconds}`,
+      'cache-control': `public, max-age=${seconds}, s-maxage=${seconds}, stale-while-revalidate=${again}`,
     },
   });
 }
@@ -34,8 +35,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ path
   if (!segments) return new Response('Not found', { status: 404 });
   const key = segments.join('/');
   const known = drawn.get(key);
-  const keep = isSharedTop(segments) ? SHARED_TOP : DAY;
-  if (known && Date.now() - known.at < keep * 1000) return jpeg(known.image, keep);
+  const shared = isSharedTop(segments);
+  const keep = shared ? SHARED_TOP : DAY;
+  const age = known ? Math.floor((Date.now() - known.at) / 1000) : Infinity;
+  // What is left, not another ten minutes: once taken back, the caches must not add up.
+  if (known && age < keep) return shared ? jpeg(known.image, keep - age, 0) : jpeg(known.image, keep);
 
   try {
     const card = await cardFor(segments, clientIp(request.headers));
@@ -44,7 +48,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ path
     drawn.delete(key);
     drawn.set(key, { at: Date.now(), image });
     if (drawn.size > KEPT) drawn.delete(drawn.keys().next().value!);
-    return jpeg(image, keep);
+    return jpeg(image, keep, shared ? 0 : keep);
   } catch (error) {
     // The catalog did not answer: the site's own card, for a minute, beats a link without a picture.
     console.error(`[og] ${key}:`, error instanceof Error ? error.message : error);
