@@ -1,7 +1,8 @@
-import { cardFor, homeCard } from '@/lib/og/cards';
+import { cardFor, homeCard, isSharedTop } from '@/lib/og/cards';
 import { drawCard } from '@/lib/og/draw';
 import { cardSegments } from '@/lib/og/path';
 import { limitConcurrency } from '@/lib/limit';
+import { clientIp } from '@/lib/rate-limit';
 
 /**
  * Share cards: /og/<path of the page>.jpg (lib/og/path.ts). Drawn on request
@@ -10,6 +11,8 @@ import { limitConcurrency } from '@/lib/limit';
  */
 
 const DAY = 86_400;
+/** A top a visitor shared can be taken back: its picture must not outlive it for a day. */
+const SHARED_TOP = 600;
 /** A card takes about a quarter of a second of processor: crawlers wait their turn, pages do not. */
 const inTurn = limitConcurrency(2);
 /** The last cards drawn, for the several networks that ask for the same one and for addresses with odd parameters. */
@@ -26,21 +29,22 @@ function jpeg(image: Buffer, seconds: number): Response {
   });
 }
 
-export async function GET(_request: Request, { params }: { params: Promise<{ path: string[] }> }): Promise<Response> {
+export async function GET(request: Request, { params }: { params: Promise<{ path: string[] }> }): Promise<Response> {
   const segments = cardSegments((await params).path);
   if (!segments) return new Response('Not found', { status: 404 });
   const key = segments.join('/');
   const known = drawn.get(key);
-  if (known && Date.now() - known.at < DAY * 1000) return jpeg(known.image, DAY);
+  const keep = isSharedTop(segments) ? SHARED_TOP : DAY;
+  if (known && Date.now() - known.at < keep * 1000) return jpeg(known.image, keep);
 
   try {
-    const card = await cardFor(segments);
+    const card = await cardFor(segments, clientIp(request.headers));
     if (!card) return new Response('Not found', { status: 404 });
     const image = await inTurn(() => drawCard(card));
     drawn.delete(key);
     drawn.set(key, { at: Date.now(), image });
     if (drawn.size > KEPT) drawn.delete(drawn.keys().next().value!);
-    return jpeg(image, DAY);
+    return jpeg(image, keep);
   } catch (error) {
     // The catalog did not answer: the site's own card, for a minute, beats a link without a picture.
     console.error(`[og] ${key}:`, error instanceof Error ? error.message : error);

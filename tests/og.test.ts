@@ -11,6 +11,7 @@ import { isEveryday } from '@/lib/dish-facts';
 import { cardPath, cardSegments } from '@/lib/og/path';
 import { price } from '@/lib/format';
 import { clip, drawable, linesAt, titleSize } from '@/lib/og/text';
+import * as sharedTops from '@/lib/shared-tops';
 import { TOP_FOODS } from '@/lib/tops/foods';
 
 vi.mock('@/lib/catalog', async (original) => {
@@ -32,7 +33,13 @@ vi.mock('@/lib/catalog', async (original) => {
 
 describe('card addresses', () => {
   it('mirror the page and read back', () => {
-    for (const path of ['/plato/ramen', '/tops/hamburguesas/todas-las-fuentes', '/restaurante/bar-tito-123', '/mapa']) {
+    for (const path of [
+      '/plato/ramen',
+      '/tops/hamburguesas/todas-las-fuentes',
+      '/restaurante/bar-tito-123',
+      '/mapa',
+      '/tops/compartido/00000000000000000000-abcdefghij/1798426396441',
+    ]) {
       const address = cardPath(path).split('?')[0].replace('/og/', '');
       expect(`/${cardSegments(address.split('/'))!.join('/')}`).toBe(path);
     }
@@ -75,6 +82,19 @@ describe('pictures', () => {
     const images = [CATEGORY_IMAGES, CUISINE_IMAGES, DRINK_IMAGES, KIND_IMAGES].flatMap((map) => Object.values(map));
     for (const image of [...images, ...TOP_FOODS.map(topImage)]) expect(existsSync(join('public', image)), image).toBe(true);
   });
+});
+
+describe('the card of a shared top', () => {
+  it('shows its first places by number, for its current version only', async () => {
+    const top = { address: 'x', title: 'Mis pizzas', author: 'Ana', intro: null, entries: ['Uno', 'Dos', 'Tres', 'Cuatro', 'Cinco'].map((name) => ({ name })), updatedAt: 5 };
+    const read = vi.spyOn(sharedTops, 'readSharedTop').mockResolvedValue(top);
+    const card = await cardFor(['tops', 'compartido', 'x', '5']);
+    expect(card).toMatchObject({ lead: 'El top de Ana', title: 'Mis pizzas', visual: { rows: [{ label: 'Uno', mark: '1' }, {}, {}, { label: 'Cuatro', mark: '4' }] } });
+    expect((await drawCard(card!)).length).toBeLessThan(300_000);
+    expect(await cardFor(['tops', 'compartido', 'x', '4'])).toBeNull();
+    read.mockResolvedValue(null);
+    expect(await cardFor(['tops', 'compartido', 'x', '5'])).toBeNull();
+  }, 30_000);
 });
 
 describe('cards', () => {

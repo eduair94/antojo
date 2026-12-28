@@ -1,12 +1,14 @@
 import type { OfferRow } from './offer-table';
 import { parseChannels, type OrderChannels } from './order-channels';
 import { lowestPrice } from './own-price';
+import { dropItem, hasItem, parseItems, parsePending, putItem, resolveItems, settleItems, storedText as text, storedTime, type SavedBook } from './saved-list';
 
 /**
  * The visitor's favorites: places, lines of a place's menu ("la muzza de
  * Trouville") and dishes in general, each with what it takes to order again
- * in one tap. Pure functions only; components/favorites/favorite-store.ts
- * keeps them in the browser and favorite-sync.ts in the account.
+ * in one tap. Pure functions only, on top of lib/saved-list.ts;
+ * components/favorites/favorite-store.ts keeps them in the browser and in the
+ * account.
  */
 
 export type FavoriteKind =
@@ -38,12 +40,7 @@ export interface Favorite {
 /** What a page hands to the heart button; the time is added on the tap. */
 export type NewFavorite = Omit<Favorite, 'savedAt'>;
 
-export interface FavoriteBook {
-  /** Newest first. */
-  items: Favorite[];
-  /** Ids saved or removed here that the account does not have yet. */
-  pending: string[];
-}
+export type FavoriteBook = SavedBook<Favorite>;
 
 export const EMPTY_FAVORITES: FavoriteBook = { items: [], pending: [] };
 /** firestore.rules enforces the same number. */
@@ -83,10 +80,6 @@ export function contactId(id: string): string | undefined {
   return source === 'carta' ? `g${place}` : place;
 }
 
-function text(value: unknown, max: number): string | undefined {
-  return typeof value === 'string' && value.trim() ? value.trim().slice(0, max) : undefined;
-}
-
 const KINDS: readonly FavoriteKind[] = ['lugar', 'linea', 'plato'];
 
 /** A path of this site, never another host ("//x.com"). */
@@ -105,7 +98,6 @@ export function toFavorite(value: unknown): Favorite | null {
   const detail = text(raw.detail, 200);
   const price = Number(raw.price);
   const seenAt = text(raw.seenAt, 40);
-  const savedAt = Number(raw.savedAt);
   return {
     id,
     kind,
@@ -116,70 +108,27 @@ export function toFavorite(value: unknown): Favorite | null {
     ...(raw.price != null && Number.isFinite(price) && price > 0 ? { price } : {}),
     ...(seenAt && !Number.isNaN(Date.parse(seenAt)) ? { seenAt } : {}),
     order: parseChannels(raw.order),
-    savedAt: Number.isFinite(savedAt) ? savedAt : 0,
+    savedAt: storedTime(raw.savedAt),
   };
 }
 
 /** A stored list, cleaned: broken rows and repeated ids dropped, newest first. */
 export function parseFavorites(value: unknown): Favorite[] {
-  const byId = new Map<string, Favorite>();
-  for (const row of Array.isArray(value) ? value : []) {
-    const favorite = toFavorite(row);
-    if (favorite && !byId.has(favorite.id)) byId.set(favorite.id, favorite);
-  }
-  return newestFirst([...byId.values()]);
+  return parseItems(value, toFavorite, MAX_FAVORITES);
 }
 
 export function parseFavoriteBook(value: unknown): FavoriteBook {
   if (!value || typeof value !== 'object') return EMPTY_FAVORITES;
   const raw = value as Record<string, unknown>;
-  return {
-    items: parseFavorites(raw.items),
-    pending: Array.isArray(raw.pending) ? [...new Set(raw.pending.filter((id): id is string => typeof id === 'string'))] : [],
-  };
+  return { items: parseFavorites(raw.items), pending: parsePending(raw.pending) };
 }
 
-function newestFirst(items: Favorite[]): Favorite[] {
-  return items.sort((a, b) => b.savedAt - a.savedAt).slice(0, MAX_FAVORITES);
-}
-
-const withPending = (pending: string[], id: string) => [...pending.filter((other) => other !== id), id];
-
-export function isFavorite(book: FavoriteBook, id: string): boolean {
-  return book.items.some((item) => item.id === id);
-}
-
+export const isFavorite = (book: FavoriteBook, id: string): boolean => hasItem(book, id);
 /** Saves it, first in the list. The oldest goes when the list is full. */
-export function addFavorite(book: FavoriteBook, favorite: Favorite): FavoriteBook {
-  return { items: newestFirst([favorite, ...book.items.filter((item) => item.id !== favorite.id)]), pending: withPending(book.pending, favorite.id) };
-}
-
-export function removeFavorite(book: FavoriteBook, id: string): FavoriteBook {
-  if (!isFavorite(book, id)) return book;
-  return { items: book.items.filter((item) => item.id !== id), pending: withPending(book.pending, id) };
-}
-
-/**
- * The list to keep, from this device's and the account's: the account's,
- * except for what changed here and has not reached it (saved here: kept;
- * removed here: gone). So a heart tapped before the account was read, or
- * without a connection, is not lost, and one removed on another device does
- * not come back from this one's copy.
- */
-export function resolveFavorites(local: FavoriteBook, account: Favorite[]): Favorite[] {
-  const changed = new Set(local.pending);
-  return newestFirst([...local.items.filter((item) => changed.has(item.id)), ...account.filter((item) => !changed.has(item.id))]);
-}
-
-/**
- * The book after the account took what `sent` had pending: `merged` is what it
- * holds now. What changed here while that was on its way stays pending.
- */
-export function settleFavorites(sent: FavoriteBook, current: FavoriteBook, merged: Favorite[]): FavoriteBook {
-  const find = (book: FavoriteBook, id: string) => book.items.find((item) => item.id === id);
-  const pending = current.pending.filter((id) => !sent.pending.includes(id) || find(sent, id) !== find(current, id));
-  return { items: resolveFavorites({ items: current.items, pending }, merged), pending };
-}
+export const addFavorite = (book: FavoriteBook, favorite: Favorite): FavoriteBook => putItem(book, favorite, MAX_FAVORITES);
+export const removeFavorite = (book: FavoriteBook, id: string): FavoriteBook => dropItem(book, id);
+export const resolveFavorites = (local: FavoriteBook, account: Favorite[]): Favorite[] => resolveItems(local, account, MAX_FAVORITES);
+export const settleFavorites = (sent: FavoriteBook, current: FavoriteBook, merged: Favorite[]): FavoriteBook => settleItems(sent, current, merged, MAX_FAVORITES);
 
 /** What the server knows today about a favorite (`/api/favoritos`); absent fields were not read. */
 export interface FavoriteUpdate {

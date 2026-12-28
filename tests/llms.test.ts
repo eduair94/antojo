@@ -6,7 +6,7 @@ import { SITE } from '@/lib/site';
 const snapshot: LlmsSnapshot = {
   generatedAt: '2026-12-21T12:00:00.000Z',
   menus: { products: 142899, withMenu: 3171, branches: 4168, priceChanges: 68651, lastReadAt: '2026-12-21T11:39:08.431Z' },
-  places: { total: 15090, onApp: 1646, departments: 19, kinds: [{ label: 'Restaurantes', places: 3700 }] },
+  places: { total: 15090, onApp: 1646, departments: 19, kinds: [{ label: 'Restaurantes', places: 3700 }], shops: [{ label: 'Licorerías y vinotecas', places: 210 }] },
   menuCities: [
     { slug: 'montevideo', name: 'Montevideo', withMenu: 2082, products: 97039 },
     { slug: 'salto', name: 'Salto', withMenu: 51, products: 2032 },
@@ -38,6 +38,7 @@ describe('llms.txt', () => {
 
   it('prints the counts it was given, in Spanish formatting', () => {
     expect(text).toContain('142.899 productos con precio de 3.171 cartas');
+    expect(text).toContain('- Dónde comprar bebidas: licorerías y vinotecas 210, en ');
     expect(text).toContain('15.090 lugares para comer de Google Maps en 19 departamentos');
     expect(text).toContain('Última carta leída: 21 de diciembre de 2026');
   });

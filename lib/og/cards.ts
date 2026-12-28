@@ -15,7 +15,9 @@ import { allZones, montevideoBarrios, zoneBySlug, zoneLabel, zoneLocation } from
 import { menuPhotos, ownPhotos } from '../menu-photos';
 import { offerLook, showsFood } from '../photo-insight';
 import { loadBranch, loadPlace, placeCity } from '../place-reads';
-import { kindInfo, ratingText } from '../places';
+import { signedBy } from '../own-tops';
+import { kindInfo, placeCategory, ratingText } from '../places';
+import { readSharedTop } from '../shared-tops';
 import { photoInsight } from '../taxonomy';
 import { CATEGORIES, CUISINES, type CategorySlug, type CuisineSlug } from '../taxonomy/schema';
 import { allTops, topBySlug, type Top } from '../tops';
@@ -121,7 +123,10 @@ async function zoneCard(slug: string, kind: 'ciudad' | 'barrio'): Promise<Card |
 async function cityCard(slug: string): Promise<Card | null> {
   const city = await cityPlaces(slug);
   if (!city) return null;
-  const kinds = [...city.facets.kinds].sort((a, b) => b.places - a.places).slice(0, 4);
+  const kinds = city.facets.kinds
+    .filter((row) => !kindInfo(row.kind).shop)
+    .sort((a, b) => b.places - a.places)
+    .slice(0, 4);
   return {
     lead: 'Restaurantes en',
     title: city.name,
@@ -213,7 +218,7 @@ async function placeCard(slug: string): Promise<Card | null> {
   const photo = [...ownPhotos(detail.media), ...menuPhotos([...(detail.menu?.items ?? []), ...(branch?.lines ?? [])])][0]?.src;
   const fallback = KIND_IMAGES[detail.kind];
   return {
-    lead: detail.category ?? kindInfo(detail.kind).one,
+    lead: placeCategory(detail),
     title: detail.name,
     detail: [detail.street, placeCity(detail)].filter(Boolean).join(', '),
     figure: prices > 0 ? { value: count(prices), label: prices === 1 ? 'precio en su carta' : 'precios en su carta' } : undefined,
@@ -238,6 +243,25 @@ function topCard(top: Top | undefined, view: 'gente' | 'fuentes'): Card | null {
         ? { value: count(top.list.opinions), label: 'opiniones contadas' }
         : { value: count(top.list.broad!.places), label: 'lugares comparados' },
     visual: { type: 'board', heading: 'Los primeros', rows: entries.slice(0, 4).map(({ name, tier }) => ({ label: name, mark: tier })), image: topImage(top) },
+  };
+}
+
+/** /tops/compartido/<address>/<version>: a top somebody shared, by its version, so an old card never stands for a new list. */
+export const isSharedTop = (segments: readonly string[]): boolean => segments.length === 4 && segments[0] === 'tops' && segments[1] === 'compartido';
+
+async function sharedTopCard(address: string, version: string, visitor: string): Promise<Card | null> {
+  const top = await readSharedTop(address, visitor);
+  if (!top || String(top.updatedAt) !== version) return null;
+  return {
+    lead: signedBy(top.author),
+    title: top.title,
+    detail: `${count(top.entries.length)} puestos, en Antojo`,
+    visual: {
+      type: 'board',
+      heading: 'Los primeros',
+      rows: top.entries.slice(0, 4).map(({ name }, index) => ({ label: name, mark: String(index + 1) })),
+      image: illustration('tops'),
+    },
   };
 }
 
@@ -383,9 +407,10 @@ export async function homeCard(): Promise<Card> {
 }
 
 /** The card of a page, or null when there is no such page. Catalog outages propagate. */
-export async function cardFor(segments: readonly string[]): Promise<Card | null> {
+export async function cardFor(segments: readonly string[], visitor = 'unknown'): Promise<Card | null> {
   const [section, slug, sub, ...rest] = segments;
   if (!section) return homeCard();
+  if (isSharedTop(segments)) return sharedTopCard(sub, rest[0], visitor);
   if (rest.length) return null;
   if (!slug) return Object.hasOwn(PAGES, section) ? PAGES[section]() : null;
   if (sub) {

@@ -36,7 +36,7 @@ export interface LlmsSnapshot {
   /** Delivery menus with prices (/v1/stats); null when the catalog did not answer. */
   menus: { products: number; withMenu: number; branches: number; priceChanges: number; lastReadAt: string | null } | null;
   /** Places to eat from Google Maps (/v1/places/facets); null when the catalog did not answer. */
-  places: { total: number; onApp: number; departments: number; kinds: { label: string; places: number }[] } | null;
+  places: { total: number; onApp: number; departments: number; kinds: { label: string; places: number }[]; shops: { label: string; places: number }[] } | null;
   /** Cities with a /ciudad page (menus with prices), most products first. */
   menuCities: { slug: string; name: string; withMenu: number; products: number }[];
   /** Cities with a /restaurantes/<slug> page, most places first. */
@@ -116,6 +116,10 @@ function coverage(data: LlmsSnapshot): string {
     lines.push(
       `- Lugares para comer: ${count(data.places.total)} de Google Maps, con o sin delivery (${count(data.places.onApp)} también están en PedidosYa), en ${count(data.placeCities.length)} ciudades con página propia. Por tipo: ${kinds}.`,
     );
+    if (data.places.shops.length > 0)
+      lines.push(
+        `- Dónde comprar bebidas: ${data.places.shops.map((kind) => `${kind.label.toLowerCase()} ${count(kind.places)}`).join(', ')}, en ${absolute('/restaurantes?tipo=licorerias')}.`,
+      );
   }
   lines.push(
     `- Platos y bebidas: ${count(data.dishPages)} platos y ${count(data.drinkPages)} bebidas, cada uno con los lugares que lo venden ordenados por precio, su precio típico por ciudad y barrio y fotos de las cartas. También platos exóticos y poco comunes.`,

@@ -102,6 +102,7 @@ export const KIND_IMAGES: Record<PlaceKind, string> = {
   bar: illustration('cervezas'),
   bakery: illustration('panaderia'),
   ice_cream: dish('helado'),
+  liquor_store: illustration('vinos'),
 };
 
 /** Rankings about something no curated dish pictures (lib/tops/foods.ts, by slug). */

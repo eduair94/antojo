@@ -20,7 +20,7 @@ import { DELIVERY_RADIUS_KM } from './addresses';
 import { acceptsDirectOrders, directOrder, orderChannels, phoneSearch, placeDirectOrder } from './contacts';
 import { appHandover } from './delivery';
 import { productIsDish, type Dish } from './dish';
-import { linesOffApp } from './dish-places';
+import { linesOffApp, onlyShopsSell } from './dish-places';
 import type { MenuLine } from './dish-rule';
 import { DEFAULT_ZONE, allZones } from './location';
 import { lineOrder as catalogOrder, mergeLines, ownMenuOrder } from './line-order';
@@ -28,7 +28,7 @@ import type { OfferRow } from './offer-table';
 import { ownMenus, type OwnMenus } from './own-menus';
 import { ownPriceOf } from './own-price';
 import { offerLook, showsFood } from './photo-insight';
-import { placePath } from './places';
+import { kindInfo, placePath } from './places';
 import { hitsIn, placeHitsIn, type SubArea } from './sub-area';
 import { isDishProduct, isDrinkProduct, photoInsight } from './taxonomy';
 import { pricedPlaces, unpricedRows, type UnpricedRow } from './unpriced';
@@ -387,13 +387,14 @@ export async function dishRows(dish: Dish, location: Location): Promise<OfferRow
   return (await dishTable(dish, location)).rows;
 }
 
-/** The rows of dishRows and whether each side, the app and the own menus, was read whole. */
-const dishTable = cache(async (dish: Dish, location: Location): Promise<{ rows: OfferRow[]; appComplete: boolean; ownMenusComplete: boolean }> => {
+/** The rows of dishRows, whether each side, the app and the own menus, was read whole, and whether only liquor stores sell it. */
+const dishTable = cache(async (dish: Dish, location: Location): Promise<{ rows: OfferRow[]; appComplete: boolean; ownMenusComplete: boolean; onlyShops: boolean }> => {
   const [reading, offers, own, carta] = await Promise.all([readDish(dish, location), dishOffers(dish, location), ownMenus(), readOwnMenus(dish, location)]);
   const app = reading.ok ? reading.value.lines : offers.ok ? offers.value.hits : [];
   const sellers = new Set(app.map((hit) => hit.vendor.id));
   const appComplete = reading.ok && reading.value.complete;
-  return { rows: [...offerRows(app, own), ...cartaRows(linesOffApp(carta.items, sellers, appComplete))], appComplete, ownMenusComplete: carta.complete };
+  const lines = linesOffApp(carta.items, sellers, appComplete);
+  return { rows: [...offerRows(app, own), ...cartaRows(lines)], appComplete, ownMenusComplete: carta.complete, onlyShops: onlyShopsSell(sellers, lines) };
 });
 
 /**
@@ -430,11 +431,14 @@ export async function searchUnpriced(words: readonly string[], location: Locatio
  */
 export const coversApp = ({ radiusKm, city }: Location) => radiusKm == null && (!city || city === DEFAULT_ZONE);
 
-/** Places that make a dish and do not publish its price. */
+/** Places that make a dish and do not publish its price. Liquor stores only for what nobody else sells, like the rows (linesOffApp). */
 export async function unpricedPlaces(dish: Dish, location: Location): Promise<UnpricedRow[]> {
-  const [{ rows, appComplete, ownMenusComplete }, hits] = await Promise.all([dishTable(dish, location), searchUnpriced(dish.queries, location, dish.exclude)]);
+  const [{ rows, appComplete, ownMenusComplete, onlyShops }, hits] = await Promise.all([dishTable(dish, location), searchUnpriced(dish.queries, location, dish.exclude)]);
   return unpricedRows(
-    hits.filter(({ dish: line, place }) => productIsDish(dish, { name: line.name, section: line.section, description: line.description, place: place?.name })),
+    hits.filter(
+      ({ dish: line, place }) =>
+        (onlyShops || !(place && kindInfo(place.kind).shop)) && productIsDish(dish, { name: line.name, section: line.section, description: line.description, place: place?.name }),
+    ),
     { ids: pricedPlaces(rows), appComplete: appComplete && coversApp(location), ownMenusComplete },
   );
 }

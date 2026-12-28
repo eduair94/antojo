@@ -15,6 +15,8 @@ vi.mock('@/lib/catalog', async (original) => ({
 const mocked = vi.mocked(catalog);
 const branch = (id: string, menuProducts = 10) => ({ id, menuProducts }) as catalog.Vendor;
 const listing = <T>(items: T[], page = 1): catalog.Page<T> => ({ items, total: items.length, page, limit: 100 });
+/** The catalog lists shops only when asked by kind: `shops` answer that second listing. */
+const places = (toEat: catalog.Page<catalog.Place>, shops: catalog.Place[] = []) => mocked.searchPlaces.mockImplementation(async (query) => (query.kinds ? listing(shops) : toEat));
 const paths = async () => (await sitemap()).map((entry) => new URL(entry.url).pathname);
 
 describe('sitemap', () => {
@@ -22,7 +24,7 @@ describe('sitemap', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     mocked.cities.mockResolvedValue({ items: [] });
     mocked.placeFacets.mockResolvedValue({ cities: [] } as unknown as catalog.PlaceFacets);
-    mocked.searchPlaces.mockResolvedValue(listing([{ id: '12298617630734394155', name: 'Panificadora de Vila' } as catalog.Place]));
+    places(listing([{ id: '12298617630734394155', name: 'Panificadora de Vila' } as catalog.Place]));
     mocked.vendorsWithMenu.mockResolvedValue(listing([branch('482482')]));
     mocked.zones.mockResolvedValue({ items: [{ id: 'montevideo', kind: 'city', name: 'Montevideo', city: 'montevideo' } as catalog.Zone] });
   });
@@ -41,17 +43,23 @@ describe('sitemap', () => {
   });
 
   it('lists a kind of place in a city once it has enough places', async () => {
-    mocked.searchPlaces.mockResolvedValue(listing(Array.from({ length: 5 }, (_, id) => ({ id: `${id + 1}`, name: 'Bar', city: 'salto', kind: 'bar' }) as catalog.Place)));
+    places(listing(Array.from({ length: 5 }, (_, id) => ({ id: `${id + 1}`, name: 'Bar', city: 'salto', kind: 'bar' }) as catalog.Place)));
     expect(await paths()).toContain('/restaurantes/salto/bares');
   });
 
   it('lists a cuisine in a city once it has enough restaurants', async () => {
     const chinese = (total: number) =>
       listing(Array.from({ length: total }, (_, id) => ({ id: `${id + 1}`, name: 'Wok', city: 'montevideo', kind: 'restaurant', category: 'Restaurante chino' }) as catalog.Place));
-    mocked.searchPlaces.mockResolvedValue(chinese(5));
+    places(chinese(5));
     expect(await paths()).toContain('/cocina/china/montevideo');
-    mocked.searchPlaces.mockResolvedValue(chinese(4));
+    places(chinese(4));
     expect(await paths()).not.toContain('/cocina/china/montevideo');
+  });
+
+  it('lists the liquor stores too, which the catalog leaves out of the places to eat', async () => {
+    const shops = Array.from({ length: 5 }, (_, id) => ({ id: `90${id}`, name: 'Vinoteca', city: 'salto', kind: 'liquor_store' }) as catalog.Place);
+    places(listing([]), shops);
+    expect(await paths()).toEqual(expect.arrayContaining(['/restaurante/vinoteca-900', '/restaurantes/salto/licorerias']));
   });
 
   it('lists a chain once enough of its branches have a menu', async () => {

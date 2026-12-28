@@ -19,6 +19,8 @@ import {
   FEEDBACK_MESSAGE_MAX,
   FEEDBACK_TECH_HINT,
   messageProblem,
+  REPORT_TOP_COPY,
+  topReport,
   type FeedbackKind,
   type FeedbackSource,
   type FeedbackTech,
@@ -67,6 +69,8 @@ export default function FeedbackDialog({
   const auth = useAuth();
   const accountEmail = auth.status === 'signed-in' ? (auth.user.email ?? '') : '';
 
+  /** Somebody's shared top, not the site: one kind of message. */
+  const reportsTop = source === 'top';
   const [kind, setKind] = useState<FeedbackKind>(requestedKind);
   const [message, setMessage] = useState('');
   const [email, setEmail] = useState('');
@@ -130,9 +134,9 @@ export default function FeedbackDialog({
         body: JSON.stringify({
           kind,
           source,
-          message,
+          message: reportsTop ? topReport(window.location.pathname, message) : message,
           email: email.trim() || undefined,
-          tech: kind === 'bug' && attachTech ? techData() : undefined,
+          tech: kind === 'bug' && attachTech && !reportsTop ? techData() : undefined,
           website,
           elapsedMs: Date.now() - openedAt.current,
         }),
@@ -154,7 +158,7 @@ export default function FeedbackDialog({
     }
   }
 
-  const copy = FEEDBACK_COPY[kind];
+  const copy = reportsTop ? REPORT_TOP_COPY : FEEDBACK_COPY[kind];
   const left = FEEDBACK_MESSAGE_MAX - message.length;
   const sending = phase.name === 'sending';
   const errorId = `${id}-error`;
@@ -200,16 +204,20 @@ export default function FeedbackDialog({
           <>
             <DialogHeader className="pr-10">
               <DialogTitle className="font-heading text-xl">{copy.title}</DialogTitle>
-              <DialogDescription>{FEEDBACK_HEADING} Leemos cada mensaje y respondemos a quien deja su correo.</DialogDescription>
+              <DialogDescription>
+                {reportsTop ? 'Lo revisa una persona y, si no corresponde, lo sacamos.' : `${FEEDBACK_HEADING} Leemos cada mensaje y respondemos a quien deja su correo.`}
+              </DialogDescription>
             </DialogHeader>
             <form className="space-y-5" onSubmit={submit} noValidate>
-              <ChoicePills
-                name={`${id}-kind`}
-                legend="Tipo de mensaje"
-                options={KIND_OPTIONS}
-                value={kind}
-                onValueChange={(value) => setKind(value === 'bug' ? 'bug' : 'suggestion')}
-              />
+              {reportsTop ? null : (
+                <ChoicePills
+                  name={`${id}-kind`}
+                  legend="Tipo de mensaje"
+                  options={KIND_OPTIONS}
+                  value={kind}
+                  onValueChange={(value) => setKind(value === 'bug' ? 'bug' : 'suggestion')}
+                />
+              )}
 
               <div className="space-y-1.5">
                 <div className="flex items-baseline justify-between gap-3">
@@ -262,7 +270,7 @@ export default function FeedbackDialog({
                 </p>
               </div>
 
-              {kind === 'bug' ? (
+              {kind === 'bug' && !reportsTop ? (
                 <div className="flex items-start gap-3">
                   <Checkbox
                     id={`${id}-tech`}

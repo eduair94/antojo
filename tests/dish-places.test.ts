@@ -3,7 +3,7 @@ import type { PlaceProductHit, PriceSummary } from '@/lib/catalog';
 import { dishNumbers, indexNumbers, linesOffApp, listGap, missesPlaces } from '@/lib/dish-places';
 import type { OfferRow } from '@/lib/offer-table';
 
-const line = (id: string, vendorIds: string[]) => ({ product: { id, name: 'Dorayaki', price: 190 }, place: { id, vendorIds } }) as unknown as PlaceProductHit;
+const line = (id: string, vendorIds: string[]) => ({ product: { id, name: 'Dorayaki', price: 190 }, place: { id, vendorIds, kind: 'restaurant' } }) as unknown as PlaceProductHit;
 const row = (vendorId: string, price: number, ownPrice: number | null = null) =>
   ({ vendorId, price, ownPrice, source: vendorId.startsWith('carta:') ? 'carta' : 'app' }) as OfferRow;
 const summary = (vendors: number, min: number | null, median: number | null): PriceSummary => ({ vendors, products: vendors, min, max: min, avg: median, median });
@@ -19,6 +19,17 @@ describe('own-menu lines a dish adds', () => {
 
   it('keeps only places off the app when the app list was cut', () => {
     expect(linesOffApp(lines, new Set(['v4']), false).map((hit) => hit.place!.id)).toEqual(['off']);
+  });
+});
+
+describe('lines of a liquor store', () => {
+  const at = (id: string, kind: string) => ({ place: { id, kind, vendorIds: [] } }) as unknown as PlaceProductHit;
+  const ids = (lines: PlaceProductHit[], sellers: string[] = []) => linesOffApp(lines, new Set(sellers), true).map((hit) => hit.place!.id);
+
+  it('are listed only when nobody else sells it: a bottle is not the price of a glass', () => {
+    expect(ids([at('shop', 'liquor_store')])).toEqual(['shop']);
+    expect(ids([at('shop', 'liquor_store'), at('bar', 'bar')])).toEqual(['bar']);
+    expect(ids([at('shop', 'liquor_store')], ['v1'])).toEqual([]);
   });
 });
 

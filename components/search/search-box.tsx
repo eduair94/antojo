@@ -9,21 +9,8 @@ import { Command as CommandPrimitive } from 'cmdk';
 import { deliveryParams } from '@/lib/addresses';
 import { track } from '@/lib/analytics';
 import { forgetSearches, readRecent, rememberSearch } from '@/lib/recent-searches';
-import { normalize } from '@/lib/text';
 import { cn } from '@/lib/utils';
-
-/** The last field is 1 for a drink; older cached lists lack it (dishes only). */
-type Suggestion = readonly [slug: string, name: string, places: number, rarity: number, drink?: 0 | 1];
-
-const suggestionPath = ([slug, , , , drink]: Suggestion) => (drink ? `/bebida/${slug}` : `/plato/${slug}`);
-
-let suggestionsPromise: Promise<Suggestion[]> | null = null;
-function loadSuggestions(): Promise<Suggestion[]> {
-  suggestionsPromise ??= fetch('/sugerencias.json')
-    .then((response) => (response.ok ? (response.json() as Promise<Suggestion[]>) : []))
-    .catch(() => []);
-  return suggestionsPromise;
-}
+import { loadSuggestions, matchSuggestions, suggestionPath, type Suggestion } from './suggestions';
 
 const MAX_SHOWN = 7;
 const DISCOVER_SHOWN = 4;
@@ -80,19 +67,7 @@ export function SearchBox({
 
   useEffect(() => setValue(defaultValue), [defaultValue]);
 
-  const matches = useMemo(() => {
-    const needle = normalize(value);
-    if (needle.length < 2) return [];
-    const starts: Suggestion[] = [];
-    const contains: Suggestion[] = [];
-    for (const row of suggestions) {
-      const name = normalize(row[1]);
-      if (name.startsWith(needle)) starts.push(row);
-      else if (name.includes(needle)) contains.push(row);
-      if (starts.length >= MAX_SHOWN) break;
-    }
-    return [...starts, ...contains].slice(0, MAX_SHOWN);
-  }, [value, suggestions]);
+  const matches = useMemo(() => matchSuggestions(value, suggestions, MAX_SHOWN), [value, suggestions]);
 
   const typed = value.trim();
   const discover = useMemo(() => (typed ? [] : discoveryPicks(suggestions)), [typed, suggestions]);

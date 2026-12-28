@@ -1,10 +1,12 @@
 import { MapPin, Star, UtensilsCrossed } from 'lucide-react';
 import Link from 'next/link';
+import { TriedButton } from '@/components/my-tops/tried-button';
 import { count, price, thumbnail } from '@/lib/format';
 import { ratingText } from '@/lib/places';
 import type { TopLine } from '@/lib/tops/menu';
 import { CARTA_TIERS, type TopEntry } from '@/lib/tops/schema';
 import { onMenuText, opinionsText, sourcesText } from '@/lib/tops/text';
+import type { NewTried } from '@/lib/tried';
 import { EntryMark } from './entry-mark';
 import { SourceList } from './source-list';
 import { TierBadge } from './tier-badge';
@@ -17,6 +19,7 @@ export function TopCard({
   lines,
   buyHref,
   fromMenus = false,
+  tried,
 }: {
   entry: TopEntry;
   position: number;
@@ -24,6 +27,8 @@ export function TopCard({
   buyHref: string | null;
   /** In a ranking made from the menus. */
   fromMenus?: boolean;
+  /** The place as the checklist keeps it. */
+  tried: NewTried;
 }) {
   // In the ranking of every source the score has its own line, for all its places.
   const rating = fromMenus || entry.reviews ? null : ratingText(entry.google?.rating ?? null, entry.google?.count ?? null);
@@ -108,7 +113,8 @@ export function TopCard({
           </ul>
         ) : null}
 
-        <div className="flex flex-wrap items-center gap-x-5">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+          <TriedButton item={tried} />
           {href ? (
             <Link href={href} className="inline-flex min-h-10 items-center text-sm font-semibold text-primary underline underline-offset-4 hover:decoration-2">
               {entry.href ? (lines.length > 0 ? 'Ver la carta y cómo pedir' : 'Ver el local') : 'Dónde comprarlo'}
