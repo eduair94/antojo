@@ -46,7 +46,7 @@ export function hasCoordinates(url: string | URL | null | undefined): boolean {
 const SHARED_TOP = /^(https?:\/\/[^/]+\/tops\/compartido)\/.*/;
 export const SHARED_TOP_TITLE = 'Top compartido';
 
-function isSharedTop(href: string): boolean {
+export function isSharedTop(href: string): boolean {
   return SHARED_TOP.test(href);
 }
 

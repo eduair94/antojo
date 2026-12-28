@@ -52,6 +52,12 @@ describe('sendToGa', () => {
     ]);
   });
 
+  it("leaves out a shared top's address", () => {
+    const { calls, clarity: gtag } = recorder();
+    sendToGa(gtag, { name: 'top_share', params: { method: 'copy', from: 'page' } }, 'https://antojate.uy/tops/compartido/0123456789abcdef0123-abcdefghij');
+    expect(calls).toEqual([['event', 'top_share', { method: 'copy', from: 'page', page_location: 'https://antojate.uy/tops/compartido' }]]);
+  });
+
   it('does nothing without gtag', () => {
     expect(() => sendToGa(undefined, { name: 'login', params: { method: 'google' } }, 'https://antojo.cambio-uruguay.com/')).not.toThrow();
   });

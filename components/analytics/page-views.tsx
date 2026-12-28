@@ -2,7 +2,7 @@
 
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
-import { countsAsPageView, pageFields, pageTitle } from '@/lib/tracking-url';
+import { countsAsPageView, isSharedTop, pageFields, pageTitle } from '@/lib/tracking-url';
 
 /**
  * Reports client-side navigations to GA4 as page views, and pins the page
@@ -15,6 +15,8 @@ export function PageViews({ gaId }: { gaId?: string }) {
   const pathname = usePathname();
   const search = useSearchParams().toString();
   const last = useRef<string | null>(null);
+  /** Whether a shared top pinned the title for every event: from then on each page has to state its own. */
+  const titled = useRef(false);
 
   useEffect(() => {
     if (!gaId) return;
@@ -30,9 +32,11 @@ export function PageViews({ gaId }: { gaId?: string }) {
     // gtag may still be loading; its queue (dataLayer) keeps the event until then.
     const send = () => {
       const { href, origin } = window.location;
-      const fields = { ...pageFields(href, document.referrer), page_title: pageTitle(href, origin + previous, document.title) };
-      window.gtag?.('set', fields);
-      window.gtag?.('event', 'page_view', fields);
+      const page_title = pageTitle(href, origin + previous, document.title);
+      const fields = pageFields(href, document.referrer);
+      titled.current ||= isSharedTop(href) || isSharedTop(origin + previous);
+      window.gtag?.('set', titled.current ? { ...fields, page_title } : fields);
+      window.gtag?.('event', 'page_view', { ...fields, page_title });
     };
     if (window.gtag) send();
     else {
