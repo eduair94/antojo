@@ -19,6 +19,7 @@ import { pageMetadata } from '@/lib/seo';
 import { SITE, absolute } from '@/lib/site';
 import { CATEGORIES, CUISINES, NON_DISH_CATEGORIES } from '@/lib/taxonomy/schema';
 import { AdSlot } from '@/components/ads/ad-slot';
+import { SiteReviewsSection } from '@/components/reviews/site-reviews';
 import { TopIndexCard } from '@/components/tops/top-index-card';
 import { topBySlug } from '@/lib/tops';
 
@@ -229,6 +230,8 @@ export default async function Home() {
           </div>
         ))}
       </section>
+
+      <SiteReviewsSection className="mt-12" />
     </>
   );
 }

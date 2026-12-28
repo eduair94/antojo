@@ -51,6 +51,8 @@ export type AnalyticsEvent =
   | { name: 'login'; params: { method: 'google' } }
   /** The way to the repository to leave a star; whether they left it stays on GitHub. */
   | { name: 'github_star'; params: { source: 'footer' } }
+  /** Out to this site's page on Trustpilot: to write, to see them all, or to read one. */
+  | { name: 'trustpilot'; params: { action: 'write' | 'profile' | 'review' } }
   /** "¿Algo para mejorar?": never the message or the email, only the kind and where it opened. */
   | { name: 'feedback_open'; params: { kind: FeedbackKind; source: FeedbackSource } }
   | { name: 'feedback_sent'; params: { kind: FeedbackKind } };
