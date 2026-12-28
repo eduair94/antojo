@@ -3,7 +3,7 @@ import { adminsFromEnv, emailHash, isAdmin } from '@/lib/admin/access';
 import { handleAdminReport } from '@/lib/admin/api';
 import type { AdminReport, WatchReport } from '@/lib/admin/report';
 import { ago, departmentRows, gained, health, kindRows, share, SOURCE_NAMES, sourceRows } from '@/lib/admin/view';
-import { decide, parseMemory, watchdogStep, type WatchdogMemory } from '@/lib/admin/watchdog';
+import { decide, parseMemory, watchdogStep, type WatchdogDeps, type WatchdogMemory } from '@/lib/admin/watchdog';
 import { RateWindow } from '@/lib/rate-window';
 
 vi.mock('server-only', () => ({}));
@@ -80,46 +80,89 @@ describe('GET /api/admin/progreso', () => {
 });
 
 describe('the watchdog', () => {
-  const good: WatchdogMemory = { lastGood: NOW, toldAt: null };
+  const EMPTY: WatchdogMemory = { lastLook: null, missed: 0, toldAt: null };
+  /** Rounds every 15 minutes as the server does them, from NOW; what was sent, with its hour. */
+  const rounds = (hours: number, lookAt: (now: number) => number | null, from: WatchdogMemory = EMPTY) => {
+    let memory = from;
+    const sent: [number, string][] = [];
+    for (let at = NOW; at <= NOW + hours * HOUR; at += 15 * MIN) {
+      const step = decide(memory, lookAt(at), at);
+      memory = step.memory;
+      if (step.notice) sent.push([(at - NOW) / HOUR, step.notice]);
+    }
+    return { sent, memory };
+  };
 
   it('says nothing before the first look it ever sees', () => {
-    expect(decide({ lastGood: null, toldAt: null }, null, NOW).notice).toBeNull();
+    expect(rounds(30, () => null).sent).toEqual([]);
   });
 
-  it('waits two hours, tells once, again a day later, and says when it is back', () => {
-    expect(decide(good, null, NOW + 1.9 * HOUR).notice).toBeNull();
-    const told = decide(good, null, NOW + 2 * HOUR);
-    expect(told.notice).toBe('silent');
-    expect(decide(told.memory, null, NOW + 3 * HOUR).notice).toBeNull();
-    expect(decide(told.memory, null, NOW + 26 * HOUR).notice).toBe('silent');
-    const later = NOW + 5 * HOUR;
-    expect(decide(told.memory, later - 5 * MIN, later)).toEqual({ memory: { lastGood: later, toldAt: null }, notice: 'back' });
+  it.each([
+    ['the watcher stops and the catalog still serves its last look', () => NOW],
+    ['the house goes dark', (now: number) => (now === NOW ? NOW : null)],
+  ])('tells two hours after the last look when %s, and again a day later', (_, lookAt) => {
+    expect(rounds(27, lookAt).sent).toEqual([
+      [2, 'silent'],
+      [26, 'silent'],
+    ]);
+    expect(rounds(3, lookAt).memory.lastLook).toBe(NOW);
   });
 
-  it('takes an old look, still served by the catalog, as silence', () => {
-    expect(decide(good, NOW, NOW + 3 * HOUR).notice).toBe('silent');
+  it('says once that it is back', () => {
+    expect(rounds(8, (now) => (now < NOW + 5 * HOUR ? NOW : now - 5 * MIN)).sent).toEqual([
+      [2, 'silent'],
+      [5, 'back'],
+    ]);
+  });
+
+  it('is quiet while looks arrive, and when one read fails after hours without rounds', () => {
+    expect(rounds(48, (now) => now - 20 * MIN).sent).toEqual([]);
+    const before = { lastLook: NOW - 3 * HOUR, missed: 0, toldAt: null };
+    expect(rounds(1, (now) => (now === NOW ? null : now - 5 * MIN), before).sent).toEqual([]);
   });
 
   it('reads a broken memory as an empty one', () => {
-    expect(parseMemory('{')).toEqual({ lastGood: null, toldAt: null });
-    expect(parseMemory('null')).toEqual({ lastGood: null, toldAt: null });
-    expect(parseMemory(JSON.stringify(good))).toEqual(good);
+    for (const raw of ['', '{', 'null', '{"lastLook":"ayer"}']) expect(parseMemory(raw)).toEqual(EMPTY);
+    const memory = { lastLook: NOW, missed: 2, toldAt: NOW };
+    expect(parseMemory(JSON.stringify(memory))).toEqual(memory);
   });
 
-  it('tells apart a stopped watcher from a house without power, and keeps nothing when the email fails', async () => {
-    const mail = vi.fn(async (_: { subject: string; text: string }) => {});
-    const keep = vi.fn(async (_: WatchdogMemory) => {});
-    const deps = { lastLook: async (): Promise<string | null> => iso(NOW), recall: async () => good, keep, mail, now: () => NOW + 3 * HOUR };
-    expect(await watchdogStep(deps)).toBe('silent');
-    expect(mail.mock.lastCall![0].text).toContain('El catálogo contesta');
+  describe('one round', () => {
+    const setup = (over: Partial<WatchdogDeps> = {}) => {
+      let memory: WatchdogMemory = { lastLook: NOW, missed: 1, toldAt: null };
+      const mail = vi.fn(async (_: { subject: string; text: string }) => {});
+      const deps: WatchdogDeps = {
+        lastLook: async () => iso(NOW),
+        recall: async () => memory,
+        keep: async (next) => void (memory = next),
+        mail,
+        now: () => NOW + 3 * HOUR,
+        ...over,
+      };
+      return { run: () => watchdogStep(deps), mail, memory: () => memory };
+    };
     const down = async () => {
       throw new Error('down');
     };
-    await watchdogStep({ ...deps, lastLook: down });
-    expect(mail.mock.lastCall![0].text).toContain('corte de luz');
-    keep.mockClear();
-    await expect(watchdogStep({ ...deps, mail: down })).rejects.toThrow('down');
-    expect(keep).not.toHaveBeenCalled();
+
+    it('tells a stopped watcher from a house without power', async () => {
+      const stopped = setup();
+      expect(await stopped.run()).toBe('silent');
+      expect(stopped.mail.mock.lastCall![0].text).toContain('El catálogo contesta');
+      expect(await stopped.run()).toBeNull();
+      const dark = setup({ lastLook: down });
+      await dark.run();
+      expect(dark.mail.mock.lastCall![0].text).toContain('corte de luz');
+    });
+
+    it('tries again when the email fails, and sends none it could not write down', async () => {
+      const unsent = setup({ mail: down });
+      await expect(unsent.run()).rejects.toThrow('down');
+      expect(unsent.memory().toldAt).toBeNull();
+      const unwritten = setup({ keep: down });
+      await expect(unwritten.run()).rejects.toThrow('down');
+      expect(unwritten.mail).not.toHaveBeenCalled();
+    });
   });
 });
 

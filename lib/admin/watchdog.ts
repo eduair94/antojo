@@ -1,4 +1,5 @@
 import { absolute } from '../site';
+import { ADMIN_PATH } from './path';
 
 /**
  * Who watches the watcher. The sources of the data are checked every 20 minutes
@@ -8,8 +9,10 @@ import { absolute } from '../site';
  * watcher has arrived for two hours, it sends an email. Rules here are pure.
  */
 export interface WatchdogMemory {
-  /** Last time a fresh look was seen (ms); null: never, and then there is nothing to miss. */
-  lastGood: number | null;
+  /** When the newest look seen so far was made (ms); null: never saw one, and then there is nothing to miss. */
+  lastLook: number | null;
+  /** Rounds in a row without a fresh look: a single failed read is not a silence. */
+  missed: number;
   /** Last email about the silence that is going on; null when all is well. */
   toldAt: number | null;
 }
@@ -23,34 +26,36 @@ const REPEAT_MS = 24 * 3_600_000;
 
 export type Notice = 'silent' | 'back' | null;
 
-export function decide(memory: WatchdogMemory, lookAt: number | null, now: number): { memory: WatchdogMemory; notice: Notice } {
-  if (lookAt !== null && now - lookAt < FRESH_MS) return { memory: { lastGood: now, toldAt: null }, notice: memory.toldAt === null ? null : 'back' };
-  const { lastGood, toldAt } = memory;
-  const silent = lastGood !== null && now - lastGood >= SILENCE_MS && (toldAt === null || now - toldAt >= REPEAT_MS);
-  return silent ? { memory: { lastGood, toldAt: now }, notice: 'silent' } : { memory, notice: null };
+export function decide(before: WatchdogMemory, lookAt: number | null, now: number): { memory: WatchdogMemory; notice: Notice } {
+  if (lookAt !== null && now - lookAt < FRESH_MS) return { memory: { lastLook: lookAt, missed: 0, toldAt: null }, notice: before.toldAt === null ? null : 'back' };
+  const lastLook = lookAt ?? before.lastLook;
+  const missed = before.missed + 1;
+  const silent = lastLook !== null && missed > 1 && now - lastLook >= SILENCE_MS && (before.toldAt === null || now - before.toldAt >= REPEAT_MS);
+  return { memory: { lastLook, missed, toldAt: silent ? now : before.toldAt }, notice: silent ? 'silent' : null };
 }
 
 export function parseMemory(raw: string): WatchdogMemory {
-  const time = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : null);
+  const number = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : null);
+  let kept: Partial<WatchdogMemory> | null = null;
   try {
-    const { lastGood, toldAt } = JSON.parse(raw) as Partial<WatchdogMemory>;
-    return { lastGood: time(lastGood), toldAt: time(toldAt) };
+    kept = JSON.parse(raw) as Partial<WatchdogMemory> | null;
   } catch {
-    return { lastGood: null, toldAt: null };
+    // No file yet, or one cut short: start again.
   }
+  return { lastLook: number(kept?.lastLook), missed: number(kept?.missed) ?? 0, toldAt: number(kept?.toldAt) };
 }
 
 const clock = (at: number) => new Date(at).toLocaleString('es-UY', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Montevideo' });
 
-export function noticeMail(notice: Exclude<Notice, null>, lastGood: number | null, reached: boolean): { subject: string; text: string } {
-  const panel = `Panel: ${absolute('/admin')}`;
+export function noticeMail(notice: Exclude<Notice, null>, lastLook: number | null, reached: boolean): { subject: string; text: string } {
+  const panel = `Panel: ${absolute(ADMIN_PATH)}`;
   if (notice === 'back') return { subject: 'Antojo: el control de los datos volvió', text: `El control de las fuentes volvió a reportar.\n\n${panel}` };
   const cause = reached
     ? 'El catálogo contesta, así que lo que no corre es el control: revisá la tarea Antojo-Fuentes en la OMEN 15.'
     : 'El catálogo tampoco contesta: puede haber un corte de luz o de internet en casa, o estar apagado el servidor.';
   return {
     subject: 'Antojo: el control de los datos no reporta',
-    text: `Último reporte: ${lastGood === null ? 'nunca' : clock(lastGood)}.\n\n${cause}\n\nMientras tanto no salen los avisos por WhatsApp. El sitio sigue mostrando los últimos datos guardados.\n\n${panel}`,
+    text: `Último reporte: ${lastLook === null ? 'nunca' : clock(lastLook)}.\n\n${cause}\n\nMientras tanto no salen los avisos por WhatsApp. El sitio sigue mostrando los últimos datos guardados.\n\n${panel}`,
   };
 }
 
@@ -71,8 +76,16 @@ export async function watchdogStep({ lastLook, recall, keep, mail, now }: Watchd
     return null;
   });
   const { memory, notice } = decide(before, look ? Date.parse(look) : null, now());
-  // Kept only once the email left: one that fails is sent again on the next round.
-  if (notice) await mail(noticeMail(notice, before.lastGood, reached));
+  // Kept first, so a folder that cannot be written does not repeat the email on every round; undone when the email
+  // fails, so the next round sends it.
   await keep(memory);
+  if (notice) {
+    try {
+      await mail(noticeMail(notice, memory.lastLook, reached));
+    } catch (error) {
+      await keep({ ...memory, toldAt: before.toldAt });
+      throw error;
+    }
+  }
   return notice;
 }

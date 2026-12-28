@@ -1,8 +1,9 @@
 import { KINDS } from '../places';
 import type { AdminProgress, GroupCoverage, WatchReport } from './report';
 
-/** What /admin says about the numbers of the report. Pure. */
-export const ADMIN_PATH = '/admin';
+/**
+ * What /admin says about the numbers of the report. Pure.
+ */
 
 /** The sources the watcher looks at (its `reglas.mjs`), in the order they matter. */
 export const SOURCE_NAMES: Record<string, string> = {

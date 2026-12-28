@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { AdminPanel } from '@/components/admin/admin-panel';
 import { PageHeader } from '@/components/layout/page-header';
-import { ADMIN_PATH } from '@/lib/admin/view';
+import { ADMIN_PATH } from '@/lib/admin/path';
 import { pageMetadata } from '@/lib/seo';
 
 export const revalidate = 1800;

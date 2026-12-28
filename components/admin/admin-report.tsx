@@ -45,6 +45,7 @@ function Figure({ label, value, children, accent }: { label: string; value: stri
 function Coverage({ caption, groups }: { caption: string; groups: GroupCoverage[] }) {
   return (
     <ChartFigure label={caption} note="La barra es la parte de los locales abiertos que tiene precios, de su propia carta o de PedidosYa.">
+      <h3 className="mb-4 font-bold">{caption}</h3>
       <BarList
         track
         max={1}
@@ -191,7 +192,7 @@ export function AdminReportView({ report: { progress, harvest }, now }: { report
             {harvest ? (
               <p className="mt-4 text-sm text-muted-foreground">
                 En PedidosYa: {count(harvest.catalog.branchesWithMenu)} locales con menú, {count(harvest.catalog.products)} productos y {count(harvest.catalog.priceRecords)}{' '}
-                cambios de precio anotados.
+                registros de precio guardados.
               </p>
             ) : (
               <p className="mt-4 text-sm text-muted-foreground">No se pudo leer el estado de PedidosYa.</p>

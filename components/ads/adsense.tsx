@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
-import { ADMIN_PATH } from '@/lib/admin/view';
+import { ADMIN_PATH } from '@/lib/admin/path';
 import { SHARED_TOPS_PATH } from '@/lib/own-tops';
 import { SITE } from '@/lib/site';
 

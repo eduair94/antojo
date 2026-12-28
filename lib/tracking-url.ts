@@ -1,3 +1,4 @@
+import { ADMIN_PATH } from './admin/path';
 import { FOLLOWS_PATH } from './follow/ids';
 
 /**
@@ -52,12 +53,12 @@ export function isSharedTop(href: string): boolean {
   return SHARED_TOP.test(href);
 }
 
-/** Pages session recording stays away from: the visitor's point in the URL, a stranger's text, or what an account follows (names in labels and links, which masking does not cover). */
+/** Pages session recording stays away from: the visitor's point in the URL, a stranger's text, what an account follows (names in labels and links, which masking does not cover), or the owner's panel. */
 export function isUnrecorded(url: string | URL | null | undefined): boolean {
   if (!url) return false;
   try {
     const { href, pathname } = new URL(String(url), 'https://x.invalid');
-    return hasCoordinates(url) || isSharedTop(href) || pathname === FOLLOWS_PATH;
+    return hasCoordinates(url) || isSharedTop(href) || pathname === FOLLOWS_PATH || pathname === ADMIN_PATH;
   } catch {
     return false;
   }

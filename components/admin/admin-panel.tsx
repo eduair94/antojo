@@ -17,11 +17,15 @@ const OFFLINE = 'No pudimos conectarnos. Probá de nuevo en un rato.';
 /** The server keeps each report for a minute. */
 const REFRESH_MS = 5 * 60_000;
 
-async function ask(): Promise<{ report: AdminReport } | { error: string; forbidden: boolean }> {
+type Answer = { report: AdminReport } | { error: string; forbidden: boolean };
+
+/** Null when the account changed while the answer was on its way. */
+async function ask(): Promise<Answer | null> {
   try {
     const asked = await accountFetch('/api/admin/progreso');
     if (!asked) return { error: 'Ingresá de nuevo a tu cuenta.', forbidden: false };
     const body = (await asked.response.json()) as AdminReport & { error?: string };
+    if (!asked.current()) return null;
     return asked.response.ok ? { report: body } : { error: body.error ?? OFFLINE, forbidden: asked.response.status === 403 };
   } catch {
     return { error: OFFLINE, forbidden: false };
@@ -41,6 +45,7 @@ export function AdminPanel() {
     setBusy(true);
     const answer = await ask();
     setBusy(false);
+    if (!answer) return;
     setLoad((before) => {
       if ('report' in answer) return { status: 'ready', report: answer.report, at: Date.now() };
       // Numbers from a moment ago say more than an error alone.
