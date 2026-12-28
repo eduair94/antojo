@@ -9,7 +9,7 @@ export function register(): void {
     dsn: TRACKING.sentryDsn,
     environment: 'production',
     // No user, cookies, headers or bodies; query strings without the delivery point.
-    dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [], urlQueryParams: { deny: ['lat', 'lng'] } },
+    dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [], urlQueryParams: { deny: ['lat', 'lng', 'oobCode'] } },
     tracesSampleRate: 0.01,
     beforeSend: scrubEvent,
     beforeBreadcrumb: scrubBreadcrumb,

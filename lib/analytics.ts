@@ -1,6 +1,7 @@
 'use client';
 
 import type { FeedbackKind, FeedbackSource } from './feedback';
+import type { SignInReason } from './sign-in';
 import { withoutCoordinates } from './tracking-url';
 
 /**
@@ -48,7 +49,11 @@ export type AnalyticsEvent =
   | { name: 'creator_video'; params: { vendor_id: string; platform: 'tiktok' | 'instagram' | 'youtube'; action: 'play' | 'open' } }
   | { name: 'delivery_check'; params: { verdict: 'inside' | 'edge' | 'outside'; kind: AddressKind } }
   | { name: 'snippet_copy'; params: { snippet: string } }
-  | { name: 'login'; params: { method: 'google' } }
+  | { name: 'login'; params: { method: 'google' | 'email' } }
+  /** The sign-in link by email: sent, refused, or opened and no good. Never the address. */
+  | { name: 'login_link'; params: { step: 'sent' | 'not_sent' | 'failed' } }
+  /** The sign-in prompt, by what the visitor was doing (`later` = "Ahora no" or closed). */
+  | { name: 'sign_in_prompt'; params: { reason: SignInReason; result: 'shown' | 'later' | 'done' } }
   /** The way to the repository to leave a star; whether they left it stays on GitHub. */
   | { name: 'github_star'; params: { source: 'footer' } }
   /** Out to this site's page on Trustpilot: to write, to see them all, or to read one. */

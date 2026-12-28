@@ -7,10 +7,12 @@ import { addressStore } from '@/components/address/address-store';
 import { EMPTY_BOOK, parseBook, resolveSync, toStored, type AddressBook } from '@/lib/addresses';
 import { track } from '@/lib/analytics';
 import { EMPTY_FAVORITES } from '@/lib/favorites';
+import { LINK_KEY, signInProblem, signInUrl } from '@/lib/sign-in';
 import { loadFirebase, type FirebaseServices } from './firebase';
 
 /**
- * Sign-in with Google and the account copy of the address book and the favorites.
+ * Sign-in with Google or with a link sent by email, and the account copy of
+ * the address book and the favorites.
  *
  * Signed in, the book lives in Firestore at antojo_users/{uid} (firestore.rules
  * lets each visitor touch only their own document) and every change on this
@@ -24,6 +26,8 @@ export interface AccountUser {
   name: string | null;
   email: string | null;
   photo: string | null;
+  /** Firebase's ids of the ways this account gets in ("google.com", "password" for the email link). */
+  providers: string[];
 }
 
 interface SignedIn {
@@ -36,12 +40,21 @@ interface SignedIn {
   unsaved?: boolean;
 }
 
-export type AuthState = { status: 'unknown' } | { status: 'signed-out'; error?: string } | { status: 'working' } | SignedIn;
+export type SignInMethod = 'google' | 'email';
+
+export type AuthState =
+  | { status: 'unknown' }
+  /** `sentTo`: a link is waiting in that mailbox. */
+  | { status: 'signed-out'; error?: string; sentTo?: string }
+  | { status: 'working'; method: SignInMethod }
+  | SignedIn;
 
 /** Set while an account is signed in here, so the next visit loads Firebase to restore it. */
 const SESSION_KEY = 'antojo:sesion';
 /** Accounts whose book already merged with this device's (see resolveSync). */
 const SYNCED_KEY = 'antojo:sincronizado';
+/** The address the last link went to, so opening it in this browser asks nothing. */
+const EMAIL_KEY = 'antojo:correo-ingreso';
 const WRITE_DELAY_MS = 800;
 
 const listeners = new Set<() => void>();
@@ -128,10 +141,18 @@ async function start(): Promise<FirebaseServices> {
     stopSyncing();
     if (!firebaseUser) {
       storage()?.removeItem(SESSION_KEY);
-      if (state.status !== 'working') setState({ status: 'signed-out' });
+      // Not over a sign-in in progress, nor over "we sent you a link" or an error.
+      if (state.status === 'unknown' || state.status === 'signed-in') setState({ status: 'signed-out' });
       return;
     }
-    const user: AccountUser = { uid: firebaseUser.uid, name: firebaseUser.displayName, email: firebaseUser.email, photo: firebaseUser.photoURL };
+    const user: AccountUser = {
+      uid: firebaseUser.uid,
+      name: firebaseUser.displayName,
+      email: firebaseUser.email,
+      photo: firebaseUser.photoURL,
+      providers: firebaseUser.providerData.map(({ providerId }) => providerId),
+    };
+    storage()?.removeItem(EMAIL_KEY);
     storage()?.setItem(SESSION_KEY, '1');
     setState({ status: 'signed-in', user });
     void startSync(services, user);
@@ -158,14 +179,8 @@ export function bootAuth() {
   else setTimeout(run, 1500);
 }
 
-const MESSAGES: Record<string, string> = {
-  'auth/popup-blocked': 'El navegador bloqueó la ventana de Google. Permití las ventanas emergentes para este sitio y probá de nuevo.',
-  'auth/network-request-failed': 'No hay conexión. Probá de nuevo en un rato.',
-  'auth/unauthorized-domain': 'Este sitio todavía no puede iniciar sesión con Google.',
-};
-
 export async function signIn() {
-  setState({ status: 'working' });
+  setState({ status: 'working', method: 'google' });
   try {
     const services = await start();
     const provider = new services.authModule.GoogleAuthProvider();
@@ -173,22 +188,120 @@ export async function signIn() {
     await services.authModule.signInWithPopup(services.auth, provider);
     track({ name: 'login', params: { method: 'google' } });
   } catch (error) {
-    const code = (error as { code?: string }).code ?? '';
-    const quiet = code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request';
-    setState({ status: 'signed-out', error: quiet ? undefined : (MESSAGES[code] ?? 'No pudimos iniciar sesión. Probá de nuevo.') });
+    setState({ status: 'signed-out', error: signInProblem(error)?.text });
   }
+}
+
+/** Sends the link that signs in without a password; it lands on /ingresar and goes back to this page. */
+export async function sendSignInLink(email: string) {
+  setState({ status: 'working', method: 'email' });
+  try {
+    const { auth, authModule } = await start();
+    const { origin, pathname, search } = window.location;
+    await authModule.sendSignInLinkToEmail(auth, email, { url: signInUrl(origin, pathname + search), handleCodeInApp: true });
+    storage()?.setItem(EMAIL_KEY, email);
+    setState({ status: 'signed-out', sentTo: email });
+    track({ name: 'login_link', params: { step: 'sent' } });
+  } catch (error) {
+    // Here an invalid address is a mistyped one, not another mailbox.
+    const invalid = (error as { code?: string }).code === 'auth/invalid-email';
+    setState({ status: 'signed-out', error: invalid ? 'Revisá el correo: parece incompleto.' : signInProblem(error)?.text });
+    track({ name: 'login_link', params: { step: 'not_sent' } });
+  }
+}
+
+/** Back to the form, to send the link again or to another address. */
+export function forgetSentLink() {
+  storage()?.removeItem(EMAIL_KEY);
+  setState({ status: 'signed-out' });
+}
+
+export type LinkOutcome =
+  | { status: 'signed-in' }
+  /** Opened in another browser than the one that asked for it: say which email it went to. */
+  | { status: 'needs-email'; error?: string }
+  /** Someone is signed in here already: their lists must not end up in the other account. */
+  | { status: 'other-account'; email: string }
+  /** Not a sign-in link, already used or too old. */
+  | { status: 'dead'; error: string }
+  | { status: 'failed'; error: string };
+
+/** The link of the email, wherever the page put it (hideLinkScript). */
+function openedLink(): string {
+  try {
+    return window.sessionStorage.getItem(LINK_KEY) ?? window.location.href;
+  } catch {
+    return window.location.href;
+  }
+}
+
+function dropLink() {
+  try {
+    window.sessionStorage.removeItem(LINK_KEY);
+  } catch {
+    // Nothing was kept.
+  }
+}
+
+/** Signs in with the link this page was opened with. `typed`: the email the visitor confirmed. */
+export async function finishSignInLink(typed?: string): Promise<LinkOutcome> {
+  try {
+    const { auth, authModule } = await start();
+    await auth.authStateReady();
+    const link = openedLink();
+    if (!authModule.isSignInWithEmailLink(auth, link)) {
+      return auth.currentUser ? { status: 'signed-in' } : { status: 'dead', error: 'Abrí esta página desde el enlace que te mandamos por correo.' };
+    }
+    const email = typed ?? storage()?.getItem(EMAIL_KEY) ?? undefined;
+    const current = auth.currentUser?.email;
+    if (current && email && current.toLowerCase() === email.toLowerCase()) {
+      dropLink();
+      return { status: 'signed-in' };
+    }
+    if (auth.currentUser) return { status: 'other-account', email: current ?? 'otra cuenta' };
+    if (!email) return { status: 'needs-email' };
+    try {
+      await authModule.signInWithEmailLink(auth, email, link);
+    } catch (error) {
+      const problem = signInProblem(error)!;
+      track({ name: 'login_link', params: { step: 'failed' } });
+      if ((error as { code?: string }).code === 'auth/invalid-email') return { status: 'needs-email', error: problem.text };
+      if (!problem.needsNewLink) return { status: 'failed', error: problem.text };
+      dropLink();
+      return { status: 'dead', error: problem.text };
+    }
+    dropLink();
+    track({ name: 'login', params: { method: 'email' } });
+    return { status: 'signed-in' };
+  } catch (error) {
+    return { status: 'failed', error: signInProblem(error)?.text ?? 'No pudimos iniciar sesión. Probá de nuevo.' };
+  }
+}
+
+/** Resolves once it is known whether someone is signed in: a session being restored takes a moment. */
+export function whenAuthKnown(): Promise<AuthState> {
+  bootAuth();
+  if (state.status !== 'unknown') return Promise.resolve(state);
+  return new Promise((resolve) => {
+    const listener = () => {
+      if (state.status === 'unknown') return;
+      listeners.delete(listener);
+      resolve(state);
+    };
+    listeners.add(listener);
+  });
 }
 
 /**
  * Signs out and clears this device's copy. When the account could not take
- * some favorite it stops and says so (`unsaved`): `discard` goes on anyway.
+ * some favorite it stops, says so (`unsaved`) and answers false: `discard` goes on anyway.
  */
-export async function signOut({ discard = false } = {}) {
+export async function signOut({ discard = false } = {}): Promise<boolean> {
   // A heart tapped a moment ago may still be on its way; do not wait long for it.
   await Promise.race([favoriteSync?.flush(), new Promise((resolve) => setTimeout(resolve, 3000))]);
   if (!discard && state.status === 'signed-in' && favoriteStore.get().pending.length > 0) {
     setState({ ...state, unsaved: true });
-    return;
+    return false;
   }
   const services = await loadFirebase();
   stopSyncing();
@@ -196,6 +309,7 @@ export async function signOut({ discard = false } = {}) {
   addressStore.set(EMPTY_BOOK);
   favoriteStore.set(EMPTY_FAVORITES);
   setState({ status: 'signed-out' });
+  return true;
 }
 
 const serverSnapshot: AuthState = { status: 'unknown' };
