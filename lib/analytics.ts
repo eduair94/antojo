@@ -14,7 +14,7 @@ export type AddressKind = 'Casa' | 'Trabajo' | 'Otra';
 export type AnalyticsEvent =
   | { name: 'search'; params: { search_term: string; zone?: string; filters: string } }
   | { name: 'search_suggestion'; params: { dish: string } }
-  /** What a search found (dishes + menu lines); `suggestion` is the spelling fix offered when it found nothing, else ''. */
+  /** What a search found (dishes + menu lines); `suggestion` is what the page offers when it found nothing (the spelling fix, a page of that name or the closest dish), else ''. */
   | { name: 'search_results'; params: { search_term: string; results: number; suggestion: string } }
   | { name: 'filter_apply'; params: { filters: string } }
   /** A search on /mapa: the words or dish, how many places it put on the map and the radius (never the point). */

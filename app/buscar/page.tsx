@@ -25,7 +25,7 @@ import { hasPage, showcaseRare, toDishes, toExplorer } from '@/lib/dish';
 import { ownMenus } from '@/lib/own-menus';
 import { ownPriceOf, rankByLowest } from '@/lib/own-price';
 import { count, price } from '@/lib/format';
-import { DEFAULT_ZONE, placeFromParams, zoneOptions } from '@/lib/location';
+import { allZones, DEFAULT_ZONE, placeFromParams, zoneOptions } from '@/lib/location';
 import {
   activeFilters,
   effectiveSort,
@@ -41,11 +41,12 @@ import {
   type SearchState,
 } from '@/lib/search';
 import { kindSample } from '@/lib/line-order';
+import { namedLinks, nothingFound, searchCity } from '@/lib/search-named';
 import { dishPath } from '@/lib/dish-path';
 import { matchesCuisine, matchesKinds } from '@/lib/dish-filter';
-import { dishOfProduct, findDishes, spellingSuggestion } from '@/lib/taxonomy';
+import { dishOfProduct, findDishes, nearDishes, spellingSuggestion } from '@/lib/taxonomy';
 import { statedDiets } from '@/lib/taxonomy/diets';
-import { CUISINES, type Rarity } from '@/lib/taxonomy/schema';
+import { CATEGORIES, CATEGORY_SLUGS, CUISINES, NON_DISH_CATEGORIES, type Rarity } from '@/lib/taxonomy/schema';
 import { AdSlot } from '@/components/ads/ad-slot';
 import { pageMetadata } from '@/lib/seo';
 
@@ -185,9 +186,14 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const total = result.ok ? result.value.total : 0;
   const stats = result.ok ? result.value.stats : undefined;
   const pages = postFilter ? 1 : Math.min(50, Math.ceil(total / PAGE_SIZE));
-  // Words that found nothing at all (no dish, no menu line): offer the closest dish words ("chivto" → "chivito").
+  // Words that name a barrio, a city, a kind of place or a chain have a page of their own.
+  const zones = state.q ? await allZones() : [];
+  const named = state.q ? namedLinks(state.q, zones, searchCity(place, zones)) : [];
+  // Words that found nothing at all (no dish, no menu line): offer the closest dish words ("chivto" → "chivito"), else the closest dishes.
   const found = dishes.length + hits.length + placeHits.length;
-  const suggestion = state.q && result.ok && found === 0 ? spellingSuggestion(state.q) : null;
+  const lost = state.q && result.ok && found === 0 && named.length === 0 ? state.q : null;
+  const suggestion = lost ? spellingSuggestion(lost) : null;
+  const near = lost && !suggestion ? toDishes(nearDishes(lost)) : [];
   const suggestedDishes = suggestion ? toDishes(findDishes({ q: suggestion, minVendors: 1 }, 40).filter(hasPage).slice(0, 4)) : [];
   const suggestionHref = suggestion ? searchHref(state, { q: suggestion }) : '';
   // The default zone is no filter: removing its chip would change nothing.
@@ -199,6 +205,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       !(filter.key === 'lat' && state.envio) &&
       !(filter.key === 'max' && (QUICK_MAX_PRICES as readonly number[]).includes(state.max ?? -1)),
   );
+  // What the page offers instead of a dead end, for the search_results event.
+  const offered = found > 0 ? '' : (suggestion ?? named[0]?.label ?? near[0]?.name ?? '');
+  // Why there is nothing: the words are nowhere here, or the filters left them out.
+  // The place is named in the sentence itself, so it is not one of "those filters".
+  const filtered = filters.some(({ key }) => !['zona', 'lat', 'radio'].includes(key));
+  const nothing = nothingFound({ q: state.q, place, filtered, listed: total > 0 });
   const formProps = { state, hasPoint: place.hasPoint, zoneValue: state.zona ?? (state.lat ? undefined : DEFAULT_ZONE), zoneGroups };
   // An order the visitor chose is about these lines: they come right under the controls, so the change is in view.
   const linesFirst = Boolean(state.orden);
@@ -224,7 +236,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         <Notice report>{result.error}</Notice>
       ) : hits.length === 0 ? (
         <Notice>
-          {state.q ? `No encontramos «${state.q}» en ${place.label} con esos filtros.` : `No hay productos en ${place.label} con esos filtros.`}{' '}
+          {nothing}{' '}
           {suggestion ? (
             <>
               Probá con{' '}
@@ -233,8 +245,16 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               </Link>
               , otro barrio o quitando filtros.
             </>
+          ) : state.q && filters.length > 0 ? (
+            <>
+              Probá{' '}
+              <Link href={searchHref(parseSearch({ q: state.q }))} className="font-medium text-foreground underline underline-offset-4">
+                buscarlo sin filtros
+              </Link>
+              , con otro nombre u otro barrio.
+            </>
           ) : (
-            'Probá con otro nombre, otro barrio, un radio mayor o quitando filtros.'
+            `Probá con otro nombre, otro barrio${filters.length > 0 ? ' o quitando filtros' : ' u otra ciudad'}.`
           )}
         </Notice>
       ) : (
@@ -267,7 +287,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       </aside>
 
       <div className="min-w-0">
-        {typed && result.ok ? <TrackView event={{ name: 'search_results', params: { search_term: typed.slice(0, 80), results: found, suggestion: suggestion ?? '' } }} /> : null}
+        {typed && result.ok ? <TrackView event={{ name: 'search_results', params: { search_term: typed.slice(0, 80), results: found, suggestion: offered } }} /> : null}
         <header className="mb-6 space-y-4">
           <h1 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">{title}</h1>
           <SearchBox
@@ -331,6 +351,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           ) : null}
         </header>
 
+        {named.length > 0 ? (
+          <section aria-labelledby="nombrado" className="mb-8">
+            <SectionHeading id="nombrado" title="¿Buscabas un lugar?" />
+            <ChipList items={named} />
+          </section>
+        ) : null}
+
         {typed && found > 0 && !state.lat && !state.zona ? <SearchNear state={state} /> : null}
 
         {linesFirst ? cartas : null}
@@ -365,6 +392,22 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               lede={`No encontramos «${state.q}», pero sí estos platos.`}
             />
             {suggestedDishes.length > 0 ? <DishGrid dishes={suggestedDishes} /> : null}
+          </section>
+        ) : null}
+
+        {lost && !suggestion ? (
+          <section aria-labelledby="parecidos" className="mb-10">
+            {near.length > 0 ? (
+              <>
+                <SectionHeading id="parecidos" title="Lo más parecido" lede={`${nothing} Estos platos se le parecen.`} />
+                <DishGrid dishes={near} />
+              </>
+            ) : (
+              <>
+                <SectionHeading id="parecidos" title="Mirá por tipo de comida" lede={nothing} />
+                <ChipList items={CATEGORY_SLUGS.filter((slug) => !NON_DISH_CATEGORIES.has(slug)).map((slug) => ({ href: `/categoria/${slug}`, label: CATEGORIES[slug] }))} />
+              </>
+            )}
           </section>
         ) : null}
 

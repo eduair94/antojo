@@ -3,11 +3,13 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { matchesCuisine, matchesKinds } from '../dish-filter';
 import { wordFrequency } from '../dish-query';
+import { closestDishes, indexDishWords, type DishWords } from '../near-dishes';
 import { buildVocabulary, correctQuery, type Vocabulary } from '../spelling';
 import { photoId, type PhotoInsight } from '../photo-insight';
 import { normalize, productKey } from '../text';
 import {
   DRINK_CATEGORIES,
+  hasPage,
   NON_DISH_CATEGORIES,
   placesOf,
   type CategorySlug,
@@ -158,4 +160,16 @@ export function spellingSuggestion(q: string): string | null {
   vocabularyCache ??= buildVocabulary(taxonomyDishes().map((dish) => ({ name: dish.name, weight: dish.vendors })));
   const corrected = correctQuery(q, vocabularyCache);
   return corrected && findDishes({ q: corrected }, 1).length > 0 ? corrected : null;
+}
+
+let dishWordsCache: DishWords<DishEntry> | null = null;
+
+/** The dishes with a page closest to a search that found nothing (lib/near-dishes.ts); empty when none is close. Typos are not corrected here: `spellingSuggestion` goes first, and a guess on a guess made "algo dulce" an aloo paratha. */
+export function nearDishes(q: string, limit = 4): DishEntry[] {
+  dishWordsCache ??= indexDishWords(
+    taxonomyDishes()
+      .filter((dish) => hasPage(dish))
+      .map((dish) => ({ dish, name: dish.name, places: placesOf(dish) })),
+  );
+  return closestDishes(q, dishWordsCache, limit);
 }
