@@ -128,7 +128,7 @@ function SignDialog({ open, top, suggested, onClose }: { open: boolean; top: Own
 
   return (
     <Dialog open={open} onOpenChange={(next) => (next || busy ? undefined : onClose())}>
-      <DialogContent className="max-h-[90dvh] gap-4 overflow-y-auto p-5 text-base">
+      <DialogContent className="max-h-[90dvh] gap-4 overflow-y-auto p-5 text-base" data-clarity-mask="true">
         <DialogHeader className="pr-8">
           <DialogTitle className="font-heading text-xl leading-snug">Compartir «{topTitle(top)}»</DialogTitle>
           <DialogDescription className="text-base">

@@ -51,7 +51,9 @@ export function MyTops({ foods }: { foods: readonly Food[] }) {
       <div role="status">
         {deleted && !items.some(({ id }) => id === deleted.id) ? (
           <p className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/60 py-1 pr-1 pl-4 text-sm">
-            <span className="min-w-0 truncate">Borraste «{topTitle(deleted)}».</span>
+            <span className="min-w-0 truncate" data-clarity-mask="true">
+              Borraste «{topTitle(deleted)}».
+            </span>
             <Button variant="ghost" onClick={() => restoreTop(deleted)}>
               Deshacer
             </Button>
