@@ -57,6 +57,7 @@ function galleryPhotos(dish: Dish, hits: ProductHit[], rows: OfferRow[]): Galler
       alt: `${hit.product.name}, foto publicada por ${hit.vendor.name ?? 'el local'}`,
       title: hit.product.name,
       detail: [hit.vendor.name, price(hit.product.price), seen(hit.product.observedAt)].filter(Boolean).join(' · '),
+      place: { href: `/local/${hit.vendor.id}`, label: 'Ver el local y su carta' },
     }));
   for (const row of rows) {
     if (row.source !== 'carta' || !row.image) continue;
@@ -65,6 +66,7 @@ function galleryPhotos(dish: Dish, hits: ProductHit[], rows: OfferRow[]): Galler
       alt: `${row.product}, foto publicada por ${row.vendor ?? 'el local'}`,
       title: row.product,
       detail: [row.vendor, price(row.price), seen(row.observedAt)].filter(Boolean).join(' · '),
+      place: { href: row.href, label: 'Ver el local y su carta' },
     });
   }
   if (photos.length === 0) {

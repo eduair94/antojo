@@ -67,7 +67,7 @@ export function shownPrice(item: Pick<MenuItem, 'price' | 'currency' | 'range'>)
 }
 
 /** The dish's page, when it has one and some other place sells the dish too. */
-function comparison(dish: DishEntry | undefined): MenuItem['compare'] {
+export function comparison(dish: DishEntry | undefined): MenuItem['compare'] {
   return dish && placesOf(dish) >= 2 && hasPage(dish) ? { href: dishPath(dish), label: `Comparar en ${count(placesOf(dish))} lugares` } : null;
 }
 

@@ -1,9 +1,9 @@
 import type { GalleryPhoto } from '@/components/gallery/photo-gallery';
 import type { PlaceMedia } from './catalog';
 import { amount, monthYear } from './format';
-import type { MenuLine } from './menu';
+import { comparison, type MenuLine } from './menu';
 import { offerLook, showsFood } from './photo-insight';
-import { photoInsight } from './taxonomy';
+import { dishOfProduct, photoInsight } from './taxonomy';
 
 /** Most photos a place's strip opens. */
 const LIMIT = 30;
@@ -16,7 +16,13 @@ export function menuPhotos(lines: readonly MenuLine[]): GalleryPhoto[] {
       const insight = photoInsight(line.image);
       if (!line.image || !showsFood(insight) || seen.has(line.image)) return [];
       seen.add(line.image);
-      const photo = { src: line.image, alt: line.name, title: line.name, detail: line.price != null ? amount(line.price, line.currency === 'USD' ? 'USD' : 'UYU') : undefined };
+      const photo: GalleryPhoto = {
+        src: line.image,
+        alt: line.name,
+        title: line.name,
+        detail: line.price != null ? amount(line.price, line.currency === 'USD' ? 'USD' : 'UYU') : undefined,
+        compare: comparison(dishOfProduct(line.name)) ?? undefined,
+      };
       return [{ photo, appeal: offerLook(insight)?.appeal ?? 3 }];
     })
     .sort((a, b) => b.appeal - a.appeal)

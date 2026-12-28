@@ -58,6 +58,7 @@ export function OfferList({ hits, own, caption, startRank = 1, highlightFirst = 
       alt: `${hit.product.name}, foto publicada por ${hit.vendor.name ?? 'el local'}`,
       title: hit.product.name,
       detail: [hit.vendor.name, price(hit.product.price), seen(hit.product.observedAt)].filter(Boolean).join(' · '),
+      place: { href: `/local/${hit.vendor.id}`, label: 'Ver el local y su carta' },
     });
   }
 

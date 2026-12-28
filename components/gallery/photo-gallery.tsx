@@ -6,8 +6,10 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from '@/components/ui/carousel';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { OrderButtons } from '@/components/order/order-buttons';
 import { track } from '@/lib/analytics';
 import { thumbnail } from '@/lib/format';
+import { shortOrder, type OrderChannels } from '@/lib/order-channels';
 import { useOverlayBack } from '@/lib/use-overlay-back';
 import { cn } from '@/lib/utils';
 
@@ -23,6 +25,16 @@ export interface GalleryPhoto {
   source?: { href: string; label: string };
   /** The dish's own page, to compare what other places charge for it. */
   compare?: { href: string; label: string };
+  /** The page of the place that published it, when the photos come from several. */
+  place?: { href: string; label: string };
+}
+
+/** The place every photo of a gallery comes from: its caption offers to order from it. */
+export interface GalleryOrder {
+  channels: OrderChannels;
+  /** The place, as analytics know it (`contactId`). */
+  vendorId: string;
+  name: string;
 }
 
 interface GalleryContextValue {
@@ -37,8 +49,9 @@ const GalleryContext = createContext<GalleryContextValue | null>(null);
  * Thumbnails anywhere inside (server-rendered lists included) open it at
  * their own index through <GalleryThumb>. Swipe, arrow keys and the buttons
  * move between photos; Escape and the browser's Back close.
+ * `order`: how to order from the place the photos are of, one tap from any of them.
  */
-export function GalleryRoot({ photos, label, context, children }: { photos: GalleryPhoto[]; label: string; context: string; children: ReactNode }) {
+export function GalleryRoot({ photos, label, context, order, children }: { photos: GalleryPhoto[]; label: string; context: string; order?: GalleryOrder; children: ReactNode }) {
   const [index, setIndex] = useState<number | null>(null);
   const value = useMemo<GalleryContextValue>(
     () => ({
@@ -54,7 +67,7 @@ export function GalleryRoot({ photos, label, context, children }: { photos: Gall
   return (
     <GalleryContext.Provider value={value}>
       {children}
-      <Lightbox photos={photos} label={label} context={context} start={index} onClose={() => setIndex(null)} />
+      <Lightbox photos={photos} label={label} context={context} order={order} start={index} onClose={() => setIndex(null)} />
     </GalleryContext.Provider>
   );
 }
@@ -102,7 +115,78 @@ function isNear(index: number, current: number, total: number): boolean {
   return Math.min(distance, total - distance) <= 1;
 }
 
-function Lightbox({ photos, label, context, start, onClose }: { photos: GalleryPhoto[]; label: string; context: string; start: number | null; onClose: () => void }) {
+/**
+ * What a photo shows and what to do about it. People tap the name and the
+ * price: they lead to the same page as the link under them (what the dish
+ * costs elsewhere, or the place that sells it).
+ */
+export function PhotoCaption({ photo, context, order }: { photo: GalleryPhoto; context: string; order?: GalleryOrder }) {
+  const link = photo.compare ?? photo.place;
+  const follow = photo.compare ? () => track({ name: 'dish_compare', params: { context, from: 'photo' } }) : undefined;
+  const words = (
+    <>
+      <span className="block font-medium">{photo.title}</span>
+      {photo.detail ? <span className="mt-0.5 block text-sm text-white/70">{photo.detail}</span> : null}
+    </>
+  );
+  return (
+    <div className="px-5 pt-3 pb-5 text-center">
+      <div aria-live="polite">
+        {link ? (
+          <Link
+            href={link.href}
+            prefetch={false}
+            onClick={follow}
+            className="mx-auto block w-fit max-w-full rounded-md focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none"
+          >
+            {words}
+            <span className="inline-flex min-h-8 items-center text-sm text-white/80 underline underline-offset-2">{link.label}</span>
+          </Link>
+        ) : (
+          <p>{words}</p>
+        )}
+        {photo.source ? (
+          <a
+            href={photo.source.href}
+            target="_blank"
+            rel="nofollow noopener"
+            className="inline-flex min-h-10 items-center text-sm text-white/80 underline underline-offset-2 hover:text-white"
+          >
+            {photo.source.label}
+            <span className="sr-only"> (se abre en otra pestaña)</span>
+          </a>
+        ) : null}
+      </div>
+      {order ? (
+        <OrderButtons
+          inline
+          channels={shortOrder(order.channels)}
+          vendorId={order.vendorId}
+          place={order.name}
+          onOrder={(channel) => track({ name: 'gallery_order', params: { context, channel } })}
+          // The buttons keep the page's colours on the black background; the note under them does not.
+          className="mt-2 justify-center text-foreground [&>p]:text-white/70"
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function Lightbox({
+  photos,
+  label,
+  context,
+  order,
+  start,
+  onClose,
+}: {
+  photos: GalleryPhoto[];
+  label: string;
+  context: string;
+  order?: GalleryOrder;
+  start: number | null;
+  onClose: () => void;
+}) {
   const [api, setApi] = useState<CarouselApi>();
   const [current, setCurrent] = useState(start ?? 0);
   useOverlayBack(start != null, onClose);
@@ -194,33 +278,7 @@ function Lightbox({ photos, label, context, start, onClose }: { photos: GalleryP
           ) : null}
         </div>
 
-        {photo ? (
-          <div className="px-5 pt-3 pb-5 text-center" aria-live="polite">
-            <p className="font-medium">{photo.title}</p>
-            {photo.detail ? <p className="mt-0.5 text-sm text-white/70">{photo.detail}</p> : null}
-            {photo.source ? (
-              <a
-                href={photo.source.href}
-                target="_blank"
-                rel="nofollow noopener"
-                className="inline-flex min-h-10 items-center text-sm text-white/80 underline underline-offset-2 hover:text-white"
-              >
-                {photo.source.label}
-                <span className="sr-only"> (se abre en otra pestaña)</span>
-              </a>
-            ) : null}
-            {photo.compare ? (
-              <Link
-                href={photo.compare.href}
-                prefetch={false}
-                onClick={() => track({ name: 'dish_compare', params: { context, from: 'photo' } })}
-                className="mt-1 inline-flex min-h-10 items-center text-sm text-white/80 underline underline-offset-2 hover:text-white"
-              >
-                {photo.compare.label}
-              </Link>
-            ) : null}
-          </div>
-        ) : null}
+        {photo ? <PhotoCaption photo={photo} context={context} order={order} /> : null}
       </DialogContent>
     </Dialog>
   );

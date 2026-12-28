@@ -159,6 +159,8 @@ export default async function PlacePage({ params }: { params: Params }) {
   const city = placeCity(detail);
   const hours = hoursRows(detail.openingHours);
   const order = placeDirectOrder(detail);
+  const channels = orderChannels(order, branch?.detail?.url);
+  const galleryOrder = detail.closed ? undefined : { channels, vendorId: `g${detail.id}`, name: detail.name };
   const kind = kindInfo(detail.kind);
   const menu = detail.menu ?? null;
   const sections = menu ? bySection(menu.items, { dishOf: dishOfProduct }) : [];
@@ -233,7 +235,7 @@ export default async function PlacePage({ params }: { params: Params }) {
                   ...(detail.address ? { detail: detail.address } : {}),
                   href: path,
                   ...(logo ? { image: logo } : {}),
-                  order: orderChannels(order, branch?.detail?.url),
+                  order: channels,
                 }}
               />
               <PlacingLinks placings={placings({ placeId: detail.id, vendorIds: detail.vendorIds })} />
@@ -299,7 +301,7 @@ export default async function PlacePage({ params }: { params: Params }) {
       {photos.length > 0 ? (
         <section aria-labelledby="fotos" className="mb-10">
           <SectionHeading id="fotos" title="Fotos" lede={`Las que el local publica en su ${media?.photos.length ? 'Instagram' : 'carta'}. Tocá una para verlas una por una.`} />
-          <PhotoStrip photos={photos} label={`Fotos de ${detail.name}`} context={`place-strip:${detail.id}`} />
+          <PhotoStrip photos={photos} label={`Fotos de ${detail.name}`} context={`place-strip:${detail.id}`} order={galleryOrder} />
           {media?.photos.length ? (
             <p className="mt-2 text-xs text-muted-foreground">
               Las fotos son del local. ¿Es el tuyo y querés cambiarlas o sacarlas? Escribinos desde «Enviar una sugerencia», al pie de la página.
@@ -349,7 +351,7 @@ export default async function PlacePage({ params }: { params: Params }) {
               Estos precios salen de fotos de la carta, leídas con IA: pueden tener errores. Confirmalos con el local antes de pedir.
             </p>
           ) : null}
-          <MenuBrowser vendorId={`g${detail.id}`} vendorName={detail.name} sections={sections} />
+          <MenuBrowser vendorId={`g${detail.id}`} vendorName={detail.name} sections={sections} order={galleryOrder} />
           {menu.url ? (
             <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
               <ExternalLink className="size-3.5" aria-hidden="true" />

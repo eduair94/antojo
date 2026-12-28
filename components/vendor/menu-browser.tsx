@@ -3,7 +3,7 @@
 import { Search, X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { GalleryRoot, GalleryThumb } from '@/components/gallery/photo-gallery';
+import { GalleryRoot, GalleryThumb, type GalleryOrder } from '@/components/gallery/photo-gallery';
 import { CollapsibleRow } from '@/components/layout/collapsible-row';
 import { Input } from '@/components/ui/input';
 import { track } from '@/lib/analytics';
@@ -44,7 +44,18 @@ export type MenuSection = [name: string, items: MenuItem[]];
  * phones it is one row: the filter folds into a button beside the links and
  * takes the row while it is in use.
  */
-export function MenuBrowser({ vendorId, vendorName, sections }: { vendorId: string; vendorName: string; sections: MenuSection[] }) {
+export function MenuBrowser({
+  vendorId,
+  vendorName,
+  sections,
+  order,
+}: {
+  vendorId: string;
+  vendorName: string;
+  sections: MenuSection[];
+  /** How to order from the place, offered under each photo; a chain's menu has no one place to order from. */
+  order?: GalleryOrder;
+}) {
   const [filter, setFilter] = useState('');
   const tracked = useRef(false);
   // Phones only, and only when there are links to share the row with: is the filter box out?
@@ -80,7 +91,7 @@ export function MenuBrowser({ vendorId, vendorName, sections }: { vendorId: stri
   const shown = visible.reduce((sum, [, items]) => sum + items.length, 0);
 
   return (
-    <GalleryRoot photos={photos} label={`Fotos de la carta de ${vendorName}`} context={context}>
+    <GalleryRoot photos={photos} label={`Fotos de la carta de ${vendorName}`} context={context} order={order}>
       <div
         className={cn(
           'under-header z-10 -mx-4 mb-4 border-b border-border bg-background/95 px-4 py-2 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:space-y-3 md:py-3',

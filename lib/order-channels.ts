@@ -35,6 +35,12 @@ const LABELS: Record<Exclude<OrderChannel, 'phone'>, { main: string; short: stri
   app: { main: 'Pedir en PedidosYa', short: 'PedidosYa' },
 };
 
+/** The best way of its own and the delivery app: what fits where there is room for two buttons. */
+export function shortOrder({ phone, whatsapp, web, app, host }: OrderChannels): OrderChannels {
+  const own: OrderChannels = phone ? { phone } : whatsapp ? { whatsapp } : web ? { web } : {};
+  return { ...own, ...(app ? { app } : {}), ...(host && (phone || whatsapp || web) ? { host } : {}) };
+}
+
 /** The buttons of a place, best way first. Empty when nothing is known. */
 export function orderLinks({ phone, whatsapp, web, app }: OrderChannels): OrderLink[] {
   const found: { channel: OrderChannel; href: string }[] = [];

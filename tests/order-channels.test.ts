@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { orderChannels } from '@/lib/contacts';
-import { orderLinks, parseChannels } from '@/lib/order-channels';
+import { orderLinks, parseChannels, shortOrder } from '@/lib/order-channels';
 
 const contact = { branch: 'Bar Tito', osmName: 'Bar Tito' };
 
@@ -12,6 +12,22 @@ describe('order buttons', () => {
     expect(orderLinks({ app: 'https://www.pedidosya.com.uy/x' })[0].label).toBe('Pedir en PedidosYa');
     expect(orderLinks({ web: 'https://tito.uy' })[0].label).toBe('Ir a su sitio web');
     expect(orderLinks({})).toEqual([]);
+  });
+});
+
+describe('where only two buttons fit', () => {
+  const app = 'https://www.pedidosya.com.uy/x';
+
+  it('keep the best way of the place and the delivery app', () => {
+    expect(shortOrder({ phone: '+59826192230', whatsapp: '+59899123456', web: 'https://tito.uy', app })).toEqual({ phone: '+59826192230', app });
+    expect(shortOrder({ whatsapp: '+59899123456', web: 'https://tito.uy' })).toEqual({ whatsapp: '+59899123456' });
+    expect(shortOrder({ app })).toEqual({ app });
+    expect(shortOrder({})).toEqual({});
+  });
+
+  it('still say whose the contact is', () => {
+    expect(shortOrder({ web: 'https://tito.uy', host: 'Columbia Market' }).host).toBe('Columbia Market');
+    expect(shortOrder({ app, host: 'Columbia Market' })).toEqual({ app });
   });
 });
 

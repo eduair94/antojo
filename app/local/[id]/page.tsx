@@ -94,6 +94,8 @@ export default async function VendorPage({ params }: { params: Params }) {
   // Google's hours only when the delivery app publishes none.
   const googleHours = hours.length ? [] : hoursRows(google?.openingHours);
   const telephone = order?.kind === 'direct' ? order.contact.phone : undefined;
+  const channels = orderChannels(order, detail.url);
+  const galleryOrder = { channels, vendorId: detail.id, name };
   const chain = chainOf(detail.name);
   const point = detail.lat != null && detail.lng != null ? { lat: detail.lat, lng: detail.lng } : null;
   const handover = appHandover(detail.deliveryMethods) ?? (google ? googleHandover(google.services) : null);
@@ -175,7 +177,7 @@ export default async function VendorPage({ params }: { params: Params }) {
                 ...(address ? { detail: address } : {}),
                 href: path,
                 ...(detail.logo ? { image: detail.logo } : {}),
-                order: orderChannels(order, detail.url),
+                order: channels,
               }}
             />
             <PlacingLinks placings={placings({ placeId: google?.id, vendorIds: [detail.id] })} />
@@ -187,7 +189,7 @@ export default async function VendorPage({ params }: { params: Params }) {
       {photos.length > 1 ? (
         <section aria-labelledby="fotos" className="mb-10">
           <SectionHeading id="fotos" title="Fotos" lede="Las que el local publica en su carta. Tocá una para verlas una por una." />
-          <PhotoStrip photos={photos} label={`Fotos de ${name}`} context={`vendor-strip:${detail.id}`} />
+          <PhotoStrip photos={photos} label={`Fotos de ${name}`} context={`vendor-strip:${detail.id}`} order={galleryOrder} />
         </section>
       ) : null}
 
@@ -247,7 +249,7 @@ export default async function VendorPage({ params }: { params: Params }) {
                 </Link>
               </p>
             ) : null}
-            <MenuBrowser vendorId={detail.id} vendorName={name} sections={sections} />
+            <MenuBrowser vendorId={detail.id} vendorName={name} sections={sections} order={galleryOrder} />
           </>
         )}
       </section>

@@ -26,6 +26,8 @@ export function OrderButtons({
   place,
   size = 'default',
   quiet = false,
+  inline = false,
+  onOrder,
   className,
 }: {
   channels: OrderChannels;
@@ -36,6 +38,10 @@ export function OrderButtons({
   size?: 'default' | 'lg';
   /** The place is closed or most likely does not deliver to the visitor: no button stands out, a line above says why. */
   quiet?: boolean;
+  /** Side by side in one line, where height is scarce (under a photo). */
+  inline?: boolean;
+  /** Told which button was followed, besides the event every order button sends. */
+  onOrder?: (channel: OrderChannel) => void;
   className?: string;
 }) {
   const links = orderLinks(channels);
@@ -51,9 +57,9 @@ export function OrderButtons({
             asChild
             size={index === 0 ? size : 'default'}
             variant={index === 0 && !quiet ? 'ember' : 'outline'}
-            className={index === 0 ? 'basis-full' : 'flex-1'}
+            className={index === 0 && !inline ? 'basis-full' : inline ? 'max-w-xs flex-auto' : 'flex-1'}
           >
-            <TrackLink href={href} {...(external ? { target: '_blank', rel: 'nofollow noopener' } : {})} event={eventOf(channel, vendorId)}>
+            <TrackLink href={href} {...(external ? { target: '_blank', rel: 'nofollow noopener' } : {})} event={eventOf(channel, vendorId)} onClick={() => onOrder?.(channel)}>
               <Icon aria-hidden="true" />
               <span className="tabular">{label}</span>
               <span className="sr-only">

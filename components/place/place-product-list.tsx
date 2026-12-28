@@ -116,6 +116,7 @@ export function PlaceProductList({ hits, caption }: { hits: PlaceProductHit[]; c
       alt: `${product.name}, foto publicada por ${place.name}`,
       title: product.name,
       detail: [place.name, amount(product.price, product.currency)].join(' · '),
+      place: { href: `${placePath(place)}#carta`, label: 'Ver el local y su carta' },
     });
   }
 
