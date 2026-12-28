@@ -43,24 +43,32 @@ export function FollowRow({
   className?: string;
 }) {
   const following = useFollowing(id);
-  const [again, setAgain] = useState(false);
+  // The page it is for: a search changes its id without leaving the page.
+  const [again, setAgain] = useState<string | null>(null);
   const kind = followKind(id);
   // Where it already stands out there is nothing to add, nor anything to dismiss.
-  const hint = again && !following && !strong;
+  const hint = again === id && !following && !strong;
 
   useEffect(() => {
     const visit = noteVisit(readVisits(), id, Date.now());
     writeVisits(visit.visits);
-    setAgain(visit.again);
+    if (visit.again) setAgain(id);
   }, [id]);
   useEffect(() => {
     if (hint) track({ name: 'follow_hint', params: { kind, action: 'shown' } });
   }, [hint, kind]);
 
   return (
-    <div className={cn('flex min-h-14 items-center gap-3 rounded-2xl border border-transparent py-1.5 pr-1', (hint || strong) && 'border-gilt/60 bg-gilt/15 pl-1.5', className)}>
+    <div
+      className={cn(
+        'flex min-h-14 items-center gap-3 rounded-2xl border border-transparent py-1.5 pr-1',
+        (hint || strong) && 'border-gilt/60 bg-gilt/15 pl-1.5',
+        strong && 'flex-wrap',
+        className,
+      )}
+    >
       <FollowButton id={id} source={hint ? 'hint' : source} label={label} variant={hint || strong ? 'default' : 'outline'} />
-      <p className="min-w-0 flex-1 text-sm leading-snug text-muted-foreground">
+      <p className={cn('min-w-0 flex-1 text-sm leading-snug text-muted-foreground', strong && 'basis-52 px-1.5')}>
         {following ? (
           <>
             Te avisamos cuando cambie.{' '}
@@ -81,7 +89,7 @@ export function FollowRow({
           aria-label="No, gracias"
           onClick={() => {
             restOffers();
-            setAgain(false);
+            setAgain(null);
             track({ name: 'follow_hint', params: { kind, action: 'dismissed' } });
           }}
         >

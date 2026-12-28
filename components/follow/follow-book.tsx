@@ -32,24 +32,20 @@ const day = new Intl.DateTimeFormat('es-UY', { day: 'numeric', month: 'long', ti
 function ZoneSelect({ item, zones, busy, onChange }: { item: FollowView; zones: ZoneGroups; busy: boolean; onChange: (id: string) => void }) {
   const [path, zona = ''] = item.id.slice('plato:'.length).split('@');
   return (
-    <NativeSelect
-      aria-label={`Dónde seguir ${item.name}`}
-      value={zona}
-      disabled={busy}
-      onChange={(event) => onChange(dishSubject(path, event.target.value || undefined))}
-      className="sm:w-52"
-    >
-      <option value="">Todo Uruguay</option>
-      {zones.map((group) => (
-        <optgroup key={group.label} label={group.label}>
-          {group.options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </optgroup>
-      ))}
-    </NativeSelect>
+    <div className="sm:w-52">
+      <NativeSelect aria-label={`Dónde seguir ${item.name}`} value={zona} disabled={busy} onChange={(event) => onChange(dishSubject(path, event.target.value || undefined))}>
+        <option value="">Todo Uruguay</option>
+        {zones.map((group) => (
+          <optgroup key={group.label} label={group.label}>
+            {group.options.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </optgroup>
+        ))}
+      </NativeSelect>
+    </div>
   );
 }
 
@@ -179,11 +175,12 @@ function Book({ book, zones }: { book: FollowBookView; zones: ZoneGroups }) {
   const { follows } = book;
   return (
     <div className="space-y-10">
-      <div role="status" className="space-y-3 empty:hidden">
+      {/* In view however far down the list the one just removed was. */}
+      <div role="status" className="under-header z-10 space-y-3 empty:hidden">
         {error ? <p className="rounded-xl border border-destructive/40 bg-card px-4 py-3 text-sm text-destructive">{error}</p> : null}
         {removed && !follows.some(({ id }) => id === removed.id) ? (
-          <p className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/60 py-1 pr-1 pl-4 text-sm">
-            <span className="min-w-0 truncate">Ya no seguís «{removed.name}».</span>
+          <p className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card py-1 pr-1 pl-4 text-sm shadow-sm">
+            <span className="min-w-0 truncate">Ya no seguís {removed.name}.</span>
             <Button variant="ghost" disabled={busy} onClick={() => void undo(removed)}>
               Deshacer
             </Button>
