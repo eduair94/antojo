@@ -20,9 +20,9 @@ export function clockToken(): string {
   return (shared[Symbol.for('antojo.follow.clock')] ??= randomBytes(24).toString('base64url'));
 }
 
-/** Production only, and only with a store. `FOLLOWS_JOB=off` stops the notices and keeps the rest. */
+/** Production only, and only with a store. */
 export function startFollowClock(env: Record<string, string | undefined> = process.env): void {
-  if (!env.FOLLOWS_DIR?.trim() || !env.PORT || env.FOLLOWS_JOB === 'off') return;
+  if (!env.FOLLOWS_DIR?.trim() || !env.PORT) return;
   const round = async () => {
     let wait = EVERY_MS;
     try {

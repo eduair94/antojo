@@ -181,7 +181,7 @@ describe('from following to the notice', () => {
     const [{ to, raw, subject }] = smtp.mails;
     expect(to).toEqual(['ana@example.com']);
     expect(raw).toContain('List-Unsubscribe-Post: List-Unsubscribe=One-Click');
-    expect(raw).toMatch(/List-Unsubscribe: <https:\/\/antojate\.uy\/api\/seguir\/baja\?t=[\w-]+\.[\w-]+>/);
+    expect(raw).toMatch(/List-Unsubscribe: <https:\/\/antojate\.uy\/api\/seguir\/baja\?firma=[\w-]+\.[\w-]+>/);
     expect(subject).toBe('Bar 1: bajó Muzzarella: de $450 a $390');
 
     expect(await round()).toMatchObject({ read: 0, mails: 0 });
@@ -297,6 +297,31 @@ describe('when something fails halfway', () => {
     now += 3_600_000;
     expect(await round({ mail: async (to) => (sent.push(to), 'sent') })).toMatchObject({ mails: 2 });
     expect(sent.sort()).toEqual(['ana@example.com', 'leo@example.com']);
+  });
+
+  it('rests an hour when the relay takes a message and hangs up, instead of losing the news of everybody', async () => {
+    for (const who of ['leo', 'eva', 'pia']) await follow(who, PLACE);
+    await changed();
+    smtp.answers.set('.', 'cut');
+    expect(await round()).toMatchObject({ mails: 0 });
+    now += 300_000;
+    expect(await round()).toMatchObject({ mails: 0 });
+    expect(smtp.mails).toHaveLength(1);
+    smtp.answers.clear();
+    now += 3_600_000;
+    expect(await round()).toMatchObject({ mails: 3 });
+    expect(new Set(smtp.mails.flatMap(({ to }) => to)).size).toBe(4);
+  });
+
+  it('stopped by hand reads and sends nothing, and still forgets who left', async () => {
+    await follow('leo', RAMEN);
+    await changed();
+    await call('leo', 'DELETE', { id: RAMEN });
+    now += DAY;
+    asked = [];
+    expect(await round({ off: true })).toMatchObject({ read: 0, mails: 0 });
+    expect(asked).toEqual([]);
+    expect(service.store.counts().people).toBe(1);
   });
 
   it.each([
@@ -546,7 +571,7 @@ describe('the unsubscribe link', () => {
     await follow('ana', PLACE);
     const url = service.job.unsubscribeUrl('A'.repeat(22));
     expect(open(url, 'POST').status).toBe(200);
-    for (const bad of [url.replace('t=A', 't=B'), url.slice(0, -1), 'https://antojate.uy/api/seguir/baja', 'https://antojate.uy/api/seguir/baja?t=../../x'])
+    for (const bad of [url.replace('firma=A', 'firma=B'), url.slice(0, -1), 'https://antojate.uy/api/seguir/baja', 'https://antojate.uy/api/seguir/baja?firma=../../x'])
       expect(open(bad, 'POST').status).toBe(400);
     expect((await (await call('ana', 'GET')).json()).mail).toBe(true);
   });

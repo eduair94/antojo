@@ -5,7 +5,7 @@ import type { News } from '@/lib/follow/news';
 const drop: News = { kind: 'baja', total: 1, lines: [{ name: 'Muzzarella', price: 390, before: 450 }] };
 const rise: News = { kind: 'sube', total: 1, lines: [{ name: 'Fainá', price: 120, before: 100 }] };
 const place = (name: string, news: News[]): DigestItem => ({ kind: 'lugar', name, href: '/local/1', news });
-const UNSUBSCRIBE = 'https://antojate.uy/api/seguir/baja?t=abc.def';
+const UNSUBSCRIBE = 'https://antojate.uy/api/seguir/baja?firma=abc.def';
 
 describe('the notice of the day', () => {
   it('puts what costs less first, and leaves out what has nothing new', () => {
@@ -24,7 +24,7 @@ describe('the notice of the day', () => {
     expect(text).toContain('- Bajó Muzzarella: de $450 a $390.');
     expect(text).toContain(UNSUBSCRIBE);
     expect(html).toContain('Bajó Muzzarella: de $450 a $390.');
-    expect(html).toContain('t=abc.def');
+    expect(html).toContain('firma=abc.def');
     expect(html).not.toContain('<b>&</b>');
     expect(html).not.toMatch(/<(img|script|link)\b/);
   });

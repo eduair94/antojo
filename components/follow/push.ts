@@ -1,6 +1,6 @@
 'use client';
 
-import { addBrowser, removeBrowser, type Answer } from './follow-store';
+import { addBrowser, subscription, type Answer } from './follow-store';
 
 /**
  * Push notices in this browser: the permission, the service worker (public/sw.js,
@@ -20,11 +20,6 @@ export function pushSupport(): PushSupport {
   }
   return Notification.permission === 'denied' ? 'blocked' : 'yes';
 }
-
-const subscription = async (): Promise<PushSubscription | null> => {
-  if (!('serviceWorker' in navigator)) return null;
-  return (await (await navigator.serviceWorker.getRegistration('/'))?.pushManager?.getSubscription()) ?? null;
-};
 
 export const pushIsOn = async (): Promise<boolean> => Boolean(await subscription().catch(() => null));
 
@@ -52,17 +47,4 @@ export async function turnOnPush(serverKey: string): Promise<Answer> {
   } catch {
     return { ok: false, error: 'Este navegador no pudo activar las notificaciones.' };
   }
-}
-
-export async function turnOffPush(): Promise<Answer | null> {
-  const known = await subscription().catch(() => null);
-  if (!known) return null;
-  // The browser first, without waiting for our server: it may not hear, and then the push service tells it that this one is gone.
-  const [answer] = await Promise.all([removeBrowser(known.endpoint), known.unsubscribe().catch(() => false)]);
-  return answer;
-}
-
-/** Signing out: the notices of this account stop on what may be a shared computer. */
-export async function leavePush(): Promise<void> {
-  await turnOffPush().catch(() => null);
 }

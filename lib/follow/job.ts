@@ -17,7 +17,8 @@ import type { Device, FollowStore, Notice } from './store';
  * cost grows with what is followed, not with who follows. Measured on the live
  * catalog: see "What the job costs" in deploy/box13/README.md.
  */
-export type MailOutcome = 'sent' | 'later' | 'refused';
+/** `later`: surely not taken. `lost`: nobody knows whether it was. */
+export type MailOutcome = 'sent' | 'later' | 'refused' | 'lost';
 
 export interface JobDeps {
   store: FollowStore;
@@ -26,6 +27,8 @@ export interface JobDeps {
   mail: ((to: string, mail: DigestMail, unsubscribeUrl: string) => Promise<MailOutcome>) | null;
   push: (device: Device, message: PushMessage) => Promise<PushOutcome>;
   unsubscribeUrl: (ref: string) => string;
+  /** Stopped by hand (FOLLOWS_JOB=off): nothing is read nor sent, and what has to be forgotten still is. */
+  off?: boolean;
   /** This process: two releases overlap in a deploy and only one works. */
   holder: string;
   now?: () => number;
@@ -60,7 +63,7 @@ const BUDGET_MS = 40_000;
 const hourOf = (ms: number) => new Date(ms - 3 * 3_600_000).getUTCHours();
 const said = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-export async function runStep({ store, reader, mail, push, unsubscribeUrl, holder, now = Date.now, budgetMs = BUDGET_MS }: JobDeps): Promise<StepReport> {
+export async function runStep({ store, reader, mail, push, unsubscribeUrl, off = false, holder, now = Date.now, budgetMs = BUDGET_MS }: JobDeps): Promise<StepReport> {
   const report: StepReport = { read: 0, failed: 0, mails: 0, pushes: 0, waiting: 0, more: false };
   const started = now();
   const hour = hourOf(started);
@@ -70,7 +73,7 @@ export async function runStep({ store, reader, mail, push, unsubscribeUrl, holde
 
   try {
     await store.housekeep(today, started);
-    if (store.subjects() === 0) return report;
+    if (off || store.subjects() === 0) return report;
 
     if (store.toRead(today, now(), 1).length > 0) {
       if (await reader.ready()) await readSome();
@@ -110,7 +113,7 @@ export async function runStep({ store, reader, mail, push, unsubscribeUrl, holde
   }
 
   async function tellSome(channel: Notice['channel']) {
-    if (channel === 'mail' && !mail) return;
+    if (channel === 'mail' && (!mail || store.mailRests(now()))) return;
     let left = channel === 'mail' ? MAX_MAILS_A_DAY - store.mailsToday(today) : Infinity;
     for (const uid of store.toTell(channel, today, now(), 1_000)) {
       if (!inTime()) {
@@ -131,7 +134,12 @@ export async function runStep({ store, reader, mail, push, unsubscribeUrl, holde
         report.waiting++;
         // Nobody answered: the next person would wait for the same.
         if (channel === 'mail') return;
-      } else store.settle(notice, outcome);
+      } else store.settle(notice, outcome === 'lost' ? 'refused' : outcome);
+      if (outcome === 'lost') {
+        // A relay that takes the message and hangs up would eat everybody's news, one by one.
+        store.restMail(now() + RETRY_MS);
+        return;
+      }
       if (outcome === 'sent') report[channel === 'mail' ? 'mails' : 'pushes']++;
     }
   }

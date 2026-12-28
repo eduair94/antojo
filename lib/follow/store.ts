@@ -430,6 +430,15 @@ export class FollowStore {
     });
   }
 
+  /** No emails until then: the relay may be taking them and losing them. */
+  restMail(until: number): void {
+    this.run('INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value', 'mail-rests', String(until));
+  }
+
+  mailRests(now: number): boolean {
+    return Number(this.one<{ value: string }>('SELECT value FROM meta WHERE key = ?', 'mail-rests')?.value ?? 0) > now;
+  }
+
   /** Emails handed over today, for the daily ceiling. */
   mailsToday(today: number): number {
     return this.one<{ total: number }>("SELECT count(*) AS total FROM notices WHERE day = ? AND channel = 'mail' AND status IN ('sending', 'sent')", today)!.total;

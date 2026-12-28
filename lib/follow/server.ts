@@ -46,6 +46,7 @@ export function followService(dir: string, env: Record<string, string | undefine
       mail: relay && from ? followMailer(relay, from) : null,
       push: pushSender(vapid),
       unsubscribeUrl: (ref) => unsubscribeUrl(ref, signingKey),
+      off: env.FOLLOWS_JOB === 'off',
       holder: randomUUID(),
     },
   };

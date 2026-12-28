@@ -1,5 +1,5 @@
 import 'server-only';
-import { place as readPlace, searchPlaces, type Place } from './catalog';
+import { catalogAsPage, place as readPlace, searchPlaces, type Place } from './catalog';
 import { ownPrices, type OwnPrices } from './own-price';
 import { placePath } from './places';
 import { within } from './within';
@@ -73,7 +73,8 @@ let kept: { menus: OwnMenus; at: number } | null = null;
 let reading: Promise<OwnMenus> | null = null;
 
 function refresh(): Promise<OwnMenus> {
-  reading ??= read()
+  // Every page gets this copy, also when a job asked for it.
+  reading ??= catalogAsPage(read)
     .then((menus) => {
       kept = { menus, at: Date.now() };
       return menus;

@@ -20,8 +20,8 @@ const HEARD_MS = 10_000;
  * not take it: it was not there when greeted, or it said "not now" (4xx). Any
  * other failure may have come after it took the message, and nodemailer reports
  * those with the same code as a relay that never answered; twice is worse than
- * never. The greeting before keeps a relay that is down from costing each person
- * their news: at most the one email that was on its way is lost.
+ * never. The greeting before keeps a relay that is down from costing people their
+ * news, and after a `lost` one the job rests an hour.
  */
 export function followMailer(relay: Relay, from: string, now = Date.now): (to: string, mail: DigestMail, unsubscribeUrl: string) => Promise<MailOutcome> {
   let heard = -Infinity;
@@ -52,7 +52,7 @@ export function followMailer(relay: Relay, from: string, now = Date.now): (to: s
       return 'sent';
     } catch (error) {
       const { responseCode = 0 } = error as SendError;
-      return failed(error, responseCode >= 400 && responseCode < 500 ? 'later' : 'refused');
+      return failed(error, !responseCode ? 'lost' : responseCode < 500 ? 'later' : 'refused');
     }
   };
 }

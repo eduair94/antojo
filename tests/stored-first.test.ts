@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, rm, utimes, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, rm, stat, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -62,6 +62,13 @@ describe('a catalog read with an answer on disk', () => {
     fetchMock.mockImplementationOnce(() => new Promise((resolve) => setTimeout(() => resolve(ok(branch('Bar Dos'))), 100)));
     await expect(catalog.catalogNow(() => catalog.vendor('1'))).resolves.toEqual(branch('Bar Dos'));
     expect(fetchMock.mock.calls[0][1]).toMatchObject({ cache: 'no-store' });
+    // The page a notice links to says the same.
+    const [name] = await files();
+    await vi.waitFor(async () => expect(Date.now() - (await stat(join(dir, name))).mtimeMs).toBeLessThan(HOUR / 2));
+    await expect(catalog.vendor('1')).resolves.toEqual(branch('Bar Dos'));
+    // What the job reads for every page too is read as a page does.
+    await expect(catalog.catalogNow(() => catalog.catalogAsPage(() => catalog.vendor('1')))).resolves.toEqual(branch('Bar Dos'));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
     // A failure is a failure there, not yesterday's answer.
     fetchMock.mockResolvedValueOnce(new Response('{}', { status: 500 }));
     await expect(catalog.catalogNow(() => catalog.vendor('1'))).rejects.toThrow('500');

@@ -174,7 +174,7 @@ function Book({ book, zones }: { book: FollowBookView; zones: ZoneGroups }) {
   };
   const { follows } = book;
   return (
-    <div className="space-y-10" data-clarity-mask="true">
+    <div className="space-y-10">
       {/* In view however far down the list the one just removed was. */}
       <div role="status" className="under-header z-10 space-y-3 empty:hidden">
         {error ? <p className="rounded-xl border border-destructive/40 bg-card px-4 py-3 text-sm text-destructive">{error}</p> : null}

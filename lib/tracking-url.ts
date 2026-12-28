@@ -1,3 +1,5 @@
+import { FOLLOWS_PATH } from './follow/ids';
+
 /**
  * The point of a delivery address travels in `/buscar` URLs as `lat`/`lng`
  * (4 decimals, about 11 m). It must never reach a third party: analytics get
@@ -50,11 +52,12 @@ export function isSharedTop(href: string): boolean {
   return SHARED_TOP.test(href);
 }
 
-/** Pages session recording stays away from: the visitor's point in the URL, or a stranger's text. */
+/** Pages session recording stays away from: the visitor's point in the URL, a stranger's text, or what an account follows (names in labels and links, which masking does not cover). */
 export function isUnrecorded(url: string | URL | null | undefined): boolean {
   if (!url) return false;
   try {
-    return hasCoordinates(url) || isSharedTop(new URL(String(url), 'https://x.invalid').href);
+    const { href, pathname } = new URL(String(url), 'https://x.invalid');
+    return hasCoordinates(url) || isSharedTop(href) || pathname === FOLLOWS_PATH;
   } catch {
     return false;
   }

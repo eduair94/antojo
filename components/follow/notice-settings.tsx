@@ -6,8 +6,8 @@ import { Toggle } from '@/components/search/form-fields';
 import { Button } from '@/components/ui/button';
 import { track } from '@/lib/analytics';
 import type { FollowBookView } from '@/lib/follow/view';
-import { deleteFollows, setNotices, type Answer } from './follow-store';
-import { pushIsOn, pushSupport, turnOffPush, turnOnPush, type PushSupport } from './push';
+import { deleteFollows, setNotices, turnOffPush, type Answer } from './follow-store';
+import { pushIsOn, pushSupport, turnOnPush, type PushSupport } from './push';
 
 /** Why this browser gives no notices, and what to do about it. */
 const NO_PUSH: Record<Exclude<PushSupport, 'yes'>, string> = {

@@ -37,7 +37,7 @@ export interface StoredAnswer<T> {
 
 export interface AnswerStore {
   /** Stores an answer unless a recent one is there. Never rejects: the page already has its data. */
-  keep(request: string, body: unknown): Promise<void>;
+  keep(request: string, body: unknown, options?: { always?: boolean }): Promise<void>;
   /** How old the stored answer is, without opening it, or null when there is none younger than MAX_AGE_MS. */
   age(request: string): Promise<number | null>;
   /** The stored answer, or null when there is none younger than MAX_AGE_MS. */
@@ -76,13 +76,13 @@ export function answerStore(dir: string, { maxBytes = MAX_BYTES, now = Date.now 
   }
 
   return {
-    async keep(request, body) {
+    async keep(request, body, { always = false } = {}) {
       // Read now: the caller may change the object while the disk works.
       const text = JSON.stringify(body);
       try {
         const file = fileOf(request);
         const age = await ageOf(file).catch(() => Infinity);
-        if (age < REWRITE_AFTER_MS) return;
+        if (age < REWRITE_AFTER_MS && !always) return;
         await mkdir(dirname(file), { recursive: true, mode: 0o700 });
         // Written aside and renamed, so nobody reads half a file.
         const draft = `${file}.${randomBytes(4).toString('hex')}.tmp`;

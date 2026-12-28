@@ -12,10 +12,12 @@ import { FOLLOWS_PATH } from './ids';
  * in a browser it shows a button, because scanners open every link of an email.
  */
 export const UNSUBSCRIBE_PATH = '/api/seguir/baja';
+/** Kept out of the error reports by this name (instrumentation.ts), which hides every parameter that contains it. */
+export const UNSUBSCRIBE_PARAM = 'firma';
 
 const sign = (ref: string, key: string) => createHmac('sha256', key).update(`baja:${ref}`).digest();
 
-export const unsubscribeUrl = (ref: string, key: string) => absolute(`${UNSUBSCRIBE_PATH}?t=${ref}.${sign(ref, key).toString('base64url')}`);
+export const unsubscribeUrl = (ref: string, key: string) => absolute(`${UNSUBSCRIBE_PATH}?${UNSUBSCRIBE_PARAM}=${ref}.${sign(ref, key).toString('base64url')}`);
 
 /** The person a link names, or null when we did not sign it. */
 export function readUnsubscribe(token: string | null, key: string): string | null {

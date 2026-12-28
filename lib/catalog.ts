@@ -414,10 +414,12 @@ const background = new AsyncLocalStorage<true>();
 /**
  * Runs work of a job, not of a page: its catalog reads ask the catalog and wait
  * for today's answer, never a stored one, and leave most of the slots to the
- * visitors. A read that fails, fails. What they bring is stored, so the pages
- * that show the same find it fresh.
+ * visitors. A read that fails, fails. What they bring takes the place of the
+ * stored answer, so the page a notice links to says the same.
  */
 export const catalogNow = <T>(work: () => Promise<T>): Promise<T> => background.run(true, work);
+/** Out of a job for a moment: what it reads is also for the pages (kept in memory), or hardly ever changes. */
+export const catalogAsPage = <T>(work: () => Promise<T>): Promise<T> => background.exit(work);
 
 function retryable(status: number): boolean {
   return status === 429 || status === 502 || status === 503 || status === 504;
@@ -515,9 +517,10 @@ async function get<T>(path: string, params: Params = {}, { publicPoint = false }
   const kept = enough ? await store?.recall<T>(url.href) : null;
   if (kept) return kept.body;
 
+  const job = background.getStore() === true;
   const asked = request<T>(path, url, key).then(
     (body): Outcome<T> => {
-      void store?.keep(url.href, body);
+      void store?.keep(url.href, body, { always: job });
       return { body };
     },
     (error: unknown): Outcome<T> => ({ error }),
@@ -527,7 +530,7 @@ async function get<T>(path: string, params: Params = {}, { publicPoint = false }
   if (patient && !outcome) slowUntil = Date.now() + SLOW_FOR_MS;
   if (outcome && 'body' in outcome) return outcome.body;
   // A job compares today with yesterday: an older answer in place of a failure would be a wrong one.
-  if (outcome && (background.getStore() || !unavailable(outcome.error))) throw outcome.error;
+  if (outcome && (job || !unavailable(outcome.error))) throw outcome.error;
   const last = await store?.recall<T>(url.href);
   if (!last) {
     const final = outcome ?? (await asked);

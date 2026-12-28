@@ -70,7 +70,8 @@ the two keys that sign (push notices and unsubscribe links).
   notices from 11:00 to 21:00, Uruguay's time, one per person, channel and day. While two releases run only one
   works (a lease in the file), and a release that stops halfway repeats nothing.
 - **Look at it**: `journalctl -u 'antojo@*' | grep '\[avisos\]'` (counts only, never who or what).
-- **Stop it**: `FOLLOWS_JOB=off` in `production.env` and push: no readings and no notices, the page goes on.
+- **Stop it**: `FOLLOWS_JOB=off` in `production.env` and push: no readings and no notices, the page goes on (and who
+  left is still forgotten).
   Without `FOLLOWS_MAIL_FROM` only the emails stop.
 - **If the disk is lost**, the follows are lost with it: the copies are on the same disk (they save from a
   mistake, not from losing the box). People follow again; favorites and addresses are not here.

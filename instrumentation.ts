@@ -13,7 +13,7 @@ export async function register(): Promise<void> {
     dsn: TRACKING.sentryDsn,
     environment: 'production',
     // No user, cookies, headers or bodies; query strings without the delivery point or what signs somebody in or unsubscribes them.
-    dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [], urlQueryParams: { deny: ['lat', 'lng', 'oobCode', 't'] } },
+    dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [], urlQueryParams: { deny: ['lat', 'lng', 'oobCode', 'firma'] } },
     tracesSampleRate: 0.01,
     beforeSend: scrubEvent,
     beforeBreadcrumb: scrubBreadcrumb,

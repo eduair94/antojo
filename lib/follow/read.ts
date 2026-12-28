@@ -1,5 +1,16 @@
 import 'server-only';
-import { CatalogError, catalogNow, fullMenu, place as readPlace, searchPlaceProducts, searchProducts, type PlaceDetail, type Product, type ProductHit } from '../catalog';
+import {
+  CatalogError,
+  catalogAsPage,
+  catalogNow,
+  fullMenu,
+  place as readPlace,
+  searchPlaceProducts,
+  searchProducts,
+  type PlaceDetail,
+  type Product,
+  type ProductHit,
+} from '../catalog';
 import { NATIONWIDE, cartaIsDish, dishSellers, onlyPriced, searchSpellings, type Result } from '../data';
 import { getDish, getDrink, movedDishPath, type Dish } from '../dish';
 import { dishPath } from '../dish-path';
@@ -145,10 +156,13 @@ function dishRow(row: OfferRow, byUnit: boolean): SellerRow {
   };
 }
 
+/** The list of zones does not change from one day to the next: no need to ask for it with every reading. */
+const zoneOf = (slug: string) => catalogAsPage(() => zoneBySlug(slug));
+
 async function readDish(subject: Extract<Subject, { kind: 'plato' }>): Promise<SellersReading | null> {
   const dish = dishAt(subject.path);
   if (!dish) return null;
-  const zone = subject.zona ? await zoneBySlug(subject.zona) : undefined;
+  const zone = subject.zona ? await zoneOf(subject.zona) : undefined;
   if (subject.zona && !zone) return null;
   const table = await dishSellers(dish, zone ? zoneLocation(zone) : NATIONWIDE);
   if (!table) throw new Error('the catalog did not answer for the dish');
@@ -202,8 +216,8 @@ async function searchHits(
 }
 
 async function readSearch({ state }: Extract<Subject, { kind: 'busqueda' }>): Promise<SellersReading | null> {
-  if (state.zona && !(await zoneBySlug(state.zona))) return null;
-  const { location } = await placeFromParams({ zona: state.zona, radio: state.radio });
+  if (state.zona && !(await zoneOf(state.zona))) return null;
+  const { location } = await catalogAsPage(() => placeFromParams({ zona: state.zona, radio: state.radio }));
   const q = state.q!;
   const spellings = menuSpellings(q);
   const { hits, whole } = await searchHits({ ...state, q }, spellings, location);

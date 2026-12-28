@@ -76,6 +76,7 @@ describe('a top a visitor shared', () => {
   it('is not recorded, like a page with a point', () => {
     expect(isUnrecorded(new URL(shared).pathname)).toBe(true);
     expect(isUnrecorded('/buscar?lat=-34.9&lng=-56.1')).toBe(true);
+    expect(isUnrecorded('/avisos#como')).toBe(true);
     expect(isUnrecorded('/tops/pizzas')).toBe(false);
   });
 });

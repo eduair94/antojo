@@ -118,6 +118,20 @@ export const deleteFollows = () => ask('DELETE', { all: true });
 export const addBrowser = (subscription: PushSubscriptionJSON) => ask('PUT', subscription, '/push');
 export const removeBrowser = (endpoint: string) => ask('DELETE', { endpoint }, '/push');
 
+/** This browser's push subscription (components/follow/push.ts turns it on). Here with what signing out needs: no file to load when there is no connection. */
+export const subscription = async (): Promise<PushSubscription | null> => {
+  if (!('serviceWorker' in navigator)) return null;
+  return (await (await navigator.serviceWorker.getRegistration('/'))?.pushManager?.getSubscription()) ?? null;
+};
+
+export async function turnOffPush(): Promise<Answer | null> {
+  const known = await subscription().catch(() => null);
+  if (!known) return null;
+  // The browser first, without waiting for our server: it may not hear, and then the push service tells it that this one is gone.
+  const [answer] = await Promise.all([removeBrowser(known.endpoint), known.unsubscribe().catch(() => false)]);
+  return answer;
+}
+
 /** An account came in on this device (auth-store): read what it follows, once. */
 export function enterFollows(uid: string): void {
   current();
@@ -127,8 +141,7 @@ export function enterFollows(uid: string): void {
 /** The account goes out: this device forgets what it follows and gets no more of its notices. Before the session ends. */
 export async function leaveFollows(): Promise<void> {
   // Without connection nobody waits long to sign out, nor is kept in; the push service then drops the browser by itself.
-  const push = import('./push').then(({ leavePush }) => leavePush()).catch(() => {});
-  await Promise.race([push, new Promise((resolve) => setTimeout(resolve, 3000))]);
+  await Promise.race([turnOffPush().catch(() => null), new Promise((resolve) => setTimeout(resolve, 3000))]);
   forgetVisits();
   set(NOTHING, null);
 }

@@ -6,7 +6,7 @@ import { parseDevice } from './push';
 import type { FollowService } from './server';
 import { newsText, uyDay } from './news';
 import { MAX_FOLLOWS, parseSubject } from './subject';
-import { readUnsubscribe, unsubscribePage } from './unsubscribe';
+import { readUnsubscribe, UNSUBSCRIBE_PARAM, unsubscribePage } from './unsubscribe';
 import type { FollowBookView } from './view';
 
 /**
@@ -185,7 +185,7 @@ export function handleUnsubscribe(request: Request, { service, limits, now = Dat
     });
   if (!service) return problem('Los avisos no están disponibles en este momento.', 503);
   // Mail programs post from their own servers, many people behind one address: a wrong signature is what is counted.
-  const ref = readUnsubscribe(new URL(request.url).searchParams.get('t'), service.signingKey);
+  const ref = readUnsubscribe(new URL(request.url).searchParams.get(UNSUBSCRIBE_PARAM), service.signingKey);
   if (!ref) return limits.perIp.take(clientIp(request.headers), now()) ? page('bad', 400) : problem('Muchos pedidos seguidos.', 429, { 'Retry-After': '60' });
   if (request.method !== 'POST') return page('ask');
   service.store.stopMail(ref);
