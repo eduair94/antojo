@@ -26,7 +26,7 @@ describe('one dish, several spellings', () => {
     expect(otherSpellings('cebiche mixto', (word) => word === 'ceviche')).toEqual(['ceviche mixto']);
   });
 
-  it('finds the same dishes whatever way the word is typed, the ones called like it first', () => {
+  it('finds the same dishes whatever way the word is typed, the ones called like the typed word first', () => {
     const names = (q: string) => findDishes({ q }, 400).map((dish) => dish.slug);
     for (const [one, other] of [
       ['burek', 'bureca'],
@@ -34,9 +34,11 @@ describe('one dish, several spellings', () => {
       ['kebap', 'kebab'],
     ]) {
       expect(new Set(names(one)), one).toEqual(new Set(names(other)));
-      expect(names(one)[0], one).toBe(names(other)[0]);
+      // Ranked by the typed word, then by its other spellings, then the rest: whatever dishes the weekly index has.
+      const tier = (slug: string) => (slug.startsWith(one) ? 0 : otherSpellings(one).some((word) => slug.startsWith(word)) ? 1 : 2);
+      const tiers = names(one).map(tier);
+      expect(tiers, one).toEqual([...tiers].sort());
     }
-    expect(names('humus')[0]).toBe('hummus');
   });
 });
 

@@ -247,9 +247,10 @@ export async function searchSpellings(query: ProductQuery & { q: string; perVend
   const read = (q: string, page: number) => searchProducts({ ...query, q, page, limit: SPELLING_PAGE });
   const readAll = async (q: string) => {
     const first = await read(q, 1);
-    const pages = Math.ceil(first.total / SPELLING_PAGE);
-    const rest = await Promise.all(Array.from({ length: Math.min(pages, SPELLING_PAGES) - 1 }, (_, index) => read(q, index + 2)));
-    return { items: [first, ...rest].flatMap((page) => page.items), complete: pages <= SPELLING_PAGES };
+    const pages = Math.max(1, Math.ceil(first.total / SPELLING_PAGE));
+    const later = await Promise.allSettled(Array.from({ length: Math.min(pages, SPELLING_PAGES) - 1 }, (_, index) => read(q, index + 2)));
+    const rest = later.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : []));
+    return { items: [first, ...rest].flatMap((page) => page.items), complete: rest.length + 1 === pages };
   };
   const [typed, ...reads] = await Promise.allSettled([query.q, ...others].map(readAll));
   if (typed.status === 'rejected') return attempt(() => Promise.reject(typed.reason));

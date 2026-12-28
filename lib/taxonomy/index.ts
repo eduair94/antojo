@@ -161,8 +161,12 @@ export function findDishes(filter: DishFilter, limit = 48): DishEntry[] {
       (!needle || needles.some((word) => namesOf(dish).all.includes(word))),
   );
   if (needle) {
-    // Names that start with the query first ("ramen" before "ensalada con fideos de ramen"), in any of its spellings.
-    const starts = (dish: DishEntry) => (needles.some((word) => namesOf(dish).name.startsWith(word)) ? 0 : 1);
+    // Names that start with the query first ("ramen" before "ensalada con fideos de ramen"), then with another of its spellings.
+    const starts = (dish: DishEntry) => {
+      const { name } = namesOf(dish);
+      if (name.startsWith(needle)) return 0;
+      return needles.some((word) => name.startsWith(word)) ? 1 : 2;
+    };
     matches.sort((a, b) => starts(a) - starts(b) || placesOf(b) - placesOf(a));
   } else if (filter.minRarity != null && filter.minRarity >= 2) {
     matches.sort((a, b) => b.rarity - a.rarity || placesOf(b) - placesOf(a));
