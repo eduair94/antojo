@@ -7,7 +7,7 @@ import { NATIONWIDE, dishByCity, dishOffers, dishRows, unpricedPlaces } from '@/
 import { curatedDishes, getDish, getDrink, movedDishPath } from '@/lib/dish';
 import { cityName, count, price } from '@/lib/format';
 import { keepLastGood } from '@/lib/keep-last-good';
-import { montevideoBarrios, zoneSlug } from '@/lib/location';
+import { DEFAULT_ZONE, montevideoBarrios, zoneSlug } from '@/lib/location';
 import { countryNumbers, isEveryday } from '@/lib/dish-facts';
 import { missesPlaces } from '@/lib/dish-places';
 import { dishMetadata } from '@/lib/dish-seo';
@@ -58,6 +58,7 @@ export default async function DishPage({ params }: { params: Params }) {
     <DishView
       dish={dish}
       scope={scope}
+      zona={local ? DEFAULT_ZONE : undefined}
       path={path}
       crumbs={[
         { name: 'Inicio', href: '/' },

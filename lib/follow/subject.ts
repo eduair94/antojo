@@ -1,4 +1,4 @@
-import { hasDishFilters, parseSearch, readableQuery, searchFields, type SearchState } from '../search';
+import { DEFAULT_ZONE, parseSearch, readableQuery, searchFields, type SearchState } from '../search';
 
 /**
  * What a visitor can follow: a place, a dish or drink (anywhere, or in one
@@ -30,8 +30,6 @@ const MAX_ID = 400;
 const PLACE = /^lugar:(app|carta):([\w-]{1,40})$/;
 const DISH = /^plato:(\/(plato|bebida)\/([a-z0-9-]{1,100}))(?:@([a-z0-9-]{1,80}))?$/;
 
-export const dishSubject = (path: string, zona?: string) => `plato:${path}${zona ? `@${zona}` : ''}`;
-
 /**
  * A search as something to follow, or null when it has no words: without
  * them the list is a sample of the newest lines, so "a new result" would mean
@@ -42,14 +40,18 @@ export const dishSubject = (path: string, zona?: string) => `plato:${path}${zona
 export function searchSubject(state: SearchState, near?: string): string | null {
   if (!state.q) return null;
   const point = Boolean(state.lat && state.lng);
+  const zona = point ? near : state.zona;
+  const radio = point ? undefined : state.radio;
   const fields = searchFields(state, {
     lat: undefined,
     lng: undefined,
     envio: undefined,
     orden: undefined,
     pagina: undefined,
-    // The radius was measured from the point.
-    ...(point ? { zona: near, radio: undefined } : {}),
+    // No place and Montevideo are one search, so they are one thing to follow.
+    zona: zona === DEFAULT_ZONE && !radio ? undefined : zona,
+    // The radius of a point was measured from it.
+    radio,
   });
   const id = `busqueda:${readableQuery(new URLSearchParams(fields))}`;
   return id.length <= MAX_ID ? id : null;
@@ -67,6 +69,3 @@ export function parseSubject(id: unknown): Subject | null {
   const canonical = searchSubject({ ...state, lat: undefined, lng: undefined, envio: false });
   return canonical ? { kind: 'busqueda', id: canonical, query: canonical.slice('busqueda:'.length), state } : null;
 }
-
-/** Filters worked out here after the catalog answers: the rows read are not all the ones that match. */
-export const filtersAfter = (state: SearchState) => hasDishFilters(state) || state.directo || state.entrega;

@@ -9,6 +9,9 @@ import { priceFilter, searchWords } from './text';
  * Pure functions only, no catalog calls.
  */
 
+/** Where a search with no place looks: picking it is the same as picking nothing, so it never gets a removable chip. */
+export const DEFAULT_ZONE = 'montevideo';
+
 export type Params = Record<string, string | string[] | undefined>;
 
 export const SORTS = {

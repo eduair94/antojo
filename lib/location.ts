@@ -5,9 +5,9 @@ import { DELIVERY_RADIUS_KM } from './addresses';
 import type { Result } from './data';
 import { cityName } from './format';
 import { keepLastGood } from './keep-last-good';
+import { DEFAULT_ZONE } from './search';
 
-/** Where a search with no place looks: picking it is the same as picking nothing, so it never gets a removable chip. */
-export const DEFAULT_ZONE = 'montevideo';
+export { DEFAULT_ZONE };
 
 /** The catalog's zone list, read once per request; a failed read is kept as a failure, not an empty list. */
 const zoneRead = cache(async (): Promise<Result<Zone[]>> => {

@@ -7,6 +7,7 @@ import { DishGrid } from '@/components/dish/dish-card';
 import { OfferList, type OwnPriceByRow } from '@/components/dish/offer-list';
 import { PlaceProductList } from '@/components/place/place-product-list';
 import { UnpricedPlaces } from '@/components/place/unpriced-list';
+import { FollowRow } from '@/components/follow/follow-row';
 import { ChipList } from '@/components/layout/chip-list';
 import { Notice, SectionHeading } from '@/components/layout/page-header';
 import { Pager } from '@/components/layout/pager';
@@ -19,14 +20,14 @@ import { SearchBox } from '@/components/search/search-box';
 import { SearchFilters } from '@/components/search/search-filters';
 import { SearchSort } from '@/components/search/search-sort';
 import { searchProducts, type ProductHit } from '@/lib/catalog';
-import { acceptsDirectOrders } from '@/lib/contacts';
 import { attempt, coversApp, kindLines, onlyPriced, searchOwnMenus, searchSpellings, searchUnpriced } from '@/lib/data';
-import { appHandover } from '@/lib/delivery';
 import { hasPage, showcaseRare, toDishes, toExplorer } from '@/lib/dish';
 import { ownMenus } from '@/lib/own-menus';
 import { ownPriceOf, rankByLowest } from '@/lib/own-price';
 import { count, price } from '@/lib/format';
-import { allZones, DEFAULT_ZONE, placeFromParams, zoneOptions } from '@/lib/location';
+import { searchSubject } from '@/lib/follow/subject';
+import { nearestZone } from '@/lib/insights';
+import { allZones, DEFAULT_ZONE, placeFromParams, zoneLabel, zoneOptions, zoneSlug } from '@/lib/location';
 import {
   activeFilters,
   effectiveSort,
@@ -39,14 +40,12 @@ import {
   searchHref,
   UNITS,
   type Params,
-  type SearchState,
 } from '@/lib/search';
 import { kindSample } from '@/lib/line-order';
+import { matchesLineFilters, matchesPostFilters } from '@/lib/search-lines';
 import { namedLinks, nothingFound, searchCity } from '@/lib/search-named';
 import { dishPath } from '@/lib/dish-path';
-import { matchesCuisine, matchesKinds } from '@/lib/dish-filter';
-import { dishOfProduct, findDishes, menuSpellings, nearDishes, spellingSuggestion } from '@/lib/taxonomy';
-import { statedDiets } from '@/lib/taxonomy/diets';
+import { findDishes, menuSpellings, nearDishes, spellingSuggestion } from '@/lib/taxonomy';
 import { CATEGORIES, CATEGORY_SLUGS, CUISINES, NON_DISH_CATEGORIES, type Rarity } from '@/lib/taxonomy/schema';
 import { unpricedRows } from '@/lib/unpriced';
 import { AdSlot } from '@/components/ads/ad-slot';
@@ -61,6 +60,8 @@ const KIND_DISHES = 8;
 const KIND_LINES = 48;
 /** Dishes from restaurants' own menus shown under the delivery results. */
 const PLACE_PRODUCTS = 8;
+/** The barrio or city that stands for the visitor's point is this close, or none does. */
+const NEAR_ZONE_KM = 6;
 /** Places that make it and do not publish the price. */
 const UNPRICED_PLACES = 8;
 
@@ -77,23 +78,6 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
     // Result pages are endless combinations; the dish pages are the indexable version.
     index: false,
   });
-}
-
-/** Filters a line answers by itself: delivery mode, direct-order contact, and diet from the menu's own words. */
-function matchesLineFilters(hit: ProductHit, state: SearchState): boolean {
-  // Checked on the page's rows, not on a pool: measured 2026-12-21, 1,573 of 1,582 app branches list a delivery mode.
-  if (state.entrega && appHandover(hit.vendor.deliveryMethods)?.delivery !== true) return false;
-  if (state.directo && !acceptsDirectOrders(hit.vendor)) return false;
-  return !state.dieta || statedDiets([hit.product.name, hit.product.section, hit.product.description].filter(Boolean).join(' ')).includes(state.dieta);
-}
-
-/** Filters checked on each row of a search with words: the line's own, then type, cuisine and rarity from the index. */
-function matchesPostFilters(hit: ProductHit, state: SearchState): boolean {
-  if (!matchesLineFilters(hit, state)) return false;
-  if (!state.cat.length && !state.bebida.length && !state.cocina.length && !state.rareza) return true;
-  const dish = dishOfProduct(hit.product.name);
-  if (!dish) return false;
-  return matchesKinds(dish, state.cat, state.bebida) && matchesCuisine(dish.cuisine, state.cocina) && (!state.rareza || dish.rarity >= Number(state.rareza));
 }
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<Params> }) {
@@ -213,6 +197,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   );
   // What the page offers instead of a dead end, for the search_results event.
   const offered = found > 0 ? '' : (suggestion ?? named[0]?.label ?? near[0]?.name ?? '');
+  // "Seguir" this search. A point is somebody's address: the barrio or city around it stands for it, and without one near there is nothing to store.
+  const around = state.q && state.lat && state.lng ? nearestZone({ lat: Number(state.lat), lng: Number(state.lng) }, zones, NEAR_ZONE_KM) : undefined;
+  const followId = state.lat && !around ? null : searchSubject(state, around && zoneSlug(around));
+  const followPlace = around ? `en ${zoneLabel(around)}` : `en ${place.label}`;
   // Why there is nothing: the words are nowhere here, or the filters left them out.
   // The place is named in the sentence itself, so it is not one of "those filters".
   const filtered = filters.some(({ key }) => !['zona', 'lat', 'radio'].includes(key));
@@ -340,6 +328,18 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             </p>
           ) : null}
         </header>
+
+        {/* A misspelled word is not something to wait for: the page offers the right one. */}
+        {followId && result.ok && page === 1 && !suggestion ? (
+          <FollowRow
+            id={followId}
+            source={found > 0 ? 'page' : 'empty'}
+            {...(found > 0
+              ? { gives: `Te avisamos si aparece otro lugar o baja el precio ${followPlace}.` }
+              : { label: 'Avisame cuando aparezca', gives: `Buscamos todos los días ${followPlace} y te escribimos si alguien lo suma.`, strong: true })}
+            className="mb-6"
+          />
+        ) : null}
 
         {named.length > 0 ? (
           <section aria-labelledby="nombrado" className="mb-8">

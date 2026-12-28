@@ -1,10 +1,12 @@
 'use client';
 
-import { CircleUserRound, LogOut } from 'lucide-react';
+import { Bell, CircleUserRound, LogOut } from 'lucide-react';
+import Link from 'next/link';
 import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
+import { FOLLOWS_PATH } from '@/lib/follow/ids';
 import { waysIn } from '@/lib/sign-in';
 import { bootAuth, signOut, useAuth, type AccountUser } from './auth-store';
 import { SignInForm } from './sign-in-form';
@@ -47,6 +49,12 @@ export function AccountPanel() {
             ? 'No pudimos guardar tus direcciones y favoritos en tu cuenta. Siguen en este dispositivo.'
             : ['Tus direcciones y favoritos se guardan en tu cuenta.', waysIn(auth.user.providers)].filter(Boolean).join(' ')}
         </p>
+        <Button variant="outline" className="w-full" asChild>
+          <Link href={FOLLOWS_PATH}>
+            <Bell aria-hidden="true" />
+            Lo que seguís
+          </Link>
+        </Button>
         <Button variant="outline" className="w-full" onClick={() => void signOut()}>
           <LogOut aria-hidden="true" />
           Cerrar sesión

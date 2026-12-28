@@ -70,6 +70,7 @@ export default async function DishInZonePage({ params }: { params: Params }) {
       dish={dish}
       place={zoneLabel(zone)}
       scope={scope}
+      zona={zoneSlug(zone)}
       path={path}
       crumbs={[
         { name: 'Inicio', href: '/' },

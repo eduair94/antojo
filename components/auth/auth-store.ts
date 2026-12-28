@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 import { favoriteStore } from '@/components/favorites/favorite-store';
+import { enterFollows, leaveFollows } from '@/components/follow/follow-store';
 import { startFavoriteSync, type FavoriteSync } from '@/components/favorites/favorite-sync';
 import { addressStore } from '@/components/address/address-store';
 import { EMPTY_BOOK, parseBook, resolveSync, toStored, type AddressBook } from '@/lib/addresses';
@@ -156,6 +157,7 @@ async function start(): Promise<FirebaseServices> {
     storage()?.setItem(SESSION_KEY, '1');
     setState({ status: 'signed-in', user });
     void startSync(services, user);
+    enterFollows(user.uid);
     favoriteSync = startFavoriteSync(services, user.uid, (saved) => {
       if (state.status !== 'signed-in' || (!state.unsaved && Boolean(state.favoritesError) !== saved)) return;
       setState({ ...state, favoritesError: !saved, unsaved: saved ? false : state.unsaved });
@@ -305,6 +307,8 @@ export async function signOut({ discard = false } = {}): Promise<boolean> {
   }
   const services = await loadFirebase();
   stopSyncing();
+  // Before the session ends: our server only hears a signed-in account.
+  await leaveFollows();
   await services.authModule.signOut(services.auth);
   addressStore.set(EMPTY_BOOK);
   favoriteStore.set(EMPTY_FAVORITES);

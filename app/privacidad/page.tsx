@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { PageHeader, SectionHeading } from '@/components/layout/page-header';
+import { FOLLOWS_PATH } from '@/lib/follow/ids';
 import { FEEDBACK_HASH, FEEDBACK_HEADING } from '@/lib/feedback';
 import { SITE } from '@/lib/site';
 import { pageMetadata } from '@/lib/seo';
@@ -42,11 +44,24 @@ export default function PrivacyPage() {
           <p>
             Podés entrar con Google o con un enlace que te mandamos por correo; en los dos casos la cuenta la maneja Google Firebase, que guarda tu correo (y tu nombre y foto, si
             entrás con Google). Ahí guardamos tu libreta de direcciones y tus favoritos, para verlos en otros dispositivos. Sólo vos podés leerlos. Tu correo lo usamos sólo para
-            que entres. Para borrar todo, cerrá sesión y{' '}
+            que entres y, si seguís algo, para los avisos. Para borrar todo, cerrá sesión y{' '}
             <a href={FEEDBACK_HASH.suggestion} className={LINK}>
               escribinos
             </a>
             .
+          </p>
+        </section>
+
+        <section aria-labelledby="avisos" className="space-y-3">
+          <SectionHeading id="avisos" title="Si seguís un local, una comida o una búsqueda" />
+          <p>
+            En nuestro servidor guardamos qué seguís, tu correo y, si activás las notificaciones, la dirección que tu navegador nos da para mandártelas. Lo usamos sólo para
+            avisarte cuando algo cambia, un aviso por día como máximo. Si seguís una búsqueda cerca de tu dirección, guardamos el barrio o la ciudad, nunca el punto. Cada correo
+            trae un enlace para no recibir más. En{' '}
+            <Link href={FOLLOWS_PATH} className={LINK}>
+              tus avisos
+            </Link>{' '}
+            podés pausarlos, apagarlos o dejar de seguir todo: ahí borramos tu correo y tus dispositivos en el momento, y de las copias de seguridad en siete días.
           </p>
         </section>
 

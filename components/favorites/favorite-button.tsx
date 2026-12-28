@@ -2,6 +2,7 @@
 
 import { Heart } from 'lucide-react';
 import { offerSignIn } from '@/components/auth/ask-sign-in';
+import { offerFollow } from '@/components/follow/follow-notice-bus';
 import { track } from '@/lib/analytics';
 import { addFavorite, isFavorite, removeFavorite, type NewFavorite } from '@/lib/favorites';
 import { cn } from '@/lib/utils';
@@ -30,7 +31,11 @@ export function FavoriteButton({
     const book = favoriteStore.get();
     favoriteStore.set(saved ? removeFavorite(book, favorite.id) : addFavorite(book, { ...favorite, savedAt: Date.now() }));
     if (saved) onRemove?.();
-    else void offerSignIn('favorite');
+    else {
+      // Without an account the first asks for one; with one the second offers the notices. Never both.
+      void offerSignIn('favorite');
+      void offerFollow(favorite);
+    }
     track({ name: 'favorite', params: { kind: favorite.kind, action: saved ? 'remove' : 'add' } });
   };
   const title = favorite.kind === 'linea' && favorite.detail ? `${favorite.name} de ${favorite.detail}` : favorite.name;

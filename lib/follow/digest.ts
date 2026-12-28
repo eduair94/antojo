@@ -1,5 +1,6 @@
 import { count } from '../format';
 import { SITE, SITE_HOST, absolute } from '../site';
+import { FOLLOWS_PATH } from './ids';
 import { newsText, type News } from './news';
 import type { FollowKind } from './subject';
 
@@ -16,8 +17,6 @@ export interface DigestItem {
   href: string;
   news: News[];
 }
-
-export const FOLLOWS_PATH = '/avisos';
 
 /** Followed things one notice spells out; the rest are counted and wait on the page. */
 export const DIGEST_ITEMS = 12;

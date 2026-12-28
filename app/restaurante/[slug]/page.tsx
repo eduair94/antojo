@@ -17,6 +17,8 @@ import { PlaceDishes } from '@/components/place/unpriced-list';
 import { MenuProfile } from '@/components/place/menu-profile';
 import { PlaceBio } from '@/components/place/place-bio';
 import { PlaceList } from '@/components/place/place-list';
+import { FollowButton } from '@/components/follow/follow-button';
+import { FollowRow } from '@/components/follow/follow-row';
 import { HoursTable, PlaceHeader, PlaceRating, type PlaceFact } from '@/components/place/place-header';
 import { Button } from '@/components/ui/button';
 import { ClientReviews } from '@/components/vendor/client-reviews';
@@ -250,6 +252,7 @@ export default async function PlacePage({ params }: { params: Params }) {
         }
         facts={facts}
       >
+        {detail.closed === 'permanent' ? null : <FollowRow id={placeId(`carta:${detail.id}`)} source="page" className="mt-3" />}
         {detail.closed ? (
           <div className="mt-4">
             <Notice>{detail.closed === 'permanent' ? 'Google Maps lo marca como cerrado definitivamente.' : 'Google Maps lo marca como cerrado temporalmente.'}</Notice>
@@ -392,7 +395,12 @@ export default async function PlacePage({ params }: { params: Params }) {
 
       {history ? (
         <section aria-labelledby="cambios" className="mb-10">
-          <SectionHeading id="cambios" title="Cambios de la carta" lede={`${menuHistoryLede(history)} Volvemos a leer la carta cada tanto y guardamos cada cambio.`} />
+          <SectionHeading
+            id="cambios"
+            title="Cambios de la carta"
+            lede={`${menuHistoryLede(history)} Volvemos a leer la carta cada tanto y guardamos cada cambio.`}
+            action={detail.closed === 'permanent' ? null : <FollowButton id={placeId(`carta:${detail.id}`)} source="changes" label="Avisarme si cambia" />}
+          />
           <MenuHistoryList history={history} />
         </section>
       ) : null}

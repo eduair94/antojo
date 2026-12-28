@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { FavoriteButton } from '@/components/favorites/favorite-button';
+import { FollowRow } from '@/components/follow/follow-row';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { JsonLd } from '@/components/layout/json-ld';
 import { Notice, SectionHeading, Stat } from '@/components/layout/page-header';
@@ -18,6 +19,7 @@ import type { OfferRow } from '@/lib/offer-table';
 import { absolute } from '@/lib/site';
 import { dishPath, drinksPath } from '@/lib/dish-path';
 import { dishId } from '@/lib/favorites';
+import { dishSubject } from '@/lib/follow/ids';
 import { CATEGORIES, DRINK_TYPES } from '@/lib/taxonomy/schema';
 import { DishBadges } from './dish-badges';
 import { DishGrid } from './dish-card';
@@ -36,6 +38,8 @@ interface Props {
   place?: string;
   /** Scope phrase: "en Montevideo", "a 2 km de Pocitos". */
   scope: string;
+  /** The city or barrio of the page, as "Seguir" stores it; none = the whole country. */
+  zona?: string;
   path: string;
   crumbs: { name: string; href: string }[];
   offers: Result<DishOffers>;
@@ -97,7 +101,7 @@ function listedPlaces(hits: ProductHit[], rows: OfferRow[], limit: number): List
 }
 
 /** A dish in one place: what it is, its numbers, real photos, and the places ranked by price. */
-export function DishView({ dish, place, scope, path, crumbs, offers, rows, unpriced = [], searchHref, shown = 12, inCountry = false, children }: Props) {
+export function DishView({ dish, place, scope, zona, path, crumbs, offers, rows, unpriced = [], searchHref, shown = 12, inCountry = false, children }: Props) {
   const hits = offers.ok ? offers.value.hits : [];
   const photos = galleryPhotos(dish, hits, rows);
   const listed = listedPlaces(hits, rows, shown);
@@ -155,6 +159,14 @@ export function DishView({ dish, place, scope, path, crumbs, offers, rows, unpri
               ) : null}
             </div>
           ) : null}
+          <FollowRow
+            id={dishSubject(dishPath(dish), zona)}
+            source="page"
+            gives={
+              // A dish hundreds sell is read from its cheap end only: nobody can say who is new, and nobody would ask.
+              offers.ok && !offers.value.complete ? `Te avisamos si aparece un precio más bajo ${scope}.` : `Te avisamos si baja el precio o lo suma otro lugar ${scope}.`
+            }
+          />
           {places > 0 ? (
             <dl className={cn('grid max-w-xl gap-2 sm:gap-3', median == null ? 'grid-cols-2' : 'grid-cols-3')}>
               <Stat label={atLeast ? 'Lugares, al menos' : places === 1 ? 'Lugar' : 'Lugares'} value={count(places)} />

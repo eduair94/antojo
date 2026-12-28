@@ -40,6 +40,7 @@ Delivery apps are organised by restaurant and promotion. Antojo is organised by 
 - **Ordering in a tap or two**: call, WhatsApp, the place's website or the delivery app. With your address set, it says whether the place is near before you call.
 - **[Map](https://antojate.uy/mapa)**: each place around you with its cheapest price on the pin; filter by open now, price, delivery or pickup.
 - **[Restaurants](https://antojate.uy/restaurantes)**: places on Google Maps by city, kind and cuisine ([Chinese food in Montevideo](https://antojate.uy/cocina/china/montevideo)), including the ones on no delivery app.
+- **[Alerts](https://antojate.uy/avisos)**: follow a place, a dish or a search and get one email or push notice a day, at most, when a price changes, a menu gains dishes or another place sells it. Needs a free account.
 - **[Tops](https://antojate.uy/tops)**: tier lists built by counting public opinions, with links to the conversations.
 - **[Creator videos](https://antojate.uy/videos)**: what food creators said about each place.
 - **[Exotic dishes](https://antojate.uy/exoticos)**: food that almost nobody else in the country sells.
@@ -89,6 +90,7 @@ npm run dev                  # http://localhost:3000
 | `CATALOG_API_URL`   | Base URL of the catalog API.                                                                              |
 | `SITE_URL`          | Public URL, used for canonicals, the sitemap and Open Graph.                                              |
 | `CATALOG_STORE_DIR` | Optional folder for the last good answer to each catalog request, shown when the catalog does not answer. |
+| `FOLLOWS_DIR`       | Optional folder for what accounts follow. Without it "Seguir" answers that it is not available.           |
 
 | Command                                       | What it does                                             |
 | --------------------------------------------- | -------------------------------------------------------- |
@@ -177,6 +179,7 @@ The build has to pass without `CATALOG_API_KEY`; CI has none. Never put a key in
 - **Delivery areas are estimates**: hardly any place publishes one, so Antojo draws 3 km around the address and says so. The restaurant confirms.
 - **Rankings** publish counts, a sentence in our words and links to the sources, never who said what.
 - **AI** wrote the dish labels and descriptions and painted the reference pictures; the site says so where they appear.
+- **What you follow** is kept on our server with your email, only to tell you what changed; it is deleted when you stop following.
 - **Addresses and favorites** stay in the visitor's browser, and in their account only if they sign in. A search for places nearby sends the point to the server, without the street or who is asking. Coordinates are removed from what goes to analytics. The full policy is on [antojate.uy/privacidad](https://antojate.uy/privacidad).
 
 ## License

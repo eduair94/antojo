@@ -5,6 +5,8 @@ import { notFound } from 'next/navigation';
 import { TrackLink } from '@/components/analytics/track-link';
 import { FavoriteButton } from '@/components/favorites/favorite-button';
 import { CreatorVideos } from '@/components/creators/creator-videos';
+import { FollowButton } from '@/components/follow/follow-button';
+import { FollowRow } from '@/components/follow/follow-row';
 import { ChangeList } from '@/components/dish/change-list';
 import { PhotoStrip } from '@/components/dish/photo-strip';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
@@ -184,7 +186,9 @@ export default async function VendorPage({ params }: { params: Params }) {
           </>
         }
         facts={facts}
-      />
+      >
+        <FollowRow id={placeId(`app:${detail.id}`)} source="page" className="mt-3" />
+      </PlaceHeader>
 
       {photos.length > 1 ? (
         <section aria-labelledby="fotos" className="mb-10">
@@ -258,7 +262,12 @@ export default async function VendorPage({ params }: { params: Params }) {
 
       {priceMoves.length > 0 ? (
         <section aria-labelledby="cambios" className="mb-10">
-          <SectionHeading id="cambios" title="Cambios de precio" lede="Precio de hoy contra la lectura anterior de esta carta, con la fecha de cada una." />
+          <SectionHeading
+            id="cambios"
+            title="Cambios de precio"
+            lede="Precio de hoy contra la lectura anterior de esta carta, con la fecha de cada una."
+            action={<FollowButton id={placeId(`app:${detail.id}`)} source="changes" label="Avisarme si cambia" />}
+          />
           <ChangeList items={priceMoves} label="Cambios de precio de este local" showVendor={false} />
         </section>
       ) : null}

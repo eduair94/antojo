@@ -1,6 +1,7 @@
 'use client';
 
 import type { FeedbackKind, FeedbackSource } from './feedback';
+import type { FollowKind } from './follow/subject';
 import type { SignInReason } from './sign-in';
 import { withoutCoordinates } from './tracking-url';
 
@@ -11,6 +12,9 @@ import { withoutCoordinates } from './tracking-url';
  */
 /** Only the kind of address ever leaves the browser, never its name or place. */
 export type AddressKind = 'Casa' | 'Trabajo' | 'Otra';
+
+/** Where "Seguir" was tapped: the page's own button, the hint of a page seen again, after a heart, a list of price changes, a search without results or /avisos. */
+export type FollowSource = 'page' | 'hint' | 'favorite' | 'changes' | 'empty' | 'manage';
 
 export type AnalyticsEvent =
   | { name: 'search'; params: { search_term: string; zone?: string; filters: string } }
@@ -44,6 +48,12 @@ export type AnalyticsEvent =
   | { name: 'direct_contact'; params: { vendor_id: string; channel: 'phone' | 'whatsapp' | 'website' | 'instagram' } }
   /** A heart tapped: what kind of thing, never which one. */
   | { name: 'favorite'; params: { kind: 'lugar' | 'linea' | 'plato'; action: 'add' | 'remove' } }
+  /** Something followed or left: what kind of thing and from where, never which one. */
+  | { name: 'follow'; params: { kind: FollowKind; action: 'add' | 'remove'; source: FollowSource } }
+  /** The hint to follow a page seen on another day. */
+  | { name: 'follow_hint'; params: { kind: FollowKind; action: 'shown' | 'dismissed' } }
+  /** How the notices arrive, changed on /avisos. */
+  | { name: 'follow_channel'; params: { channel: 'mail' | 'push' | 'all'; action: 'on' | 'off' } }
   | { name: 'menu_filter'; params: { vendor_id: string } }
   /** A creator's video on a place's page: played here, or opened on its platform. */
   | { name: 'creator_video'; params: { vendor_id: string; platform: 'tiktok' | 'instagram' | 'youtube'; action: 'play' | 'open' } }

@@ -13,6 +13,7 @@ import { AddressProvider } from '@/components/address/address-provider';
 import { AuthBoot } from '@/components/auth/account';
 import { SignInPromptHost } from '@/components/auth/sign-in-prompt';
 import { FeedbackHost } from '@/components/feedback/feedback-host';
+import { FollowNotice } from '@/components/follow/follow-notice';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { CARD_HEIGHT, CARD_WIDTH, cardPath } from '@/lib/og/path';
 import { SITE } from '@/lib/site';
@@ -85,6 +86,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <ScrollChrome />
                 <AuthBoot />
                 <SignInPromptHost />
+                <FollowNotice />
                 <FeedbackHost />
               </TooltipProvider>
             </AddressProvider>

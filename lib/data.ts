@@ -396,6 +396,20 @@ const dishTable = cache(async (dish: Dish, location: Location): Promise<{ rows: 
   return { rows: [...offerRows(app, own), ...cartaRows(linesOffApp(carta.items, sellers, appComplete))], appComplete, ownMenusComplete: carta.complete };
 });
 
+/**
+ * The same rows for the daily reading of followed dishes (lib/follow/read.ts),
+ * and whether they are every place that sells it. Null when the app side could
+ * not be read. It asks once for each side: outside a page's render React keeps
+ * no answer, and dishTable would ask twice.
+ */
+export async function dishSellers(dish: Dish, location: Location): Promise<{ rows: OfferRow[]; whole: boolean } | null> {
+  const [reading, own, carta] = await Promise.all([readDish(dish, location), ownMenus(), readOwnMenus(dish, location)]);
+  if (!reading.ok) return null;
+  const { lines, complete } = reading.value;
+  const sellers = new Set(lines.map((hit) => hit.vendor.id));
+  return { rows: [...offerRows(lines, own), ...cartaRows(linesOffApp(carta.items, sellers, complete))], whole: complete && carta.complete };
+}
+
 /** Dishes without a price one search answers: a place that names eight pizzas does not hide the other places. */
 const UNPRICED_POOL = 100;
 /** The longest a visitor waits for them; `next build` has none waiting. */

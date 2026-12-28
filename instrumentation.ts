@@ -2,8 +2,12 @@ import * as Sentry from '@sentry/nextjs';
 import { scrubBreadcrumb, scrubEvent } from '@/lib/sentry-scrub';
 import { TRACKING, TRACKING_ENABLED } from '@/lib/site';
 
-/** Server and edge errors (render failures, route handlers) go to Sentry in production. */
-export function register(): void {
+/** Server and edge errors (render failures, route handlers) go to Sentry in production; the server also starts the clock of the notices (lib/follow/clock.ts). */
+export async function register(): Promise<void> {
+  if (process.env.NEXT_RUNTIME === 'nodejs') {
+    const { startFollowClock } = await import('@/lib/follow/clock');
+    startFollowClock();
+  }
   if (!TRACKING_ENABLED) return;
   Sentry.init({
     dsn: TRACKING.sentryDsn,

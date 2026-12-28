@@ -50,7 +50,8 @@ slot, a restart of the box, of `antojo-front` or of `cloudflared-antojo`.
 | Public entrance | tunnel `antojo-box13` (remotely managed: routes in Cloudflare), connector `cloudflared-antojo.service`, token in `/etc/cloudflared/antojo-tunnel.env`                                          |
 | Feedback        | `/opt/antojo/feedback/feedback.jsonl` (one JSON line per "¿Algo para mejorar?" message; outside the releases, kept across deploys)                                                             |
 | Last answers    | `/opt/antojo/catalog-answers` (`lib/answer-store.ts`: shown when the catalog does not answer; at most 400 MB, 7 days old; safe to delete)                                                      |
-| Mail relay      | `127.0.0.1:2525` = `shop-smtp-tunnel.service` (shop-search-engine's autossh to Postfix on 104), used without login for the feedback notices                                                    |
+| Notices         | `/opt/antojo/follows/follows.db` (SQLite, `lib/follow/store.ts`: what each account follows, its email, its browsers and the keys that sign), copies of the last 7 days in `backups/`           |
+| Mail relay      | `127.0.0.1:2525` = `shop-smtp-tunnel.service` (shop-search-engine's autossh to Postfix on 104), used without login for the feedback notices and the emails of "Seguir"                         |
 
 ```bash
 ssh box13 'systemctl status "antojo@*" antojo-front cloudflared-antojo; tail -n 20 /var/log/antojo-deploy.log'
@@ -58,6 +59,53 @@ curl -s https://antojate.uy/api/health
 ```
 
 ISR pages regenerate inside the live release; a deploy starts from the build's pages again.
+
+## Notices ("Seguir")
+
+The site itself reads once a day what people follow and tells them what changed (`lib/follow`). There is
+nothing to install and no secret to add: the first release with `FOLLOWS_DIR` makes the folder, the file and
+the two keys that sign (push notices and unsubscribe links).
+
+- **When**: every 5 minutes the live release looks if there is work (`lib/follow/clock.ts`): reading from 7:00,
+  notices from 11:00 to 21:00, Uruguay's time, one per person, channel and day. While two releases run only one
+  works (a lease in the file), and a release that stops halfway repeats nothing.
+- **Look at it**: `journalctl -u 'antojo@*' | grep '\[avisos\]'` (counts only, never who or what).
+- **Stop it**: `FOLLOWS_JOB=off` in `production.env` and push: no readings and no notices, the page goes on.
+  Without `FOLLOWS_MAIL_FROM` only the emails stop.
+- **If the disk is lost**, the follows are lost with it: the copies are on the same disk (they save from a
+  mistake, not from losing the box). People follow again; favorites and addresses are not here.
+- **A person asks to be erased**: "Dejar de seguir todo" on `/avisos` does it at once, and the copies forget
+  them in 7 days.
+- **Sender**: 104 lets out only the domains it routes, so the emails leave from `admin@checkleaked.cc` under the
+  name Antojo. To send from `avisos@antojate.uy`: a line for the domain in `/etc/postfix/sender_transport` on 104,
+  its DKIM key, an SPF record that names the server that sends (today `-all`) and DMARC aligned with it (today
+  `reject`). Only then change `FOLLOWS_MAIL_FROM`; before, every email would be refused.
+
+### What the job costs
+
+Each followed thing is read once a day, however many people follow it. Measured on the live catalog on
+2026-12-28 (reads of 104 real things, from outside the box):
+
+| Followed                       | Requests (mean, most) | Time (mean, most) |
+| ------------------------------ | --------------------- | ----------------- |
+| A place                        | 1.1, 2                | 0.08 s, 0.18 s    |
+| An everyday dish in Montevideo | 9.5, 13               | 1.8 s, 3.6 s      |
+| The same in a barrio           | 7.3, 11               | 1.0 s, 1.8 s      |
+| Any other dish, whole country  | 5.2, 10               | 0.5 s, 1.4 s      |
+| A drink, whole country         | 4.6, 10               | 0.3 s, 0.8 s      |
+| A search                       | 3.1, 5                | 0.5 s, 1.2 s      |
+
+Three are read at a time, and the work with the file is small (10,000 people with 60,000 follows of 9,830
+different things: 47 MB, 35 s of a day's reading). With 6 follows each and about 4 requests per thing:
+
+| People | Different things | Requests a day | Reading, all of it |
+| ------ | ---------------- | -------------- | ------------------ |
+| 10     | about 30         | 120            | under 1 min        |
+| 1,000  | about 3,100      | 12,000         | about 12 min       |
+| 10,000 | about 10,000     | 40,000         | about 40 min       |
+
+Limits: 50 follows per account, 20,000 different things in all, 3,000 emails a day (`MAX_MAILS_A_DAY`: with
+10,000 people a day of many changes would pass it, and the rest is told the next day).
 
 ## One-time setup (done 2026-12-18)
 

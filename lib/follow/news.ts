@@ -257,9 +257,11 @@ export function compareSellers(before: SellersMemory | null, reading: SellersRea
   }
 
   const fresh = new Map<string, SellerRow>();
+  // Asked of the memory as it was: a place has several lines, and the first one must not make the others known.
+  const [knownPlaces, knownNames] = [{ ...places }, { ...names }];
   for (const row of reading.rows) {
     const name = lineKey(row.name);
-    const isKnown = places[row.place] !== undefined || names[name] !== undefined;
+    const isKnown = Object.hasOwn(knownPlaces, row.place) || Object.hasOwn(knownNames, name);
     if (!isKnown && before?.whole) {
       // One place once, at its cheapest line.
       const other = fresh.get(name);
@@ -272,7 +274,12 @@ export function compareSellers(before: SellersMemory | null, reading: SellersRea
   }
   if (reading.whole && fresh.size > 0) {
     const rows = [...fresh.values()].sort((a, b) => a.value - b.value);
-    news.push({ kind: 'lugar', total: rows.length, lines: rows.slice(0, LINES_KEPT).map((row) => ({ name: row.product, price: row.value, place: row.name, href: row.href })), ...unit });
+    news.push({
+      kind: 'lugar',
+      total: rows.length,
+      lines: rows.slice(0, LINES_KEPT).map((row) => ({ name: row.product, price: row.value, place: row.name, href: row.href })),
+      ...unit,
+    });
     dates.push(...rows.map(({ at }) => at));
   }
 

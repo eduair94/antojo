@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { FeedbackEntries } from '@/components/feedback/feedback-entries';
+import { FOLLOWS_PATH } from '@/lib/follow/ids';
 import { CATEGORIES } from '@/lib/taxonomy/schema';
 import { SITE } from '@/lib/site';
 import { SiteFamily } from './site-family';
@@ -45,6 +46,7 @@ export function SiteFooter() {
               { href: '/videos', label: 'Videos de influencers' },
               { href: '/cadenas', label: 'Cadenas: precios y locales' },
               { href: '/exoticos', label: 'Platos exóticos y poco comunes' },
+              { href: FOLLOWS_PATH, label: 'Avisos de precios y platos nuevos' },
               { href: '/barrios', label: 'Barrios y ciudades' },
               { href: '/subas', label: 'Subas de precio' },
               { href: '/analiticas', label: 'Datos y tendencias' },
