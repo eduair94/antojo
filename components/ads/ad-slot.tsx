@@ -2,15 +2,10 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { requestAd } from '@/lib/request-ad';
 import { SITE, TRACKING_ENABLED } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import { whenWide } from '@/lib/when-wide';
-
-declare global {
-  interface Window {
-    adsbygoogle?: unknown[];
-  }
-}
 
 export type AdKind = keyof typeof SITE.adSlots;
 
@@ -54,14 +49,7 @@ function AdUnit({ kind, className }: { kind: AdKind; className?: string }) {
 function AdIns({ kind }: { kind: AdKind }) {
   const unit = useRef<HTMLModElement>(null);
 
-  useEffect(() => {
-    if (!unit.current || unit.current.dataset.adsbygoogleStatus) return;
-    try {
-      (window.adsbygoogle = window.adsbygoogle ?? []).push({});
-    } catch {
-      // An ad never breaks the page.
-    }
-  }, []);
+  useEffect(() => (unit.current ? requestAd(unit.current) : undefined), []);
 
   return <ins ref={unit} className="adsbygoogle block" data-ad-client={SITE.adsenseClient} data-ad-slot={SITE.adSlots[kind]} {...FORMAT[kind]} />;
 }
