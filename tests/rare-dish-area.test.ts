@@ -7,7 +7,7 @@ const searchPlaceProducts = vi.fn();
 const zones = vi.fn();
 vi.mock('@/lib/catalog', async (original) => ({ ...(await original<object>()), searchProducts, searchPlaceProducts, zones }));
 
-const { NATIONWIDE, dishByCity, dishCartaLines, dishLines, dishSummary } = await import('@/lib/data');
+const { NATIONWIDE, dishByCity, dishCartaLines, dishLines, dishSummary, thinAreas } = await import('@/lib/data');
 const { getDish, allDishPages } = await import('@/lib/dish');
 const { hitsIn } = await import('@/lib/sub-area');
 
@@ -19,7 +19,7 @@ const name = [...rare.keys!][0];
 const line = (vendor: string, city: string, lat: number, lng: number) =>
   ({
     product: { id: `p${vendor}`, name, price: 300, section: null, description: null, image: null },
-    vendor: { id: vendor, name: vendor, city, lat, lng, distanceMeters: null },
+    vendor: { id: vendor, name: vendor, city, lat, lng, distanceMeters: null, deliveryMethods: [], services: [] },
   }) as unknown as ProductHit;
 const COUNTRY = [line('near', 'montevideo', -34.8789, -56.1767), line('far', 'montevideo', -34.92, -56.15), line('salto', 'salto', -31.39, -57.96)];
 
@@ -51,6 +51,35 @@ describe('a rare dish in one area', () => {
     await vendors(rare, { city: 'montevideo' });
     expect(searchProducts.mock.calls.filter(([query]) => !query.city)).toHaveLength(1); // one look at the country, not every page
     expect(searchProducts).toHaveBeenLastCalledWith(expect.objectContaining({ city: 'montevideo' }));
+  });
+
+  it('tells the areas whose page is too thin to be indexed, without asking the catalog for each', async () => {
+    const own = {
+      product: { id: 'own', name, price: 280, currency: 'UYU' },
+      place: { id: '9', name: 'Fonda', kind: 'restaurant', city: 'salto', lat: -31.4, lng: -57.9, vendorIds: [] },
+    } as unknown as PlaceProductHit;
+    const salto = [1, 2].map((n) => line(`salto${n}`, 'salto', -31.39, -57.96));
+    searchProducts.mockImplementation(async ({ limit }: ProductQuery) => ({ items: [...COUNTRY.slice(0, 2), ...salto], total: 4, page: 1, limit }));
+    searchPlaceProducts.mockResolvedValue({ items: [own], total: 1, page: 1, limit: 100 });
+    const areas = [
+      { slug: 'salto', location: { city: 'salto' } }, // two on the app and one own menu
+      { slug: 'montevideo', location: { city: 'montevideo' } },
+      { slug: 'la-figurita', location: { zone: FIGURITA.id, radiusKm: 2 } },
+    ];
+    expect([...(await thinAreas({ ...rare }, areas))]).toEqual(['montevideo', 'la-figurita']);
+    for (const [query] of [...searchProducts.mock.calls, ...searchPlaceProducts.mock.calls]) expect(query).not.toHaveProperty('city');
+  });
+
+  it('calls no area thin when the own menus did not answer, the country was cut or many places sell it', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const areas = [{ slug: 'salto', location: { city: 'salto' } }];
+    expect((await thinAreas({ ...rare, vendors: 500 }, areas)).size).toBe(0);
+    searchPlaceProducts.mockRejectedValue(new Error('timeout'));
+    expect((await thinAreas({ ...rare }, areas)).size).toBe(0);
+    searchPlaceProducts.mockResolvedValue({ items: [], total: 0, page: 1, limit: 100 });
+    expect((await thinAreas({ ...rare }, areas)).size).toBe(1);
+    searchProducts.mockImplementation(async ({ limit }: ProductQuery) => ({ items: Array(100).fill(COUNTRY[0]), total: 5000, page: 1, limit }));
+    expect((await thinAreas({ ...rare }, areas)).size).toBe(0);
   });
 
   it('has no price summary when only the cheapest pages were read', async () => {

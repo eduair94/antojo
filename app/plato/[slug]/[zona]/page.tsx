@@ -5,9 +5,9 @@ import { DishView, dishSearchHref } from '@/components/dish/dish-view';
 import { ChipList } from '@/components/layout/chip-list';
 import { SectionHeading } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
-import { dishOffers, dishRows, unpricedPlaces } from '@/lib/data';
+import { dishOffers, dishRows, thinAreas, unpricedPlaces } from '@/lib/data';
 import { getDish, movedDishPath } from '@/lib/dish';
-import { dishNumbers } from '@/lib/dish-places';
+import { dishNumbers, MIN_INDEXED_PLACES } from '@/lib/dish-places';
 import { keepLastGood } from '@/lib/keep-last-good';
 import { montevideoBarrios, zoneBySlug, zoneLabel, zoneLocation, zonePath, zoneSlug } from '@/lib/location';
 import { dishInZoneMetadata } from '@/lib/dish-seo';
@@ -20,9 +20,6 @@ export function generateStaticParams() {
 }
 
 type Params = Promise<{ slug: string; zona: string }>;
-
-/** Below this, the page is too thin to be worth indexing. */
-const MIN_PLACES = 3;
 
 async function resolve(params: Params) {
   const { slug, zona } = await params;
@@ -39,7 +36,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!found) return {};
   const { dish, zone, offers, rows } = found;
   const numbers = dishNumbers(offers.ok ? offers.value : null, rows);
-  return dishInZoneMetadata(dish, numbers, { name: zone.name, label: zoneLabel(zone), slug: zoneSlug(zone), isCity: zone.kind === 'city' }, numbers.places >= MIN_PLACES);
+  return dishInZoneMetadata(dish, numbers, { name: zone.name, label: zoneLabel(zone), slug: zoneSlug(zone), isCity: zone.kind === 'city' }, numbers.places >= MIN_INDEXED_PLACES);
 }
 
 export default async function DishInZonePage({ params }: { params: Params }) {
@@ -64,6 +61,11 @@ export default async function DishInZonePage({ params }: { params: Params }) {
         .slice(0, 8)
         .map(({ other }) => other)
     : [];
+  // Without this, thin pages lead crawlers from one to the next through all 60 barrios.
+  const thin = await thinAreas(
+    dish,
+    neighbours.map((other) => ({ slug: zoneSlug(other), location: zoneLocation(other) })),
+  );
 
   return (
     <DishView
@@ -86,7 +88,7 @@ export default async function DishInZonePage({ params }: { params: Params }) {
         {neighbours.length > 0 ? (
           <div>
             <SectionHeading id="cerca" title="Barrios cerca" />
-            <ChipList items={neighbours.map((other) => ({ href: `/plato/${dish.slug}/${zoneSlug(other)}`, label: other.name }))} />
+            <ChipList items={neighbours.map((other) => ({ href: `/plato/${dish.slug}/${zoneSlug(other)}`, label: other.name, thin: thin.has(zoneSlug(other)) }))} />
           </div>
         ) : null}
         <div>

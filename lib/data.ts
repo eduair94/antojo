@@ -20,7 +20,7 @@ import { DELIVERY_RADIUS_KM } from './addresses';
 import { acceptsDirectOrders, directOrder, orderChannels, phoneSearch, placeDirectOrder } from './contacts';
 import { appHandover } from './delivery';
 import { productIsDish, type Dish } from './dish';
-import { linesOffApp, onlyShopsSell } from './dish-places';
+import { dishNumbers, linesOffApp, MIN_INDEXED_PLACES, onlyShopsSell } from './dish-places';
 import type { MenuLine } from './dish-rule';
 import { DEFAULT_ZONE, allZones } from './location';
 import { lineOrder as catalogOrder, mergeLines, ownMenuOrder } from './line-order';
@@ -385,6 +385,27 @@ const askCarta = cache(async (dish: Dish, location: Location): Promise<OwnMenuLi
  */
 export async function dishRows(dish: Dish, location: Location): Promise<OfferRow[]> {
   return (await dishTable(dish, location)).rows;
+}
+
+/**
+ * Which of these areas hold so few places of the dish that their page is not
+ * indexed, by the numbers that page works out for itself. Google had read
+ * 2,663 such pages and indexed 833 of the whole site (Search Console,
+ * 2026-12-24), so the chips that lead to them say `nofollow`. Only for a dish
+ * whose country answer is whole: the areas are cut out of it and the catalog
+ * is asked nothing more. For any other nobody knows, and none is returned.
+ */
+export async function thinAreas(dish: Dish, areas: readonly { slug: string; location: Location }[]): Promise<Set<string>> {
+  if (areas.length === 0 || !(await areaOfRareDish(dish, areas[0].location))) return new Set();
+  const [app, own] = await Promise.all([askDish(dish, NATIONWIDE, true), askCarta(dish, NATIONWIDE)]);
+  if (!app.ok || !app.value.complete || !own.complete) return new Set();
+  const thin = await Promise.all(
+    areas.map(async ({ slug, location }) => {
+      const [offers, rows] = await Promise.all([dishOffers(dish, location), dishRows(dish, location)]);
+      return offers.ok && dishNumbers(offers.value, rows).places < MIN_INDEXED_PLACES ? [slug] : [];
+    }),
+  );
+  return new Set(thin.flat());
 }
 
 /** The rows of dishRows, whether each side, the app and the own menus, was read whole, and whether only liquor stores sell it. */

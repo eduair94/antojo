@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { DishView, dishSearchHref } from '@/components/dish/dish-view';
 import { ChipList } from '@/components/layout/chip-list';
 import { SectionHeading } from '@/components/layout/page-header';
-import { NATIONWIDE, dishByCity, dishOffers, dishRows, unpricedPlaces } from '@/lib/data';
+import { NATIONWIDE, dishByCity, dishOffers, dishRows, thinAreas, unpricedPlaces } from '@/lib/data';
 import { curatedDishes, getDish, getDrink, movedDishPath } from '@/lib/dish';
 import { cityName, count, price } from '@/lib/format';
 import { keepLastGood } from '@/lib/keep-last-good';
@@ -53,6 +53,10 @@ export default async function DishPage({ params }: { params: Params }) {
   const cities = byCity.ok ? byCity.value.groups : [];
   // The count of each city would be of the places read only: often the cheap end.
   const cut = byCity.ok && (!byCity.value.complete || (!local && offers.ok && missesPlaces(dish, offers.value)));
+  const thin = await thinAreas(
+    dish,
+    cities.map((group) => ({ slug: group.city!, location: { city: group.city! } })),
+  );
 
   return (
     <DishView
@@ -79,6 +83,7 @@ export default async function DishPage({ params }: { params: Params }) {
             items={cities.map((group) => ({
               href: `${path}/${group.city}`,
               label: cityName(group.city!),
+              thin: thin.has(group.city!),
               meta: cut ? undefined : `${count(group.vendors)} · ${price(group.median)}`,
             }))}
           />

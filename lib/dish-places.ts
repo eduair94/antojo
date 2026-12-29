@@ -96,6 +96,9 @@ export function dishNumbers(read: { complete: boolean; summary: PriceSummary } |
   };
 }
 
+/** Below this many places, the page of a dish in a city or barrio is too thin to be indexed. */
+export const MIN_INDEXED_PLACES = 3;
+
 /** Why a dish's table can hold fewer places than its total. */
 export interface GapCause {
   /** The read ran out of pages, cheapest first. false: it did not, or nobody knows (a curated dish counts with the catalog's statistics). */

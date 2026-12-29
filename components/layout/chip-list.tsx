@@ -7,6 +7,8 @@ export interface Chip {
   label: string;
   /** Small secondary text after the label (a count, a price). */
   meta?: string;
+  /** The page is too thin to be indexed: people may open it, crawlers are asked not to spend their visit on it. */
+  thin?: boolean;
 }
 
 /**
@@ -18,6 +20,7 @@ export function ChipList({ items, className, label, rows }: { items: Chip[]; cla
     <li key={item.href}>
       <Link
         href={item.href}
+        rel={item.thin ? 'nofollow' : undefined}
         className="inline-flex h-10 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-sm font-medium transition-colors hover:border-primary/40 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
       >
         {item.label}
