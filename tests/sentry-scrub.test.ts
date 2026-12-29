@@ -24,5 +24,7 @@ describe('scrubBreadcrumb', () => {
 
   it('drops the street typed in the address search', () => {
     expect(scrubBreadcrumb({ category: 'fetch', data: { url: '/api/direcciones?direccion=Rivera+2010' } }).data).toEqual({ url: '/api/direcciones' });
+    const asked = 'https://nominatim.openstreetmap.org/search?format=jsonv2&q=Rivera+2010';
+    expect(scrubBreadcrumb({ category: 'http', data: { url: asked } }).data).toEqual({ url: 'https://nominatim.openstreetmap.org/search' });
   });
 });

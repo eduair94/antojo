@@ -14,8 +14,9 @@ export async function register(): Promise<void> {
   Sentry.init({
     dsn: TRACKING.sentryDsn,
     environment: 'production',
+    // `q`, `lon`: how the street and the point go to the address services (lib/geocode.ts); names match by part, so `lon` is `longitud` too.
     // No user, cookies, headers or bodies; query strings without the delivery address or what signs somebody in or unsubscribes them.
-    dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [], urlQueryParams: { deny: ['lat', 'lng', 'direccion', 'oobCode', 'firma'] } },
+    dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [], urlQueryParams: { deny: ['q', 'lat', 'lng', 'lon', 'direccion', 'oobCode', 'firma'] } },
     tracesSampleRate: 0.01,
     beforeSend: scrubEvent,
     beforeBreadcrumb: scrubBreadcrumb,

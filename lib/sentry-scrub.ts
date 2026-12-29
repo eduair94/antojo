@@ -11,12 +11,15 @@ export function scrubEvent(event: ErrorEvent): ErrorEvent {
   return event;
 }
 
-/** Navigation and fetch breadcrumbs carry URLs: drop the coordinates from them too. */
+/** The services lib/geocode.ts asks: their URLs are an address and nothing else. */
+const ADDRESS_SERVICE = /^(https:\/\/(?:direcciones\.ide\.uy|nominatim\.openstreetmap\.org)\/[^?#]*).*$/;
+
+/** Navigation and fetch breadcrumbs carry URLs: drop the coordinates from them too, and the address asked for. */
 export function scrubBreadcrumb(crumb: Breadcrumb): Breadcrumb {
   const data = crumb.data;
   if (data) {
     for (const key of ['from', 'to', 'url']) {
-      if (typeof data[key] === 'string') data[key] = withoutCoordinates(data[key]);
+      if (typeof data[key] === 'string') data[key] = withoutCoordinates(data[key]).replace(ADDRESS_SERVICE, '$1');
     }
   }
   return crumb;
