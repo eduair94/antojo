@@ -19,6 +19,8 @@ export interface DishVerdict {
   rarity: Rarity;
   /** Kind of drink, for drinks: wins over the word rules of lib/taxonomy/drinks.ts. */
   drinkType?: DrinkTypeSlug;
+  /** The model that said so when it was not Claude (gemini.ts). */
+  by?: string;
 }
 
 export interface Reviews {

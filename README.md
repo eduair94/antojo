@@ -124,7 +124,7 @@ Their results are committed under `data/`, so nobody needs to run them to work o
 | `npm run contacts:google`                       | Update `data/google-phones.json` with the phones on Google Maps.                                                                                                                                                                                                         |
 | `npm run indexnow`                              | Tell Bing and the other IndexNow engines about every URL of the live sitemap. `-- --dry-run` only counts.                                                                                                                                                                |
 
-The scripts that use Claude read `.env.taxonomy`, which git ignores: `CLAUDE_CLI_API_KEY` (a gateway to the maintainer's subscription, tried first), then `CLAUDE_CREDIT_KEYS` (`label=key,label=key`) or `ANTHROPIC_API_KEY`. The rankings and the videos use only the first.
+The scripts that use Claude read `.env.taxonomy`, which git ignores: `CLAUDE_CLI_API_KEY` (a gateway to the maintainer's subscription, tried first), then `CLAUDE_CREDIT_KEYS` (`label=key,label=key`) or `ANTHROPIC_API_KEY`, and then the optional `GEMINI_API_KEY`, up to `GEMINI_MONTHLY_CAP_USD` (10) and `GEMINI_RUN_CAP_USD` (2.5). The rankings and the videos use only the first.
 
 </details>
 

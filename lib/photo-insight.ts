@@ -25,6 +25,8 @@ export interface PhotoInsight {
   pieces: number | null;
   /** Up to six ingredients in clear sight, lower case and singular. */
   ingredients: string[];
+  /** The model that looked when it was not Claude (scripts/taxonomy/gemini.ts). */
+  by?: string;
 }
 
 /** What a list row carries to the browser about its photo. */

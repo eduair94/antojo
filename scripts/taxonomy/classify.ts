@@ -64,6 +64,7 @@ async function classifyBatch(batch: { key: string; product: DumpedProduct }[]): 
       category: item.category as Classification['category'],
       cuisine: item.cuisine as Classification['cuisine'],
       rarity: Math.max(0, Math.min(3, item.rarity)) as Classification['rarity'],
+      ...(response.fallback ? { by: response.fallback } : {}),
     });
   }
   return result;

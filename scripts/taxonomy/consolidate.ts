@@ -103,9 +103,10 @@ async function verify(batch: string[][], usage: ReadonlyMap<string, number>): Pr
     output_config: { effort: 'medium', format: zodOutputFormat(Verdict) },
     messages: [{ role: 'user', content: text }],
   });
+  if (!response.answer) throw new Error('no parsed answer');
   const groups: string[][] = [];
   const best: string[] = [];
-  for (const answer of response.answer?.groups ?? []) {
+  for (const answer of response.answer.groups) {
     const group = batch[answer.g];
     if (!group) continue;
     const used = new Set<number>();
@@ -219,7 +220,9 @@ async function main() {
       verdict.best.forEach((name) => best.add(name));
     } catch (error) {
       failed++;
-      console.warn(`[consolidate] verification failed, its groups stay unmerged: ${(error as Error).message.slice(0, 160)}`);
+      // Nobody looked at these names: they stay as published. No other group has any of them, so this makes no chains with the merges accepted now.
+      for (const name of batch.flat()) if (previous[name] !== undefined) kept[name] = previous[name];
+      console.warn(`[consolidate] verification failed, its names keep the merges they had: ${(error as Error).message.slice(0, 160)}`);
     }
   });
 
