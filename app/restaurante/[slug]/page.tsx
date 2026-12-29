@@ -347,7 +347,7 @@ export default async function PlacePage({ params }: { params: Params }) {
 
       {branch && !menu?.items.length ? <MenuPreview lines={branch.lines} href={`/local/${detail.vendorIds[0]}#carta`} name={detail.name} /> : null}
 
-      <MenuProfile lines={lines} name={detail.name} />
+      <MenuProfile lines={lines} name={detail.name} menuHref={menu?.items.length ? '#carta' : `/local/${detail.vendorIds[0]}#carta`} />
 
       {menu && sections.length > 0 ? (
         <section aria-labelledby="carta" className="mb-10">

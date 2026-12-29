@@ -26,9 +26,11 @@ const rarityText = (places: number) => (places <= 1 ? 'No lo vimos en ningún ot
  * What a menu says about its place, on the pages of a branch and of a place:
  * what it costs, what it mostly sells and how its prices stand, then the
  * dishes few others in the country sell, each linked to its page. Nothing
- * when the menu is too short to say it.
+ * when the menu is too short to say it. `menuHref`: where its whole menu is,
+ * on this page or on the branch's; the numbers lead there.
  */
-export function MenuProfile({ lines, name }: { lines: MenuLine[]; name: string }) {
+export function MenuProfile({ lines, name, menuHref }: { lines: MenuLine[]; name: string; menuHref: string }) {
+  const toMenu = { href: menuHref, label: 'Ver la carta' };
   const numbers = menuNumbers(lines);
   const kinds = menuKinds(lines, dishOfProduct);
   const standing = priceStanding(lines, dishOfProduct);
@@ -39,10 +41,10 @@ export function MenuProfile({ lines, name }: { lines: MenuLine[]; name: string }
         <section aria-labelledby="resumen" className="mb-10">
           <SectionHeading id="resumen" title="La carta en resumen" lede={standing ? standingText(standing) : undefined} />
           <dl className="grid max-w-3xl grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-            <Stat label="Productos" value={count(numbers.items)} />
-            <Stat label="Precio típico" value={price(numbers.median)} accent />
-            <Stat label="Más barato" value={price(numbers.min)} />
-            <Stat label="Más caro" value={price(numbers.max)} />
+            <Stat label="Productos" value={count(numbers.items)} link={toMenu} />
+            <Stat label="Precio típico" value={price(numbers.median)} accent link={toMenu} />
+            <Stat label="Más barato" value={price(numbers.min)} link={toMenu} />
+            <Stat label="Más caro" value={price(numbers.max)} link={toMenu} />
           </dl>
           {kinds.length > 1 ? (
             <ChipList

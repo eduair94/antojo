@@ -31,12 +31,26 @@ export function SectionHeading({ id, title, lede, action }: { id: string; title:
   );
 }
 
-/** Big number with its label, for price summaries. */
-export function Stat({ label, value, accent = false }: { label: string; value: ReactNode; accent?: boolean }) {
+/** Big number with its label, for price summaries. `link`: what the number is about, elsewhere on the page or the site; the whole tile answers the tap. */
+export function Stat({ label, value, accent = false, link }: { label: string; value: ReactNode; accent?: boolean; link?: { href: string; label: string } }) {
   return (
-    <div className="rounded-xl border border-border bg-card px-4 py-3">
+    <div
+      className={cn(
+        'rounded-xl border border-border bg-card px-4 py-3',
+        link && 'relative transition-colors focus-within:ring-3 focus-within:ring-ring/50 hover:border-primary/40 hover:bg-muted',
+      )}
+    >
       <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{label}</dt>
-      <dd className={`tabular mt-1 text-2xl font-bold ${accent ? 'text-ember' : 'text-foreground'}`}>{value}</dd>
+      <dd className={cn('tabular mt-1 text-2xl font-bold', accent ? 'text-ember' : 'text-foreground')}>
+        {link ? (
+          <a href={link.href} className="outline-none after:absolute after:inset-0 after:rounded-xl">
+            {value}
+            <span className="sr-only">. {link.label}</span>
+          </a>
+        ) : (
+          value
+        )}
+      </dd>
     </div>
   );
 }

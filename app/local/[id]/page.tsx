@@ -222,7 +222,7 @@ export default async function VendorPage({ params }: { params: Params }) {
 
       <CreatorVideos videos={creatorVideos({ placeId: google?.id, vendorIds: [detail.id] })} placeName={name} contextId={detail.id} />
 
-      <MenuProfile lines={priced} name={name} />
+      <MenuProfile lines={priced} name={name} menuHref="#carta" />
 
       <section aria-labelledby="carta" className="mb-10">
         <SectionHeading
