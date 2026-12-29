@@ -93,9 +93,9 @@ export default function FeedbackDialog({
     track({ name: 'feedback_open', params: { kind: requestedKind, source } });
   }, [open, seq, requestedKind, source]);
 
-  // Signed in: the account's address, until the visitor edits the field.
+  // The account's address, until the visitor edits the field; signing out takes it away.
   useEffect(() => {
-    if (!emailTouched && accountEmail) setEmail(accountEmail);
+    if (!emailTouched) setEmail(accountEmail);
   }, [accountEmail, emailTouched]);
 
   useEffect(() => {
