@@ -68,6 +68,15 @@ describe('a place nobody opened before, while the catalog hangs', () => {
     expect(await reads.loadPlace('vinoteca-777')).toMatchObject({ name: 'Vinoteca', kind: 'liquor_store', partial: true });
   });
 
+  it('knows a place newer than the listing, from the page that links it', async () => {
+    const { placesAround } = await import('@/lib/catalog');
+    fetchMock.mockImplementation(async () => json({ items: [{ ...row, id: '888', name: 'Tefa Creaciones' }], total: 1, page: 1, limit: 9 }));
+    await placesAround({ lat: -34.9, lng: -56.1 }, 9);
+    fetchMock.mockReset();
+    fetchMock.mockRejectedValue(timedOut());
+    expect(await reads.loadPlace('tefa-creaciones-888')).toMatchObject({ name: 'Tefa Creaciones', partial: true });
+  });
+
   it('still fails for a place the listing does not have', async () => {
     fetchMock.mockRejectedValue(timedOut());
     await expect(reads.loadPlace('otro-999')).rejects.toThrow('timeout');

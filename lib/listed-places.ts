@@ -1,6 +1,7 @@
 import 'server-only';
 import { storedPlaces, type Place, type PlaceDetail, type PlaceQuery } from './catalog';
 import { PLACE_LISTINGS } from './places';
+import { seenPlace } from './seen-places';
 
 /**
  * A place's row in the listing the sitemap reads every day, from the answers
@@ -36,6 +37,8 @@ async function buildIndex(): Promise<Map<string, PlaceQuery>> {
 function fromRow(row: Place): PlaceDetail {
   return {
     ...row,
+    // A row from a search is measured from someone's point, not from this page.
+    distanceMeters: null,
     partial: true,
     placeId: null,
     facebook: null,
@@ -52,13 +55,13 @@ function fromRow(row: Place): PlaceDetail {
   };
 }
 
-/** The place as the stored listing knows it, or null when it is not there. */
+/** The place as the stored listing knows it, or as a list read lately showed it (a place newer than the listing); null when neither has it. */
 export async function listedPlace(id: string): Promise<PlaceDetail | null> {
   if (!index || Date.now() - index.builtAt > HOUR) index = { builtAt: Date.now(), pageOf: buildIndex() };
   const query = (await index.pageOf).get(id);
-  if (!query) return null;
-  const row = (await storedPlaces(query))?.items.find((item) => item.id === id);
+  const row = query && (await storedPlaces(query))?.items.find((item) => item.id === id);
   // The listing was read again meanwhile and the place moved to another page: look it up afresh next time.
-  if (!row) index = null;
-  return row ? fromRow(row) : null;
+  if (query && !row) index = null;
+  const known = row ?? seenPlace(id);
+  return known ? fromRow(known) : null;
 }

@@ -5,6 +5,7 @@ import { REWRITE_AFTER_MS, sharedAnswerStore, storable } from './answer-store';
 import { BUILD_REQUESTS_PER_WORKER } from './build-load';
 import { http1Dispatcher, type Dispatcher } from './http1';
 import { limitConcurrency } from './limit';
+import { rememberPlaces } from './seen-places';
 import { within } from './within';
 
 /**
@@ -721,13 +722,21 @@ function placeParams(query: PlaceQuery): Params {
   };
 }
 
-export function searchPlaces(query: PlaceQuery): Promise<Page<Place>> {
-  return get('/v1/places', placeParams(query));
+/** Keeps the rows of a list that pages link to: each stands in for its place's own page when the catalog hangs (lib/listed-places.ts). */
+function remembered(page: Page<Place>): Page<Place> {
+  rememberPlaces(page.items);
+  return page;
+}
+
+export async function searchPlaces(query: PlaceQuery): Promise<Page<Place>> {
+  const page = await get<Page<Place>>('/v1/places', placeParams(query));
+  // The whole listing by name is the sitemap's: it is on disk, and its 15,000 rows would push out the ones that are not.
+  return query.sort === 'name' ? page : remembered(page);
 }
 
 /** Places within 1 km of a place, nearest first. The point is the place's own, so unlike a visitor's search the answer is stored. */
-export function placesAround({ lat, lng }: Pick<Place, 'lat' | 'lng'>, limit: number): Promise<Page<Place>> {
-  return get('/v1/places', placeParams({ lat, lng, radiusKm: 1, sort: 'distance', limit }), { publicPoint: true });
+export async function placesAround({ lat, lng }: Pick<Place, 'lat' | 'lng'>, limit: number): Promise<Page<Place>> {
+  return remembered(await get<Page<Place>>('/v1/places', placeParams({ lat, lng, radiusKm: 1, sort: 'distance', limit }), { publicPoint: true }));
 }
 
 /** The last good answer to a places search, read from disk without asking the catalog; null when there is none. */
