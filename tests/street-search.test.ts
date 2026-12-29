@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matchingPlaces, rowPlace, streetQuery, streetReadings, type StreetRow } from '@/lib/street-search';
+import { areaNamed, matchingPlaces, rowPlace, streetQuery, streetReadings, type StreetRow } from '@/lib/street-search';
 
 const CITIES = ['Montevideo', 'Salto', 'Las Piedras', 'Punta del Este', 'Rivera', 'Canelones', 'Maldonado', 'Florida', 'Artigas', 'Treinta y Tres'];
 
@@ -152,5 +152,55 @@ describe('matchingPlaces', () => {
       door('RIVERA', 2010, 'BUENOS AIRES', 'BUENOS AIRES', -34.6, -58.9),
     ];
     expect(matchingPlaces(rows, streetQuery('Rivera 2010'))).toEqual([]);
+  });
+});
+
+describe('areaNamed', () => {
+  const area = (name: string, city: string, kind = 'barrio') => ({ name, city, kind, lat: -34.8, lng: -56 });
+  const AREAS = [
+    area('Montevideo', 'montevideo', 'city'),
+    area('Centro', 'maldonado'),
+    area('Centro', 'montevideo'),
+    area('Pocitos', 'montevideo'),
+    area('Ciudad de la Costa', 'ciudad-de-la-costa', 'city'),
+    area('Solymar', 'ciudad-de-la-costa'),
+    area('Lomas de Solymar', 'ciudad-de-la-costa'),
+    area('Canelones', 'canelones', 'city'),
+    area('Maldonado', 'maldonado', 'city'),
+    area('Parque del Plata', 'costa-de-oro'),
+  ];
+  const named = (typed: string) => {
+    const found = areaNamed(typed, AREAS);
+    return found && `${found.name}/${found.city}`;
+  };
+
+  it('reads the barrio or town that closes the line, or follows a comma', () => {
+    expect(named('Manzana 15 solar 3 Solymar')).toBe('Solymar/ciudad-de-la-costa');
+    expect(named('Calle 22 esquina 19, Solymar')).toBe('Solymar/ciudad-de-la-costa');
+    expect(named('calle 9 y H, parque del plata, Uruguay')).toBe('Parque del Plata/costa-de-oro');
+  });
+
+  it('prefers the longer name, the barrio to its city, and the city written', () => {
+    expect(named('Calle 2 M 40 S 5 Lomas de Solymar')).toBe('Lomas de Solymar/ciudad-de-la-costa');
+    expect(named('Calle 22, Solymar, Ciudad de la Costa')).toBe('Solymar/ciudad-de-la-costa');
+    expect(named('Pasaje nuevo 12, Centro')).toBe('Centro/montevideo');
+    expect(named('Pasaje nuevo 12, Centro, Maldonado')).toBe('Centro/maldonado');
+  });
+
+  it('does not take the second street of a corner for a city', () => {
+    expect(named('Ejido y Canelones')).toBeNull();
+    expect(named('Yaguarón esquina Maldonado')).toBeNull();
+    expect(named('18 de Julio 2200, esquina Maldonado')).toBeNull();
+    expect(named('Manzana 4 entre Rivera y Canelones')).toBeNull();
+    expect(named('Soca y Artigas Canelones')).toBe('Canelones/canelones');
+    expect(named('Pasaje nuevo 12, Canelones')).toBe('Canelones/canelones');
+    expect(named('Manzana 4 solar 3 Canelones')).toBe('Canelones/canelones');
+  });
+
+  it('does not take a street for a city, nor a word inside another', () => {
+    expect(named('Canelones 1234')).toBeNull();
+    expect(named('Maldonado')).toBeNull();
+    expect(named('Calle inventada 123')).toBeNull();
+    expect(named('Pasaje 3, Microcentro')).toBeNull();
   });
 });

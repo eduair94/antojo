@@ -7,10 +7,11 @@ import { FOLLOWS_PATH } from './follow/ids';
  * the URL without it, session recording stops while it is in the URL, and
  * error reports drop it. The code of a sign-in link (`oobCode`) is treated the
  * same: /ingresar takes it out of the URL at once (lib/sign-in.ts), this is
- * the second lock.
+ * the second lock. So is the street typed in the address search (`direccion`,
+ * app/api/direcciones), which an error report would keep in its breadcrumbs.
  */
-/** `lat`/`lng` (and `oobCode`), also when a copied link HTML-escaped the separator (`&amp;lat=` parses as `amp;lat`). */
-const COORDINATE_NAME = /(^|;)(lat|lng|oobCode)$/;
+/** `lat`/`lng` (and `oobCode`, `direccion`), also when a copied link HTML-escaped the separator (`&amp;lat=` parses as `amp;lat`). */
+const COORDINATE_NAME = /(^|;)(lat|lng|oobCode|direccion)$/;
 
 function isCoordinate(name: string): boolean {
   return COORDINATE_NAME.test(name);

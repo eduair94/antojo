@@ -14,8 +14,8 @@ export async function register(): Promise<void> {
   Sentry.init({
     dsn: TRACKING.sentryDsn,
     environment: 'production',
-    // No user, cookies, headers or bodies; query strings without the delivery point or what signs somebody in or unsubscribes them.
-    dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [], urlQueryParams: { deny: ['lat', 'lng', 'oobCode', 'firma'] } },
+    // No user, cookies, headers or bodies; query strings without the delivery address or what signs somebody in or unsubscribes them.
+    dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [], urlQueryParams: { deny: ['lat', 'lng', 'direccion', 'oobCode', 'firma'] } },
     tracesSampleRate: 0.01,
     beforeSend: scrubEvent,
     beforeBreadcrumb: scrubBreadcrumb,

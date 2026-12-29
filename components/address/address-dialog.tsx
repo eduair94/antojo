@@ -27,15 +27,37 @@ interface Place {
 
 type Status = { kind: 'idle' } | { kind: 'busy'; text: string } | { kind: 'error'; text: string };
 
-async function lookup(query: string): Promise<Place[]> {
+/** The barrio or city a line names, when no street was found: where the map opens to mark it. */
+interface Near {
+  name: string;
+  lat: number;
+  lng: number;
+}
+
+class LookupError extends Error {
+  constructor(
+    message: string,
+    readonly near?: Near,
+  ) {
+    super(message);
+  }
+}
+
+async function lookup(query: string): Promise<{ places: Place[]; near?: Near }> {
   const response = await fetch(`/api/direcciones?${query}`);
-  const body = (await response.json().catch(() => ({}))) as { items?: Place[]; error?: string };
-  if (!response.ok) throw new Error(body.error ?? 'No pudimos buscar la dirección.');
-  return body.items ?? [];
+  const body = (await response.json().catch(() => ({}))) as { items?: Place[]; near?: Near; error?: string };
+  if (!response.ok || body.error) throw new LookupError(body.error ?? 'No pudimos buscar la dirección.', body.near);
+  return { places: body.items ?? [], near: body.near };
+}
+
+/** The place at a point; null when nobody knows its street or the service failed: the point is what searches use. */
+async function placeAtPoint({ lat, lng }: { lat: number; lng: number }): Promise<Place | null> {
+  const found = await lookup(new URLSearchParams({ lat: lat.toFixed(5), lng: lng.toFixed(5) }).toString()).catch(() => null);
+  return found?.places[0] ?? null;
 }
 
 /** How the visitor got the point of an address, for analytics. */
-type Method = 'search' | 'location';
+type Method = 'search' | 'location' | 'map';
 
 /** A computer without GPS answers with its provider's city: that far off, the visitor has to write the street. */
 const ROUGH_METERS = 1500;
@@ -140,7 +162,7 @@ export function AddressDialog({
             onFound={(place, method) => {
               const address: Address = { id: newAddressId(), label: freeLabel(book, place.line), ...place, updatedAt: Date.now() };
               save(address);
-              track({ name: 'address_add', params: { kind: addressKind(address.label), method, pinned: 0 } });
+              track({ name: 'address_add', params: { kind: addressKind(address.label), method, pinned: method === 'map' ? 1 : 0 } });
               closeForm();
               onChosen(address);
             }}
@@ -157,7 +179,7 @@ export function AddressDialog({
                       onClick={() => choose(address)}
                       aria-pressed={current}
                       className={cn(
-                        'flex min-h-14 flex-1 items-center gap-3 rounded-xl border px-3 py-2 text-left transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
+                        'flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-xl border px-3 py-2 text-left transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
                         current ? 'border-primary bg-primary/5' : 'border-border hover:bg-muted',
                       )}
                     >
@@ -227,10 +249,17 @@ function changedParts(before: Address, after: Address): 'name' | 'place' | 'both
   return name && place ? 'both' : name ? 'name' : place ? 'place' : 'none';
 }
 
+interface Missed {
+  reason: 'empty' | 'error' | 'other';
+  near?: Near;
+}
+
 /** Street search and the device's location, with what to say meanwhile: shared by adding and editing. */
 function usePlaceLookup(onLocated: (place: Place) => void) {
   const [results, setResults] = useState<Place[] | null>(null);
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
+  /** Why the street searched cannot be picked from a list, and the area it names: it is marked on a map instead. */
+  const [missed, setMissed] = useState<Missed | null>(null);
   // Only the last thing asked counts, and nothing once the form is gone: a permission granted late must not save an address.
   const turn = useRef(0);
   useEffect(
@@ -244,6 +273,7 @@ function usePlaceLookup(onLocated: (place: Place) => void) {
   function reset() {
     turn.current += 1;
     setResults(null);
+    setMissed(null);
     setStatus({ kind: 'idle' });
   }
 
@@ -255,14 +285,18 @@ function usePlaceLookup(onLocated: (place: Place) => void) {
       return;
     }
     setResults(null);
+    setMissed(null);
     setStatus({ kind: 'busy', text: 'Buscando la dirección…' });
     try {
-      const places = await lookup(new URLSearchParams({ q }).toString());
+      const { places, near } = await lookup(new URLSearchParams({ direccion: q }).toString());
       if (turn.current !== mine) return;
       setResults(places);
-      setStatus(places.length ? { kind: 'idle' } : { kind: 'error', text: 'No la encontramos. Probá con calle y número, una esquina o tu barrio.' });
+      if (places.length === 0) setMissed({ reason: 'empty', near });
+      setStatus(places.length ? { kind: 'idle' } : { kind: 'error', text: 'No la encontramos.' });
     } catch (error) {
-      if (turn.current === mine) setStatus({ kind: 'error', text: (error as Error).message });
+      if (turn.current !== mine) return;
+      setMissed({ reason: 'error', near: error instanceof LookupError ? error.near : undefined });
+      setStatus({ kind: 'error', text: (error as Error).message });
     }
   }
 
@@ -273,6 +307,7 @@ function usePlaceLookup(onLocated: (place: Place) => void) {
       return;
     }
     setResults(null);
+    setMissed(null);
     setStatus({ kind: 'busy', text: 'Buscando tu ubicación. Si te pregunta, tocá «Permitir».' });
     navigator.geolocation.getCurrentPosition(
       async ({ coords: { latitude: lat, longitude: lng, accuracy } }) => {
@@ -282,7 +317,7 @@ function usePlaceLookup(onLocated: (place: Place) => void) {
           return;
         }
         // The point is what counts: without a street name it is still where the visitor is.
-        const [found] = await lookup(new URLSearchParams({ lat: lat.toFixed(5), lng: lng.toFixed(5) }).toString()).catch(() => []);
+        const found = await placeAtPoint({ lat, lng });
         if (turn.current !== mine) return;
         setStatus({ kind: 'idle' });
         onLocated({ ...(found ?? { line: 'Mi ubicación' }), lat, lng });
@@ -294,7 +329,7 @@ function usePlaceLookup(onLocated: (place: Place) => void) {
     );
   }
 
-  return { results, setResults, status, setStatus, reset, busy: status.kind === 'busy', search, locate };
+  return { results, setResults, status, setStatus, missed, setMissed, reset, busy: status.kind === 'busy', search, locate };
 }
 
 function StatusLine({ status }: { status: Status }) {
@@ -330,13 +365,69 @@ function FoundPlaces({ places, onChoose }: { places: Place[]; onChoose: (place: 
   );
 }
 
+/** Where the map opens when the line names no barrio or city: the middle of Montevideo, far enough out to see it whole. */
+const MONTEVIDEO = { lat: -34.88, lng: -56.165, zoom: 11.5 };
+/** Close enough to read the street names of a barrio. */
+const AREA_ZOOM = 14.5;
+
+/**
+ * An address no search knows (a block and lot of the Costa, a new street) is
+ * marked on the map, as in Uber and the delivery apps, and keeps the words
+ * the visitor wrote: they are what the courier reads.
+ */
+function MarkOnMap({ line, missed, onMarked }: { line: string; missed: Missed; onMarked: (place: Place) => void }) {
+  const [point, setPoint] = useState<{ lat: number; lng: number } | null>(null);
+  const [saving, setSaving] = useState(false);
+  /** The map did not load (no WebGL, or it is blocked): the middle of the area named has to do. */
+  const [noMap, setNoMap] = useState(false);
+  const gone = useRef(false);
+  const start = missed.near ? { ...missed.near, zoom: AREA_ZOOM } : MONTEVIDEO;
+  const chosen = point ?? (noMap && missed.near ? { lat: missed.near.lat, lng: missed.near.lng } : null);
+  useEffect(() => {
+    gone.current = false;
+    track({ name: 'address_map', params: { reason: missed.reason } });
+    return () => {
+      gone.current = true;
+    };
+  }, [missed.reason]);
+
+  async function save() {
+    if (!chosen) return;
+    setSaving(true);
+    const found = point ? await placeAtPoint(point) : null;
+    // The visitor wrote something else or closed the form meanwhile.
+    if (gone.current) return;
+    onMarked({ line: line.trim(), area: found?.area ?? missed.near?.name, lat: Number(chosen.lat.toFixed(6)), lng: Number(chosen.lng.toFixed(6)) });
+  }
+
+  if (noMap && !missed.near) return <p className="text-sm">Tampoco pudimos cargar el mapa. Agregá tu barrio o ciudad al final y buscá de nuevo.</p>;
+
+  return (
+    <div className="space-y-3">
+      {noMap ? null : <p className="font-semibold">Tocá en el mapa dónde queda{missed.near ? ` (${missed.near.name})` : ''}:</p>}
+      <PinMap
+        point={start}
+        zoom={start.zoom}
+        onMove={setPoint}
+        onFail={() => setNoMap(true)}
+        failedText={`No pudimos cargar el mapa. Podés guardarla en el centro de ${missed.near?.name}.`}
+        className={cn('h-64', saving && 'pointer-events-none')}
+      />
+      <Button type="button" size="lg" className="w-full" onClick={() => void save()} disabled={!chosen || saving}>
+        {saving ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <Check aria-hidden="true" />}
+        {point ? 'Usar este punto' : chosen ? 'Guardar así' : 'Marcá el punto para seguir'}
+      </Button>
+    </div>
+  );
+}
+
 const SOURCES = <p className="text-xs text-muted-foreground">Direcciones: IDE Uruguay y OpenStreetMap.</p>;
 
 /** A new address in as few steps as it takes: "Usar mi ubicación" saves it; so does the tap on the street found. */
 function AddForm({ onFound, onCancel }: { onFound: (place: Place, method: Method) => void; onCancel?: () => void }) {
   const id = useId();
   const [query, setQuery] = useState('');
-  const { results, status, reset, busy, search, locate } = usePlaceLookup((place) => onFound(place, 'location'));
+  const { results, status, missed, setMissed, reset, busy, search, locate } = usePlaceLookup((place) => onFound(place, 'location'));
 
   return (
     <div className="space-y-4">
@@ -379,7 +470,18 @@ function AddForm({ onFound, onCancel }: { onFound: (place: Place, method: Method
       </form>
 
       <StatusLine status={status} />
-      {results && results.length > 0 ? <FoundPlaces places={results} onChoose={(place) => onFound(place, 'search')} /> : null}
+      {results && results.length > 0 ? (
+        <>
+          <FoundPlaces places={results} onChoose={(place) => onFound(place, 'search')} />
+          {missed ? null : (
+            <Button type="button" variant="ghost" onClick={() => setMissed({ reason: 'other', near: { ...results[0], name: results[0].area ?? results[0].line } })}>
+              <MapPin aria-hidden="true" />
+              No es ninguna: marcarla en el mapa
+            </Button>
+          )}
+        </>
+      ) : null}
+      {missed ? <MarkOnMap line={query} missed={missed} onMarked={(place) => onFound(place, 'map')} /> : null}
       {onCancel ? (
         <Button type="button" variant="ghost" onClick={onCancel}>
           Volver
@@ -425,17 +527,13 @@ function EditForm({ initial, onCancel, onSaved }: { initial: Address; onCancel: 
     latest.current = moved;
     setPlace(moved);
     setPinned(true);
-    try {
-      const [found] = await lookup(new URLSearchParams({ lat: moved.lat.toFixed(5), lng: moved.lng.toFixed(5) }).toString());
-      // A later drop wins: only apply the answer if the pin is still where it was asked about.
-      if (latest.current !== moved) return;
-      const next = { ...moved, ...lineAfterMove(moved, found ?? null) };
-      latest.current = next;
-      setPlace(next);
-      setQuery(next.line);
-    } catch {
-      // The name of the street is a nicety: the point is what searches use.
-    }
+    const found = await placeAtPoint(moved);
+    // A later drop wins: only apply the answer if the pin is still where it was asked about.
+    if (latest.current !== moved) return;
+    const next = { ...moved, ...lineAfterMove(moved, found) };
+    latest.current = next;
+    setPlace(next);
+    setQuery(next.line);
   }, []);
 
   function submit() {

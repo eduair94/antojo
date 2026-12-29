@@ -7,8 +7,8 @@ if (TRACKING_ENABLED) {
   Sentry.init({
     dsn: TRACKING.sentryDsn,
     environment: 'production',
-    // No user, cookies, headers or bodies; query strings without the delivery point or a sign-in code.
-    dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [], urlQueryParams: { deny: ['lat', 'lng', 'oobCode'] } },
+    // No user, cookies, headers or bodies; query strings without the delivery address or a sign-in code.
+    dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [], urlQueryParams: { deny: ['lat', 'lng', 'direccion', 'oobCode'] } },
     tracesSampleRate: 0.02,
     beforeSend: scrubEvent,
     beforeBreadcrumb: scrubBreadcrumb,

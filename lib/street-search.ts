@@ -10,6 +10,7 @@
  * flores 3200" only Carmelo, and a corner or "apto 302" found nothing.
  */
 import { inUruguay } from './addresses';
+import type { Zone } from './catalog';
 import type { Place } from './geocode';
 import { normalize } from './text';
 
@@ -219,6 +220,46 @@ export function matchingPlaces(rows: readonly StreetRow[], query: StreetQuery): 
     places.push(place);
   }
   return places.slice(0, MAX_PLACES);
+}
+
+/** A zone as far as finding it in a line goes. */
+export type NamedArea = Pick<Zone, 'name' | 'kind' | 'city' | 'lat' | 'lng'>;
+
+/** What comes right before the name of a street, not of an area: "esquina Rivera", "entre Soca y Artigas", "Av. Italia". */
+const OF_A_STREET = / (?:y|e|esq\.?|esquina|casi|entre|calle|ruta|av\.?|avda\.?|avenida|bv\.?|bvar\.?|bulevar|camino|cno\.?|general|gral\.?)$/;
+
+/**
+ * The barrio, town or city a line names, for an address no service knows
+ * ("Manzana 15 solar 3 Solymar"): the map to mark it on opens there. Barrios
+ * and cities are also streets ("Canelones 1234"), so only what follows a comma
+ * counts, or what closes a line that says something before it. A barrio wins
+ * over its city, the longer name ("Lomas de Solymar") over the shorter, and
+ * Montevideo's over another city's of the same name. "Ejido y Canelones" is a
+ * corner of Montevideo: a city that closes the line counts only after a whole
+ * address (closingCity), and no name does right after a word of a street.
+ */
+export function areaNamed<T extends NamedArea>(typed: string, areas: readonly T[]): T | null {
+  const [first, ...rest] = typed.replace(/,\s*uruguay\s*$/iu, '').split(',');
+  const follows = (part: string, name: string, closing: boolean) => {
+    const line = ` ${normalize(part)} `;
+    const at = line.lastIndexOf(` ${name} `);
+    return at >= 0 && (!closing || (at > 0 && at + name.length + 2 === line.length)) && !OF_A_STREET.test(line.slice(0, at));
+  };
+  const names = (area: NamedArea) => {
+    const name = normalize(area.name);
+    if (rest.length > 0) return rest.some((part) => follows(part, name, false));
+    return follows(first, name, true) && (area.kind !== 'city' || closingCity(first.trim(), [area.name]) !== null);
+  };
+  const named = areas.filter(names);
+  const cities = new Set(named.filter((area) => area.kind === 'city').map((area) => area.city));
+  const fit = (area: NamedArea) => [area.kind === 'city' ? 0 : 1, area.name.length, cities.has(area.city) ? 1 : 0, area.city === normalize(DEFAULT_CITY) ? 1 : 0];
+  return (
+    named.sort((a, b) => {
+      const [left, right] = [fit(a), fit(b)];
+      const at = left.findIndex((value, index) => value !== right[index]);
+      return at < 0 ? 0 : right[at] - left[at];
+    })[0] ?? null
+  );
 }
 
 /** True when the place is in the city written, or in Montevideo when none was. */

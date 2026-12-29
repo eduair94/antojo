@@ -21,4 +21,8 @@ describe('scrubBreadcrumb', () => {
     const crumb = scrubBreadcrumb({ category: 'navigation', data: { from: '/', to: '/buscar?lat=1&lng=2&q=sushi', url: '/api/x?lat=1' } });
     expect(crumb.data).toEqual({ from: '/', to: '/buscar?q=sushi', url: '/api/x' });
   });
+
+  it('drops the street typed in the address search', () => {
+    expect(scrubBreadcrumb({ category: 'fetch', data: { url: '/api/direcciones?direccion=Rivera+2010' } }).data).toEqual({ url: '/api/direcciones' });
+  });
 });

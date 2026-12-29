@@ -27,7 +27,9 @@ export type AnalyticsEvent =
   | { name: 'map_filter'; params: { filters: string } }
   | { name: 'map_select'; params: { source: 'app' | 'carta' | 'lugar'; from: 'map' | 'list' } }
   | { name: 'locate'; params: { result: 'granted' | 'denied' | 'unsupported' } }
-  | { name: 'address_add'; params: { kind: AddressKind; method: 'search' | 'location'; pinned: 0 | 1 } }
+  | { name: 'address_add'; params: { kind: AddressKind; method: 'search' | 'location' | 'map'; pinned: 0 | 1 } }
+  /** The map to mark a new address on opened: the search found none, did not answer, or found others. Never what was typed. */
+  | { name: 'address_map'; params: { reason: 'empty' | 'error' | 'other' } }
   | { name: 'address_select'; params: { kind: AddressKind } }
   /** What an edit changed; `pinned` = the visitor moved the pin on the map. Never the address itself. */
   | { name: 'address_edit'; params: { kind: AddressKind; changed: 'name' | 'place' | 'both' | 'none'; pinned: 0 | 1 } }
