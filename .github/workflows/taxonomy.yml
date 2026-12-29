@@ -28,6 +28,8 @@ concurrency:
 
 jobs:
   refresh:
+    # Always works on main's data, and only main's spend is counted for the monthly cap.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
@@ -68,6 +70,7 @@ jobs:
       # What each paid answer cost (scripts/taxonomy/spend.ts): Gemini's monthly cap is measured on it. An artifact, because a cache
       # nobody reads for a week is deleted and this runs weekly. Only this repository's main counts: a fork's run can upload one too.
       - name: Spend of earlier runs
+        id: spend
         if: steps.secrets.outputs.ready == 'true'
         run: |
           ours='.artifacts | map(select((.expired | not) and .workflow_run.head_branch == "main" and .workflow_run.head_repository_id == .workflow_run.repository_id)) | max_by(.created_at) | .id // empty'
@@ -75,6 +78,7 @@ jobs:
           if id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=ai-spend&per_page=100" --jq "$ours") &&
             { [ -z "$id" ] || { gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/ai-spend.zip" && unzip -o "$RUNNER_TEMP/ai-spend.zip" -d .cache/taxonomy; }; }; then
             echo "Spend ledger: ${id:-none yet}"
+            echo "known=true" >> "$GITHUB_OUTPUT"
           else
             echo "::warning::The spend of earlier runs could not be read: Gemini stays closed in this one."
             echo "GEMINI_MONTHLY_CAP_USD=0" >> "$GITHUB_ENV"
@@ -115,8 +119,9 @@ jobs:
         with:
           path: .cache/taxonomy/answers.jsonl
           key: taxonomy-answers-${{ github.run_id }}-${{ github.run_attempt }}-photos
+      # Not when the earlier spend was not read: this run's file alone would take the place of the month's.
       - name: Keep the spend
-        if: always() && steps.secrets.outputs.ready == 'true'
+        if: always() && steps.spend.outputs.known == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: ai-spend

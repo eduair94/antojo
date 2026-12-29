@@ -58,7 +58,7 @@ beforeAll(async () => {
       if (request.url === '/gone.jpg') return response.writeHead(404).end();
       if (request.method === 'GET') return response.end(JSON.stringify({ data: [], has_more: false }));
       const isGemini = request.url!.includes(':generateContent');
-      const header = request.headers[isGemini ? 'x-goog-api-key' : 'x-api-key'];
+      const header = isGemini ? request.headers['x-goog-api-key'] : (request.headers['x-api-key'] ?? request.headers.authorization?.replace(/^Bearer\s+/i, ''));
       (isGemini ? toGemini : toClaude).push({ url: request.url!, key: header as string | undefined, body: JSON.parse(raw) });
       const reply = isGemini ? (gemini.length > 1 ? gemini.shift()! : gemini[0]) : header === 'sub' ? subscription : claude;
       // The SDK would insist for seconds on a 429 or a 5xx.
@@ -249,6 +249,7 @@ describe("the owner's subscription goes first", () => {
     subscription = claudeSays('{"n":', 'max_tokens');
     const ask = await load(withSubscription);
     expect((await ask(request())).answer).toEqual({ n: 7 });
+    expect(toClaude.map(({ key }) => key)).toEqual(['sub', 'k1', 'k2']);
   });
 
   it.each([
@@ -337,10 +338,18 @@ describe('what Gemini answers', () => {
     gemini = [{ status: 400, body: { error: { message: 'bad schema' } } }];
     await expect(client().ask('haiku', request())).rejects.toThrow('bad schema');
     expect(toGemini).toHaveLength(3);
-    // It may have been billed: asking again could pay for it twice.
-    const slow = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new DOMException('too slow', 'TimeoutError'));
-    await expect(client().ask('haiku', request())).rejects.toThrow('too slow');
-    expect(slow).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['times out', () => Promise.reject(new DOMException('too slow', 'TimeoutError'))],
+    ['is cut off halfway', () => Promise.resolve(new Response('{"candidates":[', { status: 200 }))],
+  ])('an answer that %s may be billed: it is not asked twice and counts as the longest it could be', async (_name, reply) => {
+    const ask = await load({ CLAUDE_CREDIT_KEYS: '' });
+    const asked = vi.spyOn(globalThis, 'fetch').mockImplementation(reply);
+    await expect(ask(request())).rejects.toThrow('Gemini:');
+    expect(asked).toHaveBeenCalledTimes(1);
+    // 100 tokens asked for + 1,024 of room to think, at USD 2.5 per million.
+    expect(spend()).toMatchObject([{ k: 'gemini', usd: 0.00281 }]);
   });
 
   it('a key Google rejects is not tried again', async () => {

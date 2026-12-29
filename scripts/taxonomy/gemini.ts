@@ -2,7 +2,8 @@
  * Gemini in Claude's place, for the requests no Claude key can answer
  * (claude.ts decides when). Paid by the token on this app's own Google key,
  * so the spend of the month and of the run is checked before every call and
- * written after it. Requests already in the air can pass a cap by cents.
+ * written after it. Requests already in
+ * the air can pass a cap by a little (half a dollar at the very worst).
  */
 import type Anthropic from '@anthropic-ai/sdk';
 import type { AutoParseableOutputFormat } from '@anthropic-ai/sdk/lib/parser';
@@ -99,11 +100,12 @@ export class GeminiFallback {
     for (const { role, content } of request.messages) {
       contents.push({ role: role === 'assistant' ? 'model' : 'user', parts: await toParts(content) });
     }
-    const response = await this.send(model.id, {
+    const maxOutputTokens = request.max_tokens + THINKING_ROOM;
+    const response = await this.send(model, maxOutputTokens, {
       ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
       contents,
       generationConfig: {
-        maxOutputTokens: request.max_tokens + THINKING_ROOM,
+        maxOutputTokens,
         thinkingConfig: { thinkingLevel: model.thinkingLevel },
         // 280 tokens a picture, close to what Claude reads of these 384 px thumbnails; the default is 1120.
         mediaResolution: 'MEDIA_RESOLUTION_LOW',
@@ -119,17 +121,19 @@ export class GeminiFallback {
     return { answer: request.output_config.format.parse(answerText(response)), model: model.id, input, output, usd };
   }
 
-  private async send(model: string, body: unknown): Promise<GeminiResponse> {
+  private async send(model: GeminiModel, maxOutputTokens: number, body: unknown): Promise<GeminiResponse> {
     const waits = this.options.retryMs ?? RETRY_MS;
     for (let attempt = 0; ; attempt++) {
       let failure: string;
+      let answering = false;
       try {
-        const response = await fetch(`${this.options.baseUrl || 'https://generativelanguage.googleapis.com'}/v1beta/models/${model}:generateContent`, {
+        const response = await fetch(`${this.options.baseUrl || 'https://generativelanguage.googleapis.com'}/v1beta/models/${model.id}:generateContent`, {
           method: 'POST',
           headers: { 'content-type': 'application/json', 'x-goog-api-key': this.options.apiKey! },
           body: JSON.stringify(body),
           signal: AbortSignal.timeout(TIMEOUT_MS),
         });
+        answering = response.ok;
         if (response.ok) return (await response.json()) as GeminiResponse;
         const text = await response.text();
         failure = `HTTP ${response.status} ${text.slice(0, 200)}`;
@@ -138,8 +142,11 @@ export class GeminiFallback {
         if (response.status !== 408 && response.status !== 429 && response.status < 500) attempt = waits.length;
       } catch (error) {
         failure = (error as Error).message;
-        // Our own time limit: Google may be answering, and billing, so it is not asked twice.
-        if ((error as Error).name === 'TimeoutError') attempt = waits.length;
+        // Cut off halfway, or our own time limit: Google may bill an answer nobody saw. It is not asked twice, and counts as the longest answer it could be.
+        if (answering || (error as Error).name === 'TimeoutError') {
+          this.options.ledger.record('gemini', model.id, (maxOutputTokens * model.output) / 1e6);
+          attempt = waits.length;
+        }
       }
       if (attempt >= waits.length) throw new Error(`Gemini: ${failure}`);
       await new Promise((resolve) => setTimeout(resolve, waits[attempt] * (0.5 + Math.random())));

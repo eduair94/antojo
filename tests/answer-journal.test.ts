@@ -79,7 +79,9 @@ describe('paid work is never lost', () => {
     expect(steps[restore]).toContain('GEMINI_MONTHLY_CAP_USD=0');
     const keep = at('name: ai-spend');
     expect(keep).toBeGreaterThan(at('npm run taxonomy:photos'));
-    expect(steps[keep]).toContain('always()');
+    // Kept whatever happens, except when the earlier spend was not read: it would erase the month.
+    expect(steps[keep]).toContain("always() && steps.spend.outputs.known == 'true'");
+    expect(steps[restore]).toContain('id: spend');
     expect(steps[keep]).toContain('.cache/taxonomy/ai-spend.jsonl');
   });
 });

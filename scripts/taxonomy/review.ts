@@ -127,6 +127,7 @@ async function reviewBatch(batch: Item[], reviews: Reviews, sellers: number): Pr
         cuisine: answer.cuisine as Classification['cuisine'],
         rarity: clamp(answer.rarity),
         ...(drinks && answer.drinkType ? { drinkType: answer.drinkType as DrinkTypeSlug } : {}),
+        ...(response.fallback ? { by: response.fallback } : {}),
       };
     }
     for (const outlier of answer.outliers) {
