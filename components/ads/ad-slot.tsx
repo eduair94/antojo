@@ -1,9 +1,10 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SITE, TRACKING_ENABLED } from '@/lib/site';
 import { cn } from '@/lib/utils';
+import { whenWide } from '@/lib/when-wide';
 
 declare global {
   interface Window {
@@ -31,7 +32,26 @@ export function AdSlot({ kind, className }: { kind: AdKind; className?: string }
   return <AdUnit key={pathname} kind={kind} className={className} />;
 }
 
+/**
+ * The `<ins>` exists only once its box has a width: in a box 0 px wide AdSense throws ("No slot size for
+ * availableWidth=0"), and `push({})` fills the first empty `<ins>` of the page, not a given one, so one left
+ * waiting would also take the turn of the next.
+ */
 function AdUnit({ kind, className }: { kind: AdKind; className?: string }) {
+  const box = useRef<HTMLElement>(null);
+  const [wide, setWide] = useState(false);
+
+  useEffect(() => (box.current ? whenWide(box.current, () => setWide(true)) : undefined), []);
+
+  return (
+    <aside ref={box} aria-label="Publicidad" className={cn('ad-slot my-10', kind === 'display' && 'min-h-[17rem]', className)}>
+      <p className="mb-1 text-center text-xs text-muted-foreground">Publicidad</p>
+      {wide && <AdIns kind={kind} />}
+    </aside>
+  );
+}
+
+function AdIns({ kind }: { kind: AdKind }) {
   const unit = useRef<HTMLModElement>(null);
 
   useEffect(() => {
@@ -43,10 +63,5 @@ function AdUnit({ kind, className }: { kind: AdKind; className?: string }) {
     }
   }, []);
 
-  return (
-    <aside aria-label="Publicidad" className={cn('ad-slot my-10', kind === 'display' && 'min-h-[17rem]', className)}>
-      <p className="mb-1 text-center text-xs text-muted-foreground">Publicidad</p>
-      <ins ref={unit} className="adsbygoogle block" data-ad-client={SITE.adsenseClient} data-ad-slot={SITE.adSlots[kind]} {...FORMAT[kind]} />
-    </aside>
-  );
+  return <ins ref={unit} className="adsbygoogle block" data-ad-client={SITE.adsenseClient} data-ad-slot={SITE.adSlots[kind]} {...FORMAT[kind]} />;
 }
