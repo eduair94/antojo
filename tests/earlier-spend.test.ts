@@ -16,7 +16,7 @@ interface Artifact {
   name: string;
   expired: boolean;
   created_at: string;
-  workflow_run: { head_branch: string; head_repository_id: number; repository_id: number };
+  workflow_run: { id: number; head_branch: string; head_repository_id: number; repository_id: number };
 }
 
 /** GitHub's side: the artifacts, each with its ledger. Kept in files that a stand-in for `gh` serves. */
@@ -53,13 +53,13 @@ afterEach(() => rmSync(github, { recursive: true, force: true }));
 
 function upload(name: string, ledger: string, workflow_run: Partial<Artifact['workflow_run']> = {}) {
   const id = artifacts.length + 1;
-  const run = { head_branch: 'main', head_repository_id: 1, repository_id: 1, ...workflow_run };
+  const run = { id: 100 + id, head_branch: 'main', head_repository_id: 1, repository_id: 1, ...workflow_run };
   artifacts.push({ id, name, expired: false, created_at: new Date(id * 60_000).toISOString(), workflow_run: run });
   writeFileSync(join(github, `${id}.jsonl`), ledger);
 }
 
 /** The steps before "Dishes" on a new machine. `reserved` is what the workflow uploads before Gemini opens. */
-function start(run: string) {
+function start(run: string, attempt = 1) {
   const machine = mkdtempSync(join(github, 'machine-'));
   writeFileSync(join(github, 'artifacts.json'), JSON.stringify(artifacts));
   const env = {
@@ -67,6 +67,7 @@ function start(run: string) {
     FAKE_GITHUB: github,
     GITHUB_REPOSITORY: 'o/r',
     GITHUB_RUN_ID: run,
+    GITHUB_RUN_ATTEMPT: String(attempt),
     GITHUB_OUTPUT: 'output',
     RUNNER_TEMP: '.',
     GEMINI_RUN_CAP_USD: String(RUN_CAP),
@@ -88,7 +89,7 @@ function start(run: string) {
   return {
     status,
     log: stdout + stderr,
-    open: read('output') === 'reserve=true\n',
+    open: read('output') === 'known=true\n' && attempt === 1,
     reserved: () => read('ai-spend.jsonl')!,
     ledger: new SpendLedger(path, Date.now, run),
     figures: () => readFileSync(path, 'utf8'),
@@ -136,10 +137,28 @@ describe.skipIf(!usable && !process.env.CI)('the spend carried from one weekly r
     expect(start('2').ledger.spent('gemini').month).toBe(0);
   }, 60_000);
 
-  it('a second attempt of a run that left no figures stays closed, and leaves the reservation alone', () => {
+  it('"Re-run all jobs" hides what the first attempt left: Gemini stays closed and its whole cap is counted, once', () => {
     upload('ai-spend-reserved', start('1').reserved());
-    const again = start('1');
-    expect([again.status, again.open]).toEqual([0, false]);
+    for (const attempt of [2, 3]) {
+      artifacts = [];
+      const again = start('1', attempt);
+      expect([again.status, again.open], again.log).toEqual([0, false]);
+      // What it uploads at the start already has it, and so has what it uploads at the end.
+      expect(again.reserved()).toBe(again.figures());
+      upload('ai-spend-reserved', again.reserved(), { id: 1 });
+      expect(start('2').ledger.spent('gemini')).toEqual({ month: RUN_CAP, run: 0 });
+    }
+  }, 60_000);
+
+  it('"Re-run failed jobs" keeps them: the figures of the first attempt count, whether it finished or not', () => {
+    const first = start('1');
+    upload('ai-spend-reserved', first.reserved(), { id: 1 });
+    expect(start('1', 2).ledger.spent('gemini').month).toBe(RUN_CAP);
+    // One that spent nothing has no row of its own to be known by.
+    upload('ai-spend', first.figures(), { id: 1 });
+    const again = start('1', 2);
+    expect(again.open).toBe(false);
+    expect(again.ledger.spent('gemini').month).toBe(0);
   }, 60_000);
 
   it('fails, with nothing to reserve, when GitHub does not answer', () => {

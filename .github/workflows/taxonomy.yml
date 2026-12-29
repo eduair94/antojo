@@ -70,7 +70,8 @@ jobs:
           key: taxonomy-answers-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: taxonomy-answers-
       # What each paid answer cost: Gemini's monthly cap is measured on it. An artifact, because a cache nobody reads for a week is
-      # deleted and this runs weekly. Gemini opens only once this run's cap is reserved on GitHub (earlier-spend.sh says why).
+      # deleted and this runs weekly. Gemini opens only once this run's cap is reserved on GitHub,
+      # and only in a run's first attempt (earlier-spend.sh says why).
       - name: Spend of earlier runs
         id: spend
         if: steps.secrets.outputs.ready == 'true'
@@ -80,7 +81,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - name: Reserve the spend of this run
         id: reserve
-        if: steps.spend.outputs.reserve == 'true'
+        if: steps.spend.outputs.known == 'true'
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
@@ -95,7 +96,7 @@ jobs:
         timeout-minutes: 45
         run: npm run taxonomy:dishes
         env:
-          GEMINI_MONTHLY_CAP_USD: ${{ steps.reserve.outcome == 'success' && '10' || '0' }}
+          GEMINI_MONTHLY_CAP_USD: ${{ steps.reserve.outcome == 'success' && github.run_attempt == 1 && '10' || '0' }}
       - name: Keep the answers
         if: always() && steps.secrets.outputs.ready == 'true'
         uses: actions/cache/save@v4
@@ -120,7 +121,7 @@ jobs:
           done
         env:
           PHOTOS: ${{ inputs.photos || '12000' }}
-          GEMINI_MONTHLY_CAP_USD: ${{ steps.reserve.outcome == 'success' && '10' || '0' }}
+          GEMINI_MONTHLY_CAP_USD: ${{ steps.reserve.outcome == 'success' && github.run_attempt == 1 && '10' || '0' }}
       - name: Keep the answers of the photos
         if: always() && steps.secrets.outputs.ready == 'true'
         uses: actions/cache/save@v4
@@ -134,7 +135,7 @@ jobs:
           bash scripts/taxonomy/commit.sh "chore(taxonomy): new photos looked at"
       # Takes the place of the reservation. After the last commit: a failed upload must not stop one.
       - name: Keep the spend
-        if: always() && steps.reserve.outcome == 'success'
+        if: always() && steps.spend.outputs.known == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: ai-spend

@@ -89,9 +89,9 @@ describe('paid work is never lost', () => {
     const [spend, reserve, dishes, photos, , keep] = order.map((index) => steps[index]);
     expect(spend).toContain('id: spend');
     expect(reserve).toContain('id: reserve');
-    expect(reserve).toContain("if: steps.spend.outputs.reserve == 'true'");
-    for (const step of [dishes, photos]) expect(step).toContain("GEMINI_MONTHLY_CAP_USD: ${{ steps.reserve.outcome == 'success' && '10' || '0' }}");
-    expect(keep).toContain("if: always() && steps.reserve.outcome == 'success'");
+    expect(reserve).toContain("if: steps.spend.outputs.known == 'true'");
+    for (const step of [dishes, photos]) expect(step).toContain("GEMINI_MONTHLY_CAP_USD: ${{ steps.reserve.outcome == 'success' && github.run_attempt == 1 && '10' || '0' }}");
+    expect(keep).toContain("if: always() && steps.spend.outputs.known == 'true'");
     expect(keep).toContain('path: .cache/taxonomy/ai-spend.jsonl');
   });
 });
