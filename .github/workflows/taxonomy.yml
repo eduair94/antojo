@@ -37,6 +37,8 @@ jobs:
       CLAUDE_CREDIT_KEYS: ${{ secrets.CLAUDE_CREDIT_KEYS }}
       CLAUDE_CLI_API_KEY: ${{ secrets.CLAUDE_CLI_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      # What a run may spend at Gemini, and what is reserved for it.
+      GEMINI_RUN_CAP_USD: '2.5'
     steps:
       - name: Check secrets
         id: secrets
@@ -67,28 +69,33 @@ jobs:
           path: .cache/taxonomy/answers.jsonl
           key: taxonomy-answers-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: taxonomy-answers-
-      # What each paid answer cost (scripts/taxonomy/spend.ts): Gemini's monthly cap is measured on it. An artifact, because a cache
-      # nobody reads for a week is deleted and this runs weekly. Only this repository's main counts: a fork's run can upload one too.
+      # What each paid answer cost: Gemini's monthly cap is measured on it. An artifact, because a cache nobody reads for a week is
+      # deleted and this runs weekly. Gemini opens only once this run's cap is reserved on GitHub (earlier-spend.sh says why).
       - name: Spend of earlier runs
         id: spend
         if: steps.secrets.outputs.ready == 'true'
-        run: |
-          ours='.artifacts | map(select((.expired | not) and .workflow_run.head_branch == "main" and .workflow_run.head_repository_id == .workflow_run.repository_id)) | max_by(.created_at) | .id // empty'
-          mkdir -p .cache/taxonomy
-          if id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=ai-spend&per_page=100" --jq "$ours") &&
-            { [ -z "$id" ] || { gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/ai-spend.zip" && unzip -o "$RUNNER_TEMP/ai-spend.zip" -d .cache/taxonomy; }; }; then
-            echo "Spend ledger: ${id:-none yet}"
-            echo "known=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::warning::The spend of earlier runs could not be read: Gemini stays closed in this one."
-            echo "GEMINI_MONTHLY_CAP_USD=0" >> "$GITHUB_ENV"
-          fi
+        continue-on-error: true
+        run: bash scripts/taxonomy/earlier-spend.sh
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: Reserve the spend of this run
+        id: reserve
+        if: steps.spend.outputs.reserve == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-spend-reserved
+          path: ${{ runner.temp }}/ai-spend.jsonl
+          if-no-files-found: error
+          # A second attempt of the same run.
+          overwrite: true
+          retention-days: 90
       - name: Dishes
         if: steps.secrets.outputs.ready == 'true'
         timeout-minutes: 45
         run: npm run taxonomy:dishes
+        env:
+          GEMINI_MONTHLY_CAP_USD: ${{ steps.reserve.outcome == 'success' && '10' || '0' }}
       - name: Keep the answers
         if: always() && steps.secrets.outputs.ready == 'true'
         uses: actions/cache/save@v4
@@ -113,30 +120,30 @@ jobs:
           done
         env:
           PHOTOS: ${{ inputs.photos || '12000' }}
+          GEMINI_MONTHLY_CAP_USD: ${{ steps.reserve.outcome == 'success' && '10' || '0' }}
       - name: Keep the answers of the photos
         if: always() && steps.secrets.outputs.ready == 'true'
         uses: actions/cache/save@v4
         with:
           path: .cache/taxonomy/answers.jsonl
           key: taxonomy-answers-${{ github.run_id }}-${{ github.run_attempt }}-photos
-      # Not when the earlier spend was not read: this run's file alone would take the place of the month's.
+      - name: Save the photos of an unfinished slice
+        id: rest
+        if: steps.secrets.outputs.ready == 'true'
+        run: >-
+          bash scripts/taxonomy/commit.sh "chore(taxonomy): new photos looked at"
+      # Takes the place of the reservation. After the last commit: a failed upload must not stop one.
       - name: Keep the spend
-        if: always() && steps.spend.outputs.known == 'true'
+        if: always() && steps.reserve.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: ai-spend
           path: .cache/taxonomy/ai-spend.jsonl
           # upload-artifact skips dot folders unless told otherwise.
           include-hidden-files: true
-          if-no-files-found: ignore
-          # A second attempt of the same run.
+          if-no-files-found: error
           overwrite: true
           retention-days: 90
-      - name: Save the photos of an unfinished slice
-        id: rest
-        if: steps.secrets.outputs.ready == 'true'
-        run: >-
-          bash scripts/taxonomy/commit.sh "chore(taxonomy): new photos looked at"
       - name: Deploy
         if: "!cancelled() && (steps.dishes.outputs.pushed == 'true' || steps.photos.outputs.pushed == 'true' || steps.rest.outputs.pushed == 'true')"
         run: gh workflow run ci.yml --ref main

@@ -1,11 +1,10 @@
-import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, expect, it } from 'vitest';
+import { runScript } from './fixtures/run-script';
 
 /** A stand-in for the Claude API that counts what it is asked, i.e. what would be paid. */
 let server: Server;
@@ -61,18 +60,13 @@ afterAll(() => {
 
 function run(cwd: string) {
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  const child = spawn(
-    process.execPath,
-    ['--import', pathToFileURL(join(process.cwd(), 'node_modules/tsx/dist/loader.mjs')).href, join(process.cwd(), 'tests/fixtures/ask-ten.ts')],
-    {
-      cwd,
-      env: { ...process.env, CLAUDE_CLI_API_KEY: '', CLAUDE_CREDIT_KEYS: 'test=not-a-key', ANTHROPIC_BASE_URL: url, GEMINI_API_KEY: 'not-a-key', GEMINI_BASE_URL: url },
-    },
-  );
-  let output = '';
-  child.stdout.on('data', (chunk) => (output += chunk));
-  child.stderr.on('data', (chunk) => (output += chunk));
-  return { child, ended: new Promise<string>((resolve) => child.on('close', () => resolve(output))) };
+  return runScript('tests/fixtures/ask-ten.ts', cwd, {
+    CLAUDE_CLI_API_KEY: '',
+    CLAUDE_CREDIT_KEYS: 'test=not-a-key',
+    ANTHROPIC_BASE_URL: url,
+    GEMINI_API_KEY: 'not-a-key',
+    GEMINI_BASE_URL: url,
+  });
 }
 
 it.each([
@@ -93,7 +87,7 @@ it.each([
 
     asked = [];
     onQuestion = null;
-    const output = await run(cwd).ended;
+    const { output } = await run(cwd).ended;
     expect(asked).toEqual([6, 7, 8, 9]);
     expect(output).toContain('answers 0,1,2,3,4,5,6,7,8,9');
     expect(output).toContain('6 answers from an earlier run, not paid again');

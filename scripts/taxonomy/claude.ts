@@ -26,6 +26,7 @@ const PRICES: Readonly<Record<ClaudeTier, { input: number; output: number }>> = 
 };
 
 interface PooledKey {
+  /** For the logs, which are public in GitHub Actions: a credit key goes by its place in the list, never by its account's name. */
   label: string;
   client: Anthropic;
 }
@@ -52,8 +53,8 @@ function pool(): PooledKey[] {
         .map((entry) => entry.trim())
         .filter(Boolean)
         .map((entry, index) => {
-          const [label, key] = entry.includes('=') ? [entry.slice(0, entry.indexOf('=')), entry.slice(entry.indexOf('=') + 1)] : [`key${index}`, entry];
-          return { label, client: new Anthropic({ apiKey: key, maxRetries: 4 }) };
+          const key = entry.slice(entry.indexOf('=') + 1);
+          return { label: `credit key ${index + 1}`, client: new Anthropic({ apiKey: key, maxRetries: 4 }) };
         }),
     );
   } else if (process.env.ANTHROPIC_API_KEY) {
@@ -204,7 +205,7 @@ async function withClaude<T extends { usage: Anthropic.Usage; model: string }>(
       return { message, input, output, usd };
     } catch (error) {
       if (keyIsDead(error)) {
-        if (!dead.has(key.label)) console.warn(`[claude] key "${key.label}" unusable (${(error as Error).message.slice(0, 80)}), skipping it`);
+        if (!dead.has(key.label)) console.warn(`[claude] ${key.label} unusable (${(error as Error).message.slice(0, 80)}), skipping it`);
         dead.add(key.label);
       } else if (claudeIsAway(error)) {
         away = error as Error;

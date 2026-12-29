@@ -70,18 +70,28 @@ describe('paid work is never lost', () => {
     expect(steps.findIndex((step) => step.includes('actions/cache/restore'))).toBeLessThan(steps.findIndex((step) => step.includes('taxonomy:dishes')));
   });
 
-  it('the weekly workflow carries the spend from run to run, and closes Gemini when it cannot read it', () => {
-    const steps = read('.github/workflows/taxonomy.yml').split(/\n {6}- /);
-    const at = (text: string) => steps.findIndex((step) => step.includes(text));
-    const restore = at('name=ai-spend&');
-    expect(restore).toBeGreaterThan(0);
-    expect(restore).toBeLessThan(at('npm run taxonomy:dishes'));
-    expect(steps[restore]).toContain('GEMINI_MONTHLY_CAP_USD=0');
-    const keep = at('name: ai-spend');
-    expect(keep).toBeGreaterThan(at('npm run taxonomy:photos'));
-    // Kept whatever happens, except when the earlier spend was not read: it would erase the month.
-    expect(steps[keep]).toContain("always() && steps.spend.outputs.known == 'true'");
-    expect(steps[restore]).toContain('id: spend');
-    expect(steps[keep]).toContain('.cache/taxonomy/ai-spend.jsonl');
+  it('the weekly workflow opens Gemini only once its spend is reserved, and keeps the real figures after the last commit', () => {
+    const steps = read('.github/workflows/taxonomy.yml').split(/\n {6}(?:# .*\n {6})*- /);
+    const at = (text: string) => {
+      const found = steps.flatMap((step, index) => (step.includes(text) ? [index] : []));
+      expect(found, text).toHaveLength(1);
+      return found[0];
+    };
+    const order = [
+      at('earlier-spend.sh'),
+      at('name: ai-spend-reserved\n'),
+      at('npm run taxonomy:dishes'),
+      at('npm run taxonomy:photos'),
+      at('name: Save the photos of an unfinished slice'),
+      at('name: ai-spend\n'),
+    ];
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    const [spend, reserve, dishes, photos, , keep] = order.map((index) => steps[index]);
+    expect(spend).toContain('id: spend');
+    expect(reserve).toContain('id: reserve');
+    expect(reserve).toContain("if: steps.spend.outputs.reserve == 'true'");
+    for (const step of [dishes, photos]) expect(step).toContain("GEMINI_MONTHLY_CAP_USD: ${{ steps.reserve.outcome == 'success' && '10' || '0' }}");
+    expect(keep).toContain("if: always() && steps.reserve.outcome == 'success'");
+    expect(keep).toContain('path: .cache/taxonomy/ai-spend.jsonl');
   });
 });
