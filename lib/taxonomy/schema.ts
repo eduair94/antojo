@@ -137,6 +137,8 @@ export interface Classification {
   category: CategorySlug;
   cuisine: CuisineSlug;
   rarity: Rarity;
+  /** The model that said so when it was not Claude (scripts/taxonomy/gemini.ts). */
+  by?: string;
 }
 
 /** One canonical dish of the index built from the classified catalog. */

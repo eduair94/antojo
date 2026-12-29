@@ -37,6 +37,14 @@ describe('AnswerJournal', () => {
     expect(new AnswerJournal(path, () => 22 * DAY).get('a')).toBeUndefined();
   });
 
+  it('remembers which model answered', () => {
+    const first = new AnswerJournal(path);
+    first.add('a', 1, 'gemini-x');
+    first.add('b', 2);
+    const next = new AnswerJournal(path);
+    expect([next.model('a'), next.model('b'), next.model('c')]).toEqual(['gemini-x', undefined, undefined]);
+  });
+
   it('takes a changed prompt or input as another question', () => {
     const request = { tier: 'haiku', request: { system: 'x', messages: ['milanesa'] } };
     expect(AnswerJournal.key(request)).toBe(AnswerJournal.key(structuredClone(request)));
@@ -60,5 +68,18 @@ describe('paid work is never lost', () => {
     expect(saves).toHaveLength(2);
     for (const step of saves) expect(step).toContain('always()');
     expect(steps.findIndex((step) => step.includes('actions/cache/restore'))).toBeLessThan(steps.findIndex((step) => step.includes('taxonomy:dishes')));
+  });
+
+  it('the weekly workflow carries the spend from run to run, and closes Gemini when it cannot read it', () => {
+    const steps = read('.github/workflows/taxonomy.yml').split(/\n {6}- /);
+    const at = (text: string) => steps.findIndex((step) => step.includes(text));
+    const restore = at('name=ai-spend&');
+    expect(restore).toBeGreaterThan(0);
+    expect(restore).toBeLessThan(at('npm run taxonomy:dishes'));
+    expect(steps[restore]).toContain('GEMINI_MONTHLY_CAP_USD=0');
+    const keep = at('name: ai-spend');
+    expect(keep).toBeGreaterThan(at('npm run taxonomy:photos'));
+    expect(steps[keep]).toContain('always()');
+    expect(steps[keep]).toContain('.cache/taxonomy/ai-spend.jsonl');
   });
 });

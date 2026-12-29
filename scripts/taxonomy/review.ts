@@ -137,6 +137,7 @@ async function reviewBatch(batch: Item[], reviews: Reviews, sellers: number): Pr
         category: outlier.category as Classification['category'],
         cuisine: outlier.cuisine as Classification['cuisine'],
         rarity: clamp(outlier.rarity),
+        ...(response.fallback ? { by: response.fallback } : {}),
       };
     }
     for (const line of item.lines) reviews.checked.push(line.key);

@@ -5,8 +5,8 @@ name: Taxonomy refresh
 # new product photos, up to a limit per run, and commit those too. Each part is
 # saved as soon as it ends (on 2026-12-22 a run stopped at its time limit with
 # 61,634 photos to look at, and lost the dishes with them). Then CI deploys. Needs the repository secrets CATALOG_API_KEY and
-# CLAUDE_CREDIT_KEYS (`label=key,...`) or CLAUDE_CLI_API_KEY; without them the job skips.
-# Credit keys go first, then the owner's Claude subscription (scripts/taxonomy/claude.ts).
+# one of these, asked in this order (scripts/taxonomy/claude.ts): CLAUDE_CLI_API_KEY (the owner's Claude subscription),
+# CLAUDE_CREDIT_KEYS (`label=key,...`) and GEMINI_API_KEY (up to USD 2.5 per run and 10 per month); without them the job skips.
 
 on:
   schedule:
@@ -34,11 +34,12 @@ jobs:
       CATALOG_API_KEY: ${{ secrets.CATALOG_API_KEY }}
       CLAUDE_CREDIT_KEYS: ${{ secrets.CLAUDE_CREDIT_KEYS }}
       CLAUDE_CLI_API_KEY: ${{ secrets.CLAUDE_CLI_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
       - name: Check secrets
         id: secrets
         run: |
-          if [ -z "$CATALOG_API_KEY" ] || [ -z "$CLAUDE_CREDIT_KEYS$CLAUDE_CLI_API_KEY" ]; then
+          if [ -z "$CATALOG_API_KEY" ] || [ -z "$CLAUDE_CREDIT_KEYS$CLAUDE_CLI_API_KEY$GEMINI_API_KEY" ]; then
             echo "Secrets missing: skipping the refresh." >> "$GITHUB_STEP_SUMMARY"
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
@@ -64,6 +65,22 @@ jobs:
           path: .cache/taxonomy/answers.jsonl
           key: taxonomy-answers-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: taxonomy-answers-
+      # What each paid answer cost (scripts/taxonomy/spend.ts): Gemini's monthly cap is measured on it. An artifact, because a cache
+      # nobody reads for a week is deleted and this runs weekly. Only this repository's main counts: a fork's run can upload one too.
+      - name: Spend of earlier runs
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          ours='.artifacts | map(select((.expired | not) and .workflow_run.head_branch == "main" and .workflow_run.head_repository_id == .workflow_run.repository_id)) | max_by(.created_at) | .id // empty'
+          mkdir -p .cache/taxonomy
+          if id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=ai-spend&per_page=100" --jq "$ours") &&
+            { [ -z "$id" ] || { gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/ai-spend.zip" && unzip -o "$RUNNER_TEMP/ai-spend.zip" -d .cache/taxonomy; }; }; then
+            echo "Spend ledger: ${id:-none yet}"
+          else
+            echo "::warning::The spend of earlier runs could not be read: Gemini stays closed in this one."
+            echo "GEMINI_MONTHLY_CAP_USD=0" >> "$GITHUB_ENV"
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Dishes
         if: steps.secrets.outputs.ready == 'true'
         timeout-minutes: 45
@@ -98,6 +115,18 @@ jobs:
         with:
           path: .cache/taxonomy/answers.jsonl
           key: taxonomy-answers-${{ github.run_id }}-${{ github.run_attempt }}-photos
+      - name: Keep the spend
+        if: always() && steps.secrets.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-spend
+          path: .cache/taxonomy/ai-spend.jsonl
+          # upload-artifact skips dot folders unless told otherwise.
+          include-hidden-files: true
+          if-no-files-found: ignore
+          # A second attempt of the same run.
+          overwrite: true
+          retention-days: 90
       - name: Save the photos of an unfinished slice
         id: rest
         if: steps.secrets.outputs.ready == 'true'

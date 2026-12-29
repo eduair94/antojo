@@ -9,6 +9,8 @@ interface Entry {
   key: string;
   at: number;
   answer: unknown;
+  /** Who answered; entries from before 2026-12-23 have none and are Claude's. */
+  model?: string;
 }
 
 /**
@@ -25,7 +27,7 @@ export class AnswerJournal {
     private readonly now: () => number = Date.now,
   ) {}
 
-  /** Same model, prompt, schema and input = same key; a changed prompt is a new question. */
+  /** Same tier, prompt, schema and input = same key; a changed prompt is a new question. */
   static key(request: unknown): string {
     return createHash('sha256').update(JSON.stringify(request)).digest('hex').slice(0, 32);
   }
@@ -34,8 +36,13 @@ export class AnswerJournal {
     return this.load().get(key)?.answer;
   }
 
-  add(key: string, answer: unknown): void {
-    const entry: Entry = { key, at: this.now(), answer };
+  /** The model that gave a kept answer: the same question may have gone to Claude or to Gemini. */
+  model(key: string): string | undefined {
+    return this.load().get(key)?.model;
+  }
+
+  add(key: string, answer: unknown, model?: string): void {
+    const entry: Entry = { key, at: this.now(), answer, model };
     this.load().set(key, entry);
     // Synchronous on purpose: once this returns, the answer survives whatever comes next.
     appendFileSync(this.path, JSON.stringify(entry) + '\n');

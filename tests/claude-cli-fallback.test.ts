@@ -27,6 +27,10 @@ let listedModels: string[];
 
 const NO_CREDIT: Reply = { status: 400, body: { type: 'error', error: { type: 'x', message: 'Your credit balance is too low to access the Anthropic API.' } } };
 const claudeError = (status: number, message: string): Reply => ({ status, body: { type: 'error', error: { type: 'x', message } } });
+const GEMINI_SAYS: Reply = {
+  status: 200,
+  body: { candidates: [{ content: { parts: [{ text: '{"n":9}' }] }, finishReason: 'STOP' }], usageMetadata: { promptTokenCount: 1000, candidatesTokenCount: 100 } },
+};
 const claudeSays = (text: string, stopReason = 'end_turn'): Reply => ({
   status: 200,
   body: {
@@ -49,7 +53,7 @@ beforeAll(async () => {
       if (request.method === 'GET') {
         return response.end(JSON.stringify({ data: listedModels.map((id) => ({ id })), has_more: false }));
       }
-      const key = (request.headers['x-api-key'] ?? request.headers.authorization?.replace(/^Bearer\s+/i, '')) as string | undefined;
+      const key = (request.headers['x-api-key'] ?? request.headers['x-goog-api-key'] ?? request.headers.authorization?.replace(/^Bearer\s+/i, '')) as string | undefined;
       asked.push({ key, url: request.url!, body: JSON.parse(raw) });
       const reply = replies[key ?? ''] ?? NO_CREDIT;
       // Do not make the credit-key SDK wait through its own retries in these routing tests.
@@ -85,6 +89,8 @@ async function load(env: Record<string, string> = {}) {
     ANTHROPIC_BASE_URL: base,
     CLAUDE_CLI_API_KEY: 'subscription',
     CLAUDE_CLI_API_BASE_URL: base,
+    GEMINI_API_KEY: '',
+    GEMINI_BASE_URL: base,
     ...env,
   };
   for (const [name, value] of Object.entries(values)) vi.stubEnv(name, value);
@@ -105,14 +111,14 @@ describe('Claude provider routing', () => {
   it('the subscription answers first and no credit is spent', async () => {
     replies.one = claudeSays('{"n":1}');
     const ask = await load({ GEMINI_API_KEY: 'later-provider', OPENAI_API_KEY: 'later-provider' });
-    expect(await ask(request())).toEqual({ answer: { n: 7 }, input: 1000, output: 100 });
+    expect(await ask(request())).toEqual({ answer: { n: 7 }, input: 1000, output: 100, usd: 0 });
     expect(keysAsked()).toEqual(['subscription']);
   });
 
   it('an answer is journaled and not requested again', async () => {
     const ask = await load();
     await ask(request());
-    expect(await ask(request())).toEqual({ answer: { n: 7 }, input: 0, output: 0 });
+    expect(await ask(request())).toEqual({ answer: { n: 7 }, input: 0, output: 0, usd: 0 });
     expect(keysAsked()).toEqual(['subscription']);
   });
 
@@ -142,15 +148,21 @@ describe('Claude provider routing', () => {
     ['server failure', claudeError(500, 'down')],
     ['truncated answer', claudeSays('{"n":', 'max_tokens')],
     ['empty answer', claudeSays('')],
-  ])('after a subscription %s a credit key answers, and with none the normal failure path runs', async (_name, reply) => {
+  ])('after a subscription %s a credit key answers, with none Gemini does, and without its key the normal failure path runs', async (_name, reply) => {
     replies.subscription = reply;
     replies.two = claudeSays('{"n":2}');
     const ask = await load({ GEMINI_API_KEY: 'later-provider', OPENAI_API_KEY: 'later-provider' });
     expect((await ask(request())).answer).toEqual({ n: 2 });
     expect(keysAsked()).toEqual(['subscription', 'one', 'two']);
 
+    asked = [];
     replies.two = NO_CREDIT;
-    await expect(ask({ ...request(), system: 'other rules' })).rejects.toThrow(/No Claude key|Claude did not answer/);
+    replies['later-provider'] = GEMINI_SAYS;
+    expect((await ask({ ...request(), system: 'third rules' })).answer).toEqual({ n: 9 });
+    expect(keysAsked().at(-1)).toBe('later-provider');
+
+    const alone = await load();
+    await expect(alone({ ...request(), system: 'other rules' })).rejects.toThrow(/No Claude key|Claude did not answer/);
   });
 
   it('waits when the gateway asks to slow down, instead of spending credits', async () => {

@@ -63,6 +63,7 @@ No inventes lo que no se ve. Respondé un item por foto, con el mismo número i.
 interface Usage {
   input: number;
   output: number;
+  usd: number;
   requests: number;
 }
 
@@ -89,6 +90,7 @@ async function lookBatch(batch: PhotoTask[], usage: Usage): Promise<Map<string, 
   });
   usage.input += response.input;
   usage.output += response.output;
+  usage.usd += response.usd;
   usage.requests++;
   const result = new Map<string, PhotoInsight>();
   for (const item of response.answer?.items ?? []) {
@@ -103,6 +105,7 @@ async function lookBatch(batch: PhotoTask[], usage: Usage): Promise<Map<string, 
       portion: item.portion,
       pieces: item.pieces !== null && item.pieces > 0 && item.pieces < 200 ? item.pieces : null,
       ingredients: [...new Set(item.ingredients.map((name) => name.trim().toLowerCase()).filter(Boolean))].slice(0, 6),
+      ...(response.fallback ? { by: response.fallback } : {}),
     });
   }
   return result;
@@ -165,7 +168,7 @@ async function main() {
   const batches: PhotoTask[][] = [];
   for (let start = 0; start < todo.length; start += BATCH) batches.push(todo.slice(start, start + BATCH));
 
-  const usage: Usage = { input: 0, output: 0, requests: 0 };
+  const usage: Usage = { input: 0, output: 0, usd: 0, requests: 0 };
   const started = Date.now();
   let done = 0;
   let missing = 0;
@@ -198,11 +201,9 @@ async function main() {
   });
   await save(photos);
   const seconds = (Date.now() - started) / 1000;
-  // Haiku 5.5 list prices: USD 0.10 per million input tokens, 0.50 per million output tokens.
-  const cost = (usage.input * 0.1 + usage.output * 0.5) / 1e6;
   console.log(
     `done in ${seconds.toFixed(0)} s: ${todo.length - missing} photos, ${missing} left; ${usage.requests} requests, ` +
-      `${usage.input} input + ${usage.output} output tokens = USD ${cost.toFixed(4)} (${((cost / Math.max(1, todo.length - missing)) * 1000).toFixed(3)} per 1000 photos)`,
+      `${usage.input} input + ${usage.output} output tokens = USD ${usage.usd.toFixed(4)} (${((usage.usd / Math.max(1, todo.length - missing)) * 1000).toFixed(3)} per 1000 photos)`,
   );
 }
 
