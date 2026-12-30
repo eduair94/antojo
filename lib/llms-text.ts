@@ -193,7 +193,7 @@ function developers(): string {
 
 - ${link('Desarrolladores', '/desarrolladores')}: API, servidor MCP y Agent Skill, en español.
 - Servidor MCP (HTTP transmitible, sin clave): ${MCP_URL}. Herramientas: ${MCP_TOOLS.map((tool) => tool.name).join(', ')}. Está en el registro oficial de MCP como \`${MCP_REGISTRY_NAME}\` y en [Glama](${GLAMA_URL}).
-- [API REST](${API_URL}/docs) y [OpenAPI 3.1](${OPENAPI_URL}): sin clave hasta ${LIMITS.keyless} pedidos por minuto por IP; con X-API-Key, ${LIMITS.keyed}.
+- [API REST](${API_URL}/docs) y [OpenAPI 3.1](${OPENAPI_URL}): sin clave hasta ${LIMITS.keyless} pedidos por minuto por IP; con X-API-Key, ${LIMITS.keyed}. Sin clave, el historial de precios es el de los últimos 30 días.
 - Agent Skill: \`npx skills add ${REPO_SLUG}\`, en Claude Code \`/plugin marketplace add ${REPO_SLUG}\`, o [el zip](${SKILL_ZIP}).`;
 }
 

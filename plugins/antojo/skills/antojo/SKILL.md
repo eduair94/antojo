@@ -57,9 +57,9 @@ Search tips:
 
 ## API key and limits
 
-No key is needed: 30 requests per minute per IP address. With a key in the
-`ANTOJO_API_KEY` environment variable the limit is 120 per minute. Never ask the user
-to paste a key into the chat, and never print or save it. A wrong key gets 401: unset
+No key is needed: 30 requests per minute per IP address, and price history of the
+last 30 days. With a key in the `ANTOJO_API_KEY` environment variable the limit is
+120 per minute and the history is complete. Never ask the user to paste a key into the chat, and never print or save it. A wrong key gets 401: unset
 the variable to use the keyless tier. On 429 the script waits once if the server says
 how long; after that, wait instead of looping, and keep batches small (prefer one
 `stats` call over many `search` pages).
