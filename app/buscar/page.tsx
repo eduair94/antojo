@@ -37,20 +37,22 @@ import {
   parseSearch,
   QUICK_MAX_PRICES,
   searchesByKind,
-  searchFields,
+  searchBoxFields,
   searchHref,
   UNITS,
   type Params,
 } from '@/lib/search';
 import { kindSample } from '@/lib/line-order';
-import { matchesLineFilters, matchesPostFilters } from '@/lib/search-lines';
+import { lineSearches, matchesDishFilters, matchesLineFilters, matchesPostFilters } from '@/lib/search-lines';
 import { directoryHref } from '@/lib/places';
 import { mayNamePlace, namedLinks, nothingFound, placesNamed, searchCity } from '@/lib/search-named';
 import { dishPath } from '@/lib/dish-path';
 import { commonDishNames, findDishes, menuSpellings, nearDishes, spellingSuggestion } from '@/lib/taxonomy';
+import { statesDiets } from '@/lib/taxonomy/diets';
 import { CATEGORIES, CATEGORY_SLUGS, CUISINES, NON_DISH_CATEGORIES, type Rarity } from '@/lib/taxonomy/schema';
 import { unpricedRows } from '@/lib/unpriced';
 import { AdSlot } from '@/components/ads/ad-slot';
+import { DIET_PAGES, dietPath, dietWords } from '@/lib/diet-pages';
 import { pageMetadata } from '@/lib/seo';
 
 const PAGE_SIZE = 20;
@@ -71,7 +73,7 @@ const NAMED_PLACES = 4;
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Params> }): Promise<Metadata> {
   const { q, said } = parseSearch(await searchParams);
-  const typed = q ?? said;
+  const typed = said ?? q;
   // A shared search about a dish shows that dish.
   const [dish] = q ? findDishes({ q }, 1) : [];
   return pageMetadata({
@@ -89,7 +91,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const state = parseSearch(params);
   const [place, zoneGroups] = await Promise.all([placeFromParams(params), zoneOptions()]);
   const sort = effectiveSort(state, place.hasPoint);
-  const postFilter = hasPostFilters(state);
+  const spellings = state.q ? menuSpellings(state.q) : [];
+  const { searches, match } = lineSearches(state, spellings);
+  const [firstSearch, ...otherSearches] = searches;
+  // A diet is looked for in the menus' own words and every filter is checked before the lines are paged.
+  const byDiet = state.dieta.length > 0;
+  const postFilter = !byDiet && hasPostFilters(state);
   const byKind = searchesByKind(state);
   const page = postFilter ? 1 : state.pagina;
   const units = state.unidades ? UNITS[state.unidades] : undefined;
@@ -104,7 +111,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         categories: state.cat,
         cuisines: state.cocina,
         minRarity: state.rareza ? (Number(state.rareza) as Rarity) : undefined,
-        diet: state.dieta,
+        diets: state.dieta,
         minVendors: 1,
       },
       400,
@@ -113,15 +120,16 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       .slice(0, state.q ? 8 : 96),
   );
 
-  // Dine-in menus read from the places' own sites. Only the price range applies:
-  // the other filters describe delivery rows (offers, photos, units, contacts).
-  // No source says these places deliver, so "Con delivery" leaves them out.
-  const spellings = state.q ? menuSpellings(state.q) : [];
+  // Dine-in menus read from the places' own sites. The price range and what the
+  // dish is (type, cuisine, rarity, diet) apply; the other filters describe
+  // delivery rows (offers, photos, units, contacts). No source says these
+  // places deliver, so "Con delivery" leaves them out.
   const placeSearch =
-    state.q && !state.entrega
+    firstSearch && !state.entrega
       ? searchOwnMenus(
-          { q: state.q, ...place.location, minPrice: state.min, maxPrice: state.max, sort: place.hasPoint ? 'distance' : 'price_asc', limit: PLACE_PRODUCTS },
-          spellings,
+          { q: firstSearch, match, ...place.location, minPrice: state.min, maxPrice: state.max, sort: place.hasPoint ? 'distance' : 'price_asc', limit: PLACE_PRODUCTS },
+          otherSearches,
+          hasDishFilters(state) ? ({ product }) => statesDiets(product, state.dieta) && matchesDishFilters(product.name, state) : undefined,
         )
       : null;
   // Who makes it without saying what it costs: only when no filter asks for something nobody knows of them.
@@ -142,21 +150,30 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     withImage: state.foto || undefined,
     sort,
   };
+  // Drink rows only when the visitor asks for something (words or a kind of drink): the newest-lines feed stays food.
+  const drinks = Boolean(state.q || state.bebida.length);
+  // Of what kind of dish a line is, only the index knows: more lines of each place are read to find those.
+  const narrowed = Boolean(state.cat.length || state.bebida.length || state.cocina.length || state.rareza);
   // A type of food or drink with no words: the lines of its most sold dishes (from each chosen type).
   // Otherwise the same search with or without words; without, it lists every menu line, newest first by default.
-  const result = byKind
-    ? await kindLines(kindSample(dishes, [...state.cat, ...state.bebida], KIND_DISHES), lineFilters, 2)
-    : state.q
-      ? await searchSpellings({ ...lineFilters, q: state.q, match: 'name', perVendor: 2, page, limit: postFilter ? FILTER_POOL : PAGE_SIZE }, spellings)
-      : await attempt(() => searchProducts({ ...lineFilters, match: 'name', perVendor: 2, page, limit: postFilter ? FILTER_POOL : PAGE_SIZE }));
+  const result = byDiet
+    ? await searchSpellings({ ...lineFilters, q: firstSearch, match, perVendor: 2, page, limit: PAGE_SIZE }, otherSearches, {
+        keep: (hit) => matchesPostFilters(hit, state) && onlyPriced([hit], { drinks }).length > 0,
+        readPerVendor: narrowed ? 20 : 5,
+        pages: state.q || narrowed ? undefined : 1,
+      })
+    : byKind
+      ? await kindLines(kindSample(dishes, [...state.cat, ...state.bebida], KIND_DISHES), lineFilters, 2)
+      : state.q
+        ? await searchSpellings({ ...lineFilters, q: state.q, match: 'name', perVendor: 2, page, limit: postFilter ? FILTER_POOL : PAGE_SIZE }, spellings)
+        : await attempt(() => searchProducts({ ...lineFilters, match: 'name', perVendor: 2, page, limit: postFilter ? FILTER_POOL : PAGE_SIZE }));
   const { items: placeHits, complete: ownMenusComplete } = (await placeSearch) ?? { items: [], complete: false };
-  // Drink rows only when the visitor asks for something (words or a kind of drink): the newest-lines feed stays food.
   const own = await menus;
   const kept = !result.ok
     ? []
     : byKind
       ? result.value.items.filter((hit) => matchesLineFilters(hit, state)).slice(0, KIND_LINES)
-      : onlyPriced(result.value.items, { drinks: Boolean(state.q || state.bebida.length) }).filter((hit) => matchesPostFilters(hit, state));
+      : onlyPriced(result.value.items, { drinks }).filter((hit) => matchesPostFilters(hit, state));
   // Both prices of a row whose place also publishes its own menu (lib/own-price.ts), by row key.
   const ownPrices: OwnPriceByRow = {};
   for (const { product, vendor } of kept) {
@@ -202,7 +219,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   // The quick pills already show (and toggle) these; the chips list the rest.
   const chips = filters.filter(
     (filter) =>
-      !['oferta', 'foto', 'directo', 'entrega', 'rareza'].includes(filter.key) &&
+      !['oferta', 'foto', 'directo', 'entrega', 'rareza', 'dieta'].includes(filter.key) &&
       !(filter.key === 'lat' && state.envio) &&
       !(filter.key === 'max' && (QUICK_MAX_PRICES as readonly number[]).includes(state.max ?? -1)),
   );
@@ -225,15 +242,17 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         id="resultados"
         title={state.q ? 'En las cartas' : sort === 'newest' ? 'Lo último en las cartas' : 'En las cartas'}
         lede={
-          byKind
-            ? `Hasta dos por local en ${place.label}, de los platos que más locales venden entre los que cumplen estos filtros.`
-            : postFilter
-              ? `De los primeros ${FILTER_POOL} resultados, los que cumplen estos filtros.`
-              : state.q
-                ? undefined
-                : sort === 'newest'
-                  ? `Hasta dos por local en ${place.label}, de las cartas que leímos más recientemente.`
-                  : `Hasta dos por local en ${place.label}.`
+          byDiet
+            ? `Hasta dos por local en ${place.label}, de las cartas que lo dicen. No lo deducimos de los ingredientes: ${state.dieta.includes('sin-tacc') ? 'si tenés celiaquía, confirmá con el local cómo lo preparan' : 'ante la duda, preguntá al pedir'}.`
+            : byKind
+              ? `Hasta dos por local en ${place.label}, de los platos que más locales venden entre los que cumplen estos filtros.`
+              : postFilter
+                ? `De los primeros ${FILTER_POOL} resultados, los que cumplen estos filtros.`
+                : state.q
+                  ? undefined
+                  : sort === 'newest'
+                    ? `Hasta dos por local en ${place.label}, de las cartas que leímos más recientemente.`
+                    : `Hasta dos por local en ${place.label}.`
         }
         action={hits.length > 0 ? <ViewToggle context="search" /> : undefined}
       />
@@ -281,8 +300,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     </section>
   );
   // What the visitor typed, also when it was read as a filter; a cuisine chosen in the filters names the page too.
-  const typed = state.q ?? state.said;
-  const heading = typed ?? (state.cocina.length === 1 ? `Cocina ${CUISINES[state.cocina[0]].toLowerCase()}` : 'Explorar platos');
+  const typed = state.said ?? state.q;
+  const heading =
+    typed ?? (state.cocina.length === 1 ? `Cocina ${CUISINES[state.cocina[0]].toLowerCase()}` : state.dieta.length > 0 ? `Opciones ${dietWords(state.dieta)}` : 'Explorar platos');
   const title = `${heading[0].toUpperCase()}${heading.slice(1)}`;
 
   return (
@@ -297,13 +317,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         {typed && result.ok ? <TrackView event={{ name: 'search_results', params: { search_term: typed.slice(0, 80), results: found, suggestion: offered } }} /> : null}
         <header className="mb-6 space-y-4">
           <h1 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">{title}</h1>
-          <SearchBox
-            size="lg"
-            defaultValue={typed}
-            autoFocus={!typed}
-            deliverToAddress={false}
-            hidden={searchFields(state, { q: undefined, ...(state.said ? { cocina: undefined, dieta: undefined } : {}) })}
-          />
+          <SearchBox size="lg" defaultValue={typed} autoFocus={!typed} deliverToAddress={false} hidden={searchBoxFields(state)} />
           {state.q ? (
             <p>
               <Link href={`/mapa?${new URLSearchParams({ q: state.q })}`} className="inline-flex h-10 items-center gap-1.5 text-sm font-medium underline underline-offset-2">
@@ -335,6 +349,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             )}
             <AppliedFilters filters={chips} />
           </div>
+          {byDiet && !state.q ? (
+            <ChipList label="Lugares por dieta" items={state.dieta.map((diet) => ({ href: dietPath(diet), label: `Lugares con ${DIET_PAGES[diet].options}` }))} />
+          ) : null}
           {state.q && stats && stats.products > 0 && !postFilter ? (
             <p className="tabular text-muted-foreground" role="status">
               {count(stats.vendors)} {stats.vendors === 1 ? 'lugar' : 'lugares'} · desde {price(stats.min)} · mediana {price(stats.median)}
@@ -432,14 +449,14 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
         {state.q && !linesFirst ? cartas : null}
 
-        {state.q && page === 1 && placeHits.length > 0 ? (
+        {(state.q || byDiet) && page === 1 && placeHits.length > 0 ? (
           <section aria-labelledby="locales" className="mt-10">
             <SectionHeading
               id="locales"
               title="En la carta de otros locales"
               lede="Restaurantes que no están en PedidosYa, con la carta de su propio sitio. Son precios para comer ahí; no sabemos si hacen envíos."
             />
-            <PlaceProductList hits={placeHits} caption={`${state.q} en cartas de restaurantes`} />
+            <PlaceProductList hits={placeHits} caption={`${heading} en cartas de restaurantes`} />
           </section>
         ) : null}
 

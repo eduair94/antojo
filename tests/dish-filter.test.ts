@@ -52,7 +52,7 @@ describe('parseExplorer / explorerQuery', () => {
       cat: [],
       rareza: undefined,
       pedir: undefined,
-      dieta: undefined,
+      dieta: [],
       max: 600,
       foto: true,
       orden: 'precio',
@@ -71,7 +71,7 @@ describe('filterDishes', () => {
   it('applies every filter and the fallback order', () => {
     expect(filterDishes(LIST, f({ foto: false }), 'lugares').map((d) => d.slug)).toEqual(['ramen', 'bao', 'ceviche']);
     expect(filterDishes(LIST, f({ foto: false, rareza: '3' }), 'lugares').map((d) => d.slug)).toEqual(['ceviche']);
-    expect(filterDishes(LIST, f({ foto: false, dieta: 'vegano' }), 'lugares').map((d) => d.slug)).toEqual(['ramen']);
+    expect(filterDishes(LIST, f({ foto: false, dieta: ['vegano'] }), 'lugares').map((d) => d.slug)).toEqual(['ramen']);
     expect(filterDishes(LIST, f({ foto: true }), 'lugares').map((d) => d.slug)).toEqual(['ceviche']);
   });
 

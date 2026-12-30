@@ -2,6 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as catalog from '@/lib/catalog';
 import { CatalogUnavailable } from '@/lib/keep-last-good';
 import sitemap from '@/app/sitemap';
+import type { DietPlace } from '@/lib/diet-places';
+import { dietPlaceLists } from '@/lib/diet-reads';
+
+vi.mock('@/lib/diet-reads', () => ({ dietPlaceLists: vi.fn() }));
+const diets = (vegano: DietPlace[]) => vi.mocked(dietPlaceLists).mockResolvedValue({ ok: true, value: { vegano, vegetariano: [], 'sin-tacc': [] } });
 
 vi.mock('@/lib/catalog', async (original) => ({
   ...(await original<typeof catalog>()),
@@ -23,6 +28,7 @@ describe('sitemap', () => {
   beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     mocked.cities.mockResolvedValue({ items: [] });
+    diets([]);
     mocked.placeFacets.mockResolvedValue({ cities: [] } as unknown as catalog.PlaceFacets);
     places(listing([{ id: '12298617630734394155', name: 'Panificadora de Vila' } as catalog.Place]));
     mocked.vendorsWithMenu.mockResolvedValue(listing([branch('482482')]));
@@ -45,6 +51,14 @@ describe('sitemap', () => {
   it('lists a kind of place in a city once it has enough places', async () => {
     places(listing(Array.from({ length: 5 }, (_, id) => ({ id: `${id + 1}`, name: 'Bar', city: 'salto', kind: 'bar' }) as catalog.Place)));
     expect(await paths()).toContain('/restaurantes/salto/bares');
+  });
+
+  it('lists the places of each diet, and a city once it has enough of them', async () => {
+    const inCities = (salto: number) => [...Array<string>(salto).fill('salto'), 'melo'].map((city) => ({ city }) as DietPlace);
+    diets(inCities(5));
+    expect((await paths()).filter((path) => /^\/(sin-gluten|vegetariano|vegano)/.test(path))).toEqual(['/vegano', '/vegano/salto', '/vegetariano', '/sin-gluten']);
+    diets(inCities(4));
+    expect(await paths()).not.toContain('/vegano/salto');
   });
 
   it('lists a cuisine in a city once it has enough restaurants', async () => {

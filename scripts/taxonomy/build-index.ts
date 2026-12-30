@@ -5,7 +5,7 @@
  *   npx tsx scripts/taxonomy/build-index.ts
  */
 import { writeFile } from 'node:fs/promises';
-import { statedDiets } from '../../lib/taxonomy/diets';
+import { menuWords, statedDiets } from '../../lib/taxonomy/diets';
 import { drinkTypeOfEntry } from '../../lib/taxonomy/drinks';
 import {
   UNINDEXED_CATEGORIES,
@@ -177,7 +177,7 @@ export function buildIndex(
     const name = mode(group.labels.map((label) => label.dish!));
     const dietVotes = new Map<string, number>();
     for (const product of group.products) {
-      for (const diet of statedDiets([product.name, product.section, product.description].filter(Boolean).join(' '))) dietVotes.set(diet, (dietVotes.get(diet) ?? 0) + 1);
+      for (const diet of statedDiets(menuWords(product))) dietVotes.set(diet, (dietVotes.get(diet) ?? 0) + 1);
     }
 
     const category = fix.category ?? verdict?.category ?? mode(group.labels.map((label) => label.category));

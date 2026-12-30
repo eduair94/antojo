@@ -6,6 +6,8 @@ import { CHAINS } from '../chains';
 import { cityKind, cityPlaces, cuisineInCity } from '../city-places';
 import { businessesWithVideos } from '../creators/list';
 import { attempt, comparableChanges, dishSummary } from '../data';
+import { DIET_PAGES, DIET_PAGE_SLUGS, dietPath } from '../diet-pages';
+import { dietPlaceLists } from '../diet-reads';
 import { allDishPages, allDrinkPages, dishesWhere, getDish, getDrink, type Dish } from '../dish';
 import { countryNumbers, localNumbers } from '../dish-facts';
 import type { DishNumbers } from '../dish-places';
@@ -19,10 +21,10 @@ import { signedBy } from '../own-tops';
 import { kindInfo, placeCategory, ratingText } from '../places';
 import { readSharedTop } from '../shared-tops';
 import { photoInsight } from '../taxonomy';
-import { CATEGORIES, CUISINES, type CategorySlug, type CuisineSlug } from '../taxonomy/schema';
+import { CATEGORIES, CUISINES, type CategorySlug, type CuisineSlug, type DietSlug } from '../taxonomy/schema';
 import { allTops, topBySlug, type Top } from '../tops';
 import type { BoardRow, Card, Visual } from './card';
-import { CATEGORY_IMAGES, CUISINE_IMAGES, DRINK_IMAGES, KIND_IMAGES, illustration, topImage } from './illustrations';
+import { CATEGORY_IMAGES, CUISINE_IMAGES, DIET_IMAGES, DRINK_IMAGES, KIND_IMAGES, illustration, topImage } from './illustrations';
 
 /**
  * The share card of each page, by the page's path (lib/og/path.ts). It reads
@@ -188,6 +190,26 @@ async function chainCard(slug: string): Promise<Card | null> {
       CATEGORY_IMAGES[chain.category],
       'En su carta',
     ),
+  };
+}
+
+/** The places of a diet, in the country or in one city: the first four of the page. */
+async function dietCard(diet: DietSlug, city?: string): Promise<Card | null> {
+  const lists = await dietPlaceLists();
+  const places = lists.ok ? lists.value[diet].filter((place) => !city || place.city === city) : [];
+  if (city && places.length === 0) return null;
+  const { title, options } = DIET_PAGES[diet];
+  const image = DIET_IMAGES[diet];
+  const rows = places.filter((place) => place.options > 0).slice(0, 4);
+  return {
+    lead: city ? `En ${cityName(city)}` : 'En todo Uruguay',
+    title,
+    detail: `Lugares con ${options} en su carta`,
+    figure: places.length ? { value: count(places.length), label: places.length === 1 ? 'lugar' : 'lugares' } : undefined,
+    visual:
+      rows.length >= 2
+        ? { type: 'board', heading: 'Opciones en su carta', rows: rows.map(({ name, options: total }) => ({ label: name, value: count(total) })), image }
+        : { type: 'cutout', image },
   };
 }
 
@@ -412,6 +434,8 @@ export async function cardFor(segments: readonly string[], visitor = 'unknown'):
   if (!section) return homeCard();
   if (isSharedTop(segments)) return sharedTopCard(sub, rest[0], visitor);
   if (rest.length) return null;
+  const diet = DIET_PAGE_SLUGS.find((entry) => dietPath(entry) === `/${section}`);
+  if (diet) return sub ? null : dietCard(diet, slug);
   if (!slug) return Object.hasOwn(PAGES, section) ? PAGES[section]() : null;
   if (sub) {
     if (section === 'plato') return dishInZone(slug, sub);

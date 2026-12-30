@@ -8,6 +8,7 @@
  */
 import { API_URL, GLAMA_URL, LIMITS, MCP_REGISTRY_NAME, MCP_TOOLS, MCP_URL, OPENAPI_URL, REPO_SLUG, SKILL_ZIP, STATUS_URL } from './developers';
 import { count, price } from './format';
+import { DIET_PAGES } from './diet-pages';
 import { DIETS } from './taxonomy/schema';
 import { RARITIES, SORTS } from './search';
 import { SITE, absolute } from './site';
@@ -137,9 +138,9 @@ const SEARCH = `## Cómo buscar
   RARITIES,
 )
   .map(([value, label]) => `\`${value}\` ${label.toLowerCase()}`)
-  .join(', ')}), \`dieta\` (${code(Object.keys(DIETS))}), \`oferta=1\`, \`directo=1\` (se puede pedir directo al local), \`foto=1\`.
+  .join(', ')}), \`dieta\` (${code(Object.keys(DIETS))}; varias con coma), \`oferta=1\`, \`directo=1\` (se puede pedir directo al local), \`foto=1\`.
 - Ejemplo: ${link('milanesa napolitana en Pocitos, de la más barata a la más cara', '/buscar?q=milanesa%20napolitana&zona=pocitos&orden=price_asc')}.
-- ${link('Mapa', '/mapa')}: los lugares que venden un plato alrededor de un punto, con el precio más bajo en cada marcador; filtros de abierto ahora, precio, delivery o retiro.
+- ${link('Mapa', '/mapa')}: los lugares que venden un plato alrededor de un punto, con el precio más bajo en cada marcador; filtros de abierto ahora, precio, dieta, delivery o retiro.
 - Cada plato tiene su página (\`/plato/<plato>\`) y una por ciudad o barrio (\`/plato/<plato>/<zona>\`), por ejemplo ${link('chivito al pan en Montevideo', '/plato/chivito-al-pan/montevideo')}.`;
 
 const HUBS = `## Páginas principales
@@ -148,6 +149,7 @@ const HUBS = `## Páginas principales
 - ${link('Bebidas', '/bebidas')}: gaseosas, jugos, café, cervezas, vinos y tragos, con su precio de mercado.
 - ${link('Tops de comida según la gente', '/tops')}: una tier list por comida (hamburguesas, pizzas, chivitos, empanadas y más) armada contando opiniones públicas de Internet, con la carta de cada lugar y las fuentes.
 - ${link('Videos de influencers', '/videos')}: los lugares que probaron influencers en TikTok, Instagram y YouTube, con lo que pidieron, lo que les pareció y el video; filtros por barrio o ciudad, tipo de lugar, influencer y opinión.
+- ${link('Dónde comer sin gluten', DIET_PAGES['sin-tacc'].path)}, ${link('vegetariano', DIET_PAGES.vegetariano.path)} y ${link('vegano', DIET_PAGES.vegano.path)}: los lugares cuya carta lo dice, con ejemplos y precios, y uno por ciudad (\`/sin-gluten/<ciudad>\`). Que diga "sin gluten" no significa apto para celíacos: si la carta lo avisa, la página lo muestra, y siempre hay que confirmarlo con el local.
 - ${link('Exóticos y poco comunes', '/exoticos')}: platos y bebidas que casi nadie vende en Uruguay, también los que no están en PedidosYa y salen de la carta propia de un local.
 - Por tipo de comida (\`/categoria/<tipo>\`), por ejemplo ${link('milanesas', '/categoria/milanesas')}, ${link('pizzas', '/categoria/pizzas')} o ${link('sushi', '/categoria/sushi')}.
 - Por cocina del mundo (\`/cocina/<cocina>\`), por ejemplo ${link('uruguaya', '/cocina/uruguaya')}, ${link('peruana', '/cocina/peruana')} o ${link('japonesa', '/cocina/japonesa')}. Los restaurantes de una cocina en una ciudad: \`/cocina/<cocina>/<ciudad>\`, por ejemplo ${link('comida china en Montevideo', '/cocina/china/montevideo')}.

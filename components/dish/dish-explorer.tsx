@@ -28,6 +28,8 @@ import {
   type ExplorerSort,
 } from '@/lib/dish-filter';
 import { count } from '@/lib/format';
+import { toggled } from '@/lib/search';
+import { DIETS } from '@/lib/taxonomy/schema';
 import { useProgressiveList } from '@/lib/use-progressive-list';
 import { useUrlFilters } from '@/lib/use-url-filters';
 import { cn } from '@/lib/utils';
@@ -53,7 +55,7 @@ function Pill({ active, onClick, children }: { active: boolean; onClick: () => v
  * so the controls are one line (the "Filtros" button and the order)
  * and every filter waits in a panel (`ExplorerFilterSheet`); what is chosen
  * shows as one line of removable chips. From `xl` the short choices (dishes or
- * drinks, rarity, how to get it) are also pills beside the button.
+ * drinks, rarity, how to get it, diet) are also pills beside the button.
  * The server renders the first cards of the unfiltered list (indexable,
  * works without JavaScript); filters run in the browser and mirror into the
  * URL query, and the rest of the cards load as the visitor scrolls.
@@ -119,6 +121,11 @@ export function DishExplorer({
                 </Pill>
               );
             })}
+            {facets.diets.map(({ value }) => (
+              <Pill key={value} active={filters.dieta.includes(value)} onClick={() => update({ dieta: toggled(filters.dieta, value) })}>
+                {DIETS[value]}
+              </Pill>
+            ))}
           </div>
           <div className="min-w-0 flex-1 sm:flex-none xl:ml-auto">
             <SortSelect

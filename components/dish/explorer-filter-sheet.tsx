@@ -2,7 +2,7 @@
 
 import { useId } from 'react';
 import { FilterPanel } from '@/components/search/filter-panel';
-import { ChoicePills, Field, Toggle } from '@/components/search/form-fields';
+import { CheckPills, ChoicePills, DIET_HINT, Field, Toggle } from '@/components/search/form-fields';
 import { MultiSelect } from '@/components/search/multi-select';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -17,7 +17,7 @@ import {
   type ExplorerKind,
   type ExplorerRarity,
 } from '@/lib/dish-filter';
-import { CATEGORIES, CUISINES, DIETS, DIET_SLUGS, DRINK_TYPES, type CategorySlug, type CuisineSlug, type DrinkTypeSlug } from '@/lib/taxonomy/schema';
+import { CATEGORIES, CUISINES, DIETS, DRINK_TYPES, type CategorySlug, type CuisineSlug, type DietSlug, type DrinkTypeSlug } from '@/lib/taxonomy/schema';
 import { CHANNEL_ICON } from './dish-channels';
 
 /** Every filter of a dish list, in the panel of the "Filtros" button. */
@@ -118,16 +118,16 @@ export function ExplorerFilterSheet({
           onChange={(event) => update({ max: Number(event.target.value) > 0 ? Math.round(Number(event.target.value)) : undefined })}
         />
       </Field>
-      <Field id={`${id}-dieta`} label="Dieta" hint="Solo cuando la carta lo dice.">
-        <NativeSelect id={`${id}-dieta`} value={filters.dieta ?? ''} onChange={(event) => update({ dieta: (event.target.value || undefined) as ExplorerFilters['dieta'] })}>
-          <option value="">Cualquiera</option>
-          {DIET_SLUGS.map((slug) => (
-            <option key={slug} value={slug}>
-              {DIETS[slug]}
-            </option>
-          ))}
-        </NativeSelect>
-      </Field>
+      {facets.diets.length > 0 ? (
+        <CheckPills
+          name={`${id}-dieta`}
+          legend="Dieta"
+          hint={DIET_HINT}
+          value={filters.dieta}
+          onValueChange={(dieta) => update({ dieta: dieta as DietSlug[] })}
+          options={facets.diets.map(({ value }) => ({ value, label: DIETS[value] }))}
+        />
+      ) : null}
       <Toggle id={`${id}-foto`} label="Solo con foto" checked={filters.foto} onCheckedChange={(foto) => update({ foto })} />
     </FilterPanel>
   );

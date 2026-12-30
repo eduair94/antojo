@@ -56,12 +56,18 @@ export function Toggle({
   );
 }
 
+/** Said under every diet filter: the site never works a diet out from the ingredients. */
+export const DIET_HINT = 'Solo cuando la carta lo dice. Si tenés celiaquía, confirmalo con el local.';
+
 export interface Choice {
   value: string;
   label: string;
   /** Decorative icon before the label. */
   icon?: ReactNode;
 }
+
+const PILL =
+  'inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-sm font-medium transition-colors hover:border-primary/40 hover:bg-muted has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50 [&_svg]:size-4 [&_svg]:shrink-0';
 
 /**
  * One choice among a few, as pills (radio buttons underneath, so the form
@@ -89,10 +95,7 @@ export function ChoicePills({
       <legend className="mb-2 text-sm font-medium">{legend}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map((option) => (
-          <label
-            key={option.value}
-            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-sm font-medium transition-colors hover:border-primary/40 hover:bg-muted has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50 [&_svg]:size-4 [&_svg]:shrink-0"
-          >
+          <label key={option.value} className={PILL}>
             <input
               type="radio"
               name={name}
@@ -105,6 +108,54 @@ export function ChoicePills({
           </label>
         ))}
       </div>
+    </fieldset>
+  );
+}
+
+/**
+ * Several choices among a few, as pills (checkboxes underneath, so the form
+ * works without JavaScript: `name=a&name=b`). With `onValueChange` they are
+ * controlled by `value` (lists filtered in the browser).
+ */
+export function CheckPills({
+  name,
+  legend,
+  options,
+  value,
+  hint,
+  onValueChange,
+}: {
+  name: string;
+  legend: string;
+  options: Choice[];
+  value: readonly string[];
+  hint?: string;
+  onValueChange?: (value: string[]) => void;
+}) {
+  return (
+    <fieldset>
+      <legend className="mb-2 text-sm font-medium">{legend}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((option) => (
+          <label key={option.value} className={PILL}>
+            <input
+              type="checkbox"
+              name={name}
+              value={option.value}
+              {...(onValueChange
+                ? {
+                    checked: value.includes(option.value),
+                    onChange: (event) => onValueChange(event.target.checked ? [...value, option.value] : value.filter((item) => item !== option.value)),
+                  }
+                : { defaultChecked: value.includes(option.value) })}
+              className="sr-only"
+            />
+            {option.icon}
+            {option.label}
+          </label>
+        ))}
+      </div>
+      {hint ? <p className="mt-2 text-xs text-muted-foreground">{hint}</p> : null}
     </fieldset>
   );
 }

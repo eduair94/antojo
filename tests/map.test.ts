@@ -5,6 +5,7 @@ import {
   activeFilters,
   addressMove,
   filterPins,
+  hasMapSearch,
   mapHref,
   parseMapState,
   pinLabel,
@@ -151,6 +152,7 @@ describe('parseMapState', () => {
     });
     expect(state).toEqual({
       q: 'milanesa',
+      dieta: [],
       lugares: false,
       lat: -34.88,
       lng: -56.1,
@@ -175,6 +177,25 @@ describe('parseMapState', () => {
   it('leaves defaults and an unlocated point out of the link', () => {
     expect(mapHref(parseMapState({ q: 'pizza' }))).toBe('/mapa?q=pizza');
     expect(mapHref({})).toBe('/mapa');
+  });
+});
+
+describe('a diet on the map', () => {
+  it('is a search by itself, wins over "every place" and goes with a dish', () => {
+    const state = parseMapState({ dieta: 'sin-tacc,vegano,keto', lugares: '1' });
+    expect(state.lugares).toBe(false);
+    expect([...state.dieta].sort()).toEqual(['sin-tacc', 'vegano']);
+    expect(hasMapSearch(state)).toBe(true);
+    expect(mapHref(parseMapState({ q: 'pizza', dieta: 'sin-tacc' }))).toBe('/mapa?q=pizza&dieta=sin-tacc');
+    expect(activeFilters(state)).toEqual(['dieta']);
+  });
+
+  it('shows on the pin what the line says to people with coeliac disease', () => {
+    const line = hit('a', 450);
+    line.product.name = 'Pizza sin gluten';
+    line.product.description = 'No apta para celíacos';
+    expect(pinsFromHits([line], [], opts)[0]).toMatchObject({ diets: ['sin-tacc'], coeliac: 'no-apto' });
+    expect(pinsFromHits([hit('b', 450)], [], opts)[0]).not.toHaveProperty('diets');
   });
 });
 

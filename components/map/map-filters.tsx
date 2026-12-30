@@ -1,11 +1,14 @@
 'use client';
 
 import { Check } from 'lucide-react';
+import { useState } from 'react';
 import { CollapsibleRow } from '@/components/layout/collapsible-row';
 import { pillClass } from '@/components/search/pill';
+import { toggled } from '@/lib/search';
+import { DIET_SLUGS, DIETS } from '@/lib/taxonomy/schema';
 import { MAP_MAX_PRICES, MAP_MODES, MAP_ORDERS, MAP_RADII, type MapMode, type MapOrder, type MapState, type Radius } from '@/lib/map';
 
-export type FilterChange = Partial<Pick<MapState, 'max' | 'modo' | 'oferta' | 'directo' | 'abierto' | 'orden' | 'radio'>>;
+export type FilterChange = Partial<Pick<MapState, 'max' | 'modo' | 'oferta' | 'directo' | 'abierto' | 'orden' | 'radio' | 'dieta'>>;
 
 function Pill({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
@@ -23,18 +26,25 @@ const selectClass =
 
 /**
  * The map's filters as one row of pills that wraps and folds to `rows` lines
- * (never scrolls sideways): open now, price ceiling, delivery or pickup,
+ * (never scrolls sideways): open now, diets, price ceiling, delivery or pickup,
  * direct orders, discounts, then radius and order. Each tap applies at once.
  * Places shown for themselves (no dish) carry no price: the price, handover
  * and discount pills and the order are left out then.
  */
 export function MapFilters({ state, onChange, rows = 1 }: { state: MapState; onChange: (change: FilterChange) => void; rows?: number }) {
   const priced = !state.lugares;
+  // The diets of the link lead, or the folded row hides the one in use. Fixed from then on: no pill moves under a finger.
+  const [diets] = useState(() => [...state.dieta, ...DIET_SLUGS.filter((diet) => !state.dieta.includes(diet))]);
   return (
     <CollapsibleRow label="Filtros del mapa" rows={rows} openClassName="max-h-[45dvh] overflow-y-auto lg:max-h-none">
       <Pill active={state.abierto} onClick={() => onChange({ abierto: !state.abierto })}>
         Abierto ahora
       </Pill>
+      {diets.map((diet) => (
+        <Pill key={diet} active={state.dieta.includes(diet)} onClick={() => onChange({ dieta: toggled(state.dieta, diet) })}>
+          {DIETS[diet]}
+        </Pill>
+      ))}
       {priced
         ? MAP_MAX_PRICES.map((max) => (
             <Pill key={max} active={state.max === max} onClick={() => onChange({ max: state.max === max ? undefined : max })}>

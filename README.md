@@ -43,6 +43,7 @@ Delivery apps are organised by restaurant and promotion. Antojo is organised by 
 - **[Alerts](https://antojate.uy/avisos)**: follow a place, a dish or a search and get one email or push notice a day, at most, when a price changes, a menu gains dishes or another place sells it. Needs a free account.
 - **[Tops](https://antojate.uy/tops)**: tier lists built by counting public opinions, with links to the conversations. Mark the places you tried, make [your own top](https://antojate.uy/mis-tops) and share it with a link.
 - **[Creator videos](https://antojate.uy/videos)**: what food creators said about each place.
+- **Diets**: where to eat [gluten free](https://antojate.uy/sin-gluten), [vegetarian](https://antojate.uy/vegetariano) or [vegan](https://antojate.uy/vegano), by city and barrio, from what each menu states; the same filter works on dishes, the search and the map.
 - **[Exotic dishes](https://antojate.uy/exoticos)**: food that almost nobody else in the country sells.
 - **[Price changes](https://antojate.uy/subas)** and **[market data](https://antojate.uy/analiticas)**: what went up, and what each barrio charges.
 

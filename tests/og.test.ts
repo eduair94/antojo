@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as catalog from '@/lib/catalog';
-import { CATEGORY_IMAGES, CUISINE_IMAGES, DRINK_IMAGES, KIND_IMAGES, topImage } from '@/lib/og/illustrations';
+import { CATEGORY_IMAGES, CUISINE_IMAGES, DIET_IMAGES, DRINK_IMAGES, KIND_IMAGES, topImage } from '@/lib/og/illustrations';
 import { cardFor } from '@/lib/og/cards';
 import { drawCard } from '@/lib/og/draw';
 import { allDishPages } from '@/lib/dish';
@@ -79,7 +79,7 @@ describe('words of a card', () => {
 
 describe('pictures', () => {
   it('exist for every kind of food, cuisine, drink, place and ranking', () => {
-    const images = [CATEGORY_IMAGES, CUISINE_IMAGES, DRINK_IMAGES, KIND_IMAGES].flatMap((map) => Object.values(map));
+    const images = [CATEGORY_IMAGES, CUISINE_IMAGES, DIET_IMAGES, DRINK_IMAGES, KIND_IMAGES].flatMap((map) => Object.values(map));
     for (const image of [...images, ...TOP_FOODS.map(topImage)]) expect(existsSync(join('public', image)), image).toBe(true);
   });
 });
@@ -106,6 +106,9 @@ describe('cards', () => {
     'bebidas',
     'tops',
     'videos',
+    'sin-gluten',
+    'vegetariano',
+    'vegano',
     'barrios',
     'mapa',
     'buscar',
@@ -136,7 +139,7 @@ describe('cards', () => {
     const own = { product: { id: 'x', name: [...dish.keys!][0], price: 999, currency: 'UYU' }, place: { id: 'p', name: 'Un local', city: 'montevideo', vendorIds: [] } };
     vi.mocked(catalog.searchPlaceProducts).mockResolvedValue({ items: [own as unknown as catalog.PlaceProductHit], total: 1, page: 1, limit: 100 });
     expect(await cardFor(['plato', dish.slug])).toMatchObject({ detail: `${dish.vendors} lugares en Uruguay`, figure: { value: price(dish.median) } });
-    for (const path of [['plato', 'no-existe'], ['cocina', 'toString'], ['constructor'], ['mapa', 'x'], ['tops', 'pizzas', 'x']])
+    for (const path of [['plato', 'no-existe'], ['cocina', 'toString'], ['constructor'], ['mapa', 'x'], ['vegano', 'no-existe'], ['vegano', 'salto', 'x'], ['tops', 'pizzas', 'x']])
       expect(await cardFor(path), path.join('/')).toBeNull();
   });
 });

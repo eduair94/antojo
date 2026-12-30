@@ -9,6 +9,7 @@ import {
   nearEnough,
   offerCities,
   offerDeliveries,
+  offerDiets,
   offerFilterNames,
   offerIngredients,
   offerPlace,
@@ -136,6 +137,24 @@ describe("two prices: the app and the place's own menu", () => {
     expect(offerQuery(filters)).toBe('entrega=delivery');
     expect(activeOfferCount(filters)).toBe(1);
     expect(parseOfferFilters(new URLSearchParams('entrega=nope')).entrega).toBeUndefined();
+  });
+});
+
+describe('diets', () => {
+  const stated = [row('a', 500, { diets: ['vegano', 'vegetariano'] }), row('b', 300, { diets: ['sin-tacc'], coeliac: 'no-apto' }), row('c', 400)];
+
+  it('keep the lines that state all of them, and travel in the URL', () => {
+    const filters = parseOfferFilters(new URLSearchParams('dieta=vegano,keto'));
+    expect(filters.dieta).toEqual(['vegano']);
+    expect(offerQuery(filters)).toBe('dieta=vegano');
+    expect(activeOfferCount(filters)).toBe(1);
+    expect(filterOffers(stated, filters, 'precio').map(({ vendorId }) => vendorId)).toEqual(['a']);
+    expect(filterOffers(stated, { ...EMPTY_OFFER_FILTERS, dieta: ['vegano', 'sin-tacc'] }, 'precio')).toEqual([]);
+  });
+
+  it('are offered only when some line states them and some does not', () => {
+    expect([...offerDiets(stated)].sort()).toEqual(['sin-tacc', 'vegano', 'vegetariano']);
+    expect(offerDiets([row('a', 500)])).toEqual([]);
   });
 });
 

@@ -4,14 +4,18 @@ import { LoaderCircle, LocateFixed, RotateCw, Search, Store, X } from 'lucide-re
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { addressStore, useAddressBook } from '@/components/address/address-store';
+import { DietIcon } from '@/components/dish/diet-tags';
 import { LoadMore } from '@/components/layout/load-more';
+import { DIET_HINT } from '@/components/search/form-fields';
 import { Button } from '@/components/ui/button';
 import { track } from '@/lib/analytics';
 import { count } from '@/lib/format';
 import { inUruguay, selectedAddress } from '@/lib/addresses';
-import { HOURS_BATCH, activeFilters, addressMove, filterPins, mapHref, sortPins, submitSearch, type MapPin, type MapState } from '@/lib/map';
+import { HOURS_BATCH, activeFilters, addressMove, filterPins, hasMapSearch, mapHref, sortPins, submitSearch, type MapPin, type MapState } from '@/lib/map';
 import type { MapResult } from '@/lib/map-data';
 import { openStatus, type Interval } from '@/lib/opening';
+import { dietWords } from '@/lib/diet-pages';
+import { DIET_SLUGS, DIETS } from '@/lib/taxonomy/schema';
 import { useProgressiveList } from '@/lib/use-progressive-list';
 import { cn } from '@/lib/utils';
 import { MapCanvas, type LatLng, type MapView } from './map-canvas';
@@ -24,6 +28,9 @@ const HOURS_LIMIT = 150;
 const LIST_BATCH = 40;
 const SEARCH_FAILED = 'No pudimos buscar ahora. Probá de nuevo en un rato.';
 const OUTSIDE = 'Ese punto queda fuera de Uruguay: mové el mapa a una zona del país.';
+
+const SUGGESTION =
+  'inline-flex h-10 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-sm font-medium transition-colors hover:border-primary/40 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none';
 
 type Hours = Record<string, Interval[] | null>;
 
@@ -152,7 +159,7 @@ export function FoodMap({
       // The map frames the new circle at once, with or without a dish, before the pins arrive.
       setFitKey(`${next.lat},${next.lng},${next.radio}`);
       request.current?.abort();
-      if (!next.q && !next.plato && !next.lugares) {
+      if (!hasMapSearch(next)) {
         setResult(null);
         setError(null);
         setLoading(false);
@@ -168,7 +175,10 @@ export function FoodMap({
         if (!response.ok || !body?.pins) throw new Error(body?.error ?? SEARCH_FAILED);
         setResult(body);
         setError(null);
-        track({ name: 'map_search', params: { search_term: body.dish?.name ?? next.q ?? (next.lugares ? 'lugares' : ''), results: body.pins.length, radius: next.radio } });
+        track({
+          name: 'map_search',
+          params: { search_term: body.dish?.name ?? next.q ?? (next.lugares ? 'lugares' : next.dieta.join(',')), results: body.pins.length, radius: next.radio },
+        });
       } catch (caught) {
         if (controller.signal.aborted) return;
         // The old dish's pins would answer a question nobody asked any more.
@@ -249,9 +259,11 @@ export function FoodMap({
   }
 
   function changeFilters(change: FilterChange) {
-    const next = { ...state, ...change };
+    // A diet picks what is sold: it takes the place of the list of every place around.
+    const next = { ...state, ...change, lugares: state.lugares && !change.dieta?.length };
     track({ name: 'map_filter', params: { filters: activeFilters(next).join(',') || 'ninguno' } });
-    if (change.radio !== undefined && change.radio !== state.radio) {
+    // The pins on screen are one line per place, the cheapest: another diet is another search.
+    if (change.dieta || (change.radio !== undefined && change.radio !== state.radio)) {
       search(next);
       return;
     }
@@ -325,7 +337,9 @@ export function FoodMap({
   }
 
   const dishName = result?.dish?.name ?? state.q;
-  const hasSearch = Boolean(state.q || state.plato || state.lugares);
+  const hasSearch = hasMapSearch(state);
+  // "pizza sin gluten"; without a dish, "opciones veganas".
+  const dietNoun = state.dieta.length > 0 ? `${dishName ? `${dishName.toLowerCase()}, opciones` : 'opciones'} ${dietWords(state.dieta)}` : null;
   const summary = (() => {
     if (!hasSearch) return '¿Qué tenés ganas de comer?';
     if (loading) return 'Buscando…';
@@ -335,7 +349,7 @@ export function FoodMap({
       const withMenu = shownPins.filter((pin) => pin.hasMenu).length;
       return `${count(places)} ${places === 1 ? 'lugar' : 'lugares'} a ${state.radio} km · ${count(withMenu)} con carta`;
     }
-    const what = dishName ? ` con ${dishName.toLowerCase()}` : '';
+    const what = dietNoun ? ` con ${dietNoun}` : dishName ? ` con ${dishName.toLowerCase()}` : '';
     return `${count(places)} ${places === 1 ? 'lugar' : 'lugares'}${what} a ${state.radio} km`;
   })();
 
@@ -515,6 +529,14 @@ export function FoodMap({
               Ver todos los lugares de la zona, con carta o sin carta
             </Button>
             <ul aria-label="Platos para buscar" className="flex flex-wrap gap-2">
+              {DIET_SLUGS.map((diet) => (
+                <li key={diet}>
+                  <button type="button" onClick={() => changeFilters({ dieta: [diet] })} className={SUGGESTION}>
+                    <DietIcon diet={diet} className="size-4" />
+                    {DIETS[diet]}
+                  </button>
+                </li>
+              ))}
               {suggestions.map((dish) => (
                 <li key={dish.slug}>
                   <button
@@ -523,7 +545,7 @@ export function FoodMap({
                       setText('');
                       search({ ...state, plato: dish.slug, q: undefined, lugares: false });
                     }}
-                    className="inline-flex h-10 items-center rounded-full border border-border bg-card px-4 text-sm font-medium transition-colors hover:border-primary/40 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                    className={SUGGESTION}
                   >
                     {dish.name}
                   </button>
@@ -539,7 +561,7 @@ export function FoodMap({
                 : 'Ningún lugar cumple todos los filtros. Probá sacar alguno.'
               : state.lugares
                 ? `No vimos lugares para comer a menos de ${state.radio} km. Probá con más distancia o mové el mapa.`
-                : `No vimos ${dishName ? dishName.toLowerCase() : 'ese plato'} a menos de ${state.radio} km. Probá con más distancia o mové el mapa.`}
+                : `No vimos ${dietNoun ?? dishName?.toLowerCase() ?? 'ese plato'} a menos de ${state.radio} km. Probá con más distancia o mové el mapa.`}
           </p>
         ) : (
           <>
@@ -561,6 +583,7 @@ export function FoodMap({
           </p>
         ) : null}
         <p className="mt-4 text-xs text-muted-foreground">
+          {state.dieta.length > 0 ? `${DIET_HINT} ` : null}
           Precios de las cartas online; pueden cambiar. La distancia es en línea recta: el local confirma si llega a tu dirección. Mapa © OpenStreetMap.
         </p>
       </MapSheet>

@@ -7,8 +7,10 @@ import { acceptsDirectOrders, directOrder, orderChannels, phoneSearch } from '@/
 import { lineId } from '@/lib/favorites';
 import { distance, perUnit, price, seen, thumbnail } from '@/lib/format';
 import { lowestPrice, saving } from '@/lib/own-price';
+import { lineDiets } from '@/lib/taxonomy/diets';
 import { NO_PHONE_LABEL } from '@/lib/phone-search';
 import { cn } from '@/lib/utils';
+import { DietTags } from './diet-tags';
 
 /** What the place's own menu charges for a row, and where that menu is on this site; by row key ("<vendor id>-<product id>"). */
 export type OwnPriceByRow = Record<string, { price: number; href: string }>;
@@ -84,6 +86,7 @@ export function OfferList({ hits, own, caption, startRank = 1, highlightFirst = 
           const saved = saving(twoPrices);
           const unit = perUnit(saved ? { units: hit.product.units, price: twoPrices.ownPrice } : hit.product);
           const image = hit.product.image;
+          const diets = lineDiets(hit.product);
           return (
             <li
               key={key}
@@ -173,7 +176,7 @@ export function OfferList({ hits, own, caption, startRank = 1, highlightFirst = 
                   {hit.product.name}
                   <span className="text-muted-foreground view-cards:hidden"> · {seen(hit.product.observedAt)}</span>
                 </p>
-                {place || direct || noPhone ? (
+                {place || direct || noPhone || diets.diets ? (
                   <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
                     {place ? (
                       <span className="flex min-w-0 items-center gap-1">
@@ -192,6 +195,7 @@ export function OfferList({ hits, own, caption, startRank = 1, highlightFirst = 
                         {NO_PHONE_LABEL}
                       </span>
                     ) : null}
+                    <DietTags line={diets} />
                   </p>
                 ) : null}
                 {twoPrices.ownPrice != null ? (

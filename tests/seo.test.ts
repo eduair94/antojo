@@ -52,7 +52,7 @@ group('page metadata', () => {
     expect(pages.length).toBeGreaterThan(20);
     for (const file of pages) {
       const source = readFileSync(join('app', file), 'utf8');
-      expect(source, file).toMatch(/\b(pageMetadata|dishMetadata|dishInZoneMetadata|topMetadata)\(/);
+      expect(source, file).toMatch(/\b(pageMetadata|dishMetadata|dishInZoneMetadata|topMetadata|dietMetadata)\(/);
       expect(source, file).not.toMatch(/openGraph:|alternates:/);
     }
   });

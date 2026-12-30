@@ -7,7 +7,10 @@ import { normalize } from './text';
  * name, so read as words they found nothing, or worse: "china" found the
  * "milanesa cochina". They are the cuisine and diet filters of /buscar.
  * The word alone stays a word: "italiana" is also a pizza and a sandwich, and
- * dish pages link to /buscar with it (`dishSearchHref`).
+ * dish pages link to /buscar with it (`dishSearchHref`). A diet alone
+ * ("vegano") names no dish, so it is the filter; "sin gluten" is it after a
+ * dish too ("pizza sin gluten"): menus write it in the section or the
+ * description as often as in the name.
  * Pure: only the words, no catalog.
  */
 
@@ -43,8 +46,15 @@ const CUISINE_WORDS: Record<CuisineSlug, RegExp> = {
 const DIET_WORDS: Record<DietSlug, RegExp> = {
   vegano: /^vegan[ao]s?$/,
   vegetariano: /^vegetarian[ao]s?$/,
-  'sin-tacc': /^((sin|libres? de) (gluten|tacc)|(para )?celiac[ao]s?)$/,
+  'sin-tacc': /^gluten free$/,
 };
+
+/** "sin gluten" at the end of a search, or all of it. */
+const GLUTEN_FREE = /(?:^| )(?:(?:sin|libres? de) (?:gluten|tacc)|(?:apt[ao]s? )?(?:para )?celiac[ao]s?|gluten free)$/;
+
+/** What a search for a diet may say before it: "restaurantes vegetarianos", "opciones sin gluten". */
+const SOMEWHERE_TO_EAT =
+  /^(comidas?|cocina|platos?|gastronomia|opcion(es)?|menus?|cartas?|lugares|locales|restaurantes?|donde comer)( tipic[ao]s?| de comida| con opciones)?(?: |$)/;
 
 const KIND_OF_FOOD = /^(comidas?|cocina|platos?|gastronomia)( tipic[ao]s?)? /;
 
@@ -52,13 +62,17 @@ function match<T extends string>(words: string, table: Record<T, RegExp>): T | u
   return (Object.keys(table) as T[]).find((slug) => table[slug].test(words));
 }
 
-/** The cuisine or diet the whole search names, or null when it names anything else ("pizza italiana", "comida casera"). */
-export function searchMeaning(q: string): { cocina: CuisineSlug } | { dieta: DietSlug } | null {
+/** The cuisine or diet a search names, with the words left to look for in `q`; null when it names anything else ("pizza italiana", "comida casera"). */
+export function searchMeaning(q: string): (({ cocina: CuisineSlug } | { dieta: DietSlug }) & { q?: string }) | null {
   const words = normalize(q);
+  if (GLUTEN_FREE.test(words)) {
+    const dish = words.replace(GLUTEN_FREE, '').replace(SOMEWHERE_TO_EAT, '').trim();
+    return { dieta: 'sin-tacc', ...(dish ? { q: dish } : {}) };
+  }
+  const dieta = match(words.replace(SOMEWHERE_TO_EAT, ''), DIET_WORDS);
+  if (dieta) return { dieta };
   const rest = words.replace(KIND_OF_FOOD, '');
   if (rest === words) return null;
   const cocina = match(rest, CUISINE_WORDS);
-  if (cocina) return { cocina };
-  const dieta = match(rest, DIET_WORDS);
-  return dieta ? { dieta } : null;
+  return cocina ? { cocina } : null;
 }

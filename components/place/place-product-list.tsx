@@ -4,6 +4,8 @@ import { GalleryRoot, GalleryThumb, type GalleryPhoto } from '@/components/galle
 import type { Place, PlaceProduct, PlaceProductHit } from '@/lib/catalog';
 import { amount, cityName, distance, thumbnail } from '@/lib/format';
 import { placePath } from '@/lib/places';
+import { DietTags } from '@/components/dish/diet-tags';
+import { lineDiets } from '@/lib/taxonomy/diets';
 
 interface Row {
   product: PlaceProduct;
@@ -26,6 +28,15 @@ function PlaceLine({ row }: { row: Row }) {
       {row.product.section ? ` · ${row.product.section}` : null}
     </>
   );
+}
+
+function Diets({ row }: { row: Row }) {
+  const line = lineDiets(row.product);
+  return line.diets ? (
+    <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs">
+      <DietTags line={line} />
+    </p>
+  ) : null;
 }
 
 function Location({ row }: { row: Row }) {
@@ -68,6 +79,7 @@ function ProductCard({ row, photo }: { row: Row; photo: number | undefined }) {
           <PlaceLine row={row} />
         </p>
         <Location row={row} />
+        <Diets row={row} />
         <p className="tabular mt-auto pt-1 text-lg font-bold">{amount(product.price, product.currency)}</p>
       </div>
     </li>
@@ -89,6 +101,7 @@ function ProductRow({ row }: { row: Row }) {
             <PlaceLine row={row} />
           </p>
           <Location row={row} />
+          <Diets row={row} />
         </div>
         <span className="tabular shrink-0 font-bold">{amount(product.price, product.currency)}</span>
       </Link>

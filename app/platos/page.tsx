@@ -7,8 +7,10 @@ import { ChipList } from '@/components/layout/chip-list';
 import { PageHeader, SectionHeading } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { allDishPages, type Dish } from '@/lib/dish';
+import { DIET_PAGES } from '@/lib/diet-pages';
 import { count } from '@/lib/format';
-import { CATEGORIES, CATEGORY_SLUGS, NON_DISH_CATEGORIES } from '@/lib/taxonomy/schema';
+import { parseSearch, searchHref } from '@/lib/search';
+import { CATEGORIES, CATEGORY_SLUGS, DIET_SLUGS, NON_DISH_CATEGORIES } from '@/lib/taxonomy/schema';
 import { pageMetadata } from '@/lib/seo';
 
 export const revalidate = 1800;
@@ -39,6 +41,9 @@ export default function DishesPage() {
         ]}
       />
       <PageHeader title="Todos los platos" lede={`${count(dishes.length)} platos, cada uno con los lugares que lo venden ordenados por precio. Los números son de todo Uruguay.`} />
+      <nav aria-label="Platos según la dieta" className="mb-4">
+        <ChipList items={DIET_SLUGS.map((diet) => ({ href: searchHref(parseSearch({ dieta: diet })), label: `Platos ${DIET_PAGES[diet].dishes}` }))} />
+      </nav>
       <nav aria-label="Tipos de comida" className="mb-10">
         <ChipList label="Tipos de comida" rows={3} items={groups.map((group) => ({ href: `#${group.slug}`, label: CATEGORIES[group.slug], meta: count(group.dishes.length) }))} />
       </nav>

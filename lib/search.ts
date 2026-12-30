@@ -44,10 +44,10 @@ export const QUICK_MAX_PRICES = [300, 500, 800] as const;
 
 /**
  * Filters kept behind "Más filtros": the dish (rarity, type, cuisine), price,
- * place and the everyday options stay in view; exact radius, pieces per line
- * and diet stay folded until the visitor asks.
+ * place, diet and the everyday options stay in view; exact radius and pieces
+ * per line stay folded until the visitor asks.
  */
-export const ADVANCED_FILTERS = ['radio', 'unidades', 'dieta'] as const satisfies readonly (keyof SearchState)[];
+export const ADVANCED_FILTERS = ['radio', 'unidades'] as const satisfies readonly (keyof SearchState)[];
 
 /** How many folded filters are applied: the folded section opens when there is any. */
 export function advancedCount(state: SearchState): number {
@@ -56,7 +56,7 @@ export function advancedCount(state: SearchState): number {
 
 export interface SearchState {
   q?: string;
-  /** What was typed when it named a cuisine or a diet ("comida china"): it became that filter and `q` is empty. Links do not carry it. */
+  /** What was typed when it named a cuisine or a diet: that became a filter and `q` keeps the rest, if any ("comida china", "pizza sin gluten"). Links do not carry it. */
   said?: string;
   zona?: string;
   lat?: string;
@@ -75,7 +75,8 @@ export interface SearchState {
   /** Cuisines: a dish of any of them. */
   cocina: CuisineSlug[];
   rareza?: RarityFilter;
-  dieta?: DietSlug;
+  /** Diets the menu states: a line of all of them. */
+  dieta: DietSlug[];
   foto: boolean;
   oferta: boolean;
   /** Only places with a phone or WhatsApp to order from directly. */
@@ -119,6 +120,9 @@ export function toggled<T extends string>(values: readonly T[], value: T): T[] {
   return values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
 }
 
+/** The diet just typed joins the ones chosen before: people ask for several at once. */
+const withTyped = (chosen: DietSlug[], typed: DietSlug | undefined): DietSlug[] => (typed && !chosen.includes(typed) ? [...chosen, typed] : chosen);
+
 export function parseSearch(params: Params): SearchState {
   const radius = one(params, 'radio');
   // A chosen zone beats a remembered point: the form keeps lat/lng hidden
@@ -130,7 +134,7 @@ export function parseSearch(params: Params): SearchState {
   const words = searchWords(one(params, 'q'));
   const meaning = words ? searchMeaning(words) : null;
   return {
-    q: meaning ? undefined : words,
+    q: meaning ? meaning.q : words,
     said: meaning ? words : undefined,
     zona,
     lat,
@@ -146,7 +150,7 @@ export function parseSearch(params: Params): SearchState {
     // The cuisine just typed takes the place of the ones chosen before.
     cocina: meaning && 'cocina' in meaning ? [meaning.cocina] : manyOf(params.cocina, CUISINES),
     rareza: oneOf(one(params, 'rareza'), RARITIES),
-    dieta: meaning && 'dieta' in meaning ? meaning.dieta : oneOf(one(params, 'dieta'), DIETS),
+    dieta: withTyped(manyOf(params.dieta, DIETS), meaning && 'dieta' in meaning ? meaning.dieta : undefined),
     foto: one(params, 'foto') === '1',
     oferta: one(params, 'oferta') === '1',
     directo: one(params, 'directo') === '1',
@@ -157,16 +161,17 @@ export function parseSearch(params: Params): SearchState {
 
 /** Filters the catalog cannot apply: they are read from the dish index after the search. */
 export function hasDishFilters(state: SearchState): boolean {
-  return Boolean(state.cat.length || state.bebida.length || state.cocina.length || state.rareza || state.dieta);
+  return Boolean(state.cat.length || state.bebida.length || state.cocina.length || state.rareza || state.dieta.length);
 }
 
 /**
- * A search with no words but a type of food or drink, a cuisine, a rarity or a diet:
+ * A search with no words but a type of food or drink, a cuisine or a rarity:
  * the catalog has no words to look for, so the lines come from the matching
  * dishes' own searches (kindLines), not from the newest lines filtered after.
+ * A diet is written in the menus, so it has words of its own (lineSearches).
  */
 export function searchesByKind(state: SearchState): boolean {
-  return !state.q && hasDishFilters(state);
+  return !state.q && state.dieta.length === 0 && hasDishFilters(state);
 }
 
 /** Filters applied to the rows after the search (dish index, direct-order contacts): results are not paged then. */
@@ -240,6 +245,17 @@ export function searchFields(state: Partial<SearchState>, overrides: SearchOverr
   return fields;
 }
 
+/** The hidden fields of the search box. A filter that was typed in it stays out: the box still says it, and other words must take its place. */
+export function searchBoxFields(state: SearchState): Record<string, string> {
+  const typed = state.said ? searchMeaning(state.said) : null;
+  const typedDiet = typed && 'dieta' in typed ? typed.dieta : undefined;
+  return searchFields(state, {
+    q: undefined,
+    ...(typed && 'cocina' in typed ? { cocina: undefined } : {}),
+    dieta: state.dieta.filter((slug) => slug !== typedDiet),
+  });
+}
+
 /** /buscar link with the current state plus overrides (see `searchFields`). */
 export function searchHref(state: Partial<SearchState>, overrides: SearchOverrides = {}): string {
   const query = readableQuery(new URLSearchParams(searchFields(state, overrides)));
@@ -269,7 +285,7 @@ export function activeFilters(state: SearchState, placeLabel: string | undefined
   for (const slug of state.bebida) add('bebida', DRINK_TYPES[slug], { bebida: toggled(state.bebida, slug) });
   for (const slug of state.cocina) add('cocina', `Cocina ${CUISINES[slug].toLowerCase()}`, { cocina: toggled(state.cocina, slug) });
   if (state.rareza) add('rareza', RARITIES[state.rareza]);
-  if (state.dieta) add('dieta', DIETS[state.dieta]);
+  for (const slug of state.dieta) add('dieta', DIETS[slug], { dieta: toggled(state.dieta, slug) });
   if (state.foto) add('foto', 'Con foto');
   if (state.oferta) add('oferta', 'Con descuento');
   if (state.directo) add('directo', 'Pedido directo');

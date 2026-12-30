@@ -1,5 +1,4 @@
-import type { Zone } from '../catalog';
-import { distanceKm, nearestZone } from '../insights';
+import { barriosAround, type Barrio } from '../barrios';
 import { kindInfo, placePath, ratingText } from '../places';
 import { normalize, slugify } from '../text';
 import type { CreatorPlace, CreatorsData } from './schema';
@@ -42,13 +41,6 @@ export interface Business {
   videos: BusinessVideo[];
 }
 
-/** Around a barrio's center, as its own page looks for places (lib/zone-places.ts). */
-const IN_BARRIO_KM = 1;
-/** A place between barrios goes to the closest one. */
-const NEXT_TO_BARRIO_KM = 3;
-
-type Barrio = Pick<Zone, 'name' | 'lat' | 'lng'> & { slug: string };
-
 /**
  * Chains whose branches are one card even when no video names them together,
  * by the start of their name (as `normalize` leaves it). Looked at one by one:
@@ -82,12 +74,8 @@ export const person = (creator: string): string => creator.toLowerCase().replace
 /** YYYY-MM-DD of the newest of some videos; there is at least one. */
 export const newest = (videos: readonly BusinessVideo[]): string => videos.reduce((latest, { at }) => (at > latest ? at : latest), '');
 
-function barriosOf({ city, lat, lng }: CreatorPlace, barrios: readonly Barrio[]): Barrio[] {
-  if (city !== 'Montevideo' || lat == null || lng == null) return [];
-  const point = { lat, lng };
-  const closest = nearestZone(point, [...barrios], NEXT_TO_BARRIO_KM);
-  return barrios.filter((barrio) => barrio === closest || distanceKm(point, barrio) <= IN_BARRIO_KM);
-}
+const barriosOf = ({ city, lat, lng }: CreatorPlace, barrios: readonly Barrio[]): Barrio[] =>
+  city === 'Montevideo' && lat != null && lng != null ? barriosAround({ lat, lng }, barrios) : [];
 
 /** Keys that some list names together, as one group each. */
 function groups(together: readonly (readonly string[])[]): Map<string, string> {

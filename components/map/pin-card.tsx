@@ -2,6 +2,7 @@
 
 import { Bike, Phone, PhoneOff, SearchX, ShoppingBag, Star, Store, UtensilsCrossed } from 'lucide-react';
 import Link from 'next/link';
+import { DietTags } from '@/components/dish/diet-tags';
 import { distance, price, thumbnail } from '@/lib/format';
 import type { MapPin } from '@/lib/map';
 import { NO_PHONE_LABEL } from '@/lib/phone-search';
@@ -72,6 +73,7 @@ export function PinCard({
         <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
           {away ? <span className="tabular-nums">a {away}</span> : null}
           {pin.rating ? <Fact icon={Star}>{pin.rating.toFixed(1)}</Fact> : null}
+          <DietTags line={pin} />
           {open === true ? <span className="font-medium text-primary">Abierto</span> : open === false ? <span>Cerrado</span> : null}
           {pin.delivery ? <Fact icon={Bike}>Delivery</Fact> : null}
           {pin.pickup ? <Fact icon={ShoppingBag}>Retiro</Fact> : null}

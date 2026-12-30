@@ -11,6 +11,8 @@ import { weeklyHours, type Interval } from './opening';
 import { ownMenus } from './own-menus';
 import { ownPriceOf } from './own-price';
 import { kindInfo, placePath } from './places';
+import { lineSearches } from './search-lines';
+import { statesDiets } from './taxonomy/diets';
 
 /**
  * Catalog reads behind /mapa. Measured 2026-12-20 on the live catalog:
@@ -98,13 +100,16 @@ async function readPlaces(location: { lat: number; lng: number; radiusKm: number
  * The pins for a map state: every place around the point that sells the dish
  * (a dish page's searches when `plato` names one, and every kind of it, see
  * withKinds; else the typed words), one pin each with its cheapest line, plus places whose own menu lists it.
+ * With diets, the lines whose menu states all of them, of that dish or of any.
  * Without a dish, `lugares` shows every place around the point, with a menu
  * or without one; otherwise there is nothing to search: no pins.
  */
 export async function mapPins(state: MapState): Promise<Result<MapResult>> {
   const dish = dishOf(state);
-  const words = dish ? searchesOf(dish) : state.q ? [state.q] : [];
-  const shared = Boolean(dish?.keys);
+  const [first, ...others] = dish ? searchesOf(dish) : state.q ? [state.q] : [];
+  const { searches: words, match } = lineSearches({ q: first, dieta: state.dieta }, others);
+  // A place's cheapest line found by these words is often something else: several are read.
+  const shared = Boolean(dish?.keys) || state.dieta.length > 0;
   const location = { lat: state.lat, lng: state.lng, radiusKm: state.radio };
   if (words.length === 0 && state.lugares) {
     return attempt(async () => {
@@ -117,7 +122,7 @@ export async function mapPins(state: MapState): Promise<Result<MapResult>> {
   return attempt(async () => {
     const queries: ProductQuery[] = words.map((q) => ({
       q,
-      match: 'name',
+      match,
       exclude: dish?.exclude,
       ...location,
       perVendor: shared ? DISH_LINES : 1,
@@ -128,13 +133,13 @@ export async function mapPins(state: MapState): Promise<Result<MapResult>> {
       readLines(queries, shared ? MAX_DISH_PAGES : MAX_PAGES),
       ownMenus(),
       // The first page of each search of own menus: far fewer lines than the app's (69 of milanesa in 3 km).
-      Promise.all(words.map((q) => cartaLines({ q, match: 'name', exclude: dish?.exclude, ...location, sort: 'price_asc' }))).catch(() => []),
+      Promise.all(words.map((q) => cartaLines({ q, match, exclude: dish?.exclude, ...location, sort: 'price_asc' }))).catch(() => []),
     ]);
-    const isDrinkSearch = dish ? dish.drinkType !== null : true;
-    const hits = onlyPriced(lines.items, { drinks: isDrinkSearch }).filter((hit) => !dish || productIsDish(dish, menuLine(hit)));
+    const isDrinkSearch = dish ? dish.drinkType !== null : Boolean(state.q);
+    const hits = onlyPriced(lines.items, { drinks: isDrinkSearch }).filter((hit) => statesDiets(hit.product, state.dieta) && (!dish || productIsDish(dish, menuLine(hit))));
     const sellers = new Set(hits.map((hit) => hit.vendor.id));
     const placeHits = linesOffApp(
-      carta.flat().filter((hit) => cartaIsDish(dish, hit)),
+      carta.flat().filter((hit) => statesDiets(hit.product, state.dieta) && cartaIsDish(dish, hit)),
       sellers,
       !lines.truncated,
     );

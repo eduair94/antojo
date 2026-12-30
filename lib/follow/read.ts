@@ -21,7 +21,7 @@ import { ownMenus } from '../own-menus';
 import { placePath } from '../places';
 import { loadVendor } from '../branch-reads';
 import { activeFilters, hasDishFilters, UNITS, type SearchState } from '../search';
-import { matchesPostFilters } from '../search-lines';
+import { lineSearches, matchesPostFilters } from '../search-lines';
 import { menuSpellings } from '../taxonomy';
 import { compareMenu, compareSellers, type MenuMemory, type MenuReading, type News, type SellerRow, type SellersMemory, type SellersReading } from './news';
 import { parseSubject, type Subject } from './subject';
@@ -200,8 +200,10 @@ async function searchHits(
     sort: 'price_asc' as const,
   };
   const most = SEARCH_PAGE * SEARCH_PAGES;
-  if (spellings.length > 0) {
-    const found = valueOf(await searchSpellings({ ...query, limit: most }, spellings));
+  const { searches, match } = lineSearches(state, spellings);
+  if (searches.length > 1) {
+    const [q, ...others] = searches;
+    const found = valueOf(await searchSpellings({ ...query, q, match, limit: most }, others));
     return { hits: found.items, whole: found.stats !== undefined && found.total <= most };
   }
   const hits: ProductHit[] = [];

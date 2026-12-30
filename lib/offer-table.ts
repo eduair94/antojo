@@ -11,9 +11,12 @@ import { cityName, distance } from './format';
 import type { OrderChannels } from './order-channels';
 import { lowestPrice } from './own-price';
 import type { OfferLook } from './photo-insight';
+import { manyOf } from './search';
+import type { LineDiets } from './taxonomy/diets';
+import { DIET_SLUGS, DIETS, type DietSlug } from './taxonomy/schema';
 
 /** One line of a place's menu, as the table shows it. */
-export interface OfferRow {
+export interface OfferRow extends LineDiets {
   /** Unique per line: vendor and product ids. */
   key: string;
   /** 'app': a line of a branch's menu on the delivery app. 'carta': a line of a place's own menu (its website or Instagram) that the app does not have. */
@@ -98,9 +101,11 @@ export interface OfferFilters {
   compartir: boolean;
   /** Ingredients that must be in sight in the photo (plain, accent-free: "palta", "salmon"). */
   con: string[];
+  /** Diets the line states on the menu: all of them. */
+  dieta: DietSlug[];
 }
 
-export const EMPTY_OFFER_FILTERS: OfferFilters = { texto: '', variantes: false, foto: false, directo: false, oferta: false, compartir: false, con: [] };
+export const EMPTY_OFFER_FILTERS: OfferFilters = { texto: '', variantes: false, foto: false, directo: false, oferta: false, compartir: false, con: [], dieta: [] };
 
 const FLAGS = ['variantes', 'foto', 'directo', 'oferta', 'compartir'] as const;
 
@@ -130,6 +135,7 @@ export function parseOfferFilters(params: URLSearchParams): OfferFilters {
     ...(params.has('cerca') ? { cerca: params.get('cerca') === '1' } : {}),
     compartir: params.get('compartir') === '1',
     con: [...new Set((params.get('con') ?? '').split(',').map(plain).filter(Boolean))].slice(0, 6),
+    dieta: manyOf(params.getAll('dieta'), DIETS),
   };
 }
 
@@ -145,6 +151,7 @@ export function offerQuery(filters: OfferFilters): string {
   for (const flag of FLAGS) if (filters[flag]) params.set(flag, '1');
   if (filters.cerca != null) params.set('cerca', filters.cerca ? '1' : '0');
   if (filters.con.length > 0) params.set('con', filters.con.join(','));
+  if (filters.dieta.length > 0) params.set('dieta', filters.dieta.join(','));
   return params.toString();
 }
 
@@ -152,7 +159,8 @@ export function offerQuery(filters: OfferFilters): string {
 export function activeOfferCount(filters: OfferFilters): number {
   return (
     [filters.texto.trim(), filters.ciudad, filters.min, filters.max, filters.entrega, filters.foto, filters.directo, filters.oferta, filters.compartir].filter(Boolean).length +
-    filters.con.length
+    filters.con.length +
+    filters.dieta.length
   );
 }
 
@@ -282,6 +290,14 @@ export function offerDeliveries(rows: OfferRow[]): OfferDelivery[] {
   return known && unknown ? (Object.keys(OFFER_DELIVERY) as OfferDelivery[]) : [];
 }
 
+/** The diets that change this list: some lines state them and some do not. */
+export function offerDiets(rows: OfferRow[]): DietSlug[] {
+  return DIET_SLUGS.filter((diet) => {
+    const stated = rows.filter((row) => row.diets?.includes(diet)).length;
+    return stated > 0 && stated < rows.length;
+  });
+}
+
 /** Cities of the rows with how many places each, most places first. */
 export function offerCities(rows: OfferRow[]): { city: string; places: number }[] {
   const places = new Map<string, Set<string>>();
@@ -308,6 +324,7 @@ export function filterOffers(rows: OfferRow[], filters: OfferFilters, fallback: 
     if (filters.foto && !realPhoto(row)) return false;
     if (filters.compartir && !row.look?.shared) return false;
     if (filters.con.length > 0 && !filters.con.every((wanted) => row.look?.ingredients.some((seen) => plain(seen) === wanted))) return false;
+    if (!filters.dieta.every((diet) => row.diets?.includes(diet))) return false;
     if (filters.directo && !row.direct) return false;
     if (filters.oferta && !row.originalPrice) return false;
     if (filters.cerca && !nearEnough(row)) return false;

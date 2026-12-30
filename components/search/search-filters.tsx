@@ -17,7 +17,7 @@ import {
   DIET_SLUGS,
   type DrinkTypeSlug,
 } from '@/lib/taxonomy/schema';
-import { ChoicePills, Field, Toggle } from './form-fields';
+import { CheckPills, ChoicePills, DIET_HINT, Field, Toggle } from './form-fields';
 import { MultiSelect } from './multi-select';
 import { LocateButton } from './locate-button';
 import { TrackedFilterForm } from './tracked-form';
@@ -54,7 +54,7 @@ const DRINK_ORDER: readonly DrinkTypeSlug[] = [...TOP_DRINKS, ...DRINK_TYPE_SLUG
  * filter panels, with the dish first because finding dishes is the point of
  * the site: rarity, type of food and cuisine, then price, place and the
  * everyday switches (the order has its own select beside the results, `SearchSort`). Type of food, cuisine and kind of drink take several
- * values each, in one folded list (`MultiSelect`). Exact radius, pieces per line and diet sit in a
+ * values each, in one folded list (`MultiSelect`). Exact radius and pieces per line sit in a
  * folded "Más filtros" that opens by itself when one of them is applied.
  * Dish filters come from the AI classification of the menus.
  * `autoApply` (the sidebar) applies each pill, switch or select at once.
@@ -101,6 +101,7 @@ export function SearchFilters({ state, hasPoint, zoneValue, zoneGroups, idPrefix
           applyOnClose={autoApply}
           options={CUISINE_SLUGS.map((slug) => ({ value: slug, label: CUISINES[slug] }))}
         />
+        <CheckPills name="dieta" legend="Dieta" hint={DIET_HINT} value={state.dieta} options={DIET_SLUGS.map((slug) => ({ value: slug, label: DIETS[slug] }))} />
       </Group>
 
       <Group title="Bebidas">
@@ -182,13 +183,6 @@ export function SearchFilters({ state, hasPoint, zoneValue, zoneGroups, idPrefix
               ))}
             </NativeSelect>
           </Field>
-          <ChoicePills
-            name="dieta"
-            legend="Dieta"
-            value={state.dieta ?? ''}
-            options={[{ value: '', label: 'Cualquiera' }, ...DIET_SLUGS.map((slug) => ({ value: slug, label: DIETS[slug] }))]}
-          />
-          <p className="-mt-2 text-xs text-muted-foreground">Solo cuando la carta lo dice.</p>
         </div>
       </details>
 

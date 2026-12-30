@@ -4,6 +4,7 @@ import {
   CATEGORIES,
   CUISINES,
   DIETS,
+  DIET_SLUGS,
   DRINK_TYPES,
   NON_DISH_CATEGORIES,
   type CategorySlug,
@@ -106,16 +107,17 @@ export interface ExplorerFilters {
   cat: CategorySlug[];
   rareza?: ExplorerRarity;
   pedir?: ExplorerChannel;
-  dieta?: DietSlug;
+  /** Diets its menu lines state: all of them. */
+  dieta: DietSlug[];
   /** Market median at most this many pesos. */
   max?: number;
   foto: boolean;
   orden?: ExplorerSort;
 }
 
-export const EMPTY_FILTERS: ExplorerFilters = { bebida: [], cocina: [], cat: [], foto: false };
+export const EMPTY_FILTERS: ExplorerFilters = { bebida: [], cocina: [], cat: [], dieta: [], foto: false };
 
-const LIST_KEYS = ['bebida', 'cocina', 'cat'] as const;
+const LIST_KEYS = ['bebida', 'cocina', 'cat', 'dieta'] as const;
 
 function oneOf<T extends string>(value: string | null, options: Record<T, unknown>): T | undefined {
   return value && Object.hasOwn(options, value) ? (value as T) : undefined;
@@ -130,7 +132,7 @@ export function parseExplorer(query: URLSearchParams): ExplorerFilters {
     cat: manyOf(query.getAll('cat'), CATEGORIES),
     rareza: oneOf(query.get('rareza'), EXPLORER_RARITIES),
     pedir: oneOf(query.get('pedir'), EXPLORER_CHANNELS),
-    dieta: oneOf(query.get('dieta'), DIETS),
+    dieta: manyOf(query.getAll('dieta'), DIETS),
     max: Number.isFinite(max) && max > 0 ? Math.round(max) : undefined,
     foto: query.get('foto') === '1',
     orden: oneOf(query.get('orden'), EXPLORER_SORTS),
@@ -186,7 +188,7 @@ export function explorerChips(filters: ExplorerFilters): ExplorerChip[] {
   for (const value of filters.cocina) add(`cocina-${value}`, CUISINES[value], { cocina: filters.cocina.filter((item) => item !== value) });
   for (const value of filters.bebida) add(`bebida-${value}`, DRINK_TYPES[value], { bebida: filters.bebida.filter((item) => item !== value) });
   if (filters.max) add('max', `Hasta ${price(filters.max)}`, { max: undefined });
-  if (filters.dieta) add('dieta', DIETS[filters.dieta], { dieta: undefined });
+  for (const value of filters.dieta) add(`dieta-${value}`, DIETS[value], { dieta: filters.dieta.filter((item) => item !== value) }, true);
   if (filters.foto) add('foto', 'Con foto', { foto: false });
   return chips;
 }
@@ -208,7 +210,7 @@ export function filterDishes(dishes: readonly ExplorerDish[], filters: ExplorerF
       matchesCuisine(dish.cuisine, filters.cocina) &&
       (!filters.rareza || dish.rarity === Number(filters.rareza)) &&
       (!filters.pedir || matchesChannel(dish, filters.pedir)) &&
-      (!filters.dieta || dish.diets.includes(filters.dieta)) &&
+      filters.dieta.every((diet) => dish.diets.includes(diet)) &&
       (!filters.max || (dish.median !== null && dish.median <= filters.max)) &&
       (!filters.foto || dish.photos.length > 0 || dish.illustration !== null),
   );
@@ -226,7 +228,7 @@ export function facetValues<K extends 'cuisine' | 'category' | 'drinkType'>(dish
 }
 
 /** A filter a page can leave out because the page itself already fixes it. */
-export type ExplorerFacet = 'cocina' | 'cat' | 'rareza' | 'bebida';
+export type ExplorerFacet = 'cocina' | 'cat' | 'rareza' | 'bebida' | 'dieta';
 
 /** The choices worth offering for a list; an empty one means the filter is not shown. */
 export interface ExplorerFacets {
@@ -236,6 +238,7 @@ export interface ExplorerFacets {
   categories: { value: CategorySlug; count: number }[];
   cuisines: { value: CuisineSlug; count: number }[];
   drinkTypes: { value: DrinkTypeSlug; count: number }[];
+  diets: { value: DietSlug; count: number }[];
 }
 
 export function explorerFacets(dishes: readonly ExplorerDish[], hide: readonly ExplorerFacet[] = []): ExplorerFacets {
@@ -255,5 +258,9 @@ export function explorerFacets(dishes: readonly ExplorerDish[], hide: readonly E
     ),
     cuisines: choice('cocina', facetValues(food, 'cuisine')),
     drinkTypes: choice('bebida', facetValues(dishes, 'drinkType')),
+    // One diet is a choice: hardly any dish has it.
+    diets: hide.includes('dieta')
+      ? []
+      : DIET_SLUGS.map((value) => ({ value, count: dishes.filter((dish) => dish.diets.includes(value)).length })).filter(({ count }) => count > 0 && count < dishes.length),
   };
 }

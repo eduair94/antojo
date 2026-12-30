@@ -1,0 +1,229 @@
+import { describe, expect, it } from 'vitest';
+import type { Place, PlaceProductHit, ProductHit } from '@/lib/catalog';
+import {
+  EMPTY_DIET_FILTERS,
+  dietChips,
+  dietCities,
+  dietFacets,
+  dietFilterNames,
+  dietHref,
+  dietPlaces,
+  dietQuery,
+  filterDietPlaces,
+  middlePoint,
+  parseDietFilters,
+  withoutDietFilters,
+  type DietFilters,
+  type DietSources,
+} from '@/lib/diet-places';
+
+const POCITOS = { slug: 'pocitos', name: 'Pocitos', lat: -34.91, lng: -56.15 };
+
+type Vendor = Partial<ProductHit['vendor']>;
+const line = (id: string, name: string, price: number, extra: { section?: string; description?: string } = {}, vendor: Vendor = {}) =>
+  ({
+    product: { id: `${id}-${name}`, name, price, section: null, description: null, ...extra },
+    vendor: {
+      id,
+      name: `Local ${id}`,
+      city: 'montevideo',
+      lat: -34.9101,
+      lng: -56.1501,
+      address: { street: 'Benito Blanco 1' },
+      deliveryMethods: ['DELIVERY'],
+      menuProducts: 100,
+      ...vendor,
+    },
+  }) as unknown as ProductHit;
+const place = (id: string, extra: Partial<Place> = {}) =>
+  ({
+    id,
+    name: `Lugar ${id}`,
+    kind: 'restaurant',
+    city: 'salto',
+    street: 'Uruguay 10',
+    lat: -31.38,
+    lng: -57.96,
+    rating: 4.5,
+    vendorIds: [],
+    closed: null,
+    menuItems: 50,
+    ...extra,
+  }) as unknown as Place;
+const own = (at: Place, name: string, price: number, currency = 'UYU', extra: object = {}) =>
+  ({ product: { id: `${at.id}-${name}`, name, price, currency, section: null, description: null, ...extra }, place: at }) as unknown as PlaceProductHit;
+
+const lists = (sources: Partial<DietSources>) =>
+  dietPlaces({
+    lines: [],
+    own: [],
+    listed: [],
+    dedicated: { vegano: [], vegetariano: [], 'sin-tacc': [] },
+    barrios: [POCITOS],
+    isFood: (name) => name !== 'Cerveza sin gluten',
+    ...sources,
+  });
+
+describe('dietPlaces', () => {
+  it('lists a place under the diets its lines state, with where it is and what it charges', () => {
+    const { vegano, vegetariano, 'sin-tacc': glutenFree } = lists({ lines: [line('1', 'Milanesa vegana', 400), line('1', 'Pizza sin gluten', 500)] });
+    expect(vegano).toEqual([
+      {
+        id: 'app:1',
+        path: '/local/1',
+        name: 'Local 1',
+        city: 'montevideo',
+        street: 'Benito Blanco 1',
+        zones: ['montevideo', 'pocitos'],
+        lat: -34.9101,
+        lng: -56.1501,
+        kind: null,
+        rating: null,
+        delivers: true,
+        options: 1,
+        also: ['vegetariano', 'sin-tacc'],
+        examples: [{ name: 'Milanesa vegana', price: 400 }],
+      },
+    ]);
+    expect(vegetariano[0].options).toBe(1);
+    expect(glutenFree[0].examples).toEqual([{ name: 'Pizza sin gluten', price: 500 }]);
+  });
+
+  it('leaves out what is not food, what has no price on the app and a line of a mixed section', () => {
+    expect(
+      lists({ lines: [line('1', 'Cerveza sin gluten', 200), line('2', 'Pan sin gluten', 0), line('3', 'Medialuna', 90, { section: 'Dulces & sin gluten' })] })['sin-tacc'],
+    ).toEqual([]);
+  });
+
+  it('carries what the menu tells people with coeliac disease, and a warning wins over a promise', () => {
+    const [found] = lists({
+      lines: [
+        line('1', 'Brownie sin gluten', 100, { description: 'No apto celíacos' }),
+        line('1', 'Pizza sin gluten', 300, { description: 'Apta para celíacos' }),
+        line('1', 'Torta sin gluten', 200, { description: 'Apta para celíacos' }),
+        line('1', 'Torta sin gluten', 180, { section: 'Postres', description: 'Puede contener trazas de gluten' }),
+      ],
+    })['sin-tacc'];
+    expect(found).toMatchObject({ options: 3, apt: 1, warned: 2 });
+    expect(found.examples).toEqual([
+      { name: 'Brownie sin gluten', price: 100, coeliac: 'no-apto' },
+      { name: 'Pizza sin gluten', price: 300, coeliac: 'apto' },
+      { name: 'Torta sin gluten', price: 180, coeliac: 'trazas' },
+    ]);
+  });
+
+  it('joins a place with its branch on the app, and counts a dish of both menus once', () => {
+    const google = place('g', { city: 'montevideo', vendorIds: ['1'], kind: 'cafe' });
+    const { vegano } = lists({ lines: [line('1', 'Wok vegano', 400)], own: [own(google, 'Wok Vegano', 350), own(google, 'Tarta vegana', 10, 'USD')], listed: [google] });
+    expect(vegano).toHaveLength(1);
+    expect(vegano[0]).toMatchObject({ id: 'app:1', kind: 'cafeterias', rating: 4.5, options: 2 });
+    expect(vegano[0].examples).toEqual([
+      { name: 'Wok vegano', price: 350 },
+      { name: 'Tarta vegana', price: null },
+    ]);
+  });
+
+  it('puts first the places about that food: by Google, by their name or by nearly their whole menu', () => {
+    const whole = Array.from({ length: 5 }, (_, index) => line('menu', `Plato vegano ${index}`, 100, {}, { menuProducts: 6 }));
+    const some = Array.from({ length: 9 }, (_, index) => line('some', `Plato vegano ${index}`, 100));
+    const { vegano, vegetariano } = lists({
+      lines: [...some, ...whole, line('name', 'Tofu vegano', 100, {}, { name: 'Todo Vegano' })],
+      dedicated: { vegano: [place('g'), place('gone', { closed: 'permanent' })], vegetariano: [], 'sin-tacc': [] },
+    });
+    expect(vegano.map(({ id, dedicated }) => [id, dedicated ?? false])).toEqual([
+      ['app:menu', true],
+      ['app:name', true],
+      ['carta:g', true],
+      ['app:some', false],
+    ]);
+    // Without a menu here it is listed all the same, with nothing to show.
+    expect(vegano[2]).toMatchObject({ options: 0, examples: [], delivers: null });
+    expect(vegetariano.map(({ id }) => id)).toContain('carta:g');
+  });
+
+  it('says when the catalog cut the lines of a place, and shows first the lines that say it in their name', () => {
+    const many = Array.from({ length: 20 }, (_, index) => line('1', `Pan ${index}`, 100, { section: 'Sin gluten' }));
+    const [found] = lists({ lines: [...many, line('1', 'Budín sin gluten', 90)] })['sin-tacc'];
+    expect(found.more).toBe(true);
+    expect(found.examples[0].name).toBe('Budín sin gluten');
+  });
+});
+
+describe('the filters of a diet page', () => {
+  const { vegetariano } = lists({
+    lines: [
+      line('1', 'Milanesa vegana', 400),
+      line('1', 'Canelones vegetarianos', 450),
+      line('2', 'Tarta vegetariana', 300, {}, { name: 'Lo de Ana', city: 'salto', lat: -31.38, lng: -57.96, deliveryMethods: [] }),
+    ],
+    own: [own(place('g', { vendorIds: [] }), 'Wok vegetariano', 380)],
+  });
+  const ids = (filters: Partial<DietFilters>, from: { lat: number; lng: number } | null = null) =>
+    filterDietPlaces(vegetariano, { ...EMPTY_DIET_FILTERS, ...filters }, from).map(({ id }) => id);
+
+  it('keep the places that pass every one', () => {
+    expect(ids({})).toEqual(['app:1', 'carta:g', 'app:2']);
+    expect(ids({ zona: ['pocitos'] })).toEqual(['app:1']);
+    expect(ids({ zona: ['salto', 'pocitos'] })).toHaveLength(3);
+    expect(ids({ tipo: ['restaurantes'] })).toEqual(['carta:g']);
+    expect(ids({ tambien: ['vegano'] })).toEqual(['app:1']);
+    expect(ids({ entrega: true })).toEqual(['app:1']);
+    expect(ids({ texto: 'ANA salto' })).toEqual(['app:2']);
+    expect(ids({ texto: 'canelones' })).toEqual(['app:1']);
+  });
+
+  it('put the closest first only when there is an address', () => {
+    expect(ids({ orden: 'cerca' }, { lat: -31.38, lng: -57.96 }).at(-1)).toBe('app:1');
+    expect(ids({ orden: 'cerca' })).toEqual(ids({}));
+  });
+
+  it('"apto celíacos" needs the menu to say so and to warn about nothing', () => {
+    const { 'sin-tacc': glutenFree } = lists({
+      lines: [
+        line('1', 'Pizza sin gluten', 100, { description: 'Apta para celíacos' }),
+        line('2', 'Pizza sin gluten', 100, { description: 'Apta para celíacos' }),
+        line('2', 'Torta sin gluten', 100, { description: 'No apta para celíacos' }),
+        line('3', 'Pizza sin gluten', 100),
+      ],
+    });
+    expect(filterDietPlaces(glutenFree, { ...EMPTY_DIET_FILTERS, apto: true }, null).map(({ id }) => id)).toEqual(['app:1']);
+    expect(dietFacets(glutenFree, {})).toMatchObject({ apt: true, dedicated: false });
+  });
+
+  it('travel in the URL and drop what is not one of theirs', () => {
+    const query = 'texto=wok&zona=pocitos,salto&tipo=cafeterias&tambien=vegano&apto=1&orden=cerca';
+    const filters = parseDietFilters(new URLSearchParams(query));
+    expect(decodeURIComponent(dietQuery(filters))).toBe(query);
+    expect(dietQuery(parseDietFilters(new URLSearchParams('zona=<b>&tipo=nada&tambien=keto&orden=x')))).toBe('');
+    expect(dietFilterNames(filters)).toEqual(['texto', 'zona', 'tipo', 'tambien', 'apto']);
+    expect(dietQuery(withoutDietFilters(filters))).toBe('orden=cerca');
+    expect(dietHref('sin-tacc', { zona: ['salto'] })).toBe('/sin-gluten?zona=salto');
+    expect(dietHref('vegano')).toBe('/vegano');
+  });
+
+  it('open the map in the middle of their places', () => {
+    const at = (lat: number | null, lng: number | null) => ({ ...vegetariano[0], lat, lng });
+    expect(middlePoint([at(-31.38, -57.96), at(-31.4, -57.9), at(-31.39, -57.95), at(null, null)])).toEqual({ lat: -31.39, lng: -57.95 });
+    expect(middlePoint([at(null, null)])).toBeNull();
+  });
+
+  it('are chips that take one value off', () => {
+    const chips = dietChips({ ...EMPTY_DIET_FILTERS, zona: ['pocitos', 'salto'], tambien: ['vegano'], entrega: true }, { pocitos: 'Pocitos' });
+    expect(chips.map(({ label }) => label)).toEqual(['Pocitos', 'Salto', 'También vegano', 'Con delivery']);
+    expect(chips[0].remove).toEqual({ zona: ['salto'] });
+  });
+
+  it('offer only what changes the list', () => {
+    const facets = dietFacets(vegetariano, { pocitos: 'Pocitos' });
+    expect(facets.zones).toEqual([
+      { value: 'salto', label: 'Salto', count: 2 },
+      { value: 'montevideo', label: 'Montevideo', count: 1 },
+      { value: 'pocitos', label: 'Pocitos', count: 1 },
+    ]);
+    expect(facets).toMatchObject({ also: ['vegano'], dedicated: false, apt: false, delivery: true });
+    expect(dietCities(vegetariano)).toEqual([
+      { city: 'salto', places: 2 },
+      { city: 'montevideo', places: 1 },
+    ]);
+  });
+});

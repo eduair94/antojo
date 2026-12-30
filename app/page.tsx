@@ -2,6 +2,7 @@ import { ArrowRight, Sparkles } from 'lucide-react';
 import { CollapsibleRow } from '@/components/layout/collapsible-row';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { DietIcon } from '@/components/dish/diet-tags';
 import { DishRail } from '@/components/dish/dish-rail';
 import { OfferList } from '@/components/dish/offer-list';
 import { ChipList } from '@/components/layout/chip-list';
@@ -12,12 +13,13 @@ import { SearchBox } from '@/components/search/search-box';
 import { Button } from '@/components/ui/button';
 import { overview } from '@/lib/catalog';
 import { attempt, dishOffers } from '@/lib/data';
+import { DIET_PAGE_SLUGS, dietPath } from '@/lib/diet-pages';
 import { countPagesBy, curatedDishes, getDish, showcaseRare } from '@/lib/dish';
 import { count } from '@/lib/format';
 import { keepLastGood } from '@/lib/keep-last-good';
 import { pageMetadata } from '@/lib/seo';
 import { SITE, absolute } from '@/lib/site';
-import { CATEGORIES, CUISINES, NON_DISH_CATEGORIES } from '@/lib/taxonomy/schema';
+import { CATEGORIES, CUISINES, DIETS, NON_DISH_CATEGORIES } from '@/lib/taxonomy/schema';
 import { AdSlot } from '@/components/ads/ad-slot';
 import { SiteReviewsSection } from '@/components/reviews/site-reviews';
 import { TopIndexCard } from '@/components/tops/top-index-card';
@@ -30,6 +32,9 @@ export const metadata: Metadata = pageMetadata({ title: `${SITE.name}: ${SITE.ta
 const FEATURED = 'milanesa-napolitana';
 const POPULAR = ['milanesa-napolitana', 'chivito-al-pan', 'pizza-muzzarella', 'hamburguesa', 'empanadas', 'rolls-de-sushi', 'ravioles', 'asado'];
 const CLASSICS = ['chivito-al-pan', 'pizza-muzzarella', 'hamburguesa', 'empanadas', 'milanesa-al-pan', 'ravioles', 'faina', 'chaja'];
+
+const HERO_PILL =
+  'inline-flex h-10 items-center gap-1.5 rounded-full border whitespace-nowrap border-primary-foreground/25 px-4 text-sm font-medium transition-colors hover:bg-primary-foreground/10 focus-visible:ring-3 focus-visible:ring-primary-foreground/50 focus-visible:outline-none';
 
 const HOME_TOPS = ['hamburguesas', 'pizzas', 'chivitos'];
 
@@ -108,15 +113,25 @@ export default async function Home() {
               .filter((dish) => dish !== undefined)
               .map((dish) => (
                 <li key={dish.slug}>
-                  <Link
-                    href={`/plato/${dish.slug}`}
-                    className="inline-flex h-10 items-center rounded-full border whitespace-nowrap border-primary-foreground/25 px-4 text-sm font-medium transition-colors hover:bg-primary-foreground/10 focus-visible:ring-3 focus-visible:ring-primary-foreground/50 focus-visible:outline-none"
-                  >
+                  <Link href={`/plato/${dish.slug}`} className={HERO_PILL}>
                     {dish.name}
                   </Link>
                 </li>
               ))}
           </CollapsibleRow>
+        </div>
+        <div className="mt-4">
+          <p className="mb-2 text-sm text-primary-foreground/70">Lugares con opciones</p>
+          <ul aria-label="Lugares según la dieta" className="flex flex-wrap gap-2">
+            {DIET_PAGE_SLUGS.map((diet) => (
+              <li key={diet}>
+                <Link href={dietPath(diet)} className={HERO_PILL}>
+                  <DietIcon diet={diet} className="hidden size-4 sm:block" />
+                  {DIETS[diet]}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

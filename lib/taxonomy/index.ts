@@ -123,7 +123,8 @@ export interface DishFilter {
   /** Cuisines: a dish of any of them. */
   cuisines?: readonly CuisineSlug[];
   minRarity?: Rarity;
-  diet?: DietSlug;
+  /** Diets its menu lines state: all of them. */
+  diets?: readonly DietSlug[];
   /** Places known to make it, with a price or without one. */
   minVendors?: number;
 }
@@ -158,7 +159,7 @@ export function findDishes(filter: DishFilter, limit = 48): DishEntry[] {
       matchesKinds(dish, filter.categories ?? [], filter.drinkTypes ?? []) &&
       matchesCuisine(dish.cuisine, filter.cuisines ?? []) &&
       (filter.minRarity == null || dish.rarity >= filter.minRarity) &&
-      (!filter.diet || dish.diets.includes(filter.diet)) &&
+      (filter.diets ?? []).every((diet) => dish.diets.includes(diet)) &&
       makersOf(dish) >= (filter.minVendors ?? 1) &&
       (!needle || needles.some((word) => namesOf(dish).all.includes(word))),
   );

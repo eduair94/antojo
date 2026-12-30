@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { FeedbackEntries } from '@/components/feedback/feedback-entries';
+import { DIET_PAGES, DIET_PAGE_SLUGS, dietPath } from '@/lib/diet-pages';
 import { FOLLOWS_PATH } from '@/lib/follow/ids';
 import { CATEGORIES } from '@/lib/taxonomy/schema';
 import { SITE } from '@/lib/site';
@@ -46,6 +47,7 @@ export function SiteFooter() {
               { href: '/videos', label: 'Videos de influencers' },
               { href: '/cadenas', label: 'Cadenas: precios y locales' },
               { href: '/exoticos', label: 'Platos exóticos y poco comunes' },
+              ...DIET_PAGE_SLUGS.map((diet) => ({ href: dietPath(diet), label: DIET_PAGES[diet].title })),
               { href: FOLLOWS_PATH, label: 'Avisos de precios y platos nuevos' },
               { href: '/barrios', label: 'Barrios y ciudades' },
               { href: '/subas', label: 'Subas de precio' },

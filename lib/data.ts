@@ -33,6 +33,7 @@ import { offerLook, showsFood } from './photo-insight';
 import { kindInfo, placePath } from './places';
 import { hitsIn, placeHitsIn, type SubArea } from './sub-area';
 import { isDishProduct, isDrinkProduct, photoInsight } from './taxonomy';
+import { lineDiets } from './taxonomy/diets';
 import { pricedPlaces, unpricedRows, type UnpricedRow } from './unpriced';
 import { within } from './within';
 
@@ -243,18 +244,31 @@ export async function kindLines(
 const SPELLING_PAGE = 100;
 const SPELLING_PAGES = 3;
 
+interface SpellingRules {
+  /** Lines that count, checked before they are counted and paged. */
+  keep?: (hit: ProductHit) => boolean;
+  /** Lines read of each place when `keep` drops some of them (the catalog takes 20 at most). */
+  readPerVendor?: number;
+  /** Catalog pages read of each spelling. One is enough for the first 100 lines in the asked order. */
+  pages?: number;
+}
+
 /**
  * A search by words that also reads the other spellings of a dish ("burek" →
  * "bureca", lib/spelling-groups.ts) and shows them all as one list: in one
  * order, counted together and with its own pages.
  */
-export async function searchSpellings(query: ProductQuery & { q: string; perVendor: number; limit: number }, others: readonly string[]): Promise<Result<ProductSearch>> {
-  if (others.length === 0) return attempt(() => searchProducts(query));
-  const read = (q: string, page: number) => searchProducts({ ...query, q, page, limit: SPELLING_PAGE });
+export async function searchSpellings(
+  query: ProductQuery & { q: string; perVendor: number; limit: number },
+  others: readonly string[],
+  { keep, readPerVendor = query.perVendor, pages: most = SPELLING_PAGES }: SpellingRules = {},
+): Promise<Result<ProductSearch>> {
+  if (others.length === 0 && !keep) return attempt(() => searchProducts(query));
+  const read = (q: string, page: number) => searchProducts({ ...query, q, page, perVendor: readPerVendor, limit: SPELLING_PAGE });
   const readAll = async (q: string) => {
     const first = await read(q, 1);
     const pages = Math.max(1, Math.ceil(first.total / SPELLING_PAGE));
-    const later = await Promise.allSettled(Array.from({ length: Math.min(pages, SPELLING_PAGES) - 1 }, (_, index) => read(q, index + 2)));
+    const later = await Promise.allSettled(Array.from({ length: Math.min(pages, most) - 1 }, (_, index) => read(q, index + 2)));
     const rest = later.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : []));
     return { items: [first, ...rest].flatMap((page) => page.items), complete: rest.length + 1 === pages };
   };
@@ -262,7 +276,7 @@ export async function searchSpellings(query: ProductQuery & { q: string; perVend
   if (typed.status === 'rejected') return attempt(() => Promise.reject(typed.reason));
   const lists = [typed.value, ...reads.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : []))];
   const items = mergeLines(
-    lists.map((list) => list.items),
+    lists.map((list) => (keep ? list.items.filter(keep) : list.items)),
     query.sort ?? 'price_asc',
     query.perVendor,
   );
@@ -284,16 +298,24 @@ interface OwnMenuLines {
 /**
  * The lines of places' own menus for a search by words: those of the words as
  * typed and, when they leave room, of the dish's other spellings, in one
- * order. An extra of the page: a search that fails adds nothing.
+ * order. `keep` says which lines count (a diet, a type of food): more are
+ * read then, since the catalog cannot tell them apart. An extra of the page: a
+ * search that fails adds nothing.
  */
-export async function searchOwnMenus(query: PlaceProductQuery & { q: string; sort: 'distance' | 'price_asc'; limit: number }, others: readonly string[]): Promise<OwnMenuLines> {
+export async function searchOwnMenus(
+  query: PlaceProductQuery & { q: string; sort: 'distance' | 'price_asc'; limit: number },
+  others: readonly string[],
+  keep?: (hit: PlaceProductHit) => boolean,
+): Promise<OwnMenuLines> {
   const read = async (q: string): Promise<OwnMenuLines> => {
-    const answer = await attempt(() => searchPlaceProducts({ ...query, q, match: 'name' }));
-    return answer.ok ? { items: answer.value.items, complete: answer.value.total <= answer.value.items.length } : { items: [], complete: false };
+    const answer = await attempt(() => searchPlaceProducts({ match: 'name', ...query, q, limit: keep ? CARTA_PAGE : query.limit }));
+    if (!answer.ok) return { items: [], complete: false };
+    const { items, total } = answer.value;
+    return { items: keep ? items.filter(keep) : items, complete: total <= items.length };
   };
   const typed = await read(query.q);
+  if (typed.items.length >= query.limit) return { items: typed.items.slice(0, query.limit), complete: typed.complete && others.length === 0 && typed.items.length === query.limit };
   if (others.length === 0) return typed;
-  if (typed.items.length >= query.limit) return { ...typed, complete: false };
   const reads = [typed, ...(await Promise.all(others.map(read)))];
   const all = new Map(reads.flatMap(({ items }) => items).map((hit) => [hit.product.id, hit]));
   return { items: [...all.values()].sort(ownMenuOrder(query.sort)).slice(0, query.limit), complete: all.size <= query.limit && reads.every(({ complete }) => complete) };
@@ -520,6 +542,7 @@ export function offerRows(lines: ProductHit[], own?: OwnMenus): OfferRow[] {
       units: product.units && product.units > 1 ? product.units : null,
       unitPrice: product.units && product.units > 1 ? (product.unitPrice ?? null) : null,
       ...photoFields(product.image),
+      ...lineDiets(product),
       observedAt: product.observedAt,
       street: vendor.address?.street ?? null,
       distanceMeters: vendor.distanceMeters,
@@ -559,6 +582,7 @@ export function cartaRows(lines: PlaceProductHit[]): OfferRow[] {
             units: product.units && product.units > 1 ? product.units : null,
             unitPrice: product.units && product.units > 1 ? (product.unitPrice ?? null) : null,
             ...photoFields(product.image ?? null),
+            ...lineDiets(product),
             observedAt: product.seenAt,
             street: place.street,
             distanceMeters: place.distanceMeters,

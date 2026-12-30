@@ -8,6 +8,9 @@ import { DELIVERY_RADIUS_KM, inUruguay } from './addresses';
 import type { Place, PlaceProductHit, ProductHit, Vendor } from './catalog';
 import { distanceMeters, fixMojibake } from './contact-match';
 import { appHandover } from './delivery';
+import { manyOf, readableQuery } from './search';
+import { lineDiets, type LineDiets } from './taxonomy/diets';
+import { DIETS, type DietSlug } from './taxonomy/schema';
 import { priceFilter, searchWords } from './text';
 
 type Params = Record<string, string | string[] | undefined>;
@@ -33,6 +36,8 @@ export interface MapState {
   q?: string;
   /** A dish or drink page slug: the map searches that dish the way its page does. */
   plato?: string;
+  /** Diets the line's menu states, all of them; without a dish, every place with such a line. */
+  dieta: DietSlug[];
   /** No dish: every place to eat around the point, with a menu or without one. */
   lugares: boolean;
   lat: number;
@@ -48,7 +53,7 @@ export interface MapState {
   abierto: boolean;
 }
 
-export interface MapPin {
+export interface MapPin extends LineDiets {
   /** 'app:<branch id>' for a delivery-app branch, 'carta:<Google id>' for a place on Google Maps (its own menu, or none). */
   id: string;
   /** 'lugar': a place shown for itself (no dish searched), priced or not. */
@@ -98,6 +103,7 @@ export function parseMapState(params: Params): MapState {
   const plato = one(params, 'plato');
   const words = searchWords(one(params, 'q')?.replace(/\s+/g, ' '));
   const dish = plato && /^[a-z0-9-]{1,100}$/.test(plato) ? plato : undefined;
+  const dieta = manyOf(params.dieta, DIETS);
   const lat = Number(one(params, 'lat'));
   const lng = Number(one(params, 'lng'));
   const located = Number.isFinite(lat) && Number.isFinite(lng) && one(params, 'lat') !== undefined && one(params, 'lng') !== undefined && inUruguay(lat, lng);
@@ -107,8 +113,9 @@ export function parseMapState(params: Params): MapState {
   return {
     q: words,
     plato: dish,
-    // A dish asked for wins: the map shows what sells it.
-    lugares: !words && !dish && one(params, 'lugares') === '1',
+    dieta,
+    // A dish or a diet asked for wins: the map shows what sells it.
+    lugares: !words && !dish && dieta.length === 0 && one(params, 'lugares') === '1',
     // About 10 m: nearby searches share the catalog cache, and the link stays short.
     lat: located ? round4(lat) : MONTEVIDEO_POINT.lat,
     lng: located ? round4(lng) : MONTEVIDEO_POINT.lng,
@@ -128,7 +135,8 @@ export function mapHref(state: Partial<MapState>, base = '/mapa'): string {
   const params = new URLSearchParams();
   if (state.plato) params.set('plato', state.plato);
   else if (state.q) params.set('q', state.q);
-  else if (state.lugares) params.set('lugares', '1');
+  else if (state.lugares && !state.dieta?.length) params.set('lugares', '1');
+  if (state.dieta?.length) params.set('dieta', state.dieta.join(','));
   if (state.located && state.lat !== undefined && state.lng !== undefined) {
     params.set('lat', state.lat.toFixed(4).replace(/\.?0+$/, ''));
     params.set('lng', state.lng.toFixed(4).replace(/\.?0+$/, ''));
@@ -140,9 +148,12 @@ export function mapHref(state: Partial<MapState>, base = '/mapa'): string {
   if (state.oferta) params.set('oferta', '1');
   if (state.directo) params.set('directo', '1');
   if (state.abierto) params.set('abierto', '1');
-  const query = params.toString();
+  const query = readableQuery(params);
   return query ? `${base}?${query}` : base;
 }
+
+/** Whether there is something to look for: a dish, a diet, or every place around. */
+export const hasMapSearch = (state: MapState): boolean => Boolean(state.q || state.plato || state.lugares || state.dieta.length);
 
 /** True when nothing but the default view is asked for (what search engines may index). */
 export function isPlainMap(params: Params): boolean {
@@ -197,6 +208,7 @@ export function pinsFromHits(
       delivery: handover?.delivery ?? null,
       pickup: handover?.pickup ?? null,
       discount: product.discountPct && product.discountPct > 0 ? product.discountPct : null,
+      ...lineDiets(product),
     });
   }
   for (const { product, place } of placeHits) {
@@ -219,6 +231,7 @@ export function pinsFromHits(
       delivery: null,
       pickup: null,
       discount: null,
+      ...lineDiets(product),
     });
   }
   return [...pins.values()];
@@ -311,6 +324,7 @@ export function activeFilters(state: MapState): string[] {
   if (state.oferta) names.push('oferta');
   if (state.directo) names.push('directo');
   if (state.abierto) names.push('abierto');
+  if (state.dieta.length) names.push('dieta');
   return names;
 }
 
@@ -342,6 +356,6 @@ export type SearchSubmit = { kind: 'search'; state: MapState } | { kind: 'hint';
 export function submitSearch(text: string, state: MapState): SearchSubmit {
   const q = text.trim();
   if (q.length >= 2) return { kind: 'search', state: { ...state, q, plato: undefined, lugares: false } };
-  if (!q && (state.q || state.plato || state.lugares)) return { kind: 'search', state };
+  if (!q && hasMapSearch(state)) return { kind: 'search', state };
   return { kind: 'hint', message: q ? 'Escribí al menos 2 letras.' : 'Escribí qué querés comer o elegí uno de abajo.' };
 }

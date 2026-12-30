@@ -9,6 +9,7 @@ import { AskAddress } from '@/components/address/ask-address';
 import { useAddressBook } from '@/components/address/address-store';
 import { LoadMore } from '@/components/layout/load-more';
 import { ViewToggle } from '@/components/layout/view-toggle';
+import { DIET_HINT } from '@/components/search/form-fields';
 import { MultiSelect } from '@/components/search/multi-select';
 import { SortSelect } from '@/components/search/sort-select';
 import { EASE_OUT } from '@/components/motion/reveal';
@@ -28,6 +29,7 @@ import {
   measureFrom,
   offerCities,
   offerDeliveries,
+  offerDiets,
   offerFilterNames,
   offerIngredients,
   offerPlace,
@@ -39,8 +41,11 @@ import {
   type OfferRow,
   type OfferSort,
 } from '@/lib/offer-table';
+import { toggled } from '@/lib/search';
+import { DIETS } from '@/lib/taxonomy/schema';
 import { useNearRows } from '@/lib/use-near-rows';
 import { useProgressiveList } from '@/lib/use-progressive-list';
+import { DietIcon } from './diet-tags';
 import { OfferCard } from './offer-card';
 import { OfferQuickView } from './offer-quick-view';
 
@@ -59,7 +64,7 @@ function Check({ id, checked, onChange, children }: { id: string; checked: boole
  * Every place and line selling a dish, as photo-led cards (a grid from md)
  * or, with the site-wide "Lista" switch at the top, a compact list.
  * Sorts (price both ways, by piece, discount, distance, rating, freshness, name), filters (words,
- * city, price range, known to deliver or not, photo, direct orders, discounts) and one line per place
+ * city, price range, known to deliver or not, stated diets, photo, direct orders, discounts) and one line per place
  * or all of them. A line whose place also publishes its own menu shows both
  * prices and ranks by the lower one; places off the delivery app are lines too.
  * With an address, a dish's own page (`nearFirst`) opens with the places near
@@ -142,6 +147,7 @@ export function OfferTable({
   const cities = useMemo(() => offerCities(measured), [measured]);
   const variants = useMemo(() => hasVariants(measured), [measured]);
   const deliveries = useMemo(() => offerDeliveries(rows), [rows]);
+  const diets = useMemo(() => offerDiets(rows), [rows]);
   const anyDirect = rows.some((row) => row.direct);
   const anyDiscount = rows.some((row) => row.originalPrice != null);
   const anyPhoto = rows.some((row) => row.image);
@@ -247,6 +253,17 @@ export function OfferTable({
               Con delivery
             </Button>
           ) : null}
+          {diets.map((diet) => (
+            <Button
+              key={diet}
+              variant={filters.dieta.includes(diet) ? 'secondary' : 'outline'}
+              aria-pressed={filters.dieta.includes(diet)}
+              onClick={() => update({ dieta: toggled(filters.dieta, diet) })}
+            >
+              <DietIcon diet={diet} />
+              {DIETS[diet]}
+            </Button>
+          ))}
           <Button variant={panelOpen ? 'secondary' : 'outline'} aria-expanded={panelOpen} aria-controls={`${id}-panel`} onClick={() => setPanelOpen((open) => !open)}>
             <SlidersHorizontal aria-hidden="true" />
             Filtros
@@ -379,6 +396,8 @@ export function OfferTable({
             </m.div>
           ) : null}
         </AnimatePresence>
+
+        {filters.dieta.length > 0 ? <p className="text-sm text-muted-foreground">{DIET_HINT}</p> : null}
 
         <p className="tabular text-sm text-muted-foreground" aria-live="polite">
           {reading

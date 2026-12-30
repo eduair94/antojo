@@ -1,5 +1,5 @@
 import type { PlaceKind } from '../catalog';
-import type { CategorySlug, CuisineSlug, DrinkTypeSlug } from '../taxonomy/schema';
+import type { CategorySlug, CuisineSlug, DietSlug, DrinkTypeSlug } from '../taxonomy/schema';
 
 /**
  * The painted picture that stands for each kind of food, cuisine, drink and
@@ -10,6 +10,9 @@ import type { CategorySlug, CuisineSlug, DrinkTypeSlug } from '../taxonomy/schem
 const dish = (slug: string) => `/platos/${slug}.webp`;
 /** Painted for the cards; prompts in assets/ilustraciones/*.png.json. */
 export const illustration = (name: string) => `/ilustraciones/${name}.webp`;
+
+/** Dishes that are what they stand for: no meat in the painted tortilla or fainá, no flour in the asado (many fainás carry some wheat). */
+export const DIET_IMAGES: Record<DietSlug, string> = { 'sin-tacc': dish('asado'), vegetariano: dish('tortilla-de-papas'), vegano: dish('faina') };
 
 export const CATEGORY_IMAGES: Record<CategorySlug, string> = {
   milanesas: dish('milanesa-napolitana'),

@@ -1,9 +1,10 @@
-import { Leaf, Sparkles, WheatOff } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { drinksPath } from '@/lib/dish-path';
 import { CATEGORIES, CUISINES, DIETS, DRINK_TYPES, RARITY, type CategorySlug, type CuisineSlug, type DietSlug, type DrinkTypeSlug, type Rarity } from '@/lib/taxonomy/schema';
 import { cn } from '@/lib/utils';
+import { DietIcon } from './diet-tags';
 
 /** "Poco común" / "Exótico" tag; nothing for everyday dishes. */
 export function RarityBadge({ rarity, className }: { rarity: Rarity; className?: string }) {
@@ -15,8 +16,6 @@ export function RarityBadge({ rarity, className }: { rarity: Rarity; className?:
     </Badge>
   );
 }
-
-const DIET_ICON: Record<DietSlug, typeof Leaf> = { vegano: Leaf, vegetariano: Leaf, 'sin-tacc': WheatOff };
 
 /** Category, cuisine, rarity and stated diets of a dish, each linking to its listing when `links` is on. */
 export function DishBadges({
@@ -58,15 +57,12 @@ export function DishBadges({
             {cuisine !== 'internacional' ? tag(`/cocina/${cuisine}`, `Cocina ${CUISINES[cuisine].toLowerCase()}`) : null}
           </>
         )}
-        {diets.map((diet) => {
-          const Icon = DIET_ICON[diet];
-          return (
-            <Badge key={diet} variant="secondary">
-              <Icon aria-hidden="true" />
-              {DIETS[diet]}
-            </Badge>
-          );
-        })}
+        {diets.map((diet) => (
+          <Badge key={diet} variant="secondary">
+            <DietIcon diet={diet} />
+            {DIETS[diet]}
+          </Badge>
+        ))}
       </div>
     </div>
   );

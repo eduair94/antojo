@@ -4,6 +4,9 @@ import { CHAINS, chainOf, chainPath, MIN_BRANCHES } from '@/lib/chains';
 import { creatorsData } from '@/lib/creators';
 import { cuisinePages } from '@/lib/cuisine-places';
 import { attempt } from '@/lib/data';
+import { DIET_PAGE_SLUGS, MIN_DIET_PLACES, dietPath } from '@/lib/diet-pages';
+import { dietCities } from '@/lib/diet-places';
+import { dietPlaceLists } from '@/lib/diet-reads';
 import { allDishPages, allDrinkPages, countPagesBy, curatedDishes } from '@/lib/dish';
 import { keepLastGood } from '@/lib/keep-last-good';
 import { allZones, montevideoBarrios, zoneSlug } from '@/lib/location';
@@ -26,24 +29,25 @@ async function everyPage<T>(read: (page: number, limit: number) => Promise<Page<
 }
 
 /**
- * Hubs, every dish page, every category and cuisine, every restaurant city
+ * Hubs, the places of each diet by city, every dish page, every category and cuisine, every restaurant city
  * (and kind of place or cuisine in it) and every open place to eat from Google Maps, every delivery-app branch
  * with a menu, and each curated dish in each city with menus. Dish-in-barrio
  * pages are reached through links; they index themselves only when they have
  * enough places (see /plato/[slug]/[zona]).
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [cityList, zones, barrios, placeTotals, places, branches] = await Promise.all([
+  const [cityList, zones, barrios, placeTotals, places, branches, diets] = await Promise.all([
     attempt(() => cities()),
     allZones(),
     montevideoBarrios(),
     attempt(() => placeFacets()),
     attempt(async () => (await Promise.all(PLACE_LISTINGS.map((listing) => everyPage((page) => searchPlaces({ ...listing, page }))))).flat()),
     attempt(() => everyPage((page, limit) => vendorsWithMenu({ page, limit }))),
+    dietPlaceLists(),
   ]);
   // A failed read would drop thousands of pages from the sitemap for a day: keep the last complete one.
   // allZones answers an empty list when its read failed.
-  keepLastGood(cityList, placeTotals, places, branches, zones.length ? { ok: true, value: zones } : { ok: false, error: 'zones' });
+  keepLastGood(cityList, placeTotals, places, branches, diets, zones.length ? { ok: true, value: zones } : { ok: false, error: 'zones' });
   const placeCities = placeTotals.ok ? placeTotals.value.cities.filter((city) => city.places >= 10).map((city) => city.city) : [];
   const known = new Set(zones.filter((zone) => zone.kind === 'city').map((zone) => zone.city));
   const cityIds = cityList.ok ? cityList.value.items.filter((city) => city.vendorsWithMenu >= 5 && known.has(city.city)).map((city) => city.city) : [];
@@ -70,6 +74,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ]),
     entry('/videos', 0.8, 'weekly', creatorsData().updated),
     entry('/bebidas', 0.8),
+    ...DIET_PAGE_SLUGS.flatMap((diet) => [
+      entry(dietPath(diet), 0.8),
+      ...dietCities(diets.ok ? diets.value[diet] : [])
+        .filter(({ places: total }) => total >= MIN_DIET_PLACES)
+        .map(({ city }) => entry(dietPath(diet, city), 0.7, 'weekly')),
+    ]),
     entry('/barrios', 0.8),
     entry('/subas', 0.7),
     entry('/analiticas', 0.7),

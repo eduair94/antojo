@@ -1,7 +1,7 @@
 import { Search } from 'lucide-react';
 import { AppliedFilters } from '@/components/search/applied-filters';
 import { FilterSheet } from '@/components/search/filter-sheet';
-import { Field, Toggle } from '@/components/search/form-fields';
+import { CheckPills, DIET_HINT, Field, Toggle } from '@/components/search/form-fields';
 import { SortSelect } from '@/components/search/sort-select';
 import { TrackedFilterForm } from '@/components/search/tracked-form';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import type { PlaceFacets } from '@/lib/catalog';
 import { cityName, count } from '@/lib/format';
+import { DIETS, DIET_SLUGS } from '@/lib/taxonomy/schema';
 import { DIRECTORY_SORTS, KINDS, directoryChips, directoryFields, directoryHref, directorySortWord, type DirectorySearch } from '@/lib/places';
 
 const WORDS_ID = 'lugar-q';
@@ -45,6 +46,8 @@ function PanelForm({ id, search, cities: all }: { id: string; search: DirectoryS
           ))}
         </NativeSelect>
       </Field>
+      {/* Answered by the diet's own page, which knows each place's menu (app/restaurantes sends it there). */}
+      <CheckPills name="dieta" legend="Con opciones en su carta" value={[]} hint={DIET_HINT} options={DIET_SLUGS.map((value) => ({ value, label: DIETS[value] }))} />
       <div className="space-y-1">
         <Toggle id={`${id}-envio`} name="envio" label="Con delivery" hint="Los que están en PedidosYa." checked={search.delivery} />
         <Toggle id={`${id}-fuera`} name="fuera" label="Fuera de apps de delivery" hint="Para pedirles directo." checked={search.offApp} />
@@ -88,7 +91,7 @@ export function PlaceFilters({ search, cities }: { search: DirectorySearch; citi
             <Search aria-hidden="true" />
           </Button>
         </TrackedFilterForm>
-        <FilterSheet active={chips.length} side="right" description="Ciudad, tipo de lugar, delivery y carta.">
+        <FilterSheet active={chips.length} side="right" description="Ciudad, tipo de lugar, dieta, delivery y carta.">
           <PanelForm key={key} id="lugar" search={search} cities={cities} />
         </FilterSheet>
         <TrackedFilterForm

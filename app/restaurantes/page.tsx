@@ -1,7 +1,8 @@
 import { Play, Store } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ChipList } from '@/components/layout/chip-list';
+import { redirect } from 'next/navigation';
+import { ChipList, type Chip } from '@/components/layout/chip-list';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { Notice, PageHeader, SectionHeading } from '@/components/layout/page-header';
 import { Pager } from '@/components/layout/pager';
@@ -10,9 +11,13 @@ import { PlaceList } from '@/components/place/place-list';
 import { Button } from '@/components/ui/button';
 import { placeFacets, searchPlaces } from '@/lib/catalog';
 import { attempt } from '@/lib/data';
+import { DIET_PAGES, DIET_PAGE_SLUGS, dietPath } from '@/lib/diet-pages';
+import { dietHref } from '@/lib/diet-places';
 import { cityName, count } from '@/lib/format';
 import { directoryHref, directoryQuery, kindInfo, parseDirectorySearch, type DirectorySearch } from '@/lib/places';
+import { manyOf } from '@/lib/search';
 import { pageMetadata } from '@/lib/seo';
+import { DIETS } from '@/lib/taxonomy/schema';
 
 const PAGE_SIZE = 30;
 
@@ -40,7 +45,12 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 }
 
 export default async function PlacesPage({ searchParams }: { searchParams: Promise<Params> }) {
-  const search = parseDirectorySearch(await searchParams);
+  const params = await searchParams;
+  const search = parseDirectorySearch(params);
+  const [diet, ...others] = manyOf(params.dieta, DIETS);
+  // Google Maps does not say what a menu offers; the diet's own page does, with the rest of the search as its filters.
+  if (diet)
+    redirect(dietHref(diet, { texto: search.q, zona: search.city ? [search.city] : [], tipo: search.kind ? [search.kind.slug] : [], tambien: others, entrega: search.delivery }));
   const onApp = search.offApp ? false : search.delivery ? true : undefined;
   const [results, facets, country] = await Promise.all([
     attempt(() => searchPlaces(directoryQuery(search, PAGE_SIZE))),
@@ -80,7 +90,9 @@ export default async function PlacesPage({ searchParams }: { searchParams: Promi
           className="mb-6"
           label="Filtrar por tipo"
           rows={1}
-          items={totals.kinds.map((row) => ({ href: directoryHref({ ...search, kind: kindInfo(row.kind), page: 1 }), label: kindInfo(row.kind).label, meta: count(row.places) }))}
+          items={totals.kinds
+            .map((row): Chip => ({ href: directoryHref({ ...search, kind: kindInfo(row.kind), page: 1 }), label: kindInfo(row.kind).label, meta: count(row.places) }))
+            .toSpliced(2, 0, ...DIET_PAGE_SLUGS.map((entry) => ({ href: dietHref(entry, { zona: search.city ? [search.city] : [] }), label: DIET_PAGES[entry].filter })))}
         />
       ) : null}
 

@@ -69,7 +69,7 @@ export const CUISINES = {
 export const DIETS = {
   vegano: 'Vegano',
   vegetariano: 'Vegetariano',
-  'sin-tacc': 'Sin TACC',
+  'sin-tacc': 'Sin gluten',
 } as const;
 
 /**

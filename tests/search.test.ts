@@ -11,7 +11,7 @@ describe('parseSearch', () => {
 
   it('reads only symbols or skipped words as no search words, since the catalog answers an error to them', () => {
     for (const q of ['%%%', '.*[(', 'a\u0000b', '🍕🍕', 'de la', 'para', '¿?']) expect(parseSearch({ q }).q, q).toBeUndefined();
-    for (const q of ['7 up', 'ñoquis', 'pan de queso', 'x2 empanadas', 'sin tacc', '100%']) expect(parseSearch({ q }).q, q).toBe(q);
+    for (const q of ['7 up', 'ñoquis', 'pan de queso', 'x2 empanadas', 'arroz sin sal', '100%']) expect(parseSearch({ q }).q, q).toBe(q);
   });
 
   it('caps an absurd price at a number the catalog reads', () => {
@@ -106,7 +106,7 @@ describe('activeFilters', () => {
 describe('advancedCount', () => {
   it('counts only the filters folded behind "Más filtros"', () => {
     expect(advancedCount(parseSearch({ q: 'sushi', oferta: '1', foto: '1', max: '500', cocina: 'japonesa', min: '100' }))).toBe(0);
-    expect(advancedCount(parseSearch({ q: 'sushi', radio: '2', unidades: '12+', dieta: 'vegano' }))).toBe(3);
+    expect(advancedCount(parseSearch({ q: 'sushi', radio: '2', unidades: '12+', dieta: 'vegano' }))).toBe(2);
   });
 });
 
@@ -130,7 +130,8 @@ describe('searchesByKind', () => {
     expect(searchesByKind(parseSearch({ cocina: 'japonesa' }))).toBe(true);
     expect(searchesByKind(parseSearch({ rareza: '3' }))).toBe(true);
     expect(searchesByKind(parseSearch({ q: 'pizza', cat: 'pizzas' }))).toBe(false);
-    expect(searchesByKind(parseSearch({ dieta: 'vegano' }))).toBe(true);
+    // A diet is a word of the menu's line, not a kind of dish: its lines are searched.
+    expect(searchesByKind(parseSearch({ dieta: 'vegano' }))).toBe(false);
     expect(searchesByKind(parseSearch({ directo: '1' }))).toBe(false);
     expect(searchesByKind(parseSearch({}))).toBe(false);
   });

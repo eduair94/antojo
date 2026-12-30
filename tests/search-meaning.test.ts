@@ -3,6 +3,7 @@ import { activeFilters, parseSearch, searchesByKind, searchHref } from '@/lib/se
 import { searchMeaning } from '@/lib/search-meaning';
 import { allDishPages, allDrinkPages } from '@/lib/dish';
 import { findDishes } from '@/lib/taxonomy';
+import { statedDiets } from '@/lib/taxonomy/diets';
 import { CUISINE_SLUGS, CUISINES } from '@/lib/taxonomy/schema';
 
 describe('searchMeaning', () => {
@@ -37,6 +38,18 @@ describe('searchMeaning', () => {
     expect(searchMeaning('comida para celíacos')).toEqual({ dieta: 'sin-tacc' });
   });
 
+  it('reads a diet written alone, and "sin gluten" after the dish', () => {
+    expect(searchMeaning('vegano')).toEqual({ dieta: 'vegano' });
+    expect(searchMeaning('sin gluten')).toEqual({ dieta: 'sin-tacc' });
+    expect(searchMeaning('gluten free')).toEqual({ dieta: 'sin-tacc' });
+    expect(searchMeaning('restaurantes vegetarianos')).toEqual({ dieta: 'vegetariano' });
+    expect(searchMeaning('lugares con opciones veganas')).toEqual({ dieta: 'vegano' });
+    expect(searchMeaning('opciones sin gluten')).toEqual({ dieta: 'sin-tacc' });
+    expect(searchMeaning('pizza sin gluten')).toEqual({ dieta: 'sin-tacc', q: 'pizza' });
+    expect(searchMeaning('torta para celíacos')).toEqual({ dieta: 'sin-tacc', q: 'torta' });
+    expect(parseSearch({ q: 'pizza sin tacc' })).toMatchObject({ q: 'pizza', said: 'pizza sin tacc', dieta: ['sin-tacc'] });
+  });
+
   it('leaves everything else as words', () => {
     for (const q of [
       'pizza italiana',
@@ -51,8 +64,7 @@ describe('searchMeaning', () => {
       'milanesa',
       'comida casera',
       'comida',
-      'vegano',
-      'sin gluten',
+      'pizza vegana',
       'plato del día',
       'cocina',
       'chinchulines',
@@ -66,7 +78,12 @@ describe('the searches the site itself links to', () => {
   it('stay words: every dish and drink page keeps its dish in "Ver en el buscador"', () => {
     const queries = [...allDishPages(), ...allDrinkPages()].map((dish) => dish.query);
     expect(queries.length).toBeGreaterThan(1_000);
-    expect(queries.filter((query) => searchMeaning(query))).toEqual([]);
+    const lost = queries.filter((query) => {
+      const meaning = searchMeaning(query);
+      // A dish searched by its diet alone ("vegana") has no other word to keep; "pan sin gluten" keeps "pan".
+      return meaning && !('dieta' in meaning && (meaning.q || statedDiets(query).includes(meaning.dieta)));
+    });
+    expect(lost).toEqual([]);
   });
 });
 
@@ -81,7 +98,7 @@ describe('a search that names a cuisine or a diet', () => {
 
   it('replaces the cuisine chosen before and keeps the other filters', () => {
     expect(parseSearch({ q: 'comida mexicana', cocina: 'china', foto: '1' })).toMatchObject({ cocina: ['mexicana'], foto: true });
-    expect(parseSearch({ q: 'comida vegana', cocina: 'china' })).toMatchObject({ cocina: ['china'], dieta: 'vegano' });
+    expect(parseSearch({ q: 'comida vegana', cocina: 'china' })).toMatchObject({ cocina: ['china'], dieta: ['vegano'] });
   });
 
   it('does not touch a search by words', () => {

@@ -1,0 +1,390 @@
+import { barriosAround, type Barrio } from './barrios';
+import type { Place, PlaceProductHit, ProductHit } from './catalog';
+import { distanceMeters, fixMojibake } from './contact-match';
+import { appHandover } from './delivery';
+import { dietPath } from './diet-pages';
+import { cityName } from './format';
+import { median } from './insights';
+import { KINDS, kindInfo, placePath } from './places';
+import { manyOf, readableQuery } from './search';
+import { coeliacNote, menuWords, statedDiets, type CoeliacNote } from './taxonomy/diets';
+import { DIET_SLUGS, DIETS, type DietSlug } from './taxonomy/schema';
+import { normalize, productKey } from './text';
+
+/**
+ * The places with something to eat for a diet (/sin-gluten, /vegetariano,
+ * /vegano): made from the menu lines that state it, and the filters the
+ * browser applies to them. Pure, tested in tests/diet-places.test.ts; the
+ * reads are lib/diet-reads.ts.
+ *
+ * Nothing here is worked out from ingredients: a place counts because its menu
+ * says "sin gluten" somewhere, and what the menu says to people with coeliac
+ * disease goes with it.
+ */
+
+/** The catalog answers at most these lines of one place for one search. */
+export const LINES_PER_PLACE = 20;
+const EXAMPLES = 3;
+/** A place whose menu is nearly all of the diet is about it, whatever Google calls it; a menu of four lines proves nothing. */
+const DEDICATED_SHARE = 0.8;
+const DEDICATED_LINES = 5;
+
+export interface DietExample {
+  name: string;
+  /** Pesos; null when its menu prices it in dollars. */
+  price: number | null;
+  coeliac?: CoeliacNote;
+}
+
+export interface DietPlace {
+  /** 'app:<branch id>' or 'carta:<Google id>'. */
+  id: string;
+  path: string;
+  name: string;
+  city: string | null;
+  street: string | null;
+  /** Slugs of its city and, in Montevideo, of the barrios it is in or next to. */
+  zones: string[];
+  lat: number | null;
+  lng: number | null;
+  /** URL word of its kind of place, when Google Maps lists it. */
+  kind: string | null;
+  rating: number | null;
+  /** The app lists a delivery mode; null when no source says. */
+  delivers: boolean | null;
+  /** The place is about this food: Google's category, its own name or nearly its whole menu says so. */
+  dedicated?: true;
+  /** Different things to eat whose menu line states the diet. */
+  options: number;
+  /** There may be more: the catalog cut its lines. */
+  more?: true;
+  /** The other diets some of those places' lines state. */
+  also: DietSlug[];
+  examples: DietExample[];
+  /** Of the gluten-free options, how many the menu calls fit for people with coeliac disease, and how many it warns about. */
+  apt?: number;
+  warned?: number;
+}
+
+export interface DietSources {
+  lines: readonly ProductHit[];
+  own: readonly PlaceProductHit[];
+  /** Places on Google Maps that are also on the app: their kind and rating. */
+  listed: readonly Place[];
+  /** Places whose category on Google Maps is the diet's. */
+  dedicated: Readonly<Record<DietSlug, readonly Place[]>>;
+  barrios: readonly Barrio[];
+  /** Whether a product is something to eat, not a drink nor an ingredient from a shop. */
+  isFood: (name: string) => boolean;
+}
+
+interface Line {
+  key: string;
+  name: string;
+  price: number | null;
+  diets: DietSlug[];
+  coeliac: CoeliacNote | null;
+}
+
+interface Seller {
+  base: Omit<DietPlace, 'dedicated' | 'options' | 'more' | 'also' | 'examples' | 'apt' | 'warned'>;
+  /** Google's own entries for it. */
+  google: Set<string>;
+  lines: Map<string, Line>;
+  appLines: number;
+  /** Lines of its whole menu. */
+  menu: number;
+}
+
+/** About 10 metres: enough for "a 300 m", and the list travels whole to the browser. */
+const shortPoint = (degrees: number | null) => (degrees == null ? null : Math.round(degrees * 1e4) / 1e4);
+
+const lineOf = (product: { name: string; section?: string | null; description?: string | null }, price: number | null): Line => {
+  const words = menuWords(product);
+  return { key: productKey(product.name), name: product.name, price, diets: statedDiets(words), coeliac: coeliacNote(words) };
+};
+
+/** The places of each diet, the ones about that food first and then those with more to choose from. */
+export function dietPlaces({ lines, own, listed, dedicated, barrios, isFood }: DietSources): Record<DietSlug, DietPlace[]> {
+  const sellers = new Map<string, Seller>();
+  const branchGoogle = new Map(listed.flatMap((place) => place.vendorIds.map((branch) => [branch, place] as const)));
+  const zonesOf = (city: string | null, lat: number | null, lng: number | null) => [
+    ...(city ? [city] : []),
+    ...(city === 'montevideo' && lat != null && lng != null ? barriosAround({ lat, lng }, barrios).map(({ slug }) => slug) : []),
+  ];
+  const add = (seller: Seller, line: Line) => {
+    const known = seller.lines.get(line.key);
+    // One dish in two sections or two menus is one option, at its lowest price; what either line warns stays.
+    if (!known) return void seller.lines.set(line.key, line);
+    known.price = known.price == null ? line.price : Math.min(known.price, line.price ?? Infinity);
+    known.diets = DIET_SLUGS.filter((diet) => known.diets.includes(diet) || line.diets.includes(diet));
+    known.coeliac = [known.coeliac, line.coeliac].find((note) => note && note !== 'apto') ?? known.coeliac ?? line.coeliac;
+  };
+  const googleSeller = (place: Place): Seller => {
+    const branch = place.vendorIds.map((id) => sellers.get(`app:${id}`)).find(Boolean);
+    if (branch) return branch;
+    const id = `carta:${place.id}`;
+    const known = sellers.get(id);
+    if (known) return known;
+    const seller: Seller = {
+      base: {
+        id,
+        path: placePath(place),
+        name: place.name,
+        city: place.city,
+        street: place.street,
+        zones: zonesOf(place.city, place.lat, place.lng),
+        lat: shortPoint(place.lat),
+        lng: shortPoint(place.lng),
+        kind: kindInfo(place.kind).slug,
+        rating: place.rating || null,
+        delivers: null,
+      },
+      google: new Set(),
+      lines: new Map(),
+      appLines: 0,
+      menu: 0,
+    };
+    sellers.set(id, seller);
+    return seller;
+  };
+
+  for (const { product, vendor } of lines) {
+    if (product.price == null || product.price <= 0 || !isFood(product.name)) continue;
+    const id = `app:${vendor.id}`;
+    let seller = sellers.get(id);
+    if (!seller) {
+      const google = branchGoogle.get(vendor.id);
+      seller = {
+        base: {
+          id,
+          path: `/local/${vendor.id}`,
+          name: vendor.name ? fixMojibake(vendor.name) : 'Local sin nombre',
+          city: vendor.city,
+          street: vendor.address?.street ?? null,
+          zones: zonesOf(vendor.city, vendor.lat, vendor.lng),
+          lat: shortPoint(vendor.lat),
+          lng: shortPoint(vendor.lng),
+          kind: google ? kindInfo(google.kind).slug : null,
+          rating: google?.rating || (vendor.ratingCount ? vendor.rating : null) || null,
+          delivers: appHandover(vendor.deliveryMethods)?.delivery ?? null,
+        },
+        google: new Set(google ? [google.id] : []),
+        lines: new Map(),
+        appLines: 0,
+        menu: vendor.menuProducts,
+      };
+      sellers.set(id, seller);
+    }
+    seller.appLines++;
+    add(seller, lineOf(product, product.price));
+  }
+  for (const { product, place } of own) {
+    if (!place || place.closed === 'permanent' || !isFood(product.name)) continue;
+    const seller = googleSeller(place);
+    seller.google.add(place.id);
+    // The larger of its two menus is its menu: the same dishes are in both.
+    seller.menu = Math.max(seller.menu, place.menuItems ?? 0);
+    add(seller, lineOf(product, product.currency === 'UYU' && product.price > 0 ? product.price : null));
+  }
+  const about = Object.fromEntries(DIET_SLUGS.map((diet) => [diet, new Set<Seller>()])) as Record<DietSlug, Set<Seller>>;
+  for (const diet of DIET_SLUGS)
+    for (const place of dedicated[diet]) {
+      if (place.closed === 'permanent') continue;
+      const seller = googleSeller(place);
+      about[diet].add(seller);
+      // Vegan food is vegetarian too.
+      if (diet === 'vegano') about.vegetariano.add(seller);
+    }
+
+  const placesOf = (diet: DietSlug): DietPlace[] =>
+    [...sellers.values()]
+      .flatMap((seller): DietPlace[] => {
+        const stated = [...seller.lines.values()].filter((line) => line.diets.includes(diet));
+        const wholeMenu = stated.length >= DEDICATED_LINES && stated.length >= seller.menu * DEDICATED_SHARE;
+        const isAbout = about[diet].has(seller) || statedDiets(seller.base.name).includes(diet) || wholeMenu;
+        if (stated.length === 0 && !about[diet].has(seller)) return [];
+        const apt = stated.filter((line) => line.coeliac === 'apto').length;
+        const warned = stated.filter((line) => line.coeliac && line.coeliac !== 'apto').length;
+        const diets = new Set([...seller.lines.values()].flatMap((line) => line.diets));
+        return [
+          {
+            ...seller.base,
+            ...(isAbout ? { dedicated: true as const } : {}),
+            options: stated.length,
+            ...(seller.appLines >= LINES_PER_PLACE ? { more: true as const } : {}),
+            also: DIET_SLUGS.filter((other) => other !== diet && (diets.has(other) || about[other].has(seller))),
+            // Those that say it in their own name first: "Pan de molde" alone would not look like an answer.
+            examples: [...stated]
+              .sort((a, b) => Number(statedDiets(b.name).includes(diet)) - Number(statedDiets(a.name).includes(diet)))
+              .slice(0, EXAMPLES)
+              .map(({ name, price, coeliac }) => ({ name, price, ...(diet === 'sin-tacc' && coeliac ? { coeliac } : {}) })),
+            ...(diet === 'sin-tacc' && apt ? { apt } : {}),
+            ...(diet === 'sin-tacc' && warned ? { warned } : {}),
+          },
+        ];
+      })
+      .sort(COMPARE.opciones);
+  return Object.fromEntries(DIET_SLUGS.map((diet) => [diet, placesOf(diet)])) as Record<DietSlug, DietPlace[]>;
+}
+
+/** Cities with places of a diet, most places first. */
+export function dietCities(places: readonly DietPlace[]): { city: string; places: number }[] {
+  const counts = new Map<string, number>();
+  for (const { city } of places) if (city) counts.set(city, (counts.get(city) ?? 0) + 1);
+  return [...counts].map(([city, total]) => ({ city, places: total })).sort((a, b) => b.places - a.places || a.city.localeCompare(b.city));
+}
+
+/* ---------- Filters ---------- */
+
+/** Where a map of these places opens: the middle one of each coordinate, so one far away does not pull it. */
+export function middlePoint(places: readonly DietPlace[]): { lat: number; lng: number } | null {
+  const lat = median(places.flatMap((place) => place.lat ?? []));
+  const lng = median(places.flatMap((place) => place.lng ?? []));
+  return lat === null || lng === null ? null : { lat, lng };
+}
+
+export const DIET_SORTS = { opciones: 'Más opciones primero', cerca: 'Más cerca', puntaje: 'Mejor puntuados', nombre: 'Por nombre' } as const;
+export type DietSort = keyof typeof DIET_SORTS;
+
+export interface DietFilters {
+  texto: string;
+  /** Slugs of cities and barrios (any of them). */
+  zona: string[];
+  /** URL words of kinds of place (any of them). */
+  tipo: string[];
+  /** Other diets the place also has something for: all of them. */
+  tambien: DietSlug[];
+  especializados: boolean;
+  /** Some option its menu calls fit for people with coeliac disease, and none it warns about. */
+  apto: boolean;
+  entrega: boolean;
+  orden?: DietSort;
+}
+
+export const EMPTY_DIET_FILTERS: DietFilters = { texto: '', zona: [], tipo: [], tambien: [], especializados: false, apto: false, entrega: false };
+const FLAGS = ['especializados', 'apto', 'entrega'] as const;
+const KIND_LABELS = Object.fromEntries(KINDS.map(({ slug, label }) => [slug, label]));
+const MAX_VALUES = 30;
+
+export function parseDietFilters(query: URLSearchParams): DietFilters {
+  const orden = query.get('orden');
+  return {
+    texto: (query.get('texto') ?? '').slice(0, 80),
+    zona: [...new Set(query.getAll('zona').flatMap((value) => value.split(',')))].filter((slug) => /^[a-z0-9-]{2,80}$/.test(slug)).slice(0, MAX_VALUES),
+    tipo: manyOf(query.getAll('tipo'), KIND_LABELS),
+    tambien: manyOf(query.getAll('tambien'), DIETS),
+    especializados: query.get('especializados') === '1',
+    apto: query.get('apto') === '1',
+    entrega: query.get('entrega') === '1',
+    orden: orden && Object.hasOwn(DIET_SORTS, orden) ? (orden as DietSort) : undefined,
+  };
+}
+
+export function dietQuery(filters: Partial<DietFilters>): string {
+  const params = new URLSearchParams();
+  if (filters.texto?.trim()) params.set('texto', filters.texto.trim());
+  for (const key of ['zona', 'tipo', 'tambien'] as const) if (filters[key]?.length) params.set(key, filters[key].join(','));
+  for (const flag of FLAGS) if (filters[flag]) params.set(flag, '1');
+  if (filters.orden) params.set('orden', filters.orden);
+  return readableQuery(params);
+}
+
+/** A diet's page with some filters on. */
+export function dietHref(diet: DietSlug, filters: Partial<DietFilters> = {}): string {
+  const query = dietQuery(filters);
+  return query ? `${dietPath(diet)}?${query}` : dietPath(diet);
+}
+
+/** The filters in use, by name: what analytics get, never the words typed. */
+export const dietFilterNames = (filters: DietFilters): string[] =>
+  (['texto', 'zona', 'tipo', 'tambien', ...FLAGS] as const).filter((key) =>
+    key === 'texto' ? filters.texto.trim() : Array.isArray(filters[key]) ? filters[key].length : filters[key],
+  );
+
+/** Nothing chosen, the order kept. */
+export const withoutDietFilters = ({ orden }: DietFilters): DietFilters => ({ ...EMPTY_DIET_FILTERS, orden });
+
+export const DIET_FLAG_LABELS: Record<(typeof FLAGS)[number], string> = { especializados: 'Especializados', apto: 'Dicen apto celíacos', entrega: 'Con delivery' };
+
+export interface DietChip {
+  key: string;
+  label: string;
+  remove: Partial<DietFilters>;
+}
+
+/** Everything chosen in the panel, one removable chip per value. */
+export function dietChips(filters: DietFilters, zones: Readonly<Record<string, string>>): DietChip[] {
+  const many = <K extends 'zona' | 'tipo' | 'tambien'>(key: K, label: (value: string) => string): DietChip[] =>
+    filters[key].map((value) => ({ key: `${key}-${value}`, label: label(value), remove: { [key]: filters[key].filter((item) => item !== value) } }));
+  return [
+    ...many('zona', (slug) => zones[slug] ?? cityName(slug)),
+    ...many('tipo', (slug) => KIND_LABELS[slug] ?? slug),
+    ...many('tambien', (slug) => `También ${DIETS[slug as DietSlug].toLowerCase()}`),
+    ...FLAGS.filter((flag) => filters[flag]).map((flag) => ({ key: flag, label: DIET_FLAG_LABELS[flag], remove: { [flag]: false } })),
+  ];
+}
+
+const byName = (a: DietPlace, b: DietPlace) => a.name.localeCompare(b.name, 'es');
+const byOptions = (a: DietPlace, b: DietPlace) =>
+  Number(b.dedicated ?? false) - Number(a.dedicated ?? false) || b.options - a.options || (b.rating ?? 0) - (a.rating ?? 0) || byName(a, b);
+const COMPARE = { opciones: byOptions, puntaje: (a: DietPlace, b: DietPlace) => (b.rating ?? 0) - (a.rating ?? 0) || byOptions(a, b), nombre: byName } as const;
+
+const any = (chosen: readonly string[], values: readonly (string | null)[]): boolean => chosen.length === 0 || values.some((value) => value !== null && chosen.includes(value));
+
+export interface ListedDietPlace extends DietPlace {
+  /** Metres from the visitor's address; null without one. */
+  distance: number | null;
+}
+
+/** The places that pass every filter, ordered. `from`: the visitor's address, worked out in the browser. */
+export function filterDietPlaces(places: readonly DietPlace[], filters: DietFilters, from: { lat: number; lng: number } | null): ListedDietPlace[] {
+  const words = normalize(filters.texto).split(' ').filter(Boolean);
+  const kept = places
+    .filter((place) => {
+      if (!any(filters.zona, place.zones) || !any(filters.tipo, [place.kind])) return false;
+      if (!filters.tambien.every((diet) => place.also.includes(diet))) return false;
+      if (filters.especializados && !place.dedicated) return false;
+      if (filters.apto && (!place.apt || place.warned)) return false;
+      if (filters.entrega && place.delivers !== true) return false;
+      if (words.length === 0) return true;
+      const text = normalize([place.name, place.street, cityName(place.city), ...place.examples.map(({ name }) => name)].filter(Boolean).join(' '));
+      return words.every((word) => text.includes(word));
+    })
+    .map((place) => ({ ...place, distance: from && place.lat != null && place.lng != null ? Math.round(distanceMeters(from, { lat: place.lat, lng: place.lng })) : null }));
+  const orden = filters.orden === 'cerca' && !from ? 'opciones' : (filters.orden ?? 'opciones');
+  return kept.sort(orden === 'cerca' ? (a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity) || byOptions(a, b) : COMPARE[orden]);
+}
+
+export interface DietFacet {
+  value: string;
+  label: string;
+  count: number;
+}
+
+/** What the list can be filtered by, with how many places each choice has, the most common first; a filter that changes nothing is left out. */
+export function dietFacets(places: readonly DietPlace[], zones: Readonly<Record<string, string>>) {
+  const count = (valuesOf: (place: DietPlace) => readonly (string | null)[], label: (value: string) => string): DietFacet[] => {
+    const counts = new Map<string, number>();
+    for (const place of places) for (const value of valuesOf(place)) if (value) counts.set(value, (counts.get(value) ?? 0) + 1);
+    return [...counts].map(([value, total]) => ({ value, label: label(value), count: total })).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'es'));
+  };
+  const some = (test: (place: DietPlace) => unknown) => {
+    const passing = places.filter(test).length;
+    return passing > 0 && passing < places.length;
+  };
+  return {
+    zones: count(
+      (place) => place.zones,
+      (slug) => zones[slug] ?? cityName(slug),
+    ).filter(({ count: total }) => total < places.length),
+    kinds: count(
+      (place) => [place.kind],
+      (slug) => KIND_LABELS[slug] ?? slug,
+    ),
+    also: DIET_SLUGS.filter((diet) => some((place) => place.also.includes(diet))),
+    dedicated: some((place) => place.dedicated),
+    apt: some((place) => place.apt && !place.warned),
+    delivery: some((place) => place.delivers === true),
+  };
+}
