@@ -12,6 +12,7 @@ import type { OrderChannels } from './order-channels';
 import { lowestPrice } from './own-price';
 import type { OfferLook } from './photo-insight';
 import { manyOf } from './search';
+import { fitsDiets, withDoubts } from './diet-fit';
 import type { LineDiets } from './taxonomy/diets';
 import { DIET_SLUGS, DIETS, type DietSlug } from './taxonomy/schema';
 
@@ -101,7 +102,7 @@ export interface OfferFilters {
   compartir: boolean;
   /** Ingredients that must be in sight in the photo (plain, accent-free: "palta", "salmon"). */
   con: string[];
-  /** Diets the line states on the menu: all of them. */
+  /** Diets the line states or may be of: all of them. */
   dieta: DietSlug[];
 }
 
@@ -290,11 +291,11 @@ export function offerDeliveries(rows: OfferRow[]): OfferDelivery[] {
   return known && unknown ? (Object.keys(OFFER_DELIVERY) as OfferDelivery[]) : [];
 }
 
-/** The diets that change this list: some lines state them and some do not. */
+/** The diets that change this list: some lines state them, or may be of them, and some do not. */
 export function offerDiets(rows: OfferRow[]): DietSlug[] {
   return DIET_SLUGS.filter((diet) => {
-    const stated = rows.filter((row) => row.diets?.includes(diet)).length;
-    return stated > 0 && stated < rows.length;
+    const fit = rows.filter((row) => fitsDiets(row, [diet])).length;
+    return fit > 0 && fit < rows.length;
   });
 }
 
@@ -324,7 +325,7 @@ export function filterOffers(rows: OfferRow[], filters: OfferFilters, fallback: 
     if (filters.foto && !realPhoto(row)) return false;
     if (filters.compartir && !row.look?.shared) return false;
     if (filters.con.length > 0 && !filters.con.every((wanted) => row.look?.ingredients.some((seen) => plain(seen) === wanted))) return false;
-    if (!filters.dieta.every((diet) => row.diets?.includes(diet))) return false;
+    if (!fitsDiets(row, filters.dieta)) return false;
     if (filters.directo && !row.direct) return false;
     if (filters.oferta && !row.originalPrice) return false;
     if (filters.cerca && !nearEnough(row)) return false;
@@ -334,7 +335,7 @@ export function filterOffers(rows: OfferRow[], filters: OfferFilters, fallback: 
     }
     return true;
   });
-  const sorted = kept.sort(ORDERS[filters.orden ?? fallback]);
+  const sorted = kept.map((row) => withDoubts(row, filters.dieta)).sort(ORDERS[filters.orden ?? fallback]);
   if (filters.variantes) return sorted;
   const vendors = new Set<string>();
   return sorted.filter((row) => !vendors.has(row.vendorId) && vendors.add(row.vendorId));

@@ -2,7 +2,8 @@ import type { MenuItem, MenuSection } from '@/components/vendor/menu-browser';
 import type { GalleryPhoto } from '@/components/gallery/photo-gallery';
 import { dishPath } from '@/lib/dish-path';
 import { amount, count } from '@/lib/format';
-import { lineDiets } from '@/lib/taxonomy/diets';
+import { fitsDiets, withDoubts } from '@/lib/diet-fit';
+import { lineDiets, type LineDiets } from '@/lib/taxonomy/diets';
 import { DIET_SLUGS, hasPage, placesOf, type DietSlug, type DishEntry } from '@/lib/taxonomy/schema';
 import { normalize } from '@/lib/text';
 
@@ -33,11 +34,16 @@ export function addsToName(item: { name: string; description: string | null }): 
 /**
  * Menu grouped by its own sections, in the order the place lists them.
  * `ownPrice` answers what the place's own menu charges for an app line (the branch page passes it);
- * `dishOf` names the dish of a line, so it can lead to what other places charge for it.
+ * `dishOf` names the dish of a line, so it can lead to what other places charge for it;
+ * `dietsOf` says the diets of a line, also those worth asking (dietsOfLine); without it, only the ones it states.
  */
 export function bySection(
   items: MenuLine[],
-  { ownPrice, dishOf }: { ownPrice?: (item: MenuLine) => number | null; dishOf?: (name: string) => DishEntry | undefined } = {},
+  {
+    ownPrice,
+    dishOf,
+    dietsOf = lineDiets,
+  }: { ownPrice?: (item: MenuLine) => number | null; dishOf?: (name: string) => DishEntry | undefined; dietsOf?: (item: MenuLine) => LineDiets } = {},
 ): MenuSection[] {
   const groups = new Map<string, MenuItem[]>();
   for (const item of items) {
@@ -56,7 +62,7 @@ export function bySection(
       ownPrice: ownPrice?.(item) ?? null,
       ...(item.range ? { range: item.range } : {}),
       compare: comparison(dishOf?.(item.name)),
-      ...lineDiets(item),
+      ...dietsOf(item),
     });
     groups.set(section, list);
   }
@@ -67,21 +73,24 @@ export interface MenuDiet {
   diet: DietSlug;
   /** Lines of the menu that state it. */
   count: number;
+  /** Lines that may be of it and do not say so. */
+  ask?: number;
   /** Of the gluten-free ones, those the menu says are not for people with coeliac disease or may have traces. */
   warned?: number;
 }
 
-/** The diets a menu states, with how many of its lines do and how many of those it warns about: the count never goes without the warning. */
-export function menuDiets(items: readonly Pick<MenuItem, 'diets' | 'coeliac'>[]): MenuDiet[] {
+/** The diets a menu states or may have, with how many of its lines do and how many of those it warns about: the count never goes without the warning. */
+export function menuDiets(items: readonly Pick<MenuItem, 'diets' | 'ask' | 'coeliac'>[]): MenuDiet[] {
   return DIET_SLUGS.flatMap((diet) => {
     const stated = items.filter((item) => item.diets?.includes(diet));
-    if (stated.length === 0) return [];
+    const ask = items.filter((item) => item.ask?.includes(diet)).length;
+    if (stated.length + ask === 0) return [];
     const warned = diet === 'sin-tacc' ? stated.filter(({ coeliac }) => coeliac && coeliac !== 'apto').length : 0;
-    return [{ diet, count: stated.length, ...(warned ? { warned } : {}) }];
+    return [{ diet, count: stated.length, ...(ask ? { ask } : {}), ...(warned ? { warned } : {}) }];
   });
 }
 
-/** A menu with only the lines that state every one of some diets, and whose words hold the text; a section left empty goes. */
+/** A menu with only the lines that state or may be of every one of some diets, and whose words hold the text; a section left empty goes. */
 export function filterMenu(sections: readonly MenuSection[], { diets = [], text = '' }: { diets?: readonly DietSlug[]; text?: string }): MenuSection[] {
   const needle = normalize(text.trim());
   return sections
@@ -89,7 +98,9 @@ export function filterMenu(sections: readonly MenuSection[], { diets = [], text 
       ([name, items]) =>
         [
           name,
-          items.filter((item) => diets.every((diet) => item.diets?.includes(diet)) && (!needle || normalize(`${item.name} ${item.description ?? ''}`).includes(needle))),
+          items
+            .filter((item) => fitsDiets(item, diets) && (!needle || normalize(`${item.name} ${item.description ?? ''}`).includes(needle)))
+            .map((item) => withDoubts(item, diets)),
         ] as MenuSection,
     )
     .filter(([, items]) => items.length > 0);

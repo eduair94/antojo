@@ -56,8 +56,10 @@ export function Toggle({
   );
 }
 
-/** Said under every diet filter: the site never works a diet out from the ingredients. */
+/** Said under a diet filter that only has what menus state (the map). */
 export const DIET_HINT = 'Solo cuando la carta lo dice. Si tenés celiaquía, confirmalo con el local.';
+/** Said where the list also has what is worth asking (AskChip). */
+export const DIET_ASK_HINT = '«Preguntar»: la carta no lo aclara, pero por la receta podría servir. Si tenés celiaquía, confirmá siempre con el local.';
 
 export interface Choice {
   value: string;

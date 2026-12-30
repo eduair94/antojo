@@ -65,7 +65,7 @@ export const CUISINES = {
   internacional: 'Internacional',
 } as const;
 
-/** Diets are read from the menu text (see lib/taxonomy/diets.ts), never guessed. */
+/** Diets are read from the menu text (lib/taxonomy/diets.ts); a guess is another thing, always shown with "Preguntar" (lib/taxonomy/diet-asks.ts). */
 export const DIETS = {
   vegano: 'Vegano',
   vegetariano: 'Vegetariano',
@@ -149,6 +149,8 @@ export interface DishEntry {
   cuisine: CuisineSlug;
   rarity: Rarity;
   diets: DietSlug[];
+  /** Diets most of its lines may be of without saying so (lib/taxonomy/diet-asks.ts): shown with "Preguntar". */
+  ask?: DietSlug[];
   /** Name search sent to the catalog; results are then kept only when they classify as this dish. */
   query: string;
   /** One factual sentence: what the dish is. Empty until described. */

@@ -138,7 +138,9 @@ const SEARCH = `## Cómo buscar
   RARITIES,
 )
   .map(([value, label]) => `\`${value}\` ${label.toLowerCase()}`)
-  .join(', ')}), \`dieta\` (${code(Object.keys(DIETS))}; varias con coma), \`oferta=1\`, \`directo=1\` (se puede pedir directo al local), \`foto=1\`.
+  .join(
+    ', ',
+  )}), \`dieta\` (${code(Object.keys(DIETS))}; varias con coma; lo marcado «Preguntar» no lo dice la carta: hay que confirmarlo con el local), \`oferta=1\`, \`directo=1\` (se puede pedir directo al local), \`foto=1\`.
 - Ejemplo: ${link('milanesa napolitana en Pocitos, de la más barata a la más cara', '/buscar?q=milanesa%20napolitana&zona=pocitos&orden=price_asc')}.
 - ${link('Mapa', '/mapa')}: los lugares que venden un plato alrededor de un punto, con el precio más bajo en cada marcador; filtros de abierto ahora, precio, dieta, delivery o retiro.
 - Cada plato tiene su página (\`/plato/<plato>\`) y una por ciudad o barrio (\`/plato/<plato>/<zona>\`), por ejemplo ${link('chivito al pan en Montevideo', '/plato/chivito-al-pan/montevideo')}.`;

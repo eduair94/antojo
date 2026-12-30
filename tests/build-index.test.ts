@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bestQuery, buildIndex } from '../scripts/taxonomy/build-index';
 import type { DumpedProduct } from '../scripts/taxonomy/common';
+import { askKey } from '@/lib/taxonomy/diet-asks';
 import type { Classification } from '@/lib/taxonomy/schema';
 
 const product = (vendorId: string, name: string, price: number, extra: Partial<DumpedProduct> = {}): DumpedProduct =>
@@ -59,6 +60,16 @@ describe('buildIndex', () => {
     const verdict = { 'coca-cola': { category: 'bebidas' as const, cuisine: 'internacional' as const, rarity: 0 as const, drinkType: 'otras' as const } };
     expect(buildIndex(products, names, {}, {}, verdict).find((dish) => dish.slug === 'coca-cola')?.drinkType).toBe('otras');
     expect(buildIndex(products, names, {}, { 'coca-cola': { drinkType: 'gaseosas' } }, verdict).find((dish) => dish.slug === 'coca-cola')?.drinkType).toBe('gaseosas');
+  });
+
+  it('tells the diets half of the lines state from the ones worth asking about', () => {
+    const plates = [product('v1', 'Basterma casera', 520, { description: 'Apto celíacos' }), product('v2', 'Basterma (100 g)', 480), product('v3', 'Basterma', 500)];
+    const asks = { [askKey(plates[1])]: 'g', [askKey(plates[2])]: '' };
+    expect(buildIndex(plates, names, {})[0]).not.toHaveProperty('ask');
+    expect(buildIndex(plates, names, {}, {}, {}, {}, [], asks)[0]).toMatchObject({ diets: [], ask: ['sin-tacc'] });
+    expect(buildIndex(plates.slice(0, 2), names, {}, {}, {}, {}, [], asks)[0]).toMatchObject({ diets: ['sin-tacc'] });
+    // One guess in two lines is not enough to offer the dish.
+    expect(buildIndex(plates.slice(1), names, {}, {}, {}, {}, [], asks)[0]).not.toHaveProperty('ask');
   });
 
   it('lets an override fix the kind of drink', () => {

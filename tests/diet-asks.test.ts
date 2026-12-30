@@ -1,0 +1,105 @@
+import { describe, expect, it } from 'vitest';
+import { fitsDiets, toAsk, withDoubts } from '@/lib/diet-fit';
+import { askWords } from '@/lib/diet-pages';
+import { askKey, askLetters, asksOf, openDiets, ruledOut, ruledOutByDish } from '@/lib/taxonomy/diet-asks';
+import type { MenuWords } from '@/lib/taxonomy/diets';
+import type { DietSlug } from '@/lib/taxonomy/schema';
+
+/** What Claude would have answered for a line: every diet, unless told. */
+const answered = (line: MenuWords, diets: DietSlug[] = ['vegano', 'vegetariano', 'sin-tacc']) => asksOf(line, { [askKey(line)]: askLetters(diets) });
+
+describe('asksOf', () => {
+  it('offers what Claude read in a line whose menu says nothing', () => {
+    expect(answered({ name: 'Ensalada caprese', description: 'Tomate, muzzarella y albahaca' }, ['vegetariano', 'sin-tacc'])).toEqual(['vegetariano', 'sin-tacc']);
+  });
+
+  it('says nothing of a line Claude has not read, nor of one whose words changed since', () => {
+    const asks = { [askKey({ name: 'Risotto', description: 'De hongos' })]: 'vg' };
+    expect(asksOf({ name: 'Risotto', description: 'De hongos' }, asks)).toEqual(['vegetariano', 'sin-tacc']);
+    expect(asksOf({ name: 'Risotto', description: 'De hongos y panceta' }, asks)).toEqual([]);
+    expect(asksOf({ name: 'Risotto', section: 'Pizzas', description: 'De hongos' }, asks)).toEqual([]);
+  });
+
+  it('leaves out what the menu states: that is no question', () => {
+    expect(answered({ name: 'Flan sin gluten' }, ['vegetariano', 'sin-tacc'])).toEqual(['vegetariano']);
+  });
+
+  it.each([
+    ['Ensalada César', 'Lechuga, croutones y parmesano'],
+    ['Ensalada', 'Verdes, crutones y aderezo'],
+    ['Milanesa de soja', 'Con papas'],
+    ['Papas fritas', 'No apto celíacos'],
+    ['Papas fritas', 'Puede contener trazas de gluten'],
+    ['Budín', 'Harina de trigo y limón'],
+    ['Roll tropical', 'Kanikama, palta y mango'],
+  ])('never offers as gluten free, whatever Claude said: %s / %s', (name, description) => expect(answered({ name, description })).not.toContain('sin-tacc'));
+
+  it.each([
+    ['Papas con cheddar', 'Cheddar y panceta'],
+    ['Risotto', 'Con pollo'],
+    ['Ensalada', 'Atún, huevo y tomate'],
+  ])('never offers meat or fish as vegetarian or vegan: %s / %s', (name, description) => expect(answered({ name, description })).toEqual(['sin-tacc']));
+
+  it('never offers cheese, egg or milk as vegan', () => {
+    expect(answered({ name: 'Omelette de queso' })).toEqual(['vegetariano', 'sin-tacc']);
+    expect(answered({ name: 'Dulce de leche' })).toEqual(['vegetariano', 'sin-tacc']);
+  });
+});
+
+describe('ruledOut', () => {
+  it('does not take what a dish goes without, or its plant version, for the real thing', () => {
+    expect(ruledOut({ name: 'Ensalada sin jamón' })).toEqual([]);
+    expect(ruledOut({ name: 'Curry', description: 'Con leche de coco' })).toEqual([]);
+    expect(ruledOut({ name: 'Pan', description: 'De trigo sarraceno' })).toEqual([]);
+  });
+
+  it('does not judge a line by the name of its section', () => {
+    expect(ruledOut({ name: 'Papas fritas', section: 'Pollos y guarniciones' })).toEqual([]);
+  });
+
+  it('leaves nothing to ask about a breaded steak', () => {
+    expect(openDiets({ name: 'Milanesa de carne' })).toEqual([]);
+  });
+});
+
+describe('ruledOutByDish', () => {
+  it('knows by the dish what a bare name does not say', () => {
+    expect(ruledOutByDish({ name: 'Dulce de leche con nuez' }, 'Empanada de dulce de leche y nueces')).toContain('sin-tacc');
+    expect(ruledOutByDish({ name: 'Provolone, tomate y ajo' }, 'Pizza de provolone')).toContain('sin-tacc');
+    expect(ruledOutByDish({ name: 'Noisettes congeladas' }, 'Noisettes de cerdo')).toEqual(['vegano', 'vegetariano']);
+  });
+
+  it.each([
+    ['Empanada de queso', 'Empanadas venezolanas', '', 'Empanada de queso'],
+    ['Empanada de queso', 'Empanadas', 'Masa de maíz precocida, frita', 'Empanada de queso'],
+    ['Brownie keto', 'Postres', '', 'Brownie keto'],
+    ['Brownie', 'Sin harina de trigo', '', 'Brownie de chocolate'],
+    ['Pan de queso', 'Salados', '', 'Pan de queso'],
+    ['Matambre a la pizza', 'Parrilla', '', 'Matambre a la pizza'],
+    ['Panna cotta', 'Postres', '', 'Panna cotta'],
+    ['Tortilla de papas', 'Minutas', '', 'Tortilla de papas'],
+  ])('lets pass what is not made of wheat: %s (%s) %s', (name, section, description, dish) => {
+    expect(ruledOutByDish({ name, section, description }, dish)).not.toContain('sin-tacc');
+  });
+});
+
+describe('a list by diet', () => {
+  const flan = { diets: ['sin-tacc'] as DietSlug[], ask: ['vegetariano'] as DietSlug[] };
+
+  it('takes what is stated and what is worth asking, and says which is which', () => {
+    expect(fitsDiets(flan, ['vegetariano', 'sin-tacc'])).toBe(true);
+    expect(fitsDiets(flan, ['vegano'])).toBe(false);
+    expect(toAsk(flan, ['vegetariano', 'sin-tacc'])).toEqual(['vegetariano']);
+  });
+
+  it('shows only the doubts about the diets asked for', () => {
+    expect(withDoubts(flan, ['sin-tacc'])).toEqual({ diets: ['sin-tacc'] });
+    expect(withDoubts(flan, ['vegetariano'])).toEqual(flan);
+    expect(withDoubts({ diets: ['vegano'] as DietSlug[] }, [])).toEqual({ diets: ['vegano'] });
+  });
+
+  it('names a vegan doubt once', () => {
+    expect(askWords(['vegano', 'vegetariano', 'sin-tacc'])).toBe('vegano y sin gluten');
+    expect(askWords(['vegetariano', 'sin-tacc'])).toBe('vegetariano y sin gluten');
+  });
+});

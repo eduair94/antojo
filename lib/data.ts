@@ -32,8 +32,7 @@ import { ownPriceOf } from './own-price';
 import { offerLook, showsFood } from './photo-insight';
 import { kindInfo, placePath } from './places';
 import { hitsIn, placeHitsIn, type SubArea } from './sub-area';
-import { isDishProduct, isDrinkProduct, photoInsight } from './taxonomy';
-import { lineDiets } from './taxonomy/diets';
+import { dietsOfLine, isDishProduct, isDrinkProduct, photoInsight } from './taxonomy';
 import { pricedPlaces, unpricedRows, type UnpricedRow } from './unpriced';
 import { within } from './within';
 
@@ -542,7 +541,7 @@ export function offerRows(lines: ProductHit[], own?: OwnMenus): OfferRow[] {
       units: product.units && product.units > 1 ? product.units : null,
       unitPrice: product.units && product.units > 1 ? (product.unitPrice ?? null) : null,
       ...photoFields(product.image),
-      ...lineDiets(product),
+      ...dietsOfLine(product),
       observedAt: product.observedAt,
       street: vendor.address?.street ?? null,
       distanceMeters: vendor.distanceMeters,
@@ -582,7 +581,7 @@ export function cartaRows(lines: PlaceProductHit[]): OfferRow[] {
             units: product.units && product.units > 1 ? product.units : null,
             unitPrice: product.units && product.units > 1 ? (product.unitPrice ?? null) : null,
             ...photoFields(product.image ?? null),
-            ...lineDiets(product),
+            ...dietsOfLine(product),
             observedAt: product.seenAt,
             street: place.street,
             distanceMeters: place.distanceMeters,

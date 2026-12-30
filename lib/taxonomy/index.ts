@@ -3,11 +3,14 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { matchesCuisine, matchesKinds } from '../dish-filter';
 import { wordFrequency } from '../dish-query';
+import { fitsDiets } from '../diet-fit';
 import { closestDishes, indexDishWords, type DishWords } from '../near-dishes';
 import { buildVocabulary, correctQuery, type Vocabulary } from '../spelling';
 import { otherSpellings, sameButPlural } from '../spelling-groups';
 import { photoId, type PhotoInsight } from '../photo-insight';
 import { normalize, productKey } from '../text';
+import { asksOf, type DietAsks } from './diet-asks';
+import { lineDiets, type LineDiets, type MenuWords } from './diets';
 import {
   DRINK_CATEGORIES,
   hasPage,
@@ -71,6 +74,15 @@ export function photoInsight(url: string | null | undefined): PhotoInsight | und
   return photosCache[id];
 }
 
+let dietAsksCache: DietAsks | null = null;
+
+/** The diets a menu line states, and the ones it may be of without saying so (data/taxonomy/diet-asks.json, written by scripts/taxonomy/diet-asks.ts). */
+export function dietsOfLine(line: MenuWords): LineDiets {
+  dietAsksCache ??= load<DietAsks>('diet-asks.json', {});
+  const ask = asksOf(line, dietAsksCache);
+  return ask.length > 0 ? { ...lineDiets(line), ask } : lineDiets(line);
+}
+
 let redirectsCache: DishRedirects | null = null;
 
 /** Where an old dish slug went (data/taxonomy/redirects.json, written by scripts/taxonomy/build-index.ts). */
@@ -123,7 +135,7 @@ export interface DishFilter {
   /** Cuisines: a dish of any of them. */
   cuisines?: readonly CuisineSlug[];
   minRarity?: Rarity;
-  /** Diets its menu lines state: all of them. */
+  /** Diets its menu lines state or may be of: all of them. */
   diets?: readonly DietSlug[];
   /** Places known to make it, with a price or without one. */
   minVendors?: number;
@@ -153,13 +165,14 @@ export function findDishes(filter: DishFilter, limit = 48): DishEntry[] {
   const needle = filter.q ? normalize(filter.q) : null;
   // "burek" also finds the börek written "bureca" (lib/spelling-groups.ts).
   const needles = needle ? [needle, ...otherSpellings(needle, onSomeMenu)] : [];
+  const diets = filter.diets ?? [];
   const matches = taxonomyDishes().filter(
     (dish) =>
       (!filter.kind || (filter.kind === 'bebidas') === Boolean(dish.drinkType)) &&
       matchesKinds(dish, filter.categories ?? [], filter.drinkTypes ?? []) &&
       matchesCuisine(dish.cuisine, filter.cuisines ?? []) &&
       (filter.minRarity == null || dish.rarity >= filter.minRarity) &&
-      (filter.diets ?? []).every((diet) => dish.diets.includes(diet)) &&
+      fitsDiets(dish, diets) &&
       makersOf(dish) >= (filter.minVendors ?? 1) &&
       (!needle || needles.some((word) => namesOf(dish).all.includes(word))),
   );
@@ -175,6 +188,11 @@ export function findDishes(filter: DishFilter, limit = 48): DishEntry[] {
     matches.sort((a, b) => b.rarity - a.rarity || placesOf(b) - placesOf(a));
   } else {
     matches.sort((a, b) => placesOf(b) - placesOf(a));
+  }
+  // What the menus state goes before what is worth asking.
+  if (diets.length > 0) {
+    const stated = (dish: DishEntry) => diets.every((diet) => dish.diets.includes(diet));
+    matches.sort((a, b) => Number(stated(b)) - Number(stated(a)));
   }
   return matches.slice(0, limit);
 }

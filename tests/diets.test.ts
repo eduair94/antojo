@@ -177,6 +177,9 @@ describe('coeliacNote', () => {
     expect(note('En nuestra cocina puede existir contaminación cruzada')).toBe('trazas');
     expect(note('Elaborado en espacio donde también se manipulan productos con gluten')).toBe('trazas');
     expect(note('Puede contener trazas de maní y trigo')).toBe('trazas');
+    expect(note('Nuestra planta manipula TACC')).toBe('trazas');
+    expect(note('Puede contener algún microgramo de gluten')).toBe('trazas');
+    expect(note('Solo manipulamos productos sin TACC')).not.toBe('trazas');
     expect(note('Con limón')).toBeNull();
     expect(note('Cocina exclusiva, sin contaminación cruzada')).toBeNull();
     expect(note('Puede contener trazas de frutos secos')).toBeNull();

@@ -156,6 +156,17 @@ describe('diets', () => {
     expect([...offerDiets(stated)].sort()).toEqual(['sin-tacc', 'vegano', 'vegetariano']);
     expect(offerDiets([row('a', 500)])).toEqual([]);
   });
+
+  it('take the lines worth asking about too, and leave the doubt on them only while the filter is on', () => {
+    const rows = [row('a', 500, { diets: ['sin-tacc'] }), row('b', 300, { ask: ['vegetariano', 'sin-tacc'] }), row('c', 400)];
+    const shown = filterOffers(rows, { ...EMPTY_OFFER_FILTERS, dieta: ['sin-tacc'] }, 'precio');
+    expect(shown.map(({ vendorId, diets, ask }) => ({ vendorId, diets, ask }))).toEqual([
+      { vendorId: 'b', diets: undefined, ask: ['sin-tacc'] },
+      { vendorId: 'a', diets: ['sin-tacc'], ask: undefined },
+    ]);
+    expect(filterOffers(rows, EMPTY_OFFER_FILTERS, 'precio').some(({ ask }) => ask)).toBe(false);
+    expect(offerDiets(rows)).toEqual(['vegetariano', 'sin-tacc']);
+  });
 });
 
 describe('offer table helpers', () => {

@@ -6,7 +6,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { CoeliacWarning, DietIcon, DietTags } from '@/components/dish/diet-tags';
 import { GalleryRoot, GalleryThumb, type GalleryOrder } from '@/components/gallery/photo-gallery';
 import { CollapsibleRow } from '@/components/layout/collapsible-row';
-import { DIET_HINT } from '@/components/search/form-fields';
+import { DIET_ASK_HINT } from '@/components/search/form-fields';
 import { pillClass } from '@/components/search/pill';
 import { Input } from '@/components/ui/input';
 import { track } from '@/lib/analytics';
@@ -52,8 +52,8 @@ export type MenuSection = [name: string, items: MenuItem[]];
  * phones it is one row: the filter folds into a button beside the links and
  * takes the row while it is in use.
  *
- * A menu that states a diet in some line has its diets above the bar, several
- * at once: only the lines that state all of them. They live in the address
+ * A menu with some line of a diet, stated or worth asking, has its diets above the bar, several
+ * at once: only the lines that fit all of them. They live in the address
  * (`?dieta=vegetariano,sin-tacc`), so the lists of places by diet open a place
  * with what they promised in view.
  */
@@ -96,7 +96,7 @@ export function MenuBrowser({
   const needle = filter.trim();
   const diets = useMemo(() => menuDiets(sections.flatMap(([, items]) => items)), [sections]);
   const [asked, setAsked] = useState<DietSlug[]>([]);
-  // A diet no line of this menu states (the place has it on another menu) would leave the page empty: said, not applied.
+  // A diet no line of this menu states or may be of would leave the page empty: said, not applied.
   const unknown = asked.filter((diet) => !diets.some((row) => row.diet === diet));
   const chosen = useMemo(() => asked.filter((diet) => diets.some((row) => row.diet === diet)), [asked, diets]);
   const gluten = diets.find(({ warned }) => warned);
@@ -119,18 +119,18 @@ export function MenuBrowser({
           <ul aria-label="Filtrar la carta por dieta" className="flex flex-wrap gap-2">
             {dietChoices([])
               .flatMap((diet) => diets.find((row) => row.diet === diet) ?? [])
-              .map(({ diet, count: lines }) => (
+              .map(({ diet, count: lines, ask = 0 }) => (
                 <li key={diet}>
                   <button type="button" aria-pressed={chosen.includes(diet)} onClick={() => chooseDiet(diet)} className={pillClass(chosen.includes(diet))}>
                     <DietIcon diet={diet} className="size-4 shrink-0" />
                     {DIETS[diet]}
-                    <span className="tabular font-normal opacity-80">{lines}</span>
+                    <span className="tabular font-normal opacity-80">{lines + ask}</span>
                   </button>
                 </li>
               ))}
           </ul>
           {gluten?.warned && chosen.includes('sin-tacc') ? <CoeliacWarning warned={gluten.warned} options={gluten.count} /> : null}
-          {chosen.length > 0 ? <p className="text-sm text-muted-foreground">{DIET_HINT}</p> : null}
+          {chosen.length > 0 ? <p className="text-sm text-muted-foreground">{DIET_ASK_HINT}</p> : null}
         </div>
       ) : null}
       {unknown.length > 0 ? (
@@ -213,7 +213,7 @@ export function MenuBrowser({
 
       {visible.length === 0 ? (
         <p className="py-6 text-center text-muted-foreground">
-          {needle ? `Nada en la carta coincide con «${filter}»` : 'Ningún plato de esta carta dice las dos cosas a la vez'}
+          {needle ? `Nada en la carta coincide con «${filter}»` : 'Ningún plato de esta carta parece servir para las dos cosas a la vez'}
           {needle && chosen.length > 0 ? ` entre las opciones ${dietWords(chosen)}` : ''}.
         </p>
       ) : null}
@@ -253,7 +253,7 @@ export function MenuBrowser({
                       )}
                     </p>
                     {item.description ? <p className="mt-0.5 line-clamp-3 text-sm text-muted-foreground">{item.description}</p> : null}
-                    {item.diets ? (
+                    {item.diets || item.ask ? (
                       <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
                         <DietTags line={item} />
                       </p>

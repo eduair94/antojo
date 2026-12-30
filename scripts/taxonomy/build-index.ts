@@ -5,9 +5,11 @@
  *   npx tsx scripts/taxonomy/build-index.ts
  */
 import { writeFile } from 'node:fs/promises';
+import { asksOf, type DietAsks } from '../../lib/taxonomy/diet-asks';
 import { dietsOf } from '../../lib/taxonomy/diets';
 import { drinkTypeOfEntry } from '../../lib/taxonomy/drinks';
 import {
+  DIET_SLUGS,
   UNINDEXED_CATEGORIES,
   hasPage,
   isDrinkCategory,
@@ -23,6 +25,7 @@ import { CURATED } from '../../lib/dishes';
 import { normalize, productKey, slugify } from '../../lib/text';
 import {
   ALIASES_FILE,
+  DIET_ASKS_FILE,
   DISHES_FILE,
   FAMILIES_FILE,
   NAMES_FILE,
@@ -141,6 +144,7 @@ export function buildIndex(
   verdicts: Record<string, DishVerdict> = {},
   families: Families = {},
   previous: readonly DishEntry[] = [],
+  dietAsks: DietAsks = {},
 ): DishEntry[] {
   type Group = { products: DumpedProduct[]; labels: Classification[]; keys: Map<string, number> };
   const groups = new Map<string, Group>();
@@ -175,10 +179,11 @@ export function buildIndex(
     const { family: _family, variant: _variant, ...fix } = overrides[slug] ?? {};
     const verdict = verdicts[slug];
     const name = mode(group.labels.map((label) => label.dish!));
-    const dietVotes = new Map<string, number>();
-    for (const product of group.products) {
-      for (const diet of dietsOf(product)) dietVotes.set(diet, (dietVotes.get(diet) ?? 0) + 1);
-    }
+    // A dish is of a diet when half of its lines state it, and worth asking about when two thirds state it or may be of it: a guess needs more of them.
+    const lineDiets = group.products.map((product) => ({ stated: dietsOf(product), ask: asksOf(product, dietAsks) }));
+    const enough = (votes: number, share: number) => votes > 0 && votes / group.products.length >= share;
+    const diets = DIET_SLUGS.filter((diet) => enough(lineDiets.filter(({ stated }) => stated.includes(diet)).length, 1 / 2));
+    const ask = DIET_SLUGS.filter((diet) => !diets.includes(diet) && enough(lineDiets.filter(({ stated, ask }) => stated.includes(diet) || ask.includes(diet)).length, 2 / 3));
 
     const category = fix.category ?? verdict?.category ?? mode(group.labels.map((label) => label.category));
     dishes.push({
@@ -187,7 +192,8 @@ export function buildIndex(
       category,
       cuisine: verdict?.cuisine ?? mode(group.labels.map((label) => label.cuisine)),
       rarity: rarityFor(verdict ? [verdict.rarity] : group.labels.map((label) => label.rarity), makersOf(numbers)),
-      diets: [...dietVotes.entries()].filter(([, votes]) => votes * 2 >= group.products.length).map(([diet]) => diet) as DishEntry['diets'],
+      diets,
+      ...(ask.length > 0 ? { ask } : {}),
       query: bestQuery(name, group.keys),
       summary: summaries[slug] ?? '',
       vendors: numbers.vendors,
@@ -289,7 +295,16 @@ export async function writeIndex(): Promise<DishEntry[]> {
   const names = refineNames(readJson(NAMES_FILE, {}), aliases, reviews);
   // Pages that left the index answer 301 (see redirectsForMoves); a merge recorded in aliases.json wins over the vote.
   const previous = readJson<DishEntry[]>(DISHES_FILE, []);
-  const dishes = buildIndex(products, names, readJson(SUMMARIES_FILE, {}), readJson(OVERRIDES_FILE, {}), reviews.dishes, readJson<Families>(FAMILIES_FILE, {}), previous);
+  const dishes = buildIndex(
+    products,
+    names,
+    readJson(SUMMARIES_FILE, {}),
+    readJson(OVERRIDES_FILE, {}),
+    reviews.dishes,
+    readJson<Families>(FAMILIES_FILE, {}),
+    previous,
+    readJson<DietAsks>(DIET_ASKS_FILE, {}),
+  );
   await writeFile(NAMES_FILE, stableJson(names));
   await writeFile(DISHES_FILE, JSON.stringify(dishes) + '\n');
   const redirects = redirectsForMoves(previous, dishes, readJson<Partial<DishRedirects>>(REDIRECTS_FILE, {}));

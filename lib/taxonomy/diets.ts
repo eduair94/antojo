@@ -60,7 +60,8 @@ const byDiet = <T>(make: (diet: DietSlug) => T) => Object.fromEntries(DIET_SLUGS
 const TITLE = byDiet((diet) => patterns(IN_TITLE[diet], diet));
 const TEXT = byDiet((diet) => patterns(IN_TEXT[diet], diet));
 
-const plain = (text: string): string =>
+/** Text as every rule of the diets reads it. */
+export const plain = (text: string): string =>
   text
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -184,7 +185,8 @@ const IS_FOR_COELIACS = new RegExp(FOR_COELIACS);
 const TRACES = [
   /\bcontaminacion\b/g,
   /\btrazas?\b(?!\s+de\s+(?![^.]*(?:gluten|trigo|harina|tacc|alergeno)))/g,
-  /\bpuede[n]?\s+(?:contener|tener)\s+(?:gluten|trigo|harina)/g,
+  /\bpuede[n]?\s+(?:contener|tener)\s+(?:alg\w+\s+)?(?:\w*gramos?\s+de\s+)?(?:gluten|trigo|harina|tacc)/g,
+  /\bmanipula\w*\s+(?:\w+\s+)?tacc\b(?<!sin\s+tacc)/g,
   /\b(?:manipula\w*|comparti\w*|donde\s+(?:tambien\s+)?se)\b[^.]*?(?<!sin )(?<!libre de )(?<!libres de )\b(?:gluten(?![\s-]?free)|trigo(?! sarraceno)|harinas?)\b/g,
   /\b(?:cocina|local|planta|espacio|lugar|ambiente|contacto)\b[^.]*?(?<!sin )(?<!libre de )(?<!libres de )\b(?:gluten(?![\s-]?free)|trigo(?! sarraceno)|harinas? de trigo)\b/g,
 ];
@@ -211,8 +213,17 @@ export function coeliacNote(line: MenuWords): CoeliacNote | null {
 export interface LineDiets {
   /** Diets the line states; absent when it states none. */
   diets?: DietSlug[];
+  /** Diets it may be of and does not state: always shown with "Preguntar" (lib/taxonomy/diet-asks.ts). */
+  ask?: DietSlug[];
   /** Only beside "sin gluten": what the same line tells people with coeliac disease. */
   coeliac?: CoeliacNote;
+}
+
+/** Diets the line says it is not of ("no apto para veganos"). */
+export function deniedDiets(line: MenuWords): DietSlug[] {
+  const said = plain([line.name, line.section, line.description].filter(Boolean).join('. '));
+  const forCoeliacs = coeliacNote(line);
+  return DIET_SLUGS.filter((diet) => said.search(TEXT[diet].denied) >= 0 || (diet === 'sin-tacc' && (forCoeliacs === 'no-apto' || forCoeliacs === 'trazas')));
 }
 
 /** What a card says of a line's diets. Fields are left out when there is nothing to say: most lines state none and all of them travel to the browser. */

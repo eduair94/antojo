@@ -24,6 +24,7 @@ const config: NextConfig = {
     '/**': [
       './data/taxonomy/dishes.json',
       './data/taxonomy/names.json',
+      './data/taxonomy/diet-asks.json',
       './data/taxonomy/redirects.json',
       './data/taxonomy/photos.json',
       './data/contacts.json',

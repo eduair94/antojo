@@ -9,7 +9,7 @@ import { AskAddress } from '@/components/address/ask-address';
 import { useAddressBook } from '@/components/address/address-store';
 import { LoadMore } from '@/components/layout/load-more';
 import { ViewToggle } from '@/components/layout/view-toggle';
-import { DIET_HINT } from '@/components/search/form-fields';
+import { DIET_ASK_HINT } from '@/components/search/form-fields';
 import { MultiSelect } from '@/components/search/multi-select';
 import { SortSelect } from '@/components/search/sort-select';
 import { EASE_OUT } from '@/components/motion/reveal';
@@ -397,7 +397,7 @@ export function OfferTable({
           ) : null}
         </AnimatePresence>
 
-        {filters.dieta.length > 0 ? <p className="text-sm text-muted-foreground">{DIET_HINT}</p> : null}
+        {filters.dieta.length > 0 ? <p className="text-sm text-muted-foreground">{DIET_ASK_HINT}</p> : null}
 
         <p className="tabular text-sm text-muted-foreground" aria-live="polite">
           {reading

@@ -45,8 +45,7 @@ import { directoryHref, hoursRows, kindInfo, kindPath, menuHeading, placeCategor
 import { absolute } from '@/lib/site';
 import { AdSlot } from '@/components/ads/ad-slot';
 import { PlacingLinks } from '@/components/tops/placing-links';
-import { dishOfProduct } from '@/lib/taxonomy';
-import { lineDiets } from '@/lib/taxonomy/diets';
+import { dietsOfLine, dishOfProduct } from '@/lib/taxonomy';
 import { placings } from '@/lib/tops';
 import { describe, fitTitle, pageMetadata } from '@/lib/seo';
 import { hasNamesake, loadBranch, loadPlace, placeCity } from '@/lib/place-reads';
@@ -170,7 +169,7 @@ export default async function PlacePage({ params }: { params: Params }) {
   const kind = kindInfo(detail.kind);
   const chain = chainOf(detail.name);
   const menu = detail.menu ?? null;
-  const sections = menu ? bySection(menu.items, { dishOf: dishOfProduct }) : [];
+  const sections = menu ? bySection(menu.items, { dishOf: dishOfProduct, dietsOf: dietsOfLine }) : [];
   const history = menuHistory(menu?.changes);
   const media = detail.media ?? null;
   const logo = media?.logo ?? branch?.detail?.logo ?? null;
@@ -178,14 +177,14 @@ export default async function PlacePage({ params }: { params: Params }) {
   const lines = menu?.items.length ? menu.items : (branch?.lines ?? []);
   // The page that has that menu.
   const menuPath = menu?.items.length ? path : `/local/${detail.vendorIds[0]}`;
-  const diets = menuDiets(lines.map((line) => lineDiets(line)));
+  const diets = menuDiets(lines.map((line) => dietsOfLine(line)));
   // Only the first branch's app menu is read here: when that failed, or there are more ("Bar Carlitos - Pizzas"), nobody knows which of them have a price.
   const unpriced =
     detail.vendorIds.length > 1 || (branch && !branch.menuRead) ? [] : withoutPrice(detail.dishes ?? [], [...(menu?.items ?? []), ...(branch?.lines ?? [])], dishOfProduct);
   const photos = [...ownPhotos(media), ...menuPhotos([...(menu?.items ?? []), ...(branch?.lines ?? [])])];
 
   const facts: PlaceFact[] = [
-    ...(diets.length ? [{ label: 'Dietas', value: <DietLinks diets={diets} menuPath={menuPath} /> }] : []),
+    ...(diets.some((diet) => diet.count > 0) ? [{ label: 'Dietas', value: <DietLinks diets={diets} menuPath={menuPath} /> }] : []),
     ...(hours.length ? [{ label: 'Horario', id: HOURS_ID, value: <HoursTable rows={hours} /> }] : []),
     ...(detail.services.length ? [{ label: 'Servicios', value: detail.services.join(', ') }] : []),
     ...(detail.priceRange ? [{ label: 'Precios', value: detail.priceRange }] : []),

@@ -175,7 +175,7 @@ export function DishExplorer({
                 exit={{ opacity: 0, scale: 0.96 }}
                 transition={{ duration: 0.22, ease: EASE_OUT }}
               >
-                <DishCard dish={dish} headingLevel={headingLevel} priority={index < priorityCount} />
+                <DishCard dish={dish} diets={filters.dieta} headingLevel={headingLevel} priority={index < priorityCount} />
               </m.li>
             ))}
           </AnimatePresence>

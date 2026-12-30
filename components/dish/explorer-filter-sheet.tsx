@@ -2,7 +2,7 @@
 
 import { useId } from 'react';
 import { FilterPanel } from '@/components/search/filter-panel';
-import { CheckPills, ChoicePills, DIET_HINT, Field, Toggle } from '@/components/search/form-fields';
+import { CheckPills, ChoicePills, DIET_ASK_HINT, Field, Toggle } from '@/components/search/form-fields';
 import { MultiSelect } from '@/components/search/multi-select';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -122,7 +122,7 @@ export function ExplorerFilterSheet({
         <CheckPills
           name={`${id}-dieta`}
           legend="Dieta"
-          hint={DIET_HINT}
+          hint={DIET_ASK_HINT}
           value={filters.dieta}
           onValueChange={(dieta) => update({ dieta: dieta as DietSlug[] })}
           options={facets.diets.map(({ value }) => ({ value, label: DIETS[value] }))}

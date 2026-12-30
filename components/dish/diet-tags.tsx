@@ -1,4 +1,6 @@
-import { Leaf, TriangleAlert, WheatOff } from 'lucide-react';
+import { Leaf, MessageCircleQuestion, TriangleAlert, WheatOff } from 'lucide-react';
+import { askWords } from '@/lib/diet-pages';
+import { cn } from '@/lib/utils';
 import type { LineDiets } from '@/lib/taxonomy/diets';
 import { DIETS, type DietSlug } from '@/lib/taxonomy/schema';
 
@@ -24,10 +26,30 @@ export function DietIcon({ diet, className }: { diet: DietSlug; className?: stri
 }
 
 /**
+ * "Preguntar: sin gluten": nobody says the dish is of that diet, its usual
+ * recipe suggests it. The one mark of a guess, so it never reads as a stated
+ * diet. A span: cards put it inside a button.
+ */
+export function AskChip({ diets, className }: { diets: readonly DietSlug[]; className?: string }) {
+  return (
+    <span
+      className={cn(
+        'inline-flex max-w-full items-center gap-1 rounded-full border border-dashed border-ember/60 bg-gilt/15 px-2 py-0.5 text-xs font-semibold text-foreground',
+        className,
+      )}
+    >
+      <MessageCircleQuestion className="size-3.5 shrink-0 text-ember" aria-hidden="true" />
+      <span className="min-w-0">Preguntar: {askWords(diets)}</span>
+    </span>
+  );
+}
+
+/**
  * The diets a menu line states, and beside "Sin gluten" what the same line
  * tells people with coeliac disease: some gluten-free lines say they are not
  * for them. Spans only: cards put them inside a button. A vegan line does not
- * repeat that it is vegetarian.
+ * repeat that it is vegetarian. The ones it may be of go last (`ask`; lists
+ * leave there only those the visitor filtered by, withDoubts in lib/diet-fit.ts).
  */
 export function DietTags({ line }: { line: LineDiets }) {
   const diets = (line.diets ?? []).filter((diet) => diet !== 'vegetariano' || !line.diets?.includes('vegano'));
@@ -47,6 +69,7 @@ export function DietTags({ line }: { line: LineDiets }) {
       ) : line.coeliac === 'apto' ? (
         <span className="inline-flex shrink-0 items-center gap-1 text-foreground">Dice apto celíacos</span>
       ) : null}
+      {line.ask?.length ? <AskChip diets={line.ask} /> : null}
     </>
   );
 }

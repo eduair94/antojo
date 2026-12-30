@@ -7,7 +7,9 @@ import { acceptsDirectOrders, directOrder, orderChannels, phoneSearch } from '@/
 import { lineId } from '@/lib/favorites';
 import { distance, perUnit, price, seen, thumbnail } from '@/lib/format';
 import { lowestPrice, saving } from '@/lib/own-price';
-import { lineDiets } from '@/lib/taxonomy/diets';
+import { withDoubts } from '@/lib/diet-fit';
+import { dietsOfLine } from '@/lib/taxonomy';
+import type { DietSlug } from '@/lib/taxonomy/schema';
 import { NO_PHONE_LABEL } from '@/lib/phone-search';
 import { cn } from '@/lib/utils';
 import { DietTags } from './diet-tags';
@@ -17,6 +19,8 @@ export type OwnPriceByRow = Record<string, { price: number; href: string }>;
 
 interface Props {
   hits: ProductHit[];
+  /** The diets the list was asked for: its rows say which ones their menu does not state. */
+  asked?: readonly DietSlug[];
   /** Own-menu prices of the rows that have one: those rows show both prices and what ordering from the place saves. */
   own?: OwnPriceByRow;
   /** Accessible name of the list ("Dónde comer ramen en Montevideo…"). */
@@ -48,7 +52,7 @@ function where(hit: ProductHit): string | null {
  * Each class says which view it belongs to, so the two never fight over a
  * property.
  */
-export function OfferList({ hits, own, caption, startRank = 1, highlightFirst = true, context, ranked = true }: Props) {
+export function OfferList({ hits, asked = [], own, caption, startRank = 1, highlightFirst = true, context, ranked = true }: Props) {
   if (hits.length === 0) return null;
   const photos: GalleryPhoto[] = [];
   const photoIndex = new Map<string, number>();
@@ -86,7 +90,7 @@ export function OfferList({ hits, own, caption, startRank = 1, highlightFirst = 
           const saved = saving(twoPrices);
           const unit = perUnit(saved ? { units: hit.product.units, price: twoPrices.ownPrice } : hit.product);
           const image = hit.product.image;
-          const diets = lineDiets(hit.product);
+          const diets = withDoubts(dietsOfLine(hit.product), asked);
           return (
             <li
               key={key}
@@ -176,7 +180,7 @@ export function OfferList({ hits, own, caption, startRank = 1, highlightFirst = 
                   {hit.product.name}
                   <span className="text-muted-foreground view-cards:hidden"> · {seen(hit.product.observedAt)}</span>
                 </p>
-                {place || direct || noPhone || diets.diets ? (
+                {place || direct || noPhone || diets.diets || diets.ask ? (
                   <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
                     {place ? (
                       <span className="flex min-w-0 items-center gap-1">

@@ -44,15 +44,16 @@ import {
   type Params,
 } from '@/lib/search';
 import { kindSample } from '@/lib/line-order';
-import { lineSearches, linesReadPerPlace, matchesDishFilters, matchesLineFilters, matchesPostFilters } from '@/lib/search-lines';
+import { lineSearches, linesReadPerPlace, matchesDeliveryFilters, matchesDishFilters, matchesLineFilters, matchesPostFilters } from '@/lib/search-lines';
 import { directoryHref } from '@/lib/places';
 import { mayNamePlace, namedLinks, nothingFound, placesNamed, searchCity } from '@/lib/search-named';
 import { dishPath } from '@/lib/dish-path';
-import { commonDishNames, findDishes, menuSpellings, nearDishes, spellingSuggestion } from '@/lib/taxonomy';
+import { commonDishNames, dietsOfLine, findDishes, menuSpellings, nearDishes, spellingSuggestion } from '@/lib/taxonomy';
 import { statesDiets } from '@/lib/taxonomy/diets';
 import { CATEGORIES, CATEGORY_SLUGS, CUISINES, NON_DISH_CATEGORIES, type Rarity } from '@/lib/taxonomy/schema';
 import { unpricedRows } from '@/lib/unpriced';
 import { AdSlot } from '@/components/ads/ad-slot';
+import { fitsDiets, toAsk } from '@/lib/diet-fit';
 import { DIET_PAGES, dietParam, dietPath, dietWords } from '@/lib/diet-pages';
 import { pageMetadata } from '@/lib/seo';
 
@@ -63,6 +64,11 @@ const FILTER_POOL = 100;
 const KIND_DISHES = 8;
 /** Lines listed for a search by type: twelve rows of cards on a wide screen. */
 const KIND_LINES = 48;
+/** Dishes listed for a search with no words, and for one by diet: those that state it, then those worth asking. */
+const DISHES = 96;
+const DIET_DISHES = 240;
+/** Lines worth asking about, under the ones that state the diet. */
+const ASK_LINES = 24;
 /** Dishes from restaurants' own menus shown under the delivery results. */
 const PLACE_PRODUCTS = 8;
 /** The barrio or city that stands for the visitor's point is this close, or none does. */
@@ -118,7 +124,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       400,
     )
       .filter(hasPage)
-      .slice(0, state.q ? 8 : 96),
+      .slice(0, state.q ? 8 : byDiet ? DIET_DISHES : DISHES),
   );
 
   // Dine-in menus read from the places' own sites. The price range and what the
@@ -167,6 +173,14 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       : state.q
         ? await searchSpellings({ ...lineFilters, q: state.q, match: 'name', perVendor: 2, page, limit: postFilter ? FILTER_POOL : PAGE_SIZE }, spellings)
         : await attempt(() => searchProducts({ ...lineFilters, match: 'name', perVendor: 2, page, limit: postFilter ? FILTER_POOL : PAGE_SIZE }));
+  // Lines whose menu does not say it and whose recipe suggests it, of the dishes above: after the ones that state it, on the first page.
+  const doubtful = byDiet && page === 1 ? dishes.filter((dish) => toAsk(dish, state.dieta).length > 0) : [];
+  const doubts = doubtful.length > 0 ? await kindLines(kindSample(doubtful, [...state.cat, ...state.bebida], KIND_DISHES), lineFilters, 2) : null;
+  const askHits = doubts?.ok
+    ? doubts.value.items
+        .filter((hit) => matchesDeliveryFilters(hit, state) && !statesDiets(hit.product, state.dieta) && fitsDiets(dietsOfLine(hit.product), state.dieta))
+        .slice(0, ASK_LINES)
+    : [];
   const { items: placeHits, complete: ownMenusComplete } = (await placeSearch) ?? { items: [], complete: false };
   const own = await menus;
   const kept = !result.ok
@@ -208,7 +222,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   // A barrio or a chain has a page of its own, which already lists the places named after it.
   const restaurants = state.q && named.length === 0 ? placesNamed(state.q, (await nameSearch) ?? [], dishNames, city) : [];
   // Words that found nothing at all (no dish, no menu line): offer the closest dish words ("chivto" → "chivito"), else the closest dishes.
-  const found = dishes.length + hits.length + placeHits.length + unpriced.length;
+  const found = dishes.length + hits.length + askHits.length + placeHits.length + unpriced.length;
   const lost = state.q && result.ok && found === 0 && named.length === 0 && restaurants.length === 0 ? state.q : null;
   const suggestion = lost ? spellingSuggestion(lost) : null;
   const near = lost && !suggestion ? toDishes(nearDishes(lost)) : [];
@@ -299,6 +313,18 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       ) : null}
     </section>
   );
+  const preguntar =
+    askHits.length > 0 ? (
+      <section aria-labelledby="preguntar" className="mb-10 last:mb-0">
+        <SectionHeading
+          id="preguntar"
+          title="Para preguntar"
+          lede={`Su carta no dice si son ${dietWords(state.dieta)}; por la receta podrían serlo. ${state.dieta.includes('sin-tacc') ? 'Si tenés celiaquía, preguntá por los ingredientes y por la cocina antes de pedir.' : 'Preguntá al local antes de pedir.'}`}
+          action={<ViewToggle context="search" />}
+        />
+        <OfferList hits={askHits} asked={state.dieta} caption={`Platos para preguntar en ${place.label}`} highlightFirst={false} context="search" ranked={false} />
+      </section>
+    ) : null;
   // What the visitor typed, also when it was read as a filter; a cuisine chosen in the filters names the page too.
   const typed = state.said ?? state.q;
   const heading =
@@ -396,6 +422,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         {typed && found > 0 && !state.lat && !state.zona ? <SearchNear state={state} /> : null}
 
         {linesFirst ? cartas : null}
+        {linesFirst ? preguntar : null}
 
         {state.q && dishes.length > 0 ? (
           <section aria-labelledby="platos" className="mb-10">
@@ -453,6 +480,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         <AdSlot kind="display" className="mt-0 mb-6 sm:mb-10" />
 
         {state.q && !linesFirst ? cartas : null}
+        {state.q && !linesFirst ? preguntar : null}
 
         {(state.q || byDiet) && page === 1 && placeHits.length > 0 ? (
           <section aria-labelledby="locales" className="mb-10 last:mb-0">
@@ -479,8 +507,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           <section aria-labelledby="platos" className="mb-10">
             <SectionHeading
               id="platos"
-              title={`${count(dishes.length)}${dishes.length >= 96 ? '+' : ''} ${dishes.every((dish) => dish.drinkType) ? 'bebidas' : dishes.some((dish) => dish.drinkType) ? 'platos y bebidas' : 'platos'}`}
-              lede="Cada uno con todos los lugares que lo venden. Abajo, las cartas que los tienen."
+              title={`${count(dishes.length)}${dishes.length >= (byDiet ? DIET_DISHES : DISHES) ? '+' : ''} ${dishes.every((dish) => dish.drinkType) ? 'bebidas' : dishes.some((dish) => dish.drinkType) ? 'platos y bebidas' : 'platos'}`}
+              lede={
+                doubtful.length > 0
+                  ? 'Primero los que las cartas confirman. «Preguntar»: la carta no lo aclara, pero por la receta podría servir.'
+                  : 'Cada uno con todos los lugares que lo venden. Abajo, las cartas que los tienen.'
+              }
             />
             {dishes.length > 0 ? <DishCollection dishes={dishes.map(toExplorer)} diets={state.dieta} /> : <Notice>Nada con esos filtros todavía.</Notice>}
           </section>
@@ -492,6 +524,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         ) : null}
 
         {state.q || linesFirst ? null : cartas}
+        {state.q || linesFirst ? null : preguntar}
       </div>
     </div>
   );

@@ -4,13 +4,14 @@ import { DIET_PAGES, dietParam } from '@/lib/diet-pages';
 import { count } from '@/lib/format';
 import type { MenuDiet } from '@/lib/menu';
 
-/** What a place's menu has for each diet, in the place's header: each one opens the menu with only those lines. */
+/** What a place's menu states for each diet, in the place's header, with how many more are worth asking: each one opens the menu with only those lines. */
 export function DietLinks({ diets, menuPath }: { diets: readonly MenuDiet[]; menuPath: string }) {
   const gluten = diets.find(({ warned }) => warned);
+  const stated = diets.filter(({ count: lines }) => lines > 0);
   return (
     <>
       <span className="-my-2 flex flex-wrap gap-x-4">
-        {diets.map(({ diet, count: lines }) => (
+        {stated.map(({ diet, count: lines, ask }) => (
           <Link
             key={diet}
             href={`${menuPath}${dietParam([diet])}#carta`}
@@ -19,6 +20,7 @@ export function DietLinks({ diets, menuPath }: { diets: readonly MenuDiet[]; men
           >
             <DietIcon diet={diet} className="size-4 shrink-0 text-primary" />
             {lines === 1 ? `1 opción ${DIET_PAGES[diet].one}` : `${count(lines)} opciones ${DIET_PAGES[diet].word}`}
+            {ask ? <span className="font-normal text-muted-foreground">+ {count(ask)} para preguntar</span> : null}
           </Link>
         ))}
       </span>

@@ -32,10 +32,15 @@ export const linesReadPerPlace = (state: SearchState): number => (state.cat.leng
 
 /** Filters a line answers by itself: delivery mode, direct-order contact, and diet from the menu's own words. */
 export function matchesLineFilters(hit: ProductHit, state: SearchState): boolean {
+  return matchesDeliveryFilters(hit, state) && statesDiets(hit.product, state.dieta);
+}
+
+/** How it can be ordered: delivery mode and direct-order contact. */
+export function matchesDeliveryFilters(hit: ProductHit, state: Pick<SearchState, 'entrega' | 'directo'>): boolean {
   // Checked on the page's rows, not on a pool: measured 2026-12-21, 1,573 of 1,582 app branches list a delivery mode.
   if (state.entrega && appHandover(hit.vendor.deliveryMethods)?.delivery !== true) return false;
   if (state.directo && !acceptsDirectOrders(hit.vendor)) return false;
-  return statesDiets(hit.product, state.dieta);
+  return true;
 }
 
 /** Filters checked on each row of a search with words: the line's own, then type, cuisine and rarity from the index. */

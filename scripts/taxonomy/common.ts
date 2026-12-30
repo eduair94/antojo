@@ -20,6 +20,8 @@ export const REVIEWS_FILE = join(ROOT, 'data', 'taxonomy', 'reviews.json');
 export const FAMILIES_FILE = join(ROOT, 'data', 'taxonomy', 'families.json');
 /** Committed: product key → the base dish it stays under, because its name says no variant (split.ts): not asked again. */
 export const PLAIN_FILE = join(ROOT, 'data', 'taxonomy', 'plain.json');
+/** Committed, read by the site: menu line → the diets it may be of without saying so (diet-asks.ts). */
+export const DIET_ASKS_FILE = join(ROOT, 'data', 'taxonomy', 'diet-asks.json');
 /** Committed, read by the site: slug of a merged dish → slug of the dish it joined (301). */
 export const REDIRECTS_FILE = join(ROOT, 'data', 'taxonomy', 'redirects.json');
 

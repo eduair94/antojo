@@ -1,4 +1,4 @@
-import { DIET_SLUGS, type DietSlug } from './taxonomy/schema';
+import { DIET_SLUGS, DIETS, type DietSlug } from './taxonomy/schema';
 
 /** The pages of places by diet: their address and how a sentence names each diet. Pure. */
 
@@ -90,6 +90,10 @@ export const dietPath = (diet: DietSlug, city?: string): string => `${DIET_PAGES
 
 /** "veganas y sin gluten". */
 export const dietWords = (diets: readonly DietSlug[]): string => LIST.format(diets.map((diet) => DIET_PAGES[diet].word));
+
+/** "vegetariano y sin gluten", after "Preguntar": a vegan dish is vegetarian already. */
+export const askWords = (diets: readonly DietSlug[]): string =>
+  LIST.format(diets.filter((diet) => diet !== 'vegetariano' || !diets.includes('vegano')).map((diet) => DIETS[diet].toLowerCase()));
 
 /** "vegetarianos y sin gluten", of dishes. */
 export const dishDietWords = (diets: readonly DietSlug[]): string => LIST.format(diets.map((diet) => DIET_PAGES[diet].dishes));

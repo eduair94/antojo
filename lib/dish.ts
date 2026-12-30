@@ -29,6 +29,8 @@ export interface Dish {
   cuisine: CuisineSlug;
   rarity: Rarity;
   diets: DietSlug[];
+  /** Diets most of its lines may be of without saying so: shown with "Preguntar" where a list is filtered by diet. */
+  ask?: DietSlug[];
   /** AI-painted reference image (curated dishes only). */
   illustration: string | null;
   /** Real photos published by places that sell it. */
@@ -113,6 +115,7 @@ function fromCurated(curated: CuratedDish, entry: DishEntry | undefined): Dish {
     cuisine: curated.cuisine,
     rarity: entry?.rarity ?? 0,
     diets: entry?.diets ?? [],
+    ask: entry?.ask,
     illustration: dishImage(curated.slug),
     photos: entry?.photos ?? [],
     ...familyFields(curated.slug, entry),
@@ -150,6 +153,7 @@ function makeDish(entry: DishEntry): Dish {
     cuisine: entry.cuisine,
     rarity: entry.rarity,
     diets: entry.diets,
+    ask: entry.ask,
     illustration: null,
     photos: entry.photos,
     ...familyFields(entry.slug, entry),
@@ -313,6 +317,7 @@ export function toExplorer(dish: Dish): ExplorerDish {
     cuisine: dish.cuisine,
     rarity: dish.rarity,
     diets: dish.diets,
+    ask: dish.ask,
     vendors: dish.vendors,
     unpriced: dish.unpriced,
     appVendors: dish.appVendors,

@@ -1,3 +1,4 @@
+import { fitsDiets } from './diet-fit';
 import { price } from './format';
 import { manyOf, readableQuery } from './search';
 import {
@@ -29,6 +30,8 @@ export interface ExplorerDish {
   cuisine: CuisineSlug;
   rarity: Rarity;
   diets: DietSlug[];
+  /** Diets it may be of without its menus saying so. */
+  ask?: DietSlug[];
   vendors: number;
   /** Places that name it and price it nowhere, on top of `vendors`. */
   unpriced?: number;
@@ -107,7 +110,7 @@ export interface ExplorerFilters {
   cat: CategorySlug[];
   rareza?: ExplorerRarity;
   pedir?: ExplorerChannel;
-  /** Diets its menu lines state: all of them. */
+  /** Diets its menu lines state or may be of: all of them. */
   dieta: DietSlug[];
   /** Market median at most this many pesos. */
   max?: number;
@@ -210,7 +213,7 @@ export function filterDishes(dishes: readonly ExplorerDish[], filters: ExplorerF
       matchesCuisine(dish.cuisine, filters.cocina) &&
       (!filters.rareza || dish.rarity === Number(filters.rareza)) &&
       (!filters.pedir || matchesChannel(dish, filters.pedir)) &&
-      filters.dieta.every((diet) => dish.diets.includes(diet)) &&
+      fitsDiets(dish, filters.dieta) &&
       (!filters.max || (dish.median !== null && dish.median <= filters.max)) &&
       (!filters.foto || dish.photos.length > 0 || dish.illustration !== null),
   );
@@ -261,6 +264,6 @@ export function explorerFacets(dishes: readonly ExplorerDish[], hide: readonly E
     // One diet is a choice: hardly any dish has it.
     diets: hide.includes('dieta')
       ? []
-      : DIET_SLUGS.map((value) => ({ value, count: dishes.filter((dish) => dish.diets.includes(value)).length })).filter(({ count }) => count > 0 && count < dishes.length),
+      : DIET_SLUGS.map((value) => ({ value, count: dishes.filter((dish) => fitsDiets(dish, [value])).length })).filter(({ count }) => count > 0 && count < dishes.length),
   };
 }

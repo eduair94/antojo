@@ -17,7 +17,7 @@ import {
   DIET_SLUGS,
   type DrinkTypeSlug,
 } from '@/lib/taxonomy/schema';
-import { CheckPills, ChoicePills, DIET_HINT, Field, Toggle } from './form-fields';
+import { CheckPills, ChoicePills, DIET_ASK_HINT, Field, Toggle } from './form-fields';
 import { MultiSelect } from './multi-select';
 import { LocateButton } from './locate-button';
 import { TrackedFilterForm } from './tracked-form';
@@ -101,7 +101,7 @@ export function SearchFilters({ state, hasPoint, zoneValue, zoneGroups, idPrefix
           applyOnClose={autoApply}
           options={CUISINE_SLUGS.map((slug) => ({ value: slug, label: CUISINES[slug] }))}
         />
-        <CheckPills name="dieta" legend="Dieta" hint={DIET_HINT} value={state.dieta} options={DIET_SLUGS.map((slug) => ({ value: slug, label: DIETS[slug] }))} />
+        <CheckPills name="dieta" legend="Dieta" hint={DIET_ASK_HINT} value={state.dieta} options={DIET_SLUGS.map((slug) => ({ value: slug, label: DIETS[slug] }))} />
       </Group>
 
       <Group title="Bebidas">

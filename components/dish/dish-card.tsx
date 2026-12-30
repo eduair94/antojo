@@ -3,11 +3,13 @@ import Link from 'next/link';
 import type { Dish } from '@/lib/dish';
 import { count, price, thumbnail } from '@/lib/format';
 import { dishPath } from '@/lib/dish-path';
+import { toAsk } from '@/lib/diet-fit';
 import { dietParam } from '@/lib/diet-pages';
 import { CUISINES, DRINK_TYPES, type DietSlug } from '@/lib/taxonomy/schema';
 import { RevealItem } from '@/components/motion/reveal';
 import { cn } from '@/lib/utils';
 import { RarityBadge } from './dish-badges';
+import { AskChip } from './diet-tags';
 import { DishChannels } from './dish-channels';
 
 /** What a card shows; a plain object, so client components (filtered lists) can render cards too. */
@@ -15,7 +17,7 @@ export type DishCardData = Pick<
   Dish,
   'slug' | 'name' | 'cuisine' | 'rarity' | 'vendors' | 'unpriced' | 'appVendors' | 'delivers' | 'median' | 'illustration' | 'photos' | 'drinkType'
 > &
-  Partial<Pick<Dish, 'variants'>>;
+  Partial<Pick<Dish, 'variants' | 'diets' | 'ask'>>;
 
 /**
  * A dish in a grid: its painted illustration or the first real photo, name,
@@ -30,14 +32,18 @@ export function DishCard({
   zone,
   headingLevel: Heading = 'h3',
   priority = false,
+  diets = [],
 }: {
   dish: DishCardData;
+  /** The diets its list was asked for: the dish opens with them on, and says which ones its menus do not state. */
+  diets?: readonly DietSlug[];
   href?: string;
   zone?: string;
   headingLevel?: 'h2' | 'h3';
   priority?: boolean;
 }) {
   const photo = dish.photos[0];
+  const doubts = toAsk(dish, diets);
   return (
     <article className="group/card relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-[box-shadow,translate] duration-200 hover:-translate-y-0.5 hover:shadow-md focus-within:ring-3 focus-within:ring-ring/50 active:translate-y-0">
       <div className="relative aspect-[4/3] overflow-hidden bg-muted">
@@ -69,7 +75,7 @@ export function DishCard({
       <div className="flex flex-1 flex-col gap-1 p-3">
         <Heading className="text-base leading-snug font-bold">
           <Link
-            href={href ?? dishPath(dish)}
+            href={href ?? `${dishPath(dish)}${dietParam(diets)}`}
             className="after:absolute after:inset-0 focus-visible:underline focus-visible:decoration-2 focus-visible:underline-offset-4 focus-visible:outline-none"
           >
             {dish.name}
@@ -85,6 +91,7 @@ export function DishCard({
             {count(dish.variants)} {dish.variants === 1 ? 'variante' : 'variantes'}
           </p>
         ) : null}
+        {doubts.length > 0 ? <AskChip diets={doubts} className="self-start" /> : null}
         <DishChannels dish={dish} className="mt-auto pt-1" />
         <p className="tabular text-sm text-muted-foreground">
           {zone ? (
@@ -123,14 +130,14 @@ export function DishGrid({
   dishes: DishCardData[];
   headingLevel?: 'h2' | 'h3';
   priorityCount?: number;
-  /** The diets this list was asked for: each dish opens with only the places whose menu states them. */
+  /** The diets this list was asked for (see DishCard). */
   diets?: readonly DietSlug[];
 }) {
   return (
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
       {dishes.map((dish, index) => (
         <RevealItem key={dish.slug} index={index} still={index < priorityCount}>
-          <DishCard dish={dish} href={`${dishPath(dish)}${dietParam(diets)}`} headingLevel={headingLevel} priority={index < priorityCount} />
+          <DishCard dish={dish} diets={diets} headingLevel={headingLevel} priority={index < priorityCount} />
         </RevealItem>
       ))}
     </ul>

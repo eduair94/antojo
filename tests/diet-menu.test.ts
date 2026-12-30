@@ -42,6 +42,32 @@ describe('the diets of a menu', () => {
   });
 });
 
+describe('the lines of a menu worth asking about', () => {
+  const doubtful = bySection([line('Flan sin gluten', 'Postres'), line('Papas fritas', 'Guarniciones'), line('Milanesa', 'Platos')], {
+    dietsOf: ({ name }) => (name === 'Papas fritas' ? { ask: ['vegetariano', 'sin-tacc'] } : name === 'Flan sin gluten' ? { diets: ['sin-tacc'], ask: ['vegetariano'] } : {}),
+  });
+
+  it('are counted apart from the ones that state it', () => {
+    const items = doubtful.flatMap(([, lines]) => lines);
+    expect(menuDiets(items)).toEqual([
+      { diet: 'vegetariano', count: 0, ask: 2 },
+      { diet: 'sin-tacc', count: 1, ask: 1 },
+    ]);
+  });
+
+  it('pass the filter, each with what is left to ask about the diets chosen', () => {
+    const [[, [flan]], [, [fries]]] = filterMenu(doubtful, { diets: ['sin-tacc'] });
+    expect(flan).toMatchObject({ diets: ['sin-tacc'] });
+    expect(flan).not.toHaveProperty('ask');
+    expect(fries.ask).toEqual(['sin-tacc']);
+    expect(
+      filterMenu(doubtful, {})
+        .flatMap(([, items]) => items)
+        .filter((item) => item.ask),
+    ).toEqual([]);
+  });
+});
+
 describe('choosing several diets', () => {
   it('puts the chosen one first and then the one that goes with it', () => {
     expect(dietChoices(['vegetariano'])).toEqual(['vegetariano', 'sin-tacc', 'vegano']);
