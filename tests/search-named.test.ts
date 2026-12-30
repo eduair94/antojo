@@ -81,6 +81,7 @@ describe('placesNamed', () => {
     expect(mayNamePlace('sui yuan', [])).toBe(true);
     expect(names('pizza', [at('Pizza Al Paso')], ['Pizza'])).toEqual([]);
     expect(names('tokyo', [at('Tokyo Ramen House'), at('Tokyo')], ['Roll Tokyo'])).toEqual(['Tokyo']);
+    expect(names('papa', [at('Casa de Papa'), at('La parrilla de papá'), at('Papá')], ['Papas fritas'])).toEqual(['Papá']);
     expect(names('bar castro', [at('Bar Castrobo')])).toEqual([]);
   });
 });

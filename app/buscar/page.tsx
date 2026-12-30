@@ -128,7 +128,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const asksMore = Boolean(state.min || state.max || state.unidades || state.oferta || state.foto || state.entrega || postFilter);
   const unpricedSearch = state.q && page === 1 && !asksMore ? searchUnpriced([state.q, ...spellings], place.location) : null;
   // "Sui Yuan" is no product of any menu: a restaurant is found by its own name.
-  const dishNames = dishes.map(({ name }) => name);
+  // Every dish of those words counts, also the ones a filter leaves out: "pizza" with "Exóticos" on names no restaurant.
+  const dishNames = state.q ? findDishes({ q: state.q, minVendors: 1 }, 400).map(({ name }) => name) : [];
   const nameSearch = state.q && page === 1 && mayNamePlace(state.q, dishNames) ? searchPlaceNames(state.q) : null;
   const menus = ownMenus();
   const lineFilters = {
@@ -249,7 +250,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               </Link>
               , otro barrio o quitando filtros.
             </>
-          ) : restaurants.length > 0 ? (
+          ) : restaurants.length > 0 && !filtered ? (
             'Arriba están los lugares con ese nombre.'
           ) : state.q && filters.length > 0 ? (
             <>

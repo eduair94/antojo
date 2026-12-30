@@ -86,8 +86,9 @@ export function placesNamed<P extends Pick<EatingPlace, 'name' | 'city'>>(q: str
     const words = namingWords(place.name);
     const from = words.findIndex((word) => !KIND_WORDS.has(word));
     const starts = [words, words.slice(from)].some((name) => typed.every((word, at) => name[at] === word));
-    if (starts && [words, words.slice(from)].some((name) => name.length === typed.length)) return 0;
+    if (starts && words.length === typed.length) return 0;
     if (inDish) return null;
+    if (starts && words.length - from === typed.length) return 0;
     if (starts) return 1;
     return typed.length > 1 && typed.every((word) => words.includes(word)) ? 2 : null;
   };
