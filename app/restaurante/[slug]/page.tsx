@@ -1,4 +1,4 @@
-import { CalendarCheck, ExternalLink, MapPin, ShoppingBag, UtensilsCrossed } from 'lucide-react';
+import { CalendarCheck, ExternalLink, MapPin, ShoppingBag, Store, UtensilsCrossed } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -27,6 +27,7 @@ import { HeadlinePhone } from '@/components/vendor/direct-order';
 import { HOURS_ID, HowToOrder } from '@/components/vendor/how-to-order';
 import { MenuBrowser } from '@/components/vendor/menu-browser';
 import { placesAround, type PlaceDetail, type PlaceKind } from '@/lib/catalog';
+import { chainOf, chainPath } from '@/lib/chains';
 import { orderChannels, placeDirectOrder, placePhoneSearch } from '@/lib/contacts';
 import { creatorVideos } from '@/lib/creators';
 import { attempt } from '@/lib/data';
@@ -165,6 +166,7 @@ export default async function PlacePage({ params }: { params: Params }) {
   const channels = orderChannels(order, branch?.detail?.url);
   const galleryOrder = detail.closed ? undefined : { channels, vendorId: `g${detail.id}`, name: detail.name };
   const kind = kindInfo(detail.kind);
+  const chain = chainOf(detail.name);
   const menu = detail.menu ?? null;
   const sections = menu ? bySection(menu.items, { dishOf: dishOfProduct }) : [];
   const history = menuHistory(menu?.changes);
@@ -293,6 +295,15 @@ export default async function PlacePage({ params }: { params: Params }) {
             <OutLink href={detail.menuUrl} placeId={detail.id} target="menu" icon={<UtensilsCrossed aria-hidden="true" />}>
               Ver su carta
             </OutLink>
+          ) : null}
+          {/* Most branches of a chain publish no menu of their own: its page says what the others charge. */}
+          {chain ? (
+            <Button variant="outline" asChild>
+              <Link href={chainPath(chain)}>
+                <Store aria-hidden="true" />
+                Precios de {chain.name}
+              </Link>
+            </Button>
           ) : null}
           {detail.reservations.map((link) => (
             <OutLink key={link.url} href={link.url} placeId={detail.id} target="reservation" icon={<CalendarCheck aria-hidden="true" />}>
