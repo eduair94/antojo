@@ -144,6 +144,8 @@ export function PhotoCaption({ photo, context, order }: { photo: GalleryPhoto; c
           <Link
             href={link.href}
             prefetch={false}
+            // In place of the open photo's own history entry: Back from there finds the page, not a closed photo.
+            replace
             onClick={follow}
             className="mx-auto block w-fit max-w-full rounded-md focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none"
           >
@@ -316,23 +318,23 @@ function Lightbox({
   // A photo opened from all of them, and the one in view (null until the first move).
   const [picked, setPicked] = useState<number | null>(null);
   const [moved, setMoved] = useState<number | null>(null);
+  // What was last opened stays on screen while the dialog fades out; opening anything starts afresh.
+  const [last, setLast] = useState(shown);
+  if (shown && shown !== last) {
+    setLast(shown);
+    setPicked(null);
+    setMoved(null);
+  }
   const open = shown != null;
-  const grid = Boolean(shown?.all) && picked == null;
-  const start = picked ?? shown?.index ?? 0;
+  const view = shown ?? last;
+  const grid = Boolean(view?.all) && picked == null;
+  const start = picked ?? view?.index ?? 0;
   const current = moved ?? start;
   const photo = photos[current];
 
-  const close = () => {
-    setPicked(null);
-    setMoved(null);
-    onShow(null);
-  };
+  const close = () => onShow(null);
   /** All the photos, with the one in view where they left it. */
-  const showAll = () => {
-    onShow({ index: current, all: true });
-    setPicked(null);
-    setMoved(null);
-  };
+  const showAll = () => onShow({ index: current, all: true });
   // Back from a photo opened among all of them returns there; from anywhere else it closes.
   useOverlayBack(open && picked != null, showAll);
   useOverlayBack(open, close);
@@ -372,7 +374,7 @@ function Lightbox({
 
         {grid ? (
           <>
-            <PhotoGrid photos={photos} current={shown?.index} onPick={setPicked} />
+            <PhotoGrid photos={photos} current={view?.index} onPick={setPicked} />
             {order ? <GalleryOrderButtons order={order} context={context} className="border-t border-white/15 px-5 py-3" /> : null}
           </>
         ) : (
