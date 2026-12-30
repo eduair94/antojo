@@ -126,7 +126,7 @@ export const MCP_TOOLS: Array<{ name: string; does: string }> = [
   { name: 'search_vendors', does: 'Busca locales de PedidosYa por nombre, ciudad o distancia.' },
   { name: 'get_vendor', does: 'Dirección, horario, puntaje y resumen de la carta de un local.' },
   { name: 'get_vendor_menu', does: 'La carta de un local con sus precios.' },
-  { name: 'price_changes', does: 'Subas y bajas de precio, productos nuevos y quitados.' },
+  { name: 'price_changes', does: 'Subas y bajas de precio, productos nuevos y quitados. Sin clave, las de los últimos 30 días.' },
   { name: 'search_places', does: 'Todos los lugares para comer de Google Maps, estén o no en PedidosYa.' },
   { name: 'search_place_products', does: 'Platos de las cartas que los restaurantes publican en su propia web.' },
   { name: 'search_place_dishes', does: 'Platos que un local nombra en su web o su Instagram sin decir el precio.' },
