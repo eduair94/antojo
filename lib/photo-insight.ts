@@ -59,6 +59,12 @@ export function offerLook(insight: PhotoInsight | undefined): OfferLook | null {
   return { kind: insight.kind as OfferLook['kind'], appeal: insight.appeal, shared: insight.portion === 'para_compartir', ingredients: insight.ingredients };
 }
 
+/** What the line's own photo shows, for the diets it may be of; null when it is not a real photo of the line. */
+export function photoWords(insight: PhotoInsight | undefined): string | null {
+  if (!insight || insight.kind !== 'foto' || !insight.matches) return null;
+  return [insight.seen, ...insight.ingredients].join(', ');
+}
+
 /** Words that say how a dish is served or shot, not what it is. */
 const SETTING_WORDS = new Set(
   'porcion porciones plato platos caja cajas bandeja envase vaso vasos unidad unidades pieza piezas sobre mesa tabla madera fondo blanco blanca casera casero para rellena relleno rellenas rellenos grande grandes chica chico con sin del los las una uno dos tres por mas'.split(

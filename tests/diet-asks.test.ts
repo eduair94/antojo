@@ -55,6 +55,28 @@ describe('asksOf', () => {
   });
 });
 
+describe('a line with its photo', () => {
+  const line = { name: 'Ensalada de la casa', description: 'Verdes y aderezo' };
+
+  it('is read again with what the photo shows, and until then its words alone count', () => {
+    const [words, seen] = [askKey(line), askKey({ ...line, photo: 'ensalada, tomate' })];
+    expect(askKey({ ...line, photo: null })).toBe(words);
+    expect(seen).not.toBe(words);
+    expect(asksOf({ ...line, photo: 'ensalada, tomate' }, { [words]: 'avg' })).toEqual(['vegano', 'vegetariano', 'sin-tacc']);
+    expect(asksOf({ ...line, photo: 'ensalada, tomate' }, { [words]: 'avg', [seen]: 'g' })).toEqual(['sin-tacc']);
+  });
+
+  it('is not offered for a diet its photo leaves out, whatever Claude said', () => {
+    const asks = { [askKey(line)]: 'avg' };
+    expect(asksOf({ ...line, photo: 'ensalada con pollo, pollo, crutones' }, asks)).toEqual([]);
+    expect(asksOf({ ...line, photo: 'ensalada con queso, queso, tomate' }, asks)).toEqual(['vegetariano', 'sin-tacc']);
+  });
+
+  it('states no diet by its photo', () => {
+    expect(openDiets({ ...line, photo: 'ensalada vegana sin gluten' })).toEqual(['vegano', 'vegetariano', 'sin-tacc']);
+  });
+});
+
 describe('ruledOut', () => {
   it('does not take what a dish goes without, or its plant version, for the real thing', () => {
     expect(ruledOut({ name: 'Ensalada sin jamón' })).toEqual([]);

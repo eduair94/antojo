@@ -5,7 +5,9 @@
  * lines that state it (lib/taxonomy/diet-asks.ts).
  *
  * Answers go to data/taxonomy/diet-asks.json, by the line's own words, so only
- * new or changed lines are sent. Lines whose words settle it (a breaded
+ * new or changed lines are sent. A line whose photo has been looked at
+ * (photos.ts) goes with what the photo shows, as words: the picture itself
+ * would cost ten times the requests. Lines whose words settle it (a breaded
  * steak) are not sent, nor drinks: water would lead every list. Sonnet, not
  * Haiku: over 300 lines Haiku missed a fifth of the gluten-free ones and
  * called a pizza ("Solo salsa") gluten free (2026-12-30).
@@ -17,10 +19,11 @@ import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod';
 import { askKey, askLetters, openDiets, type DietAsks } from '../../lib/taxonomy/diet-asks';
 import { DIET_SLUGS, DRINK_CATEGORIES, UNINDEXED_CATEGORIES, type CategorySlug, type Classification } from '../../lib/taxonomy/schema';
+import type { PhotoInsight } from '../../lib/photo-insight';
 import { productKey } from '../../lib/text';
 import { askClaude, mapLimit } from './claude';
 import type { ClaudeTier } from './claudeModels';
-import { DIET_ASKS_FILE, NAMES_FILE, PRODUCTS_FILE, readJson, stableJson, type DumpedProduct } from './common';
+import { DIET_ASKS_FILE, NAMES_FILE, PHOTOS_FILE, PRODUCTS_FILE, pictured, readJson, stableJson, type DumpedProduct } from './common';
 import { GLOSSARY } from './guide';
 
 const BATCH = 60;
@@ -47,6 +50,7 @@ Reglas:
 - Un combo, una picada o una bandeja sirve solo si sirven todas sus partes.
 - Si el nombre no dice qué lleva ("Promo 3", "Especial de la casa", "Menú del día") y la descripción tampoco, no va en ninguna lista.
 - Una línea vegana va también en la lista vegetariana.
+- Algunas líneas traen «foto:», lo que se ve en la foto del producto. Agrega lo que el texto calla: si se ve algo que la dieta prohíbe (panceta, pollo, queso, huevo, pan, masa, rebozado, galleta), la línea no entra, aunque sea la guarnición. También dice qué es un plato que el nombre no explica ("Especial de la casa", foto: papas fritas, cheddar). No prueba lo que no se ve: un relleno, una salsa, lo que va a elección.
 
 ${GLOSSARY}
 
@@ -57,8 +61,13 @@ function flag(name: string): string | undefined {
   return at > 0 ? process.argv[at + 1] : undefined;
 }
 
-const written = ({ name, section, description }: DumpedProduct): string =>
-  [name, section ? `sección: ${section}` : '', description ? `desc: ${description.replace(/\s+/g, ' ').slice(0, DESCRIPTION)}` : ''].filter(Boolean).join(' · ');
+/** A product with the words of its photo. */
+type Line = ReturnType<typeof pictured>;
+
+const written = ({ name, section, description, photo }: Line): string =>
+  [name, section ? `sección: ${section}` : '', description ? `desc: ${description.replace(/\s+/g, ' ').slice(0, DESCRIPTION)}` : '', photo ? `foto: ${photo}` : '']
+    .filter(Boolean)
+    .join(' · ');
 
 /** Lines of dishes: not drinks, nor extras, groceries, sets of several things and what is not food. A name nobody has classified yet waits. */
 function isDish(product: DumpedProduct, names: Record<string, Classification>): boolean {
@@ -66,7 +75,7 @@ function isDish(product: DumpedProduct, names: Record<string, Classification>): 
   return Boolean(label?.dish) && !UNINDEXED_CATEGORIES.has(label.category as CategorySlug) && !DRINK_CATEGORIES.has(label.category as CategorySlug);
 }
 
-async function read(batch: { key: string; product: DumpedProduct }[], tier: ClaudeTier): Promise<DietAsks> {
+async function read(batch: { key: string; product: Line }[], tier: ClaudeTier): Promise<DietAsks> {
   const { answer } = await askClaude(
     {
       max_tokens: 16000,
@@ -101,10 +110,18 @@ async function main() {
   const products = readJson<DumpedProduct[]>(PRODUCTS_FILE, []);
   if (products.length === 0) throw new Error(`No products in ${PRODUCTS_FILE}: run catalog-dump first`);
   const names = readJson<Record<string, Classification>>(NAMES_FILE, {});
+  const photos = readJson<Record<string, PhotoInsight>>(PHOTOS_FILE, {});
   const before = readJson<DietAsks>(out, {});
 
-  const lines = new Map<string, DumpedProduct>();
-  for (const product of products) if (isDish(product, names) && openDiets(product).length > 0) lines.set(askKey(product), product);
+  const lines = new Map<string, Line>();
+  /** Line with its photo → the same line by its words alone. */
+  const wordsAlone = new Map<string, string>();
+  for (const product of products) {
+    const line = pictured(product, photos);
+    if (!isDish(product, names) || openDiets(line).length === 0) continue;
+    lines.set(askKey(line), line);
+    if (line.photo) wordsAlone.set(askKey(line), askKey(product));
+  }
   // Only the lines still on some menu are kept: descriptions change every week and the site loads the whole file.
   const asks: DietAsks = Object.fromEntries(Object.entries(before).filter(([key]) => lines.has(key)));
   let pending = [...lines].filter(([key, product]) => asks[key] === undefined || redo?.test(productKey(product.name))).map(([key, product]) => ({ key, product }));
@@ -129,6 +146,8 @@ async function main() {
     }
     if (++done % 20 === 0) console.log(`${done}/${batches.length}`);
   });
+  // What was answered to the words of a line before its photo was looked at counts until it is read with the photo.
+  for (const [key, words] of wordsAlone) if (asks[key] === undefined && before[words] !== undefined) asks[words] = before[words];
   // Once, at the end: every answer is already on disk (askClaude), so a run cut short costs nothing.
   await writeFile(out, stableJson(asks));
   const count = (letter: string) => Object.values(asks).filter((letters) => letters.includes(letter)).length;

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bestQuery, buildIndex } from '../scripts/taxonomy/build-index';
 import type { DumpedProduct } from '../scripts/taxonomy/common';
+import { photoId } from '@/lib/photo-insight';
 import { askKey } from '@/lib/taxonomy/diet-asks';
 import type { Classification } from '@/lib/taxonomy/schema';
 
@@ -70,6 +71,23 @@ describe('buildIndex', () => {
     expect(buildIndex(plates.slice(0, 2), names, {}, {}, {}, {}, [], asks)[0]).toMatchObject({ diets: ['sin-tacc'] });
     // One guess in two lines is not enough to offer the dish.
     expect(buildIndex(plates.slice(1), names, {}, {}, {}, {}, [], asks)[0]).not.toHaveProperty('ask');
+  });
+
+  it('asks about a line by what its photo shows too', () => {
+    const plate = product('v1', 'Basterma', 520, { image: 'https://img/basterma-1.jpg' });
+    const photo = {
+      kind: 'foto',
+      matches: true,
+      seen: 'basterma en hojaldre',
+      appeal: 4,
+      serving: 'plato',
+      portion: 'individual',
+      pieces: null,
+      ingredients: ['hojaldre', 'carne'],
+    } as const;
+    const asks = { [askKey(plate)]: 'g' };
+    expect(buildIndex([plate], names, {}, {}, {}, {}, [], asks)[0]).toMatchObject({ ask: ['sin-tacc'] });
+    expect(buildIndex([plate], names, {}, {}, {}, {}, [], asks, { [photoId(plate.image!)!]: { ...photo, ingredients: [...photo.ingredients] } })[0]).not.toHaveProperty('ask');
   });
 
   it('lets an override fix the kind of drink', () => {

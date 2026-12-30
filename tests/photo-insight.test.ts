@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { offerLook, photoContradicts, photoId, showsFood, type PhotoInsight } from '@/lib/photo-insight';
+import { offerLook, photoContradicts, photoId, photoWords, showsFood, type PhotoInsight } from '@/lib/photo-insight';
 
 const seen = (patch: Partial<PhotoInsight>): PhotoInsight => ({
   kind: 'foto',
@@ -17,6 +17,15 @@ describe('photoId', () => {
   it('is the file name of the CDN path, without extension or query', () => {
     expect(photoId('https://pedidosya.dhmedia.io/image/pedidosya/products/c9d20d5c-3eec.jpg?quality=90&width=384')).toBe('c9d20d5c-3eec');
     expect(photoId('no es una url')).toBeNull();
+  });
+});
+
+describe('photoWords', () => {
+  it('says what a real photo of the line shows, and nothing for any other picture', () => {
+    expect(photoWords(seen({ seen: 'ensalada con queso', ingredients: ['lechuga', 'queso'] }))).toBe('ensalada con queso, lechuga, queso');
+    expect(photoWords(seen({ matches: false }))).toBeNull();
+    expect(photoWords(seen({ kind: 'generica' }))).toBeNull();
+    expect(photoWords(undefined)).toBeNull();
   });
 });
 

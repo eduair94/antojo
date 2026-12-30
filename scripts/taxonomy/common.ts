@@ -1,5 +1,6 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { photoId, photoWords, type PhotoInsight } from '../../lib/photo-insight';
 
 export const ROOT = process.cwd();
 export const CACHE_DIR = join(ROOT, '.cache', 'taxonomy');
@@ -22,6 +23,8 @@ export const FAMILIES_FILE = join(ROOT, 'data', 'taxonomy', 'families.json');
 export const PLAIN_FILE = join(ROOT, 'data', 'taxonomy', 'plain.json');
 /** Committed, read by the site: menu line → the diets it may be of without saying so (diet-asks.ts). */
 export const DIET_ASKS_FILE = join(ROOT, 'data', 'taxonomy', 'diet-asks.json');
+/** Committed, read by the site: photo id → what the model saw in it (photos.ts). */
+export const PHOTOS_FILE = join(ROOT, 'data', 'taxonomy', 'photos.json');
 /** Committed, read by the site: slug of a merged dish → slug of the dish it joined (301). */
 export const REDIRECTS_FILE = join(ROOT, 'data', 'taxonomy', 'redirects.json');
 
@@ -65,6 +68,12 @@ export function env(name: string, fallback?: string): string {
 
 export function readJson<T>(path: string, fallback: T): T {
   return existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as T) : fallback;
+}
+
+/** The words of a product with what its photo shows, when it has been looked at: what the site reads for its diets (dietsOfLine). */
+export function pictured(product: DumpedProduct, photos: Record<string, PhotoInsight>): DumpedProduct & { photo: string | null } {
+  const id = product.image ? photoId(product.image) : null;
+  return { ...product, photo: photoWords(id ? photos[id] : undefined) };
 }
 
 /** Stable JSON: sorted keys, so regenerated files diff cleanly. */

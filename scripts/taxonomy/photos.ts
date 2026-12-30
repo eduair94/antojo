@@ -16,7 +16,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { mkdir, rename, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { dirname } from 'node:path';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod';
 import { thumbnail } from '../../lib/format';
@@ -24,9 +24,7 @@ import { PHOTO_KINDS, PHOTO_PORTIONS, PHOTO_SERVINGS, photoId, type PhotoInsight
 import { productKey } from '../../lib/text';
 import type { Classification } from '../../lib/taxonomy/schema';
 import { mapLimit, askClaude } from './claude';
-import { NAMES_FILE, PRODUCTS_FILE, ROOT, readJson, stableJson, type DumpedProduct } from './common';
-
-export const PHOTOS_FILE = join(ROOT, 'data', 'taxonomy', 'photos.json');
+import { NAMES_FILE, PHOTOS_FILE, PRODUCTS_FILE, readJson, stableJson, type DumpedProduct } from './common';
 
 /** Photos per request: one system prompt shared by several pictures. */
 const BATCH = 6;

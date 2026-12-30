@@ -82,6 +82,11 @@ export interface MenuWords {
   description?: string | null;
 }
 
+/** A menu line with what its own photo shows (photoWords in lib/photo-insight.ts). A photo never states a diet: only the doubts read it (diet-asks.ts). */
+export interface PicturedLine extends MenuWords {
+  photo?: string | null;
+}
+
 /** Nearly no line has any of this: the rest is not worth reading. */
 const HINT = /gl[uú]t|t\W{0,2}a\W{0,2}c\W{0,2}c|cel[ií]a|veg|plant/i;
 
@@ -209,6 +214,24 @@ export function coeliacNote(line: MenuWords): CoeliacNote | null {
   if (warnsOfTraces(said)) return 'trazas';
   return saying(line, 'sin-tacc').some((text) => IS_FOR_COELIACS.test(text.replace(TEXT['sin-tacc'].denied, ' '))) ? 'apto' : null;
 }
+
+/** A line made without flour, whether or not it goes as far as "sin gluten". */
+const WITHOUT_FLOUR = /\bsin\s+(?:gluten|tacc|harinas?)\b/;
+
+/**
+ * Whether a line warns people with coeliac disease about the kitchen, and so
+ * about the rest of its menu: traces in any dish, or one without gluten that is
+ * "no apto celíacos". An ice cream with cookies that is not for them says
+ * nothing of the others.
+ */
+export function warnsCoeliacs(line: MenuWords): boolean {
+  const note = coeliacNote(line);
+  if (note !== 'no-apto') return note === 'trazas';
+  return dietsOf(line).includes('sin-tacc') || WITHOUT_FLOUR.test(plain([line.name, line.section, line.description].filter(Boolean).join('. ')));
+}
+
+/** The catalog searches that find those lines. */
+export const COELIAC_WARNINGS: readonly string[] = ['celiaco', 'contaminacion', 'trazas', 'manipula', 'gluten'];
 
 export interface LineDiets {
   /** Diets the line states; absent when it states none. */

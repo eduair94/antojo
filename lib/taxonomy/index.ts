@@ -7,7 +7,7 @@ import { fitsDiets } from '../diet-fit';
 import { closestDishes, indexDishWords, type DishWords } from '../near-dishes';
 import { buildVocabulary, correctQuery, type Vocabulary } from '../spelling';
 import { otherSpellings, sameButPlural } from '../spelling-groups';
-import { photoId, type PhotoInsight } from '../photo-insight';
+import { photoId, photoWords, type PhotoInsight } from '../photo-insight';
 import { normalize, productKey } from '../text';
 import { asksOf, type DietAsks } from './diet-asks';
 import { lineDiets, type LineDiets, type MenuWords } from './diets';
@@ -80,12 +80,13 @@ const lineDietsCache = new Map<string, LineDiets>();
 const LINES_KEPT = 20_000;
 
 /** The diets a menu line states, and the ones it may be of without saying so (data/taxonomy/diet-asks.json, written by scripts/taxonomy/diet-asks.ts). */
-export function dietsOfLine(line: MenuWords): LineDiets {
-  const words = `${line.name}\n${line.section ?? ''}\n${line.description ?? ''}`;
+export function dietsOfLine(line: MenuWords & { image?: string | null }): LineDiets {
+  const photo = photoWords(photoInsight(line.image));
+  const words = `${line.name}\n${line.section ?? ''}\n${line.description ?? ''}\n${photo ?? ''}`;
   const known = lineDietsCache.get(words);
   if (known) return known;
   dietAsksCache ??= load<DietAsks>('diet-asks.json', {});
-  const ask = asksOf(line, dietAsksCache, classify(line.name)?.dish);
+  const ask = asksOf({ ...line, photo }, dietAsksCache, classify(line.name)?.dish);
   const diets = ask.length > 0 ? { ...lineDiets(line), ask } : lineDiets(line);
   if (lineDietsCache.size >= LINES_KEPT) lineDietsCache.clear();
   lineDietsCache.set(words, diets);

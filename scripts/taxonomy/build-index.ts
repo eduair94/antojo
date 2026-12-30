@@ -5,6 +5,7 @@
  *   npx tsx scripts/taxonomy/build-index.ts
  */
 import { writeFile } from 'node:fs/promises';
+import type { PhotoInsight } from '../../lib/photo-insight';
 import { asksOf, type DietAsks } from '../../lib/taxonomy/diet-asks';
 import { dietsOf } from '../../lib/taxonomy/diets';
 import { drinkTypeOfEntry } from '../../lib/taxonomy/drinks';
@@ -30,10 +31,12 @@ import {
   FAMILIES_FILE,
   NAMES_FILE,
   OVERRIDES_FILE,
+  PHOTOS_FILE,
   PRODUCTS_FILE,
   REDIRECTS_FILE,
   REVIEWS_FILE,
   SUMMARIES_FILE,
+  pictured,
   readJson,
   stableJson,
   type DumpedProduct,
@@ -145,6 +148,7 @@ export function buildIndex(
   families: Families = {},
   previous: readonly DishEntry[] = [],
   dietAsks: DietAsks = {},
+  photoInsights: Record<string, PhotoInsight> = {},
 ): DishEntry[] {
   type Group = { products: DumpedProduct[]; labels: Classification[]; keys: Map<string, number> };
   const groups = new Map<string, Group>();
@@ -180,7 +184,7 @@ export function buildIndex(
     const verdict = verdicts[slug];
     const name = mode(group.labels.map((label) => label.dish!));
     // A dish is of a diet when half of its lines state it, and worth asking about when two thirds state it or may be of it: a guess needs more of them.
-    const lineDiets = group.products.map((product) => ({ stated: dietsOf(product), ask: asksOf(product, dietAsks, name) }));
+    const lineDiets = group.products.map((product) => ({ stated: dietsOf(product), ask: asksOf(pictured(product, photoInsights), dietAsks, name) }));
     const enough = (votes: number, share: number) => votes > 0 && votes / group.products.length >= share;
     const diets = DIET_SLUGS.filter((diet) => enough(lineDiets.filter(({ stated }) => stated.includes(diet)).length, 1 / 2));
     const ask = DIET_SLUGS.filter((diet) => !diets.includes(diet) && enough(lineDiets.filter(({ stated, ask }) => stated.includes(diet) || ask.includes(diet)).length, 2 / 3));
@@ -304,6 +308,7 @@ export async function writeIndex(): Promise<DishEntry[]> {
     readJson<Families>(FAMILIES_FILE, {}),
     previous,
     readJson<DietAsks>(DIET_ASKS_FILE, {}),
+    readJson<Record<string, PhotoInsight>>(PHOTOS_FILE, {}),
   );
   await writeFile(NAMES_FILE, stableJson(names));
   await writeFile(DISHES_FILE, JSON.stringify(dishes) + '\n');

@@ -1,12 +1,12 @@
 import { createHash } from 'node:crypto';
-import { deniedDiets, dietsOf, plain, type MenuWords } from './diets';
+import { deniedDiets, dietsOf, plain, type MenuWords, type PicturedLine } from './diets';
 import { DIET_SLUGS, type DietSlug } from './schema';
 
 /**
  * Diets a line may be of although its menu does not say so ("Ensalada caprese"
  * is probably vegetarian and gluten free). Claude reads the name, the section
- * and the description of every line (scripts/taxonomy/diet-asks.ts) and its
- * answers are data/taxonomy/diet-asks.json. They are guesses: the site shows
+ * and the description of every line, with what its photo shows when it has one
+ * (scripts/taxonomy/diet-asks.ts), and its answers are data/taxonomy/diet-asks.json. They are guesses: the site shows
  * them after what menus state, always with "Preguntar", and never mixes them
  * with `diets`. Whatever Claude said, a line whose own words rule a diet out
  * is not offered. Pure, tested in tests/diet-asks.test.ts. Server and scripts
@@ -24,9 +24,9 @@ export const askLetters = (diets: readonly DietSlug[]): string =>
     .map((diet) => LETTERS[diet])
     .join('');
 
-/** What a line says, whatever its spelling: a changed description is another line, to be read again. */
-export function askKey(line: MenuWords): string {
-  const words = [line.name, line.section, line.description].map((text) => plain(text ?? '')).join('|');
+/** What a line says, whatever its spelling: a changed description is another line, to be read again, and so is one whose photo has been looked at since. */
+export function askKey(line: PicturedLine): string {
+  const words = [line.name, line.section, line.description, ...(line.photo ? [line.photo] : [])].map((text) => plain(text ?? '')).join('|');
   return createHash('sha1').update(words).digest('base64url').slice(0, 11);
 }
 
@@ -75,15 +75,15 @@ export function ruledOutByDish(line: MenuWords, dish: string): DietSlug[] {
   return DIET_SLUGS.filter((diet) => out.includes(diet) || (wheat && diet === 'sin-tacc'));
 }
 
-/** The diets worth asking Claude about: neither stated nor ruled out. None for most lines with meat and bread. */
-export function openDiets(line: MenuWords): DietSlug[] {
-  const settled = [...dietsOf(line), ...ruledOut(line)];
+/** The diets worth asking Claude about: neither stated nor ruled out, by the words or by what the photo shows. None for most lines with meat and bread. */
+export function openDiets(line: PicturedLine): DietSlug[] {
+  const settled = [...dietsOf(line), ...ruledOut(line), ...(line.photo ? ruledOut({ name: line.photo }) : [])];
   return DIET_SLUGS.filter((diet) => !settled.includes(diet));
 }
 
-/** The diets a line may be of without stating them, by Claude's answers; none for a line it has not read. `dish` is the one the line is filed under, when it is known. */
-export function asksOf(line: MenuWords, asks: DietAsks, dish?: string | null): DietSlug[] {
-  const letters = asks[askKey(line)];
+/** The diets a line may be of without stating them, by Claude's answers; none for a line it has not read. Until it reads a line with its photo, its answer to the words alone counts. `dish` is the one the line is filed under, when it is known. */
+export function asksOf(line: PicturedLine, asks: DietAsks, dish?: string | null): DietSlug[] {
+  const letters = asks[askKey(line)] ?? (line.photo ? asks[askKey({ ...line, photo: null })] : undefined);
   if (!letters) return [];
   const out = dish ? ruledOutByDish(line, dish) : [];
   return openDiets(line).filter((diet) => letters.includes(LETTERS[diet]) && !out.includes(diet));
