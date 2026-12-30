@@ -11,8 +11,8 @@ import { DIET_SLUGS, type DietSlug } from './taxonomy/schema';
  * Every place of the country with something for each diet, read from the
  * catalog's menus: no harvest of its own and nothing kept in the repository.
  *
- * Measured 2026-12-30: 81 requests, 9.7 s with nothing stored, for 222 places
- * without gluten, 1,209 vegetarian and 297 vegan. A request under 6 hours old
+ * Measured 2026-12-30: 81 requests, 13 s with nothing stored, for 217 places
+ * without gluten, 1,207 vegetarian and 291 vegan. A request under 6 hours old
  * is answered from disk (lib/answer-store.ts), so a visitor does not wait for
  * them; all the diet pages share one read.
  */

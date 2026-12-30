@@ -28,11 +28,16 @@ const IN_TITLE: Record<DietSlug, string> = {
 };
 const IN_TEXT: Record<DietSlug, string> = { ...IN_TITLE, 'sin-tacc': `(?:${GLUTEN_FREE}|${FOR_COELIACS})` };
 
-const DENIAL = String.raw`\b(?:no|ni|tampoco|nunca)\b[^.,;()]*?`;
+/** "No apto para alérgicos, celíacos" goes past the comma, up to the next "apto". */
+const DENIAL = String.raw`(?:\b(?:no|ni|tampoco|nunca|prohibid[oa]s?)\b[^.,;()]*?|\bno,?\s+(?:\w+\s+){0,2}?apt[oa]s?\b(?:(?!\bapt)[^.;()])*?|\bno,\s+(?:apt[oa]s?\s+(?:para\s+)?)?)`;
+/** "Celíacos: no apto", "celíacos abstenerse". */
+const DENIED_AFTER = String.raw`(?:${COELIAC})\s*[:,-]?\s*(?:no\s+(?:es\s+|son\s+)?(?:apt|recomend)|abstener)\w*`;
+/** Says neither that it is for them nor that it is not. */
+const UNCERTIFIED = String.raw`\bsin\s+certifica\w*[^.,;()]*?`;
 /** Words that make a diet a choice, before it... */
-const OFFERED = String.raw`\b(?:o|u|opcion(?:es|al)?|version(?:es)?|alternativas?|variedad(?:es)?\s+con|con\s+y|consult\w*|ped[ií]\w*|solicit\w*|pregunt\w*|eleg\w*|si\s+(?:lo\s+|la\s+)?(?:dese|quer|quier|prefer|prefier)\w*|pod[eé]s|puede[ns]?\s+(?:ser|pedir\w*|solicitar\w*)|disponibles?|tambien|contamos|tenemos|hay)\b`;
+const OFFERED = String.raw`\b(?:o|u|opcion(?:es|al)?|extras?(?!\s+virgen)|agreg(?!ad)\w*|cambi\w*|reempla\w*|sustitu\w*|version(?:es)?|alternativas?|variedad(?:es)?\s+con|con\s+y|consult\w*|ped[ií]\w*|solicit\w*|pregunt\w*|el[ei][gj]\w*|si\s+(?:lo\s+|la\s+)?(?:dese|quer|quier|prefer|prefier)\w*|pod[eé]s|puede[ns]?\s+(?:ser|pedir\w*|solicitar\w*)|disponibles?|tambien|contamos|tenemos|hay)\b`;
 /** ...and after it. */
-const ON_REQUEST = String.raw`\s*(?:[(,-]\s*)?(?:o|u|disponibles?|a\s+pedido|opcional(?:es)?|consult\w*|(?:con|tiene|tienen)\s+(?:costo|recargo)|adicional|(?:debe[ns]?\s+|se\s+)?ped[ií]\w*)\b`;
+const ON_REQUEST = String.raw`\s*(?:[(,:-]\s*)?(?:(?:por\s+)?\+?\s*\$\s*\d|\+\s*\d|(?:o|u|extras?|disponibles?|a\s+pedido|opcional(?:es)?|consult\w*|(?:con|tiene|tienen)\s+(?:costo|recargo)|adicional|(?:debe[ns]?\s+|se\s+)?ped[ií]\w*)\b)`;
 
 interface Patterns {
   denied: RegExp;
@@ -40,12 +45,15 @@ interface Patterns {
   says: RegExp;
 }
 /** "Pollo, vegetariano, carne": the fillings to choose from. */
-const MEAT = '(?:pollo|carne|cerdo|jamon|atun|salmon|panceta|bondiola|lomo)';
+const MEAT = String.raw`(?<!\bsin )\b(?:pollo|chicken|chiken|carne|cerdo|jamon|fiambre|atun|salmon|camaron(?:es)?|langostinos?|panceta|bacon|bondiola|lomo)`;
+/** "Blanco / integral / sin gluten": the breads to choose from. */
+const BREAD = String.raw`\b(?:comun(?:es)?|blanc[oa]s?|integral(?:es)?|salvado|centeno|brioche|multicereal|tradicional(?:es)?|clasic[oa]s?)`;
+const NEXT = String.raw`\s*(?:[,/]|\s[-–—]\s|\by\b)\s*`;
+/** What stands beside a diet in a list of things to choose from. */
+const choice = (diet: DietSlug) => (diet === 'sin-tacc' ? BREAD : MEAT);
 const patterns = (written: string, diet: DietSlug): Patterns => ({
-  denied: new RegExp(`${DENIAL}${written}`, 'g'),
-  offered: new RegExp(
-    `${OFFERED}[^.;()+]{0,45}?${written}|${written}${ON_REQUEST}${diet === 'sin-tacc' ? '' : `|\\b${MEAT}\\s*[,/]\\s*${written}|${written}\\s*[,/]\\s*${MEAT}\\b`}`,
-  ),
+  denied: new RegExp(`(?:${DENIAL}|${UNCERTIFIED})${written}${diet === 'sin-tacc' ? `|${DENIED_AFTER}` : ''}`, 'g'),
+  offered: new RegExp(`${OFFERED}[^.;()+]{0,45}?${written}|${written}${ON_REQUEST}|${choice(diet)}(?:\\s+y\\s+\\w+)?${NEXT}${written}|${written}${NEXT}${choice(diet)}\\b`),
   says: new RegExp(written),
 });
 const byDiet = <T>(make: (diet: DietSlug) => T) => Object.fromEntries(DIET_SLUGS.map((diet) => [diet, make(diet)])) as Record<DietSlug, T>;
@@ -60,6 +68,9 @@ const plain = (text: string): string =>
     .replace(/\s+/g, ' ')
     // The one "o" of a brand that offers no choice.
     .replace(/bon o bon/g, 'bonobon')
+    .replace(/\bopc\b\.?/g, 'opcion')
+    // "Tacos vegetarianos (y opción vegana)": vegetarian for sure.
+    .replace(/\b(vegetarian[oa]s?\b.*?)\bopcion(?:es)? vegan[oa]?s?\b/g, '$1')
     // One or the other: what is sure is the wider one.
     .replace(/\bvegan[oa]?s? (?:o|u) (vegetarian[oa]s?|veggies?)\b|\b(vegetarian[oa]s?|veggies?) (?:o|u) vegan[oa]?s?\b/g, '$1$2')
     .trim();
@@ -98,6 +109,8 @@ export function statedDiets(text: string): DietSlug[] {
 
 /** What a dish is made on: "pan sin gluten, carne, cheddar". */
 const BASE = /^(?:en |con |de )?(?:\w+ ){0,3}?(?:pan|masas?|base|harinas?|premezcla|tapas|pasta|mix)\b/;
+/** The bread or dough of the dish, said before: a gluten-free one after it is another one. */
+const OTHER_BASE = /\b(?:pan(?:es)?|masas?|harinas?)\b/;
 /** An ingredient that says nothing of the rest. */
 const INGREDIENT = String.raw`\b(?:avena|granola|cereal(?:es)?|salsa|cervezas?)\s+(?:\w+\s+)?`;
 
@@ -117,17 +130,17 @@ function clausesOf(diet: DietSlug, description: string, name: string): string[] 
   return said
     .split(/[.,;:()+!¡*|/]|\s[-–—]\s/)
     .map((clause) => clause.trim())
-    .filter((clause, index) => {
+    .filter((clause, index, clauses) => {
       if (!says.test(clause)) return false;
       if (whole.test(clause)) return true;
       const before = clause.slice(0, clause.search(says));
       if (words.some((word) => before.includes(word.replace(/(?:es|s)$/, '')))) return true;
       if (ofIngredient.test(clause)) return false;
-      return (index === 0 && !/^con\b/.test(clause)) || BASE.test(before);
+      return (index === 0 && !/^con\b/.test(clause)) || (BASE.test(before) && !clauses.slice(0, index).some((earlier) => OTHER_BASE.test(earlier)));
     });
 }
 
-const HAS_GLUTEN = /(?<!\bno )\bcontiene[n]? (?:gluten|trigo|harina de trigo)\b/;
+const HAS_GLUTEN = /(?<!\bno )\bcontiene[n]? (?:gluten|trigo|harina de trigo)\b(?! sarraceno)/;
 
 /** What separates the notes of a section's title: "Pizzas 24 cm - sin tacc", "Entradas (sin gluten)". */
 const NOTES = /[():.]|\s[-–—]\s/;
@@ -165,25 +178,34 @@ export const dietsOf = (line: MenuWords): DietSlug[] => DIET_SLUGS.filter((diet)
 /** 'trazas': the line warns of cross contamination without saying whom it is for. */
 export type CoeliacNote = 'apto' | 'no-apto' | 'trazas';
 
-const NOT_FOR_COELIACS = new RegExp(`${DENIAL}(?:${COELIAC})`);
+const NOT_FOR_COELIACS = new RegExp(`${DENIAL}(?:${COELIAC})|${DENIED_AFTER}`);
 const IS_FOR_COELIACS = new RegExp(FOR_COELIACS);
 /** The kitchen's own warnings. Traces of nuts are another matter. */
 const TRACES = [
   /\bcontaminacion\b/g,
   /\btrazas?\b(?!\s+de\s+(?![^.]*(?:gluten|trigo|harina|tacc|alergeno)))/g,
   /\bpuede[n]?\s+(?:contener|tener)\s+(?:gluten|trigo|harina)/g,
-  /\b(?:manipula\w*|comparti\w*|donde\s+(?:tambien\s+)?se)\b[^.]*?(?<!sin )(?<!libre de )(?<!libres de )\b(?:gluten|trigo|harinas?)\b/g,
+  /\b(?:manipula\w*|comparti\w*|donde\s+(?:tambien\s+)?se)\b[^.]*?(?<!sin )(?<!libre de )(?<!libres de )\b(?:gluten(?![\s-]?free)|trigo(?! sarraceno)|harinas?)\b/g,
+  /\b(?:cocina|local|planta|espacio|lugar|ambiente|contacto)\b[^.]*?(?<!sin )(?<!libre de )(?<!libres de )\b(?:gluten(?![\s-]?free)|trigo(?! sarraceno)|harinas? de trigo)\b/g,
 ];
 /** "Sin contaminación cruzada", "para evitar trazas": the opposite of a warning. */
 const PREVENTED = /\b(?:sin|no|evita\w*|libres?\s+de|cero|nul[oa]|previ\w*)\b[^.,;()]*$/;
-const warnsOfTraces = (said: string): boolean => TRACES.some((warning) => [...said.matchAll(warning)].some(({ index }) => !PREVENTED.test(said.slice(0, index))));
+/** "No podemos evitar", "no garantizamos la ausencia de": a warning after all. */
+const NOT_PREVENTED = /\bno\s+(?:\w+\s+){0,3}?(?:evit\w*|garantiz\w*|asegur\w*|descart\w*|libres?)\b[^.;()]*$/;
+const warnsOfTraces = (said: string): boolean =>
+  TRACES.some((warning) =>
+    [...said.matchAll(warning)].some(({ index }) => {
+      const before = said.slice(0, index);
+      return !PREVENTED.test(before) || NOT_PREVENTED.test(before);
+    }),
+  );
 
 /** What a line says to people with coeliac disease, apart from "sin gluten": that it is for them, that it is not (or may have traces), or nothing (null). A warning anywhere in it counts, also in the title of a mixed section. */
 export function coeliacNote(line: MenuWords): CoeliacNote | null {
   const said = plain([line.name, line.section, line.description].filter(Boolean).join('. '));
   if (NOT_FOR_COELIACS.test(said) || HAS_GLUTEN.test(said)) return 'no-apto';
   if (warnsOfTraces(said)) return 'trazas';
-  return saying(line, 'sin-tacc').some((text) => IS_FOR_COELIACS.test(text)) ? 'apto' : null;
+  return saying(line, 'sin-tacc').some((text) => IS_FOR_COELIACS.test(text.replace(TEXT['sin-tacc'].denied, ' '))) ? 'apto' : null;
 }
 
 export interface LineDiets {

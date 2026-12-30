@@ -85,6 +85,21 @@ describe('a gluten-free option', () => {
     ['Empanada', 'Sin gluten a pedido'],
     ['Pizza (opción sin gluten)', undefined],
     ['Hamburguesa con pan común o sin gluten', undefined],
+    ['Tostadas', 'Pan integral con mix de semillas y dips (con pan sin gluten $ 240)'],
+    ['Tostada con queso fundido', 'Pan blanco con huevo revuelto (con pan sin gluten $ 385)'],
+    ['Hamburguesa', 'Pan sin gluten +$60'],
+    ['Hamburguesa', 'Con pan sin gluten $50 más'],
+    ['Hamburguesa', 'Extra pan sin gluten $60'],
+    ['Pizza', 'Masa sin gluten: $80 extra'],
+    ['Hamburguesa', 'Reemplazá por pan sin gluten'],
+    ['Pizza', 'Cambiá la masa por masa sin gluten'],
+    ['Hamburguesa', 'Elige pan sin gluten'],
+    ['Pizza', 'Muzzarella, opc. sin gluten'],
+    ['Sándwich', 'Pan: blanco / integral / sin gluten'],
+    ['Sándwich', 'Pan de campo, queso, pan sin gluten'],
+    ['Pizza (sin gluten +$80)', undefined],
+    ['Ñoquis (sin gluten: consultar)', undefined],
+    ['Tarta de verduras', 'Harina de trigo. Apta para celíacos: consultar'],
   ])('on request does not make the dish gluten free: %s / %s', (name, description) => expect(diets(name, description)).toEqual([]));
 
   it.each([
@@ -110,6 +125,13 @@ describe('a gluten-free option', () => {
     expect(diets('Empanadas', 'Pollo, vegetariana, carne')).toEqual([]);
     expect(diets('Wok', 'Con pollo o vegetariano')).toEqual([]);
     expect(diets('Ensalada', 'Vegana o vegetariana')).toEqual(['vegetariano']);
+    expect(diets('Yakisoba', 'Con pollo o lomo de res, opc. veggie')).toEqual([]);
+    expect(diets('24 tequeños', 'Elige entre nuestros sabores veggie, fiambre, queso y bacon')).toEqual([]);
+    expect(diets('Arma tu power wrap', 'Eligiendo tus bases, proteína, veggies')).toEqual([]);
+    expect(diets('Gyozas', 'Cerdo - Camarón y Queso - Vegetarianas')).toEqual([]);
+    expect(diets('Mr. Veggie y chiken')).toEqual([]);
+    expect(diets('Tacos vegetarianos x3 (y opc vegana)')).toEqual(['vegetariano']);
+    expect(diets('Hamburguesa de lentejas', 'Sin carne, vegana')).toEqual(['vegano', 'vegetariano']);
   });
 });
 
@@ -148,6 +170,34 @@ describe('coeliacNote', () => {
     expect(note('Con limón')).toBeNull();
     expect(note('Cocina exclusiva, sin contaminación cruzada')).toBeNull();
     expect(note('Puede contener trazas de frutos secos')).toBeNull();
+  });
+
+  it.each(['No, apto celíacos', 'Celíacos: no apto', 'Celíacos abstenerse', 'Prohibido para celíacos', 'No apto para alérgicos, celíacos'])(
+    'reads every way of saying it is not for them: %s',
+    (description) => {
+      expect(coeliacNote({ name: 'Budín sin gluten', description })).toBe('no-apto');
+      expect(lineDiets({ name: 'Budín', description })).toEqual({});
+    },
+  );
+
+  it.each([
+    'No podemos evitar contaminación cruzada',
+    'No garantizamos ausencia de trazas',
+    'No está libre de contaminación cruzada',
+    'Elaborado en cocina con harina de trigo',
+    'Se elabora en el mismo lugar que productos con gluten',
+    'Existe riesgo de contacto con gluten',
+  ])('reads a kitchen with flour: %s', (description) => expect(coeliacNote({ name: 'Budín sin gluten', description })).toBe('trazas'));
+
+  it('promises nothing without a certificate, nor warns where there is no flour', () => {
+    for (const description of [
+      'Sin certificación para celíacos',
+      'Cocina libre de gluten',
+      'Local 100% gluten free',
+      'Harina de trigo sarraceno',
+      'Evitamos el contacto con gluten',
+    ])
+      expect(coeliacNote({ name: 'Budín sin gluten', description }), description).toBeNull();
   });
 
   it('a warning wins over a promise', () => {
