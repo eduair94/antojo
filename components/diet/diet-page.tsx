@@ -7,7 +7,7 @@ import { ChipList } from '@/components/layout/chip-list';
 import { ItemListLd } from '@/components/layout/item-list-ld';
 import { Notice, PageHeader, SectionHeading } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
-import { DIET_PAGES, DIET_PAGE_SLUGS, MIN_DIET_PLACES, dietPath } from '@/lib/diet-pages';
+import { DIET_PAGES, DIET_PAGE_SLUGS, MIN_DIET_PLACES, dietPairs, dietPath, dishDietWords } from '@/lib/diet-pages';
 import { dietCities, middlePoint } from '@/lib/diet-places';
 import { dietPlaceLists } from '@/lib/diet-reads';
 import { cityName, count } from '@/lib/format';
@@ -98,6 +98,13 @@ export async function DietPage({ diet, params }: { diet: DietSlug } & DietParams
               <Utensils aria-hidden="true" /> Platos {page.dishes}
             </Link>
           </Button>
+          {dietPairs(diet).map((pair) => (
+            <Button key={pair.join()} variant="outline" asChild>
+              <Link href={searchHref(parseSearch({ dieta: pair.join(','), ...(city ? { zona: city } : {}) }))}>
+                <Utensils aria-hidden="true" /> Platos {dishDietWords(pair)}
+              </Link>
+            </Button>
+          ))}
           <Button variant="outline" asChild>
             <Link href={mapHref({ ...parseMapState({ dieta: diet }), ...(middle ? { ...middle, located: true } : {}) })}>
               <MapPinned aria-hidden="true" /> Ver en el mapa

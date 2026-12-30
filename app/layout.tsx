@@ -9,6 +9,7 @@ import { SiteFamily } from '@/components/layout/site-family';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { MotionProvider } from '@/components/motion/motion-provider';
+import { RippleHost } from '@/components/motion/ripple-host';
 import { AddressProvider } from '@/components/address/address-provider';
 import { AuthBoot } from '@/components/auth/account';
 import { SignInPromptHost } from '@/components/auth/sign-in-prompt';
@@ -88,6 +89,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <SignInPromptHost />
                 <FollowNotice />
                 <FeedbackHost />
+                <RippleHost />
               </TooltipProvider>
             </AddressProvider>
           </NavigationProvider>

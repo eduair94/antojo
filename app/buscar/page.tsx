@@ -53,7 +53,7 @@ import { statesDiets } from '@/lib/taxonomy/diets';
 import { CATEGORIES, CATEGORY_SLUGS, CUISINES, NON_DISH_CATEGORIES, type Rarity } from '@/lib/taxonomy/schema';
 import { unpricedRows } from '@/lib/unpriced';
 import { AdSlot } from '@/components/ads/ad-slot';
-import { DIET_PAGES, dietPath, dietWords } from '@/lib/diet-pages';
+import { DIET_PAGES, dietParam, dietPath, dietWords } from '@/lib/diet-pages';
 import { pageMetadata } from '@/lib/seo';
 
 const PAGE_SIZE = 20;
@@ -237,7 +237,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   // An order the visitor chose is about these lines: they come right under the controls, so the change is in view.
   const linesFirst = Boolean(state.orden);
   const cartas = (
-    <section aria-labelledby="resultados" className={linesFirst ? 'mb-10' : undefined}>
+    <section aria-labelledby="resultados" className="mb-10 last:mb-0">
       <SectionHeading
         id="resultados"
         title={state.q ? 'En las cartas' : sort === 'newest' ? 'Lo último en las cartas' : 'En las cartas'}
@@ -359,6 +359,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           ) : null}
         </header>
 
+        {/* Every block below keeps its distance with a margin under it, never over it: the order changes, and two rules left some touching. */}
         {/* A misspelled word or a restaurant is not a dish to wait for: the page offers the right one. */}
         {followId && result.ok && page === 1 && !suggestion && (found > 0 || restaurants.length === 0) ? (
           <FollowRow
@@ -403,9 +404,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               title={dishes.every((dish) => dish.drinkType) ? 'Bebidas' : dishes.some((dish) => dish.drinkType) ? 'Platos y bebidas' : 'Platos'}
               lede="Cada uno con todos los lugares que lo venden, sus fotos y precios."
             />
-            <DishGrid dishes={dishes.slice(0, 4)} />
+            <DishGrid dishes={dishes.slice(0, 4)} diets={state.dieta} />
             {dishes.length > 4 ? (
-              <ChipList className="mt-3" label="Más platos de esta búsqueda" items={dishes.slice(4).map((dish) => ({ href: dishPath(dish), label: dish.name }))} />
+              <ChipList
+                className="mt-3"
+                label="Más platos de esta búsqueda"
+                items={dishes.slice(4).map((dish) => ({ href: `${dishPath(dish)}${dietParam(state.dieta)}`, label: dish.name }))}
+              />
             ) : null}
           </section>
         ) : null}
@@ -445,12 +450,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           </section>
         ) : null}
 
-        <AdSlot kind="display" className="mt-0" />
+        <AdSlot kind="display" className="mt-0 mb-6 sm:mb-10" />
 
         {state.q && !linesFirst ? cartas : null}
 
         {(state.q || byDiet) && page === 1 && placeHits.length > 0 ? (
-          <section aria-labelledby="locales" className="mt-10">
+          <section aria-labelledby="locales" className="mb-10 last:mb-0">
             <SectionHeading
               id="locales"
               title="En la carta de otros locales"
@@ -461,7 +466,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         ) : null}
 
         {unpriced.length > 0 ? (
-          <div className="mt-10">
+          <div className="mb-10 last:mb-0">
             <UnpricedPlaces
               rows={unpriced}
               title="Lo hacen, sin precio publicado"
@@ -477,7 +482,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               title={`${count(dishes.length)}${dishes.length >= 96 ? '+' : ''} ${dishes.every((dish) => dish.drinkType) ? 'bebidas' : dishes.some((dish) => dish.drinkType) ? 'platos y bebidas' : 'platos'}`}
               lede="Cada uno con todos los lugares que lo venden. Abajo, las cartas que los tienen."
             />
-            {dishes.length > 0 ? <DishCollection dishes={dishes.map(toExplorer)} /> : <Notice>Nada con esos filtros todavía.</Notice>}
+            {dishes.length > 0 ? <DishCollection dishes={dishes.map(toExplorer)} diets={state.dieta} /> : <Notice>Nada con esos filtros todavía.</Notice>}
           </section>
         ) : page === 1 ? (
           <section aria-labelledby="ideas" className="mb-10">

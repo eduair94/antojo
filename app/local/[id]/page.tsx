@@ -19,6 +19,7 @@ import { ClientReviews } from '@/components/vendor/client-reviews';
 import { AddressLink } from '@/components/place/address-link';
 import { HeadlinePhone } from '@/components/vendor/direct-order';
 import { HOURS_ID, HowToOrder } from '@/components/vendor/how-to-order';
+import { DietLinks } from '@/components/vendor/diet-links';
 import { MenuBrowser } from '@/components/vendor/menu-browser';
 import { branchReads, loadVendor } from '@/lib/branch-reads';
 import type { VendorDetail } from '@/lib/catalog';
@@ -30,7 +31,7 @@ import { appHandover, deliveryArea, directionsUrl, googleHandover } from '@/lib/
 import { placeId } from '@/lib/favorites';
 import { cityName, count, seen, weekdays } from '@/lib/format';
 import { keepLastGood } from '@/lib/keep-last-good';
-import { bySection } from '@/lib/menu';
+import { bySection, menuDiets } from '@/lib/menu';
 import { menuPhotos } from '@/lib/menu-photos';
 import { ownMenuOf } from '@/lib/own-menus';
 import { menuSavings, ownPriceOf } from '@/lib/own-price';
@@ -85,6 +86,7 @@ export default async function VendorPage({ params }: { params: Params }) {
   keepLastGood(menu);
   const priced = menu.ok ? menu.value.items.filter((item) => item.price != null) : [];
   const sections = bySection(priced, { ownPrice: own ? (item) => ownPriceOf(own.prices, item) : undefined, dishOf: dishOfProduct });
+  const diets = menuDiets(sections.flatMap(([, items]) => items));
   const savings = own ? menuSavings(priced.map((item) => ({ price: item.price!, ownPrice: ownPriceOf(own.prices, item) }))) : null;
   const photos = menuPhotos(priced);
   const priceMoves = changes.ok ? comparableChanges(changes.value.items).slice(0, 12) : [];
@@ -103,6 +105,7 @@ export default async function VendorPage({ params }: { params: Params }) {
   const handover = appHandover(detail.deliveryMethods) ?? (google ? googleHandover(google.services) : null);
 
   const facts: PlaceFact[] = [
+    ...(diets.length ? [{ label: 'Dietas', value: <DietLinks diets={diets} menuPath={path} /> }] : []),
     ...(detail.cuisines.length ? [{ label: 'Cocina', value: detail.cuisines.join(', ') }] : []),
     {
       label: 'Carta',

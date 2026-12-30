@@ -2,7 +2,8 @@ import type { MenuItem, MenuSection } from '@/components/vendor/menu-browser';
 import type { GalleryPhoto } from '@/components/gallery/photo-gallery';
 import { dishPath } from '@/lib/dish-path';
 import { amount, count } from '@/lib/format';
-import { hasPage, placesOf, type DishEntry } from '@/lib/taxonomy/schema';
+import { lineDiets } from '@/lib/taxonomy/diets';
+import { DIET_SLUGS, hasPage, placesOf, type DietSlug, type DishEntry } from '@/lib/taxonomy/schema';
 import { normalize } from '@/lib/text';
 
 /** What a menu line needs to be shown: delivery-app products and restaurants' own menus both fit. */
@@ -55,10 +56,36 @@ export function bySection(
       ownPrice: ownPrice?.(item) ?? null,
       ...(item.range ? { range: item.range } : {}),
       compare: comparison(dishOf?.(item.name)),
+      ...lineDiets(item),
     });
     groups.set(section, list);
   }
   return [...groups.entries()];
+}
+
+export interface MenuDiet {
+  diet: DietSlug;
+  /** Lines of the menu that state it. */
+  count: number;
+}
+
+/** The diets a menu states, with how many of its lines do. */
+export function menuDiets(items: readonly Pick<MenuItem, 'diets'>[]): MenuDiet[] {
+  return DIET_SLUGS.map((diet) => ({ diet, count: items.filter((item) => item.diets?.includes(diet)).length })).filter(({ count: lines }) => lines > 0);
+}
+
+/** A menu with only the lines that state every one of some diets, and whose words hold the text; a section left empty goes. */
+export function filterMenu(sections: readonly MenuSection[], { diets = [], text = '' }: { diets?: readonly DietSlug[]; text?: string }): MenuSection[] {
+  const needle = normalize(text.trim());
+  return sections
+    .map(
+      ([name, items]) =>
+        [
+          name,
+          items.filter((item) => diets.every((diet) => item.diets?.includes(diet)) && (!needle || normalize(`${item.name} ${item.description ?? ''}`).includes(needle))),
+        ] as MenuSection,
+    )
+    .filter(([, items]) => items.length > 0);
 }
 
 /** "$649", or "$649 a $699" when a chain's branches differ. */

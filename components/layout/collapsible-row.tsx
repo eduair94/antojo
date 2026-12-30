@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronDown } from 'lucide-react';
-import { Children, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 // useLayoutEffect warns on the server; the measurement only matters in the browser.
@@ -12,8 +12,8 @@ type Container = 'ul' | 'div' | 'nav';
 /**
  * A row of pills that wraps instead of scrolling sideways (no horizontal
  * scroll anywhere on the site). Folded, it shows `rows` lines and a "+N"
- * button that unfolds the rest: at the end of the line when there is one,
- * under the lines when there are more. Unfolded, the pills take the whole
+ * button that unfolds the rest: right after the last pill in view when there
+ * is one line, under the lines when there are more. Unfolded, the pills take the whole
  * width and "Menos" follows the last one; in a row with a maximum height
  * (`openClassName`) the pills scroll and it stays under them.
  *
@@ -53,8 +53,9 @@ export function CollapsibleRow({
   listClassName?: string;
 }) {
   const listId = useId();
-  const items = Children.count(children);
   const listRef = useRef<HTMLElement>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   // null until measured: the button stays (folded rows are the common case) so nothing moves on load.
   const [hidden, setHidden] = useState<number | null>(null);
@@ -63,6 +64,9 @@ export function CollapsibleRow({
     const list = listRef.current;
     if (!list) return;
     const pills = Array.from(list.children) as HTMLElement[];
+    // Back to the whole room there is: the width set below is the answer, not the question.
+    list.style.width = '';
+    list.style.flex = '';
     if (open) {
       for (const pill of pills) pill.inert = false;
       return;
@@ -70,23 +74,30 @@ export function CollapsibleRow({
     // The list is the items' offsetParent (relative): an item starting below the fold is hidden.
     const fold = list.clientHeight;
     let count = 0;
+    let end = 0;
     for (const pill of pills) {
       const out = pill.offsetTop >= fold;
       pill.inert = out;
       if (out) count += 1;
+      else end = Math.max(end, pill.getBoundingClientRect().right);
+    }
+    // One line: the row ends with its last pill in view, so the button is one more pill and not a loose one across a gap.
+    if (count > 0 && rows === 1) {
+      list.style.width = `${Math.ceil(end - list.getBoundingClientRect().left + parseFloat(getComputedStyle(list).paddingRight))}px`;
+      list.style.flex = '0 1 auto';
     }
     setHidden(count);
-  }, [open]);
+  }, [open, rows]);
 
   useIsoLayoutEffect(() => {
     measure();
-    const list = listRef.current;
-    if (!list || typeof ResizeObserver === 'undefined') return;
+    if (typeof ResizeObserver === 'undefined') return;
+    // The room for the pills: the whole row, less the button ("+9" is narrower than "+10"). Not the list, whose width is set here.
     const observer = new ResizeObserver(measure);
-    observer.observe(list);
+    for (const element of [rowRef.current, buttonRef.current]) if (element) observer.observe(element);
     return () => observer.disconnect();
-    // Items added below the fold leave the folded row the same size, so the observer alone would miss them.
-  }, [measure, items]);
+    // Pills that change below the fold (one added, one chosen) leave the row the same size, so the observer alone would miss them.
+  }, [measure, children]);
 
   const showButton = open || hidden === null || hidden > 0;
   // Pills have a 3px focus ring: the 0.25rem padding (p-1) keeps it inside the clipped box.
@@ -94,7 +105,7 @@ export function CollapsibleRow({
 
   return (
     <div className={className}>
-      <div className={cn('flex gap-2', open || rows > 1 ? 'flex-wrap' : 'items-start')}>
+      <div ref={rowRef} className={cn('flex gap-2', open || rows > 1 ? 'flex-wrap' : 'items-start')}>
         <Tag
           ref={listRef as never}
           id={listId}
@@ -122,6 +133,7 @@ export function CollapsibleRow({
         </Tag>
         {showButton ? (
           <button
+            ref={buttonRef}
             type="button"
             aria-expanded={open}
             aria-controls={listId}

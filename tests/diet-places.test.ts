@@ -72,6 +72,7 @@ describe('dietPlaces', () => {
         id: 'app:1',
         path: '/local/1',
         name: 'Local 1',
+        logo: null,
         city: 'montevideo',
         street: 'Benito Blanco 1',
         zones: ['montevideo', 'pocitos'],
@@ -87,6 +88,12 @@ describe('dietPlaces', () => {
     ]);
     expect(vegetariano[0].options).toBe(1);
     expect(glutenFree[0].examples).toEqual([{ name: 'Pizza sin gluten', price: 500 }]);
+  });
+
+  it('shows the logo of the app, else the one of its Instagram', () => {
+    const listed = [place('g1', { vendorIds: ['1'], logo: 'instagram.jpg' }), place('g2', { vendorIds: ['2'], logo: 'instagram.jpg' })];
+    const { vegano } = lists({ lines: [line('1', 'Milanesa vegana', 400, {}, { logo: 'app.jpg' }), line('2', 'Milanesa vegana', 400)], listed });
+    expect(Object.fromEntries(vegano.map(({ id, logo }) => [id, logo]))).toEqual({ 'app:1': 'app.jpg', 'app:2': 'instagram.jpg' });
   });
 
   it('leaves out what is not food, what has no price on the app and a line of a mixed section', () => {

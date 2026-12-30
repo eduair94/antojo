@@ -59,6 +59,29 @@ export const DIET_PAGES: Record<DietSlug, DietPageInfo> = {
 
 export const DIET_PAGE_SLUGS = DIET_SLUGS;
 
+/**
+ * The diets to choose from, the most useful next: the ones chosen, then "Sin gluten", which goes with either of the
+ * others. Vegan food is vegetarian, so those two together say nothing new.
+ */
+export const dietChoices = (chosen: readonly DietSlug[]): DietSlug[] => {
+  const rank = (diet: DietSlug) => (chosen.includes(diet) ? 0 : diet === 'sin-tacc' ? 1 : 2);
+  return [...DIET_SLUGS].sort((a, b) => rank(a) - rank(b));
+};
+
+/** The other diet a dish can be of at the same time ("Vegetarianos y sin gluten"), for the links from one diet's page. */
+export const dietPairs = (diet: DietSlug): DietSlug[][] =>
+  diet === 'sin-tacc'
+    ? [
+        ['vegetariano', 'sin-tacc'],
+        ['vegano', 'sin-tacc'],
+      ]
+    : [[diet, 'sin-tacc']];
+
+/** `?dieta=vegetariano,sin-tacc`, as every list with this filter reads it; nothing without a diet. */
+export const dietParam = (diets: readonly DietSlug[] | undefined): string => (diets?.length ? `?dieta=${diets.join(',')}` : '');
+
+const LIST = new Intl.ListFormat('es', { type: 'conjunction' });
+
 /** A city with fewer places than this has its page, but search engines are not sent to it. */
 export const MIN_DIET_PLACES = 5;
 
@@ -66,4 +89,7 @@ export const MIN_DIET_PLACES = 5;
 export const dietPath = (diet: DietSlug, city?: string): string => `${DIET_PAGES[diet].path}${city ? `/${city}` : ''}`;
 
 /** "veganas y sin gluten". */
-export const dietWords = (diets: readonly DietSlug[]): string => new Intl.ListFormat('es', { type: 'conjunction' }).format(diets.map((diet) => DIET_PAGES[diet].word));
+export const dietWords = (diets: readonly DietSlug[]): string => LIST.format(diets.map((diet) => DIET_PAGES[diet].word));
+
+/** "vegetarianos y sin gluten", of dishes. */
+export const dishDietWords = (diets: readonly DietSlug[]): string => LIST.format(diets.map((diet) => DIET_PAGES[diet].dishes));

@@ -3,7 +3,8 @@ import Link from 'next/link';
 import type { Dish } from '@/lib/dish';
 import { count, price, thumbnail } from '@/lib/format';
 import { dishPath } from '@/lib/dish-path';
-import { CUISINES, DRINK_TYPES } from '@/lib/taxonomy/schema';
+import { dietParam } from '@/lib/diet-pages';
+import { CUISINES, DRINK_TYPES, type DietSlug } from '@/lib/taxonomy/schema';
 import { RevealItem } from '@/components/motion/reveal';
 import { cn } from '@/lib/utils';
 import { RarityBadge } from './dish-badges';
@@ -113,12 +114,23 @@ export function DishCard({
  * view, except the first `priorityCount`, which load eagerly and render in
  * place. For one sideways row, see <DishRail>.
  */
-export function DishGrid({ dishes, headingLevel, priorityCount = 0 }: { dishes: DishCardData[]; headingLevel?: 'h2' | 'h3'; priorityCount?: number }) {
+export function DishGrid({
+  dishes,
+  headingLevel,
+  priorityCount = 0,
+  diets,
+}: {
+  dishes: DishCardData[];
+  headingLevel?: 'h2' | 'h3';
+  priorityCount?: number;
+  /** The diets this list was asked for: each dish opens with only the places whose menu states them. */
+  diets?: readonly DietSlug[];
+}) {
   return (
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
       {dishes.map((dish, index) => (
         <RevealItem key={dish.slug} index={index} still={index < priorityCount}>
-          <DishCard dish={dish} headingLevel={headingLevel} priority={index < priorityCount} />
+          <DishCard dish={dish} href={`${dishPath(dish)}${dietParam(diets)}`} headingLevel={headingLevel} priority={index < priorityCount} />
         </RevealItem>
       ))}
     </ul>

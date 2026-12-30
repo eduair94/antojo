@@ -41,6 +41,7 @@ export interface DietPlace {
   id: string;
   path: string;
   name: string;
+  logo: string | null;
   city: string | null;
   street: string | null;
   /** Slugs of its city and, in Montevideo, of the barrios it is in or next to. */
@@ -139,6 +140,7 @@ export function dietPlaces({ lines, own, listed, dedicated, barrios, isFood }: D
         id,
         path: placePath(place),
         name: place.name,
+        logo: place.logo ?? null,
         city: place.city,
         street: place.street,
         zones: zonesOf(place.city, place.lat, place.lng),
@@ -168,6 +170,7 @@ export function dietPlaces({ lines, own, listed, dedicated, barrios, isFood }: D
           id,
           path: `/local/${vendor.id}`,
           name: vendor.name ? fixMojibake(vendor.name) : 'Local sin nombre',
+          logo: vendor.logo ?? google?.logo ?? null,
           city: vendor.city,
           street: vendor.address?.street ?? null,
           zones: zonesOf(vendor.city, vendor.lat, vendor.lng),

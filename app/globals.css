@@ -201,6 +201,11 @@
   transition: top 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* The wave of a tap (components/motion/ripple-host.tsx), in the text color of what was touched: light on a dark button, dark on a light card. */
+@utility ripple-wave {
+  background: radial-gradient(closest-side, color-mix(in oklab, currentColor 12%, transparent) 55%, color-mix(in oklab, currentColor 26%, transparent) 88%, transparent);
+}
+
 /*
  * Phones: the header and the tab bar (`data-site-chrome`) slide away while the page scrolls down and return on the
  * first scroll up; components/layout/scroll-chrome.tsx sets `data-chrome` on <html>. A bar the keyboard is in stays.

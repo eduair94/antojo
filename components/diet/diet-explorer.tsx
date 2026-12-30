@@ -111,6 +111,7 @@ export function DietExplorer({ diet, places, zones }: { diet: DietSlug; places: 
               <CheckPills
                 name={`${id}-tambien`}
                 legend="Que también tenga algo"
+                hint="En la misma carta, no siempre en el mismo plato."
                 value={filters.tambien}
                 onValueChange={(tambien) => update({ tambien: tambien as DietSlug[] })}
                 options={facets.also.map((value) => ({ value, label: DIETS[value] }))}

@@ -25,6 +25,7 @@ import { ClientReviews } from '@/components/vendor/client-reviews';
 import { AddressLink } from '@/components/place/address-link';
 import { HeadlinePhone } from '@/components/vendor/direct-order';
 import { HOURS_ID, HowToOrder } from '@/components/vendor/how-to-order';
+import { DietLinks } from '@/components/vendor/diet-links';
 import { MenuBrowser } from '@/components/vendor/menu-browser';
 import { placesAround, type PlaceDetail, type PlaceKind } from '@/lib/catalog';
 import { chainOf, chainPath } from '@/lib/chains';
@@ -34,7 +35,7 @@ import { attempt } from '@/lib/data';
 import { deliveryArea, googleHandover, type Handover } from '@/lib/delivery';
 import { placeId } from '@/lib/favorites';
 import { count, seen } from '@/lib/format';
-import { bySection } from '@/lib/menu';
+import { bySection, menuDiets } from '@/lib/menu';
 import { menuPhotos, ownPhotos } from '@/lib/menu-photos';
 import { menuHistory, menuHistoryLede } from '@/lib/menu-history';
 import { menuFromPictures, menuSearchLede, menuSourceText } from '@/lib/menu-research';
@@ -45,6 +46,7 @@ import { absolute } from '@/lib/site';
 import { AdSlot } from '@/components/ads/ad-slot';
 import { PlacingLinks } from '@/components/tops/placing-links';
 import { dishOfProduct } from '@/lib/taxonomy';
+import { lineDiets } from '@/lib/taxonomy/diets';
 import { placings } from '@/lib/tops';
 import { describe, fitTitle, pageMetadata } from '@/lib/seo';
 import { hasNamesake, loadBranch, loadPlace, placeCity } from '@/lib/place-reads';
@@ -174,12 +176,16 @@ export default async function PlacePage({ params }: { params: Params }) {
   const logo = media?.logo ?? branch?.detail?.logo ?? null;
   // Its own menu says what it charges at the place; the app's stands in when it publishes none.
   const lines = menu?.items.length ? menu.items : (branch?.lines ?? []);
+  // The page that has that menu.
+  const menuPath = menu?.items.length ? path : `/local/${detail.vendorIds[0]}`;
+  const diets = menuDiets(lines.map((line) => lineDiets(line)));
   // Only the first branch's app menu is read here: when that failed, or there are more ("Bar Carlitos - Pizzas"), nobody knows which of them have a price.
   const unpriced =
     detail.vendorIds.length > 1 || (branch && !branch.menuRead) ? [] : withoutPrice(detail.dishes ?? [], [...(menu?.items ?? []), ...(branch?.lines ?? [])], dishOfProduct);
   const photos = [...ownPhotos(media), ...menuPhotos([...(menu?.items ?? []), ...(branch?.lines ?? [])])];
 
   const facts: PlaceFact[] = [
+    ...(diets.length ? [{ label: 'Dietas', value: <DietLinks diets={diets} menuPath={menuPath} /> }] : []),
     ...(hours.length ? [{ label: 'Horario', id: HOURS_ID, value: <HoursTable rows={hours} /> }] : []),
     ...(detail.services.length ? [{ label: 'Servicios', value: detail.services.join(', ') }] : []),
     ...(detail.priceRange ? [{ label: 'Precios', value: detail.priceRange }] : []),

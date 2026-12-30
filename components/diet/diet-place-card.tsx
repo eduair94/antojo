@@ -1,15 +1,16 @@
 import { MapPin, Star, TriangleAlert } from 'lucide-react';
 import Link from 'next/link';
 import { COELIAC_WARNINGS, DietIcon } from '@/components/dish/diet-tags';
-import { DIET_PAGES } from '@/lib/diet-pages';
+import { EntryMark } from '@/components/tops/entry-mark';
+import { DIET_PAGES, dietParam } from '@/lib/diet-pages';
 import type { ListedDietPlace } from '@/lib/diet-places';
 import { cityName, count, distance, price } from '@/lib/format';
 import { kindBySlug } from '@/lib/places';
 import { DIETS, type DietSlug } from '@/lib/taxonomy/schema';
 
-/** A place with something for a diet: who it is, some of what it has with its price, and what its menu warns. The whole card opens the place. */
+/** A place with something for a diet: who it is, some of what it has with its price, and what its menu warns. The whole card opens the place on its menu, with only the lines for that diet. */
 export function DietPlaceCard({ place, diet, withCity }: { place: ListedDietPlace; diet: DietSlug; withCity: boolean }) {
-  const { path, name, city, street, kind, rating, dedicated, options, more, also, examples, apt, warned } = place;
+  const { path, name, logo, city, street, kind, rating, dedicated, options, more, also, examples, apt, warned } = place;
   const page = DIET_PAGES[diet];
   const about = [kindBySlug(kind ?? undefined)?.one, distance(place.distance)].filter(Boolean).join(' · ');
   const where = [street, withCity ? cityName(city) : null].filter(Boolean).join(', ');
@@ -17,34 +18,37 @@ export function DietPlaceCard({ place, diet, withCity }: { place: ListedDietPlac
   const others = also.filter((other) => !(diet === 'vegano' && other === 'vegetariano'));
   return (
     <article className="relative flex h-full w-full min-w-0 flex-col gap-3 rounded-xl border border-border bg-card p-4 transition-colors focus-within:ring-3 focus-within:ring-ring/50 hover:border-primary/40">
-      <header className="space-y-1">
-        <div className="flex items-start justify-between gap-3">
-          <h2 className="min-w-0 text-lg leading-snug font-bold break-words">
-            <Link href={path} prefetch={false} className="outline-none after:absolute after:inset-0 after:rounded-xl">
-              {name}
-            </Link>
-          </h2>
-          {rating ? (
-            <span className="tabular mt-0.5 inline-flex shrink-0 items-center gap-1 text-sm">
-              <Star className="size-4 fill-gilt text-gilt" aria-hidden="true" />
-              <span className="sr-only">Puntaje:</span>
-              {rating}
-            </span>
+      <header className="flex items-start gap-3">
+        <EntryMark entry={{ name, logo }} />
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex items-start justify-between gap-3">
+            <h2 className="min-w-0 text-lg leading-snug font-bold break-words">
+              <Link href={options > 0 ? `${path}${dietParam([diet])}#carta` : path} prefetch={false} className="outline-none after:absolute after:inset-0 after:rounded-xl">
+                {name}
+              </Link>
+            </h2>
+            {rating ? (
+              <span className="tabular mt-0.5 inline-flex shrink-0 items-center gap-1 text-sm">
+                <Star className="size-4 fill-gilt text-gilt" aria-hidden="true" />
+                <span className="sr-only">Puntaje:</span>
+                {rating}
+              </span>
+            ) : null}
+          </div>
+          {about ? <p className="text-sm text-muted-foreground">{about}</p> : null}
+          {where ? (
+            <p className="flex items-center gap-1 text-sm text-muted-foreground">
+              <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">{where}</span>
+            </p>
+          ) : null}
+          {dedicated ? (
+            <p className="flex items-center gap-1.5 text-sm font-semibold text-primary">
+              <DietIcon diet={diet} className="size-4 shrink-0" />
+              {page.dedicated}
+            </p>
           ) : null}
         </div>
-        {about ? <p className="text-sm text-muted-foreground">{about}</p> : null}
-        {where ? (
-          <p className="flex items-center gap-1 text-sm text-muted-foreground">
-            <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">{where}</span>
-          </p>
-        ) : null}
-        {dedicated ? (
-          <p className="flex items-center gap-1.5 text-sm font-semibold text-primary">
-            <DietIcon diet={diet} className="size-4 shrink-0" />
-            {page.dedicated}
-          </p>
-        ) : null}
       </header>
 
       {examples.length > 0 ? (

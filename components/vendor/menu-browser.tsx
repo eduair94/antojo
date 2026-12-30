@@ -2,18 +2,26 @@
 
 import { Search, X } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { DietIcon, DietTags } from '@/components/dish/diet-tags';
 import { GalleryRoot, GalleryThumb, type GalleryOrder } from '@/components/gallery/photo-gallery';
 import { CollapsibleRow } from '@/components/layout/collapsible-row';
+import { DIET_HINT } from '@/components/search/form-fields';
+import { pillClass } from '@/components/search/pill';
 import { Input } from '@/components/ui/input';
 import { track } from '@/lib/analytics';
 import { perUnit, price, thumbnail } from '@/lib/format';
-import { menuGallery, shownPrice } from '@/lib/menu';
+import { dietChoices, dietWords } from '@/lib/diet-pages';
+import { filterMenu, menuDiets, menuGallery, shownPrice } from '@/lib/menu';
 import { saving } from '@/lib/own-price';
-import { normalize, slugify } from '@/lib/text';
+import { toggled } from '@/lib/search';
+import type { LineDiets } from '@/lib/taxonomy/diets';
+import { DIETS, type DietSlug } from '@/lib/taxonomy/schema';
+import { slugify } from '@/lib/text';
 import { cn } from '@/lib/utils';
+import { DietFromUrl, writeDiets } from './diet-from-url';
 
-export interface MenuItem {
+export interface MenuItem extends LineDiets {
   id: string;
   name: string;
   /** Only when it adds something to the name. */
@@ -43,6 +51,11 @@ export type MenuSection = [name: string, items: MenuItem[]];
  * The bar with the links and the filter sticks under the site header. On
  * phones it is one row: the filter folds into a button beside the links and
  * takes the row while it is in use.
+ *
+ * A menu that states a diet in some line has its diets above the bar, several
+ * at once: only the lines that state all of them. They live in the address
+ * (`?dieta=vegetariano,sin-tacc`), so the lists of places by diet open a place
+ * with what they promised in view.
  */
 export function MenuBrowser({
   vendorId,
@@ -80,18 +93,47 @@ export function MenuBrowser({
   const { photos, photoIndex } = useMemo(() => menuGallery(sections, vendorName), [sections, vendorName]);
   const context = `menu:${vendorId}`;
 
-  const needle = normalize(filter.trim());
-  const visible = useMemo(
-    () =>
-      sections
-        .map(([name, items]) => [name, needle ? items.filter((item) => normalize(`${item.name} ${item.description ?? ''}`).includes(needle)) : items] as MenuSection)
-        .filter(([, items]) => items.length > 0),
-    [sections, needle],
-  );
+  const needle = filter.trim();
+  const diets = useMemo(() => menuDiets(sections.flatMap(([, items]) => items)), [sections]);
+  const [asked, setAsked] = useState<DietSlug[]>([]);
+  // A diet no line of this menu states (the place has it on another menu) would leave the page empty: said, not applied.
+  const unknown = asked.filter((diet) => !diets.some((row) => row.diet === diet));
+  const chosen = useMemo(() => asked.filter((diet) => diets.some((row) => row.diet === diet)), [asked, diets]);
+  const chooseDiet = (diet: DietSlug) => {
+    const next = toggled(chosen, diet);
+    setAsked(next);
+    writeDiets(next);
+    if (next.length > 0) track({ name: 'filter_apply', params: { filters: `menu:dieta:${next.join('+')}` } });
+  };
+  const visible = useMemo(() => filterMenu(sections, { diets: chosen, text: needle }), [sections, chosen, needle]);
   const shown = visible.reduce((sum, [, items]) => sum + items.length, 0);
 
   return (
     <GalleryRoot photos={photos} label={`Fotos de la carta de ${vendorName}`} context={context} order={order}>
+      <Suspense fallback={null}>
+        <DietFromUrl onChange={setAsked} />
+      </Suspense>
+      {diets.length > 0 ? (
+        <div className="mb-3 space-y-2">
+          <ul aria-label="Filtrar la carta por dieta" className="flex flex-wrap gap-2">
+            {dietChoices([])
+              .flatMap((diet) => diets.find((row) => row.diet === diet) ?? [])
+              .map(({ diet, count: lines }) => (
+                <li key={diet}>
+                  <button type="button" aria-pressed={chosen.includes(diet)} onClick={() => chooseDiet(diet)} className={pillClass(chosen.includes(diet))}>
+                    <DietIcon diet={diet} className="size-4 shrink-0" />
+                    {DIETS[diet]}
+                    <span className="tabular font-normal opacity-80">{lines}</span>
+                  </button>
+                </li>
+              ))}
+          </ul>
+          {chosen.length > 0 ? <p className="text-sm text-muted-foreground">{DIET_HINT}</p> : null}
+        </div>
+      ) : null}
+      {unknown.length > 0 ? (
+        <p className="mb-3 rounded-lg bg-muted/60 px-3 py-2 text-sm">Esta carta no dice cuáles son sus opciones {dietWords(unknown)}. Preguntale al local.</p>
+      ) : null}
       <div
         className={cn(
           'under-header z-10 -mx-4 mb-4 border-b border-border bg-background/95 px-4 py-2 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:space-y-3 md:py-3',
@@ -149,7 +191,7 @@ export function MenuBrowser({
           // Folded to one line and unfolded on demand: the bar is sticky, so the open list scrolls inside it.
           <nav aria-label="Secciones de la carta" className={cn('max-md:min-w-0 max-md:flex-1', searching && 'max-md:hidden')}>
             <CollapsibleRow label="Secciones de la carta" itemHeight="2rem" closeOnSelect openClassName="max-h-[45vh] overflow-y-auto">
-              {sections.map(([name]) => (
+              {visible.map(([name]) => (
                 <li key={name} className="max-w-full min-w-0">
                   <a
                     href={`#s-${slugify(name)}`}
@@ -163,11 +205,16 @@ export function MenuBrowser({
           </nav>
         ) : null}
         <p className="sr-only" role="status">
-          {needle ? `${shown} productos coinciden` : ''}
+          {needle || chosen.length > 0 ? `${shown} productos coinciden` : ''}
         </p>
       </div>
 
-      {visible.length === 0 ? <p className="py-6 text-center text-muted-foreground">Nada en la carta coincide con «{filter}».</p> : null}
+      {visible.length === 0 ? (
+        <p className="py-6 text-center text-muted-foreground">
+          {needle ? `Nada en la carta coincide con «${filter}»` : 'Ningún plato de esta carta dice las dos cosas a la vez'}
+          {needle && chosen.length > 0 ? ` entre las opciones ${dietWords(chosen)}` : ''}.
+        </p>
+      ) : null}
 
       {visible.map(([name, items]) => (
         <section key={name} id={`s-${slugify(name)}`} aria-label={name} className="mb-8 scroll-mt-[calc(var(--header-h)+4.5rem)] md:scroll-mt-[calc(var(--header-h)+8rem)]">
@@ -204,6 +251,11 @@ export function MenuBrowser({
                       )}
                     </p>
                     {item.description ? <p className="mt-0.5 line-clamp-3 text-sm text-muted-foreground">{item.description}</p> : null}
+                    {item.diets ? (
+                      <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                        <DietTags line={item} />
+                      </p>
+                    ) : null}
                   </div>
                   <div className="shrink-0 text-right">
                     {item.originalPrice && item.originalPrice > (item.price ?? 0) ? (
