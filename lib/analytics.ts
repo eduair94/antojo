@@ -34,6 +34,8 @@ export type AnalyticsEvent =
   /** What an edit changed; `pinned` = the visitor moved the pin on the map. Never the address itself. */
   | { name: 'address_edit'; params: { kind: AddressKind; changed: 'name' | 'place' | 'both' | 'none'; pinned: 0 | 1 } }
   | { name: 'gallery_open'; params: { context: string; index: number; total: number } }
+  /** Every photo at once, from the "+N" tile or from an open photo. */
+  | { name: 'gallery_grid'; params: { context: string; total: number; from: 'tile' | 'photo' } }
   | { name: 'gallery_navigate'; params: { context: string; index: number } }
   /** An order button under a photo of a place's gallery (its `outbound_menu` or `direct_contact` is sent too). */
   | { name: 'gallery_order'; params: { context: string; channel: 'phone' | 'whatsapp' | 'web' | 'app' } }

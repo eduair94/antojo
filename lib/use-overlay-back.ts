@@ -4,6 +4,9 @@ import { useEffect, useRef } from 'react';
 
 const MARK = 'antojoOverlay';
 
+/** How many overlays the current history entry has open. */
+const depth = () => Number(window.history.state?.[MARK] ?? 0);
+
 /**
  * Back (the browser button or a phone's back gesture) closes an open overlay
  * instead of leaving the page, as on the delivery apps. Opening adds one
@@ -12,12 +15,18 @@ const MARK = 'antojoOverlay';
  * the next Back leaves the page as usual. The entry keeps the router's own
  * state, so Next.js sees the same page on both entries.
  *
+ * An overlay may open a second step of its own (all the photos, then one of
+ * them): each entry carries how many are open, so Back closes only the last.
+ * When both close at once the inner one must take its entry back first: call
+ * its hook before the outer one's.
+ *
  * Removing the entry waits a tick: an effect that runs again at once (React's
  * StrictMode in development, or closing and reopening in one go) keeps the
  * entry it already has instead of popping it and closing itself.
  */
 export function useOverlayBack(open: boolean, close: () => void) {
   const closeRef = useRef(close);
+  const level = useRef(0);
   const pendingBack = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     closeRef.current = close;
@@ -29,10 +38,13 @@ export function useOverlayBack(open: boolean, close: () => void) {
       clearTimeout(pendingBack.current);
       pendingBack.current = null;
     } else {
-      window.history.pushState({ ...(window.history.state ?? {}), [MARK]: true }, '');
+      level.current = depth() + 1;
+      window.history.pushState({ ...(window.history.state ?? {}), [MARK]: level.current }, '');
     }
     let popped = false;
     const onPopState = () => {
+      // Back to an entry where this one is still open: another overlay, opened from it, closed.
+      if (depth() >= level.current) return;
       popped = true;
       closeRef.current();
     };
@@ -40,10 +52,10 @@ export function useOverlayBack(open: boolean, close: () => void) {
     return () => {
       window.removeEventListener('popstate', onPopState);
       // Closed from inside the overlay: take back the entry it added.
-      if (popped || !window.history.state?.[MARK]) return;
+      if (popped || depth() < level.current) return;
       pendingBack.current = setTimeout(() => {
         pendingBack.current = null;
-        if (window.history.state?.[MARK]) window.history.back();
+        if (depth() >= level.current) window.history.back();
       }, 0);
     };
   }, [open]);

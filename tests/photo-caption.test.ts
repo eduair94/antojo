@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { PhotoCaption, type GalleryOrder, type GalleryPhoto } from '@/components/gallery/photo-gallery';
+import { PhotoCaption, PhotoGrid, type GalleryOrder, type GalleryPhoto } from '@/components/gallery/photo-gallery';
 
 const photo: GalleryPhoto = { src: 'https://example.com/a.jpg', alt: 'Bombón suizo', title: 'Bombón suizo', detail: '$75' };
 const compare = { href: '/plato/bombon-helado', label: 'Comparar en 90 lugares' };
@@ -33,5 +33,25 @@ describe('caption of an open photo', () => {
   it('has no button when no way to order is known', () => {
     expect(caption({}, { ...order, channels: {} })).not.toContain('<a ');
     expect(caption()).not.toContain('<a ');
+  });
+});
+
+// Clarity, 2026-12-29: search visitors opened the photos and pressed "next" one by one, one of them 95 times.
+describe('all the photos of a gallery', () => {
+  const photos = Array.from({ length: 24 }, (_, index) => ({ ...photo, src: `https://example.com/${index}.jpg`, title: `Plato ${index}`, detail: `$${100 + index}` }));
+  const html = renderToStaticMarkup(createElement(PhotoGrid, { photos, onPick: () => undefined }));
+
+  it('shows each one with its name and price, as a button', () => {
+    const buttons = html.split('<button').slice(1);
+    expect(buttons).toHaveLength(24);
+    photos.forEach(({ title, detail }, index) => {
+      expect(buttons[index]).toContain(`>${title}<`);
+      expect(buttons[index]).toContain(`>${detail}<`);
+    });
+  });
+
+  it('asks for small pictures, as they scroll into view', () => {
+    expect(html.split('loading="lazy"')).toHaveLength(25);
+    expect(html).toContain('w=480');
   });
 });

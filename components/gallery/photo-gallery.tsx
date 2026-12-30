@@ -1,8 +1,8 @@
 'use client';
 
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, LayoutGrid, X } from 'lucide-react';
 import Link from 'next/link';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from '@/components/ui/carousel';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -38,7 +38,8 @@ export interface GalleryOrder {
 }
 
 interface GalleryContextValue {
-  open: (index: number) => void;
+  /** Opens one photo, or with `all` every photo at once. */
+  open: (index: number, all?: boolean) => void;
   count: number;
 }
 
@@ -48,17 +49,21 @@ const GalleryContext = createContext<GalleryContextValue | null>(null);
  * Holds a set of photos and the lightbox that shows them one by one.
  * Thumbnails anywhere inside (server-rendered lists included) open it at
  * their own index through <GalleryThumb>. Swipe, arrow keys and the buttons
- * move between photos; Escape and the browser's Back close.
+ * move between photos; Escape and the browser's Back close. "Ver todas" shows
+ * them together with their name and price, as the photos of a place on Google
+ * Maps: people pressed "next" up to 95 times to see a whole menu.
  * `order`: how to order from the place the photos are of, one tap from any of them.
  */
 export function GalleryRoot({ photos, label, context, order, children }: { photos: GalleryPhoto[]; label: string; context: string; order?: GalleryOrder; children: ReactNode }) {
-  const [index, setIndex] = useState<number | null>(null);
+  const [shown, setShown] = useState<{ index: number; all: boolean } | null>(null);
   const value = useMemo<GalleryContextValue>(
     () => ({
       count: photos.length,
-      open: (start) => {
-        setIndex(start);
-        track({ name: 'gallery_open', params: { context, index: start, total: photos.length } });
+      open: (index, all = false) => {
+        // All of them start at the first one, whichever tile opened them.
+        setShown({ index: all ? 0 : index, all });
+        track({ name: 'gallery_open', params: { context, index, total: photos.length } });
+        if (all) track({ name: 'gallery_grid', params: { context, total: photos.length, from: 'tile' } });
       },
     }),
     [photos.length, context],
@@ -67,7 +72,7 @@ export function GalleryRoot({ photos, label, context, order, children }: { photo
   return (
     <GalleryContext.Provider value={value}>
       {children}
-      <Lightbox photos={photos} label={label} context={context} order={order} start={index} onClose={() => setIndex(null)} />
+      <Lightbox photos={photos} label={label} context={context} order={order} shown={shown} onShow={setShown} />
     </GalleryContext.Provider>
   );
 }
@@ -76,18 +81,21 @@ export function GalleryRoot({ photos, label, context, order, children }: { photo
  * A thumbnail button that opens the gallery at `index`. With `wholeRow` a tap
  * anywhere in its nearest positioned ancestor (a list row marked `relative`)
  * opens it too: people tap the dish's name and price, not only its photo.
+ * With `all` it shows every photo at once instead.
  */
 export function GalleryThumb({
   index,
   label,
   className,
   wholeRow = false,
+  all = false,
   children,
 }: {
   index: number;
   label: string;
   className?: string;
   wholeRow?: boolean;
+  all?: boolean;
   children: ReactNode;
 }) {
   const gallery = useContext(GalleryContext);
@@ -95,7 +103,7 @@ export function GalleryThumb({
   return (
     <button
       type="button"
-      onClick={() => gallery.open(index)}
+      onClick={() => gallery.open(index, all)}
       aria-label={label}
       aria-haspopup="dialog"
       className={cn(
@@ -157,16 +165,133 @@ export function PhotoCaption({ photo, context, order }: { photo: GalleryPhoto; c
           </a>
         ) : null}
       </div>
-      {order ? (
-        <OrderButtons
-          inline
-          channels={shortOrder(order.channels)}
-          vendorId={order.vendorId}
-          place={order.name}
-          onOrder={(channel) => track({ name: 'gallery_order', params: { context, channel } })}
-          // The buttons keep the page's colours on the black background; the note under them does not.
-          className="mt-2 justify-center text-foreground [&>p]:text-white/70"
-        />
+      {order ? <GalleryOrderButtons order={order} context={context} className="mt-2" /> : null}
+    </div>
+  );
+}
+
+/** How to order from the place, under one photo or under all of them. */
+function GalleryOrderButtons({ order, context, className }: { order: GalleryOrder; context: string; className?: string }) {
+  return (
+    <OrderButtons
+      inline
+      channels={shortOrder(order.channels)}
+      vendorId={order.vendorId}
+      place={order.name}
+      onOrder={(channel) => track({ name: 'gallery_order', params: { context, channel } })}
+      // The buttons keep the page's colours on the black background; the note under them does not.
+      className={cn('justify-center text-foreground [&>p]:text-white/70', className)}
+    />
+  );
+}
+
+/** Every photo with its name and price; a tap opens it. `current`: the one just looked at, back in view and focused. */
+export function PhotoGrid({ photos, current, onPick }: { photos: GalleryPhoto[]; current?: number; onPick: (index: number) => void }) {
+  const last = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    last.current?.focus({ preventScroll: true });
+    last.current?.scrollIntoView({ block: 'center' });
+  }, []);
+  return (
+    <ul className="grid min-h-0 flex-1 auto-rows-max grid-cols-2 gap-x-2 gap-y-4 overflow-y-auto overscroll-contain px-3 pb-6 sm:grid-cols-3 sm:px-4 lg:grid-cols-4">
+      {photos.map((photo, index) => (
+        <li key={`${photo.src}-${index}`} className="min-w-0">
+          <button
+            type="button"
+            ref={index === current ? last : undefined}
+            onClick={() => onPick(index)}
+            className="block w-full rounded-lg text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/60"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={thumbnail(photo.src, 240)} alt="" loading="lazy" referrerPolicy="no-referrer" className="aspect-square w-full rounded-lg bg-white/10 object-cover" />
+            <span className="mt-1.5 line-clamp-2 text-sm leading-snug font-medium break-words">{photo.title}</span>
+            {photo.detail ? <span className="tabular mt-0.5 block text-sm text-white/70">{photo.detail}</span> : null}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** One photo at a time: swipe, arrow keys or the round buttons. */
+function PhotoPager({
+  photos,
+  context,
+  start,
+  current,
+  onCurrent,
+}: {
+  photos: GalleryPhoto[];
+  context: string;
+  start: number;
+  current: number;
+  onCurrent: (index: number) => void;
+}) {
+  const [api, setApi] = useState<CarouselApi>();
+
+  useEffect(() => {
+    if (!api) return;
+    const onSelect = () => {
+      const selected = api.selectedScrollSnap();
+      onCurrent(selected);
+      track({ name: 'gallery_navigate', params: { context, index: selected } });
+    };
+    api.on('select', onSelect);
+    return () => {
+      api.off('select', onSelect);
+    };
+  }, [api, context, onCurrent]);
+
+  const go = useCallback((step: number) => (step < 0 ? api?.scrollPrev() : api?.scrollNext()), [api]);
+
+  // The arrows work wherever the focus is in the dialog.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      // The carousel already moved when it has the focus itself.
+      if (event.defaultPrevented) return;
+      if (event.key === 'ArrowLeft') go(-1);
+      if (event.key === 'ArrowRight') go(1);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [go]);
+
+  return (
+    <div className="relative min-h-0 flex-1">
+      <Carousel setApi={setApi} opts={{ startIndex: start, loop: photos.length > 2 }} className="h-full [&>div]:h-full">
+        <CarouselContent className="ml-0 h-full">
+          {photos.map((item, itemIndex) => (
+            <CarouselItem key={`${item.src}-${itemIndex}`} className="flex h-full items-center justify-center pl-0" aria-label={`Foto ${itemIndex + 1} de ${photos.length}`}>
+              {/* 1200 px, sharp on any phone: the files restaurants upload weigh three times that or more. No referrer, as the crawler checked them. */}
+              {isNear(itemIndex, current, photos.length) ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={thumbnail(item.src, 600)} alt={item.alt} referrerPolicy="no-referrer" className="max-h-full max-w-full object-contain select-none" draggable={false} />
+              ) : null}
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+      </Carousel>
+      {photos.length > 1 ? (
+        <>
+          <Button
+            variant="ghost"
+            size="icon-lg"
+            onClick={() => go(-1)}
+            aria-label="Foto anterior"
+            className="absolute top-1/2 left-2 -translate-y-1/2 rounded-full bg-black/50 text-white hover:bg-black/70 hover:text-white"
+          >
+            <ChevronLeft className="size-6" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-lg"
+            onClick={() => go(1)}
+            aria-label="Foto siguiente"
+            className="absolute top-1/2 right-2 -translate-y-1/2 rounded-full bg-black/50 text-white hover:bg-black/70 hover:text-white"
+          >
+            <ChevronRight className="size-6" />
+          </Button>
+        </>
       ) : null}
     </div>
   );
@@ -177,108 +302,85 @@ function Lightbox({
   label,
   context,
   order,
-  start,
-  onClose,
+  shown,
+  onShow,
 }: {
   photos: GalleryPhoto[];
   label: string;
   context: string;
   order?: GalleryOrder;
-  start: number | null;
-  onClose: () => void;
+  /** What was opened: one photo, or all of them (`index` is then the one last looked at); null when closed. */
+  shown: { index: number; all: boolean } | null;
+  onShow: (shown: { index: number; all: boolean } | null) => void;
 }) {
-  const [api, setApi] = useState<CarouselApi>();
-  const [current, setCurrent] = useState(start ?? 0);
-  useOverlayBack(start != null, onClose);
-
-  useEffect(() => {
-    if (!api || start == null) return;
-    api.scrollTo(start, true);
-    setCurrent(start);
-    const onSelect = () => {
-      const selected = api.selectedScrollSnap();
-      setCurrent(selected);
-      track({ name: 'gallery_navigate', params: { context, index: selected } });
-    };
-    api.on('select', onSelect);
-    return () => {
-      api.off('select', onSelect);
-    };
-  }, [api, start, context]);
-
-  const go = useCallback((step: number) => (step < 0 ? api?.scrollPrev() : api?.scrollNext()), [api]);
+  // A photo opened from all of them, and the one in view (null until the first move).
+  const [picked, setPicked] = useState<number | null>(null);
+  const [moved, setMoved] = useState<number | null>(null);
+  const open = shown != null;
+  const grid = Boolean(shown?.all) && picked == null;
+  const start = picked ?? shown?.index ?? 0;
+  const current = moved ?? start;
   const photo = photos[current];
 
+  const close = () => {
+    setPicked(null);
+    setMoved(null);
+    onShow(null);
+  };
+  /** All the photos, with the one in view where they left it. */
+  const showAll = () => {
+    onShow({ index: current, all: true });
+    setPicked(null);
+    setMoved(null);
+  };
+  // Back from a photo opened among all of them returns there; from anywhere else it closes.
+  useOverlayBack(open && picked != null, showAll);
+  useOverlayBack(open, close);
+
   return (
-    <Dialog open={start != null} onOpenChange={(open) => (open ? null : onClose())}>
+    <Dialog open={open} onOpenChange={(next) => (next ? null : close())}>
       <DialogContent
         showCloseButton={false}
         className="flex h-[100dvh] max-h-none w-screen max-w-none flex-col gap-0 rounded-none border-0 bg-black p-0 text-white sm:h-[92dvh] sm:w-[min(96vw,1100px)] sm:max-w-none sm:rounded-2xl"
-        onKeyDown={(event) => {
-          if (event.key === 'ArrowLeft') go(-1);
-          if (event.key === 'ArrowRight') go(1);
-        }}
       >
         <div className="flex items-center justify-between gap-3 px-4 pt-3 pb-2">
-          <DialogTitle className="font-sans text-sm font-medium text-white/80">
-            {label}{' '}
-            <span className="tabular text-white/60">
-              · {current + 1} de {photos.length}
-            </span>
+          <DialogTitle className="min-w-0 font-sans text-sm font-medium text-white/80">
+            {label} <span className="tabular whitespace-nowrap text-white/60">· {grid ? photos.length : `${current + 1} de ${photos.length}`}</span>
           </DialogTitle>
-          <DialogDescription className="sr-only">Usá las flechas o deslizá para pasar de una foto a otra.</DialogDescription>
-          <DialogClose asChild>
-            <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 hover:text-white" aria-label="Cerrar galería">
-              <X />
-            </Button>
-          </DialogClose>
-        </div>
-
-        <div className="relative min-h-0 flex-1">
-          <Carousel setApi={setApi} opts={{ startIndex: start ?? 0, loop: photos.length > 2 }} className="h-full [&>div]:h-full">
-            <CarouselContent className="ml-0 h-full">
-              {photos.map((item, itemIndex) => (
-                <CarouselItem key={`${item.src}-${itemIndex}`} className="flex h-full items-center justify-center pl-0" aria-label={`Foto ${itemIndex + 1} de ${photos.length}`}>
-                  {/* 1200 px, sharp on any phone: the files restaurants upload weigh three times that or more. No referrer, as the crawler checked them. */}
-                  {isNear(itemIndex, current, photos.length) ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={thumbnail(item.src, 600)}
-                      alt={item.alt}
-                      referrerPolicy="no-referrer"
-                      className="max-h-full max-w-full object-contain select-none"
-                      draggable={false}
-                    />
-                  ) : null}
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-          </Carousel>
-          {photos.length > 1 ? (
-            <>
+          <DialogDescription className="sr-only">{grid ? 'Tocá una foto para verla grande.' : 'Usá las flechas o deslizá para pasar de una foto a otra.'}</DialogDescription>
+          <div className="flex shrink-0 items-center gap-1">
+            {!grid && photos.length > 2 ? (
               <Button
                 variant="ghost"
-                size="icon-lg"
-                onClick={() => go(-1)}
-                aria-label="Foto anterior"
-                className="absolute top-1/2 left-2 -translate-y-1/2 rounded-full bg-black/50 text-white hover:bg-black/70 hover:text-white"
+                className="h-10 text-white hover:bg-white/10 hover:text-white"
+                onClick={() => {
+                  if (picked == null) track({ name: 'gallery_grid', params: { context, total: photos.length, from: 'photo' } });
+                  showAll();
+                }}
               >
-                <ChevronLeft className="size-6" />
+                <LayoutGrid aria-hidden="true" />
+                Ver todas
               </Button>
-              <Button
-                variant="ghost"
-                size="icon-lg"
-                onClick={() => go(1)}
-                aria-label="Foto siguiente"
-                className="absolute top-1/2 right-2 -translate-y-1/2 rounded-full bg-black/50 text-white hover:bg-black/70 hover:text-white"
-              >
-                <ChevronRight className="size-6" />
+            ) : null}
+            <DialogClose asChild>
+              <Button variant="ghost" size="icon" className="size-10 text-white hover:bg-white/10 hover:text-white" aria-label="Cerrar galería">
+                <X />
               </Button>
-            </>
-          ) : null}
+            </DialogClose>
+          </div>
         </div>
 
-        {photo ? <PhotoCaption photo={photo} context={context} order={order} /> : null}
+        {grid ? (
+          <>
+            <PhotoGrid photos={photos} current={shown?.index} onPick={setPicked} />
+            {order ? <GalleryOrderButtons order={order} context={context} className="border-t border-white/15 px-5 py-3" /> : null}
+          </>
+        ) : (
+          <>
+            <PhotoPager photos={photos} context={context} start={start} current={current} onCurrent={setMoved} />
+            {photo ? <PhotoCaption photo={photo} context={context} order={order} /> : null}
+          </>
+        )}
       </DialogContent>
     </Dialog>
   );
