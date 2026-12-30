@@ -112,6 +112,24 @@ describe('dietPlaces', () => {
     ]);
   });
 
+  it('never gives the price of the ordinary dish to the one that states the diet', () => {
+    const {
+      vegano,
+      vegetariano,
+      'sin-tacc': glutenFree,
+    } = lists({
+      lines: [
+        line('1', 'Medialuna', 60, { section: 'Panadería' }),
+        line('1', 'Medialuna', 140, { section: 'Sin gluten' }),
+        line('1', 'Wok', 500, { section: 'Veganos' }),
+        line('1', 'Wok', 300, { section: 'Vegetarianos' }),
+      ],
+    });
+    expect(glutenFree[0]).toMatchObject({ options: 1, examples: [{ name: 'Medialuna', price: 140 }] });
+    expect(vegano[0].examples).toEqual([{ name: 'Wok', price: 500 }]);
+    expect(vegetariano[0].examples).toEqual([{ name: 'Wok', price: 300 }]);
+  });
+
   it('joins a place with its branch on the app, and counts a dish of both menus once', () => {
     const google = place('g', { city: 'montevideo', vendorIds: ['1'], kind: 'cafe' });
     const { vegano } = lists({ lines: [line('1', 'Wok vegano', 400)], own: [own(google, 'Wok Vegano', 350), own(google, 'Tarta vegana', 10, 'USD')], listed: [google] });

@@ -4,6 +4,7 @@ import {
   LINES_KEPT,
   compareMenu,
   compareSellers,
+  memoryOf,
   newsText,
   uyDay,
   type MenuMemory,
@@ -199,5 +200,17 @@ describe('a dish or a search', () => {
     const start = compareSellers(null, { rows: [row('1', 90)], whole: true, piece: true, at: AT }, 1);
     const { news } = compareSellers(start.memory, { rows: [row('1', 70)], whole: true, piece: true, at: AT }, 2);
     expect(newsText(news[0], 'plato')).toMatch(/la unidad en Local 1/);
+  });
+});
+
+describe('a followed search that is read as another one', () => {
+  it('starts over once, and then goes on', () => {
+    const [followed, reads] = ['busqueda:q=pizza sin gluten', 'busqueda:q=pizza&dieta=sin-tacc'];
+    const old: SellersMemory = { places: { a: 100 }, names: { a: 100 }, lows: [[500, 100]], whole: true };
+    expect(memoryOf(old, followed, followed)).toBe(old);
+    expect(memoryOf(old, followed, reads)).toBeNull();
+    const started: SellersMemory = { ...old, of: reads };
+    expect(memoryOf(started, followed, reads)).toBe(started);
+    expect(memoryOf(null, followed, reads)).toBeNull();
   });
 });

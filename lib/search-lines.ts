@@ -16,14 +16,19 @@ const MAX_SEARCHES = 8;
  * What the catalog is asked for: the words and the dish's other spellings, in
  * the products' names; with a diet, those words beside each way menus write
  * the diet ("pizza sin tacc"), also in the section and the description, where
- * most menus say it. Empty when there is nothing to look for.
+ * most menus say it. Every spelling is asked for with the commonest way first;
+ * `cut` when some were left out. Empty when there is nothing to look for.
  */
-export function lineSearches(state: Pick<SearchState, 'q' | 'dieta'>, spellings: readonly string[]): { searches: string[]; match: 'name' | 'menu' } {
+export function lineSearches(state: Pick<SearchState, 'q' | 'dieta'>, spellings: readonly string[]): { searches: string[]; match: 'name' | 'menu'; cut: boolean } {
   const words = state.q ? [state.q, ...spellings] : [];
-  if (state.dieta.length === 0) return { searches: words, match: 'name' };
-  const searches = words.length > 0 ? words.flatMap((q) => dietSearches(state.dieta, q)) : dietSearches(state.dieta);
-  return { searches: searches.slice(0, MAX_SEARCHES), match: 'menu' };
+  if (state.dieta.length === 0) return { searches: words, match: 'name', cut: false };
+  const perWord = words.length > 0 ? words.map((q) => dietSearches(state.dieta, q)) : [dietSearches(state.dieta)];
+  const searches = perWord[0].flatMap((_, way) => perWord.map((written) => written[way]));
+  return { searches: searches.slice(0, MAX_SEARCHES), match: 'menu', cut: searches.length > MAX_SEARCHES };
 }
+
+/** Lines read of each place for a search with a diet, since some do not state it. Of what kind of dish a line is only the index knows, so those filters read more. */
+export const linesReadPerPlace = (state: SearchState): number => (state.cat.length || state.bebida.length || state.cocina.length || state.rareza ? 20 : 5);
 
 /** Filters a line answers by itself: delivery mode, direct-order contact, and diet from the menu's own words. */
 export function matchesLineFilters(hit: ProductHit, state: SearchState): boolean {

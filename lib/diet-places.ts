@@ -7,7 +7,7 @@ import { cityName } from './format';
 import { median } from './insights';
 import { KINDS, kindInfo, placePath } from './places';
 import { manyOf, readableQuery } from './search';
-import { coeliacNote, menuWords, statedDiets, type CoeliacNote } from './taxonomy/diets';
+import { coeliacNote, dietsOf, statedDiets, type CoeliacNote, type MenuWords } from './taxonomy/diets';
 import { DIET_SLUGS, DIETS, type DietSlug } from './taxonomy/schema';
 import { normalize, productKey } from './text';
 
@@ -81,8 +81,8 @@ export interface DietSources {
 interface Line {
   key: string;
   name: string;
-  price: number | null;
-  diets: DietSlug[];
+  /** Per diet it states, its lowest price among the lines that state it: the ordinary medialuna is not the price of the gluten-free one. */
+  prices: Partial<Record<DietSlug, number | null>>;
   coeliac: CoeliacNote | null;
 }
 
@@ -99,10 +99,14 @@ interface Seller {
 /** About 10 metres: enough for "a 300 m", and the list travels whole to the browser. */
 const shortPoint = (degrees: number | null) => (degrees == null ? null : Math.round(degrees * 1e4) / 1e4);
 
-const lineOf = (product: { name: string; section?: string | null; description?: string | null }, price: number | null): Line => {
-  const words = menuWords(product);
-  return { key: productKey(product.name), name: product.name, price, diets: statedDiets(words), coeliac: coeliacNote(words) };
-};
+const lineOf = (product: MenuWords, price: number | null): Line => ({
+  key: productKey(product.name),
+  name: product.name,
+  prices: Object.fromEntries(dietsOf(product).map((diet) => [diet, price])),
+  coeliac: coeliacNote(product),
+});
+
+const statesDiet = (line: Line, diet: DietSlug): boolean => line.prices[diet] !== undefined;
 
 /** The places of each diet, the ones about that food first and then those with more to choose from. */
 export function dietPlaces({ lines, own, listed, dedicated, barrios, isFood }: DietSources): Record<DietSlug, DietPlace[]> {
@@ -113,11 +117,15 @@ export function dietPlaces({ lines, own, listed, dedicated, barrios, isFood }: D
     ...(city === 'montevideo' && lat != null && lng != null ? barriosAround({ lat, lng }, barrios).map(({ slug }) => slug) : []),
   ];
   const add = (seller: Seller, line: Line) => {
+    const stated = DIET_SLUGS.filter((diet) => statesDiet(line, diet));
+    if (stated.length === 0) return;
     const known = seller.lines.get(line.key);
     // One dish in two sections or two menus is one option, at its lowest price; what either line warns stays.
     if (!known) return void seller.lines.set(line.key, line);
-    known.price = known.price == null ? line.price : Math.min(known.price, line.price ?? Infinity);
-    known.diets = DIET_SLUGS.filter((diet) => known.diets.includes(diet) || line.diets.includes(diet));
+    for (const diet of stated) {
+      const [before, price] = [known.prices[diet] ?? null, line.prices[diet] ?? null];
+      known.prices[diet] = before === null || price === null ? (before ?? price) : Math.min(before, price);
+    }
     known.coeliac = [known.coeliac, line.coeliac].find((note) => note && note !== 'apto') ?? known.coeliac ?? line.coeliac;
   };
   const googleSeller = (place: Place): Seller => {
@@ -200,13 +208,13 @@ export function dietPlaces({ lines, own, listed, dedicated, barrios, isFood }: D
   const placesOf = (diet: DietSlug): DietPlace[] =>
     [...sellers.values()]
       .flatMap((seller): DietPlace[] => {
-        const stated = [...seller.lines.values()].filter((line) => line.diets.includes(diet));
+        const stated = [...seller.lines.values()].filter((line) => statesDiet(line, diet));
         const wholeMenu = stated.length >= DEDICATED_LINES && stated.length >= seller.menu * DEDICATED_SHARE;
         const isAbout = about[diet].has(seller) || statedDiets(seller.base.name).includes(diet) || wholeMenu;
         if (stated.length === 0 && !about[diet].has(seller)) return [];
         const apt = stated.filter((line) => line.coeliac === 'apto').length;
         const warned = stated.filter((line) => line.coeliac && line.coeliac !== 'apto').length;
-        const diets = new Set([...seller.lines.values()].flatMap((line) => line.diets));
+        const diets = new Set([...seller.lines.values()].flatMap((line) => DIET_SLUGS.filter((other) => statesDiet(line, other))));
         return [
           {
             ...seller.base,
@@ -218,7 +226,7 @@ export function dietPlaces({ lines, own, listed, dedicated, barrios, isFood }: D
             examples: [...stated]
               .sort((a, b) => Number(statedDiets(b.name).includes(diet)) - Number(statedDiets(a.name).includes(diet)))
               .slice(0, EXAMPLES)
-              .map(({ name, price, coeliac }) => ({ name, price, ...(diet === 'sin-tacc' && coeliac ? { coeliac } : {}) })),
+              .map(({ name, prices, coeliac }) => ({ name, price: prices[diet] ?? null, ...(diet === 'sin-tacc' && coeliac ? { coeliac } : {}) })),
             ...(diet === 'sin-tacc' && apt ? { apt } : {}),
             ...(diet === 'sin-tacc' && warned ? { warned } : {}),
           },

@@ -8,8 +8,8 @@ const hit = (name: string, extra: { section?: string; description?: string } = {
 
 describe('lineSearches', () => {
   it('looks for the words in the names of products', () => {
-    expect(lineSearches({ q: 'pizza', dieta: [] }, ['pizzas'])).toEqual({ searches: ['pizza', 'pizzas'], match: 'name' });
-    expect(lineSearches({ q: undefined, dieta: [] }, [])).toEqual({ searches: [], match: 'name' });
+    expect(lineSearches({ q: 'pizza', dieta: [] }, ['pizzas'])).toEqual({ searches: ['pizza', 'pizzas'], match: 'name', cut: false });
+    expect(lineSearches({ q: undefined, dieta: [] }, [])).toEqual({ searches: [], match: 'name', cut: false });
   });
 
   it('looks for a diet anywhere in the menu, with the words beside it', () => {
@@ -19,8 +19,12 @@ describe('lineSearches', () => {
     expect(lineSearches({ q: undefined, dieta: ['vegano'] }, []).searches).toContain('vegano');
   });
 
-  it('never asks for more than eight searches', () => {
-    expect(lineSearches({ q: 'pizza', dieta: ['vegetariano'] }, ['pizzas', 'pizzeta']).searches).toHaveLength(8);
+  it('never asks for more than eight searches: every spelling with the commonest way first, and it says that some are missing', () => {
+    const { searches, cut } = lineSearches({ q: 'pizza', dieta: ['vegetariano'] }, ['pizzas', 'pizzeta']);
+    expect(searches).toHaveLength(8);
+    expect(searches.slice(0, 3)).toEqual(['pizza vegetariano', 'pizzas vegetariano', 'pizzeta vegetariano']);
+    expect(cut).toBe(true);
+    expect(lineSearches({ q: 'pizza', dieta: ['sin-tacc'] }, ['pizzas'])).toMatchObject({ cut: false });
   });
 });
 

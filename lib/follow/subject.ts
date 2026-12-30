@@ -31,14 +31,14 @@ const PLACE = /^lugar:(app|carta):([\w-]{1,40})$/;
 const DISH = /^plato:(\/(plato|bebida)\/([a-z0-9-]{1,100}))(?:@([a-z0-9-]{1,80}))?$/;
 
 /**
- * A search as something to follow, or null when it has no words: without
- * them the list is a sample of the newest lines, so "a new result" would mean
- * nothing. The order, the page and the visitor's point are left out: a point
+ * A search as something to follow, or null when it has neither words nor a
+ * diet (which the menus write in words): without them the list is a sample of
+ * the newest lines, so "a new result" would mean nothing. The order, the page and the visitor's point are left out: a point
  * is somebody's address, and it never gets stored. `near` is the barrio or
  * city that stands for it.
  */
 export function searchSubject(state: SearchState, near?: string): string | null {
-  if (!state.q) return null;
+  if (!state.q && state.dieta.length === 0) return null;
   const point = Boolean(state.lat && state.lng);
   const zona = point ? near : state.zona;
   const radio = point ? undefined : state.radio;

@@ -45,4 +45,11 @@ describe('a search to follow', () => {
     expect(search('cat=pizzas')).toBeNull();
     expect(search('q=comida+china')).toBeNull();
   });
+
+  it('takes a diet for words, also in what was followed before a diet was a filter', () => {
+    expect(search('dieta=vegano')).toBe('busqueda:dieta=vegano');
+    expect(parseSubject('busqueda:q=vegano')).toMatchObject({ id: 'busqueda:dieta=vegano', state: { dieta: ['vegano'] } });
+    expect(parseSubject('busqueda:q=sin+gluten&zona=pocitos')?.id).toBe(search('dieta=sin-tacc&zona=pocitos'));
+    expect(parseSubject('busqueda:q=pizza+sin+gluten')?.id).toBe(search('q=pizza&dieta=sin-tacc'));
+  });
 });

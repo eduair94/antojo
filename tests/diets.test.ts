@@ -72,16 +72,86 @@ describe('a section of the menu', () => {
   });
 });
 
+describe('a gluten-free option', () => {
+  const diets = (name: string, description?: string, section?: string) => lineDiets({ name, description, section }).diets ?? [];
+
+  it.each([
+    ['Pan de molde', 'Harina de trigo, integral o sin TACC'],
+    ['Hamburguesa clásica', 'Si desea pan sin gluten debe pedirlo'],
+    ['Pizza muzzarella', 'Disponible también sin gluten'],
+    ['Pizza muzzarella', 'Opción sin gluten'],
+    ['Tarta de manzana', 'Consultá por la versión sin TACC'],
+    ['Milanesa', 'Tenemos opciones para celíacos'],
+    ['Empanada', 'Sin gluten a pedido'],
+    ['Pizza (opción sin gluten)', undefined],
+    ['Hamburguesa con pan común o sin gluten', undefined],
+  ])('on request does not make the dish gluten free: %s / %s', (name, description) => expect(diets(name, description)).toEqual([]));
+
+  it.each([
+    ['Merienda para dos', '2 cafés, 2 medialunas, alfajor sin gluten'],
+    ['Box desayuno', 'Tostadas, jugo, granola sin gluten y yogur'],
+    ['Combo hamburguesa', 'Hamburguesa, papas y brownie sin gluten'],
+    ['Café + alfajor sin gluten', undefined],
+  ])('among several things does not make the set gluten free: %s / %s', (name, description) => expect(diets(name, description)).toEqual([]));
+
+  it('as an ingredient says nothing of the dish', () => {
+    expect(diets('Yogur con frutas', 'Yogur natural, frutas de estación, granola sin gluten')).toEqual([]);
+  });
+
+  it('is the dish when it is said of all of it or of what it is made on', () => {
+    expect(diets('Opciones sin gluten')).toEqual(['sin-tacc']);
+    expect(diets('Pizza muzzarella', 'Masa sin gluten, salsa de tomate y muzzarella')).toEqual(['sin-tacc']);
+    expect(diets('Brownie', 'Chocolate y nueces. Sin gluten')).toEqual(['sin-tacc']);
+    expect(diets('Combo milanesa', 'Milanesas, papas y dips. Sin gluten.')).toEqual(['sin-tacc']);
+    expect(diets('Medialuna', undefined, 'Opciones sin gluten')).toEqual(['sin-tacc']);
+  });
+
+  it('a choice of fillings is not a vegetarian dish', () => {
+    expect(diets('Empanadas', 'Pollo, vegetariana, carne')).toEqual([]);
+    expect(diets('Wok', 'Con pollo o vegetariano')).toEqual([]);
+    expect(diets('Ensalada', 'Vegana o vegetariana')).toEqual(['vegetariano']);
+  });
+});
+
+describe('a description that says no', () => {
+  it.each([
+    'No es un producto apto para celíacos',
+    'No apto para diabéticos ni celíacos',
+    'No apto para veganos ni celíacos',
+    'No apto para los celíacos',
+    'No aptas p/celíacos',
+    'No lo recomendamos para celíacos',
+    'No está libre de gluten',
+    'Contiene gluten, los celíacos no deben consumirlo',
+    'Contiene gluten',
+  ])('states no diet, in the name nor in the description: %s', (denial) => {
+    expect(lineDiets({ name: 'Alfajor', description: denial })).toEqual({});
+    expect(lineDiets({ name: `Alfajor. ${denial}` })).toEqual({});
+  });
+
+  it.each(['No apto para diabéticos ni celíacos', 'No aptas p/celíacos', 'No lo recomendamos para celíacos', 'Contiene gluten'])(
+    'warns when the name says "sin gluten": %s',
+    (description) => expect(lineDiets({ name: 'Alfajor sin gluten', description }).coeliac).toBe('no-apto'),
+  );
+});
+
 describe('coeliacNote', () => {
   it('tells what a line says to people with coeliac disease', () => {
-    expect(coeliacNote('Pizza sin gluten, apta para celíacos')).toBe('apto');
-    expect(coeliacNote('Brownie sin gluten. No apto para celíacos')).toBe('no-apto');
-    expect(coeliacNote('Cookie sin gluten. Puede contener trazas de gluten')).toBe('trazas');
-    expect(coeliacNote('Pan sin gluten. Posible contaminación cruzada')).toBe('trazas');
-    expect(coeliacNote('Pizza sin gluten')).toBeNull();
-    expect(coeliacNote('Cocina exclusiva, sin contaminación cruzada')).toBeNull();
-    expect(coeliacNote('Budín sin gluten. Puede contener trazas de frutos secos')).toBeNull();
-    expect(coeliacNote('Budín sin gluten. Puede contener trazas de maní y trigo')).toBe('trazas');
+    const note = (description: string) => coeliacNote({ name: 'Budín sin gluten', description });
+    expect(note('Apto para celíacos')).toBe('apto');
+    expect(note('No apto para celíacos')).toBe('no-apto');
+    expect(note('Puede contener trazas de gluten')).toBe('trazas');
+    expect(note('Posible contaminación cruzada')).toBe('trazas');
+    expect(note('En nuestra cocina puede existir contaminación cruzada')).toBe('trazas');
+    expect(note('Elaborado en espacio donde también se manipulan productos con gluten')).toBe('trazas');
+    expect(note('Puede contener trazas de maní y trigo')).toBe('trazas');
+    expect(note('Con limón')).toBeNull();
+    expect(note('Cocina exclusiva, sin contaminación cruzada')).toBeNull();
+    expect(note('Puede contener trazas de frutos secos')).toBeNull();
+  });
+
+  it('a warning wins over a promise', () => {
+    expect(coeliacNote({ name: 'Pizza sin gluten', description: 'Apta para celíacos. Puede existir contaminación cruzada' })).toBe('trazas');
   });
 
   it('goes only with a gluten-free line, and a line with nothing to say has no fields', () => {
@@ -93,7 +163,7 @@ describe('coeliacNote', () => {
 
 describe('statesDiets', () => {
   it('asks for every diet at once, in the name, the section or the description', () => {
-    const line = { name: 'Pizza muzzarella', section: 'Sin gluten', description: 'Opción vegetariana' };
+    const line = { name: 'Pizza muzzarella', section: 'Sin gluten', description: 'Vegetariana' };
     expect(statesDiets(line, ['sin-tacc', 'vegetariano'])).toBe(true);
     expect(statesDiets(line, ['sin-tacc', 'vegano'])).toBe(false);
     expect(statesDiets({ name: 'Pizza', section: null, description: null }, [])).toBe(true);

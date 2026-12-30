@@ -237,7 +237,17 @@ export interface SellersMemory {
   lows: Dated[];
   /** A whole reading was made: the places in memory are all there were. */
   whole: boolean;
+  /** What was read, when it is not what the followed id says word for word (`memoryOf`). */
+  of?: string;
 }
+
+/**
+ * What is remembered of a followed thing, or null when it was read as another
+ * one. "pizza sin gluten" was three words in the names of products and is now
+ * pizza with a diet: comparing both would tell as news every place the first
+ * reading could not see, so the new one starts over.
+ */
+export const memoryOf = (memory: SellersMemory | null, followed: string, reads: string): SellersMemory | null => (memory && (memory.of ?? followed) === reads ? memory : null);
 
 export function compareSellers(before: SellersMemory | null, reading: SellersReading, today: number): Outcome<SellersMemory> {
   const cheapest = reading.rows.reduce<SellerRow | null>((low, row) => (row.value > 0 && (!low || row.value < low.value) ? row : low), null);

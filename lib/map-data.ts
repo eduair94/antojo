@@ -107,7 +107,7 @@ async function readPlaces(location: { lat: number; lng: number; radiusKm: number
 export async function mapPins(state: MapState): Promise<Result<MapResult>> {
   const dish = dishOf(state);
   const [first, ...others] = dish ? searchesOf(dish) : state.q ? [state.q] : [];
-  const { searches: words, match } = lineSearches({ q: first, dieta: state.dieta }, others);
+  const { searches: words, match, cut } = lineSearches({ q: first, dieta: state.dieta }, others);
   // A place's cheapest line found by these words is often something else: several are read.
   const shared = Boolean(dish?.keys) || state.dieta.length > 0;
   const location = { lat: state.lat, lng: state.lng, radiusKm: state.radio };
@@ -152,7 +152,7 @@ export async function mapPins(state: MapState): Promise<Result<MapResult>> {
     return {
       pins,
       total: lines.total,
-      truncated: lines.truncated,
+      truncated: lines.truncated || cut,
       dish: dish ? { slug: dish.slug, name: dish.name, href: dishPath(dish) } : null,
     };
   });

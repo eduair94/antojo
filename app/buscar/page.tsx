@@ -29,6 +29,7 @@ import { count, price } from '@/lib/format';
 import { searchSubject } from '@/lib/follow/subject';
 import { nearestZone } from '@/lib/insights';
 import { allZones, DEFAULT_ZONE, placeFromParams, zoneLabel, zoneOptions, zoneSlug } from '@/lib/location';
+import { mapHref } from '@/lib/map';
 import {
   activeFilters,
   effectiveSort,
@@ -43,7 +44,7 @@ import {
   type Params,
 } from '@/lib/search';
 import { kindSample } from '@/lib/line-order';
-import { lineSearches, matchesDishFilters, matchesLineFilters, matchesPostFilters } from '@/lib/search-lines';
+import { lineSearches, linesReadPerPlace, matchesDishFilters, matchesLineFilters, matchesPostFilters } from '@/lib/search-lines';
 import { directoryHref } from '@/lib/places';
 import { mayNamePlace, namedLinks, nothingFound, placesNamed, searchCity } from '@/lib/search-named';
 import { dishPath } from '@/lib/dish-path';
@@ -133,7 +134,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         )
       : null;
   // Who makes it without saying what it costs: only when no filter asks for something nobody knows of them.
-  const asksMore = Boolean(state.min || state.max || state.unidades || state.oferta || state.foto || state.entrega || postFilter);
+  const asksMore = Boolean(state.min || state.max || state.unidades || state.oferta || state.foto || state.entrega || byDiet || postFilter);
   const unpricedSearch = state.q && page === 1 && !asksMore ? searchUnpriced([state.q, ...spellings], place.location) : null;
   // "Sui Yuan" is no product of any menu: a restaurant is found by its own name.
   // Every dish of those words counts, also the ones a filter leaves out: "pizza" with "Exóticos" on names no restaurant.
@@ -152,14 +153,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   };
   // Drink rows only when the visitor asks for something (words or a kind of drink): the newest-lines feed stays food.
   const drinks = Boolean(state.q || state.bebida.length);
-  // Of what kind of dish a line is, only the index knows: more lines of each place are read to find those.
   const narrowed = Boolean(state.cat.length || state.bebida.length || state.cocina.length || state.rareza);
   // A type of food or drink with no words: the lines of its most sold dishes (from each chosen type).
   // Otherwise the same search with or without words; without, it lists every menu line, newest first by default.
   const result = byDiet
     ? await searchSpellings({ ...lineFilters, q: firstSearch, match, perVendor: 2, page, limit: PAGE_SIZE }, otherSearches, {
         keep: (hit) => matchesPostFilters(hit, state) && onlyPriced([hit], { drinks }).length > 0,
-        readPerVendor: narrowed ? 20 : 5,
+        readPerVendor: linesReadPerPlace(state),
         pages: state.q || narrowed ? undefined : 1,
       })
     : byKind
@@ -226,7 +226,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   // What the page offers instead of a dead end, for the search_results event.
   const offered = found > 0 ? '' : (suggestion ?? named[0]?.label ?? restaurants[0]?.name ?? near[0]?.name ?? '');
   // "Seguir" this search. A point is somebody's address: the barrio or city around it stands for it, and without one near there is nothing to store.
-  const around = state.q && state.lat && state.lng ? nearestZone({ lat: Number(state.lat), lng: Number(state.lng) }, zones, NEAR_ZONE_KM) : undefined;
+  const around = (state.q || byDiet) && state.lat && state.lng ? nearestZone({ lat: Number(state.lat), lng: Number(state.lng) }, zones, NEAR_ZONE_KM) : undefined;
   const followId = state.lat && !around ? null : searchSubject(state, around && zoneSlug(around));
   const followPlace = around ? `en ${zoneLabel(around)}` : `en ${place.label}`;
   // Why there is nothing: the words are nowhere here, or the filters left them out.
@@ -318,11 +318,11 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         <header className="mb-6 space-y-4">
           <h1 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">{title}</h1>
           <SearchBox size="lg" defaultValue={typed} autoFocus={!typed} deliverToAddress={false} hidden={searchBoxFields(state)} />
-          {state.q ? (
+          {state.q || byDiet ? (
             <p>
-              <Link href={`/mapa?${new URLSearchParams({ q: state.q })}`} className="inline-flex h-10 items-center gap-1.5 text-sm font-medium underline underline-offset-2">
+              <Link href={mapHref({ q: state.q, dieta: state.dieta })} className="inline-flex h-10 items-center gap-1.5 text-sm font-medium underline underline-offset-2">
                 <MapPinned className="size-4" aria-hidden="true" />
-                Ver {state.q} en el mapa
+                Ver {state.q ?? 'los lugares'} en el mapa
               </Link>
             </p>
           ) : null}

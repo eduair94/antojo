@@ -21,9 +21,10 @@ import { ownMenus } from '../own-menus';
 import { placePath } from '../places';
 import { loadVendor } from '../branch-reads';
 import { activeFilters, hasDishFilters, UNITS, type SearchState } from '../search';
-import { lineSearches, matchesPostFilters } from '../search-lines';
+import { lineSearches, linesReadPerPlace, matchesPostFilters } from '../search-lines';
 import { menuSpellings } from '../taxonomy';
-import { compareMenu, compareSellers, type MenuMemory, type MenuReading, type News, type SellerRow, type SellersMemory, type SellersReading } from './news';
+import { statesDiets } from '../taxonomy/diets';
+import { compareMenu, compareSellers, memoryOf, type MenuMemory, type MenuReading, type News, type SellerRow, type SellersMemory, type SellersReading } from './news';
 import { parseSubject, type Subject } from './subject';
 
 /**
@@ -99,7 +100,7 @@ async function resolveSearch({ id, query, state }: Extract<Subject, { kind: 'bus
   if (state.zona && !(await zoneBySlug(state.zona))) return null;
   const { label } = await placeFromParams({ zona: state.zona });
   const filters = activeFilters(state, undefined).map((filter) => filter.label.toLowerCase());
-  return { id, name: [`«${state.q}» en ${label}`, ...filters].join(', '), href: `/buscar?${query}` };
+  return { id, name: [state.q ? `«${state.q}» en ${label}` : `Platos en ${label}`, ...filters].join(', '), href: `/buscar?${query}` };
 }
 
 /* ---------- Readings ---------- */
@@ -181,7 +182,7 @@ const valueOf = <T>(result: Result<T>): T => {
 
 /** The app's lines of a search as /buscar lists them, and whether those are all. */
 async function searchHits(
-  state: SearchState & { q: string },
+  state: SearchState,
   spellings: readonly string[],
   location: Awaited<ReturnType<typeof placeFromParams>>['location'],
 ): Promise<{ hits: ProductHit[]; whole: boolean }> {
@@ -200,11 +201,17 @@ async function searchHits(
     sort: 'price_asc' as const,
   };
   const most = SEARCH_PAGE * SEARCH_PAGES;
-  const { searches, match } = lineSearches(state, spellings);
+  const { searches, match, cut } = lineSearches(state, spellings);
   if (searches.length > 1) {
     const [q, ...others] = searches;
-    const found = valueOf(await searchSpellings({ ...query, q, match, limit: most }, others));
-    return { hits: found.items, whole: found.stats !== undefined && found.total <= most };
+    const found = valueOf(
+      await searchSpellings(
+        { ...query, q, match, limit: most },
+        others,
+        state.dieta.length > 0 ? { keep: (hit) => matchesPostFilters(hit, state), readPerVendor: linesReadPerPlace(state) } : undefined,
+      ),
+    );
+    return { hits: found.items, whole: !cut && found.stats !== undefined && found.total <= most };
   }
   const hits: ProductHit[] = [];
   let total = 0;
@@ -220,9 +227,8 @@ async function searchHits(
 async function readSearch({ state }: Extract<Subject, { kind: 'busqueda' }>): Promise<SellersReading | null> {
   if (state.zona && !(await zoneOf(state.zona))) return null;
   const { location } = await catalogAsPage(() => placeFromParams({ zona: state.zona, radio: state.radio }));
-  const q = state.q!;
-  const spellings = menuSpellings(q);
-  const { hits, whole } = await searchHits({ ...state, q }, spellings, location);
+  const spellings = state.q ? menuSpellings(state.q) : [];
+  const { hits, whole } = await searchHits(state, spellings, location);
   const app = onlyPriced(hits, { drinks: true })
     .filter((hit) => matchesPostFilters(hit, state))
     // A price that is under the ceiling only while a promotion lasts is not a new result, unless discounts are what they look for.
@@ -235,18 +241,17 @@ async function readSearch({ state }: Extract<Subject, { kind: 'busqueda' }>): Pr
       href: `/local/${vendor.id}`,
       at: product.observedAt,
     }));
-  // Own menus answer only words and prices; the other filters describe delivery rows (app/buscar/page.tsx).
-  const appOnly = hasDishFilters(state) || state.entrega || state.directo || state.oferta || state.foto || state.unidades;
+  // Own menus answer only words, diets and prices; the other filters describe delivery rows (app/buscar/page.tsx).
+  const { searches, match } = lineSearches(state, spellings);
+  const appOnly = hasDishFilters({ ...state, dieta: [] }) || state.entrega || state.directo || state.oferta || state.foto || state.unidades;
   const own = appOnly
     ? []
     : await Promise.all(
-        [q, ...spellings].map((words) =>
-          searchPlaceProducts({ ...location, q: words, match: 'name', minPrice: state.min, maxPrice: state.max, sort: 'price_asc', limit: SEARCH_PAGE }),
-        ),
+        searches.map((words) => searchPlaceProducts({ ...location, q: words, match, minPrice: state.min, maxPrice: state.max, sort: 'price_asc', limit: SEARCH_PAGE })),
       );
   const carta = own
     .flatMap(({ items }) => items)
-    .filter((hit) => cartaIsDish(undefined, hit))
+    .filter((hit) => cartaIsDish(undefined, hit) && statesDiets(hit.product, state.dieta))
     .map(({ product, place }): SellerRow => ({
       place: `carta:${place!.id}`,
       name: place!.name,
@@ -277,7 +282,9 @@ export const catalogReader: FollowReader = {
       return menu && inMs(compareMenu(memory as MenuMemory | null, menu, today));
     }
     const sellers = await look(() => (subject.kind === 'plato' ? readDish(subject) : readSearch(subject)));
-    return sellers && inMs(compareSellers(memory as SellersMemory | null, sellers, today));
+    if (!sellers) return null;
+    const outcome = compareSellers(memoryOf(memory as SellersMemory | null, id, subject.id), sellers, today);
+    return inMs(subject.id === id ? outcome : { ...outcome, memory: { ...outcome.memory, of: subject.id } });
   },
   // Until the places' own menus are read, a dish looks dearer than it is, and the day after it would look like a drop.
   ready: async () => (await ownMenus()).size > 0,
