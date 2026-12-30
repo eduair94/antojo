@@ -121,7 +121,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         diets: state.dieta,
         minVendors: 1,
       },
-      400,
+      // By diet, the ones of a single place come first and have no page: a cut here left fewer to show.
+      byDiet ? Infinity : 400,
     )
       .filter(hasPage)
       .slice(0, state.q ? 8 : byDiet ? DIET_DISHES : DISHES),
