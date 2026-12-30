@@ -12,6 +12,12 @@ const sections = bySection([
 const names = (shown: ReturnType<typeof filterMenu>) => shown.map(([section, items]) => [section, items.map(({ name }) => name)]);
 
 describe('the diets of a menu', () => {
+  it('never counts gluten-free lines without those the menu warns about', () => {
+    const items = sections.flatMap(([, lines]) => lines);
+    expect(menuDiets(items).find(({ diet }) => diet === 'sin-tacc')).toEqual({ diet: 'sin-tacc', count: 1, warned: 1 });
+    expect(menuDiets(items).find(({ diet }) => diet === 'vegetariano')).not.toHaveProperty('warned');
+  });
+
   it('counts the lines that state each diet, and leaves out the diets none does', () => {
     const counts = Object.fromEntries(menuDiets(sections.flatMap(([, items]) => items)).map(({ diet, count }) => [diet, count]));
     expect(counts).toEqual({ vegetariano: 2, 'sin-tacc': 1 });

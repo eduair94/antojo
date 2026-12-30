@@ -16,6 +16,7 @@ import {
   type DietFilters,
   type DietSources,
 } from '@/lib/diet-places';
+import { placePath } from '@/lib/places';
 
 const POCITOS = { slug: 'pocitos', name: 'Pocitos', lat: -34.91, lng: -56.15 };
 
@@ -146,6 +147,17 @@ describe('dietPlaces', () => {
       { name: 'Wok vegano', price: 350 },
       { name: 'Tarta vegana', price: null },
     ]);
+  });
+
+  it('leads to the menu that has the options: a place on the app may write them only on its own', () => {
+    const google = place('g', { city: 'montevideo', vendorIds: ['1'] });
+    const found = lists({
+      lines: [line('1', 'Wok vegano', 400)],
+      own: [own(google, 'Wok vegano', 350), own(google, 'Pan sin gluten', 90)],
+      listed: [google],
+    });
+    expect(found.vegano[0].path).toBe('/local/1');
+    expect(found['sin-tacc'][0]).toMatchObject({ id: 'app:1', path: placePath(google) });
   });
 
   it('puts first the places about that food: by Google, by their name or by nearly their whole menu', () => {

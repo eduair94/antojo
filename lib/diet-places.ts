@@ -39,6 +39,7 @@ export interface DietExample {
 export interface DietPlace {
   /** 'app:<branch id>' or 'carta:<Google id>'. */
   id: string;
+  /** The page whose menu has these options: a place on the app may write them only on its own menu, which is on another page. */
   path: string;
   name: string;
   logo: string | null;
@@ -85,6 +86,9 @@ interface Line {
   /** Per diet it states, its lowest price among the lines that state it: the ordinary medialuna is not the price of the gluten-free one. */
   prices: Partial<Record<DietSlug, number | null>>;
   coeliac: CoeliacNote | null;
+  /** The menus it is on. */
+  app?: true;
+  own?: true;
 }
 
 interface Seller {
@@ -95,6 +99,8 @@ interface Seller {
   appLines: number;
   /** Lines of its whole menu. */
   menu: number;
+  /** The page with its own menu. */
+  ownPath?: string;
 }
 
 /** About 10 metres: enough for "a 300 m", and the list travels whole to the browser. */
@@ -127,6 +133,8 @@ export function dietPlaces({ lines, own, listed, dedicated, barrios, isFood }: D
       const [before, price] = [known.prices[diet] ?? null, line.prices[diet] ?? null];
       known.prices[diet] = before === null || price === null ? (before ?? price) : Math.min(before, price);
     }
+    if (line.app) known.app = true;
+    if (line.own) known.own = true;
     known.coeliac = [known.coeliac, line.coeliac].find((note) => note && note !== 'apto') ?? known.coeliac ?? line.coeliac;
   };
   const googleSeller = (place: Place): Seller => {
@@ -188,7 +196,7 @@ export function dietPlaces({ lines, own, listed, dedicated, barrios, isFood }: D
       sellers.set(id, seller);
     }
     seller.appLines++;
-    add(seller, lineOf(product, product.price));
+    add(seller, { ...lineOf(product, product.price), app: true });
   }
   for (const { product, place } of own) {
     if (!place || place.closed === 'permanent' || !isFood(product.name)) continue;
@@ -196,7 +204,8 @@ export function dietPlaces({ lines, own, listed, dedicated, barrios, isFood }: D
     seller.google.add(place.id);
     // The larger of its two menus is its menu: the same dishes are in both.
     seller.menu = Math.max(seller.menu, place.menuItems ?? 0);
-    add(seller, lineOf(product, product.currency === 'UYU' && product.price > 0 ? product.price : null));
+    seller.ownPath ??= placePath(place);
+    add(seller, { ...lineOf(product, product.currency === 'UYU' && product.price > 0 ? product.price : null), own: true });
   }
   const about = Object.fromEntries(DIET_SLUGS.map((diet) => [diet, new Set<Seller>()])) as Record<DietSlug, Set<Seller>>;
   for (const diet of DIET_SLUGS)
@@ -221,6 +230,7 @@ export function dietPlaces({ lines, own, listed, dedicated, barrios, isFood }: D
         return [
           {
             ...seller.base,
+            ...(seller.ownPath && stated.filter((line) => line.own).length > stated.filter((line) => line.app).length ? { path: seller.ownPath } : {}),
             ...(isAbout ? { dedicated: true as const } : {}),
             options: stated.length,
             ...(seller.appLines >= LINES_PER_PLACE ? { more: true as const } : {}),

@@ -60,6 +60,8 @@ export function CollapsibleRow({
   // null until measured: the button stays (folded rows are the common case) so nothing moves on load.
   const [hidden, setHidden] = useState<number | null>(null);
 
+  const showButton = open || hidden === null || hidden > 0;
+
   const measure = useCallback(() => {
     const list = listRef.current;
     if (!list) return;
@@ -97,9 +99,9 @@ export function CollapsibleRow({
     for (const element of [rowRef.current, buttonRef.current]) if (element) observer.observe(element);
     return () => observer.disconnect();
     // Pills that change below the fold (one added, one chosen) leave the row the same size, so the observer alone would miss them.
-  }, [measure, children]);
+    // Nor does the button when it appears: it takes room from the pills, and the observer only knows the one that was there.
+  }, [measure, children, showButton]);
 
-  const showButton = open || hidden === null || hidden > 0;
   // Pills have a 3px focus ring: the 0.25rem padding (p-1) keeps it inside the clipped box.
   const style: CSSProperties | undefined = open ? undefined : { maxHeight: `calc(${rows} * ${itemHeight} + ${(rows - 1) * 0.5 + 0.5}rem)` };
 

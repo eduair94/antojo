@@ -67,11 +67,18 @@ export interface MenuDiet {
   diet: DietSlug;
   /** Lines of the menu that state it. */
   count: number;
+  /** Of the gluten-free ones, those the menu says are not for people with coeliac disease or may have traces. */
+  warned?: number;
 }
 
-/** The diets a menu states, with how many of its lines do. */
-export function menuDiets(items: readonly Pick<MenuItem, 'diets'>[]): MenuDiet[] {
-  return DIET_SLUGS.map((diet) => ({ diet, count: items.filter((item) => item.diets?.includes(diet)).length })).filter(({ count: lines }) => lines > 0);
+/** The diets a menu states, with how many of its lines do and how many of those it warns about: the count never goes without the warning. */
+export function menuDiets(items: readonly Pick<MenuItem, 'diets' | 'coeliac'>[]): MenuDiet[] {
+  return DIET_SLUGS.flatMap((diet) => {
+    const stated = items.filter((item) => item.diets?.includes(diet));
+    if (stated.length === 0) return [];
+    const warned = diet === 'sin-tacc' ? stated.filter(({ coeliac }) => coeliac && coeliac !== 'apto').length : 0;
+    return [{ diet, count: stated.length, ...(warned ? { warned } : {}) }];
+  });
 }
 
 /** A menu with only the lines that state every one of some diets, and whose words hold the text; a section left empty goes. */

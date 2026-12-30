@@ -6,6 +6,10 @@ import { amount, count, price } from '@/lib/format';
 import type { MenuLine } from '@/lib/menu';
 import { menuKinds, menuNumbers, priceStanding, signatureDishes, type PriceStanding } from '@/lib/place-profile';
 import { dishOfProduct } from '@/lib/taxonomy';
+import { cn } from '@/lib/utils';
+
+/** Columns that a few cards fill to the end of the row; any other number goes in three. */
+const COLUMNS: Record<number, string> = { 1: '', 2: 'sm:grid-cols-2', 4: 'sm:grid-cols-2' };
 
 /** "16 platos cuestan menos, 2 más o menos lo mismo y 5 más": only the parts that have dishes, the verb in the first. */
 function standingText({ compared, below, same, above }: PriceStanding): string {
@@ -40,7 +44,7 @@ export function MenuProfile({ lines, name, menuHref }: { lines: MenuLine[]; name
       {numbers ? (
         <section aria-labelledby="resumen" className="mb-10">
           <SectionHeading id="resumen" title="La carta en resumen" lede={standing ? standingText(standing) : undefined} />
-          <dl className="grid max-w-3xl grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+          <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
             <Stat label="Productos" value={count(numbers.items)} link={toMenu} />
             <Stat label="Precio típico" value={price(numbers.median)} accent link={toMenu} />
             <Stat label="Más barato" value={price(numbers.min)} link={toMenu} />
@@ -63,7 +67,7 @@ export function MenuProfile({ lines, name, menuHref }: { lines: MenuLine[]; name
             title="Lo que casi no se encuentra en otro lado"
             lede="Platos y bebidas de esta carta que pocos lugares venden en Uruguay. Tocá uno para ver dónde más hay."
           />
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className={cn('grid gap-3', COLUMNS[signature.length] ?? 'sm:grid-cols-2 lg:grid-cols-3')}>
             {signature.map((dish) => (
               <li key={dish.href}>
                 <Link

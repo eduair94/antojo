@@ -1,6 +1,6 @@
-import { MapPin, Star, TriangleAlert } from 'lucide-react';
+import { MapPin, Star } from 'lucide-react';
 import Link from 'next/link';
-import { COELIAC_WARNINGS, DietIcon } from '@/components/dish/diet-tags';
+import { COELIAC_WARNINGS, CoeliacWarning, DietIcon } from '@/components/dish/diet-tags';
 import { EntryMark } from '@/components/tops/entry-mark';
 import { DIET_PAGES, dietParam } from '@/lib/diet-pages';
 import type { ListedDietPlace } from '@/lib/diet-places';
@@ -76,13 +76,7 @@ export function DietPlaceCard({ place, diet, withCity }: { place: ListedDietPlac
         ) : null}
         {others.length > 0 ? <p className="text-muted-foreground">También: {others.map((other) => DIETS[other].toLowerCase()).join(', ')}</p> : null}
         {apt ? <p>Su carta dice que {apt === options ? (options === 1 ? 'es apta' : 'son aptas') : apt === 1 ? '1 es apta' : `${apt} son aptas`} para celíacos</p> : null}
-        {warned ? (
-          <p className="flex items-start gap-1.5 font-semibold text-ember">
-            <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            Su carta avisa que {warned === options ? 'no' : warned === 1 ? '1 no' : `${warned} no`}{' '}
-            {warned === 1 || (warned === options && options === 1) ? 'es apta' : 'son aptas'} para celíacos o puede haber trazas
-          </p>
-        ) : null}
+        {warned ? <CoeliacWarning warned={warned} options={options} /> : null}
       </footer>
     </article>
   );

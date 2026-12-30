@@ -5,6 +5,19 @@ import { DIETS, type DietSlug } from '@/lib/taxonomy/schema';
 /** What the menu warns, in its own terms. */
 export const COELIAC_WARNINGS = { 'no-apto': 'No apto celíacos', trazas: 'Puede tener trazas' } as const;
 
+/** Beside a count of gluten-free options: how many of them the menu itself says are not for people with coeliac disease. */
+export function CoeliacWarning({ warned, options }: { warned: number; options: number }) {
+  const all = warned === options;
+  return (
+    <span className="flex items-start gap-1.5 text-sm font-semibold text-ember">
+      <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      <span>
+        Su carta avisa que {all ? 'no' : `${warned} no`} {warned === 1 ? 'es apta' : 'son aptas'} para celíacos o puede haber trazas
+      </span>
+    </span>
+  );
+}
+
 export function DietIcon({ diet, className }: { diet: DietSlug; className?: string }) {
   const Icon = diet === 'sin-tacc' ? WheatOff : Leaf;
   return <Icon className={className} aria-hidden="true" />;
