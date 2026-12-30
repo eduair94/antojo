@@ -58,7 +58,7 @@ export default function TopsPage() {
         ))}
       </ul>
 
-      <TopMethod />
+      <TopMethod wide />
     </>
   );
 }

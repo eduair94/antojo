@@ -4,6 +4,7 @@ import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { ChipList } from '@/components/layout/chip-list';
 import { JsonLd } from '@/components/layout/json-ld';
 import { PageHeader, SectionHeading } from '@/components/layout/page-header';
+import { CoeliacAdvice } from '@/components/diet/coeliac-advice';
 import { TopProgress } from '@/components/my-tops/top-progress';
 import { Dedication } from '@/components/tops/dedication';
 import { SourceList } from '@/components/tops/source-list';
@@ -11,18 +12,20 @@ import { TierBoard } from '@/components/tops/tier-board';
 import { TopCard } from '@/components/tops/top-card';
 import { TopMethod } from '@/components/tops/top-method';
 import { TopReachBar } from '@/components/tops/top-reach';
-import { ViewSwitch } from '@/components/tops/view-switch';
+import { PairSwitch, ViewSwitch } from '@/components/tops/view-switch';
 import { attempt } from '@/lib/data';
 import { getDish, getDrink } from '@/lib/dish';
 import { dishPath } from '@/lib/dish-path';
-import { shortDate } from '@/lib/format';
+import { count, shortDate } from '@/lib/format';
 import { keepLastGood } from '@/lib/keep-last-good';
 import { absolute } from '@/lib/site';
-import { allTops, topPath, topsUpdated, type Top } from '@/lib/tops';
-import { brandLines, foodLines } from '@/lib/tops/live';
+import { allTops, topBySlug, topPath, topsUpdated, type Top } from '@/lib/tops';
+import { dietOfFood } from '@/lib/tops/carta';
+import { brandLines, dishLines, foodLines } from '@/lib/tops/live';
 import { CARTA_TIERS, type BroadList, type TopList, type TopView as View } from '@/lib/tops/schema';
-import { broadText, cartaText, listText } from '@/lib/tops/text';
+import { broadText, cartaText, dishesText, listText } from '@/lib/tops/text';
 import { describe, fitTitle, pageMetadata } from '@/lib/seo';
+import { cn } from '@/lib/utils';
 import { triedEntryId, type NewTried } from '@/lib/tried';
 
 /** Cards that read the place's menu: the rest link to it. Every one is up to four requests to the catalog. */
@@ -35,7 +38,12 @@ const BRAND_WORD: Record<string, string> = { alfajor: 'alfajor', helado: 'helado
 function ranking(top: Top, view: View): { entries: TopList['entries']; broad: BroadList | null; title: string; counted: string } | null {
   const { list } = top;
   if (view === 'gente' && list.carta && top.carta)
-    return { entries: list.entries, broad: null, title: `${top.title} de Uruguay`, counted: cartaText(list.carta, top.carta.one, list.opinions) };
+    return {
+      entries: list.entries,
+      broad: null,
+      title: `${top.title} de Uruguay`,
+      counted: top.carta.ranks ? dishesText(list.carta, list.entries.length) : cartaText(list.carta, top.carta.one, list.opinions),
+    };
   if (view === 'gente') return { entries: list.entries, broad: null, title: `${top.title} de Uruguay según la gente`, counted: listText(list) };
   if (!list.broad) return null;
   return { entries: list.broad.entries, broad: list.broad, title: `${top.title} de Uruguay según todas las fuentes`, counted: broadText(list.broad, list.opinions) };
@@ -64,11 +72,19 @@ export async function TopView({ top, view }: { top: Top; view: View }) {
   if (!shown) return null;
   const { list } = top;
   const { entries } = shown;
+  const diet = dietOfFood(top.food);
+  const pair = top.carta?.pair ? topBySlug(top.carta.pair) : undefined;
+  const switches = list.broad !== undefined || pair !== undefined;
+  const ofDishes = top.carta?.ranks === 'platos';
   const dishes = [...(top.dish ? [top.dish] : []), ...(top.carta?.dishes ?? [])].flatMap((slug) => getDish(slug) ?? getDrink(slug) ?? []);
   // A brand has no page here: its products are found by searching for it.
   const brandQuery = (name: string) => (BRAND_WORD[top.food] ? `${BRAND_WORD[top.food]} ${name}` : name);
   const reads = await Promise.all(
-    entries.slice(0, WITH_MENU).map((entry) => attempt(() => (entry.kind === 'marca' ? brandLines(entry.name, brandQuery(entry.name)) : foodLines(entry, top)))),
+    entries
+      .slice(0, WITH_MENU)
+      .map((entry) =>
+        attempt(() => (entry.kind === 'marca' ? brandLines(entry.name, brandQuery(entry.name)) : entry.kind === 'plato' ? dishLines(entry, top) : foodLines(entry, top))),
+      ),
   );
   keepLastGood(...reads);
   const lines = reads.map((read) => (read.ok ? read.value : []));
@@ -76,7 +92,7 @@ export async function TopView({ top, view }: { top: Top; view: View }) {
     id: triedEntryId(top.slug, entry.slug),
     name: entry.name,
     ...(entry.href ? { href: entry.href } : {}),
-    detail: entry.kind === 'marca' ? 'Marca envasada' : entry.cities.slice(0, 2).join(', '),
+    detail: entry.kind === 'marca' ? 'Marca envasada' : entry.dish ? `En ${count(entry.dish.places)} lugares` : entry.cities.slice(0, 2).join(', '),
     ...(entry.logo ? { image: entry.logo } : {}),
   }));
 
@@ -108,15 +124,27 @@ export async function TopView({ top, view }: { top: Top; view: View }) {
         title={`${top.title} de Uruguay`}
         lede={list.carta ? `Comparamos ${shown.counted}.` : `${view === 'gente' ? 'Según la gente' : 'Según todas las fuentes'}: ${shown.counted}.`}
       >
-        {list.broad ? <ViewSwitch top={top} view={view} /> : null}
-        <p className="text-sm text-muted-foreground">
-          {list.carta ? 'Comparados' : 'Contadas'} el {shortDate(`${topsUpdated()}T12:00:00Z`)}. Tocá un local para ver qué dicen y qué pedir.
-        </p>
-        {/* The checklist is under the board, which on a phone is several screens long. */}
-        <a href="#probaste" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-primary underline underline-offset-4 hover:decoration-2">
-          <ListChecks className="size-4" aria-hidden="true" />
-          Marcá los que probaste y armá tu top
-        </a>
+        {/* From lg, what there is to choose on the left and the rest beside it. */}
+        <div className={cn('space-y-3', switches && 'lg:flex lg:items-start lg:justify-between lg:gap-8 lg:space-y-0')}>
+          {switches ? (
+            <div className="space-y-3 lg:flex-1">
+              {list.broad ? <ViewSwitch top={top} view={view} /> : null}
+              {pair ? <PairSwitch top={top} pair={pair} /> : null}
+              {diet === 'sin-tacc' ? <CoeliacAdvice /> : null}
+            </div>
+          ) : null}
+          <div className={cn('space-y-3', switches && 'lg:space-y-1 lg:text-right')}>
+            <p className="text-sm text-muted-foreground">
+              {list.carta ? 'Comparados' : 'Contadas'} el {shortDate(`${topsUpdated()}T12:00:00Z`)}.{' '}
+              {ofDishes ? 'Tocá un plato para ver dónde lo venden y a cuánto.' : 'Tocá un local para ver qué dicen y qué pedir.'}
+            </p>
+            {/* The checklist is under the board, which on a phone is several screens long. */}
+            <a href="#probaste" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-primary underline underline-offset-4 hover:decoration-2">
+              <ListChecks className="size-4" aria-hidden="true" />
+              Marcá los que probaste y armá tu top
+            </a>
+          </div>
+        </div>
       </PageHeader>
 
       <section aria-label="Tier list" className="mb-12">
@@ -126,7 +154,11 @@ export async function TopView({ top, view }: { top: Top; view: View }) {
       </section>
 
       <section aria-labelledby="detalle" className="mb-12">
-        <SectionHeading id="detalle" title="Puesto por puesto" lede="Qué dicen de cada uno, y lo que vende hoy con su precio." />
+        <SectionHeading
+          id="detalle"
+          title="Puesto por puesto"
+          lede={ofDishes ? 'En qué cartas está, y su precio de hoy en algunas.' : 'Qué dicen de cada uno, y lo que vende hoy con su precio.'}
+        />
         <ol className="grid gap-3">
           {entries.map((entry, index) => (
             <TopCard
@@ -135,6 +167,7 @@ export async function TopView({ top, view }: { top: Top; view: View }) {
               position={index + 1}
               lines={lines[index] ?? []}
               fromMenus={list.carta !== undefined}
+              byDiet={diet !== undefined}
               tried={checklist[index]}
               buyHref={entry.kind === 'marca' && lines[index]?.length > 0 ? `/buscar?q=${encodeURIComponent(brandQuery(entry.name))}` : null}
             />
@@ -153,14 +186,16 @@ export async function TopView({ top, view }: { top: Top; view: View }) {
         </section>
       ) : null}
 
-      <TopMethod view={list.carta ? 'carta' : view} brands={entries.some(({ kind }) => kind === 'marca')} />
+      <div className={cn(list.links.length > 0 && 'lg:grid lg:grid-cols-2 lg:gap-x-12')}>
+        <TopMethod wide={list.links.length === 0} view={ofDishes ? 'platos' : diet ? 'dieta' : list.carta ? 'carta' : view} brands={entries.some(({ kind }) => kind === 'marca')} />
 
-      {list.links.length > 0 ? (
-        <section aria-labelledby="fuentes" className="mb-12">
-          <SectionHeading id="fuentes" title="De dónde salen" lede={`Las conversaciones, los videos y las notas con más opiniones, de las ${list.threads} fuentes que leímos.`} />
-          <SourceList links={list.links} />
-        </section>
-      ) : null}
+        {list.links.length > 0 ? (
+          <section aria-labelledby="fuentes" className="mb-12">
+            <SectionHeading id="fuentes" title="De dónde salen" lede={`Las conversaciones, los videos y las notas con más opiniones, de las ${list.threads} fuentes que leímos.`} />
+            <SourceList links={list.links} />
+          </section>
+        ) : null}
+      </div>
 
       <section aria-labelledby="otros" className={top.dedicated ? 'mb-12' : 'mb-4'}>
         <SectionHeading id="otros" title="Otros tops" />

@@ -255,12 +255,13 @@ function topCard(top: Top | undefined, view: 'gente' | 'fuentes'): Card | null {
   const entries = view === 'gente' ? top?.list.entries : top?.list.broad?.entries;
   if (!top || !entries?.length) return null;
   const { carta } = top.list;
+  const dishes = top.carta?.ranks === 'platos';
   return {
     lead: carta ? 'Comparando las cartas' : view === 'gente' ? 'Según la gente' : 'Según todas las fuentes',
     title: top.title,
     detail: 'de Uruguay',
     figure: carta
-      ? { value: count(carta.places), label: 'lugares comparados' }
+      ? { value: count(carta.places), label: dishes ? 'cartas leídas' : 'lugares comparados' }
       : view === 'gente'
         ? { value: count(top.list.opinions), label: 'opiniones contadas' }
         : { value: count(top.list.broad!.places), label: 'lugares comparados' },

@@ -4,6 +4,8 @@
  * Internet. Which menu lines are that food. Pure, tested in tests/tops-carta.test.ts;
  * the ranking is scripts/tops/carta.ts.
  */
+import { coeliacNote, dietsOf } from '../taxonomy/diets';
+import type { DietSlug } from '../taxonomy/schema';
 import { normalize } from '../text';
 
 export interface MenuText {
@@ -65,8 +67,29 @@ const RULES: Record<string, (line: Line) => boolean> = {
   },
 };
 
+/** Rankings by diet, of places and of dishes: their lines are the ones whose menu states it, never the ones worth asking about. */
+const DIET_FOODS: Record<string, DietSlug> = {
+  'sin-gluten': 'sin-tacc',
+  vegetariano: 'vegetariano',
+  vegano: 'vegano',
+  'platos-sin-gluten': 'sin-tacc',
+  'platos-vegetarianos': 'vegetariano',
+  'platos-veganos': 'vegano',
+};
+
+export const dietOfFood = (food: string): DietSlug | undefined => DIET_FOODS[food];
+
+/** A gluten-free line that warns people with coeliac disease ("puede contener trazas") recommends no place. */
+function isOfDiet(diet: DietSlug, line: MenuText): boolean {
+  if (!dietsOf(line).includes(diet)) return false;
+  const note = diet === 'sin-tacc' ? coeliacNote(line) : null;
+  return note === null || note === 'apto';
+}
+
 /** Whether a menu line is the food of a ranking made from menus. */
 export function isLineOf(food: string, { name, section, description }: MenuText): boolean {
+  const diet = dietOfFood(food);
+  if (diet) return isOfDiet(diet, { name, section, description });
   // "Pizzeta Doña Yuli": without its tilde she would be a doughnut.
   return (
     RULES[food]?.({ name: normalize(name.replace(/doña/gi, ' ')), section: normalize(section ?? ''), description: normalize((description ?? '').replace(/ \/ /g, ' o ')) }) ?? false

@@ -4,8 +4,8 @@ import { TriedButton } from '@/components/my-tops/tried-button';
 import { count, price, thumbnail } from '@/lib/format';
 import { ratingText } from '@/lib/places';
 import type { TopLine } from '@/lib/tops/menu';
-import { CARTA_TIERS, type TopEntry } from '@/lib/tops/schema';
-import { onMenuText, opinionsText, sourcesText } from '@/lib/tops/text';
+import { CARTA_TIERS, type TopDish, type TopEntry } from '@/lib/tops/schema';
+import { madeText, onMenuText, opinionsText, optionsText, sourcesText } from '@/lib/tops/text';
 import type { NewTried } from '@/lib/tried';
 import { EntryMark } from './entry-mark';
 import { SourceList } from './source-list';
@@ -19,6 +19,7 @@ export function TopCard({
   lines,
   buyHref,
   fromMenus = false,
+  byDiet = false,
   tried,
 }: {
   entry: TopEntry;
@@ -27,6 +28,8 @@ export function TopCard({
   buyHref: string | null;
   /** In a ranking made from the menus. */
   fromMenus?: boolean;
+  /** In a ranking of what menus state for a diet. */
+  byDiet?: boolean;
   /** The place as the checklist keeps it. */
   tried: NewTried;
 }) {
@@ -60,6 +63,8 @@ export function TopCard({
               </span>
             ) : entry.kind === 'marca' ? (
               'Marca envasada'
+            ) : entry.dish ? (
+              `En ${count(entry.dish.places)} lugares`
             ) : null}
             {rating ? (
               <span className="tabular inline-flex items-center gap-1">
@@ -76,7 +81,13 @@ export function TopCard({
       <div className="mt-3 space-y-3 sm:pl-10">
         {entry.why ? <p className="max-w-2xl">{entry.why}.</p> : null}
 
-        {fromMenus || entry.reviews ? <SourceScores entry={entry} fromMenus={fromMenus} /> : <Approval entry={entry} />}
+        {entry.dish ? (
+          <DishScores dish={entry.dish} reviews={entry.reviews} />
+        ) : fromMenus || entry.reviews ? (
+          <SourceScores entry={entry} fromMenus={fromMenus} byDiet={byDiet} />
+        ) : (
+          <Approval entry={entry} />
+        )}
 
         {entry.products.length > 0 ? (
           <p className="text-sm">
@@ -85,9 +96,9 @@ export function TopCard({
         ) : null}
 
         {lines.length > 0 ? (
-          <ul className="grid grid-cols-3 gap-2" aria-label={`En la carta de ${entry.name}`}>
+          <ul className="grid grid-cols-3 gap-2" aria-label={entry.dish ? `Dónde venden ${entry.name}` : `En la carta de ${entry.name}`}>
             {lines.map((line) => (
-              <li key={line.name} className="flex gap-x-3 gap-y-1.5 rounded-xl bg-muted/60 p-2 max-sm:flex-col sm:items-center">
+              <li key={line.place?.href ?? line.name} className="relative flex gap-x-3 gap-y-1.5 rounded-xl bg-muted/60 p-2 max-sm:flex-col sm:items-center">
                 {line.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -107,6 +118,14 @@ export function TopCard({
                 <span className="min-w-0">
                   <span className="line-clamp-2 text-sm leading-snug break-words">{line.name}</span>
                   <span className="tabular text-sm font-bold text-ember">{price(line.price)}</span>
+                  {line.place ? (
+                    <Link
+                      href={line.place.href}
+                      className="line-clamp-2 text-xs break-words text-muted-foreground underline underline-offset-2 after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
+                    >
+                      {line.place.name}
+                    </Link>
+                  ) : null}
                 </span>
               </li>
             ))}
@@ -117,7 +136,7 @@ export function TopCard({
           <TriedButton item={tried} />
           {href ? (
             <Link href={href} className="inline-flex min-h-10 items-center text-sm font-semibold text-primary underline underline-offset-4 hover:decoration-2">
-              {entry.href ? (lines.length > 0 ? 'Ver la carta y cómo pedir' : 'Ver el local') : 'Dónde comprarlo'}
+              {entry.dish ? 'Ver todos los lugares y precios' : entry.href ? (lines.length > 0 ? 'Ver la carta y cómo pedir' : 'Ver el local') : 'Dónde comprarlo'}
             </Link>
           ) : null}
           {entry.links.length > 0 ? (
@@ -145,8 +164,33 @@ function Approval({ entry }: { entry: TopEntry }) {
   );
 }
 
+/** A dish: where it is, in what variants, and how those places are scored. */
+function DishScores({ dish, reviews }: { dish: TopDish; reviews: TopEntry['reviews'] }) {
+  return (
+    <dl className="tabular grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
+      <dt className="font-semibold">En las cartas</dt>
+      <dd className="text-muted-foreground max-sm:mb-1">{madeText(dish)}.</dd>
+      {dish.versions.length > 1 ? (
+        <>
+          <dt className="font-semibold">Cuáles</dt>
+          <dd className="text-muted-foreground max-sm:mb-1">{dish.versions.map(({ name, places }) => `${name} (${count(places)})`).join(', ')}</dd>
+        </>
+      ) : null}
+      {reviews ? (
+        <>
+          <dt className="font-semibold">Google Maps</dt>
+          <dd className="inline-flex items-center gap-1 text-muted-foreground">
+            <Star className="size-3.5 fill-gilt text-gilt" aria-hidden="true" />
+            {ratingText(reviews.rating, null)} en {count(reviews.count)} reseñas de esos lugares
+          </dd>
+        </>
+      ) : null}
+    </dl>
+  );
+}
+
 /** What each source says of it, one per line. */
-function SourceScores({ entry, fromMenus }: { entry: TopEntry; fromMenus: boolean }) {
+function SourceScores({ entry, fromMenus, byDiet }: { entry: TopEntry; fromMenus: boolean; byDiet: boolean }) {
   const { reviews, menu } = entry;
   return (
     <dl className="tabular grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
@@ -164,7 +208,7 @@ function SourceScores({ entry, fromMenus }: { entry: TopEntry; fromMenus: boolea
       {fromMenus ? (
         <>
           <dt className="font-semibold">En su carta</dt>
-          <dd className="text-muted-foreground max-sm:mb-1">{menu ? onMenuText(menu) : 'No figura en la que leímos: lo recomienda la gente.'}</dd>
+          <dd className="text-muted-foreground max-sm:mb-1">{menu ? (byDiet ? optionsText(menu) : onMenuText(menu)) : 'No figura en la que leímos: lo recomienda la gente.'}</dd>
         </>
       ) : null}
       <dt className="font-semibold">Internet y prensa</dt>

@@ -2,7 +2,9 @@ import { deleteApp, initializeApp, type FirebaseApp } from 'firebase/app';
 import { collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs, getFirestore, serverTimestamp, setDoc, Timestamp, type Firestore } from 'firebase/firestore/lite';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FIREBASE_CONFIG } from '@/lib/firebase-config';
-import { MAX_ENTRIES, MAX_SHARED, slotId, toPublic, type OwnTop } from '@/lib/own-tops';
+import { MAX_FAVORITES } from '@/lib/favorites';
+import { MAX_ENTRIES, MAX_SHARED, slotId, STORED_TOPS, toPublic, type OwnTop } from '@/lib/own-tops';
+import { MAX_TRIED } from '@/lib/tried';
 
 /**
  * firestore.rules against the Firestore emulator. It runs with
@@ -67,7 +69,11 @@ describe.runIf(EMULATOR)('firestore.rules', () => {
 
   const shared = (db: Firestore, name = id) => doc(db, 'antojo_shared_tops', name);
 
-  it.each(['antojo_favorites', 'antojo_tried', 'antojo_own_tops'])('%s: only for its owner, a list and a date', async (list) => {
+  it.each([
+    ['antojo_favorites', MAX_FAVORITES],
+    ['antojo_tried', MAX_TRIED],
+    ['antojo_own_tops', STORED_TOPS],
+  ])('%s: only for its owner, a list of up to %i and a date', async (list, most) => {
     const body = { items: [{ id: 'x' }], updatedAt: serverTimestamp() };
     await setDoc(doc(ana, list, 'ana'), body);
     expect((await getDoc(doc(ana, list, 'ana'))).exists()).toBe(true);
@@ -79,7 +85,9 @@ describe.runIf(EMULATOR)('firestore.rules', () => {
     await refused(setDoc(doc(unproven, list, 'ana'), body));
     await refused(getDoc(doc(unproven, list, 'ana')));
     await refused(setDoc(doc(ana, list, 'ana'), { ...body, more: 1 }));
-    await refused(setDoc(doc(ana, list, 'ana'), { ...body, items: Array.from({ length: 1001 }, () => 0) }));
+    // The limit of the code and the one of the rules are the same number.
+    await setDoc(doc(ana, list, 'ana'), { ...body, items: Array.from({ length: most }, () => 0) });
+    await refused(setDoc(doc(ana, list, 'ana'), { ...body, items: Array.from({ length: most + 1 }, () => 0) }));
     await deleteDoc(doc(ana, list, 'ana'));
   });
 

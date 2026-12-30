@@ -1,4 +1,4 @@
-import { MapPinned, Utensils } from 'lucide-react';
+import { MapPinned, Trophy, Utensils } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -17,6 +17,8 @@ import { mapHref, parseMapState } from '@/lib/map';
 import { parseSearch, searchHref } from '@/lib/search';
 import { describe, fitTitle, pageMetadata } from '@/lib/seo';
 import { DIETS, type DietSlug } from '@/lib/taxonomy/schema';
+import { topOfDiet, topPath } from '@/lib/tops';
+import { CoeliacAdvice } from './coeliac-advice';
 import { DietExplorer } from './diet-explorer';
 
 export interface DietParams {
@@ -62,6 +64,7 @@ export async function DietPage({ diet, params }: { diet: DietSlug } & DietParams
   if (!found) notFound();
   keepLastGood(found.lists);
   const { city } = found;
+  const ranking = topOfDiet(diet);
   const page = DIET_PAGES[diet];
   const where = city ? cityName(city) : 'Uruguay';
   const title = city ? `${page.title} en ${where}` : page.title;
@@ -87,11 +90,7 @@ export async function DietPage({ diet, params }: { diet: DietSlug } & DietParams
             : `Lugares con ${page.options} en su carta.`
         }
       >
-        {diet === 'sin-tacc' ? (
-          <p className="max-w-2xl text-sm">
-            <strong className="font-semibold">Si tenés celiaquía, confirmá siempre con el local:</strong> mostramos lo que dice cada carta y no controlamos las cocinas.
-          </p>
-        ) : null}
+        {diet === 'sin-tacc' ? <CoeliacAdvice /> : null}
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" asChild>
             <Link href={searchHref(parseSearch({ dieta: diet, ...(city ? { zona: city } : {}) }))}>
@@ -110,6 +109,13 @@ export async function DietPage({ diet, params }: { diet: DietSlug } & DietParams
               <MapPinned aria-hidden="true" /> Ver en el mapa
             </Link>
           </Button>
+          {ranking ? (
+            <Button variant="outline" asChild>
+              <Link href={topPath(ranking)}>
+                <Trophy aria-hidden="true" /> Los mejores del país
+              </Link>
+            </Button>
+          ) : null}
           {DIET_PAGE_SLUGS.filter((other) => other !== diet).map((other) => (
             <Button key={other} variant="ghost" asChild>
               <Link href={dietPath(other)}>{DIETS[other]}</Link>

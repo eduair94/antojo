@@ -44,7 +44,7 @@ service cloud.firestore {
     // Antojo: "Lo probé" (lib/tried.ts, MAX_TRIED).
     match /antojo_tried/{uid} {
       allow read, delete: if mine(uid);
-      allow create, update: if mine(uid) && isList(1000);
+      allow create, update: if mine(uid) && isList(1500);
     }
     // Antojo: the tops people make, private (lib/own-tops.ts, STORED_TOPS).
     match /antojo_own_tops/{uid} {

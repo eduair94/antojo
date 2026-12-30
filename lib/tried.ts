@@ -11,8 +11,8 @@ export interface Tried extends SavedItem, TopPick {}
 export type TriedBook = SavedBook<Tried>;
 export type NewTried = Omit<Tried, 'savedAt'>;
 
-/** firestore.rules enforces the same number. Every place of every top is about 700. */
-export const MAX_TRIED = 1000;
+/** firestore.rules enforces the same number. Every entry of every top is about 1,100 (2026-12-30). */
+export const MAX_TRIED = 1500;
 
 /** A place or brand of a top, by the slugs of both. The same one in its two views (/todas-las-fuentes). */
 export const triedEntryId = (top: string, entry: string): string => `top:${top}:${entry}`;

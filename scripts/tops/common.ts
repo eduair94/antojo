@@ -90,6 +90,17 @@ export interface MenuLine {
   placeId: string | null;
   /** The delivery app marks it as one of the most ordered there. */
   popular: boolean;
+  /** Only in the foods by diet: its photo, for the ranking of dishes. */
+  image?: string | null;
+}
+
+/** Who sells the foods ranked from the menus (menu-lines.json, written by catalog.ts). */
+export interface MenuLines {
+  lines: Record<string, MenuLine[]>;
+  /** Per diet, the places that are about it: Google says so in their category. Their menu need not write it on every line. */
+  about: Record<string, string[]>;
+  /** Branches and places whose menu warns people with coeliac disease on some line (`warnsCoeliacs`). */
+  warned: string[];
 }
 
 /** An article that names the best places (press.json, collected by hand and by search). */

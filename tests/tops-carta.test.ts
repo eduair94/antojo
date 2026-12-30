@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isLineOf } from '../lib/tops/carta';
 import { cartaText, onMenuText } from '../lib/tops/text';
-import { menuScore, onMenu, rankCarta, sellers, talkScore, whereSold, type CartaCandidate } from '../scripts/tops/carta';
+import { menuScore, onMenu, placeAtDoor, rankCarta, sellers, talkScore, whereSold, type CartaCandidate } from '../scripts/tops/carta';
 import type { CatalogBranch, CatalogPlace, CatalogPlaces, MenuLine } from '../scripts/tops/common';
 import type { Entity } from '../scripts/tops/entities';
 import { MENU_FOODS } from '../scripts/tops/foods';
@@ -11,6 +11,24 @@ import { TOP_FOODS } from '../lib/tops/foods';
 const TODAY = '2026-12-24';
 const names = (food: string, ...lines: (string | { name: string; section?: string; description?: string })[]) =>
   lines.map((line) => (typeof line === 'string' ? { name: line } : line)).flatMap((line) => (isLineOf(food, line) ? [line.name] : []));
+
+describe('the place an app branch works in', () => {
+  const at = (name: string, lat = -34.891276, more = {}) => ({ id: name, name, lat, lng: -56.184527, vendorIds: [] as string[], closed: null, ...more });
+  const door = (branch: string, ...places: ReturnType<typeof at>[]) => placeAtDoor(at(branch), places)?.name ?? null;
+
+  it('is the one at the same door with a name that starts alike', () => {
+    expect(door('Yin Yang', at('Otro Café'), at('YinYang Café'))).toBe('YinYang Café');
+    expect(door('Amorcito Restaurante Vegetariano Y Vegano', at('Amorcito Sabores Vegetarianos'))).toBe('Amorcito Sabores Vegetarianos');
+  });
+
+  it('is nobody further away, closed, with a branch of its own, or alike only in what it is', () => {
+    expect(door('Yin Yang', at('YinYang Café', -34.8925))).toBeNull();
+    expect(door('Yin Yang', at('YinYang Café', undefined, { closed: 'permanent' }))).toBeNull();
+    expect(door('Yin Yang', at('YinYang Café', undefined, { vendorIds: ['9'] }))).toBeNull();
+    expect(door('La Cantina - Reducto', at('Cantina del Olivol'))).toBeNull();
+    expect(door('Pizzería Roma', at('Pizzería Napoli'))).toBeNull();
+  });
+});
 
 describe('the menu lines of a food', () => {
   it('are cinnamon rolls however they are written, and what a shop of rolls calls only by its flavour', () => {

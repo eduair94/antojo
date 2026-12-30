@@ -149,7 +149,7 @@ const HUBS = `## Páginas principales
 
 - ${link('Todos los platos', '/platos')}: agrupados por tipo de comida, con cuántos lugares los venden y la mediana del precio.
 - ${link('Bebidas', '/bebidas')}: gaseosas, jugos, café, cervezas, vinos y tragos, con su precio de mercado.
-- ${link('Tops de comida según la gente', '/tops')}: una tier list por comida (hamburguesas, pizzas, chivitos, empanadas y más) armada contando opiniones públicas de Internet, con la carta de cada lugar y las fuentes.
+- ${link('Tops de comida según la gente', '/tops')}: una tier list por comida (hamburguesas, pizzas, chivitos, empanadas y más) armada contando opiniones públicas de Internet, con la carta de cada lugar y las fuentes. También los mejores lugares y platos sin gluten, vegetarianos y veganos, según lo que dicen las cartas.
 - ${link('Videos de influencers', '/videos')}: los lugares que probaron influencers en TikTok, Instagram y YouTube, con lo que pidieron, lo que les pareció y el video; filtros por barrio o ciudad, tipo de lugar, influencer y opinión.
 - ${link('Dónde comer sin gluten', DIET_PAGES['sin-tacc'].path)}, ${link('vegetariano', DIET_PAGES.vegetariano.path)} y ${link('vegano', DIET_PAGES.vegano.path)}: los lugares cuya carta lo dice, con ejemplos y precios, y uno por ciudad (\`/sin-gluten/<ciudad>\`). Que diga "sin gluten" no significa apto para celíacos: si la carta lo avisa, la página lo muestra, y siempre hay que confirmarlo con el local.
 - ${link('Exóticos y poco comunes', '/exoticos')}: platos y bebidas que casi nadie vende en Uruguay, también los que no están en PedidosYa y salen de la carta propia de un local.

@@ -100,7 +100,7 @@ const OWN_PICTURE = /^\/(?:platos|ilustraciones)\/[\w-]{1,120}\.webp$/;
 const PICTURE_HOSTS = new Set(['pedidosya.dhmedia.io', 'menuapi.digitalshopuy.com']);
 
 function pagePath(value: unknown): string | undefined {
-  const path = typeof value === 'string' ? value.split('#')[0] : '';
+  const path = typeof value === 'string' ? value.split(/[?#]/)[0] : '';
   return PAGE.test(path) ? path : undefined;
 }
 

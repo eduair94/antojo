@@ -1,4 +1,5 @@
 import type { PlaceKind } from '../catalog';
+import { dietOfFood } from '../tops/carta';
 import type { CategorySlug, CuisineSlug, DietSlug, DrinkTypeSlug } from '../taxonomy/schema';
 
 /**
@@ -120,6 +121,9 @@ const TOP_IMAGES: Record<string, string> = {
   'cosas-con-frosting': illustration('cafe'),
 };
 
-export function topImage(top: { slug: string; dish?: string; categories: readonly CategorySlug[] }): string {
+export function topImage(top: { food: string; slug: string; dish?: string; categories: readonly CategorySlug[] }): string {
+  // A basket of bread would be the wrong picture for what has no gluten.
+  const diet = dietOfFood(top.food);
+  if (diet) return DIET_IMAGES[diet];
   return TOP_IMAGES[top.slug] ?? (top.dish ? dish(top.dish) : CATEGORY_IMAGES[top.categories[0]]);
 }

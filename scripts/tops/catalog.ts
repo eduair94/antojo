@@ -8,11 +8,14 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page, Place, PlaceProductHit, ProductHit, Vendor } from '../../lib/catalog';
+import { COELIAC_WARNINGS, dietSearches, warnsCoeliacs } from '../../lib/taxonomy/diets';
+import { DRINK_CATEGORIES, UNINDEXED_CATEGORIES, type CategorySlug, type Classification } from '../../lib/taxonomy/schema';
+import { productKey } from '../../lib/text';
 import { isLineOf } from '../../lib/tops/carta';
 import { mapLimit } from '../taxonomy/claude';
-import { env } from '../taxonomy/common';
-import { TOPS_CACHE, type CatalogPlaces, type MenuLine } from './common';
-import { MENU_FOODS } from './foods';
+import { NAMES_FILE, env, readJson } from '../taxonomy/common';
+import { TOPS_CACHE, type CatalogPlaces, type MenuLine, type MenuLines } from './common';
+import { DIET_PLACES, MENU_FOODS, type DietPlacesFood } from './foods';
 
 const PAGE = 100;
 const PARALLEL = 4;
@@ -45,6 +48,43 @@ async function menuLines(food: string, queries: readonly string[]): Promise<Menu
       if (isLineOf(food, product)) found.set(`${vendor.id}|${product.id}`, { name: product.name, vendorId: vendor.id, placeId: null, popular: product.mostOrdered === true });
     for (const { product, place } of own)
       if (place && isLineOf(food, product)) found.set(`${place.id}|${product.id}`, { name: product.name, vendorId: null, placeId: place.id, popular: false });
+  }
+  return [...found.values()];
+}
+
+const menuHits = (query: string) => {
+  const q = `${encodeURIComponent(query)}&match=full`;
+  return Promise.all([all<ProductHit>(`/v1/products?q=${q}`), all<PlaceProductHit>(`/v1/place-products?q=${q}`)]);
+};
+
+/** Every branch and place with a line that warns people with coeliac disease. */
+async function warnedMenus(): Promise<string[]> {
+  const warned = new Set<string>();
+  for (const query of COELIAC_WARNINGS) {
+    const [app, own] = await menuHits(query);
+    for (const { product, vendor } of app) if (warnsCoeliacs(product)) warned.add(vendor.id);
+    for (const { product, place } of own) if (place && warnsCoeliacs(product)) warned.add(place.id);
+  }
+  return [...warned].sort();
+}
+
+/** Every dish whose menu states a diet, in its name, its section or its description: no drinks, no groceries. */
+async function dietLines({ slug, diet }: DietPlacesFood, names: Record<string, Classification>): Promise<MenuLine[]> {
+  const isDish = (name: string) => {
+    const label = names[productKey(name)];
+    return Boolean(label?.dish) && !UNINDEXED_CATEGORIES.has(label.category as CategorySlug) && !DRINK_CATEGORIES.has(label.category as CategorySlug);
+  };
+  const found = new Map<string, MenuLine>();
+  // "Libre de gluten" is not one of the site's searches: here one more costs nobody a wait, and `isLineOf` reads every line.
+  for (const query of [...dietSearches([diet]), ...(diet === 'sin-tacc' ? ['gluten'] : [])]) {
+    // `full`: the `menu` match leaves out the lines that state it only in their description.
+    const [app, own] = await menuHits(query);
+    for (const { product, vendor } of app)
+      if (isDish(product.name) && isLineOf(slug, product))
+        found.set(`${vendor.id}|${product.id}`, { name: product.name, vendorId: vendor.id, placeId: null, popular: product.mostOrdered === true, image: product.image });
+    for (const { product, place } of own)
+      if (place && isDish(product.name) && isLineOf(slug, product))
+        found.set(`${place.id}|${product.id}`, { name: product.name, vendorId: null, placeId: place.id, popular: false, image: product.image });
   }
   return [...found.values()];
 }
@@ -93,7 +133,16 @@ async function readMenus() {
     lines[slug] = await menuLines(slug, menus);
     console.log(`${slug}: ${lines[slug].length} menu lines`);
   }
-  writeFileSync(join(TOPS_CACHE, 'menu-lines.json'), JSON.stringify(lines));
+  const names = readJson<Record<string, Classification>>(NAMES_FILE, {});
+  const about: MenuLines['about'] = {};
+  for (const food of DIET_PLACES) {
+    lines[food.slug] = await dietLines(food, names);
+    about[food.slug] = (await Promise.all(food.googleCategories.map((category) => all<Place>(`/v1/places?sort=name&category=${category}`)))).flat().map(({ id }) => id);
+    console.log(`${food.slug}: ${lines[food.slug].length} menu lines, ${about[food.slug].length} places about it`);
+  }
+  const warned = await warnedMenus();
+  console.log(`${warned.length} menus warn people with coeliac disease`);
+  writeFileSync(join(TOPS_CACHE, 'menu-lines.json'), JSON.stringify({ lines, about, warned } satisfies MenuLines));
 }
 
 async function main() {

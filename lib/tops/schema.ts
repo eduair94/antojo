@@ -51,8 +51,8 @@ export interface TopPoint {
 export interface TopEntry {
   slug: string;
   name: string;
-  /** A place to go to, or a packaged brand. */
-  kind: 'local' | 'marca';
+  /** A place to go to, a packaged brand, or a dish (in the rankings of dishes by diet). */
+  kind: 'local' | 'marca' | 'plato';
   tier: TopTier;
   /** 0-100. */
   index: number;
@@ -83,7 +83,26 @@ export interface TopEntry {
   /** All its open places on Google Maps together. Only in the rankings of every source and from the menus. */
   reviews?: { rating: number; count: number };
   /** How many different ones its menu has, and whether it is among its most ordered. Only in a ranking from the menus. */
-  menu?: { versions: number; popular: boolean };
+  menu?: {
+    versions: number;
+    popular: boolean;
+    /** The place is about that food: Google's category or its own name says so. Only in the rankings by diet. */
+    about?: true;
+    /** With `versions: 0`: the catalog has its menu, and no line of it states the diet. */
+    unmarked?: true;
+  };
+  /** Only a dish: who makes it. */
+  dish?: TopDish;
+}
+
+export interface TopDish {
+  /** Businesses whose menu states the diet on it, and how many have it among their most ordered. */
+  places: number;
+  popular: number;
+  /** Its variants, the ones most places have first. */
+  versions: { name: string; places: number }[];
+  /** Some of those places, the best scored on Google first: the menu to read today's price from. */
+  sellers: { name: string; href: string; vendorId: string | null; placeId: string | null }[];
 }
 
 /**

@@ -18,6 +18,10 @@ export interface TopFood {
     one: string;
     /** Pages of dishes and drinks about it. */
     dishes: readonly string[];
+    /** It ranks dishes, not places (scripts/tops/diets.ts). */
+    ranks?: 'platos';
+    /** Slug of its other ranking: the dishes of a ranking of places, and the places of one of dishes. */
+    pair?: string;
   };
   /** It closes with Eduardo's dedication (components/tops/dedication.tsx): the one the rankings share, or to whom, in his words. */
   dedicated?: true | string;
@@ -48,8 +52,54 @@ export const TOP_FOODS: readonly TopFood[] = [
   { food: 'tortas-fritas', slug: 'tortas-fritas', name: 'Tortas fritas', title: 'Las mejores tortas fritas', categories: ['panaderia'] },
   { food: 'pescado', slug: 'pescados-y-mariscos', name: 'Pescados y mariscos', title: 'Los mejores pescados y mariscos', categories: ['pescados-y-mariscos'] },
   { food: 'fugazzeta', slug: 'faina', name: 'Fainá y figazza', title: 'La mejor fainá y figazza', dish: 'faina', categories: ['pizzas'] },
-  { food: 'vegano', slug: 'comida-vegana', name: 'Comida vegana', title: 'La mejor comida vegana y vegetariana', categories: ['ensaladas-y-bowls', 'hamburguesas', 'milanesas'] },
-  { food: 'sin-gluten', slug: 'sin-gluten', name: 'Sin gluten', title: 'Los mejores lugares para comer sin gluten', categories: ['pizzas', 'hamburguesas', 'panaderia'] },
+  {
+    food: 'sin-gluten',
+    slug: 'sin-gluten',
+    name: 'Lugares sin gluten',
+    title: 'Los mejores lugares para comer sin gluten',
+    categories: ['pizzas'],
+    carta: { one: 'comida sin gluten', dishes: [], pair: 'platos-sin-gluten' },
+  },
+  {
+    food: 'platos-sin-gluten',
+    slug: 'platos-sin-gluten',
+    name: 'Platos sin gluten',
+    title: 'Los mejores platos sin gluten',
+    categories: ['panaderia'],
+    carta: { one: 'comida sin gluten', dishes: [], ranks: 'platos', pair: 'sin-gluten' },
+  },
+  {
+    food: 'vegetariano',
+    slug: 'comida-vegetariana',
+    name: 'Lugares vegetarianos',
+    title: 'Los mejores lugares para comer vegetariano',
+    categories: ['ensaladas-y-bowls'],
+    carta: { one: 'comida vegetariana', dishes: [], pair: 'platos-vegetarianos' },
+  },
+  {
+    food: 'platos-vegetarianos',
+    slug: 'platos-vegetarianos',
+    name: 'Platos vegetarianos',
+    title: 'Los mejores platos vegetarianos',
+    categories: ['hamburguesas'],
+    carta: { one: 'comida vegetariana', dishes: [], ranks: 'platos', pair: 'comida-vegetariana' },
+  },
+  {
+    food: 'vegano',
+    slug: 'comida-vegana',
+    name: 'Lugares veganos',
+    title: 'Los mejores lugares para comer vegano',
+    categories: ['ensaladas-y-bowls'],
+    carta: { one: 'comida vegana', dishes: [], pair: 'platos-veganos' },
+  },
+  {
+    food: 'platos-veganos',
+    slug: 'platos-veganos',
+    name: 'Platos veganos',
+    title: 'Los mejores platos veganos',
+    categories: ['hamburguesas'],
+    carta: { one: 'comida vegana', dishes: [], ranks: 'platos', pair: 'comida-vegana' },
+  },
   {
     food: 'rolls-de-canela',
     slug: 'rolls-de-canela',

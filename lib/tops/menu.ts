@@ -5,6 +5,8 @@ export interface TopLine {
   name: string;
   price: number;
   image: string | null;
+  /** In a ranking of dishes: who sells it. */
+  place?: { name: string; href: string };
 }
 
 interface Line extends TopLine {

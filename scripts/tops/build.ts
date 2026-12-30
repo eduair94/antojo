@@ -12,8 +12,11 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { placePath } from '../../lib/places';
 import { TOP_TIER_ORDER, type BroadList, type TopEntry, type TopLink, type TopList, type TopSource, type TopsData } from '../../lib/tops/schema';
+import { dishPath } from '../../lib/dish-path';
+import { photoId, type PhotoInsight } from '../../lib/photo-insight';
+import { hasPage, type DishEntry } from '../../lib/taxonomy/schema';
 import { slugify } from '../../lib/text';
-import { ROOT } from '../taxonomy/common';
+import { DISHES_FILE, PHOTOS_FILE, ROOT } from '../taxonomy/common';
 import {
   TOPS_CACHE,
   allVotes,
@@ -22,6 +25,7 @@ import {
   type CatalogPlace,
   type CatalogPlaces,
   type MenuLine,
+  type MenuLines,
   type RawVote,
   type ResolvedName,
   type Thread,
@@ -30,7 +34,8 @@ import {
 import { MIN_REVIEWS, pooled, rankBroad, type Candidate } from './broad';
 import { onMenu, rankCarta, sellers, whereSold, type Seller } from './carta';
 import { entities, withoutNamesakes, type Entity } from './entities';
-import { FOOD_SEARCHES, MENU_FOODS, type MenuFood } from './foods';
+import { DIET_SCALE, baseDishes, dietMenu, isAbout, isWarned, oneByChain, rankDishes } from './diets';
+import { DIET_PLACES, FOOD_SEARCHES, MENU_FOODS, type DietPlacesFood, type MenuFood } from './foods';
 import { points } from './points';
 import { products } from './products';
 import { onePerPerson, rank, tally, type Opinion, type Tally } from './rank';
@@ -145,10 +150,22 @@ function foodsAsked(argv: readonly string[]): string[] | null {
   const at = argv.indexOf('--foods');
   if (at < 0) return null;
   const foods = (argv[at + 1] ?? '').split(',').filter(Boolean);
-  const known = [...FOOD_SEARCHES, ...MENU_FOODS].map(({ slug }) => slug);
+  const known = [...FOOD_SEARCHES, ...MENU_FOODS, ...DIET_PLACES].map(({ slug }) => slug);
   const unknown = foods.filter((food) => !known.includes(food));
   if (foods.length === 0 || unknown.length > 0) throw new Error(`--foods: ${unknown.join(', ') || 'none given'}. Use ${known.join(', ')}`);
   return foods;
+}
+
+/** The most appetising real photo of some lines. */
+function photoPicker(): (lines: readonly MenuLine[]) => string | null {
+  const photos = json<Record<string, PhotoInsight>>(PHOTOS_FILE);
+  return (lines) => {
+    const seen = lines.flatMap(({ image }) => {
+      const insight = image ? photos[photoId(image) ?? ''] : undefined;
+      return image && insight?.kind === 'foto' && insight.matches ? [{ image, appeal: insight.appeal }] : [];
+    });
+    return seen.sort((a, b) => b.appeal - a.appeal || a.image.localeCompare(b.image))[0]?.image ?? null;
+  };
 }
 
 async function main() {
@@ -157,6 +174,8 @@ async function main() {
   const places = new Map(catalog.places.map((place) => [place.id, place]));
   const branches = new Map(catalog.vendors.map((branch) => [branch.id, branch]));
   const threads = allVotes();
+  const baseOf = baseDishes(json<DishEntry[]>(DISHES_FILE).filter(hasPage));
+  const bestPhoto = photoPicker();
 
   const everyone = new Map<string, Set<string>>();
   for (const { votes } of threads) {
@@ -299,13 +318,99 @@ async function main() {
     };
   };
 
+  const dietLists = ({ slug: food, dishes: dishFood, diet, readAs }: DietPlacesFood, { lines, about, warned }: MenuLines): TopList[] => {
+    const ids = new Set(about[food] ?? []);
+    const warnings = new Set(diet === 'sin-tacc' ? warned : []);
+    // A place about it is on the list whether or not its menu could be read: a line of its own, that no menu has, puts it there.
+    const listing = (about[food] ?? []).flatMap((id): MenuLine[] => (places.has(id) ? [{ name: '', vendorId: null, placeId: id, popular: false }] : []));
+    // So does each menu that warns, because its lines may not be of the diet: grouped with the rest, it takes its whole business out.
+    const marks = [...warnings].map((id): MenuLine => ({ name: '', vendorId: branches.has(id) ? id : null, placeId: places.has(id) ? id : null, popular: false }));
+    const all = sellers(catalog, open, [...(lines[food] ?? []), ...listing, ...marks]).flatMap((seller) => {
+      const listed = listedOf(seller.entity).filter(({ closed }) => !closed);
+      if (isWarned(seller, listed, warnings)) return [];
+      const at = new Set(listed.map(({ id }) => id));
+      const own = seller.lines.filter(({ placeId }) => !placeId || at.has(placeId));
+      if (own.length === 0) return [];
+      const selling = [...new Set(own.flatMap(({ vendorId }) => vendorId ?? []))].map((id) => branches.get(id)?.name ?? '');
+      const hasMenu = seller.entity.vendorIds.length > 0 || listed.some(({ vendorIds, menuItems }) => vendorIds.length > 0 || menuItems > 0);
+      return [{ entity: seller.entity, lines: own.filter(({ name }) => name), reviews: pooled(listed), about: isAbout(diet, seller, listed, selling, ids), hasMenu }];
+    });
+    const byId = new Map(all.map((seller) => [seller.entity.id, seller]));
+    const said = votes.filter((vote) => vote.food === readAs && byId.has(vote.entity.id));
+    const byEntity = Map.groupBy(said, (vote) => vote.entity.id);
+    const scored = (reviews: TopEntry['reviews'] | null) => (reviews && reviews.count >= MIN_REVIEWS ? reviews : null);
+    const candidates = all.flatMap(({ entity, lines: own, reviews, about: itIs, hasMenu }) => {
+      const menu = dietMenu(own, itIs, hasMenu);
+      return menu ? [{ entity: entity.id, reviews: scored(reviews), menu }] : [];
+    });
+    const opinions = onePerPerson(said.map(opinion));
+    const dates = opinions.map((item) => item.at).sort();
+    const reviews = all.reduce((sum, seller) => sum + (seller.reviews?.count ?? 0), 0);
+    const counted = { from: dates[0] ?? today, to: dates[dates.length - 1] ?? today, broad: null, carta: { places: all.length, reviews } };
+    const ranked = rankCarta(candidates, said.map(opinion), today, DIET_SCALE).slice(0, MAX_FROM_MENUS);
+    const entries = ranked.map((row) => toEntry(food, byId.get(row.entity)!.entity, byEntity.get(row.entity) ?? [], row, byId.get(row.entity)!.lines));
+
+    const dishes = rankDishes(oneByChain(all.map(({ entity, lines: own, reviews: score }) => ({ id: entity.id, name: entity.name, lines: own, reviews: score }))), baseOf).slice(
+      0,
+      MAX_FROM_MENUS,
+    );
+    const dishEntries = dishes.map(({ dish, index, tier, places: made, popular, reviews: score, versions, sellers: own }): TopEntry => ({
+      slug: dish.slug,
+      name: dish.name,
+      kind: 'plato',
+      tier,
+      index,
+      people: 0,
+      inFavour: 0,
+      against: 0,
+      favourite: 0,
+      sources: {},
+      products: [],
+      why: null,
+      links: [],
+      href: `${dishPath(dish)}?dieta=${diet}`,
+      placeIds: [],
+      vendorIds: [],
+      points: [],
+      cities: [],
+      logo: bestPhoto(own.flatMap((seller) => seller.lines)) ?? dish.photos[0] ?? null,
+      google: null,
+      ...(score ? { reviews: score } : {}),
+      dish: {
+        places: made,
+        popular,
+        versions: versions.slice(0, 4),
+        sellers: own.slice(0, 3).flatMap(({ id, lines: [line] }) => {
+          const { entity } = byId.get(id)!;
+          const place = places.get(line.placeId ?? '');
+          const href = line.vendorId ? `/local/${line.vendorId}` : place ? placePath(place) : null;
+          return href ? [{ name: entity.name, href, vendorId: line.vendorId, placeId: line.placeId }] : [];
+        }),
+      },
+    }));
+    return [
+      {
+        food,
+        people: new Set(opinions.map((item) => `${item.source}:${item.person}`)).size,
+        opinions: opinions.length,
+        threads: new Set(said.map((vote) => vote.thread.id)).size,
+        entries: uniqueSlugs(entries),
+        links: links(said, LINKS.list),
+        ...counted,
+      },
+      { food: dishFood, people: 0, opinions: 0, threads: 0, entries: dishEntries, links: [], ...counted },
+    ];
+  };
+
   const onlyMenus = process.argv.includes('--only-menus');
   const onlyFoods = foodsAsked(process.argv);
   const partial = onlyMenus || onlyFoods !== null;
   const before = partial ? json<TopsData>(OUT) : null;
-  const lists: TopList[] = (before?.lists ?? []).filter(({ food, carta }) => (onlyFoods ? !onlyFoods.includes(food) : !carta));
+  const byDiet = new Map(DIET_PLACES.map(({ slug, dishes }) => [slug, dishes]));
+  const redone = new Set(onlyFoods?.flatMap((food) => [food, byDiet.get(food) ?? food]));
+  const lists: TopList[] = (before?.lists ?? []).filter(({ food, carta }) => (onlyFoods ? !redone.has(food) : !carta));
   const left = new Map<string, { name: string; why: 'closed' | 'unknown'; people: number; foods: string[] }>();
-  for (const { slug: food } of onlyMenus ? [] : FOOD_SEARCHES.filter(({ slug }) => onlyFoods?.includes(slug) ?? true)) {
+  for (const { slug: food } of onlyMenus ? [] : FOOD_SEARCHES.filter(({ slug }) => !byDiet.has(slug) && (onlyFoods?.includes(slug) ?? true))) {
     const named = votes.filter((vote) => vote.food === food && (vote.entity.kind === 'local' || BRAND_FOODS.has(food)) && !NOT_RANKED[food]?.[vote.entity.name]);
     const about = named.filter((vote) => state(vote.entity) === 'open');
     for (const { entity: id, people } of rank(tally(named.filter((vote) => state(vote.entity) !== 'open').map(opinion), today))) {
@@ -339,15 +444,27 @@ async function main() {
   }
 
   const fromMenus = MENU_FOODS.filter(({ slug }) => onlyFoods?.includes(slug) ?? true);
-  const menuLines = fromMenus.length === 0 ? {} : json<Record<string, MenuLine[]>>(join(TOPS_CACHE, 'menu-lines.json'));
+  const diets = DIET_PLACES.filter(({ slug }) => onlyFoods?.includes(slug) ?? true);
+  const menus: MenuLines = fromMenus.length + diets.length === 0 ? { lines: {}, about: {}, warned: [] } : json<MenuLines>(join(TOPS_CACHE, 'menu-lines.json'));
+  // One written before it said which menus warn: without that no gluten-free ranking is safe.
+  if (!menus.lines || !menus.warned) throw new Error('menu-lines.json is from an earlier version: run tops:catalog first');
   for (const food of fromMenus) {
-    const list = menuList(food, menuLines[food.slug] ?? []);
+    const list = menuList(food, menus.lines[food.slug] ?? []);
     if (list.entries.length < MIN_ENTRIES) {
       console.log(`${food.slug}: ${list.entries.length} places sell it, left out`);
       continue;
     }
     lists.push(list);
     console.log(`\n${food.slug}, from the menus (${list.carta!.places} businesses, ${list.opinions} opinions)\n  ${tiersText(list.entries)}`);
+  }
+
+  for (const list of diets.flatMap((food) => dietLists(food, menus))) {
+    if (list.entries.length < MIN_ENTRIES) {
+      console.log(`${list.food}: ${list.entries.length} entries, left out`);
+      continue;
+    }
+    lists.push(list);
+    console.log(`\n${list.food}, from the menus (${list.carta!.places} businesses, ${list.opinions} opinions)\n  ${tiersText(list.entries)}`);
   }
 
   if (!process.argv.includes('--no-why')) await describe([...wanted.values()]);

@@ -1,7 +1,8 @@
 import 'server-only';
 import { CatalogError, place, searchProducts, vendorMenu } from '../catalog';
-import { classify } from '../taxonomy';
-import { isLineOf, type MenuText } from './carta';
+import { warnsCoeliacs } from '../taxonomy/diets';
+import { classify, dishOfProduct, isDishProduct } from '../taxonomy';
+import { dietOfFood, isLineOf, type MenuText } from './carta';
 import type { TopFood } from './foods';
 import { isOfBrand, pickLines, type TopLine } from './menu';
 import type { TopEntry } from './schema';
@@ -38,6 +39,9 @@ const ownLines = (id: string) =>
     );
   });
 
+/** In a gluten-free ranking, a menu that warns people with coeliac disease: it may have started to after the ranking was made. */
+const isUnsafe = (food: string, menu: readonly MenuText[]): boolean => dietOfFood(food) === 'sin-tacc' && menu.some(warnsCoeliacs);
+
 /** A packaged brand's products, wherever a branch sells them: one per branch, the most relevant first. */
 export async function brandLines(name: string, query: string): Promise<TopLine[]> {
   const { items } = await searchProducts({ q: query, perVendor: 1, limit: 20 });
@@ -47,9 +51,28 @@ export async function brandLines(name: string, query: string): Promise<TopLine[]
 
 /** Whether a menu line is the food of a ranking: by its category or, in one made from the menus, by its own rule. */
 export function isSold({ food, categories, carta }: Pick<TopFood, 'food' | 'categories' | 'carta'>, line: MenuText): boolean {
-  if (carta) return isLineOf(food, line);
+  if (carta) return isLineOf(food, line) && (!dietOfFood(food) || isDishProduct(line.name));
   const label = classify(line.name);
   return label?.dish != null && categories.includes(label.category);
+}
+
+/** A dish of a ranking of dishes, at the places it names: its cheapest line in each whose menu states the diet. Fails when no menu could be read. */
+export async function dishLines(entry: Pick<TopEntry, 'slug' | 'dish'>, top: Pick<TopFood, 'food' | 'categories' | 'carta'>): Promise<TopLine[]> {
+  const reads = await Promise.allSettled(
+    (entry.dish?.sellers ?? []).map(async ({ name, href, vendorId, placeId }): Promise<TopLine[]> => {
+      const menu = vendorId ? await appLines(vendorId) : placeId ? await ownLines(placeId) : [];
+      if (isUnsafe(top.food, menu)) return [];
+      const sold = menu.filter((line) => {
+        const dish = dishOfProduct(line.name);
+        return (dish?.slug === entry.slug || dish?.family === entry.slug) && isSold(top, line);
+      });
+      const [cheapest] = sold.sort((a, b) => a.price - b.price);
+      return cheapest ? [{ name: cheapest.name, price: cheapest.price, image: cheapest.image, place: { name, href } }] : [];
+    }),
+  );
+  const failed = reads.find((read) => read.status === 'rejected');
+  if (failed && !reads.some((read) => read.status === 'fulfilled')) throw failed.reason;
+  return reads.flatMap((read) => (read.status === 'fulfilled' ? read.value : []));
 }
 
 /**
@@ -61,7 +84,10 @@ export async function foodLines(entry: Pick<TopEntry, 'vendorIds' | 'placeIds' |
   let failure: unknown;
   for (const menu of menus) {
     try {
-      const sold = (await menu()).filter((line) => isSold(top, line));
+      const read = await menu();
+      // The same kitchen, or the same owner's: the other menus of the place do not count either.
+      if (isUnsafe(top.food, read)) return [];
+      const sold = read.filter((line) => isSold(top, line));
       if (sold.length > 0)
         return pickLines(
           sold,

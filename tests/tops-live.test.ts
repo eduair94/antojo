@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CatalogError, place, vendorMenu } from '../lib/catalog';
+import { TOP_FOODS } from '../lib/tops/foods';
 import { foodLines } from '../lib/tops/live';
 
 vi.mock('../lib/catalog', async (original) => ({ ...(await original<typeof import('../lib/catalog')>()), place: vi.fn(), vendorMenu: vi.fn() }));
@@ -20,6 +21,15 @@ describe('the menu lines of a ranked place', () => {
     vi.mocked(vendorMenu).mockRejectedValue(new CatalogError(530, 'tunnel down'));
     vi.mocked(place).mockResolvedValue({ menu: null } as never);
     await expect(read()).rejects.toThrow('tunnel down');
+  });
+
+  it('are none in a gluten-free ranking when one of its menus warns people with coeliac disease', async () => {
+    const gluten = TOP_FOODS.find(({ food }) => food === 'sin-gluten')!;
+    const line = (name: string, description?: string) => ({ items: [{ name, description, price: 500, image: null, mostOrdered: false }] }) as never;
+    vi.mocked(vendorMenu).mockResolvedValueOnce(line('Alfajor', 'Sin gluten, puede contener contaminación cruzada')).mockResolvedValueOnce(line('Pizza sin gluten'));
+    expect(await foodLines(entry, gluten)).toEqual([]);
+    vi.mocked(vendorMenu).mockReset().mockResolvedValueOnce(line('Coca Cola')).mockResolvedValueOnce(line('Pizza sin gluten'));
+    expect((await foodLines(entry, gluten)).map(({ name }) => name)).toEqual(['Pizza sin gluten']);
   });
 
   it('are none when the menus are gone or do not have it', async () => {

@@ -1,16 +1,46 @@
 import type { ReactNode } from 'react';
 import { SectionHeading } from '@/components/layout/page-header';
 import type { TopView } from '@/lib/tops/schema';
+import { cn } from '@/lib/utils';
 
 const Rules = ({ children }: { children: ReactNode }) => <ul className="list-disc space-y-1.5 pl-5">{children}</ul>;
 
-/** How the rankings are made, for readers. The rules live in scripts/tops/rank.ts, broad.ts and carta.ts: change both. */
-export function TopMethod({ brands = false, view = 'gente' }: { brands?: boolean; view?: TopView | 'carta' }) {
+/** How the rankings are made, for readers. `wide`: nothing beside it, so from lg it takes two columns. The rules live in scripts/tops/rank.ts, broad.ts, carta.ts and diets.ts: change both. */
+export function TopMethod({ brands = false, view = 'gente', wide = false }: { brands?: boolean; view?: TopView | 'carta' | 'dieta' | 'platos'; wide?: boolean }) {
   return (
     <section aria-labelledby="metodo" className="mb-12">
       <SectionHeading id="metodo" title="Cómo lo hacemos" />
-      <div className="max-w-2xl space-y-3 text-muted-foreground">
-        {view === 'carta' ? (
+      <div className={cn('space-y-3 text-muted-foreground', wide ? 'max-w-2xl lg:max-w-none lg:columns-2 lg:gap-12' : 'max-w-2xl')}>
+        {view === 'dieta' ? (
+          <>
+            <p>
+              Partimos de las cartas: buscamos qué lugares escriben que un plato es apto para esta dieta, en PedidosYa o en su propia carta, y los comparamos. Nunca lo deducimos de
+              los ingredientes.
+            </p>
+            <Rules>
+              <li>Dos quintos son las opciones que hay para elegir, y suma que PedidosYa marque una entre lo más pedido. Hacen falta tres para aparecer.</li>
+              <li>Un lugar especializado cuenta como una carta larga: lo dice su nombre o Google Maps lo pone en esa categoría. Algo menos si no pudimos leer su carta.</li>
+              <li>Otros dos quintos son el puntaje de Google Maps. Es del lugar entero, y hacen falta cien reseñas para que cuente.</li>
+              <li>El resto es lo que la gente recomienda en Reddit, YouTube y la prensa. De esto se habla poco, por eso no alcanza para un top de opiniones.</li>
+              <li>En sin gluten no figura un lugar cuya carta avisa de trazas o de platos no aptos para celíacos. Los cerrados tampoco.</li>
+            </Rules>
+            <p>Nadie paga por aparecer ni por subir. No los probamos nosotros: sirve para saber por dónde empezar.</p>
+          </>
+        ) : view === 'platos' ? (
+          <>
+            <p>
+              Contamos en cuántas cartas del país está cada plato con la dieta escrita, en PedidosYa o en la carta propia del lugar. Juntamos las variantes: una hamburguesa de
+              lentejas y una de garbanzos suman a «Hamburguesa».
+            </p>
+            <Rules>
+              <li>Más de la mitad es en cuántos lugares lo vas a encontrar. Hacen falta tres para aparecer.</li>
+              <li>Casi un tercio es el puntaje de Google Maps de esos lugares. Es del lugar entero, no del plato.</li>
+              <li>El resto lo suma el plato que PedidosYa marca entre lo más pedido de algún local.</li>
+              <li>Solo cuenta lo que la carta dice, nunca lo que deducimos de los ingredientes. En sin gluten no cuentan los lugares cuya carta avisa de trazas.</li>
+            </Rules>
+            <p>Nadie paga por aparecer ni por subir. No los probamos nosotros: sirve para saber qué buscar y dónde.</p>
+          </>
+        ) : view === 'carta' ? (
           <>
             <p>
               De esto casi nadie discute en Internet, así que no alcanza para un top de opiniones. Partimos de las cartas: buscamos quién lo vende, en PedidosYa o en la carta

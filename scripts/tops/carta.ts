@@ -5,11 +5,12 @@
  * are written for readers in components/tops/top-method.tsx: change both.
  */
 import { TOP_TIER_ORDER, type TopEntry, type TopTier } from '../../lib/tops/schema';
+import { distanceMeters } from '../../lib/contact-match';
 import { productKey, slugify } from '../../lib/text';
 import { googleScore, type Reviews } from './broad';
 import type { CatalogBranch, CatalogPlace, CatalogPlaces, MenuLine } from './common';
 import type { Entity } from './entities';
-import { isBranchName, isGenericName } from './names';
+import { isBranchName, isGenericName, ownWords } from './names';
 import { MIN_APPROVAL, MIN_PEOPLE, SHARE_FOR, tally, type Opinion, type Tally } from './rank';
 import { shortName } from './specialists';
 
@@ -20,6 +21,42 @@ export interface Seller {
 
 /** The app writes some branches without the first space: "Donut City- Las Piedras". */
 const businessName = (name: string) => shortName(name.replace(/(\S)- /g, '$1 - '));
+/** One business writes "Vegan & Vegetarian" on a branch and "Vegan y Vegetarian" on another. */
+const sameName = (name: string) => slugify(name.replace(/&/g, ' y '));
+
+const SAME_DOOR_METRES = 40;
+/** Shorter than this, two names that start alike prove nothing. */
+const MIN_ALIKE = 6;
+/** What a business is, not its name: "La Cantina" is not the "Cantina del Olivol" next door. */
+const KINDS = new Set(['cantina', 'marisqueria']);
+
+/**
+ * The place on Google Maps an app branch works in when the catalog does not
+ * link them: the same door, and a name that starts alike ("Yin Yang" and
+ * "YinYang Café"). Only a branch without a place of its own is looked up.
+ */
+export function placeAtDoor<P extends Pick<CatalogPlace, 'name' | 'lat' | 'lng' | 'vendorIds' | 'closed'>>(
+  { name, lat, lng }: Pick<CatalogBranch, 'name' | 'lat' | 'lng'>,
+  places: readonly P[],
+): P | null {
+  if (lat == null || lng == null) return null;
+  const key = (text: string) => slugify(text).replace(/-/g, '');
+  const alike = (other: string) => {
+    const [short, long] = [key(name), key(other)].sort((a, b) => a.length - b.length);
+    const [first, second] = [ownWords(name)[0], ownWords(other)[0]];
+    return (
+      (short.length >= MIN_ALIKE && !isGenericName(name) && !isGenericName(other) && long.startsWith(short)) ||
+      (first === second && first.length >= MIN_ALIKE && !isGenericName(first) && !KINDS.has(first))
+    );
+  };
+  const near = places.flatMap((place) => {
+    // A thousandth of a degree is about 100 m: most places are left out without a distance.
+    if (place.vendorIds.length > 0 || place.closed || place.lat == null || place.lng == null || Math.abs(place.lat - lat) > 0.001 || Math.abs(place.lng - lng) > 0.001) return [];
+    const metres = distanceMeters({ lat, lng }, { lat: place.lat, lng: place.lng });
+    return metres <= SAME_DOOR_METRES && alike(place.name) ? [{ place, metres }] : [];
+  });
+  return near.sort((a, b) => a.metres - b.metres)[0]?.place ?? null;
+}
 
 /**
  * The businesses whose menu has the food. The ones people name (`named`) keep
@@ -29,7 +66,7 @@ const businessName = (name: string) => shortName(name.replace(/(\S)- /g, '$1 - '
 export function sellers(catalog: CatalogPlaces, named: readonly Entity[], lines: readonly MenuLine[]): Seller[] {
   const places = new Map(catalog.places.map((place) => [place.id, place]));
   const branches = new Map(catalog.vendors.map((branch) => [branch.id, branch]));
-  const placeOf = new Map(catalog.places.flatMap((place) => place.vendorIds.map((id) => [id, place] as const)));
+  const placeOf = new Map<string, CatalogPlace | null>(catalog.places.flatMap((place) => place.vendorIds.map((id) => [id, place] as const)));
   const owner = new Map<string, Entity>();
   for (const entity of named) for (const id of [...entity.placeIds, ...entity.vendorIds]) owner.set(id, entity);
   const cities = new Map(
@@ -50,8 +87,9 @@ export function sellers(catalog: CatalogPlaces, named: readonly Entity[], lines:
 
   const rest: { name: string; line: MenuLine; placeId: string | undefined }[] = [];
   for (const line of lines) {
-    const place = line.placeId ? places.get(line.placeId) : placeOf.get(line.vendorId ?? '');
     const branch = line.vendorId ? branches.get(line.vendorId) : undefined;
+    if (branch && !placeOf.has(branch.id)) placeOf.set(branch.id, placeAtDoor(branch, catalog.places));
+    const place = (line.placeId ? places.get(line.placeId) : placeOf.get(line.vendorId ?? '')) ?? undefined;
     if ((!place && !branch) || place?.closed === 'permanent') continue;
     // The app writes a chain's branches the same way; Google, each one as its owner did.
     const written = branch?.name || place!.name;
@@ -70,7 +108,7 @@ export function sellers(catalog: CatalogPlaces, named: readonly Entity[], lines:
   const chains: Entity[] = [];
   for (const { name, line, placeId } of rest.sort((a, b) => a.name.length - b.name.length)) {
     // "Panadería" alone is a different one each time.
-    const id = `carta:${isGenericName(name) ? (placeId ?? line.vendorId) : slugify(name)}`;
+    const id = `carta:${isGenericName(name) ? (placeId ?? line.vendorId) : sameName(name)}`;
     let entity = chains.find((chain) => chain.id === id || (placeId && chain.placeIds.includes(placeId)) || isBranchName(name, chain.name));
     if (!entity) chains.push((entity = { id, name, kind: 'local', placeIds: [], vendorIds: [] }));
     if (placeId) entity.placeIds.push(placeId);
@@ -131,16 +169,27 @@ export interface CartaRanked extends CartaCandidate {
 /** Without a score on Google, what an average place nobody reviewed gets. */
 const UNKNOWN: Reviews = { rating: 4.35, count: 0 };
 
-export function rankCarta(candidates: readonly CartaCandidate[], opinions: readonly Opinion[], today: string): CartaRanked[] {
+/** How much each source weighs, and what a menu is worth: the rankings by diet have their own (diets.ts). */
+export interface CartaScale {
+  weights: typeof WEIGHTS;
+  menuScore: (menu: NonNullable<TopEntry['menu']>) => number;
+}
+
+export function rankCarta(
+  candidates: readonly CartaCandidate[],
+  opinions: readonly Opinion[],
+  today: string,
+  { weights, menuScore: worth }: CartaScale = { weights: WEIGHTS, menuScore },
+): CartaRanked[] {
   const tallies = new Map(tally(opinions, today).map((row) => [row.entity, row]));
   return candidates
     .flatMap((candidate) => {
       const row = tallies.get(candidate.entity) ?? null;
       if (row && row.people >= MIN_PEOPLE && row.approval < MIN_APPROVAL) return [];
-      const [said, sold] = [row && row.support > 0 ? talkScore(row) : 0, candidate.menu ? menuScore(candidate.menu) : 0];
+      const [said, sold] = [row && row.support > 0 ? talkScore(row) : 0, candidate.menu ? worth(candidate.menu) : 0];
       // Neither reviewed, nor named, nor about it: nothing to say of the place.
       if (!candidate.reviews && said + sold === 0) return [];
-      const index = Math.round(100 * (WEIGHTS.google * googleScore(candidate.reviews ?? UNKNOWN) + WEIGHTS.talk * said + WEIGHTS.menu * sold));
+      const index = Math.round(100 * (weights.google * googleScore(candidate.reviews ?? UNKNOWN) + weights.talk * said + weights.menu * sold));
       return [{ ...candidate, index, tally: row }];
     })
     .sort((a, b) => b.index - a.index || (b.reviews?.count ?? 0) - (a.reviews?.count ?? 0) || a.entity.localeCompare(b.entity))

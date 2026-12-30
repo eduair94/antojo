@@ -82,6 +82,10 @@ describe('pictures', () => {
     const images = [CATEGORY_IMAGES, CUISINE_IMAGES, DIET_IMAGES, DRINK_IMAGES, KIND_IMAGES].flatMap((map) => Object.values(map));
     for (const image of [...images, ...TOP_FOODS.map(topImage)]) expect(existsSync(join('public', image)), image).toBe(true);
   });
+
+  it('never paints a ranking by diet with a food the diet leaves out', () => {
+    expect(TOP_FOODS.filter(({ slug }) => slug.endsWith('sin-gluten')).map(topImage)).toEqual([DIET_IMAGES['sin-tacc'], DIET_IMAGES['sin-tacc']]);
+  });
 });
 
 describe('the card of a shared top', () => {

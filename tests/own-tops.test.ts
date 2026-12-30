@@ -62,6 +62,8 @@ describe('text of a top', () => {
 
 describe('entries', () => {
   it('link only to pages of this site and show only pictures of known hosts', () => {
+    // A dish of a ranking by diet opens filtered; what is kept is its page.
+    expect(toPick({ name: 'Pizza', href: '/plato/pizza?dieta=sin-tacc' })).toEqual({ name: 'Pizza', href: '/plato/pizza' });
     expect(toPick({ name: 'X', href: '/local/12#carta', image: 'https://pedidosya.dhmedia.io/image/a.jpg' })).toEqual({
       name: 'X',
       href: '/local/12',

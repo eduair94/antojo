@@ -1,6 +1,8 @@
 import 'server-only';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import type { DietSlug } from '../taxonomy/schema';
+import { dietOfFood } from './carta';
 import { TOP_FOODS, type TopFood } from './foods';
 import type { TopEntry, TopList, TopsData, TopView } from './schema';
 
@@ -37,6 +39,9 @@ export function topOfDish(dish: { slug: string; category: string }): Top | undef
   );
 }
 
+/** The ranking of the places with something for a diet. */
+export const topOfDiet = (diet: DietSlug): Top | undefined => read().tops.find((top) => !top.carta?.ranks && dietOfFood(top.food) === diet);
+
 export interface Placing {
   top: Top;
   view: TopView;
@@ -47,14 +52,18 @@ export interface Placing {
 /** The rankings a place or a branch is in, the best placed first: by what people say or, when that has little of it, by every source. */
 export function placings({ placeId, vendorIds = [] }: { placeId?: string; vendorIds?: readonly string[] }): Placing[] {
   const isIt = (entry: TopEntry) => (placeId !== undefined && entry.placeIds.includes(placeId)) || vendorIds.some((id) => entry.vendorIds.includes(id));
-  return read()
-    .tops.flatMap((top) => {
-      const found = (['gente', 'fuentes'] as const).flatMap((view): Placing[] => {
-        const entries = view === 'gente' ? top.list.entries : (top.list.broad?.entries ?? []);
-        const index = entries.findIndex(isIt);
-        return index < 0 ? [] : [{ top, view, entry: entries[index], position: index + 1 }];
-      });
-      return found.find(({ entry }) => entry.tier !== 'C') ?? found[0] ?? [];
-    })
-    .sort((a, b) => a.position - b.position);
+  return (
+    read()
+      // A ranking of dishes places no business.
+      .tops.filter((top) => !top.carta?.ranks)
+      .flatMap((top) => {
+        const found = (['gente', 'fuentes'] as const).flatMap((view): Placing[] => {
+          const entries = view === 'gente' ? top.list.entries : (top.list.broad?.entries ?? []);
+          const index = entries.findIndex(isIt);
+          return index < 0 ? [] : [{ top, view, entry: entries[index], position: index + 1 }];
+        });
+        return found.find(({ entry }) => entry.tier !== 'C') ?? found[0] ?? [];
+      })
+      .sort((a, b) => a.position - b.position)
+  );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { coeliacNote, dietSearches, lineDiets, statedDiets, statesDiets } from '@/lib/taxonomy/diets';
+import { coeliacNote, dietSearches, warnsCoeliacs, lineDiets, statedDiets, statesDiets } from '@/lib/taxonomy/diets';
 
 describe('statedDiets', () => {
   it('reads diets the menu states in words', () => {
@@ -165,6 +165,29 @@ describe('a description that says no', () => {
     'warns when the name says "sin gluten": %s',
     (description) => expect(lineDiets({ name: 'Alfajor sin gluten', description }).coeliac).toBe('no-apto'),
   );
+});
+
+describe('warnsCoeliacs', () => {
+  it('reads the warnings about the kitchen, as menus write them', () => {
+    for (const line of [
+      { name: 'Toston sin gluten', description: 'Toston sin gluten (no apto para celiacos)' },
+      { name: 'Alfajor de maicena sin gluten', section: 'Sin gluten (no apto celíacos)' },
+      { name: 'Maicena', description: 'Alfajor de maicena, es elaborado sin gluten (puede contener contaminación cruzada)' },
+      { name: 'Brownie sin harina', description: 'Delicioso brownie libre de harina. nuestra planta manipula tacc.' },
+      { name: 'Chipá chato', description: 'Chipá, pan de queso de mandioca, sin harina de trigo. no apto para celíacos' },
+    ])
+      expect(warnsCoeliacs(line), line.name).toBe(true);
+  });
+
+  it('not one ordinary product that is not for them, nor a kitchen that is', () => {
+    for (const line of [
+      { name: 'Pinta cookies & cream', description: 'Pinta de 375 g de helado de cookies & cream. no apto para celiacos.' },
+      { name: 'Cookies avena y pasas', description: 'Masa de vainilla de avena con pasas de uva (contiene trigo).' },
+      { name: 'Pizza sin gluten', description: 'Apta para celíacos, sin contaminación cruzada' },
+      { name: 'Papas fritas' },
+    ])
+      expect(warnsCoeliacs(line), line.name).toBe(false);
+  });
 });
 
 describe('coeliacNote', () => {

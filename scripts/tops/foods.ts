@@ -1,3 +1,5 @@
+import type { DietSlug } from '../../lib/taxonomy/schema';
+
 /**
  * The foods with a ranking ("/tops/hamburguesa"): how people name them when
  * they ask "¿dónde está la mejor…?" and what the site shows for each.
@@ -171,4 +173,25 @@ export const MENU_FOODS: MenuFood[] = [
     product: /frosting|carrot|zanahoria|red velvet|cup ?cake|\bdon(a|ut)s?\b/i,
     readAs: SWEETS,
   },
+];
+
+/**
+ * Diets, ranked from what the menus state: the places (`slug`) and the dishes
+ * (`dishes`). People do discuss them, but too few for a ranking of opinions
+ * (2026-12-23: 22 opinions of vegan food, 16 of gluten free); theirs count
+ * too, read under `readAs` in FOOD_SEARCHES.
+ */
+export interface DietPlacesFood {
+  slug: string;
+  dishes: string;
+  diet: DietSlug;
+  /** What Google calls the places about it. Vegan food is vegetarian too. */
+  googleCategories: string[];
+  readAs: string;
+}
+
+export const DIET_PLACES: DietPlacesFood[] = [
+  { slug: 'sin-gluten', dishes: 'platos-sin-gluten', diet: 'sin-tacc', googleCategories: ['gluten'], readAs: 'sin-gluten' },
+  { slug: 'vegetariano', dishes: 'platos-vegetarianos', diet: 'vegetariano', googleCategories: ['vegetarian', 'vegan'], readAs: 'vegano' },
+  { slug: 'vegano', dishes: 'platos-veganos', diet: 'vegano', googleCategories: ['vegan'], readAs: 'vegano' },
 ];
