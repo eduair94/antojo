@@ -180,7 +180,7 @@ export function buildIndex(
     const verdict = verdicts[slug];
     const name = mode(group.labels.map((label) => label.dish!));
     // A dish is of a diet when half of its lines state it, and worth asking about when two thirds state it or may be of it: a guess needs more of them.
-    const lineDiets = group.products.map((product) => ({ stated: dietsOf(product), ask: asksOf(product, dietAsks) }));
+    const lineDiets = group.products.map((product) => ({ stated: dietsOf(product), ask: asksOf(product, dietAsks, name) }));
     const enough = (votes: number, share: number) => votes > 0 && votes / group.products.length >= share;
     const diets = DIET_SLUGS.filter((diet) => enough(lineDiets.filter(({ stated }) => stated.includes(diet)).length, 1 / 2));
     const ask = DIET_SLUGS.filter((diet) => !diets.includes(diet) && enough(lineDiets.filter(({ stated, ask }) => stated.includes(diet) || ask.includes(diet)).length, 2 / 3));

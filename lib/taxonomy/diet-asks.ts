@@ -38,7 +38,7 @@ const NOT_WITHOUT = String.raw`(?<!\bsin )(?<!\bsin\s\w{1,12}\s(?:ni|y|e)\s)\b`;
 /** Words that settle it: what they name is wheat, meat or an animal product in any kitchen. Only sure ones; the rest is Claude's to judge. */
 const RULES_OUT: Record<DietSlug, RegExp> = {
   'sin-tacc': new RegExp(
-    `${NOT_WITHOUT}(?:milanesas?|milangas?|rebozad[oa]s?|empanizad[oa]s?|apanad[oa]s?|panko|pan\\s+rallado|trigo|seitan|cous\\s?cous|cuscus|s[ae]ndwich\\w*|sanguch\\w*|refuerzos?|hojaldre|masa\\s+madre|medialunas?|croissants?|brioche|focaccias?|ciabattas?|baguettes?|cro?u?tones|galletitas?|bizcoch\\w*|vainillas\\s|oreos?|kanikama|cangrejo)\\b${GLUTEN_FREE_FLOUR}`,
+    `${NOT_WITHOUT}(?:milanesas?|milangas?|rebozad[oa]s?|empanizad[oa]s?|apanad[oa]s?|panko|pan\\s+rallado|trigo|seitan|cous\\s?cous|cuscus|s[ae]ndwich\\w*|sanguch\\w*|refuerzos?|hojaldre|masa\\s+madre|medialunas?|croissants?|brioche|focaccias?|ciabattas?|baguettes?|cro?u?tones|galletitas?|bizcoch\\w*|vainillas\\s|oreos?|kanikama|cangrejo|salsas?\\s+(?:de\\s+)?(?:soja|soya)|incluyen?\\s+soja|teriyaki)\\b${GLUTEN_FREE_FLOUR}`,
   ),
   vegetariano: new RegExp(
     `${NOT_WITHOUT}(?:carnes?|pollos?|pollito|jamon|panceta|bacon|tocino|cerdo|lomo|lomito|bondiola|chorizos?|salame|salami|pepperoni|longanizas?|morcillas?|mortadela|salchichas?|panchos?|frankfurters?|ternera|cordero|churrasco|entrecot|entrana|asado\\s+de\\s+tira|matambre|pavo|pavita|pato|atun|salmon|camaron(?:es)?|langostinos?|pulpo|calamar(?:es)?|rabas|merluza|corvina|pescados?|mariscos|mejillones|anchoas?|kanikama|cangrejo)\\b${PLANT}`,
@@ -81,12 +81,10 @@ export function openDiets(line: MenuWords): DietSlug[] {
   return DIET_SLUGS.filter((diet) => !settled.includes(diet));
 }
 
-/** The same answer without the diets its dish leaves out. */
-export const withoutDiets = (letters: string, out: readonly DietSlug[]): string => askLetters(DIET_SLUGS.filter((diet) => letters.includes(LETTERS[diet]) && !out.includes(diet)));
-
-/** The diets a line may be of without stating them, by Claude's answers; none for a line it has not read. */
-export function asksOf(line: MenuWords, asks: DietAsks): DietSlug[] {
+/** The diets a line may be of without stating them, by Claude's answers; none for a line it has not read. `dish` is the one the line is filed under, when it is known. */
+export function asksOf(line: MenuWords, asks: DietAsks, dish?: string | null): DietSlug[] {
   const letters = asks[askKey(line)];
   if (!letters) return [];
-  return openDiets(line).filter((diet) => letters.includes(LETTERS[diet]));
+  const out = dish ? ruledOutByDish(line, dish) : [];
+  return openDiets(line).filter((diet) => letters.includes(LETTERS[diet]) && !out.includes(diet));
 }

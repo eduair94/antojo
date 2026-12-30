@@ -1,3 +1,4 @@
+import { count } from './format';
 import { DIET_SLUGS, DIETS, type DietSlug } from './taxonomy/schema';
 
 /** The pages of places by diet: their address and how a sentence names each diet. Pure. */
@@ -97,3 +98,6 @@ export const askWords = (diets: readonly DietSlug[]): string =>
 
 /** "vegetarianos y sin gluten", of dishes. */
 export const dishDietWords = (diets: readonly DietSlug[]): string => LIST.format(diets.map((diet) => DIET_PAGES[diet].dishes));
+
+/** How many lines of a menu are of a diet, never one figure for what it states and what is only worth asking. */
+export const optionsCount = (stated: number, ask: number): string => [stated > 0 ? count(stated) : '', ask > 0 ? `${count(ask)} para preguntar` : ''].filter(Boolean).join(' + ');

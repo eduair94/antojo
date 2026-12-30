@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { fitsDiets, toAsk, withDoubts } from '@/lib/diet-fit';
-import { askWords } from '@/lib/diet-pages';
+import { firstByDiet, fitsDiets, toAsk, withDoubts } from '@/lib/diet-fit';
+import { askWords, optionsCount } from '@/lib/diet-pages';
 import { askKey, askLetters, asksOf, openDiets, ruledOut, ruledOutByDish } from '@/lib/taxonomy/diet-asks';
 import type { MenuWords } from '@/lib/taxonomy/diets';
 import type { DietSlug } from '@/lib/taxonomy/schema';
@@ -11,6 +11,13 @@ const answered = (line: MenuWords, diets: DietSlug[] = ['vegano', 'vegetariano',
 describe('asksOf', () => {
   it('offers what Claude read in a line whose menu says nothing', () => {
     expect(answered({ name: 'Ensalada caprese', description: 'Tomate, muzzarella y albahaca' }, ['vegetariano', 'sin-tacc'])).toEqual(['vegetariano', 'sin-tacc']);
+  });
+
+  it('drops what the dish of the line leaves out', () => {
+    const line = { name: 'Dulce de leche con nuez' };
+    const asks = { [askKey(line)]: 'vg' };
+    expect(asksOf(line, asks)).toEqual(['vegetariano', 'sin-tacc']);
+    expect(asksOf(line, asks, 'Empanada de dulce de leche y nueces')).toEqual(['vegetariano']);
   });
 
   it('says nothing of a line Claude has not read, nor of one whose words changed since', () => {
@@ -32,6 +39,8 @@ describe('asksOf', () => {
     ['Papas fritas', 'Puede contener trazas de gluten'],
     ['Budín', 'Harina de trigo y limón'],
     ['Roll tropical', 'Kanikama, palta y mango'],
+    ['Roll de salmón', 'Salmón y palta, incluye jengibre, wasabi y salsa de soja'],
+    ['Poke', 'Arroz, tofu y hongos teriyaki'],
   ])('never offers as gluten free, whatever Claude said: %s / %s', (name, description) => expect(answered({ name, description })).not.toContain('sin-tacc'));
 
   it.each([
@@ -51,6 +60,7 @@ describe('ruledOut', () => {
     expect(ruledOut({ name: 'Ensalada sin jamón' })).toEqual([]);
     expect(ruledOut({ name: 'Curry', description: 'Con leche de coco' })).toEqual([]);
     expect(ruledOut({ name: 'Pan', description: 'De trigo sarraceno' })).toEqual([]);
+    expect(ruledOut({ name: 'Wok', description: 'Con brotes y proteína de soja' })).toEqual([]);
   });
 
   it('does not judge a line by the name of its section', () => {
@@ -96,6 +106,22 @@ describe('a list by diet', () => {
     expect(withDoubts(flan, ['sin-tacc'])).toEqual({ diets: ['sin-tacc'] });
     expect(withDoubts(flan, ['vegetariano'])).toEqual(flan);
     expect(withDoubts({ diets: ['vegano'] as DietSlug[] }, [])).toEqual({ diets: ['vegano'] });
+  });
+
+  it('leaves room for the doubts when many state it, and fills it when few do', () => {
+    const stated = (n: number) => Array.from({ length: n }, (_, id) => ({ id, diets: ['vegano'] as DietSlug[] }));
+    const asked = (n: number) => Array.from({ length: n }, (_, id) => ({ id: 100 + id, ask: ['vegano'] as DietSlug[] }));
+    const kept = (list: { id: number }[]) => [list.filter(({ id }) => id < 100).length, list.filter(({ id }) => id >= 100).length];
+    expect(kept(firstByDiet([...stated(20), ...asked(20)], ['vegano'], 10))).toEqual([5, 5]);
+    expect(kept(firstByDiet([...asked(20), ...stated(2)], ['vegano'], 10))).toEqual([2, 8]);
+    expect(kept(firstByDiet([...stated(20), ...asked(1)], ['vegano'], 10))).toEqual([9, 1]);
+    expect(firstByDiet(stated(20), [], 10)).toHaveLength(10);
+  });
+
+  it('never adds up what is stated and what is worth asking', () => {
+    expect(optionsCount(12, 0)).toBe('12');
+    expect(optionsCount(12, 3)).toBe('12 + 3 para preguntar');
+    expect(optionsCount(0, 10)).toBe('10 para preguntar');
   });
 
   it('names a vegan doubt once', () => {

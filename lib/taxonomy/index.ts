@@ -75,12 +75,21 @@ export function photoInsight(url: string | null | undefined): PhotoInsight | und
 }
 
 let dietAsksCache: DietAsks | null = null;
+/** Lines read before, by their words: every page of a dish reads hundreds of the same ones, at up to 0.3 ms each. Emptied when full. */
+const lineDietsCache = new Map<string, LineDiets>();
+const LINES_KEPT = 20_000;
 
 /** The diets a menu line states, and the ones it may be of without saying so (data/taxonomy/diet-asks.json, written by scripts/taxonomy/diet-asks.ts). */
 export function dietsOfLine(line: MenuWords): LineDiets {
+  const words = `${line.name}\n${line.section ?? ''}\n${line.description ?? ''}`;
+  const known = lineDietsCache.get(words);
+  if (known) return known;
   dietAsksCache ??= load<DietAsks>('diet-asks.json', {});
-  const ask = asksOf(line, dietAsksCache);
-  return ask.length > 0 ? { ...lineDiets(line), ask } : lineDiets(line);
+  const ask = asksOf(line, dietAsksCache, classify(line.name)?.dish);
+  const diets = ask.length > 0 ? { ...lineDiets(line), ask } : lineDiets(line);
+  if (lineDietsCache.size >= LINES_KEPT) lineDietsCache.clear();
+  lineDietsCache.set(words, diets);
+  return diets;
 }
 
 let redirectsCache: DishRedirects | null = null;

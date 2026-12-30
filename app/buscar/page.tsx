@@ -53,7 +53,7 @@ import { statesDiets } from '@/lib/taxonomy/diets';
 import { CATEGORIES, CATEGORY_SLUGS, CUISINES, NON_DISH_CATEGORIES, type Rarity } from '@/lib/taxonomy/schema';
 import { unpricedRows } from '@/lib/unpriced';
 import { AdSlot } from '@/components/ads/ad-slot';
-import { fitsDiets, toAsk } from '@/lib/diet-fit';
+import { firstByDiet, fitsDiets, toAsk } from '@/lib/diet-fit';
 import { DIET_PAGES, dietParam, dietPath, dietWords } from '@/lib/diet-pages';
 import { pageMetadata } from '@/lib/seo';
 
@@ -108,24 +108,27 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const page = postFilter ? 1 : state.pagina;
   const units = state.unidades ? UNITS[state.unidades] : undefined;
 
+  const dishRoom = state.q ? 8 : byDiet ? DIET_DISHES : DISHES;
   const dishes = toDishes(
-    findDishes(
-      {
-        q: state.q,
-        // Only kinds of drink ask for drinks, only types of food for dishes; both or neither, either.
-        kind: state.bebida.length && !state.cat.length ? 'bebidas' : state.cat.length && !state.bebida.length ? 'platos' : undefined,
-        drinkTypes: state.bebida,
-        categories: state.cat,
-        cuisines: state.cocina,
-        minRarity: state.rareza ? (Number(state.rareza) as Rarity) : undefined,
-        diets: state.dieta,
-        minVendors: 1,
-      },
-      // By diet, the ones of a single place come first and have no page: a cut here left fewer to show.
-      byDiet ? Infinity : 400,
-    )
-      .filter(hasPage)
-      .slice(0, state.q ? 8 : byDiet ? DIET_DISHES : DISHES),
+    firstByDiet(
+      findDishes(
+        {
+          q: state.q,
+          // Only kinds of drink ask for drinks, only types of food for dishes; both or neither, either.
+          kind: state.bebida.length && !state.cat.length ? 'bebidas' : state.cat.length && !state.bebida.length ? 'platos' : undefined,
+          drinkTypes: state.bebida,
+          categories: state.cat,
+          cuisines: state.cocina,
+          minRarity: state.rareza ? (Number(state.rareza) as Rarity) : undefined,
+          diets: state.dieta,
+          minVendors: 1,
+        },
+        // By diet, the ones of a single place come first and have no page: a cut here left fewer to show.
+        byDiet ? Infinity : 400,
+      ).filter(hasPage),
+      state.dieta,
+      dishRoom,
+    ),
   );
 
   // Dine-in menus read from the places' own sites. The price range and what the
@@ -161,6 +164,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   // Drink rows only when the visitor asks for something (words or a kind of drink): the newest-lines feed stays food.
   const drinks = Boolean(state.q || state.bebida.length);
   const narrowed = Boolean(state.cat.length || state.bebida.length || state.cocina.length || state.rareza);
+  // Lines whose menu does not say it and whose recipe suggests it, of the dishes above: after the ones that state it, on the first page. Read beside them.
+  const doubtful = byDiet && page === 1 ? dishes.filter((dish) => toAsk(dish, state.dieta).length > 0) : [];
+  const doubtsRead = doubtful.length > 0 ? kindLines(kindSample(doubtful, [...state.cat, ...state.bebida], KIND_DISHES), lineFilters, 2) : null;
   // A type of food or drink with no words: the lines of its most sold dishes (from each chosen type).
   // Otherwise the same search with or without words; without, it lists every menu line, newest first by default.
   const result = byDiet
@@ -174,9 +180,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       : state.q
         ? await searchSpellings({ ...lineFilters, q: state.q, match: 'name', perVendor: 2, page, limit: postFilter ? FILTER_POOL : PAGE_SIZE }, spellings)
         : await attempt(() => searchProducts({ ...lineFilters, match: 'name', perVendor: 2, page, limit: postFilter ? FILTER_POOL : PAGE_SIZE }));
-  // Lines whose menu does not say it and whose recipe suggests it, of the dishes above: after the ones that state it, on the first page.
-  const doubtful = byDiet && page === 1 ? dishes.filter((dish) => toAsk(dish, state.dieta).length > 0) : [];
-  const doubts = doubtful.length > 0 ? await kindLines(kindSample(doubtful, [...state.cat, ...state.bebida], KIND_DISHES), lineFilters, 2) : null;
+  const doubts = await doubtsRead;
   const askHits = doubts?.ok
     ? doubts.value.items
         .filter((hit) => matchesDeliveryFilters(hit, state) && !statesDiets(hit.product, state.dieta) && fitsDiets(dietsOfLine(hit.product), state.dieta))

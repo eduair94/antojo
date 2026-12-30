@@ -15,7 +15,7 @@
 import { writeFile } from 'node:fs/promises';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod';
-import { askKey, askLetters, openDiets, ruledOutByDish, withoutDiets, type DietAsks } from '../../lib/taxonomy/diet-asks';
+import { askKey, askLetters, openDiets, type DietAsks } from '../../lib/taxonomy/diet-asks';
 import { DIET_SLUGS, DRINK_CATEGORIES, UNINDEXED_CATEGORIES, type CategorySlug, type Classification } from '../../lib/taxonomy/schema';
 import { productKey } from '../../lib/text';
 import { askClaude, mapLimit } from './claude';
@@ -77,8 +77,13 @@ async function read(batch: { key: string; product: DumpedProduct }[], tier: Clau
     tier,
     'subscription',
   );
-  // An answer that did not go through every line says nothing of the ones it left out: all are asked again.
-  if (!answer || answer.lineas !== batch.length) return {};
+  if (!answer) return {};
+  // An answer that did not go through every line says nothing of the ones it left out. It is on disk by now, so the same question would get it again: asked in halves.
+  if (answer.lineas !== batch.length) {
+    if (batch.length === 1) return {};
+    const middle = Math.ceil(batch.length / 2);
+    return { ...(await read(batch.slice(0, middle), tier)), ...(await read(batch.slice(middle), tier)) };
+  }
   const vegan = new Set(answer.vegano);
   const vegetarian = new Set([...answer.vegetariano, ...vegan]);
   const glutenFree = new Set(answer.singluten);
@@ -124,11 +129,6 @@ async function main() {
     }
     if (++done % 20 === 0) console.log(`${done}/${batches.length}`);
   });
-  // What Claude could not see in a bare name, its dish tells.
-  for (const [key, letters] of Object.entries(asks)) {
-    const line = lines.get(key)!;
-    asks[key] = withoutDiets(letters, ruledOutByDish(line, names[productKey(line.name)].dish!));
-  }
   // Once, at the end: every answer is already on disk (askClaude), so a run cut short costs nothing.
   await writeFile(out, stableJson(asks));
   const count = (letter: string) => Object.values(asks).filter((letters) => letters.includes(letter)).length;

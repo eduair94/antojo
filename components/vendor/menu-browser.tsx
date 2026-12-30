@@ -11,7 +11,7 @@ import { pillClass } from '@/components/search/pill';
 import { Input } from '@/components/ui/input';
 import { track } from '@/lib/analytics';
 import { perUnit, price, thumbnail } from '@/lib/format';
-import { dietChoices, dietWords } from '@/lib/diet-pages';
+import { dietChoices, dietWords, optionsCount } from '@/lib/diet-pages';
 import { filterMenu, menuDiets, menuGallery, shownPrice } from '@/lib/menu';
 import { saving } from '@/lib/own-price';
 import { toggled } from '@/lib/search';
@@ -124,7 +124,7 @@ export function MenuBrowser({
                   <button type="button" aria-pressed={chosen.includes(diet)} onClick={() => chooseDiet(diet)} className={pillClass(chosen.includes(diet))}>
                     <DietIcon diet={diet} className="size-4 shrink-0" />
                     {DIETS[diet]}
-                    <span className="tabular font-normal opacity-80">{lines + ask}</span>
+                    <span className="tabular font-normal opacity-80">{optionsCount(lines, ask)}</span>
                   </button>
                 </li>
               ))}
