@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Zone } from '@/lib/catalog';
 import { mayNamePlace, namedLinks, nothingFound, placesNamed, searchCity } from '@/lib/search-named';
+import { commonDishNames } from '@/lib/taxonomy';
 
 const zone = (id: string, name: string, kind: string): Zone => ({ id, name, kind, city: id.split('/')[0], lat: 0, lng: 0 });
 const ZONES = [
@@ -83,6 +84,18 @@ describe('placesNamed', () => {
     expect(names('tokyo', [at('Tokyo Ramen House'), at('Tokyo')], ['Roll Tokyo'])).toEqual(['Tokyo']);
     expect(names('papa', [at('Casa de Papa'), at('La parrilla de papá'), at('Papá')], ['Papas fritas'])).toEqual(['Papá']);
     expect(names('bar castro', [at('Bar Castrobo')])).toEqual([]);
+  });
+
+  it('finds a place by its short name when only its own dish has it too, on the real list of dishes', () => {
+    const real = (q: string, ...places: string[]) =>
+      names(
+        q,
+        places.map((name) => at(name)),
+        commonDishNames(q),
+      );
+    expect(real('facal', 'Bar Facal')).toEqual(['Bar Facal']);
+    expect(real('papa', 'Casa de Papa', 'La parrilla de papá')).toEqual([]);
+    for (const dish of ['pizza', 'chivito', 'milanesa', 'empanadas', 'sushi', 'hamburguesa']) expect(mayNamePlace(dish, commonDishNames(dish)), dish).toBe(false);
   });
 });
 

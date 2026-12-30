@@ -47,7 +47,7 @@ import { matchesLineFilters, matchesPostFilters } from '@/lib/search-lines';
 import { directoryHref } from '@/lib/places';
 import { mayNamePlace, namedLinks, nothingFound, placesNamed, searchCity } from '@/lib/search-named';
 import { dishPath } from '@/lib/dish-path';
-import { findDishes, menuSpellings, nearDishes, spellingSuggestion } from '@/lib/taxonomy';
+import { commonDishNames, findDishes, menuSpellings, nearDishes, spellingSuggestion } from '@/lib/taxonomy';
 import { CATEGORIES, CATEGORY_SLUGS, CUISINES, NON_DISH_CATEGORIES, type Rarity } from '@/lib/taxonomy/schema';
 import { unpricedRows } from '@/lib/unpriced';
 import { AdSlot } from '@/components/ads/ad-slot';
@@ -129,7 +129,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const unpricedSearch = state.q && page === 1 && !asksMore ? searchUnpriced([state.q, ...spellings], place.location) : null;
   // "Sui Yuan" is no product of any menu: a restaurant is found by its own name.
   // Every dish of those words counts, also the ones a filter leaves out: "pizza" with "Exóticos" on names no restaurant.
-  const dishNames = state.q ? findDishes({ q: state.q, minVendors: 1 }, 400).map(({ name }) => name) : [];
+  const dishNames = state.q ? commonDishNames(state.q) : [];
   const nameSearch = state.q && page === 1 && mayNamePlace(state.q, dishNames) ? searchPlaceNames(state.q) : null;
   const menus = ownMenus();
   const lineFilters = {

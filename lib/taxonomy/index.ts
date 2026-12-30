@@ -178,6 +178,14 @@ export function findDishes(filter: DishFilter, limit = 48): DishEntry[] {
   return matches.slice(0, limit);
 }
 
+/** Below this many places, a dish may carry the name of the one that made it up: the "Sándwich Facal" of Bar Facal. */
+const COMMON_PLACES = 5;
+
+/** The dishes several places sell with these words, whatever filter is on: a search that is one of them names no restaurant (lib/search-named.ts). */
+export function commonDishNames(q: string): string[] {
+  return findDishes({ q, minVendors: COMMON_PLACES }, 400).map(({ name }) => name);
+}
+
 /** The other spellings of a search that some menu uses: each one is a catalog search, so the rest are not worth asking. */
 export function menuSpellings(q: string): string[] {
   const typed = normalize(q);
