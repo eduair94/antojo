@@ -4,8 +4,10 @@ import {
   priceStats,
   searchPlaceDishes,
   searchPlaceProducts,
+  searchPlaces,
   searchProducts,
   type Location,
+  type Place,
   type PlaceDishHit,
   type PlaceProductHit,
   type PlaceProductQuery,
@@ -441,6 +443,19 @@ const UNPRICED_WAIT_MS = process.env.NEXT_PHASE === 'phase-production-build' ? 6
 export async function searchUnpriced(words: readonly string[], location: Location, exclude?: string[]): Promise<PlaceDishHit[]> {
   const searches = Promise.all(words.map((q) => attempt(() => searchPlaceDishes({ q, exclude, ...location, limit: UNPRICED_POOL }))));
   return (await within(UNPRICED_WAIT_MS, searches, [])).flatMap((search) => (search.ok ? search.value.items : []));
+}
+
+/** Places asked for a search that may be a restaurant's name: the ones it names are picked among them (`placesNamed`). */
+const NAMED_POOL = 20;
+
+/** Places Google Maps lists for some words, anywhere in the country. An extra of the search page: one that fails or takes too long adds nothing. */
+export async function searchPlaceNames(q: string): Promise<Place[]> {
+  const search = await within(
+    UNPRICED_WAIT_MS,
+    attempt(() => searchPlaces({ q, limit: NAMED_POOL })),
+    null,
+  );
+  return search?.ok ? search.value.items : [];
 }
 
 /**

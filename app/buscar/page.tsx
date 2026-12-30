@@ -6,6 +6,7 @@ import { DishCollection } from '@/components/dish/dish-collection';
 import { DishGrid } from '@/components/dish/dish-card';
 import { OfferList, type OwnPriceByRow } from '@/components/dish/offer-list';
 import { PlaceProductList } from '@/components/place/place-product-list';
+import { PlaceList } from '@/components/place/place-list';
 import { UnpricedPlaces } from '@/components/place/unpriced-list';
 import { FollowRow } from '@/components/follow/follow-row';
 import { ChipList } from '@/components/layout/chip-list';
@@ -20,7 +21,7 @@ import { SearchBox } from '@/components/search/search-box';
 import { SearchFilters } from '@/components/search/search-filters';
 import { SearchSort } from '@/components/search/search-sort';
 import { searchProducts, type ProductHit } from '@/lib/catalog';
-import { attempt, coversApp, kindLines, onlyPriced, searchOwnMenus, searchSpellings, searchUnpriced } from '@/lib/data';
+import { attempt, coversApp, kindLines, onlyPriced, searchOwnMenus, searchPlaceNames, searchSpellings, searchUnpriced } from '@/lib/data';
 import { hasPage, showcaseRare, toDishes, toExplorer } from '@/lib/dish';
 import { ownMenus } from '@/lib/own-menus';
 import { ownPriceOf, rankByLowest } from '@/lib/own-price';
@@ -43,7 +44,8 @@ import {
 } from '@/lib/search';
 import { kindSample } from '@/lib/line-order';
 import { matchesLineFilters, matchesPostFilters } from '@/lib/search-lines';
-import { namedLinks, nothingFound, searchCity } from '@/lib/search-named';
+import { directoryHref } from '@/lib/places';
+import { mayNamePlace, namedLinks, nothingFound, placesNamed, searchCity } from '@/lib/search-named';
 import { dishPath } from '@/lib/dish-path';
 import { findDishes, menuSpellings, nearDishes, spellingSuggestion } from '@/lib/taxonomy';
 import { CATEGORIES, CATEGORY_SLUGS, CUISINES, NON_DISH_CATEGORIES, type Rarity } from '@/lib/taxonomy/schema';
@@ -64,6 +66,8 @@ const PLACE_PRODUCTS = 8;
 const NEAR_ZONE_KM = 6;
 /** Places that make it and do not publish the price. */
 const UNPRICED_PLACES = 8;
+/** Restaurants of the name typed, before the link to all of them. */
+const NAMED_PLACES = 4;
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Params> }): Promise<Metadata> {
   const { q, said } = parseSearch(await searchParams);
@@ -123,6 +127,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   // Who makes it without saying what it costs: only when no filter asks for something nobody knows of them.
   const asksMore = Boolean(state.min || state.max || state.unidades || state.oferta || state.foto || state.entrega || postFilter);
   const unpricedSearch = state.q && page === 1 && !asksMore ? searchUnpriced([state.q, ...spellings], place.location) : null;
+  // "Sui Yuan" is no product of any menu: a restaurant is found by its own name.
+  const dishNames = dishes.map(({ name }) => name);
+  const nameSearch = state.q && page === 1 && mayNamePlace(state.q, dishNames) ? searchPlaceNames(state.q) : null;
   const menus = ownMenus();
   const lineFilters = {
     ...place.location,
@@ -178,10 +185,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const unpriced = unpricedRows((await unpricedSearch) ?? [], { ids: new Set(priced), appComplete, ownMenusComplete }).slice(0, UNPRICED_PLACES);
   // Words that name a barrio, a city, a kind of place or a chain have a page of their own.
   const zones = state.q ? await allZones() : [];
-  const named = state.q ? namedLinks(state.q, zones, searchCity(place, zones)) : [];
+  const city = searchCity(place, zones);
+  const named = state.q ? namedLinks(state.q, zones, city) : [];
+  // A barrio or a chain has a page of its own, which already lists the places named after it.
+  const restaurants = state.q && named.length === 0 ? placesNamed(state.q, (await nameSearch) ?? [], dishNames, city) : [];
   // Words that found nothing at all (no dish, no menu line): offer the closest dish words ("chivto" → "chivito"), else the closest dishes.
   const found = dishes.length + hits.length + placeHits.length + unpriced.length;
-  const lost = state.q && result.ok && found === 0 && named.length === 0 ? state.q : null;
+  const lost = state.q && result.ok && found === 0 && named.length === 0 && restaurants.length === 0 ? state.q : null;
   const suggestion = lost ? spellingSuggestion(lost) : null;
   const near = lost && !suggestion ? toDishes(nearDishes(lost)) : [];
   const suggestedDishes = suggestion ? toDishes(findDishes({ q: suggestion, minVendors: 1 }, 40).filter(hasPage).slice(0, 4)) : [];
@@ -196,7 +206,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       !(filter.key === 'max' && (QUICK_MAX_PRICES as readonly number[]).includes(state.max ?? -1)),
   );
   // What the page offers instead of a dead end, for the search_results event.
-  const offered = found > 0 ? '' : (suggestion ?? named[0]?.label ?? near[0]?.name ?? '');
+  const offered = found > 0 ? '' : (suggestion ?? named[0]?.label ?? restaurants[0]?.name ?? near[0]?.name ?? '');
   // "Seguir" this search. A point is somebody's address: the barrio or city around it stands for it, and without one near there is nothing to store.
   const around = state.q && state.lat && state.lng ? nearestZone({ lat: Number(state.lat), lng: Number(state.lng) }, zones, NEAR_ZONE_KM) : undefined;
   const followId = state.lat && !around ? null : searchSubject(state, around && zoneSlug(around));
@@ -239,6 +249,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               </Link>
               , otro barrio o quitando filtros.
             </>
+          ) : restaurants.length > 0 ? (
+            'Arriba están los lugares con ese nombre.'
           ) : state.q && filters.length > 0 ? (
             <>
               Probá{' '}
@@ -329,8 +341,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           ) : null}
         </header>
 
-        {/* A misspelled word is not something to wait for: the page offers the right one. */}
-        {followId && result.ok && page === 1 && !suggestion ? (
+        {/* A misspelled word or a restaurant is not a dish to wait for: the page offers the right one. */}
+        {followId && result.ok && page === 1 && !suggestion && (found > 0 || restaurants.length === 0) ? (
           <FollowRow
             id={followId}
             source={found > 0 ? 'page' : 'empty'}
@@ -345,6 +357,20 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           <section aria-labelledby="nombrado" className="mb-8">
             <SectionHeading id="nombrado" title="¿Buscabas un lugar?" />
             <ChipList items={named} />
+          </section>
+        ) : null}
+
+        {restaurants.length > 0 ? (
+          <section aria-labelledby="lugares" className="mb-8">
+            <SectionHeading id="lugares" title="¿Buscabas un lugar?" />
+            <PlaceList places={restaurants.slice(0, NAMED_PLACES)} caption={`Lugares llamados ${state.q}`} />
+            {restaurants.length > NAMED_PLACES ? (
+              <p className="mt-2">
+                <Link href={directoryHref({ q: state.q })} className="inline-flex h-10 items-center text-sm font-medium underline underline-offset-2">
+                  Ver todos los lugares con ese nombre
+                </Link>
+              </p>
+            ) : null}
           </section>
         ) : null}
 

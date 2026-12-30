@@ -1,10 +1,10 @@
-import type { Zone } from './catalog';
+import type { Place as EatingPlace, Zone } from './catalog';
 import { branchLabel, chainOf, chainPath } from './chains';
 import { cityName } from './format';
 import { nearestZone } from './insights';
 import { DEFAULT_ZONE, zoneLabel, zonePath, zoneSlug, type Place } from './location';
 import { directoryHref, KINDS, kindPath } from './places';
-import { normalize } from './text';
+import { IGNORED_WORDS, normalize } from './text';
 
 /**
  * Searches that name a place and not a dish: "pocitos", "punta del este",
@@ -47,6 +47,57 @@ export function namedLinks(q: string, zones: readonly Zone[], city: string): Nam
   const chain = chainOf(q.trim());
   const itself = chain && branchLabel(chain, q.trim()) === null;
   return [...zoneLinks(q, zones), ...kindLinks(q, city), ...(itself ? [{ href: chainPath(chain), label: `${chain.name}: precios y locales` }] : [])];
+}
+
+/** The words that say something: "La Perla del Cabo" → perla, cabo. */
+const namingWords = (text: string) =>
+  normalize(text)
+    .split(/[^a-z0-9]+/)
+    .filter((word) => word && !IGNORED_WORDS.has(word))
+    .map(plain);
+
+/** "Pizzería", "Bar", "Panadería y confitería": what a place is, not what it is called. */
+const KIND_WORDS = new Set(KINDS.flatMap(({ label, one, also }) => namingWords([label, one, also].join(' '))));
+
+/**
+ * Whether a search may be the name of a restaurant ("sui yuan", "mojito
+ * resto"), which no menu has as a product: not when it is a dish, word for
+ * word, nor only a kind of place. `dishes`: the names the search found.
+ */
+export function mayNamePlace(q: string, dishes: readonly string[]): boolean {
+  const words = namingWords(q);
+  if (words.every((word) => KIND_WORDS.has(word))) return false;
+  const typed = words.join(' ');
+  return !dishes.some((dish) => namingWords(dish).join(' ') === typed);
+}
+
+/**
+ * The places a search names, the best match first and the visitor's city
+ * before the rest: called exactly that, then those whose name starts with it
+ * once what they are is left out ("Pizzería La Perla"), then, for two words or
+ * more, those that have them all. Words that some dish has too ("tokyo", as in
+ * its roll) only name a place called exactly that.
+ */
+export function placesNamed<P extends Pick<EatingPlace, 'name' | 'city'>>(q: string, places: readonly P[], dishes: readonly string[], city: string): P[] {
+  const typed = namingWords(q);
+  if (!mayNamePlace(q, dishes)) return [];
+  const inDish = dishes.some((dish) => typed.every((word) => namingWords(dish).includes(word)));
+  const rank = (place: P): number | null => {
+    const words = namingWords(place.name);
+    const from = words.findIndex((word) => !KIND_WORDS.has(word));
+    const starts = [words, words.slice(from)].some((name) => typed.every((word, at) => name[at] === word));
+    if (starts && [words, words.slice(from)].some((name) => name.length === typed.length)) return 0;
+    if (inDish) return null;
+    if (starts) return 1;
+    return typed.length > 1 && typed.every((word) => words.includes(word)) ? 2 : null;
+  };
+  return places
+    .flatMap((place) => {
+      const at = rank(place);
+      return at === null ? [] : [{ place, at }];
+    })
+    .sort((a, b) => a.at - b.at || Number(b.place.city === city) - Number(a.place.city === city))
+    .map(({ place }) => place);
 }
 
 /** Farther than this from every zone, a point is in no city the catalog knows. */

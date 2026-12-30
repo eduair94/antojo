@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Zone } from '@/lib/catalog';
-import { namedLinks, nothingFound, searchCity } from '@/lib/search-named';
+import { mayNamePlace, namedLinks, nothingFound, placesNamed, searchCity } from '@/lib/search-named';
 
 const zone = (id: string, name: string, kind: string): Zone => ({ id, name, kind, city: id.split('/')[0], lat: 0, lng: 0 });
 const ZONES = [
@@ -38,6 +38,50 @@ describe('namedLinks', () => {
 
   it('leaves dishes alone', () => {
     for (const dish of ['chivito', 'pizza', 'milanesa en pocitos', '', 'té']) expect(hrefs(dish)).toEqual([]);
+  });
+});
+
+// 2026-12-29: 9 of 9 restaurants searched by name got "No encontramos", and the site had a page for 8 of them.
+describe('placesNamed', () => {
+  const at = (name: string, city = 'montevideo') => ({ name, city });
+  const names = (q: string, places: ReturnType<typeof at>[], dishes: string[] = [], city = 'montevideo') => placesNamed(q, places, dishes, city).map(({ name }) => name);
+
+  it('finds a restaurant by its name, however it is typed', () => {
+    expect(names('sui yuan', [at('Sui Yuan')])).toEqual(['Sui Yuan']);
+    expect(names('CASA próa', [at('CASA PROA', 'punta-del-este')])).toEqual(['CASA PROA']);
+    expect(names('mojito resto', [at('Mojito Resto', 'la-paloma')], ['Mojito', 'Mojito de menta'])).toEqual(['Mojito Resto']);
+    expect(names('puche', [at('Puche - Hamburguesas Y Papas')], ['Capuchino'])).toEqual(['Puche - Hamburguesas Y Papas']);
+  });
+
+  it('puts the exact name first, then the city of the search, and leaves out a name that only mentions it', () => {
+    const perlas = [
+      at('Rotisería Perla Negra', 'rocha'),
+      at('Pizzería La Perla'),
+      at('Café y Perla'),
+      at('La Perla del Cabo', 'rocha'),
+      at('Perla del Sur'),
+      at('La Perla', 'canelones'),
+    ];
+    expect(names('la perla', [...perlas, at('Bar Tito y Perla')])).toEqual([
+      'Pizzería La Perla',
+      'Café y Perla',
+      'La Perla',
+      'Perla del Sur',
+      'Rotisería Perla Negra',
+      'La Perla del Cabo',
+    ]);
+    expect(names('cocina pedro', [at('La Cocina de Pedro Prado'), at('La cocina de Pedro')])).toEqual(['La cocina de Pedro', 'La Cocina de Pedro Prado']);
+  });
+
+  it('asks nothing for a dish or a kind of place, and offers no place that only shares a word with a dish', () => {
+    expect(mayNamePlace('pizza', ['Pizza', 'Pizza muzzarella'])).toBe(false);
+    expect(mayNamePlace('milanesas napolitanas', ['Milanesa napolitana'])).toBe(false);
+    expect(mayNamePlace('bar', [])).toBe(false);
+    expect(mayNamePlace('de la', [])).toBe(false);
+    expect(mayNamePlace('sui yuan', [])).toBe(true);
+    expect(names('pizza', [at('Pizza Al Paso')], ['Pizza'])).toEqual([]);
+    expect(names('tokyo', [at('Tokyo Ramen House'), at('Tokyo')], ['Roll Tokyo'])).toEqual(['Tokyo']);
+    expect(names('bar castro', [at('Bar Castrobo')])).toEqual([]);
   });
 });
 
