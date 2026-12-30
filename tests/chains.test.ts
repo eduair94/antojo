@@ -39,6 +39,20 @@ describe('chains', () => {
     for (const [name, slug] of Object.entries(names)) expect(chainOf(name)?.slug, name).toBe(slug);
   });
 
+  // Names on Google Maps, 2026-12-29: a place's page links to its chain.
+  it('knows its branches as Google Maps writes them', () => {
+    const names: Record<string, string> = {
+      'Rodelu Pocitos': 'rodelu',
+      'RODELU CAR ONE CENTER': 'rodelu',
+      'Empanadas Mafalda Buceo': 'mafalda-empanadas',
+      'Chivitos Lo de Pepe': 'lo-de-pepe',
+      'Restaurante Lo de Pepe': 'lo-de-pepe',
+      'Grido helado': 'grido',
+    };
+    for (const [name, slug] of Object.entries(names)) expect(chainOf(name)?.slug, name).toBe(slug);
+    for (const name of ['Lo de Pepe Ramos Generales', 'Factureria Rodelu', 'Comidas Mafalda', 'Pizzas Mafaldas']) expect(chainOf(name), name).toBeUndefined();
+  });
+
   it('leaves out other places and the other menus of the same doors', () => {
     for (const name of [
       'Smash Burger Kingdom',

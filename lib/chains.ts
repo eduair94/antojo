@@ -20,7 +20,7 @@ export interface Chain {
   sells: string;
   /** The food it is best known for: its picture, and the way to the same food elsewhere. */
   category: CategorySlug;
-  /** How its branches start on the delivery app, spelled any way the app spells them. */
+  /** How its branches start on the delivery app and on Google Maps, spelled any way they spell them. */
   prefix: RegExp;
   /** Words the catalog finds its branches by. */
   query: string;
@@ -120,7 +120,7 @@ export const CHAINS: readonly Chain[] = [
     classics: ['Mega Cuarto', 'Combo Mega Cuarto', 'Mega Taste', 'Combo Mega Taste', 'Combo Mega Cheese Bacon', 'Nuggets x10', 'Cajita Mostaza Nuggets', 'Sundae a elección'],
   },
   { slug: 'la-cigale', name: 'La Cigale', sells: 'heladería', category: 'helados', prefix: /^(?:helader[ií]a )?la cigale\b/i, query: 'la cigale' },
-  { slug: 'rodelu', name: 'Rodelú', sells: 'pizzería', category: 'pizzas', prefix: /^pizzer[ií]a rodel[uú](?!\p{L})/iu, query: 'rodelu' },
+  { slug: 'rodelu', name: 'Rodelú', sells: 'pizzería', category: 'pizzas', prefix: /^(?:pizzer[ií]a )?rodel[uú](?!\p{L})/iu, query: 'rodelu' },
   {
     slug: 'noahs',
     name: "Noah's",
@@ -130,7 +130,14 @@ export const CHAINS: readonly Chain[] = [
     query: "noah's",
   },
   { slug: 'donut-city', name: 'Donut City', sells: 'donas', category: 'desayunos-y-meriendas', prefix: /^donut city\b/i, query: 'donut city' },
-  { slug: 'mafalda-empanadas', name: 'Mafalda Empanadas', sells: 'empanadas', category: 'empanadas', prefix: /^mafalda empanadas\b/i, query: 'mafalda empanadas' },
+  {
+    slug: 'mafalda-empanadas',
+    name: 'Mafalda Empanadas',
+    sells: 'empanadas',
+    category: 'empanadas',
+    prefix: /^(?:mafalda empanadas|empanadas mafalda)\b/i,
+    query: 'mafalda empanadas',
+  },
   {
     slug: 'medialunas-calentitas',
     name: 'Medialunas Calentitas',
@@ -139,7 +146,15 @@ export const CHAINS: readonly Chain[] = [
     prefix: /^medialunas calentitas\b/i,
     query: 'medialunas calentitas',
   },
-  { slug: 'lo-de-pepe', name: 'Lo de Pepe', sells: 'chivitos', category: 'chivitos', prefix: /^lo de pepe\b/i, query: 'lo de pepe' },
+  // "Lo de Pepe Ramos Generales", in Carmelo, is another place.
+  {
+    slug: 'lo-de-pepe',
+    name: 'Lo de Pepe',
+    sells: 'chivitos',
+    category: 'chivitos',
+    prefix: /^(?:(?:chivitos|restaurante) )?lo de pepe\b(?! ramos generales)/i,
+    query: 'lo de pepe',
+  },
   {
     slug: 'kfc',
     name: 'KFC',
@@ -171,7 +186,7 @@ export function chainBySlug(slug: string): Chain | undefined {
   return CHAINS.find((chain) => chain.slug === slug);
 }
 
-/** The chain a branch belongs to, by its name on the delivery app. */
+/** The chain a branch belongs to, by its name on the delivery app or on Google Maps. */
 export function chainOf(name: string | null | undefined): Chain | undefined {
   return name ? CHAINS.find((chain) => chain.prefix.test(name)) : undefined;
 }
