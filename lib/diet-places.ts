@@ -5,10 +5,11 @@ import { appHandover } from './delivery';
 import { dietPath } from './diet-pages';
 import { cityName } from './format';
 import { median } from './insights';
+import type { DietMenus } from './offer-table';
 import { KINDS, kindInfo, placePath } from './places';
 import { manyOf, readableQuery } from './search';
 import { coeliacNote, dietsOf, statedDiets, type CoeliacNote, type MenuWords } from './taxonomy/diets';
-import { DIET_SLUGS, DIETS, type DietSlug } from './taxonomy/schema';
+import { DIET_SLUGS, DIETS, rarestDiet, type DietSlug } from './taxonomy/schema';
 import { normalize, productKey } from './text';
 
 /**
@@ -376,6 +377,29 @@ export function filterDietPlaces(places: readonly DietPlace[], filters: DietFilt
   const orden = filters.orden === 'cerca' && !from ? 'opciones' : (filters.orden ?? 'opciones');
   return kept.sort(orden === 'cerca' ? (a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity) || byOptions(a, b) : COMPARE[orden]);
 }
+
+/** Something on its menu states the diet, and not all of it carries a warning for people with coeliac disease. */
+const servesDiet = ({ options, warned = 0 }: DietPlace): boolean => options > warned;
+
+/** The places whose menu states every one of some diets, not always on the same dish: the nearest to a point first, or without one those with most to choose from. */
+export function dietShortlist(
+  lists: Record<DietSlug, readonly DietPlace[]>,
+  diets: readonly DietSlug[],
+  from: { lat: number; lng: number } | null,
+  limit: number,
+): ListedDietPlace[] {
+  const lead = rarestDiet(diets);
+  if (!lead) return [];
+  const filters: DietFilters = { ...EMPTY_DIET_FILTERS, tambien: diets.filter((diet) => diet !== lead), orden: 'cerca' };
+  return filterDietPlaces(lists[lead].filter(servesDiet), filters, from).slice(0, limit);
+}
+
+/**
+ * The places whose menu states each diet, by the id a dish's row gives them (`OfferRow.vendorId`). A row has no room for a
+ * menu's warnings to people with coeliac disease, so a menu with any is left out.
+ */
+export const dietMenus = (lists: Record<DietSlug, readonly DietPlace[]>): DietMenus =>
+  Object.fromEntries(DIET_SLUGS.map((diet) => [diet, lists[diet].filter((place) => place.options > 0 && !place.warned).map(({ id }) => id.replace(/^app:/, ''))]));
 
 export interface DietFacet {
   value: string;

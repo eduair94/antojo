@@ -91,6 +91,8 @@ export type Rarity = keyof typeof RARITY;
 export const CATEGORY_SLUGS = Object.keys(CATEGORIES) as CategorySlug[];
 export const CUISINE_SLUGS = Object.keys(CUISINES) as CuisineSlug[];
 export const DIET_SLUGS = Object.keys(DIETS) as DietSlug[];
+/** The one of some diets that fewest menu lines and places state. */
+export const rarestDiet = (diets: readonly DietSlug[]): DietSlug | undefined => (['sin-tacc', 'vegano', 'vegetariano'] as const).find((diet) => diets.includes(diet));
 
 /** Categories that are not dishes: kept in the data, left out of dish pages. */
 export const NON_DISH_CATEGORIES: ReadonlySet<CategorySlug> = new Set(['bebidas', 'bebidas-alcoholicas', 'almacen', 'combos', 'salsas-y-extras', 'no-comida']);

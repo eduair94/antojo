@@ -15,12 +15,15 @@ import {
   offerPlace,
   offerQuery,
   offerSorts,
+  offerTest,
   parseOfferFilters,
   photoScore,
   realPhoto,
   stepIndex,
+  withMenus,
   type OfferRow,
 } from '@/lib/offer-table';
+import type { DietSlug } from '@/lib/taxonomy/schema';
 
 const row = (vendorId: string, price: number, extra: Partial<OfferRow> = {}): OfferRow => ({
   key: `${vendorId}-${price}`,
@@ -243,6 +246,54 @@ describe("distance from the visitor's address", () => {
     expect(parseOfferFilters(new URLSearchParams('cerca=0')).cerca).toBe(false);
     expect(offerQuery({ ...EMPTY_OFFER_FILTERS, cerca: false })).toBe('cerca=0');
     expect(activeOfferCount({ ...EMPTY_OFFER_FILTERS, cerca: true })).toBe(0);
+  });
+});
+
+describe('a list by diet', () => {
+  const wanted = { ...EMPTY_OFFER_FILTERS, dieta: ['vegetariano', 'sin-tacc'] as DietSlug[] };
+  const fries = [
+    row('duda', 100, { ask: ['vegetariano', 'sin-tacc'] }),
+    row('media', 150, { diets: ['vegetariano'], ask: ['sin-tacc'] }),
+    row('carta', 200, { ask: ['vegetariano', 'sin-tacc'] }),
+    row('dice', 400, { diets: ['vegetariano', 'sin-tacc'] }),
+    row('no', 50),
+  ];
+  const menus = { vegetariano: ['carta', 'dice', 'no'], 'sin-tacc': ['carta', 'dice'] };
+
+  it('opens with what menus state, then the places whose menu states it on other lines, then the rest', () => {
+    const list = filterOffers(withMenus(fries, menus), wanted, 'dieta');
+    expect(list.map((item) => item.vendorId)).toEqual(['dice', 'carta', 'media', 'duda']);
+    expect(list.map((item) => item.menuDiets)).toEqual([undefined, ['vegetariano', 'sin-tacc'], undefined, undefined]);
+  });
+
+  it('says what a menu has only of the diets left in doubt, and nothing without them', () => {
+    expect(withMenus([row('carta', 200, { diets: ['vegetariano'], ask: ['sin-tacc'] })], menus)[0].menuDiets).toEqual(['sin-tacc']);
+    expect(withMenus(fries, {})).toBe(fries);
+    const onlyGluten = filterOffers(withMenus(fries, menus), { ...wanted, dieta: ['sin-tacc'] }, 'dieta').find((item) => item.vendorId === 'carta');
+    expect(onlyGluten).toMatchObject({ ask: ['sin-tacc'], menuDiets: ['sin-tacc'] });
+    expect(filterOffers(withMenus(fries, menus), EMPTY_OFFER_FILTERS, 'precio').some((item) => item.menuDiets)).toBe(false);
+  });
+
+  it('does not put a line its own menu warns about among what is confirmed', () => {
+    const lines = [
+      row('avisa', 90, { diets: ['sin-tacc'], coeliac: 'no-apto' }),
+      row('trazas', 95, { diets: ['sin-tacc'], coeliac: 'trazas' }),
+      row('apto', 400, { diets: ['sin-tacc'], coeliac: 'apto' }),
+      row('carta', 200, { ask: ['sin-tacc'] }),
+      row('duda', 50, { ask: ['sin-tacc'] }),
+    ];
+    expect(filterOffers(withMenus(lines, menus), { ...wanted, dieta: ['sin-tacc'] }, 'dieta').map((item) => item.vendorId)).toEqual(['apto', 'carta', 'avisa', 'trazas', 'duda']);
+  });
+
+  it('offers that order only with a diet chosen', () => {
+    expect(offerSorts(fries)).not.toContain('dieta');
+    expect(offerSorts(fries, ['sin-tacc'])).toContain('dieta');
+  });
+
+  it('tells apart nothing near from nothing at all', () => {
+    const far = measureFrom([row('duda', 100, { ask: ['vegetariano', 'sin-tacc'], lat: -34.9161, lng: -56.156 })], { lat: -34.61, lng: -56.25 });
+    expect(far.some(offerTest({ ...wanted, cerca: true }))).toBe(false);
+    expect(far.some(offerTest(wanted))).toBe(true);
   });
 });
 

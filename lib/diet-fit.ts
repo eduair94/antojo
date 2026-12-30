@@ -26,9 +26,11 @@ export function firstByDiet<T extends DietFit>(list: readonly T[], wanted: reado
 }
 
 /** The same line with only the doubts about the diets wanted: without a diet filter nobody reads "Preguntar" under every pizza. */
-export function withDoubts<T extends { diets?: DietSlug[]; ask?: DietSlug[] }>(line: T, wanted: readonly DietSlug[]): T {
+export function withDoubts<T extends { diets?: DietSlug[]; ask?: DietSlug[]; menuDiets?: DietSlug[] }>(line: T, wanted: readonly DietSlug[]): T {
   if (!line.ask) return line;
-  const { ask: _ask, ...stated } = line;
+  const { ask: _ask, menuDiets, ...stated } = line;
   const ask = toAsk(line, wanted);
-  return (ask.length > 0 ? { ...stated, ask } : stated) as T;
+  if (ask.length === 0) return stated as T;
+  const known = menuDiets?.filter((diet) => ask.includes(diet)) ?? [];
+  return { ...stated, ask, ...(known.length > 0 ? { menuDiets: known } : {}) } as T;
 }

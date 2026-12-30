@@ -61,11 +61,14 @@ export interface OfferRow extends LineDiets {
   order: OrderChannels;
   /** Google Maps was searched for the place and has no phone for it (lib/phone-search.ts); absent otherwise. */
   noPhone?: true;
+  /** Added in the browser when the visitor chose a diet: of those to ask about (`ask`), the ones the place's menu states on other lines. */
+  menuDiets?: DietSlug[];
   /** What the photo model saw in `image`; null when it has not looked at it yet (or there is no photo). */
   look: OfferLook | null;
 }
 
 export const OFFER_SORTS = {
+  dieta: 'Lo confirmado primero',
   precio: 'Más barato primero',
   'precio-desc': 'Más caro primero',
   unidad: 'Precio por unidad',
@@ -244,8 +247,19 @@ export function lowestUnitPrice(row: Pick<OfferRow, 'price' | 'ownPrice' | 'unit
 const cheaper = (a: OfferRow, b: OfferRow) => lowestPrice(a) - lowestPrice(b);
 const byName = (a: OfferRow, b: OfferRow) => (a.vendor ?? '').localeCompare(b.vendor ?? '', 'es') || cheaper(a, b);
 
+/**
+ * How far a line is from what the visitor's diets need: 0 its menu states them on it; from 1 on it is a doubt, first in the
+ * places whose menu has other things that state them (they know what they are asked about). A gluten-free line whose own menu
+ * warns people with coeliac disease comes after those: it is not what "confirmed" promises them.
+ */
+const doubt = ({ ask = [], menuDiets = [], coeliac }: OfferRow) => {
+  const asked = ask.length > 0 ? 1 + ask.filter((diet) => !menuDiets.includes(diet)).length : 0;
+  return coeliac && coeliac !== 'apto' ? Math.max(asked, 1.5) : asked;
+};
+
 /** Compare functions; every order falls back to the cheaper line. */
 const ORDERS: Record<OfferSort, (a: OfferRow, b: OfferRow) => number> = {
+  dieta: (a, b) => doubt(a) - doubt(b) || cheaper(a, b),
   precio: cheaper,
   'precio-desc': (a, b) => cheaper(b, a),
   unidad: (a, b) => lowestUnitPrice(a) - lowestUnitPrice(b),
@@ -257,9 +271,10 @@ const ORDERS: Record<OfferSort, (a: OfferRow, b: OfferRow) => number> = {
   local: byName,
 };
 
-/** Orders that mean something for these rows: no "by piece" when nothing is sold by the piece, and so on. */
-export function offerSorts(rows: OfferRow[]): OfferSort[] {
+/** Orders that mean something for these rows and diets: no "by piece" when nothing is sold by the piece, and so on. */
+export function offerSorts(rows: OfferRow[], dieta: readonly DietSlug[] = []): OfferSort[] {
   return (Object.keys(OFFER_SORTS) as OfferSort[]).filter((sort) => {
+    if (sort === 'dieta') return dieta.length > 0;
     if (sort === 'unidad') return rows.some((row) => row.unitPrice != null);
     if (sort === 'descuento') return rows.some((row) => row.originalPrice != null);
     if (sort === 'cerca') return rows.some((row) => row.distanceMeters != null);
@@ -277,6 +292,19 @@ export function offerSorts(rows: OfferRow[]): OfferSort[] {
  */
 export function measureFrom(rows: OfferRow[], point: { lat: number; lng: number }): OfferRow[] {
   return rows.map((row) => ({ ...row, distanceMeters: row.lat != null && row.lng != null ? Math.round(distanceMeters(point, { lat: row.lat, lng: row.lng })) : null }));
+}
+
+/** The ids of the places whose menu states each diet somewhere (`/api/dietas`). */
+export type DietMenus = Partial<Record<DietSlug, string[]>>;
+
+/** The rows with what their place's menu states on other lines, for each diet a row leaves in doubt. */
+export function withMenus(rows: OfferRow[], menus: DietMenus): OfferRow[] {
+  const known = DIET_SLUGS.map((diet) => [diet, new Set(menus[diet])] as const).filter(([, places]) => places.size > 0);
+  if (known.length === 0) return rows;
+  return rows.map((row) => {
+    const menuDiets = known.filter(([diet, places]) => row.ask?.includes(diet) && places.has(row.vendorId)).map(([diet]) => diet);
+    return menuDiets.length > 0 ? { ...row, menuDiets } : row;
+  });
 }
 
 /** Within the distance places usually deliver, and not pickup only. An estimate: each place sets its own zone. */
@@ -312,10 +340,10 @@ export function hasVariants(rows: OfferRow[]): boolean {
   return rows.some((row) => vendors.has(row.vendorId) || !vendors.add(row.vendorId));
 }
 
-/** The rows that pass the filters, in the chosen order (or `fallback`), one per place unless `variantes`. */
-export function filterOffers(rows: OfferRow[], filters: OfferFilters, fallback: OfferSort): OfferRow[] {
+/** Whether a line passes the filters. */
+export function offerTest(filters: OfferFilters): (row: OfferRow) => boolean {
   const words = plain(filters.texto).split(/\s+/).filter(Boolean);
-  const kept = rows.filter((row) => {
+  return (row) => {
     if (filters.ciudad && row.city !== filters.ciudad) return false;
     // The price range reads the lowest price too: a line at $520 on the app and $480 on its own menu is "hasta $500".
     if (filters.min && lowestPrice(row) < filters.min) return false;
@@ -334,7 +362,12 @@ export function filterOffers(rows: OfferRow[], filters: OfferFilters, fallback: 
       if (!words.every((word) => text.includes(word))) return false;
     }
     return true;
-  });
+  };
+}
+
+/** The rows that pass the filters, in the chosen order (or `fallback`), one per place unless `variantes`. */
+export function filterOffers(rows: OfferRow[], filters: OfferFilters, fallback: OfferSort): OfferRow[] {
+  const kept = rows.filter(offerTest(filters));
   const sorted = kept.map((row) => withDoubts(row, filters.dieta)).sort(ORDERS[filters.orden ?? fallback]);
   if (filters.variantes) return sorted;
   const vendors = new Set<string>();

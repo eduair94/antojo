@@ -11,6 +11,8 @@ export const MAX_LABEL_LENGTH = 30;
 
 /** Distance a delivery search covers by default: most branches in the catalog deliver about this far. */
 export const DELIVERY_RADIUS_KM = 3;
+/** How far a dish's list looks when nothing within that distance fits: a short drive, past what places deliver. */
+export const WIDE_RADIUS_KM = 20;
 
 export interface Address {
   id: string;

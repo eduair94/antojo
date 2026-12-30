@@ -1,4 +1,4 @@
-import { DIET_SLUGS, type DietSlug } from './schema';
+import { DIET_SLUGS, rarestDiet, type DietSlug } from './schema';
 
 /**
  * Diets a menu states in its own words (name, section or description), never
@@ -243,11 +243,10 @@ const WRITTEN: Record<DietSlug, readonly string[]> = {
   vegano: ['vegano', 'vegana', 'vegan'],
   vegetariano: ['vegetariano', 'vegetariana', 'veggie', 'vegano', 'vegana'],
 };
-/** The fewest lines first: with several diets the rarest is searched and the others are read on its lines. */
-const RAREST: readonly DietSlug[] = ['sin-tacc', 'vegano', 'vegetariano'];
 
 /** The catalog searches that find the lines of some diets ("pizza sin gluten", "pizza sin tacc"), for its `menu` match. */
 export function dietSearches(diets: readonly DietSlug[], words?: string): string[] {
-  const rarest = RAREST.find((diet) => diets.includes(diet));
+  // The fewest lines: with several diets the rarest is searched and the others are read on its lines.
+  const rarest = rarestDiet(diets);
   return rarest ? WRITTEN[rarest].map((written) => (words ? `${words} ${written}` : written)) : [];
 }

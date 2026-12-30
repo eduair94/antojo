@@ -508,13 +508,13 @@ function photoFields(image: string | null): Pick<OfferRow, 'image' | 'look'> {
 
 /**
  * The lines of a dish around a point, for a visitor's address: the places
- * within the distance they usually deliver, read again because a dish page
+ * within `radiusKm`, by default the distance they usually deliver, read again because a dish page
  * only holds the cheapest of its city. Unlike dishRows, a catalog that does
  * not answer is an error, not an empty barrio. `complete` is false when more
  * places sell it there than one page reads: the nearest ones are in.
  */
-export async function nearRows(dish: Dish, point: { lat: number; lng: number }): Promise<Result<{ rows: OfferRow[]; complete: boolean }>> {
-  const location: Location = { ...point, radiusKm: DELIVERY_RADIUS_KM };
+export async function nearRows(dish: Dish, point: { lat: number; lng: number }, radiusKm = DELIVERY_RADIUS_KM): Promise<Result<{ rows: OfferRow[]; complete: boolean }>> {
+  const location: Location = { ...point, radiusKm };
   const [reading, own, carta] = await Promise.all([readDish(dish, location), ownMenus(), dishCartaLines(dish, location)]);
   if (!reading.ok) return reading;
   const sellers = new Set(reading.value.lines.map((hit) => hit.vendor.id));

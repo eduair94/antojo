@@ -7,8 +7,10 @@ import {
   dietFacets,
   dietFilterNames,
   dietHref,
+  dietMenus,
   dietPlaces,
   dietQuery,
+  dietShortlist,
   filterDietPlaces,
   middlePoint,
   parseDietFilters,
@@ -16,6 +18,7 @@ import {
   type DietFilters,
   type DietSources,
 } from '@/lib/diet-places';
+import { dietOptions, dietPlacesHref } from '@/lib/diet-pages';
 import { placePath } from '@/lib/places';
 
 const POCITOS = { slug: 'pocitos', name: 'Pocitos', lat: -34.91, lng: -56.15 };
@@ -183,6 +186,46 @@ describe('dietPlaces', () => {
     const [found] = lists({ lines: [...many, line('1', 'Budín sin gluten', 90)] })['sin-tacc'];
     expect(found.more).toBe(true);
     expect(found.examples[0].name).toBe('Budín sin gluten');
+  });
+});
+
+describe('the places for a dish list by diet', () => {
+  const found = lists({
+    lines: [
+      line('both', 'Tarta vegetariana', 300),
+      line('both', 'Pan sin gluten', 90),
+      line('near', 'Wok vegano sin gluten', 400, {}, { lat: -34.6, lng: -56.25 }),
+      line('gluten', 'Pan sin gluten', 90),
+      line('warned', 'Ensalada vegana sin gluten', 200, { description: 'No apta para celíacos' }),
+      line('some', 'Pan sin gluten', 90),
+      line('some', 'Brownie sin gluten', 90, { description: 'Puede contener trazas de gluten' }),
+      line('green', 'Tarta vegetariana', 300),
+    ],
+    dedicated: { vegano: [], vegetariano: [], 'sin-tacc': [place('nomenu')] },
+  });
+
+  it('have every diet on their menu, the nearest first, and no menu that only warns', () => {
+    const at = { lat: -34.61, lng: -56.25 };
+    expect(dietShortlist(found, ['vegetariano', 'sin-tacc'], at, 6).map(({ id }) => id)).toEqual(['app:near', 'app:both']);
+    expect(dietShortlist(found, ['vegetariano', 'sin-tacc'], at, 1)).toHaveLength(1);
+    expect(dietShortlist(found, ['vegano', 'sin-tacc'], null, 6).map(({ id }) => id)).toEqual(['app:near']);
+    expect(dietShortlist(found, [], at, 6)).toEqual([]);
+  });
+
+  it('are known by the id of a row of a dish', () => {
+    const menus = dietMenus(found);
+    // "some" warns about one of its two: a row has no room to say so.
+    expect([...menus['sin-tacc']!].sort()).toEqual(['both', 'gluten', 'near']);
+    expect([...menus.vegetariano!].sort()).toEqual(['both', 'green', 'near', 'warned']);
+  });
+
+  it('have a page, with the parameters it reads', () => {
+    expect(dietPlacesHref(['vegetariano'])).toBe('/vegetariano');
+    expect(dietPlacesHref(['vegetariano', 'sin-tacc'])).toBe('/sin-gluten?tambien=vegetariano');
+    const href = dietPlacesHref(['vegano', 'vegetariano', 'sin-tacc'], true)!;
+    expect(parseDietFilters(new URLSearchParams(href.split('?')[1]))).toMatchObject({ tambien: ['vegano'], orden: 'cerca' });
+    expect(dietPlacesHref([])).toBeNull();
+    expect(dietOptions(['vegano', 'vegetariano', 'sin-tacc'])).toBe('opciones veganas y sin gluten');
   });
 });
 

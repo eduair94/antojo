@@ -47,8 +47,8 @@ export function OfferQuickView({
   open: boolean;
   onIndexChange: (index: number, direction: 'prev' | 'next') => void;
   onClose: () => void;
-  /** Leaves the place for the list of those near the visitor's address. */
-  onNear: () => void;
+  /** Leaves the place for the list of those near the visitor's address; absent when there are none. */
+  onNear?: () => void;
   /** Label of the visitor's saved address, for "a 1,2 km de Casa". */
   from?: string;
   withCity: boolean;
@@ -152,7 +152,7 @@ export function OfferQuickView({
             {/* What to know before calling: does it reach me, is it open. Then the order, without leaving the list: call, write, its website or the app. */}
             {served ? (
               <PlaceReachNote served={served}>
-                {unlikely ? (
+                {unlikely && onNear ? (
                   <button type="button" onClick={onNear} className="inline-flex min-h-10 items-center font-medium text-foreground underline underline-offset-4">
                     Ver los que quedan cerca de {served.label}
                   </button>

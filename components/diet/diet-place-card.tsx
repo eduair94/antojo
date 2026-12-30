@@ -9,7 +9,7 @@ import { kindBySlug } from '@/lib/places';
 import { DIETS, type DietSlug } from '@/lib/taxonomy/schema';
 
 /** A place with something for a diet: who it is, some of what it has with its price, and what its menu warns. The whole card opens the place on its menu, with only the lines for that diet. */
-export function DietPlaceCard({ place, diet, withCity }: { place: ListedDietPlace; diet: DietSlug; withCity: boolean }) {
+export function DietPlaceCard({ place, diet, withCity, heading: Heading = 'h2' }: { place: ListedDietPlace; diet: DietSlug; withCity: boolean; heading?: 'h2' | 'h4' }) {
   const { path, name, logo, city, street, kind, rating, dedicated, options, more, also, examples, apt, warned } = place;
   const page = DIET_PAGES[diet];
   const about = [kindBySlug(kind ?? undefined)?.one, distance(place.distance)].filter(Boolean).join(' · ');
@@ -22,11 +22,11 @@ export function DietPlaceCard({ place, diet, withCity }: { place: ListedDietPlac
         <EntryMark entry={{ name, logo }} />
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex items-start justify-between gap-3">
-            <h2 className="min-w-0 text-lg leading-snug font-bold break-words">
+            <Heading className="min-w-0 text-lg leading-snug font-bold break-words">
               <Link href={options > 0 ? `${path}${dietParam([diet])}#carta` : path} prefetch={false} className="outline-none after:absolute after:inset-0 after:rounded-xl">
                 {name}
               </Link>
-            </h2>
+            </Heading>
             {rating ? (
               <span className="tabular mt-0.5 inline-flex shrink-0 items-center gap-1 text-sm">
                 <Star className="size-4 fill-gilt text-gilt" aria-hidden="true" />

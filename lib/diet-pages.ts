@@ -1,5 +1,5 @@
 import { count } from './format';
-import { DIET_SLUGS, DIETS, type DietSlug } from './taxonomy/schema';
+import { DIET_SLUGS, DIETS, rarestDiet, type DietSlug } from './taxonomy/schema';
 
 /** The pages of places by diet: their address and how a sentence names each diet. Pure. */
 
@@ -89,12 +89,30 @@ export const MIN_DIET_PLACES = 5;
 /** /sin-gluten, or /sin-gluten/salto for one city. */
 export const dietPath = (diet: DietSlug, city?: string): string => `${DIET_PAGES[diet].path}${city ? `/${city}` : ''}`;
 
+/** Some diets without the one another implies: a vegan menu is vegetarian. */
+const said = (diets: readonly DietSlug[]): DietSlug[] => diets.filter((diet) => diet !== 'vegetariano' || !diets.includes('vegano'));
+
 /** "veganas y sin gluten". */
 export const dietWords = (diets: readonly DietSlug[]): string => LIST.format(diets.map((diet) => DIET_PAGES[diet].word));
 
+/** "opciones veganas y sin gluten", of a place's menu. */
+export const dietOptions = (diets: readonly DietSlug[]): string => `opciones ${dietWords(said(diets))}`;
+
+/**
+ * The page of the places whose menus state every one of some diets
+ * ("/sin-gluten?tambien=vegetariano"), the nearest first when there is an
+ * address. The parameters are those of `parseDietFilters` (lib/diet-places.ts).
+ */
+export function dietPlacesHref(diets: readonly DietSlug[], near = false): string | null {
+  const lead = rarestDiet(diets);
+  if (!lead) return null;
+  const others = said(diets).filter((diet) => diet !== lead);
+  const query = [others.length > 0 && `tambien=${others.join(',')}`, near && 'orden=cerca'].filter(Boolean).join('&');
+  return `${dietPath(lead)}${query && `?${query}`}`;
+}
+
 /** "vegetariano y sin gluten", after "Preguntar": a vegan dish is vegetarian already. */
-export const askWords = (diets: readonly DietSlug[]): string =>
-  LIST.format(diets.filter((diet) => diet !== 'vegetariano' || !diets.includes('vegano')).map((diet) => DIETS[diet].toLowerCase()));
+export const askWords = (diets: readonly DietSlug[]): string => LIST.format(said(diets).map((diet) => DIETS[diet].toLowerCase()));
 
 /** "vegetarianos y sin gluten", of dishes. */
 export const dishDietWords = (diets: readonly DietSlug[]): string => LIST.format(diets.map((diet) => DIET_PAGES[diet].dishes));
