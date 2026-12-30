@@ -94,6 +94,10 @@ describe('a gluten-free option', () => {
     ['Hamburguesa', 'Reemplazá por pan sin gluten'],
     ['Pizza', 'Cambiá la masa por masa sin gluten'],
     ['Hamburguesa', 'Elige pan sin gluten'],
+    ['Hamburguesa', 'Carne y cheddar. Sumá pan sin gluten'],
+    ['Hamburguesa', 'Pan sin gluten: sumá $60'],
+    ['Hamburguesa', 'Pan sin gluten a $60'],
+    ['Hamburguesa', 'Pan sin gluten (60 pesos más)'],
     ['Pizza', 'Muzzarella, opc. sin gluten'],
     ['Sándwich', 'Pan: blanco / integral / sin gluten'],
     ['Sándwich', 'Pan de campo, queso, pan sin gluten'],
@@ -133,6 +137,12 @@ describe('a gluten-free option', () => {
     expect(diets('Tacos vegetarianos x3 (y opc vegana)')).toEqual(['vegetariano']);
     expect(diets('Hamburguesa de lentejas', 'Sin carne, vegana')).toEqual(['vegano', 'vegetariano']);
   });
+});
+
+it('reads a text that repeats itself without getting stuck', () => {
+  const started = performance.now();
+  lineDiets({ name: `Pizza, ${'sin gluten '.repeat(200)}rica`, description: `${'sin tacc sin gluten vegana '.repeat(200)}y rica` });
+  expect(performance.now() - started).toBeLessThan(1000);
 });
 
 describe('a description that says no', () => {

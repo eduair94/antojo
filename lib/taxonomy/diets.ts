@@ -35,9 +35,9 @@ const DENIED_AFTER = String.raw`(?:${COELIAC})\s*[:,-]?\s*(?:no\s+(?:es\s+|son\s
 /** Says neither that it is for them nor that it is not. */
 const UNCERTIFIED = String.raw`\bsin\s+certifica\w*[^.,;()]*?`;
 /** Words that make a diet a choice, before it... */
-const OFFERED = String.raw`\b(?:o|u|opcion(?:es|al)?|extras?(?!\s+virgen)|agreg(?!ad)\w*|cambi\w*|reempla\w*|sustitu\w*|version(?:es)?|alternativas?|variedad(?:es)?\s+con|con\s+y|consult\w*|ped[ií]\w*|solicit\w*|pregunt\w*|el[ei][gj]\w*|si\s+(?:lo\s+|la\s+)?(?:dese|quer|quier|prefer|prefier)\w*|pod[eé]s|puede[ns]?\s+(?:ser|pedir\w*|solicitar\w*)|disponibles?|tambien|contamos|tenemos|hay)\b`;
+const OFFERED = String.raw`\b(?:o|u|opcion(?:es|al)?|extras?(?!\s+virgen)|agreg(?!ad)\w*|cambi\w*|reempla\w*|sustitu\w*|sum[ae]\w*|version(?:es)?|alternativas?|variedad(?:es)?\s+con|con\s+y|consult\w*|ped[ií]\w*|solicit\w*|pregunt\w*|el[ei][gj]\w*|si\s+(?:lo\s+|la\s+)?(?:dese|quer|quier|prefer|prefier)\w*|pod[eé]s|puede[ns]?\s+(?:ser|pedir\w*|solicitar\w*)|disponibles?|tambien|contamos|tenemos|hay)\b`;
 /** ...and after it. */
-const ON_REQUEST = String.raw`\s*(?:[(,:-]\s*)?(?:(?:por\s+)?\+?\s*\$\s*\d|\+\s*\d|(?:o|u|extras?|disponibles?|a\s+pedido|opcional(?:es)?|consult\w*|(?:con|tiene|tienen)\s+(?:costo|recargo)|adicional|(?:debe[ns]?\s+|se\s+)?ped[ií]\w*)\b)`;
+const ON_REQUEST = String.raw`\s*(?:[(,:-]\s*)?(?:(?:(?:por|a)\s+)?\+?\s*\$\s*\d|\+\s*\d|\d+\s*pesos\b|sum[ae]\w*\b|(?:o|u|extras?|disponibles?|a\s+pedido|opcional(?:es)?|consult\w*|(?:con|tiene|tienen)\s+(?:costo|recargo)|adicional|(?:debe[ns]?\s+|se\s+)?ped[ií]\w*)\b)`;
 
 interface Patterns {
   denied: RegExp;
@@ -88,7 +88,7 @@ const HINT = /gl[uú]t|t\W{0,2}a\W{0,2}c\W{0,2}c|cel[ií]a|veg|plant/i;
 const SET = /\+|\b(?:box|combos?|promos?|bandejas?|tablas?|picadas?|desayunos?|meriendas?|para (?:dos|2|3|4))\b/;
 
 /** What may come before a diet in a clause that is about the whole dish: "vegana y sin gluten", "todo libre de gluten". */
-const WHOLE = String.raw`(?:(?:y|e|es|son|plato|ideal(?:es)?|especial(?:es)?|todo|totalmente|completamente|100\s*%|ingredientes|productos?|elaborad[oa]s?|frit[oa]s?|apt[oa]s?|para|keto|friendly|saludable|${GLUTEN_FREE}|sin\s+[a-z]+|con\s+lacteos|${VEGAN}|${VEGETARIAN})\s+)*`;
+const WHOLE = String.raw`(?:(?:y|e|es|son|plato|ideal(?:es)?|especial(?:es)?|todo|totalmente|completamente|100\s*%|ingredientes|productos?|elaborad[oa]s?|frit[oa]s?|apt[oa]s?|para|keto|friendly|saludable|${GLUTEN_FREE}|sin\s+(?!gluten\b|t\.?\s?a\.?\s?c)[a-z]+|con\s+lacteos|${VEGAN}|${VEGETARIAN})\s+)*`;
 const ONLY = byDiet((diet) => new RegExp(`^\\s*${WHOLE}${IN_TITLE[diet]}[\\s)]*$`));
 
 /** The diets the title of a line, a section or a place states. */
