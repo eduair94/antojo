@@ -4,6 +4,7 @@ import type { FeedbackKind, FeedbackSource } from './feedback';
 import type { FollowKind } from './follow/subject';
 import type { SignInReason } from './sign-in';
 import { pageFields } from './tracking-url';
+import { looksLikeAddress } from './typed-address';
 
 /**
  * Product events, sent on the production deployment to Google Analytics 4 and
@@ -91,10 +92,19 @@ declare global {
   }
 }
 
+/** Some visitors write their address where a dish goes: what is counted then is that they did, never the street. */
+export const ADDRESS_TERM = '(dirección)';
+
+function withoutAddress(event: AnalyticsEvent): AnalyticsEvent {
+  if (!('search_term' in event.params) || !looksLikeAddress(event.params.search_term)) return event;
+  return { ...event, params: { ...event.params, search_term: ADDRESS_TERM } } as AnalyticsEvent;
+}
+
 export function track(event: AnalyticsEvent): void {
   try {
-    sendToGa(window.gtag, event, window.location.href);
-    sendToClarity(window.clarity, event);
+    const safe = withoutAddress(event);
+    sendToGa(window.gtag, safe, window.location.href);
+    sendToClarity(window.clarity, safe);
   } catch {
     // Analytics never breaks the page.
   }

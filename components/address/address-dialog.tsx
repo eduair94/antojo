@@ -72,12 +72,15 @@ const ROUGH_METERS = 1500;
 export function AddressDialog({
   open,
   startAdding,
+  startLine,
   returnFocus,
   onOpenChange,
   onChosen,
 }: {
   open: boolean;
   startAdding: boolean;
+  /** A street the visitor already typed somewhere else. */
+  startLine?: string;
   /** What had focus when the dialog was asked for. Radix only knows a trigger of its own, and this dialog has none. */
   returnFocus?: RefObject<HTMLElement | null>;
   onOpenChange: (open: boolean) => void;
@@ -158,6 +161,7 @@ export function AddressDialog({
           />
         ) : formOpen ? (
           <AddForm
+            line={startLine}
             onCancel={empty ? undefined : closeForm}
             onFound={(place, method) => {
               const address: Address = { id: newAddressId(), label: freeLabel(book, place.line), ...place, updatedAt: Date.now() };
@@ -424,9 +428,9 @@ function MarkOnMap({ line, missed, onMarked }: { line: string; missed: Missed; o
 const SOURCES = <p className="text-xs text-muted-foreground">Direcciones: IDE Uruguay y OpenStreetMap.</p>;
 
 /** A new address in as few steps as it takes: "Usar mi ubicación" saves it; so does the tap on the street found. */
-function AddForm({ onFound, onCancel }: { onFound: (place: Place, method: Method) => void; onCancel?: () => void }) {
+function AddForm({ line = '', onFound, onCancel }: { line?: string; onFound: (place: Place, method: Method) => void; onCancel?: () => void }) {
   const id = useId();
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(line);
   const { results, status, missed, setMissed, reset, busy, search, locate } = usePlaceLookup((place) => onFound(place, 'location'));
 
   return (

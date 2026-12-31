@@ -54,6 +54,8 @@ import { statesDiets } from '@/lib/taxonomy/diets';
 import { CATEGORIES, CATEGORY_SLUGS, CUISINES, NON_DISH_CATEGORIES, type Rarity } from '@/lib/taxonomy/schema';
 import { unpricedRows } from '@/lib/unpriced';
 import { AdSlot } from '@/components/ads/ad-slot';
+import { AskAddress } from '@/components/address/ask-address';
+import { looksLikeAddress } from '@/lib/typed-address';
 import { firstByDiet, fitsDiets, toAsk } from '@/lib/diet-fit';
 import { DIET_PAGES, dietParam, dietPath, dietWords } from '@/lib/diet-pages';
 import { pageMetadata } from '@/lib/seo';
@@ -233,8 +235,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   // Words that found nothing at all (no dish, no menu line): offer the closest dish words ("chivto" → "chivito"), else the closest dishes.
   const found = dishes.length + hits.length + askHits.length + placeHits.length + unpriced.length;
   const lost = state.q && result.ok && found === 0 && named.length === 0 && restaurants.length === 0 ? state.q : null;
-  const suggestion = lost ? spellingSuggestion(lost) : null;
-  const near = lost && !suggestion ? toDishes(nearDishes(lost)) : [];
+  // A street and a number: no dish is close to it.
+  const address = lost && looksLikeAddress(lost) ? lost : null;
+  const suggestion = lost && !address ? spellingSuggestion(lost) : null;
+  const near = lost && !suggestion && !address ? toDishes(nearDishes(lost)) : [];
   const suggestedDishes = suggestion ? toDishes(findDishes({ q: suggestion, minVendors: 1 }, 40).filter(hasPage).slice(0, 4)) : [];
   const suggestionHref = suggestion ? searchHref(state, { q: suggestion }) : '';
   // The default zone is no filter: removing its chip would change nothing.
@@ -247,7 +251,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       !(filter.key === 'max' && (QUICK_MAX_PRICES as readonly number[]).includes(state.max ?? -1)),
   );
   // What the page offers instead of a dead end, for the search_results event.
-  const offered = found > 0 ? '' : (suggestion ?? named[0]?.label ?? restaurants[0]?.name ?? near[0]?.name ?? '');
+  const offered = found > 0 ? '' : address ? '(dirección)' : (suggestion ?? named[0]?.label ?? restaurants[0]?.name ?? near[0]?.name ?? '');
   // "Seguir" this search. A point is somebody's address: the barrio or city around it stands for it, and without one near there is nothing to store.
   const around = (state.q || byDiet) && state.lat && state.lng ? nearestZone({ lat: Number(state.lat), lng: Number(state.lng) }, zones, NEAR_ZONE_KM) : undefined;
   const followId = state.lat && !around ? null : searchSubject(state, around && zoneSlug(around));
@@ -396,7 +400,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
         {/* Every block below keeps its distance with a margin under it, never over it: the order changes, and two rules left some touching. */}
         {/* A misspelled word or a restaurant is not a dish to wait for: the page offers the right one. */}
-        {followId && result.ok && page === 1 && !suggestion && (found > 0 || restaurants.length === 0) ? (
+        {followId && result.ok && page === 1 && !suggestion && !address && (found > 0 || restaurants.length === 0) ? (
           <FollowRow
             id={followId}
             source={found > 0 ? 'page' : 'empty'}
@@ -405,6 +409,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               : { label: 'Avisame cuando aparezca', gives: `Buscamos todos los días ${followPlace} y te escribimos si alguien lo suma.`, strong: true })}
             className="mb-6"
           />
+        ) : null}
+
+        {address ? (
+          <AskAddress title="¿Es tu dirección?" line={address} className="mb-8">
+            Acá se buscan platos y locales. Guardala como dirección y te mostramos los lugares que te quedan cerca.
+          </AskAddress>
         ) : null}
 
         {named.length > 0 ? (

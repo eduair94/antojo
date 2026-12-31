@@ -48,6 +48,7 @@ import {
 } from '@/lib/offer-table';
 import { toggled } from '@/lib/search';
 import { DIETS } from '@/lib/taxonomy/schema';
+import { looksLikeAddress } from '@/lib/typed-address';
 import { useDietPlaces } from '@/lib/use-diet-places';
 import { useNearRows } from '@/lib/use-near-rows';
 import { useProgressiveList } from '@/lib/use-progressive-list';
@@ -144,6 +145,12 @@ export function OfferTable({
     reported.current = names;
   }, [filters]);
 
+  // The street typed as a filter became the visitor's address: as a filter it would keep the list empty.
+  const addressId = selected?.id;
+  useEffect(() => {
+    if (addressId) setFilters((current) => (looksLikeAddress(current.texto) ? { ...current, texto: '' } : current));
+  }, [addressId, setFilters]);
+
   // "cerca" means nothing without an address. While its places are read, a line says so; if they cannot be, the page's own rows are cut to it.
   const near = selected != null && (filters.cerca ?? nearFirst);
   const nearby = useNearRows(slug, near ? selected : null);
@@ -219,6 +226,7 @@ export function OfferTable({
   const cheapestFirst = (sort === 'precio' || sort === 'unidad') && active === 0 && !reading;
   const noun = filters.variantes ? 'opciones' : 'lugares';
   const total = filters.variantes ? rows.length : places;
+  const typedAddress = looksLikeAddress(filters.texto);
   const dietHref = dietPlacesHref(filters.dieta, selected != null);
   const farLine = far && results.length > 0;
   // Beside places too far to deliver, or none at all: where the menu does say there is something for them.
@@ -467,6 +475,11 @@ export function OfferTable({
         </div>
       ) : results.length === 0 ? (
         <div className="space-y-8">
+          {typedAddress ? (
+            <AskAddress title="¿Es tu dirección?" line={filters.texto.trim()}>
+              Acá se buscan locales y variantes. Guardala como dirección y te mostramos los lugares que te quedan cerca.
+            </AskAddress>
+          ) : null}
           <div className="rounded-xl border border-dashed border-border bg-muted/50 px-4 py-8 text-center text-muted-foreground">
             <p>{active === 0 ? `Ningún lugar tiene ${name} en las cartas que leemos.` : 'Ningún lugar cumple todos esos filtros.'}</p>
             <div className="mt-3 flex flex-wrap justify-center gap-2">

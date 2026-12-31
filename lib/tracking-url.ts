@@ -1,5 +1,6 @@
 import { ADMIN_PATH } from './admin/path';
 import { FOLLOWS_PATH } from './follow/ids';
+import { looksLikeAddress, STREET_AND_NUMBER } from './typed-address';
 
 /**
  * The point of a delivery address travels in `/buscar` URLs as `lat`/`lng`
@@ -8,17 +9,18 @@ import { FOLLOWS_PATH } from './follow/ids';
  * error reports drop it. The code of a sign-in link (`oobCode`) is treated the
  * same: /ingresar takes it out of the URL at once (lib/sign-in.ts), this is
  * the second lock. So is the street typed in the address search (`direccion`,
- * app/api/direcciones), which an error report would keep in its breadcrumbs.
+ * app/api/direcciones), which an error report would keep in its breadcrumbs,
+ * and a street and number typed where a dish goes (`q`, `texto`).
  */
 /** `lat`/`lng` (and `oobCode`, `direccion`), also when a copied link HTML-escaped the separator (`&amp;lat=` parses as `amp;lat`). */
 const COORDINATE_NAME = /(^|;)(lat|lng|oobCode|direccion)$/;
 
-function isCoordinate(name: string): boolean {
-  return COORDINATE_NAME.test(name);
-}
+/** Boxes for a dish or a place where some visitors write their address. */
+const TYPED_NAME = /(^|;)(q|texto)$/;
 
 function coordinateNames(params: URLSearchParams): string[] {
-  return [...new Set([...params.keys()].filter(isCoordinate))];
+  const names = [...params].filter(([name, value]) => COORDINATE_NAME.test(name) || (TYPED_NAME.test(name) && looksLikeAddress(value))).map(([name]) => name);
+  return [...new Set(names)];
 }
 
 /** The URL without the visitor's coordinates. Relative URLs and paths keep their form. */
@@ -90,8 +92,8 @@ export function pageFields(href: string, referrer: string): { page_location: str
  */
 export function gaPageFieldsScript(): string {
   return (
-    `(function(){var re=${COORDINATE_NAME},top=${SHARED_TOP};` +
-    'function clean(h){try{var u=new URL(h),k=[];u.searchParams.forEach(function(v,n){if(re.test(n))k.push(n)});' +
+    `(function(){var re=${COORDINATE_NAME},box=${TYPED_NAME},street=${STREET_AND_NUMBER},top=${SHARED_TOP};` +
+    'function clean(h){try{var u=new URL(h),k=[];u.searchParams.forEach(function(v,n){if(re.test(n)||(box.test(n)&&street.test(v)))k.push(n)});' +
     "if(k.length){k.forEach(function(n){u.searchParams.delete(n)});h=u.toString()}}catch(e){}return h.replace(top,'$1')}" +
     `var f={page_location:clean(location.href)};if(document.referrer)f.page_referrer=clean(document.referrer);if(top.test(location.href))f.page_title='${SHARED_TOP_TITLE}';gtag('set',f)})();`
   );
