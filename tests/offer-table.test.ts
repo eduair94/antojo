@@ -274,15 +274,20 @@ describe('a list by diet', () => {
     expect(filterOffers(withMenus(fries, menus), EMPTY_OFFER_FILTERS, 'precio').some((item) => item.menuDiets)).toBe(false);
   });
 
-  it('does not put a line its own menu warns about among what is confirmed', () => {
+  it('leaves out of gluten free the kitchens that warn people with coeliac disease, and the ones nobody could check', () => {
     const lines = [
-      row('avisa', 90, { diets: ['sin-tacc'], coeliac: 'no-apto' }),
-      row('trazas', 95, { diets: ['sin-tacc'], coeliac: 'trazas' }),
+      row('avisa', 90, { diets: ['sin-tacc'], coeliac: 'no-apto', kitchen: 'warns' }),
+      row('otro plato avisa', 95, { diets: ['vegano', 'sin-tacc'], coeliac: 'apto', kitchen: 'warns' }),
+      row('duda que avisa', 40, { ask: ['sin-tacc'], kitchen: 'warns' }),
+      row('sin leer', 45, { diets: ['sin-tacc'], kitchen: 'unread' }),
       row('apto', 400, { diets: ['sin-tacc'], coeliac: 'apto' }),
       row('carta', 200, { ask: ['sin-tacc'] }),
       row('duda', 50, { ask: ['sin-tacc'] }),
     ];
-    expect(filterOffers(withMenus(lines, menus), { ...wanted, dieta: ['sin-tacc'] }, 'dieta').map((item) => item.vendorId)).toEqual(['apto', 'carta', 'avisa', 'trazas', 'duda']);
+    expect(filterOffers(withMenus(lines, menus), { ...wanted, dieta: ['sin-tacc'] }, 'dieta').map((item) => item.vendorId)).toEqual(['apto', 'carta', 'duda']);
+    expect(filterOffers(lines, { ...wanted, dieta: ['vegano'] }, 'dieta').map((item) => item.vendorId)).toEqual(['otro plato avisa']);
+    expect(filterOffers(lines, EMPTY_OFFER_FILTERS, 'precio')).toHaveLength(lines.length);
+    expect(offerDiets(lines.filter((line) => line.kitchen))).toEqual(['vegano']);
   });
 
   it('offers that order only with a diet chosen', () => {

@@ -19,8 +19,11 @@ import {
   type ProductSearch,
 } from './catalog';
 import { DELIVERY_RADIUS_KM } from './addresses';
+import { attempt, type Result } from './attempt';
 import { acceptsDirectOrders, directOrder, orderChannels, phoneSearch, placeDirectOrder } from './contacts';
 import { appHandover } from './delivery';
+import { fitsDiets } from './diet-fit';
+import { kitchensRead, type KitchenOf } from './diet-lines';
 import { productIsDish, type Dish } from './dish';
 import { dishNumbers, linesOffApp, MIN_INDEXED_PLACES, onlyShopsSell } from './dish-places';
 import type { MenuLine } from './dish-rule';
@@ -31,6 +34,7 @@ import { ownMenus, type OwnMenus } from './own-menus';
 import { ownPriceOf } from './own-price';
 import { offerLook, showsFood } from './photo-insight';
 import { kindInfo, placePath } from './places';
+import { renderAgainSoon } from './render-again';
 import { hitsIn, placeHitsIn, type SubArea } from './sub-area';
 import { dietsOfLine, isDishProduct, isDrinkProduct, photoInsight } from './taxonomy';
 import { pricedPlaces, unpricedRows, type UnpricedRow } from './unpriced';
@@ -39,16 +43,7 @@ import { within } from './within';
 /** Menus older than this are not shown as current prices. */
 export const FRESH_DAYS = 30;
 
-export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
-
-export async function attempt<T>(work: () => Promise<T>): Promise<Result<T>> {
-  try {
-    return { ok: true, value: await work() };
-  } catch (error) {
-    console.error('[catalog]', error instanceof Error ? error.message : JSON.stringify(error));
-    return { ok: false, error: 'No pudimos leer los precios en este momento. Probá de nuevo en un rato.' };
-  }
-}
+export { attempt, type Result };
 
 /** Rows with a real price that are a dish (or, with `drinks`, a drink), not an add-on ("Agregá huevo frito", $45). */
 export function onlyPriced(hits: ProductHit[], { drinks = false }: { drinks?: boolean } = {}): ProductHit[] {
@@ -407,7 +402,10 @@ const askCarta = cache(async (dish: Dish, location: Location): Promise<OwnMenuLi
  * whose app menu does not show the dish or that are not on the app.
  */
 export async function dishRows(dish: Dish, location: Location): Promise<OfferRow[]> {
-  return (await dishTable(dish, location)).rows;
+  const { rows } = await dishTable(dish, location);
+  // Its "Sin gluten" filter leaves out what could not be checked: not for half an hour.
+  if (rows.some(({ kitchen }) => kitchen === 'unread')) await renderAgainSoon();
+  return rows;
 }
 
 /**
@@ -438,7 +436,8 @@ const dishTable = cache(async (dish: Dish, location: Location): Promise<{ rows: 
   const sellers = new Set(app.map((hit) => hit.vendor.id));
   const appComplete = reading.ok && reading.value.complete;
   const lines = linesOffApp(carta.items, sellers, appComplete);
-  return { rows: [...offerRows(app, own), ...cartaRows(lines)], appComplete, ownMenusComplete: carta.complete, onlyShops: onlyShopsSell(sellers, lines) };
+  const kitchenOf = await kitchensOf(app, lines);
+  return { rows: [...offerRows(app, own, kitchenOf), ...cartaRows(lines, kitchenOf)], appComplete, ownMenusComplete: carta.complete, onlyShops: onlyShopsSell(sellers, lines) };
 });
 
 /**
@@ -457,13 +456,13 @@ export async function dishSellers(dish: Dish, location: Location): Promise<{ row
 
 /** Dishes without a price one search answers: a place that names eight pizzas does not hide the other places. */
 const UNPRICED_POOL = 100;
-/** The longest a visitor waits for them; `next build` has none waiting. */
-const UNPRICED_WAIT_MS = process.env.NEXT_PHASE === 'phase-production-build' ? 60_000 : 2500;
+/** The longest a visitor waits for an extra of the page; `next build` has none waiting. */
+const EXTRA_WAIT_MS = process.env.NEXT_PHASE === 'phase-production-build' ? 60_000 : 2500;
 
 /** What places name without a price for some searches. An extra of the page: a search that fails or takes too long adds nothing. */
 export async function searchUnpriced(words: readonly string[], location: Location, exclude?: string[]): Promise<PlaceDishHit[]> {
   const searches = Promise.all(words.map((q) => attempt(() => searchPlaceDishes({ q, exclude, ...location, limit: UNPRICED_POOL }))));
-  return (await within(UNPRICED_WAIT_MS, searches, [])).flatMap((search) => (search.ok ? search.value.items : []));
+  return (await within(EXTRA_WAIT_MS, searches, [])).flatMap((search) => (search.ok ? search.value.items : []));
 }
 
 /** Places asked for a search that may be a restaurant's name: the ones it names are picked among them (`placesNamed`). */
@@ -472,7 +471,7 @@ const NAMED_POOL = 20;
 /** Places Google Maps lists for some words, anywhere in the country. An extra of the search page: one that fails or takes too long adds nothing. */
 export async function searchPlaceNames(q: string): Promise<Place[]> {
   const search = await within(
-    UNPRICED_WAIT_MS,
+    EXTRA_WAIT_MS,
     attempt(() => searchPlaces({ q, limit: NAMED_POOL })),
     null,
   );
@@ -519,12 +518,30 @@ export async function nearRows(dish: Dish, point: { lat: number; lng: number }, 
   if (!reading.ok) return reading;
   const sellers = new Set(reading.value.lines.map((hit) => hit.vendor.id));
   const { lines, complete } = reading.value;
-  return { ok: true, value: { rows: [...offerRows(lines, own), ...cartaRows(linesOffApp(carta, sellers, complete))], complete } };
+  const ownLines = linesOffApp(carta, sellers, complete);
+  const kitchenOf = await kitchensOf(lines, ownLines);
+  return { ok: true, value: { rows: [...offerRows(lines, own, kitchenOf), ...cartaRows(ownLines, kitchenOf)], complete } };
+}
+
+const maybeGlutenFree = ({ product }: ProductHit | PlaceProductHit) => fitsDiets(dietsOfLine(product), ['sin-tacc']);
+/** Nobody asked, or no answer yet: never taken for a kitchen that says nothing. */
+const UNREAD: KitchenOf = () => 'unread';
+
+/** What the businesses of some lines tell people with coeliac disease. The catalog is asked only when a line is, or may be, gluten free. */
+async function kitchensOf(...hits: (ProductHit | PlaceProductHit)[][]): Promise<KitchenOf> {
+  return hits.flat().some(maybeGlutenFree) ? within(EXTRA_WAIT_MS, kitchensRead(), UNREAD) : UNREAD;
+}
+
+/** The diets of a line and, when it is or may be gluten free, what its kitchen tells people with coeliac disease. */
+function dietFields(hit: ProductHit | PlaceProductHit, kitchenOf: KitchenOf): Pick<OfferRow, 'diets' | 'ask' | 'coeliac' | 'kitchen'> {
+  const kitchen = maybeGlutenFree(hit) ? kitchenOf(hit) : undefined;
+  return { ...dietsOfLine(hit.product), ...(kitchen ? { kitchen } : {}) };
 }
 
 /** Table rows as the browser needs them (lib/offer-table.ts): no descriptions; direct orders and own-menu prices worked out here. */
-export function offerRows(lines: ProductHit[], own?: OwnMenus): OfferRow[] {
-  return lines.map(({ product, vendor }) => {
+export function offerRows(lines: ProductHit[], own?: OwnMenus, kitchenOf = UNREAD): OfferRow[] {
+  return lines.map((hit) => {
+    const { product, vendor } = hit;
     const menu = own?.get(vendor.id);
     const ownPrice = ownPriceOf(menu?.prices, product);
     return {
@@ -541,7 +558,7 @@ export function offerRows(lines: ProductHit[], own?: OwnMenus): OfferRow[] {
       units: product.units && product.units > 1 ? product.units : null,
       unitPrice: product.units && product.units > 1 ? (product.unitPrice ?? null) : null,
       ...photoFields(product.image),
-      ...dietsOfLine(product),
+      ...dietFields(hit, kitchenOf),
       observedAt: product.observedAt,
       street: vendor.address?.street ?? null,
       distanceMeters: vendor.distanceMeters,
@@ -562,9 +579,10 @@ export function offerRows(lines: ProductHit[], own?: OwnMenus): OfferRow[] {
  * delivers what is only there, so `delivers` stays null; a phone is a way to
  * ask and to order.
  */
-export function cartaRows(lines: PlaceProductHit[]): OfferRow[] {
-  return lines.flatMap(({ product, place }) =>
-    place
+export function cartaRows(lines: PlaceProductHit[], kitchenOf = UNREAD): OfferRow[] {
+  return lines.flatMap((hit) => {
+    const { product, place } = hit;
+    return place
       ? [
           {
             key: `carta-${place.id}-${product.id}`,
@@ -581,7 +599,7 @@ export function cartaRows(lines: PlaceProductHit[]): OfferRow[] {
             units: product.units && product.units > 1 ? product.units : null,
             unitPrice: product.units && product.units > 1 ? (product.unitPrice ?? null) : null,
             ...photoFields(product.image ?? null),
-            ...dietsOfLine(product),
+            ...dietFields(hit, kitchenOf),
             observedAt: product.seenAt,
             street: place.street,
             distanceMeters: place.distanceMeters,
@@ -596,8 +614,8 @@ export function cartaRows(lines: PlaceProductHit[]): OfferRow[] {
             ...(place.phone ? {} : { noPhone: true as const }),
           },
         ]
-      : [],
-  );
+      : [];
+  });
 }
 
 /** Pages of 100 read at most by everyOffer: 500 places, more than any dish has in one city. */

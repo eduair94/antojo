@@ -60,7 +60,7 @@ import { AskAddress } from '@/components/address/ask-address';
 import { looksLikeAddress } from '@/lib/typed-address';
 import { firstByDiet, fitsDiets, toAsk } from '@/lib/diet-fit';
 import { menusFor } from '@/lib/diet-lines';
-import { DIET_PAGES, dietParam, dietPath, dietWords } from '@/lib/diet-pages';
+import { COELIAC_RULE, DIET_PAGES, dietParam, dietPath, dietWords } from '@/lib/diet-pages';
 import { pageMetadata } from '@/lib/seo';
 
 const PAGE_SIZE = 20;
@@ -285,7 +285,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         title={state.q ? 'En las cartas' : sort === 'newest' ? 'Lo último en las cartas' : 'En las cartas'}
         lede={
           byDiet
-            ? `Hasta dos por local en ${place.label}, de las cartas que lo dicen. No lo deducimos de los ingredientes: ${state.dieta.includes('sin-tacc') ? 'si tenés celiaquía, confirmá con el local cómo lo preparan. No figuran los lugares cuya carta avisa de trazas o de que su comida sin gluten no es apta para celíacos' : 'ante la duda, preguntá al pedir'}.`
+            ? `Hasta dos por local en ${place.label}, de las cartas que lo dicen. No lo deducimos de los ingredientes: ${state.dieta.includes('sin-tacc') ? `si tenés celiaquía, confirmá con el local cómo lo preparan. ${COELIAC_RULE}` : 'ante la duda, preguntá al pedir'}.`
             : byKind
               ? `Hasta dos por local en ${place.label}, de los platos que más locales venden entre los que cumplen estos filtros.`
               : postFilter

@@ -1,8 +1,9 @@
 import 'server-only';
+import { attempt, type Result } from './attempt';
 import { searchPlaceProducts, searchProducts, type Page, type PlaceProductHit, type ProductHit } from './catalog';
 import { isWarnedMenu, warnedMenus, type WarnedMenus } from './coeliac-menus';
-import { attempt, type Result } from './data';
 import { LINES_PER_PLACE } from './diet-places';
+import type { OfferRow } from './offer-table';
 import { COELIAC_WARNINGS, warnsCoeliacs } from './taxonomy/diets';
 import type { DietSlug } from './taxonomy/schema';
 
@@ -76,4 +77,13 @@ export async function menusFor(diets: readonly DietSlug[]): Promise<Result<(hit:
   if (!diets.includes('sin-tacc')) return { ok: true, value: () => true };
   const warned = await coeliacMenus();
   return warned.ok ? { ok: true, value: (hit) => !warnsCoeliacs(hit.product) && !isWarnedMenu(warned.value, hit) } : warned;
+}
+
+/** What the kitchen behind a gluten-free line tells people with coeliac disease (OfferRow.kitchen). */
+export type KitchenOf = (hit: ProductHit | PlaceProductHit) => OfferRow['kitchen'];
+
+/** The same rule for a list that everybody gets whole and the browser filters (dish pages): each row carries the answer. */
+export async function kitchensRead(): Promise<KitchenOf> {
+  const menus = await menusFor(['sin-tacc']);
+  return menus.ok ? (hit) => (menus.value(hit) ? undefined : 'warns') : () => 'unread';
 }

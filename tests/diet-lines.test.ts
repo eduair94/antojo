@@ -6,15 +6,6 @@ const searchPlaceProducts = vi.fn();
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/catalog', () => ({ searchProducts, searchPlaceProducts }));
 vi.mock('@/lib/diet-places', () => ({ LINES_PER_PLACE: 20 }));
-vi.mock('@/lib/data', () => ({
-  attempt: async (work: () => Promise<unknown>) => {
-    try {
-      return { ok: true, value: await work() };
-    } catch {
-      return { ok: false, error: 'No contesta' };
-    }
-  },
-}));
 
 const line = (id: string, name: string, description = '') =>
   ({ product: { id: name, name: 'Brownie sin gluten', section: null, description }, vendor: { id, name, lat: null, lng: null } }) as unknown as ProductHit;
@@ -54,5 +45,24 @@ describe('menusFor', () => {
   it('takes an empty answer for no answer', async () => {
     const { menusFor } = await import('@/lib/diet-lines');
     expect((await menusFor(['sin-tacc'])).ok).toBe(false);
+  });
+});
+
+describe('kitchensRead', () => {
+  beforeEach(() => {
+    vi.resetModules();
+    searchProducts.mockReset().mockResolvedValue(none);
+    searchPlaceProducts.mockReset().mockResolvedValue(none);
+  });
+
+  it('says which businesses warn, also on another line than the one asked about', async () => {
+    searchProducts.mockResolvedValue({ items: [line('1', 'Tito', 'No apto celíacos')], total: 1 });
+    const { kitchensRead } = await import('@/lib/diet-lines');
+    expect([line('1', 'Tito'), line('2', 'Lola')].map(await kitchensRead())).toEqual(['warns', undefined]);
+  });
+
+  it('knows nothing when the catalog does not say who warns', async () => {
+    const { kitchensRead } = await import('@/lib/diet-lines');
+    expect((await kitchensRead())(line('2', 'Lola'))).toBe('unread');
   });
 });

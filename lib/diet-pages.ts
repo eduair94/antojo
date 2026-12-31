@@ -78,6 +78,9 @@ export const dietPairs = (diet: DietSlug): DietSlug[][] =>
       ]
     : [[diet, 'sin-tacc']];
 
+/** What no gluten-free list shows (lib/coeliac-menus.ts), said beside it. Without its full stop. */
+export const COELIAC_RULE = 'No figuran los lugares cuya carta avisa de trazas o de que su comida sin gluten no es apta para celíacos';
+
 /** `?dieta=vegetariano,sin-tacc`, as every list with this filter reads it; nothing without a diet. */
 export const dietParam = (diets: readonly DietSlug[] | undefined): string => (diets?.length ? `?dieta=${diets.join(',')}` : '');
 

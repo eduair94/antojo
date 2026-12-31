@@ -53,6 +53,15 @@ describe('GET /api/cerca', () => {
   });
 });
 
+describe('GET /api/cerca with kitchens nobody could check', () => {
+  it('is asked again in a minute', async () => {
+    const at = { plato: 'papas-fritas', lat: '-34.61', lng: '-56.25' };
+    expect((await ask(cerca, at)).cache).toContain('s-maxage=600');
+    nearRows.mockResolvedValue({ ok: true, value: { rows: [{ kitchen: 'unread' }], complete: true } });
+    expect((await ask(cerca, at)).cache).toBe('public, s-maxage=60');
+  });
+});
+
 describe('GET /api/dietas', () => {
   it('answers the nearest places whose menu states every diet, and the ids of each one', async () => {
     const { status, body, cache } = await ask(dietas, { dieta: 'vegetariano,sin-tacc', lat: '-34.61', lng: '-56.25' });

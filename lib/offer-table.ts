@@ -63,6 +63,11 @@ export interface OfferRow extends LineDiets {
   noPhone?: true;
   /** Added in the browser when the visitor chose a diet: of those to ask about (`ask`), the ones the place's menu states on other lines. */
   menuDiets?: DietSlug[];
+  /**
+   * Only on a line that is, or may be, gluten free, and never passed by that filter. 'warns': the menu of its business warns people
+   * with coeliac disease, on this line or any other (lib/coeliac-menus.ts). 'unread': the catalog did not say who warns.
+   */
+  kitchen?: 'warns' | 'unread';
   /** What the photo model saw in `image`; null when it has not looked at it yet (or there is no photo). */
   look: OfferLook | null;
 }
@@ -249,13 +254,9 @@ const byName = (a: OfferRow, b: OfferRow) => (a.vendor ?? '').localeCompare(b.ve
 
 /**
  * How far a line is from what the visitor's diets need: 0 its menu states them on it; from 1 on it is a doubt, first in the
- * places whose menu has other things that state them (they know what they are asked about). A gluten-free line whose own menu
- * warns people with coeliac disease comes after those: it is not what "confirmed" promises them.
+ * places whose menu has other things that state them (they know what they are asked about).
  */
-const doubt = ({ ask = [], menuDiets = [], coeliac }: OfferRow) => {
-  const asked = ask.length > 0 ? 1 + ask.filter((diet) => !menuDiets.includes(diet)).length : 0;
-  return coeliac && coeliac !== 'apto' ? Math.max(asked, 1.5) : asked;
-};
+const doubt = ({ ask = [], menuDiets = [] }: OfferRow) => (ask.length > 0 ? 1 + ask.filter((diet) => !menuDiets.includes(diet)).length : 0);
 
 /** Compare functions; every order falls back to the cheaper line. */
 const ORDERS: Record<OfferSort, (a: OfferRow, b: OfferRow) => number> = {
@@ -319,10 +320,13 @@ export function offerDeliveries(rows: OfferRow[]): OfferDelivery[] {
   return known && unknown ? (Object.keys(OFFER_DELIVERY) as OfferDelivery[]) : [];
 }
 
+/** A line for somebody who eats of all these diets: with gluten free, never one from a kitchen that warns people with coeliac disease, or that nobody could check. */
+const suits = (row: OfferRow, wanted: readonly DietSlug[]): boolean => fitsDiets(row, wanted) && !(row.kitchen && wanted.includes('sin-tacc'));
+
 /** The diets that change this list: some lines state them, or may be of them, and some do not. */
 export function offerDiets(rows: OfferRow[]): DietSlug[] {
   return DIET_SLUGS.filter((diet) => {
-    const fit = rows.filter((row) => fitsDiets(row, [diet])).length;
+    const fit = rows.filter((row) => suits(row, [diet])).length;
     return fit > 0 && fit < rows.length;
   });
 }
@@ -353,7 +357,7 @@ export function offerTest(filters: OfferFilters): (row: OfferRow) => boolean {
     if (filters.foto && !realPhoto(row)) return false;
     if (filters.compartir && !row.look?.shared) return false;
     if (filters.con.length > 0 && !filters.con.every((wanted) => row.look?.ingredients.some((seen) => plain(seen) === wanted))) return false;
-    if (!fitsDiets(row, filters.dieta)) return false;
+    if (!suits(row, filters.dieta)) return false;
     if (filters.directo && !row.direct) return false;
     if (filters.oferta && !row.originalPrice) return false;
     if (filters.cerca && !nearEnough(row)) return false;

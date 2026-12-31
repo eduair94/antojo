@@ -35,7 +35,9 @@ export async function GET(request: NextRequest) {
   try {
     const near = await nearRows(dish, { lat, lng }, radiusKm);
     if (!near.ok) return NextResponse.json({ error: near.error }, { status: 502 });
-    return NextResponse.json(near.value, { headers: { 'Cache-Control': 'public, s-maxage=600, stale-while-revalidate=1200' } });
+    // Kitchens nobody could check stay out of "Sin gluten": asked again in a minute.
+    const unread = near.value.rows.some(({ kitchen }) => kitchen === 'unread');
+    return NextResponse.json(near.value, { headers: { 'Cache-Control': unread ? 'public, s-maxage=60' : 'public, s-maxage=600, stale-while-revalidate=1200' } });
   } finally {
     running--;
   }

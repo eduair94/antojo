@@ -20,7 +20,7 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { DELIVERY_RADIUS_KM, WIDE_RADIUS_KM } from '@/lib/addresses';
 import { track } from '@/lib/analytics';
-import { dietOptions, dietPlacesHref } from '@/lib/diet-pages';
+import { COELIAC_RULE, dietOptions, dietPlacesHref } from '@/lib/diet-pages';
 import { cityName, count } from '@/lib/format';
 import {
   EMPTY_OFFER_FILTERS,
@@ -447,7 +447,10 @@ export function OfferTable({
 
         {dietHref ? (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <p className="min-w-0 flex-1 basis-72 text-sm text-muted-foreground">{DIET_ASK_HINT}</p>
+            <p className="min-w-0 flex-1 basis-72 text-sm text-muted-foreground">
+              {DIET_ASK_HINT}
+              {filters.dieta.includes('sin-tacc') ? ` ${COELIAC_RULE}.` : ''}
+            </p>
             <Button variant="outline" className="h-auto min-h-10 max-w-full py-2 text-left whitespace-normal" asChild>
               <Link href={dietHref}>Lugares con {dietOptions(filters.dieta)}</Link>
             </Button>

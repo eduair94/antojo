@@ -1,11 +1,15 @@
 import { Leaf, MessageCircleQuestion, TriangleAlert, WheatOff } from 'lucide-react';
 import { askWords } from '@/lib/diet-pages';
 import { cn } from '@/lib/utils';
+import type { OfferRow } from '@/lib/offer-table';
 import type { LineDiets } from '@/lib/taxonomy/diets';
 import { DIETS, type DietSlug } from '@/lib/taxonomy/schema';
 
 /** What the menu warns, in its own terms. */
 export const COELIAC_WARNINGS = { 'no-apto': 'No apto celíacos', trazas: 'Puede tener trazas' } as const;
+
+/** What is known of the kitchen behind a gluten-free line that itself warns of nothing. */
+const KITCHEN = { warns: 'Su carta avisa de gluten o trazas', unread: 'Preguntar si es apto celíacos' } as const;
 
 /** Beside a count of gluten-free options: how many of them the menu itself says are not for people with coeliac disease. */
 export function CoeliacWarning({ warned, options }: { warned: number; options: number }) {
@@ -47,12 +51,14 @@ export function AskChip({ diets, className }: { diets: readonly DietSlug[]; clas
 /**
  * The diets a menu line states, and beside "Sin gluten" what the same line
  * tells people with coeliac disease: some gluten-free lines say they are not
- * for them. Spans only: cards put them inside a button. A vegan line does not
- * repeat that it is vegetarian. The ones it may be of go last (`ask`; lists
+ * for them, and some come from a kitchen whose menu warns elsewhere
+ * (`kitchen`). Spans only: cards put them inside a button. A vegan line does
+ * not repeat that it is vegetarian. The ones it may be of go last (`ask`; lists
  * leave there only those the visitor filtered by, withDoubts in lib/diet-fit.ts).
  */
-export function DietTags({ line }: { line: LineDiets }) {
+export function DietTags({ line }: { line: LineDiets & Pick<OfferRow, 'kitchen'> }) {
   const diets = (line.diets ?? []).filter((diet) => diet !== 'vegetariano' || !line.diets?.includes('vegano'));
+  const warning = line.coeliac && line.coeliac !== 'apto' ? COELIAC_WARNINGS[line.coeliac] : line.kitchen && diets.includes('sin-tacc') ? KITCHEN[line.kitchen] : null;
   return (
     <>
       {diets.map((diet) => (
@@ -61,10 +67,10 @@ export function DietTags({ line }: { line: LineDiets }) {
           {DIETS[diet]}
         </span>
       ))}
-      {line.coeliac && line.coeliac !== 'apto' ? (
-        <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-ember">
+      {warning ? (
+        <span className="inline-flex max-w-full items-center gap-1 font-semibold text-ember">
           <TriangleAlert className="size-3.5 shrink-0" aria-hidden="true" />
-          {COELIAC_WARNINGS[line.coeliac]}
+          {warning}
         </span>
       ) : line.coeliac === 'apto' ? (
         <span className="inline-flex shrink-0 items-center gap-1 text-foreground">Dice apto celíacos</span>

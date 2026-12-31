@@ -85,3 +85,18 @@ describe("a dish's page in a city", () => {
     expect(hero.toLowerCase()).toContain('fetchpriority="high"');
   });
 });
+
+describe("a row's kitchen", () => {
+  const brownie = { ...hits[0], product: { ...hits[0].product, name: 'Brownie sin gluten' } };
+
+  it('is unchecked unless somebody says who warns people with coeliac disease', () => {
+    expect(offerRows([brownie])[0].kitchen).toBe('unread');
+    expect(offerRows([brownie], undefined, () => 'warns')[0].kitchen).toBe('warns');
+    expect(offerRows([brownie], undefined, () => undefined)[0]).not.toHaveProperty('kitchen');
+  });
+
+  it('says nothing on a line that is not gluten free', () => {
+    const milanesa = { ...hits[0], product: { ...hits[0].product, name: 'Milanesa napolitana', image: null } };
+    expect(offerRows([milanesa], undefined, () => 'warns')[0]).not.toHaveProperty('kitchen');
+  });
+});
