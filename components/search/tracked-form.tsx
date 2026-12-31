@@ -3,7 +3,9 @@
 import type { ComponentProps, FormEvent } from 'react';
 import { useNavigation } from '@/components/layout/navigation-progress';
 import { track } from '@/lib/analytics';
+import { isPageChange } from '@/lib/navigation';
 import { readableQuery } from '@/lib/search';
+import { overlayOpen, releaseOverlay } from '@/lib/use-overlay-back';
 
 /**
  * Fields that apply on their own when changed: picking a pill, a switch or an option is the decision. Typed numbers wait for Enter.
@@ -47,7 +49,13 @@ export function TrackedFilterForm({ autoApply = false, carry, ...props }: Compon
     const used = [...query.keys()].filter((name) => name !== 'q' && name !== 'lat' && name !== 'lng');
     track({ name: 'filter_apply', params: { filters: used.sort().join(',') || 'none' } });
     const action = event.currentTarget.getAttribute('action') ?? window.location.pathname;
-    navigate(query.size ? `${action}?${readableQuery(query)}` : action, { scroll: false });
+    const href = query.size ? `${action}?${readableQuery(query)}` : action;
+    // From the phone sheet (it closes on submit): nothing changed, nothing to load; else the results take the place
+    // of the sheet's own history entry, so Back finds the list as it was before the filters.
+    const inSheet = overlayOpen();
+    if (inSheet && !isPageChange(window.location.href, href)) return;
+    if (inSheet) releaseOverlay();
+    navigate(href, { scroll: false, replace: inSheet });
   };
   return <form {...props} onSubmit={submit} onChange={autoApply ? (event) => appliesOnChange(event.target) && event.currentTarget.requestSubmit() : undefined} />;
 }

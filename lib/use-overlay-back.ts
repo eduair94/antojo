@@ -7,6 +7,18 @@ const MARK = 'antojoOverlay';
 /** How many overlays the current history entry has open. */
 const depth = () => Number(window.history.state?.[MARK] ?? 0);
 
+/** Whether some overlay is open over the page. */
+export const overlayOpen = () => depth() > 0;
+
+/**
+ * Before a navigation that replaces the open overlay's own entry (the filters
+ * applied from their sheet): the entry stops being the overlay's, so closing it
+ * does not go back, which would cancel the navigation.
+ */
+export function releaseOverlay(): void {
+  window.history.replaceState({ ...(window.history.state ?? {}), [MARK]: 0 }, '');
+}
+
 /**
  * Back (the browser button or a phone's back gesture) closes an open overlay
  * instead of leaving the page, as on the delivery apps. Opening adds one

@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useOverlayBack } from '@/lib/use-overlay-back';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 
 /**
@@ -12,7 +13,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTr
  * show the filters in a sidebar on large screens; `side="right"` is a drawer at every width, for
  * pages whose filters live only here.
  * Applying the form only changes the query string, so the page keeps this component mounted:
- * the sheet closes on submit and whenever the URL changes (a chip removed, back button).
+ * the sheet closes on submit, whenever the URL changes (a chip removed) and with Back, which stays on the page.
  */
 export function FilterSheet({
   active,
@@ -29,6 +30,7 @@ export function FilterSheet({
   const pathname = usePathname();
   const query = useSearchParams().toString();
   useEffect(() => setOpen(false), [pathname, query]);
+  useOverlayBack(open, () => setOpen(false));
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>

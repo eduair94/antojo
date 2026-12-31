@@ -5,7 +5,8 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { createContext, Suspense, useCallback, useContext, useEffect, useMemo, useState, useTransition, type ReactNode } from 'react';
 import { isPageChange } from '@/lib/navigation';
 
-type Navigate = (href: string, options?: { scroll?: boolean }) => void;
+/** `replace`: in place of the current history entry, not after it. */
+type Navigate = (href: string, options?: { scroll?: boolean; replace?: boolean }) => void;
 
 const NavigationContext = createContext<{ navigate: Navigate; pending: boolean } | null>(null);
 
@@ -45,7 +46,7 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
   const [linkPending, setLinkPending] = useState(false);
   const pending = transitionPending || linkPending;
 
-  const navigate = useCallback<Navigate>((href, options) => startTransition(() => router.push(href, options)), [router]);
+  const navigate = useCallback<Navigate>((href, { replace = false, ...options } = {}) => startTransition(() => router[replace ? 'replace' : 'push'](href, options)), [router]);
   const settle = useCallback(() => setLinkPending(false), []);
 
   useEffect(() => {

@@ -192,7 +192,10 @@ export function SearchFilters({ state, hasPoint, zoneValue, zoneGroups, idPrefix
           Ver resultados
         </Button>
         <Button variant={autoApply ? 'outline' : 'ghost'} asChild className={autoApply ? 'w-full' : undefined}>
-          <Link href={searchHref({ q: state.q, orden: state.orden })}>Limpiar filtros</Link>
+          {/* In the sheet, in place of the entry it added: Back finds the page, not a closed sheet. */}
+          <Link href={searchHref({ q: state.q, orden: state.orden })} replace={!autoApply}>
+            Limpiar filtros
+          </Link>
         </Button>
       </div>
     </TrackedFilterForm>
