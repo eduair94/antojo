@@ -34,6 +34,9 @@ describe('lineSearches', () => {
     expect(finds('waffles', 'Waffle')).toBe(true);
     expect(finds('nuez', 'Alfajor de nueces')).toBe(true);
     expect(finds('té', 'Tequeños')).toBe(false);
+    // It does not read a letter alone.
+    expect(finds('hamburguesa c/ queso', 'Hamburguesa con queso')).toBe(true);
+    expect(finds('7 up', 'Up')).toBe(false);
   });
 
   it('keeps every line of a diet without words', () => {

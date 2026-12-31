@@ -19,10 +19,11 @@ function stem(word: string): string {
   return (singular.length > 3 ? singular.replace(/e$/, '') : singular).replace(/z$/, 'c');
 }
 
+/** The words of a text as the catalog reads them: a letter alone is none ("c/ queso"), a digit alone is one. */
 const stems = (text: string) =>
   normalize(text)
     .split(/[^a-z0-9]+/)
-    .filter((word) => word && !IGNORED_WORDS.has(word))
+    .filter((word) => (word.length > 1 || /\d/.test(word)) && !IGNORED_WORDS.has(word))
     .map(stem);
 
 /** Whether a line says one of some searches, every word of it, in its name or section. */
