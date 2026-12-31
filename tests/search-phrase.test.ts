@@ -108,7 +108,12 @@ describe('typedZone', () => {
 
   it('gives way to an address chosen after typing it', () => {
     const chosen = parseSearch({ q: 'sushi pocitos', lat: '-34.9', lng: '-56.1', envio: '1' });
-    expect(searchHref(inTypedZone(chosen, { q: 'sushi', zona: 'pocitos' }, true))).toBe('/buscar?q=sushi&lat=-34.9&lng=-56.1&envio=1');
+    const state = inTypedZone(chosen, { q: 'sushi', zona: 'pocitos' }, true);
+    expect(searchHref(state)).toBe('/buscar?q=sushi&lat=-34.9&lng=-56.1&envio=1');
+    // The box says "sushi": sent again, it is the same search.
+    expect(state.said).toBeUndefined();
+    expect(searchBoxFields(state)).toEqual({ lat: '-34.9', lng: '-56.1', envio: '1' });
+    expect(inTypedZone(chosen, { q: 'pizza sin gluten', zona: 'pocitos' }, true)).toMatchObject({ q: 'pizza', said: 'pizza sin gluten', dieta: ['sin-tacc'] });
   });
 
   it('reads the diet or the cuisine typed with the zone, and every link keeps the same search', () => {

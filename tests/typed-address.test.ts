@@ -17,6 +17,8 @@ const ADDRESSES = [
   'bulevar artigas 1234, Montevideo',
   'José Ellauri 350',
   'Canelones 1312 entre Ejido y Yaguarón',
+  'Canelones 1312 entre 18 de Julio y San José',
+  'Av Italia 2050 entre 8 de octubre y Comercio',
   'Av Brasil 2587 u 301',
   'Canelones Nº1312',
   'Canelones #1312',

@@ -167,7 +167,8 @@ export function parseSearch(params: Params): SearchState {
 /**
  * The same search in the place typed with the food ("sushi pocitos"): it takes
  * over from the zone or the address chosen before. An address chosen after
- * typing it wins (`keepPoint`), and only the food stays of the words.
+ * typing it wins (`keepPoint`): only the food stays of the words, in the box
+ * too, so searching again keeps the address.
  */
 export function inTypedZone(state: SearchState, { q, zona }: { q: string; zona: string }, keepPoint = false): SearchState {
   const meaning = searchMeaning(q);
@@ -179,7 +180,8 @@ export function inTypedZone(state: SearchState, { q, zona }: { q: string; zona: 
     cocina: meaning && 'cocina' in meaning ? [meaning.cocina] : state.cocina,
     dieta: withTyped(state.dieta, meaning && 'dieta' in meaning ? meaning.dieta : undefined),
   };
-  return keepPoint ? food : { ...food, zona, lat: undefined, lng: undefined, envio: false, radio: undefined };
+  if (keepPoint) return { ...food, said: meaning ? q : undefined, foodTyped: undefined };
+  return { ...food, zona, lat: undefined, lng: undefined, envio: false, radio: undefined };
 }
 
 /** The whole of what was typed when it may also be the name of a place ("La Pasiva Pocitos", "Pizzas Delivery") and only part of it is searched as food. */
