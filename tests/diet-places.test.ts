@@ -72,6 +72,16 @@ const lists = (sources: Partial<DietSources>) =>
   });
 
 describe('dietPlaces', () => {
+  it('opens the menu that states the selected diet when two menus give the same dish different labels', () => {
+    const at = place('77', { vendorIds: ['1'] });
+    const found = lists({
+      lines: [line('1', 'Pizza', 400, { section: 'Vegano' })],
+      own: [own(at, 'Pizza', 450, 'UYU', { section: 'Sin gluten' })],
+    });
+    expect(found['sin-tacc'][0].path).toBe(placePath(at));
+    expect(found.vegano[0].path).toBe('/local/1');
+  });
+
   it('lists a place under the diets its lines state, with where it is and what it charges', () => {
     const { vegano, vegetariano, 'sin-tacc': glutenFree } = lists({ lines: [line('1', 'Milanesa vegana', 400), line('1', 'Pizza sin gluten', 500)] });
     expect(vegano).toEqual([

@@ -93,9 +93,9 @@ interface Line {
   /** Per diet it states, its lowest price among the lines that state it: the ordinary medialuna is not the price of the gluten-free one. */
   prices: Partial<Record<DietSlug, number | null>>;
   coeliac: CoeliacNote | null;
-  /** The menus it is on. */
-  app?: true;
-  own?: true;
+  /** Which diets each menu actually names, even for dishes of the same name. */
+  app: Set<DietSlug>;
+  own: Set<DietSlug>;
 }
 
 interface Seller {
@@ -118,12 +118,17 @@ const warningOf = ({ coeliac }: Pick<Line, 'coeliac'>) => (coeliac && coeliac !=
 /** About 10 metres: enough for "a 300 m", and the list travels whole to the browser. */
 const shortPoint = (degrees: number | null) => (degrees == null ? null : Math.round(degrees * 1e4) / 1e4);
 
-const lineOf = (product: MenuWords, price: number | null): Line => ({
-  key: productKey(product.name),
-  name: product.name,
-  prices: Object.fromEntries(dietsOf(product).map((diet) => [diet, price])),
-  coeliac: coeliacNote(product),
-});
+function lineOf(product: MenuWords, price: number | null, source: 'app' | 'own'): Line {
+  const diets = dietsOf(product);
+  return {
+    key: productKey(product.name),
+    name: product.name,
+    prices: Object.fromEntries(diets.map((diet) => [diet, price])),
+    coeliac: coeliacNote(product),
+    app: new Set(source === 'app' ? diets : []),
+    own: new Set(source === 'own' ? diets : []),
+  };
+}
 
 const statesDiet = (line: Line, diet: DietSlug): boolean => line.prices[diet] !== undefined;
 
@@ -145,9 +150,9 @@ export function dietPlaces({ lines, own, listed, dedicated, barrios, warned, isF
     for (const diet of stated) {
       const [before, price] = [known.prices[diet] ?? null, line.prices[diet] ?? null];
       known.prices[diet] = before === null || price === null ? (before ?? price) : Math.min(before, price);
+      if (line.app.has(diet)) known.app.add(diet);
+      if (line.own.has(diet)) known.own.add(diet);
     }
-    if (line.app) known.app = true;
-    if (line.own) known.own = true;
     known.coeliac = warningOf(known) ?? warningOf(line) ?? known.coeliac ?? line.coeliac;
   };
   const googleSeller = (place: Place): Seller => {
@@ -212,7 +217,7 @@ export function dietPlaces({ lines, own, listed, dedicated, barrios, warned, isF
       sellers.set(id, seller);
     }
     seller.appLines++;
-    add(seller, { ...lineOf(product, product.price), app: true });
+    add(seller, lineOf(product, product.price, 'app'));
   }
   for (const { product, place } of own) {
     if (!place || place.closed === 'permanent' || !isFood(product.name)) continue;
@@ -221,7 +226,7 @@ export function dietPlaces({ lines, own, listed, dedicated, barrios, warned, isF
     // The larger of its two menus is its menu: the same dishes are in both.
     seller.menu = Math.max(seller.menu, place.menuItems ?? 0);
     seller.ownPath ??= placePath(place);
-    add(seller, { ...lineOf(product, product.currency === 'UYU' && product.price > 0 ? product.price : null), own: true });
+    add(seller, lineOf(product, product.currency === 'UYU' && product.price > 0 ? product.price : null, 'own'));
   }
   const about = Object.fromEntries(DIET_SLUGS.map((diet) => [diet, new Set<Seller>()])) as Record<DietSlug, Set<Seller>>;
   for (const diet of DIET_SLUGS)
@@ -247,7 +252,7 @@ export function dietPlaces({ lines, own, listed, dedicated, barrios, warned, isF
         return [
           {
             ...seller.base,
-            ...(seller.ownPath && stated.filter((line) => line.own).length > stated.filter((line) => line.app).length ? { path: seller.ownPath } : {}),
+            ...(seller.ownPath && stated.filter((line) => line.own.has(diet)).length > stated.filter((line) => line.app.has(diet)).length ? { path: seller.ownPath } : {}),
             ...(isAbout ? { dedicated: true as const } : {}),
             options: stated.length,
             ...(seller.appLines >= LINES_PER_PLACE ? { more: true as const } : {}),
