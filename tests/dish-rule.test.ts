@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isBreadOrDough, lineMatchesRule, type DishRule } from '@/lib/dish-rule';
-import { CURATED, curatedDish } from '@/lib/dishes';
+import { CURATED } from '@/lib/dishes';
 
 const rolls = CURATED.find((dish) => dish.slug === 'rolls-de-sushi')!.only!;
 
@@ -63,15 +63,11 @@ describe('lineMatchesRule', () => {
 });
 
 describe('the bread or dough of a dish, sold alone', () => {
-  it('also excludes the bun from the catalog statistics that set the starting price of a burger', () => {
-    // The catalog treats the singular and plural as one token.
-    expect(curatedDish('hamburguesa')?.exclude).toContain('tortuga');
-  });
-
   it.each([
     'Pan casero para hamburguesa',
     'Tortuga Para Hamburguesa',
     'Tortugas de hamburguesa (4 unidades)',
+    '4 TORTUGAS para hamburguesas',
     'Pan de papa hamburguesa',
     'Pan para panchos x 6',
     'Pan pancho',
@@ -84,6 +80,9 @@ describe('the bread or dough of a dish, sold alone', () => {
   it.each([
     'Hamburguesa con pan de papa',
     'Hamburguesa con Queso',
+    'Hamburguesa en pan tortuga',
+    'Tortuga de papa con hamburguesa y queso',
+    'Tortuga de pan con chivito',
     'Panchos con papas',
     'Pancho al pan',
     'Milanesa al pan',

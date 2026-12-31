@@ -191,13 +191,66 @@ export async function dishLines(dish: Dish, location: Location): Promise<Result<
 }
 
 /**
+ * Burgers share their search with buns and extras. Reading five lines per
+ * place cuts off most of the country. Read the cheapest at each place, then
+ * look deeper only where that line was not a burger. One page per batch.
+ * On 2026-12-31: 748 places nationwide, 428 in Montevideo. The map keeps
+ * its smaller budget and reports the number of places before filtering.
+ */
+export async function burgerOffers(dish: Dish, location: Location, maxPages = MAX_NEAR_PAGES) {
+  const filters = { ...dishFilters(dish, location, dish.query), sort: 'price_asc' as const, limit: OFFER_POOL };
+  const read = (page: number) => searchProducts({ ...filters, perVendor: 1, page });
+  const first = await read(1);
+  const pages = Math.min(maxPages, Math.ceil(first.total / OFFER_POOL));
+  const batch = Math.floor(OFFER_POOL / LINES_PER_VENDOR);
+  const vendors = new Set<string>();
+  let budget = MAX_LINE_PAGES;
+  let truncated = false;
+  const matching = async (items: ProductHit[]) => {
+    const hits = dishHits(dish, items);
+    const found = new Set(hits.map(({ vendor }) => vendor.id));
+    const missing = new Map<string, number>();
+    for (const { vendor } of items) {
+      vendors.add(vendor.id);
+      if (!found.has(vendor.id)) missing.set(vendor.id, 0);
+    }
+    const ids = [...missing.keys()];
+    const more = [];
+    for (let start = 0; start < ids.length && budget > 0; start += batch, budget--) {
+      const vendorId = ids.slice(start, start + batch).join(',');
+      more.push(searchProducts({ ...filters, vendorId, perVendor: LINES_PER_VENDOR }));
+    }
+    const extra = await Promise.all(more);
+    const candidates = extra.flatMap((page) => page.items);
+    for (const { vendor } of candidates) missing.set(vendor.id, (missing.get(vendor.id) ?? 0) + 1);
+    const recovered = dishHits(dish, candidates);
+    for (const { vendor } of recovered) missing.delete(vendor.id);
+    // Neither a missing response nor five rejected lines prove there is no burger.
+    if (extra.some((page) => page.items.length !== page.total) || [...missing.values()].some((n) => n === 0 || n >= LINES_PER_VENDOR)) truncated = true;
+    return [...hits, ...recovered];
+  };
+  // Recheck the cheapest places while the other pages arrive.
+  const rest = Promise.all(Array.from({ length: Math.max(0, pages - 1) }, (_, index) => read(index + 2)));
+  const groups = await Promise.all([matching(first.items), rest.then((answers) => matching(answers.flatMap((page) => page.items)))]);
+  const items = onePerVendor(groups.flat().sort(lineOrder('price_asc', false)));
+  return { items, total: first.total, truncated: truncated || vendors.size !== first.total };
+}
+
+/**
  * Places that sell a dish in a location, one row each. Curated dishes keep
  * the catalog's own price statistics over their hand-written query;
- * classifier dishes, and curated ones with a rule (whose query also finds
- * other food), are read with their own searches (dishLines) and count only
+ * classifier dishes, burgers and curated ones with a rule (whose query also
+ * finds other food) use their own searches and count only
  * the rows that are that dish, so the numbers and the list agree.
  */
 export const dishOffers = cache(async (dish: Dish, location: Location, sort: OfferSort = 'price_asc'): Promise<Result<DishOffers>> => {
+  if (dish.slug === 'hamburguesa') {
+    return attempt(async () => {
+      const { items, truncated } = await burgerOffers(dish, location);
+      const hits = sort === 'distance' ? items.sort(lineOrder(sort, false)) : items;
+      return { hits, summary: summarize(hits), complete: !truncated };
+    });
+  }
   if (countsOwnRows(dish)) {
     const reading = await readDish(dish, location);
     if (!reading.ok) return reading;
@@ -319,7 +372,7 @@ export async function searchOwnMenus(
 
 /** The catalog's statistics over the query would count rows that are not the dish: summarize the dish's own rows. */
 function countsOwnRows(dish: Dish): boolean {
-  return !dish.curated || dish.rule !== null;
+  return !dish.curated || dish.rule !== null || dish.slug === 'hamburguesa';
 }
 
 function dishFilters(dish: Dish, location: Location, q: string) {
@@ -651,6 +704,11 @@ const MAX_OFFER_PAGES = 5;
  */
 export const everyOffer = cache(async (dish: Dish, location: Location): Promise<Result<ProductHit[]>> =>
   attempt(async () => {
+    if (dish.slug === 'hamburguesa') {
+      const { items, truncated } = await burgerOffers(dish, location);
+      if (truncated) throw new Error('Incomplete burger sample');
+      return items;
+    }
     const items: ProductHit[] = [];
     for (let page = 1; page <= MAX_OFFER_PAGES; page++) {
       const search = await searchProducts({

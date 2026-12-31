@@ -1,7 +1,7 @@
 import 'server-only';
 import { place as readPlace, searchPlaces, searchProducts, vendor as readVendor, type Place, type PlaceProductHit, type ProductHit, type ProductQuery } from './catalog';
 import { acceptsDirectOrders, phoneSearch } from './contacts';
-import { attempt, cartaIsDish, cartaLines, menuLine, onlyPriced, type Result } from './data';
+import { attempt, burgerOffers, cartaIsDish, cartaLines, menuLine, onlyPriced, type Result } from './data';
 import { menusFor } from './diet-lines';
 import { dishPath } from './dish-path';
 import { getDish, getDrink, productIsDish, singular, withKinds, type Dish } from './dish';
@@ -134,7 +134,7 @@ export async function mapPins(state: MapState): Promise<Result<MapResult>> {
     }));
     const [rule, lines, own, carta] = await Promise.all([
       menusFor(state),
-      readLines(queries, shared ? MAX_DISH_PAGES : MAX_PAGES),
+      dish?.slug === 'hamburguesa' && !shared ? burgerOffers(dish, location, MAX_PAGES) : readLines(queries, shared ? MAX_DISH_PAGES : MAX_PAGES),
       ownMenus(),
       // The first page of each search of own menus: far fewer lines than the app's (69 of milanesa in 3 km).
       Promise.all(words.map((q) => cartaLines({ q, match, exclude: dish?.exclude, ...location, sort: 'price_asc' }))).catch(() => []),

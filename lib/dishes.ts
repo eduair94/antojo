@@ -129,15 +129,7 @@ export const CURATED: CuratedDish[] = [
   { slug: 'asado', name: 'Asado', query: 'asado', category: 'carnes-y-parrilla', cuisine: 'uruguaya', summary: 'Tira de asado a la parrilla.' },
   { slug: 'entrecot', name: 'Entrecot', query: 'entrecot', category: 'carnes-y-parrilla', cuisine: 'uruguaya', summary: 'Corte de vaca a la parrilla o a la plancha.' },
   { slug: 'bondiola', name: 'Bondiola', query: 'bondiola', category: 'carnes-y-parrilla', cuisine: 'uruguaya', summary: 'Bondiola de cerdo, al plato o en pan.' },
-  {
-    slug: 'hamburguesa',
-    name: 'Hamburguesa',
-    query: 'hamburguesa',
-    category: 'hamburguesas',
-    cuisine: 'estadounidense',
-    summary: 'Hamburguesa en pan con sus agregados.',
-    exclude: ['tortuga'],
-  },
+  { slug: 'hamburguesa', name: 'Hamburguesa', query: 'hamburguesa', category: 'hamburguesas', cuisine: 'estadounidense', summary: 'Hamburguesa en pan con sus agregados.' },
   { slug: 'lomito', name: 'Lomito', query: 'lomito', category: 'sandwiches', cuisine: 'uruguaya', summary: 'Sándwich de lomo con agregados.' },
   { slug: 'pancho', name: 'Pancho', query: 'pancho', category: 'sandwiches', cuisine: 'uruguaya', summary: 'Salchicha en pan con aderezos.' },
   {
