@@ -22,7 +22,7 @@ export function TopMethod({ brands = false, view = 'gente', wide = false }: { br
               <li>Un lugar especializado cuenta como una carta larga: lo dice su nombre o Google Maps lo pone en esa categoría. Algo menos si no pudimos leer su carta.</li>
               <li>Otros dos quintos son el puntaje de Google Maps. Es del lugar entero, y hacen falta cien reseñas para que cuente.</li>
               <li>El resto es lo que la gente recomienda en Reddit, YouTube y la prensa. De esto se habla poco, por eso no alcanza para un top de opiniones.</li>
-              <li>En sin gluten no figura un lugar cuya carta avisa de trazas o de platos no aptos para celíacos. Los cerrados tampoco.</li>
+              <li>En sin gluten no figura un lugar cuya carta avisa de trazas o de que su comida sin gluten no es apta para celíacos. Los cerrados tampoco.</li>
             </Rules>
             <p>Nadie paga por aparecer ni por subir. No los probamos nosotros: sirve para saber por dónde empezar.</p>
           </>

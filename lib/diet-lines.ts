@@ -1,9 +1,9 @@
 import 'server-only';
 import { searchPlaceProducts, searchProducts, type Page, type PlaceProductHit, type ProductHit } from './catalog';
-import { isWarnedMenu, warnedMenus, type MenuOwner, type WarnedMenus } from './coeliac-menus';
+import { isWarnedMenu, warnedMenus, type WarnedMenus } from './coeliac-menus';
 import { attempt, type Result } from './data';
 import { LINES_PER_PLACE } from './diet-places';
-import { COELIAC_WARNINGS } from './taxonomy/diets';
+import { COELIAC_WARNINGS, warnsCoeliacs } from './taxonomy/diets';
 import type { DietSlug } from './taxonomy/schema';
 
 /** The menu lines of the whole country that name a diet or warn about one: what the diet pages (lib/diet-reads.ts) and every list filtered by diet read. */
@@ -61,16 +61,19 @@ export function keptRead<T>(read: () => Promise<T>): () => Promise<Result<T>> {
 /** The menus that warn people with coeliac disease. */
 export const coeliacMenus = keptRead(async (): Promise<WarnedMenus> => {
   const { lines, own } = await linesAnywhere(COELIAC_WARNINGS);
-  return warnedMenus(lines, own);
+  const warned = warnedMenus(lines, own);
+  // Some always do: an empty answer is a catalog that did not look.
+  if (warned.ids.size === 0) throw new Error('no menu warns people with coeliac disease: the catalog answered nothing');
+  return warned;
 });
 
 /**
- * Which menus a list filtered by some diets may show: with gluten free among
- * them, none that warns people with coeliac disease. Not known (the catalog
- * did not answer) is a failure, never a yes.
+ * Which lines a list filtered by some diets may show: with gluten free among
+ * them, none that warns people with coeliac disease nor any other of its
+ * business. Not known (the catalog did not answer) is a failure, never a yes.
  */
-export async function menusFor(diets: readonly DietSlug[]): Promise<Result<(owner: MenuOwner) => boolean>> {
+export async function menusFor(diets: readonly DietSlug[]): Promise<Result<(hit: ProductHit | PlaceProductHit) => boolean>> {
   if (!diets.includes('sin-tacc')) return { ok: true, value: () => true };
   const warned = await coeliacMenus();
-  return warned.ok ? { ok: true, value: (owner) => !isWarnedMenu(warned.value, owner) } : warned;
+  return warned.ok ? { ok: true, value: (hit) => !warnsCoeliacs(hit.product) && !isWarnedMenu(warned.value, hit) } : warned;
 }

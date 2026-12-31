@@ -154,8 +154,8 @@ export async function DietPage({ diet, params }: { diet: DietSlug } & DietParams
           </li>
           {diet === 'sin-tacc' ? (
             <li>
-              Que un plato no lleve gluten no quiere decir que sea apto para celíacos: puede tocar harina en la cocina. Un lugar cuya carta avisa de trazas o de platos no aptos
-              para celíacos no figura en esta lista. Si la carta no dice nada, preguntalo.
+              Que un plato no lleve gluten no quiere decir que sea apto para celíacos: puede tocar harina en la cocina. Un lugar cuya carta avisa de trazas o de que su comida sin
+              gluten no es apta para celíacos no figura en esta lista. Si la carta no dice nada, preguntalo.
             </li>
           ) : null}
           <li>Los precios son los de cada carta, sin envío. El tipo de lugar y el puntaje son de Google Maps.</li>

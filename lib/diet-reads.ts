@@ -11,8 +11,8 @@ import { DIET_SLUGS, type DietSlug } from './taxonomy/schema';
  * Every place of the country with something for each diet, read from the
  * catalog's menus: no harvest of its own and nothing kept in the repository.
  *
- * Measured 2026-12-30: 122 requests, 24 of them for the menus that warn
- * people with coeliac disease, for 273 places without gluten, 1,277 vegetarian
+ * Measured 2026-12-30: 142 requests, 44 of them for the menus that warn
+ * people with coeliac disease, for 273 places without gluten, 1,278 vegetarian
  * and 332 vegan (217, 1,207 and 291 before descriptions were searched). A
  * request under 6 hours old is answered from disk (lib/answer-store.ts), so a
  * visitor does not wait for them; all the diet pages share one read.

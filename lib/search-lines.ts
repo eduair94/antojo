@@ -13,12 +13,17 @@ import { IGNORED_WORDS, normalize } from './text';
 /** Searches of one page at most: four ways to write a diet, in a dish's two spellings. */
 const MAX_SEARCHES = 8;
 
-/** A word as the catalog compares it: a plural is its singular. */
+/** A word as the catalog compares it (its own rule, classes/PedidosYa/tokens.ts in the backend): "postres" and "postre" are one, and "nueces" and "nuez". */
+function stem(word: string): string {
+  const singular = word.length > 3 ? word.replace(/s$/, '') : word;
+  return (singular.length > 3 ? singular.replace(/e$/, '') : singular).replace(/z$/, 'c');
+}
+
 const stems = (text: string) =>
   normalize(text)
-    .split(/[^a-z0-9ñ]+/)
+    .split(/[^a-z0-9]+/)
     .filter((word) => word && !IGNORED_WORDS.has(word))
-    .map((word) => word.replace(/(?<=\w{3})(?:es|s)$/, ''));
+    .map(stem);
 
 /** Whether a line says one of some searches, every word of it, in its name or section. */
 function saysAny(searches: readonly string[]): (line: MenuWords) => boolean {
@@ -26,7 +31,7 @@ function saysAny(searches: readonly string[]): (line: MenuWords) => boolean {
   const wanted = searches.map(stems);
   return ({ name, section }) => {
     const said = stems(`${name} ${section ?? ''}`);
-    return wanted.some((words) => words.every((word) => said.some((other) => other.startsWith(word))));
+    return wanted.some((words) => words.every((word) => said.includes(word)));
   };
 }
 

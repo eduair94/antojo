@@ -26,6 +26,18 @@ describe('lineSearches', () => {
     expect(isAbout(line('Cuatro quesos', 'Pizzas veganas'))).toBe(true);
     expect(isAbout(line('Pizzetas veganas'))).toBe(true);
     expect(isAbout(line('Milanesa vegana', null, 'Con queso, al estilo pizza'))).toBe(false);
+  });
+
+  it('compares words as the catalog does', () => {
+    const finds = (q: string, name: string) => lineSearches({ q, dieta: ['vegano'] }, []).isAbout({ name });
+    expect(finds('postre', 'Postres')).toBe(true);
+    expect(finds('waffles', 'Waffle')).toBe(true);
+    expect(finds('nuez', 'Alfajor de nueces')).toBe(true);
+    expect(finds('té', 'Tequeños')).toBe(false);
+  });
+
+  it('keeps every line of a diet without words', () => {
+    const line = (name: string) => ({ name });
     expect(lineSearches({ q: undefined, dieta: ['vegano'] }, []).isAbout(line('Cualquiera'))).toBe(true);
   });
 

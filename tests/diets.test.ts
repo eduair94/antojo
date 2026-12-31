@@ -49,6 +49,7 @@ describe('a gluten-free bread', () => {
   it('speaks for what is served on it, not for something breaded beside it', () => {
     expect(states('Areburger clásica', 'Pan de maíz sin gluten, hamburguesa, lechuga, tomate y huevo.')).toBe(true);
     expect(states('Areburger mixta', 'Pan de maíz sin gluten, hamburguesa, croqueta de pollo, lechuga, tomate y huevo.')).toBe(false);
+    expect(states('Milanesa al pan', 'Pan sin gluten, lechuga, tomate y mayonesa.')).toBe(false);
     expect(states('Milanesa con papas fritas', 'Milanesa de carne o pollo acompañada con papas fritas. Sin gluten')).toBe(true);
   });
 });

@@ -285,7 +285,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         title={state.q ? 'En las cartas' : sort === 'newest' ? 'Lo último en las cartas' : 'En las cartas'}
         lede={
           byDiet
-            ? `Hasta dos por local en ${place.label}, de las cartas que lo dicen. No lo deducimos de los ingredientes: ${state.dieta.includes('sin-tacc') ? 'si tenés celiaquía, confirmá con el local cómo lo preparan. No figuran los lugares cuya carta avisa de trazas o de platos no aptos' : 'ante la duda, preguntá al pedir'}.`
+            ? `Hasta dos por local en ${place.label}, de las cartas que lo dicen. No lo deducimos de los ingredientes: ${state.dieta.includes('sin-tacc') ? 'si tenés celiaquía, confirmá con el local cómo lo preparan. No figuran los lugares cuya carta avisa de trazas o de que su comida sin gluten no es apta para celíacos' : 'ante la duda, preguntá al pedir'}.`
             : byKind
               ? `Hasta dos por local en ${place.label}, de los platos que más locales venden entre los que cumplen estos filtros.`
               : postFilter

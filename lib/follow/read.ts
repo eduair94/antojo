@@ -11,7 +11,6 @@ import {
   type Product,
   type ProductHit,
 } from '../catalog';
-import type { MenuOwner } from '../coeliac-menus';
 import { NATIONWIDE, cartaIsDish, dishSellers, onlyPriced, searchSpellings, type Result } from '../data';
 import { menusFor } from '../diet-lines';
 import { getDish, getDrink, movedDishPath, type Dish } from '../dish';
@@ -187,7 +186,7 @@ async function searchHits(
   state: SearchState,
   spellings: readonly string[],
   location: Awaited<ReturnType<typeof placeFromParams>>['location'],
-  isShown: (owner: MenuOwner) => boolean,
+  isShown: (hit: ProductHit) => boolean,
 ): Promise<{ hits: ProductHit[]; whole: boolean }> {
   const units = state.unidades ? UNITS[state.unidades] : undefined;
   const query = {
@@ -287,8 +286,10 @@ export const catalogReader: FollowReader = {
     }
     const sellers = await look(() => (subject.kind === 'plato' ? readDish(subject) : readSearch(subject)));
     if (!sellers) return null;
-    const outcome = compareSellers(memoryOf(memory as SellersMemory | null, id, subject.id), sellers, today);
-    return inMs(subject.id === id ? outcome : { ...outcome, memory: { ...outcome.memory, of: subject.id } });
+    // By diet, descriptions are read too since 2026-12-30: what only they say is no news, so those searches start over.
+    const reads = subject.kind === 'busqueda' && subject.state.dieta.length > 0 ? `${subject.id}#full` : subject.id;
+    const outcome = compareSellers(memoryOf(memory as SellersMemory | null, id, reads), sellers, today);
+    return inMs(reads === id ? outcome : { ...outcome, memory: { ...outcome.memory, of: reads } });
   },
   // Until the places' own menus are read, a dish looks dearer than it is, and the day after it would look like a drop.
   ready: async () => (await ownMenus()).size > 0,
