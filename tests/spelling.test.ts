@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildVocabulary, correctQuery, editDistance } from '@/lib/spelling';
+import { buildVocabulary, correctQuery, editDistance, withoutCount } from '@/lib/spelling';
 import { spellingSuggestion } from '@/lib/taxonomy';
 
 describe('editDistance', () => {
@@ -52,6 +52,18 @@ describe('spellingSuggestion (dish index)', () => {
     expect(spellingSuggestion('chivto')).toBe('chivito');
     expect(spellingSuggestion('milaneza')).toBe('milanesa');
     expect(spellingSuggestion('pizza muzarela')).toBe('pizza muzzarella');
+  });
+
+  // 2026-12-30: a visitor sent this search twice and left; 31 places sell them.
+  it('leaves out how many are wanted', () => {
+    expect(spellingSuggestion('100 sandwiches surtidos')).toBe('sandwiches surtidos');
+    expect(spellingSuggestion('100 sandwiches surtodos')).toBe('sandwiches surtidos');
+    expect(withoutCount('3 docenas de empanadas')).toBe('empanadas');
+    expect(withoutCount('50 empanadas')).toBe('empanadas');
+    for (const q of ['7up', '4 quesos', 'pizza 4 quesos', 'agua 600 ml', '100', '2x1']) expect(withoutCount(q), q).toBe(q === '4 quesos' ? 'quesos' : q);
+    expect(spellingSuggestion('100 qwxzrt')).toBeNull();
+    // A dish with its number, searched with a filter that leaves it out, is no quantity.
+    expect(spellingSuggestion('4 quesos')).toBeNull();
   });
 
   it('suggests nothing for words the index already knows or cannot place', () => {

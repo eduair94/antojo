@@ -5,7 +5,7 @@ import { matchesCuisine, matchesKinds } from '../dish-filter';
 import { wordFrequency } from '../dish-query';
 import { fitsDiets } from '../diet-fit';
 import { closestDishes, indexDishWords, type DishWords } from '../near-dishes';
-import { buildVocabulary, correctQuery, type Vocabulary } from '../spelling';
+import { buildVocabulary, correctQuery, withoutCount, type Vocabulary } from '../spelling';
 import { otherSpellings, sameButPlural } from '../spelling-groups';
 import { photoId, photoWords, type PhotoInsight } from '../photo-insight';
 import { normalize, productKey } from '../text';
@@ -224,12 +224,14 @@ export function menuSpellings(q: string): string[] {
 let vocabularyCache: Vocabulary | null = null;
 
 /**
- * A corrected query for a search that found nothing ("chivto" → "chivito"),
- * only when the correction names at least one dish of the index.
+ * A corrected query for a search that found nothing ("chivto" → "chivito",
+ * "100 sandwiches surtidos" → "sandwiches surtidos"), only when the correction names at least one dish of the index.
  */
 export function spellingSuggestion(q: string): string | null {
   vocabularyCache ??= buildVocabulary(taxonomyDishes().map((dish) => ({ name: dish.name, weight: dish.vendors })));
-  const corrected = correctQuery(q, vocabularyCache);
+  // "4 quesos" is a dish: a number that some dish has stays.
+  const food = findDishes({ q }, 1).length > 0 ? normalize(q) : withoutCount(q);
+  const corrected = correctQuery(food, vocabularyCache) ?? (food === normalize(q) ? null : food);
   return corrected && findDishes({ q: corrected }, 1).length > 0 ? corrected : null;
 }
 

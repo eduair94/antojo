@@ -38,6 +38,14 @@ export function editDistance(a: string, b: string, max: number): number {
   return previous[b.length];
 }
 
+/** How many somebody wants, before the food: "100 sandwiches surtidos", "3 docenas de empanadas". */
+const HOW_MANY = /^\d{1,4} (?:(?:docenas?|unidades|porciones) )?(?:de )?(?=[a-z]{3})/;
+
+/** The words without the number of pieces, which few menus write in a name; the same words when they have none. */
+export function withoutCount(q: string): string {
+  return normalize(q).replace(HOW_MANY, '');
+}
+
 /** Word → how many places sell a dish whose name has it. More places = the likelier meaning. */
 export type Vocabulary = Map<string, number>;
 
