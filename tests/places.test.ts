@@ -139,9 +139,9 @@ describe('directory delivery filter', () => {
 });
 
 describe('menuHeading', () => {
-  it('says "menú de" and the place, as people search for it', () => {
-    expect(menuHeading('Ombú Bar ')).toBe('Menú de Ombú Bar con precios');
-    expect(menuHeading('El Berretín')).toBe('Menú de El Berretín con precios');
+  it('says "menú", "lista de precios" and the place, as people search for it', () => {
+    expect(menuHeading('Ombú Bar ')).toBe('Menú y lista de precios de Ombú Bar');
+    expect(menuHeading('El Berretín')).toBe('Menú y lista de precios de El Berretín');
   });
 });
 

@@ -172,9 +172,11 @@ export function ratingText(rating: number | null, count: number | null): string 
  * Heading of a place's menu, with the words people type to find it: "menú de
  * ombú bar". Search Console, 28 days to 2026-12-25: 160 searches with "menú"
  * (584 impressions), 10 with "carta" (13), and the pages only said "carta".
+ * In the 1,000 searches of 2026-12-30, 138 say "precio" or "lista de precios"
+ * ("lista de precios confitería carrera", 49 impressions) and 72 "menú".
  */
 export function menuHeading(name: string): string {
-  return `Menú de ${name.trim()} con precios`;
+  return `Menú y lista de precios de ${name.trim()}`;
 }
 
 /** The directory's own search parameters (Spanish, short), parsed from the URL. */
