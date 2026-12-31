@@ -1,6 +1,6 @@
 import 'server-only';
 import { attempt, type Result } from './attempt';
-import { searchPlaceProducts, searchProducts, type Page, type PlaceProductHit, type ProductHit } from './catalog';
+import { catalogAsPage, searchPlaceProducts, searchProducts, type Page, type PlaceProductHit, type ProductHit } from './catalog';
 import { isWarnedMenu, warnedMenus, type WarnedMenus } from './coeliac-menus';
 import { LINES_PER_PLACE } from './diet-places';
 import type { OfferRow } from './offer-table';
@@ -13,6 +13,8 @@ export const PAGE = 100;
 /** Pages of one search: past these the list is cut and the log says so. */
 const MAX_PAGES = 40;
 const FRESH_MS = 30 * 60 * 1000;
+/** Older than fresh and younger than this, an answer is given at once and read again behind. */
+const USABLE_MS = 6 * 60 * 60 * 1000;
 
 export async function everyPage<T>(what: string, read: (page: number) => Promise<Page<T>>): Promise<T[]> {
   const first = await read(1);
@@ -42,20 +44,24 @@ export async function linesAnywhere(searches: readonly string[]): Promise<MenuLi
   };
 }
 
-/** A read shared by every page of the process and kept for half an hour. One that fails is not kept: the last good one stays. */
+/** A read shared by every page of the process and by the jobs, kept for half an hour; then the next one to ask starts it again and does not wait for it. One that fails is not kept: the last good one stays. */
 export function keptRead<T>(read: () => Promise<T>): () => Promise<Result<T>> {
   let kept: { value: T; at: number } | null = null;
   let reading: Promise<T> | null = null;
   return async () => {
-    if (kept && Date.now() - kept.at < FRESH_MS) return { ok: true, value: kept.value };
-    reading ??= read()
+    const last = kept;
+    const age = last ? Date.now() - last.at : Infinity;
+    if (last && age < FRESH_MS) return { ok: true, value: last.value };
+    reading ??= catalogAsPage(read)
       .then((value) => {
         kept = { value, at: Date.now() };
         return value;
       })
       .finally(() => (reading = null));
-    const answer = await attempt(() => reading!);
-    return !answer.ok && kept ? { ok: true, value: kept.value } : answer;
+    const next = attempt(() => reading!);
+    if (last && age < USABLE_MS) return { ok: true, value: last.value };
+    const answer = await next;
+    return !answer.ok && last ? { ok: true, value: last.value } : answer;
   };
 }
 
@@ -68,6 +74,18 @@ export const coeliacMenus = keptRead(async (): Promise<WarnedMenus> => {
   return warned;
 });
 
+/** What was worked out of each menu, for as long as that read is kept: a dish page has hundreds of lines and asks for each one. */
+const judged = new WeakMap<WarnedMenus, Map<string, boolean>>();
+
+function isWarned(warned: WarnedMenus, hit: ProductHit | PlaceProductHit): boolean {
+  const known = judged.get(warned) ?? new Map<string, boolean>();
+  judged.set(warned, known);
+  const id = 'vendor' in hit ? hit.vendor.id : `carta:${hit.place?.id}`;
+  const answer = known.get(id) ?? isWarnedMenu(warned, hit);
+  known.set(id, answer);
+  return answer;
+}
+
 /**
  * Which lines a list filtered by some diets may show: with gluten free among
  * them, none that warns people with coeliac disease nor any other of its
@@ -76,14 +94,14 @@ export const coeliacMenus = keptRead(async (): Promise<WarnedMenus> => {
 export async function menusFor(diets: readonly DietSlug[]): Promise<Result<(hit: ProductHit | PlaceProductHit) => boolean>> {
   if (!diets.includes('sin-tacc')) return { ok: true, value: () => true };
   const warned = await coeliacMenus();
-  return warned.ok ? { ok: true, value: (hit) => !warnsCoeliacs(hit.product) && !isWarnedMenu(warned.value, hit) } : warned;
+  return warned.ok ? { ok: true, value: (hit) => !warnsCoeliacs(hit.product) && !isWarned(warned.value, hit) } : warned;
 }
 
-/** What the kitchen behind a gluten-free line tells people with coeliac disease (OfferRow.kitchen). */
+/** What the business behind a gluten-free line tells people with coeliac disease (OfferRow.kitchen), whatever the line says of itself. */
 export type KitchenOf = (hit: ProductHit | PlaceProductHit) => OfferRow['kitchen'];
 
 /** The same rule for a list that everybody gets whole and the browser filters (dish pages): each row carries the answer. */
 export async function kitchensRead(): Promise<KitchenOf> {
-  const menus = await menusFor(['sin-tacc']);
-  return menus.ok ? (hit) => (menus.value(hit) ? undefined : 'warns') : () => 'unread';
+  const warned = await coeliacMenus();
+  return warned.ok ? (hit) => (isWarned(warned.value, hit) ? 'warns' : undefined) : () => 'unread';
 }

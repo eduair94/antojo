@@ -95,6 +95,11 @@ describe("a row's kitchen", () => {
     expect(offerRows([brownie], undefined, () => undefined)[0]).not.toHaveProperty('kitchen');
   });
 
+  it("warns by the line's own words too", () => {
+    const traces = { ...brownie, product: { ...brownie.product, description: 'Puede contener trazas de gluten' } };
+    expect(offerRows([traces], undefined, () => undefined)[0]).toMatchObject({ diets: ['sin-tacc'], coeliac: 'trazas', kitchen: 'warns' });
+  });
+
   it('says nothing on a line that is not gluten free', () => {
     const milanesa = { ...hits[0], product: { ...hits[0].product, name: 'Milanesa napolitana', image: null } };
     expect(offerRows([milanesa], undefined, () => 'warns')[0]).not.toHaveProperty('kitchen');

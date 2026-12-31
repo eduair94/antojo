@@ -29,6 +29,7 @@ import {
   activeOfferCount,
   filterOffers,
   hasVariants,
+  isUnchecked,
   measureFrom,
   offerCities,
   offerDeliveries,
@@ -161,8 +162,9 @@ export function OfferTable({
     const measuredNear = measureFrom(nearRows, selected);
     return { any: measuredNear.some(offerTest({ ...filters, texto: '', cerca: true })), typed: measuredNear.some(offerTest({ ...filters, cerca: true })) };
   }, [near, nearRows, selected, filters]);
-  // None: the nearest ones further away. Not asked for because of a typed word, nor when the first answer was cut (there are more places near than one answer holds) or failed.
-  const wide = useNearRows(slug, !nearby.reading && !someNear.any && nearby.rows && nearby.complete ? selected : null, WIDE_RADIUS_KM);
+  const nearUnchecked = near && isUnchecked(nearRows, filters.dieta);
+  // None: the nearest ones further away. Not asked for because of a typed word, nor when the first answer was cut (there are more places near than one answer holds), failed or could not be checked.
+  const wide = useNearRows(slug, !nearby.reading && !someNear.any && !nearUnchecked && nearby.rows && nearby.complete ? selected : null, WIDE_RADIUS_KM);
   const reading = nearby.reading || wide.reading;
   const fits = useMemo(() => offerTest({ ...filters, cerca: false }), [filters]);
   // Past that, the page's own rows.
@@ -461,7 +463,7 @@ export function OfferTable({
           {reading
             ? `Buscando ${waiting ? 'los' : 'más lugares'} que te quedan cerca de ${selected?.label}…`
             : farLine
-              ? `${nearby.failed ? 'No pudimos leer los de tu zona.' : `No encontramos ninguno que envíe a menos de ${DELIVERY_RADIUS_KM} km de ${selected?.label}.`} Estos son los más cercanos: puede que tengas que ir a buscarlo.`
+              ? `${nearby.failed ? 'No pudimos leer los de tu zona.' : nearUnchecked ? 'No pudimos revisar las cartas de tu zona.' : `No encontramos ninguno que envíe a menos de ${DELIVERY_RADIUS_KM} km de ${selected?.label}.`} Estos son los más cercanos: puede que tengas que ir a buscarlo.`
               : near
                 ? `${count(results.length)} ${results.length === 1 ? (filters.variantes ? 'opción' : 'lugar') : noun} a menos de ${DELIVERY_RADIUS_KM} km de ${selected.label}, la distancia a la que suelen enviar. Cada local elige su zona: confirmalo al pedir.`
                 : results.length === total
@@ -484,7 +486,13 @@ export function OfferTable({
             </AskAddress>
           ) : null}
           <div className="rounded-xl border border-dashed border-border bg-muted/50 px-4 py-8 text-center text-muted-foreground">
-            <p>{active === 0 ? `Ningún lugar tiene ${name} en las cartas que leemos.` : 'Ningún lugar cumple todos esos filtros.'}</p>
+            <p>
+              {isUnchecked(rows, filters.dieta)
+                ? 'No pudimos revisar qué cartas avisan de gluten o trazas, así que no te mostramos ninguna. Probá de nuevo en un minuto.'
+                : active === 0
+                  ? `Ningún lugar tiene ${name} en las cartas que leemos.`
+                  : 'Ningún lugar cumple todos esos filtros.'}
+            </p>
             <div className="mt-3 flex flex-wrap justify-center gap-2">
               {active > 0 ? (
                 <Button variant="outline" onClick={clear}>

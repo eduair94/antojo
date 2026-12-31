@@ -4,6 +4,7 @@ import {
   activeOfferCount,
   filterOffers,
   hasVariants,
+  isUnchecked,
   lowestUnitPrice,
   measureFrom,
   nearEnough,
@@ -287,7 +288,15 @@ describe('a list by diet', () => {
     expect(filterOffers(withMenus(lines, menus), { ...wanted, dieta: ['sin-tacc'] }, 'dieta').map((item) => item.vendorId)).toEqual(['apto', 'carta', 'duda']);
     expect(filterOffers(lines, { ...wanted, dieta: ['vegano'] }, 'dieta').map((item) => item.vendorId)).toEqual(['otro plato avisa']);
     expect(filterOffers(lines, EMPTY_OFFER_FILTERS, 'precio')).toHaveLength(lines.length);
-    expect(offerDiets(lines.filter((line) => line.kitchen))).toEqual(['vegano']);
+    expect(offerDiets(lines.filter((line) => line.kitchen === 'warns'))).toEqual(['vegano']);
+  });
+
+  it('keeps the choice of gluten free when nobody could check the kitchens, and tells that from having none', () => {
+    const lines = [row('sin leer', 45, { diets: ['sin-tacc'], kitchen: 'unread' }), row('otro', 60)];
+    expect(offerDiets(lines)).toEqual(['sin-tacc']);
+    expect(isUnchecked(lines, ['sin-tacc'])).toBe(true);
+    expect(isUnchecked(lines, ['vegano'])).toBe(false);
+    expect(isUnchecked([row('avisa', 90, { diets: ['sin-tacc'], kitchen: 'warns' })], ['sin-tacc'])).toBe(false);
   });
 
   it('offers that order only with a diet chosen', () => {

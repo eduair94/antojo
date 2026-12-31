@@ -323,10 +323,13 @@ export function offerDeliveries(rows: OfferRow[]): OfferDelivery[] {
 /** A line for somebody who eats of all these diets: with gluten free, never one from a kitchen that warns people with coeliac disease, or that nobody could check. */
 const suits = (row: OfferRow, wanted: readonly DietSlug[]): boolean => fitsDiets(row, wanted) && !(row.kitchen && wanted.includes('sin-tacc'));
 
-/** The diets that change this list: some lines state them, or may be of them, and some do not. */
+/** Whether gluten free was asked of rows whose kitchens nobody could check: its list is short for that, not for lack of places. */
+export const isUnchecked = (rows: readonly OfferRow[], wanted: readonly DietSlug[]): boolean => wanted.includes('sin-tacc') && rows.some((row) => row.kitchen === 'unread');
+
+/** The diets that change this list: some lines state them, or may be of them, and some do not. One that could not be checked stays, and its list says so. */
 export function offerDiets(rows: OfferRow[]): DietSlug[] {
   return DIET_SLUGS.filter((diet) => {
-    const fit = rows.filter((row) => suits(row, [diet])).length;
+    const fit = rows.filter((row) => suits(row, [diet]) || (fitsDiets(row, [diet]) && isUnchecked([row], [diet]))).length;
     return fit > 0 && fit < rows.length;
   });
 }

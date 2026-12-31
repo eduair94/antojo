@@ -1,10 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ProductHit } from '@/lib/catalog';
 
 const searchProducts = vi.fn();
 const searchPlaceProducts = vi.fn();
 vi.mock('server-only', () => ({}));
-vi.mock('@/lib/catalog', () => ({ searchProducts, searchPlaceProducts }));
+vi.mock('@/lib/catalog', () => ({ searchProducts, searchPlaceProducts, catalogAsPage: (work: () => unknown) => work() }));
 vi.mock('@/lib/diet-places', () => ({ LINES_PER_PLACE: 20 }));
 
 const line = (id: string, name: string, description = '') =>
@@ -64,5 +64,40 @@ describe('kitchensRead', () => {
   it('knows nothing when the catalog does not say who warns', async () => {
     const { kitchensRead } = await import('@/lib/diet-lines');
     expect((await kitchensRead())(line('2', 'Lola'))).toBe('unread');
+  });
+});
+
+describe('keptRead', () => {
+  const MINUTE = 60_000;
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
+  it('after half an hour answers with the last one and reads again behind', async () => {
+    const { keptRead } = await import('@/lib/diet-lines');
+    let arrive = (_: string) => {};
+    const read = vi
+      .fn<() => Promise<string>>()
+      .mockResolvedValueOnce('first')
+      .mockImplementationOnce(() => new Promise((resolve) => (arrive = resolve)));
+    const ask = keptRead(read);
+    expect(await ask()).toEqual({ ok: true, value: 'first' });
+    vi.advanceTimersByTime(31 * MINUTE);
+    expect(await ask()).toEqual({ ok: true, value: 'first' });
+    expect(await ask()).toEqual({ ok: true, value: 'first' });
+    arrive('second');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(await ask()).toEqual({ ok: true, value: 'second' });
+    expect(read).toHaveBeenCalledTimes(2);
+  });
+
+  it('waits when the last one is too old, and keeps it if the read fails', async () => {
+    const { keptRead } = await import('@/lib/diet-lines');
+    const read = vi.fn<() => Promise<string>>().mockResolvedValueOnce('first').mockResolvedValueOnce('second').mockRejectedValue(new Error('down'));
+    const ask = keptRead(read);
+    await ask();
+    vi.advanceTimersByTime(7 * 60 * MINUTE);
+    expect(await ask()).toEqual({ ok: true, value: 'second' });
+    vi.advanceTimersByTime(7 * 60 * MINUTE);
+    expect(await ask()).toEqual({ ok: true, value: 'second' });
   });
 });

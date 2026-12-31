@@ -534,8 +534,11 @@ async function kitchensOf(...hits: (ProductHit | PlaceProductHit)[][]): Promise<
 
 /** The diets of a line and, when it is or may be gluten free, what its kitchen tells people with coeliac disease. */
 function dietFields(hit: ProductHit | PlaceProductHit, kitchenOf: KitchenOf): Pick<OfferRow, 'diets' | 'ask' | 'coeliac' | 'kitchen'> {
-  const kitchen = maybeGlutenFree(hit) ? kitchenOf(hit) : undefined;
-  return { ...dietsOfLine(hit.product), ...(kitchen ? { kitchen } : {}) };
+  const line = dietsOfLine(hit.product);
+  // A line in doubt (`ask`) never warns by itself: it would not be in doubt (lib/taxonomy/diet-asks.ts).
+  const warns = line.coeliac !== undefined && line.coeliac !== 'apto';
+  const kitchen = warns ? 'warns' : maybeGlutenFree(hit) ? kitchenOf(hit) : undefined;
+  return { ...line, ...(kitchen ? { kitchen } : {}) };
 }
 
 /** Table rows as the browser needs them (lib/offer-table.ts): no descriptions; direct orders and own-menu prices worked out here. */

@@ -13,6 +13,13 @@ export interface NearRows {
   complete: boolean;
 }
 
+interface Answer {
+  rows: OfferRow[];
+  complete: boolean;
+}
+
+const isUnread = ({ rows }: Answer) => rows.some(({ kitchen }) => kitchen === 'unread');
+
 /**
  * The places that sell a dish around the visitor's address (`/api/cerca`);
  * nothing is asked without a point. It leaves the browser rounded to about
@@ -21,6 +28,6 @@ export interface NearRows {
 export function useNearRows(slug: string, point: { lat: number; lng: number } | null, radiusKm: typeof DELIVERY_RADIUS_KM | typeof WIDE_RADIUS_KM = DELIVERY_RADIUS_KM): NearRows {
   const query = point && new URLSearchParams({ plato: slug, lat: point.lat.toFixed(3), lng: point.lng.toFixed(3) });
   if (query && radiusKm !== DELIVERY_RADIUS_KM) query.set('radio', String(radiusKm));
-  const { answer, failed } = useAnswer<{ rows: OfferRow[]; complete: boolean }>(query && `/api/cerca?${query}`);
+  const { answer, failed } = useAnswer<Answer>(query && `/api/cerca?${query}`, isUnread);
   return { rows: answer?.rows ?? null, reading: query != null && !answer && !failed, complete: answer?.complete ?? true, failed };
 }
