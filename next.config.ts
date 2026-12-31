@@ -1,5 +1,6 @@
 import type { NextConfig } from 'next';
 import { BUILD_WORKERS } from './lib/build-load';
+import { searchHref } from './lib/search';
 import { SITE_ADDRESS, hostRedirects } from './lib/site-address';
 
 const config: NextConfig = {
@@ -41,7 +42,12 @@ const config: NextConfig = {
   outputFileTracingExcludes: { '/**': ['./public/**/*'] },
   // The site has had more than one address; links to any of them keep working.
   async redirects() {
-    return hostRedirects(process.env.SITE_URL ?? SITE_ADDRESS);
+    return [
+      ...hostRedirects(process.env.SITE_URL ?? SITE_ADDRESS),
+      // Some retired dishes sent a permanent redirect to these unpublished categories.
+      { source: '/categoria/combos', destination: searchHref({ q: 'combo' }), permanent: false },
+      { source: '/categoria/almacen', destination: searchHref({ q: 'almacen' }), permanent: false },
+    ];
   },
   images: {
     // AI dish images are local and optimized. Restaurant photos and logos are

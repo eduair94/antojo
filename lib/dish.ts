@@ -4,8 +4,19 @@ import { CURATED, curatedDish, dishImage, type CuratedDish } from './dishes';
 import { dishQueries, familyQueries } from './dish-query';
 import { isBreadOrDough, lineMatchesRule, type DishRule, type MenuLine } from './dish-rule';
 import { photoContradicts } from './photo-insight';
+import { searchHref } from './search';
 import { catalogWordFrequency, dishRedirect, isDishProduct, photoInsight, taxonomyDish, taxonomyDishes } from './taxonomy';
-import { hasPage, isDrinkCategory, type CategorySlug, type CuisineSlug, type DietSlug, type DishEntry, type DrinkTypeSlug, type Rarity } from './taxonomy/schema';
+import {
+  hasPage,
+  isDrinkCategory,
+  UNINDEXED_CATEGORIES,
+  type CategorySlug,
+  type CuisineSlug,
+  type DietSlug,
+  type DishEntry,
+  type DrinkTypeSlug,
+  type Rarity,
+} from './taxonomy/schema';
 import { productKey } from './text';
 
 /**
@@ -184,13 +195,14 @@ export function getDrink(slug: string): Dish | undefined {
   return entry?.drinkType && hasPage(entry) ? fromEntry(entry) : undefined;
 }
 
-/** Where an old dish page now lives (answer with a 301), if it moved: another dish page (keeping the zone), or its category. */
+/** Where a retired dish leads: its replacement, a public category, or the original menu search. */
 export function movedDishPath(slug: string, zone?: string): string | undefined {
   const { dish, category } = dishRedirect(slug);
   if (dish && getDish(dish)) return zone ? `/plato/${dish}/${zone}` : `/plato/${dish}`;
   // A drink merged into another drink (drinks have no zone pages).
   if (dish && getDrink(dish)) return `/bebida/${dish}`;
   if (!category) return undefined;
+  if (UNINDEXED_CATEGORIES.has(category as CategorySlug)) return searchHref({ q: slug.replaceAll('-', ' '), zona: zone });
   return isDrinkCategory(category as CategorySlug) ? '/bebidas' : `/categoria/${category}`;
 }
 
