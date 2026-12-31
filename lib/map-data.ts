@@ -1,7 +1,8 @@
 import 'server-only';
-import { place as readPlace, searchPlaces, searchProducts, vendor as readVendor, type Place, type ProductHit, type ProductQuery } from './catalog';
+import { place as readPlace, searchPlaces, searchProducts, vendor as readVendor, type Place, type PlaceProductHit, type ProductHit, type ProductQuery } from './catalog';
 import { acceptsDirectOrders, phoneSearch } from './contacts';
 import { attempt, cartaIsDish, cartaLines, menuLine, onlyPriced, type Result } from './data';
+import { menusFor } from './diet-lines';
 import { dishPath } from './dish-path';
 import { getDish, getDrink, productIsDish, singular, withKinds, type Dish } from './dish';
 import { linesOffApp } from './dish-places';
@@ -32,6 +33,8 @@ const MAX_PAGES = 4;
  */
 const DISH_LINES = 3;
 const MAX_DISH_PAGES = 12;
+/** With a diet and words the catalog also finds the words in descriptions: few lines in all, most of another dish. */
+const DIET_LINES = 20;
 
 export interface MapDish {
   slug: string;
@@ -107,7 +110,7 @@ async function readPlaces(location: { lat: number; lng: number; radiusKm: number
 export async function mapPins(state: MapState): Promise<Result<MapResult>> {
   const dish = dishOf(state);
   const [first, ...others] = dish ? searchesOf(dish) : state.q ? [state.q] : [];
-  const { searches: words, match, cut } = lineSearches({ q: first, dieta: state.dieta }, others);
+  const { searches: words, match, cut, isAbout } = lineSearches({ q: first, dieta: state.dieta }, others);
   // A place's cheapest line found by these words is often something else: several are read.
   const shared = Boolean(dish?.keys) || state.dieta.length > 0;
   const location = { lat: state.lat, lng: state.lng, radiusKm: state.radio };
@@ -125,21 +128,25 @@ export async function mapPins(state: MapState): Promise<Result<MapResult>> {
       match,
       exclude: dish?.exclude,
       ...location,
-      perVendor: shared ? DISH_LINES : 1,
+      perVendor: !shared ? 1 : state.dieta.length > 0 && first ? DIET_LINES : DISH_LINES,
       sort: 'price_asc',
       limit: PAGE_SIZE,
     }));
-    const [lines, own, carta] = await Promise.all([
+    const [menusShown, lines, own, carta] = await Promise.all([
+      menusFor(state.dieta),
       readLines(queries, shared ? MAX_DISH_PAGES : MAX_PAGES),
       ownMenus(),
       // The first page of each search of own menus: far fewer lines than the app's (69 of milanesa in 3 km).
       Promise.all(words.map((q) => cartaLines({ q, match, exclude: dish?.exclude, ...location, sort: 'price_asc' }))).catch(() => []),
     ]);
+    if (!menusShown.ok) throw new Error(menusShown.error);
+    /** With diets: the line states all of them, is what was searched and is on a menu that may be shown for them. */
+    const fits = (hit: ProductHit | PlaceProductHit) => statesDiets(hit.product, state.dieta) && (dish !== undefined || isAbout(hit.product)) && menusShown.value(hit);
     const isDrinkSearch = dish ? dish.drinkType !== null : Boolean(state.q);
-    const hits = onlyPriced(lines.items, { drinks: isDrinkSearch }).filter((hit) => statesDiets(hit.product, state.dieta) && (!dish || productIsDish(dish, menuLine(hit))));
+    const hits = onlyPriced(lines.items, { drinks: isDrinkSearch }).filter((hit) => fits(hit) && (!dish || productIsDish(dish, menuLine(hit))));
     const sellers = new Set(hits.map((hit) => hit.vendor.id));
     const placeHits = linesOffApp(
-      carta.flat().filter((hit) => statesDiets(hit.product, state.dieta) && cartaIsDish(dish, hit)),
+      carta.flat().filter((hit) => fits(hit) && cartaIsDish(dish, hit)),
       sellers,
       !lines.truncated,
     );

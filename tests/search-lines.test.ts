@@ -8,15 +8,25 @@ const hit = (name: string, extra: { section?: string; description?: string } = {
 
 describe('lineSearches', () => {
   it('looks for the words in the names of products', () => {
-    expect(lineSearches({ q: 'pizza', dieta: [] }, ['pizzas'])).toEqual({ searches: ['pizza', 'pizzas'], match: 'name', cut: false });
-    expect(lineSearches({ q: undefined, dieta: [] }, [])).toEqual({ searches: [], match: 'name', cut: false });
+    expect(lineSearches({ q: 'pizza', dieta: [] }, ['pizzas'])).toMatchObject({ searches: ['pizza', 'pizzas'], match: 'name', cut: false });
+    expect(lineSearches({ q: undefined, dieta: [] }, [])).toMatchObject({ searches: [], match: 'name', cut: false });
   });
 
   it('looks for a diet anywhere in the menu, with the words beside it', () => {
     const { searches, match } = lineSearches({ q: 'pizza', dieta: ['sin-tacc'] }, []);
-    expect(match).toBe('menu');
+    expect(match).toBe('full');
     expect(searches).toEqual(expect.arrayContaining(['pizza sin gluten', 'pizza sin tacc']));
     expect(lineSearches({ q: undefined, dieta: ['vegano'] }, []).searches).toContain('vegano');
+  });
+
+  it('with a diet, keeps the lines that are the words and not the ones made with them', () => {
+    const { isAbout } = lineSearches({ q: 'pizzas de queso', dieta: ['vegano'] }, ['pizzeta']);
+    const line = (name: string, section: string | null = null, description: string | null = null) => ({ name, section, description });
+    expect(isAbout(line('Pizza con quesos', null, 'Vegana'))).toBe(true);
+    expect(isAbout(line('Cuatro quesos', 'Pizzas veganas'))).toBe(true);
+    expect(isAbout(line('Pizzetas veganas'))).toBe(true);
+    expect(isAbout(line('Milanesa vegana', null, 'Con queso, al estilo pizza'))).toBe(false);
+    expect(lineSearches({ q: undefined, dieta: ['vegano'] }, []).isAbout(line('Cualquiera'))).toBe(true);
   });
 
   it('never asks for more than eight searches: every spelling with the commonest way first, and it says that some are missing', () => {

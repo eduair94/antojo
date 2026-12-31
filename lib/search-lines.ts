@@ -5,30 +5,54 @@ import { appHandover } from './delivery';
 import { matchesCuisine, matchesKinds } from './dish-filter';
 import type { SearchState } from './search';
 import { dishOfProduct } from './taxonomy';
-import { dietSearches, statesDiets } from './taxonomy/diets';
+import { dietSearches, statesDiets, type MenuWords } from './taxonomy/diets';
+import { IGNORED_WORDS, normalize } from './text';
 
 /** The filters of /buscar that are checked on each line after the catalog answers, shared by the page and by the daily reading of followed searches (lib/follow/read.ts). */
 
 /** Searches of one page at most: four ways to write a diet, in a dish's two spellings. */
 const MAX_SEARCHES = 8;
 
+/** A word as the catalog compares it: a plural is its singular. */
+const stems = (text: string) =>
+  normalize(text)
+    .split(/[^a-z0-9ñ]+/)
+    .filter((word) => word && !IGNORED_WORDS.has(word))
+    .map((word) => word.replace(/(?<=\w{3})(?:es|s)$/, ''));
+
+/** Whether a line says one of some searches, every word of it, in its name or section. */
+function saysAny(searches: readonly string[]): (line: MenuWords) => boolean {
+  if (searches.length === 0) return () => true;
+  const wanted = searches.map(stems);
+  return ({ name, section }) => {
+    const said = stems(`${name} ${section ?? ''}`);
+    return wanted.some((words) => words.every((word) => said.some((other) => other.startsWith(word))));
+  };
+}
+
 /**
  * What the catalog is asked for: the words and the dish's other spellings, in
  * the products' names; with a diet, those words beside each way menus write
  * the diet ("pizza sin tacc"), also in the section and the description, where
- * most menus say it. Every spelling is asked for with the commonest way first;
- * `cut` when some were left out. Empty when there is nothing to look for.
+ * most menus say it. The catalog then finds the words in a description too:
+ * `isAbout` keeps the lines that say them in their name or section, so
+ * "queso" does not list every dish made with some. Every spelling is asked for
+ * with the commonest way first; `cut` when some were left out. Empty when
+ * there is nothing to look for.
  */
-export function lineSearches(state: Pick<SearchState, 'q' | 'dieta'>, spellings: readonly string[]): { searches: string[]; match: 'name' | 'menu'; cut: boolean } {
+export function lineSearches(
+  state: Pick<SearchState, 'q' | 'dieta'>,
+  spellings: readonly string[],
+): { searches: string[]; match: 'name' | 'full'; cut: boolean; isAbout: (line: MenuWords) => boolean } {
   const words = state.q ? [state.q, ...spellings] : [];
-  if (state.dieta.length === 0) return { searches: words, match: 'name', cut: false };
+  if (state.dieta.length === 0) return { searches: words, match: 'name', cut: false, isAbout: () => true };
   const perWord = words.length > 0 ? words.map((q) => dietSearches(state.dieta, q)) : [dietSearches(state.dieta)];
   const searches = perWord[0].flatMap((_, way) => perWord.map((written) => written[way]));
-  return { searches: searches.slice(0, MAX_SEARCHES), match: 'menu', cut: searches.length > MAX_SEARCHES };
+  return { searches: searches.slice(0, MAX_SEARCHES), match: 'full', cut: searches.length > MAX_SEARCHES, isAbout: saysAny(words) };
 }
 
-/** Lines read of each place for a search with a diet, since some do not state it. Of what kind of dish a line is only the index knows, so those filters read more. */
-export const linesReadPerPlace = (state: SearchState): number => (state.cat.length || state.bebida.length || state.cocina.length || state.rareza ? 20 : 5);
+/** Lines read of each place for a search with a diet, since some do not state it. Of what kind of dish a line is only the index knows, so those filters read more; words too, since the catalog also finds them in descriptions. */
+export const linesReadPerPlace = (state: SearchState): number => (state.q || state.cat.length || state.bebida.length || state.cocina.length || state.rareza ? 20 : 5);
 
 /** Filters a line answers by itself: delivery mode, direct-order contact, and diet from the menu's own words. */
 export function matchesLineFilters(hit: ProductHit, state: SearchState): boolean {

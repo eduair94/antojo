@@ -3,9 +3,10 @@
  * Internet: their score on Google Maps is one about that food. Pure, tested
  * in tests/tops-specialists.test.ts.
  */
+import { isGenericName, shortName } from '../../lib/business-name';
 import type { Entity } from './entities';
 import type { CatalogPlace, CatalogPlaces } from './common';
-import { isBranchName, isGenericName, nameGroups } from './names';
+import { isBranchName, nameGroups } from './names';
 
 /** By what Google calls them or, for a food with no kind of its own, by their name. */
 const SPECIALISTS: Record<string, { kind?: CatalogPlace['kind']; name?: RegExp }> = {
@@ -31,16 +32,6 @@ export const PACKAGED = new Set(['alfajor', 'pancho']);
 export function isSpecialist(food: string, { kind, name }: Pick<CatalogPlace, 'kind' | 'name'>): boolean {
   const rule = SPECIALISTS[food];
   return rule !== undefined && (rule.kind === kind || rule.name?.test(name) === true);
-}
-
-const capital = (word: string) => word.charAt(0).toLocaleUpperCase('es') + word.slice(1).toLocaleLowerCase('es');
-
-/** The name alone: without what comes after it ("Lu-Café | Pocitos"), decorative letters or shouting ("JOFI CAFÉ"). */
-export function shortName(name: string): string {
-  const plain = name.normalize('NFKC').trim();
-  const short = plain.split(/\s+[-–|·•]\s+|\s*[|,(]/)[0].trim() || plain;
-  const isShouted = short.length > 5 && /\s/.test(short) && short === short.toLocaleUpperCase('es');
-  return isShouted ? short.split(' ').map(capital).join(' ') : short;
 }
 
 /**

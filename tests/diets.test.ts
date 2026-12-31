@@ -43,6 +43,16 @@ describe('statedDiets', () => {
   });
 });
 
+describe('a gluten-free bread', () => {
+  const states = (name: string, description: string) => statesDiets({ name, description }, ['sin-tacc']);
+
+  it('speaks for what is served on it, not for something breaded beside it', () => {
+    expect(states('Areburger clásica', 'Pan de maíz sin gluten, hamburguesa, lechuga, tomate y huevo.')).toBe(true);
+    expect(states('Areburger mixta', 'Pan de maíz sin gluten, hamburguesa, croqueta de pollo, lechuga, tomate y huevo.')).toBe(false);
+    expect(states('Milanesa con papas fritas', 'Milanesa de carne o pollo acompañada con papas fritas. Sin gluten')).toBe(true);
+  });
+});
+
 describe('a section of the menu', () => {
   const inSection = (section: string) => lineDiets({ name: 'Medialuna', section }).diets ?? [];
 

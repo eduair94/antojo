@@ -59,6 +59,7 @@ import { AdSlot } from '@/components/ads/ad-slot';
 import { AskAddress } from '@/components/address/ask-address';
 import { looksLikeAddress } from '@/lib/typed-address';
 import { firstByDiet, fitsDiets, toAsk } from '@/lib/diet-fit';
+import { menusFor } from '@/lib/diet-lines';
 import { DIET_PAGES, dietParam, dietPath, dietWords } from '@/lib/diet-pages';
 import { pageMetadata } from '@/lib/seo';
 
@@ -107,10 +108,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const inZone = asked.q ? typedZone(asked.q, zones, (words) => findDishes({ q: words }, 400).length) : null;
   const nearPoint = Boolean(asked.lat && asked.lng) && params[NEAR_POINT] === '1';
   const state = inZone ? inTypedZone(asked, inZone, nearPoint) : asked;
-  const [place, zoneGroups] = await Promise.all([placeFromParams(inZone && !nearPoint ? { zona: inZone.zona } : params), zoneOptions()]);
+  const [place, zoneGroups, menusShown] = await Promise.all([placeFromParams(inZone && !nearPoint ? { zona: inZone.zona } : params), zoneOptions(), menusFor(state.dieta)]);
+  // With gluten free on, no menu that warns people with coeliac disease; when nobody knows which ones do, none at all.
+  const isShown = menusShown.ok ? menusShown.value : () => false;
   const sort = effectiveSort(state, place.hasPoint);
   const spellings = state.q ? menuSpellings(state.q) : [];
-  const { searches, match } = lineSearches(state, spellings);
+  const { searches, match, isAbout } = lineSearches(state, spellings);
   const [firstSearch, ...otherSearches] = searches;
   // A diet is looked for in the menus' own words and every filter is checked before the lines are paged.
   const byDiet = state.dieta.length > 0;
@@ -151,7 +154,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       ? searchOwnMenus(
           { q: firstSearch, match, ...place.location, minPrice: state.min, maxPrice: state.max, sort: place.hasPoint ? 'distance' : 'price_asc', limit: PLACE_PRODUCTS },
           otherSearches,
-          hasDishFilters(state) ? ({ product }) => statesDiets(product, state.dieta) && matchesDishFilters(product.name, state) : undefined,
+          hasDishFilters(state) ? (hit) => statesDiets(hit.product, state.dieta) && isAbout(hit.product) && isShown(hit) && matchesDishFilters(hit.product.name, state) : undefined,
         )
       : null;
   // Who makes it without saying what it costs: only when no filter asks for something nobody knows of them.
@@ -184,21 +187,23 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const doubtsRead = doubtful.length > 0 ? kindLines(kindSample(doubtful, [...state.cat, ...state.bebida], KIND_DISHES), lineFilters, 2) : null;
   // A type of food or drink with no words: the lines of its most sold dishes (from each chosen type).
   // Otherwise the same search with or without words; without, it lists every menu line, newest first by default.
-  const result = byDiet
-    ? await searchSpellings({ ...lineFilters, q: firstSearch, match, perVendor: 2, page, limit: PAGE_SIZE }, otherSearches, {
-        keep: (hit) => matchesPostFilters(hit, state) && onlyPriced([hit], { drinks }).length > 0,
-        readPerVendor: linesReadPerPlace(state),
-        pages: state.q || narrowed ? undefined : 1,
-      })
-    : byKind
-      ? await kindLines(kindSample(dishes, [...state.cat, ...state.bebida], KIND_DISHES), lineFilters, 2)
-      : state.q
-        ? await searchSpellings({ ...lineFilters, q: state.q, match: 'name', perVendor: 2, page, limit: postFilter ? FILTER_POOL : PAGE_SIZE }, spellings)
-        : await attempt(() => searchProducts({ ...lineFilters, match: 'name', perVendor: 2, page, limit: postFilter ? FILTER_POOL : PAGE_SIZE }));
+  const result = !menusShown.ok
+    ? menusShown
+    : byDiet
+      ? await searchSpellings({ ...lineFilters, q: firstSearch, match, perVendor: 2, page, limit: PAGE_SIZE }, otherSearches, {
+          keep: (hit) => matchesPostFilters(hit, state) && isAbout(hit.product) && isShown(hit) && onlyPriced([hit], { drinks }).length > 0,
+          readPerVendor: linesReadPerPlace(state),
+          pages: state.q || narrowed ? undefined : 1,
+        })
+      : byKind
+        ? await kindLines(kindSample(dishes, [...state.cat, ...state.bebida], KIND_DISHES), lineFilters, 2)
+        : state.q
+          ? await searchSpellings({ ...lineFilters, q: state.q, match: 'name', perVendor: 2, page, limit: postFilter ? FILTER_POOL : PAGE_SIZE }, spellings)
+          : await attempt(() => searchProducts({ ...lineFilters, match: 'name', perVendor: 2, page, limit: postFilter ? FILTER_POOL : PAGE_SIZE }));
   const doubts = await doubtsRead;
   const askHits = doubts?.ok
     ? doubts.value.items
-        .filter((hit) => matchesDeliveryFilters(hit, state) && !statesDiets(hit.product, state.dieta) && fitsDiets(dietsOfLine(hit.product), state.dieta))
+        .filter((hit) => matchesDeliveryFilters(hit, state) && !statesDiets(hit.product, state.dieta) && fitsDiets(dietsOfLine(hit.product), state.dieta) && isShown(hit))
         .slice(0, ASK_LINES)
     : [];
   const { items: placeHits, complete: ownMenusComplete } = (await placeSearch) ?? { items: [], complete: false };
@@ -280,7 +285,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         title={state.q ? 'En las cartas' : sort === 'newest' ? 'Lo último en las cartas' : 'En las cartas'}
         lede={
           byDiet
-            ? `Hasta dos por local en ${place.label}, de las cartas que lo dicen. No lo deducimos de los ingredientes: ${state.dieta.includes('sin-tacc') ? 'si tenés celiaquía, confirmá con el local cómo lo preparan' : 'ante la duda, preguntá al pedir'}.`
+            ? `Hasta dos por local en ${place.label}, de las cartas que lo dicen. No lo deducimos de los ingredientes: ${state.dieta.includes('sin-tacc') ? 'si tenés celiaquía, confirmá con el local cómo lo preparan. No figuran los lugares cuya carta avisa de trazas o de platos no aptos' : 'ante la duda, preguntá al pedir'}.`
             : byKind
               ? `Hasta dos por local en ${place.label}, de los platos que más locales venden entre los que cumplen estos filtros.`
               : postFilter

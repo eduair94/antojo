@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { shortName } from '../lib/business-name';
 import type { CatalogPlace } from '../scripts/tops/common';
-import { isSpecialist, shortName, unnamedSpecialists } from '../scripts/tops/specialists';
+import { isSpecialist, unnamedSpecialists } from '../scripts/tops/specialists';
 
 const place = (id: string, name: string, extra: Partial<CatalogPlace> = {}): CatalogPlace => ({
   id,

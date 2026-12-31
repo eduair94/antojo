@@ -348,7 +348,7 @@ export type ProductSort = 'price_asc' | 'price_desc' | 'unit_price_asc' | 'unit_
 
 export interface ProductQuery extends Location {
   q?: string;
-  match?: 'smart' | 'name' | 'all' | 'menu';
+  match?: 'smart' | 'name' | 'all' | 'menu' | 'full';
   minPrice?: number;
   maxPrice?: number;
   onSale?: boolean;

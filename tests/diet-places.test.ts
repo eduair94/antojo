@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Place, PlaceProductHit, ProductHit } from '@/lib/catalog';
+import { warnedMenus } from '@/lib/coeliac-menus';
 import {
   EMPTY_DIET_FILTERS,
   dietChips,
@@ -64,6 +65,7 @@ const lists = (sources: Partial<DietSources>) =>
     listed: [],
     dedicated: { vegano: [], vegetariano: [], 'sin-tacc': [] },
     barrios: [POCITOS],
+    warned: warnedMenus([], []),
     isFood: (name) => name !== 'Cerveza sin gluten',
     ...sources,
   });
@@ -106,21 +108,37 @@ describe('dietPlaces', () => {
     ).toEqual([]);
   });
 
-  it('carries what the menu tells people with coeliac disease, and a warning wins over a promise', () => {
-    const [found] = lists({
+  it('leaves a place out of the gluten-free list when a line of it warns people with coeliac disease, whatever the others promise', () => {
+    const found = lists({
       lines: [
         line('1', 'Brownie sin gluten', 100, { description: 'No apto celíacos' }),
-        line('1', 'Pizza sin gluten', 300, { description: 'Apta para celíacos' }),
-        line('1', 'Torta sin gluten', 200, { description: 'Apta para celíacos' }),
-        line('1', 'Torta sin gluten', 180, { section: 'Postres', description: 'Puede contener trazas de gluten' }),
+        line('1', 'Pizza vegana sin gluten', 300, { description: 'Apta para celíacos' }),
+        line('2', 'Torta sin gluten', 180, { description: 'Puede contener trazas de gluten' }),
+        line('3', 'Pizza sin gluten', 300, { description: 'Apta para celíacos' }),
       ],
-    })['sin-tacc'];
-    expect(found).toMatchObject({ options: 3, apt: 1, warned: 2 });
-    expect(found.examples).toEqual([
-      { name: 'Brownie sin gluten', price: 100, coeliac: 'no-apto' },
-      { name: 'Pizza sin gluten', price: 300, coeliac: 'apto' },
-      { name: 'Torta sin gluten', price: 180, coeliac: 'trazas' },
-    ]);
+    });
+    expect(found['sin-tacc'].map(({ id, options, apt }) => [id, options, apt])).toEqual([['app:3', 1, 1]]);
+    // It is still a place with something vegan, without the mark of the other diet.
+    expect(found.vegano).toMatchObject([{ id: 'app:1', also: ['vegetariano'] }]);
+  });
+
+  it('leaves out a business that warns on another of its menus, also one Google calls gluten free', () => {
+    const cafe = place('g', { name: 'YinYang Café', city: 'montevideo', lat: -34.9101, lng: -56.1501 });
+    const linked = place('h', { vendorIds: ['7'] });
+    const warned = warnedMenus(
+      [
+        line('6', 'Maicena', 90, { description: 'Sin gluten, puede contener contaminación cruzada' }, { name: 'Yin Yang' }),
+        line('7', 'Chipá', 90, { description: 'Posible contaminación cruzada' }),
+      ],
+      [],
+    );
+    const found = lists({
+      own: [own(cafe, 'Alfajor sin gluten', 90), own(cafe, 'Alfajor vegano', 90), own(place('ok'), 'Pan sin gluten', 90)],
+      dedicated: { vegano: [], vegetariano: [], 'sin-tacc': [linked, cafe] },
+      warned,
+    });
+    expect(found['sin-tacc'].map(({ id }) => id)).toEqual(['carta:ok']);
+    expect(found.vegano.map(({ id }) => id)).toEqual(['carta:g']);
   });
 
   it('never gives the price of the ordinary dish to the one that states the diet', () => {
@@ -204,7 +222,7 @@ describe('the places for a dish list by diet', () => {
     dedicated: { vegano: [], vegetariano: [], 'sin-tacc': [place('nomenu')] },
   });
 
-  it('have every diet on their menu, the nearest first, and no menu that only warns', () => {
+  it('have every diet on their menu, the nearest first, and no menu that warns', () => {
     const at = { lat: -34.61, lng: -56.25 };
     expect(dietShortlist(found, ['vegetariano', 'sin-tacc'], at, 6).map(({ id }) => id)).toEqual(['app:near', 'app:both']);
     expect(dietShortlist(found, ['vegetariano', 'sin-tacc'], at, 1)).toHaveLength(1);
@@ -214,7 +232,7 @@ describe('the places for a dish list by diet', () => {
 
   it('are known by the id of a row of a dish', () => {
     const menus = dietMenus(found);
-    // "some" warns about one of its two: a row has no room to say so.
+    // "some" warns about one of its two: it is one kitchen.
     expect([...menus['sin-tacc']!].sort()).toEqual(['both', 'gluten', 'near']);
     expect([...menus.vegetariano!].sort()).toEqual(['both', 'green', 'near', 'warned']);
   });
@@ -257,7 +275,7 @@ describe('the filters of a diet page', () => {
     expect(ids({ orden: 'cerca' })).toEqual(ids({}));
   });
 
-  it('"apto celíacos" needs the menu to say so and to warn about nothing', () => {
+  it('"apto celíacos" needs the menu to say so', () => {
     const { 'sin-tacc': glutenFree } = lists({
       lines: [
         line('1', 'Pizza sin gluten', 100, { description: 'Apta para celíacos' }),

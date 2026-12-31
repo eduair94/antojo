@@ -117,6 +117,8 @@ export function statedDiets(text: string): DietSlug[] {
 const BASE = /^(?:en |con |de )?(?:\w+ ){0,3}?(?:pan|masas?|base|harinas?|premezcla|tapas|pasta|mix)\b/;
 /** The bread or dough of the dish, said before: a gluten-free one after it is another one. */
 const OTHER_BASE = /\b(?:pan(?:es)?|masas?|harinas?)\b/;
+/** Nearly always made with breadcrumbs: beside a gluten-free bread, what is said of the bread is not said of it. */
+const BREADED = /\b(?:croquetas?|milanesas?|nuggets?|rebozad[oa]s?|apanad[oa]s?|empanizad[oa]s?|crispy)\b/;
 /** An ingredient that says nothing of the rest. */
 const INGREDIENT = String.raw`\b(?:avena|granola|cereal(?:es)?|salsa|cervezas?)\s+(?:\w+\s+)?`;
 
@@ -140,6 +142,7 @@ function clausesOf(diet: DietSlug, description: string, name: string): string[] 
       if (!says.test(clause)) return false;
       if (whole.test(clause)) return true;
       const before = clause.slice(0, clause.search(says));
+      if (diet === 'sin-tacc' && BASE.test(before) && BREADED.test(said)) return false;
       if (words.some((word) => before.includes(word.replace(/(?:es|s)$/, '')))) return true;
       if (ofIngredient.test(clause)) return false;
       return (index === 0 && !/^con\b/.test(clause)) || (BASE.test(before) && !clauses.slice(0, index).some((earlier) => OTHER_BASE.test(earlier)));
@@ -267,7 +270,7 @@ const WRITTEN: Record<DietSlug, readonly string[]> = {
   vegetariano: ['vegetariano', 'vegetariana', 'veggie', 'vegano', 'vegana'],
 };
 
-/** The catalog searches that find the lines of some diets ("pizza sin gluten", "pizza sin tacc"), for its `menu` match. */
+/** The catalog searches that find the lines of some diets ("pizza sin gluten", "pizza sin tacc"), for its `full` match: many menus say the diet only in the description. */
 export function dietSearches(diets: readonly DietSlug[], words?: string): string[] {
   // The fewest lines: with several diets the rarest is searched and the others are read on its lines.
   const rarest = rarestDiet(diets);

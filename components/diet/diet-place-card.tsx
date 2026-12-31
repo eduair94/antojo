@@ -1,6 +1,6 @@
 import { MapPin, Star } from 'lucide-react';
 import Link from 'next/link';
-import { COELIAC_WARNINGS, CoeliacWarning, DietIcon } from '@/components/dish/diet-tags';
+import { DietIcon } from '@/components/dish/diet-tags';
 import { EntryMark } from '@/components/tops/entry-mark';
 import { DIET_PAGES, dietParam } from '@/lib/diet-pages';
 import type { ListedDietPlace } from '@/lib/diet-places';
@@ -8,9 +8,9 @@ import { cityName, count, distance, price } from '@/lib/format';
 import { kindBySlug } from '@/lib/places';
 import { DIETS, type DietSlug } from '@/lib/taxonomy/schema';
 
-/** A place with something for a diet: who it is, some of what it has with its price, and what its menu warns. The whole card opens the place on its menu, with only the lines for that diet. */
+/** A place with something for a diet: who it is and some of what it has, with its price. The whole card opens the place on its menu, with only the lines for that diet. */
 export function DietPlaceCard({ place, diet, withCity, heading: Heading = 'h2' }: { place: ListedDietPlace; diet: DietSlug; withCity: boolean; heading?: 'h2' | 'h4' }) {
-  const { path, name, logo, city, street, kind, rating, dedicated, options, more, also, examples, apt, warned } = place;
+  const { path, name, logo, city, street, kind, rating, dedicated, options, more, also, examples, apt } = place;
   const page = DIET_PAGES[diet];
   const about = [kindBySlug(kind ?? undefined)?.one, distance(place.distance)].filter(Boolean).join(' · ');
   const where = [street, withCity ? cityName(city) : null].filter(Boolean).join(', ');
@@ -55,10 +55,7 @@ export function DietPlaceCard({ place, diet, withCity, heading: Heading = 'h2' }
         <ul className="flex-1 space-y-1.5 border-t border-border pt-3 text-sm">
           {examples.map((example, index) => (
             <li key={index} className="flex items-baseline justify-between gap-3">
-              <span className="min-w-0">
-                <span className="line-clamp-2 break-words">{example.name}</span>
-                {example.coeliac && example.coeliac !== 'apto' ? <span className="block text-xs font-semibold text-ember">{COELIAC_WARNINGS[example.coeliac]}</span> : null}
-              </span>
+              <span className="line-clamp-2 min-w-0 break-words">{example.name}</span>
               {example.price != null ? <span className="tabular shrink-0 font-semibold">{price(example.price)}</span> : null}
             </li>
           ))}
@@ -76,7 +73,6 @@ export function DietPlaceCard({ place, diet, withCity, heading: Heading = 'h2' }
         ) : null}
         {others.length > 0 ? <p className="text-muted-foreground">También: {others.map((other) => DIETS[other].toLowerCase()).join(', ')}</p> : null}
         {apt ? <p>Su carta dice que {apt === options ? (options === 1 ? 'es apta' : 'son aptas') : apt === 1 ? '1 es apta' : `${apt} son aptas`} para celíacos</p> : null}
-        {warned ? <CoeliacWarning warned={warned} options={options} /> : null}
       </footer>
     </article>
   );

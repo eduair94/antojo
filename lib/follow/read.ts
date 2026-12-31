@@ -11,7 +11,9 @@ import {
   type Product,
   type ProductHit,
 } from '../catalog';
+import type { MenuOwner } from '../coeliac-menus';
 import { NATIONWIDE, cartaIsDish, dishSellers, onlyPriced, searchSpellings, type Result } from '../data';
+import { menusFor } from '../diet-lines';
 import { getDish, getDrink, movedDishPath, type Dish } from '../dish';
 import { dishPath } from '../dish-path';
 import { placeFromParams, zoneBySlug, zoneLocation } from '../location';
@@ -185,6 +187,7 @@ async function searchHits(
   state: SearchState,
   spellings: readonly string[],
   location: Awaited<ReturnType<typeof placeFromParams>>['location'],
+  isShown: (owner: MenuOwner) => boolean,
 ): Promise<{ hits: ProductHit[]; whole: boolean }> {
   const units = state.unidades ? UNITS[state.unidades] : undefined;
   const query = {
@@ -201,14 +204,14 @@ async function searchHits(
     sort: 'price_asc' as const,
   };
   const most = SEARCH_PAGE * SEARCH_PAGES;
-  const { searches, match, cut } = lineSearches(state, spellings);
+  const { searches, match, cut, isAbout } = lineSearches(state, spellings);
   if (searches.length > 1) {
     const [q, ...others] = searches;
     const found = valueOf(
       await searchSpellings(
         { ...query, q, match, limit: most },
         others,
-        state.dieta.length > 0 ? { keep: (hit) => matchesPostFilters(hit, state), readPerVendor: linesReadPerPlace(state) } : undefined,
+        state.dieta.length > 0 ? { keep: (hit) => matchesPostFilters(hit, state) && isAbout(hit.product) && isShown(hit), readPerVendor: linesReadPerPlace(state) } : undefined,
       ),
     );
     return { hits: found.items, whole: !cut && found.stats !== undefined && found.total <= most };
@@ -228,7 +231,8 @@ async function readSearch({ state }: Extract<Subject, { kind: 'busqueda' }>): Pr
   if (state.zona && !(await zoneOf(state.zona))) return null;
   const { location } = await catalogAsPage(() => placeFromParams({ zona: state.zona, radio: state.radio }));
   const spellings = state.q ? menuSpellings(state.q) : [];
-  const { hits, whole } = await searchHits(state, spellings, location);
+  const isShown = valueOf(await menusFor(state.dieta));
+  const { hits, whole } = await searchHits(state, spellings, location, isShown);
   const app = onlyPriced(hits, { drinks: true })
     .filter((hit) => matchesPostFilters(hit, state))
     // A price that is under the ceiling only while a promotion lasts is not a new result, unless discounts are what they look for.
@@ -242,7 +246,7 @@ async function readSearch({ state }: Extract<Subject, { kind: 'busqueda' }>): Pr
       at: product.observedAt,
     }));
   // Own menus answer only words, diets and prices; the other filters describe delivery rows (app/buscar/page.tsx).
-  const { searches, match } = lineSearches(state, spellings);
+  const { searches, match, isAbout } = lineSearches(state, spellings);
   const appOnly = hasDishFilters({ ...state, dieta: [] }) || state.entrega || state.directo || state.oferta || state.foto || state.unidades;
   const own = appOnly
     ? []
@@ -251,7 +255,7 @@ async function readSearch({ state }: Extract<Subject, { kind: 'busqueda' }>): Pr
       );
   const carta = own
     .flatMap(({ items }) => items)
-    .filter((hit) => cartaIsDish(undefined, hit) && statesDiets(hit.product, state.dieta))
+    .filter((hit) => cartaIsDish(undefined, hit) && statesDiets(hit.product, state.dieta) && isAbout(hit.product) && isShown(hit))
     .map(({ product, place }): SellerRow => ({
       place: `carta:${place!.id}`,
       name: place!.name,

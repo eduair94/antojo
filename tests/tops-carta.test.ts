@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { isLineOf } from '../lib/tops/carta';
 import { cartaText, onMenuText } from '../lib/tops/text';
-import { menuScore, onMenu, placeAtDoor, rankCarta, sellers, talkScore, whereSold, type CartaCandidate } from '../scripts/tops/carta';
+import { placeAtDoor } from '../lib/same-door';
+import { menuScore, onMenu, rankCarta, sellers, talkScore, whereSold, type CartaCandidate } from '../scripts/tops/carta';
 import type { CatalogBranch, CatalogPlace, CatalogPlaces, MenuLine } from '../scripts/tops/common';
 import type { Entity } from '../scripts/tops/entities';
 import { MENU_FOODS } from '../scripts/tops/foods';

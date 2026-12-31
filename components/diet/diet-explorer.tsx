@@ -131,7 +131,7 @@ export function DietExplorer({ diet, places, zones }: { diet: DietSlug; places: 
                 <Toggle
                   id={`${id}-apto`}
                   label={DIET_FLAG_LABELS.apto}
-                  hint="Su carta lo escribe y no avisa lo contrario. Confirmalo igual."
+                  hint="Su carta lo escribe. Confirmalo igual."
                   checked={filters.apto}
                   onCheckedChange={(apto) => update({ apto })}
                 />
