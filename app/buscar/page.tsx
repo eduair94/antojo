@@ -35,6 +35,7 @@ import {
   effectiveSort,
   hasDishFilters,
   hasPostFilters,
+  inTypedZone,
   parseSearch,
   QUICK_MAX_PRICES,
   searchesByKind,
@@ -46,7 +47,7 @@ import {
 import { kindSample } from '@/lib/line-order';
 import { lineSearches, linesReadPerPlace, matchesDeliveryFilters, matchesDishFilters, matchesLineFilters, matchesPostFilters } from '@/lib/search-lines';
 import { directoryHref } from '@/lib/places';
-import { mayNamePlace, namedLinks, nothingFound, placesNamed, searchCity } from '@/lib/search-named';
+import { mayNamePlace, namedLinks, nothingFound, placesNamed, searchCity, typedZone } from '@/lib/search-named';
 import { dishPath } from '@/lib/dish-path';
 import { commonDishNames, dietsOfLine, findDishes, menuSpellings, nearDishes, spellingSuggestion } from '@/lib/taxonomy';
 import { statesDiets } from '@/lib/taxonomy/diets';
@@ -95,8 +96,12 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams;
-  const state = parseSearch(params);
-  const [place, zoneGroups] = await Promise.all([placeFromParams(params), zoneOptions()]);
+  const asked = parseSearch(params);
+  const zones = asked.q ? await allZones() : [];
+  // "Sushi pocitos" is sushi, in Pocitos.
+  const inZone = asked.q ? typedZone(asked.q, zones, (words) => findDishes({ q: words }, 400).length) : null;
+  const state = inZone ? inTypedZone(asked, inZone) : asked;
+  const [place, zoneGroups] = await Promise.all([placeFromParams(inZone ? { zona: inZone.zona } : params), zoneOptions()]);
   const sort = effectiveSort(state, place.hasPoint);
   const spellings = state.q ? menuSpellings(state.q) : [];
   const { searches, match } = lineSearches(state, spellings);
@@ -221,7 +226,6 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const priced = [...(result.ok ? result.value.items.map(({ vendor }) => vendor.id) : []), ...placeHits.flatMap((hit) => (hit.place ? [`carta:${hit.place.id}`] : []))];
   const unpriced = unpricedRows((await unpricedSearch) ?? [], { ids: new Set(priced), appComplete, ownMenusComplete }).slice(0, UNPRICED_PLACES);
   // Words that name a barrio, a city, a kind of place or a chain have a page of their own.
-  const zones = state.q ? await allZones() : [];
   const city = searchCity(place, zones);
   const named = state.q ? namedLinks(state.q, zones, city) : [];
   // A barrio or a chain has a page of its own, which already lists the places named after it.

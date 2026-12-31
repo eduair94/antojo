@@ -49,6 +49,34 @@ export function namedLinks(q: string, zones: readonly Zone[], city: string): Nam
   return [...zoneLinks(q, zones), ...kindLinks(q, city), ...(itself ? [{ href: chainPath(chain), label: `${chain.name}: precios y locales` }] : [])];
 }
 
+/** Dishes that say the name of a place in their own ("torta de durazno", "caramelo" for Melo): from here on, the word alone is food and the place needs "en" before it. */
+const ALSO_FOOD = 10;
+
+/**
+ * "Sushi pocitos", "milanesa en Punta del Este": the food and the zone typed
+ * together, which no menu writes in a name. Null when the words are a dish
+ * ("chivito prado"), when no zone ends them or when what is before it is no
+ * food. `dishes`: how many dishes some words find. Montevideo's zone first
+ * among those of one name, as in zoneLinks.
+ */
+export function typedZone(q: string, zones: readonly Zone[], dishes: (words: string) => number): { q: string; zona: string } | null {
+  const typed = q.trim().split(/\s+/);
+  const plainWords = typed.map(normalize);
+  const [zone] = zones
+    .flatMap((zone) => {
+      const size = normalize(zone.name).split(' ').length;
+      return size < typed.length && plainWords.slice(-size).join(' ') === normalize(zone.name) ? [{ zone, size }] : [];
+    })
+    .sort((a, b) => b.size - a.size || Number(b.zone.city === DEFAULT_ZONE) - Number(a.zone.city === DEFAULT_ZONE));
+  if (!zone) return null;
+  const before = plainWords.slice(0, -zone.size).join(' ');
+  const food = before.replace(/ en(?: el| la)?$/, '');
+  const said = food !== before;
+  if (!said && (dishes(plainWords.join(' ')) > 0 || dishes(normalize(zone.zone.name)) >= ALSO_FOOD)) return null;
+  if (!food || dishes(food) === 0) return null;
+  return { q: typed.slice(0, food.split(' ').length).join(' '), zona: zoneSlug(zone.zone) };
+}
+
 /** The words that say something: "La Perla del Cabo" → perla, cabo. */
 const namingWords = (text: string) =>
   normalize(text)
