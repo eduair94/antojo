@@ -198,6 +198,11 @@ const TRACES = [
   /\b(?:manipula\w*|comparti\w*|donde\s+(?:tambien\s+)?se)\b[^.]*?(?<!sin )(?<!libre de )(?<!libres de )\b(?:gluten(?![\s-]?free)|trigo(?! sarraceno)|harinas?)\b/g,
   /\b(?:cocina|local|planta|espacio|lugar|ambiente|contacto)\b[^.]*?(?<!sin )(?<!libre de )(?<!libres de )\b(?:gluten(?![\s-]?free)|trigo(?! sarraceno)|harinas? de trigo)\b/g,
 ];
+/** "Sin gluten" ends a claim, not a denial of what comes next. "Sin gluten ni trazas" denies both. */
+const INGREDIENT_CLAIM = new RegExp(
+  `\\b(?:${GLUTEN_FREE}|sin\\s+(?:harinas?|lactosa|lacteos|azucar))\\b(?!\\s+ni\\s+(?:(?:lactosa|lacteos|azucar)\\s+ni\\s+)?(?:riesgo\\s+de\\s+)?$)`,
+  'g',
+);
 /** "Sin contaminación cruzada", "para evitar trazas": the opposite of a warning. */
 const PREVENTED = /\b(?:sin|no|evita\w*|libres?\s+de|cero|nul[oa]|previ\w*)\b[^.,;()]*$/;
 /** "No podemos evitar", "no garantizamos la ausencia de": a warning after all. */
@@ -205,7 +210,7 @@ const NOT_PREVENTED = /\bno\s+(?:\w+\s+){0,3}?(?:evit\w*|garantiz\w*|asegur\w*|d
 const warnsOfTraces = (said: string): boolean =>
   TRACES.some((warning) =>
     [...said.matchAll(warning)].some(({ index }) => {
-      const before = said.slice(0, index);
+      const before = said.slice(0, index).replace(INGREDIENT_CLAIM, '.');
       return !PREVENTED.test(before) || NOT_PREVENTED.test(before);
     }),
   );

@@ -292,6 +292,8 @@ describe('a list by diet', () => {
     expect(names({ dieta: ['sin-tacc'] })).toEqual(['sin leer', 'no dice', 'apto', 'avisa', 'otro plato avisa', 'carta', 'duda', 'duda que avisa']);
     expect(names({ dieta: ['sin-tacc'], apto: true })).toEqual(['apto']);
     expect(names({ dieta: ['vegano', 'sin-tacc'], apto: true })).toEqual([]);
+    expect(names({ dieta: ['vegano'] })).toEqual(['otro plato avisa']);
+    expect(filterOffers(lines, EMPTY_OFFER_FILTERS, 'precio')).toHaveLength(lines.length);
   });
 
   it('"apto celíacos" travels in the URL, only beside gluten free', () => {

@@ -13,8 +13,8 @@ const LINES = 3;
 /** Menus read for one place at most: a chain's branches sell the same. */
 const TRIES = 2;
 
-/** A menu that is no longer there is an empty one; any other failure is the caller's to handle. */
-async function lines<T extends TopLine>(work: () => Promise<T[]>): Promise<T[]> {
+/** A missing menu is empty. A warning rules out the whole place (null), even on a line without a price. */
+async function lines<T extends TopLine>(work: () => Promise<T[] | null>): Promise<T[] | null> {
   try {
     return await work();
   } catch (error) {
@@ -23,17 +23,19 @@ async function lines<T extends TopLine>(work: () => Promise<T[]>): Promise<T[]> 
   }
 }
 
-const appLines = (id: string) =>
+const appLines = (id: string, food: string) =>
   lines(async () => {
     const { items } = await vendorMenu(id, { limit: 200 });
+    if (isUnsafe(food, items)) return null;
     return items.flatMap(({ name, section, description, price, image, mostOrdered }) =>
       price ? [{ name, section, description, price, image, popular: mostOrdered === true }] : [],
     );
   });
 
-const ownLines = (id: string) =>
+const ownLines = (id: string, food: string) =>
   lines(async () => {
     const { menu } = await place(id);
+    if (isUnsafe(food, menu?.items ?? [])) return null;
     return (menu?.items ?? []).flatMap(({ name, section, description, price, currency, image }) =>
       currency === 'UYU' && price > 0 ? [{ name, section, description, price, image: image ?? null }] : [],
     );
@@ -60,8 +62,8 @@ export function isSold({ food, categories, carta }: Pick<TopFood, 'food' | 'cate
 export async function dishLines(entry: Pick<TopEntry, 'slug' | 'dish'>, top: Pick<TopFood, 'food' | 'categories' | 'carta'>): Promise<TopLine[]> {
   const reads = await Promise.allSettled(
     (entry.dish?.sellers ?? []).map(async ({ name, href, vendorId, placeId }): Promise<TopLine[]> => {
-      const menu = vendorId ? await appLines(vendorId) : placeId ? await ownLines(placeId) : [];
-      if (isUnsafe(top.food, menu)) return [];
+      const menu = vendorId ? await appLines(vendorId, top.food) : placeId ? await ownLines(placeId, top.food) : [];
+      if (!menu) return [];
       const sold = menu.filter((line) => {
         const dish = dishOfProduct(line.name);
         return (dish?.slug === entry.slug || dish?.family === entry.slug) && isSold(top, line);
@@ -77,27 +79,35 @@ export async function dishLines(entry: Pick<TopEntry, 'slug' | 'dish'>, top: Pic
 
 /**
  * What a place sells of the food, from its delivery menu or its own; empty when
- * no menu lists it. Fails when a menu could not be read and no other has it.
+ * no menu lists it. Gluten-free rankings check all sampled menus for warnings
+ * before returning the first match. Other rankings can stop at the first match.
  */
 export async function foodLines(entry: Pick<TopEntry, 'vendorIds' | 'placeIds' | 'products'>, top: Pick<TopFood, 'food' | 'categories' | 'carta'>): Promise<TopLine[]> {
-  const menus = [...entry.vendorIds.slice(0, TRIES).map((id) => () => appLines(id)), ...entry.placeIds.slice(0, TRIES).map((id) => () => ownLines(id))];
+  const menus = [...entry.vendorIds.slice(0, TRIES).map((id) => () => appLines(id, top.food)), ...entry.placeIds.slice(0, TRIES).map((id) => () => ownLines(id, top.food))];
+  const checkAll = dietOfFood(top.food) === 'sin-tacc';
+  let first: TopLine[] = [];
   let failure: unknown;
   for (const menu of menus) {
     try {
       const read = await menu();
       // The same kitchen, or the same owner's: the other menus of the place do not count either.
-      if (isUnsafe(top.food, read)) return [];
+      if (!read) return [];
+      if (first.length) continue;
       const sold = read.filter((line) => isSold(top, line));
-      if (sold.length > 0)
-        return pickLines(
-          sold,
-          entry.products.map(({ name }) => name),
-          LINES,
-        );
+      if (!sold.length) continue;
+      first = pickLines(
+        sold,
+        entry.products.map(({ name }) => name),
+        LINES,
+      );
+      if (!checkAll) return first;
     } catch (error) {
       failure ??= error;
     }
   }
+  // An unchecked match cannot be shown. A secondary read must not take
+  // down the whole ranking just because we now look beyond the first match.
+  if (failure && first.length) return [];
   if (failure) throw failure;
-  return [];
+  return first;
 }

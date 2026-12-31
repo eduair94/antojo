@@ -247,6 +247,28 @@ describe('coeliacNote', () => {
       expect(coeliacNote({ name: 'Budín sin gluten', description }), description).toBeNull();
   });
 
+  it.each([
+    'Sin gluten pero puede contener trazas de gluten',
+    'Sin TACC con riesgo de contaminación cruzada',
+    'Libre de gluten - se manipula trigo',
+    'Sin harina puede contener contaminación cruzada',
+    'Sin gluten y sin lactosa puede contener trazas de gluten',
+    'Sin gluten ni lactosa pero puede contener trazas de gluten',
+  ])('keeps a kitchen warning after an ingredient claim even without punctuation: %s', (description) => {
+    const line = { name: 'Brownie apto para celíacos', description };
+    expect(coeliacNote(line)).toBe('trazas');
+    expect(warnsCoeliacs(line)).toBe(true);
+  });
+
+  it.each([
+    'Sin gluten ni trazas de gluten',
+    'Sin gluten ni riesgo de contaminación cruzada',
+    'Sin gluten ni lactosa ni trazas de gluten',
+    'Sin gluten y sin riesgo de contaminación cruzada',
+    'Libre de gluten sin contaminación cruzada',
+    'No puede contener trazas de gluten',
+  ])('keeps an explicit denial of traces: %s', (description) => expect(warnsCoeliacs({ name: 'Brownie', description })).toBe(false));
+
   it('a warning wins over a promise', () => {
     expect(coeliacNote({ name: 'Pizza sin gluten', description: 'Apta para celíacos. Puede existir contaminación cruzada' })).toBe('trazas');
   });

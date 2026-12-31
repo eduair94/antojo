@@ -238,6 +238,17 @@ describe('pinsFromHits', () => {
 });
 
 describe('filterPins', () => {
+  it('hides pins from a less restrictive search while the strict answer is loading', () => {
+    const previous = [
+      pin('checked', { coeliac: 'apto', kitchen: 'clean' }),
+      pin('warning', { coeliac: 'apto', kitchen: 'warns' }),
+      pin('unknown', { coeliac: 'apto', kitchen: 'unread' }),
+      pin('no claim', { kitchen: 'clean' }),
+    ];
+    expect(filterPins(previous, parseMapState({ dieta: 'sin-tacc' })).pins).toHaveLength(4);
+    expect(filterPins(previous, parseMapState({ dieta: 'sin-tacc', apto: '1' })).pins.map((p) => p.id)).toEqual(['checked']);
+  });
+
   const pins = [
     pin('a', { price: 250, discount: 20, direct: true }),
     pin('b', { price: 350, pickup: true, delivery: false }),

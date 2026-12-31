@@ -29,7 +29,28 @@ describe('the menu lines of a ranked place', () => {
     vi.mocked(vendorMenu).mockResolvedValueOnce(line('Alfajor', 'Sin gluten, puede contener contaminación cruzada')).mockResolvedValueOnce(line('Pizza sin gluten'));
     expect(await foodLines(entry, gluten)).toEqual([]);
     vi.mocked(vendorMenu).mockReset().mockResolvedValueOnce(line('Coca Cola')).mockResolvedValueOnce(line('Pizza sin gluten'));
+    vi.mocked(place).mockResolvedValue({ menu: null } as never);
     expect((await foodLines(entry, gluten)).map(({ name }) => name)).toEqual(['Pizza sin gluten']);
+  });
+
+  it('checks the other menus for a warning even after finding the dish', async () => {
+    const gluten = TOP_FOODS.find(({ food }) => food === 'sin-gluten')!;
+    vi.mocked(vendorMenu).mockResolvedValueOnce(menu('Pizza sin gluten')).mockResolvedValueOnce(menu('Puede contener trazas de gluten'));
+    expect(await foodLines(entry, gluten)).toEqual([]);
+  });
+
+  it('checks warnings on lines without a price in the restaurant’s own menu', async () => {
+    const gluten = TOP_FOODS.find(({ food }) => food === 'sin-gluten')!;
+    vi.mocked(vendorMenu).mockResolvedValue(menu('Pizza sin gluten'));
+    vi.mocked(place).mockResolvedValue({ menu: { items: [{ name: 'Aviso', description: 'Puede contener trazas de trigo', price: null }] } } as never);
+    expect(await foodLines(entry, gluten)).toEqual([]);
+  });
+
+  it('withholds unchecked matches without losing the other places if a secondary menu is down', async () => {
+    const gluten = TOP_FOODS.find(({ food }) => food === 'sin-gluten')!;
+    vi.mocked(vendorMenu).mockResolvedValueOnce(menu('Pizza sin gluten')).mockRejectedValueOnce(new CatalogError(530, 'tunnel down'));
+    vi.mocked(place).mockResolvedValue({ menu: null } as never);
+    expect(await foodLines(entry, gluten)).toEqual([]);
   });
 
   it('are none when the menus are gone or do not have it', async () => {

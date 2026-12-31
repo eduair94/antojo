@@ -8,6 +8,7 @@ import { DELIVERY_RADIUS_KM, inUruguay } from './addresses';
 import type { Place, PlaceProductHit, ProductHit, Vendor } from './catalog';
 import { distanceMeters, fixMojibake } from './contact-match';
 import { appHandover } from './delivery';
+import { isApto } from './diet-fit';
 import type { KitchenOf } from './diet-lines';
 import { aptoOf, manyOf, readableQuery } from './search';
 import { lineDiets, type LineDiets } from './taxonomy/diets';
@@ -299,6 +300,8 @@ export function filterPins(pins: MapPin[], state: MapState, open?: ReadonlyMap<s
   let unknownHours = 0;
   let unread = 0;
   const kept = pins.filter((pin) => {
+    // A change of diet reaches the controls before the new pins arrive.
+    if (state.apto && !isApto(pin)) return false;
     // A 'lugar' pin has no price: price filters do not apply to it.
     if (state.max && pin.price != null && pin.price > state.max) return false;
     if (state.oferta && !pin.discount) return false;
