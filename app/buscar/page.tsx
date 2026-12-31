@@ -251,9 +251,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const restaurants = byWholeName.length > 0 ? byWholeName : state.q && named.length === 0 ? placesNamed(state.q, (await nameSearch) ?? [], dishNames, city) : [];
   // Words that found nothing at all (no dish, no menu line): offer the closest dish words ("chivto" → "chivito"), else the closest dishes.
   const found = dishes.length + hits.length + askHits.length + placeHits.length + unpriced.length;
-  const lost = state.q && !state.apto && result.ok && found === 0 && named.length === 0 && restaurants.length === 0 ? state.q : null;
-  // A street and a number: no dish is close to it.
-  const address = lost && looksLikeAddress(lost) ? lost : null;
+  const missing = state.q && result.ok && found === 0 && named.length === 0 && restaurants.length === 0 ? state.q : null;
+  // The strict diet filter disables dish suggestions, not the address dialog.
+  const address = missing && looksLikeAddress(missing) ? missing : null;
+  const lost = state.apto ? null : missing;
   const suggestion = lost && !address ? spellingSuggestion(lost) : null;
   const near = lost && !suggestion && !address ? toDishes(nearDishes(lost)) : [];
   const suggestedDishes = suggestion ? toDishes(findDishes({ q: suggestion, minVendors: 1 }, 40).filter(hasPage).slice(0, 4)) : [];
