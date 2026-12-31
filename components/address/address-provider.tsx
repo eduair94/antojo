@@ -3,7 +3,7 @@
 import { usePathname, useSearchParams } from 'next/navigation';
 import { createContext, Suspense, useCallback, useContext, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useNavigation } from '@/components/layout/navigation-progress';
-import { deliveryParams, type Address } from '@/lib/addresses';
+import { deliveryParams, NEAR_POINT, type Address } from '@/lib/addresses';
 import { looksLikeAddress } from '@/lib/typed-address';
 import { AddressDialog } from './address-dialog';
 
@@ -66,11 +66,14 @@ function ConnectedDialog({
       if (pathname !== '/buscar') return;
       const params = new URLSearchParams(searchParams.toString());
       params.delete('pagina');
+      params.delete(NEAR_POINT);
       // The address was typed as if it were a dish: it is set now, and no menu has it.
       if (looksLikeAddress(params.get('q'))) params.delete('q');
       if (address) {
         params.delete('zona');
         for (const [key, value] of Object.entries(deliveryParams(address))) params.set(key, value);
+        // Chosen after a search that names a zone ("sushi pocitos"): the address wins.
+        params.set(NEAR_POINT, '1');
       } else if (params.get('envio') === '1') {
         for (const key of ['lat', 'lng', 'envio']) params.delete(key);
       }

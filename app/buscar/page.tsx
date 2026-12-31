@@ -24,6 +24,7 @@ import { searchProducts, type ProductHit } from '@/lib/catalog';
 import { attempt, coversApp, kindLines, onlyPriced, searchOwnMenus, searchPlaceNames, searchSpellings, searchUnpriced } from '@/lib/data';
 import { hasPage, showcaseRare, toDishes, toExplorer } from '@/lib/dish';
 import { ownMenus } from '@/lib/own-menus';
+import { NEAR_POINT } from '@/lib/addresses';
 import { ownPriceOf, rankByLowest } from '@/lib/own-price';
 import { count, price } from '@/lib/format';
 import { searchSubject } from '@/lib/follow/subject';
@@ -41,6 +42,7 @@ import {
   searchesByKind,
   searchBoxFields,
   searchHref,
+  typedName,
   UNITS,
   type Params,
 } from '@/lib/search';
@@ -87,7 +89,8 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   // A shared search about a dish shows that dish.
   const [dish] = q ? findDishes({ q }, 1) : [];
   return pageMetadata({
-    title: typed ? `Dónde comer ${typed}` : 'Explorar platos y cartas',
+    // Analytics read the title: a home address typed as a dish stays out of it.
+    title: typed && !looksLikeAddress(typed) ? `Dónde comer ${typed}` : 'Explorar platos y cartas',
     description: 'Buscá un plato o una bebida y mirá qué lugares lo venden, a qué precio y a qué distancia, con filtros por precio, puntaje y delivery.',
     path: '/buscar',
     cardOf: dish && hasPage(dish) ? dishPath(dish) : undefined,
@@ -102,8 +105,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const zones = asked.q ? await allZones() : [];
   // "Sushi pocitos" is sushi, in Pocitos.
   const inZone = asked.q ? typedZone(asked.q, zones, (words) => findDishes({ q: words }, 400).length) : null;
-  const state = inZone ? inTypedZone(asked, inZone) : asked;
-  const [place, zoneGroups] = await Promise.all([placeFromParams(inZone ? { zona: inZone.zona } : params), zoneOptions()]);
+  const nearPoint = Boolean(asked.lat && asked.lng) && params[NEAR_POINT] === '1';
+  const state = inZone ? inTypedZone(asked, inZone, nearPoint) : asked;
+  const [place, zoneGroups] = await Promise.all([placeFromParams(inZone && !nearPoint ? { zona: inZone.zona } : params), zoneOptions()]);
   const sort = effectiveSort(state, place.hasPoint);
   const spellings = state.q ? menuSpellings(state.q) : [];
   const { searches, match } = lineSearches(state, spellings);
@@ -157,6 +161,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   // Every dish of those words counts, also the ones a filter leaves out: "pizza" with "Exóticos" on names no restaurant.
   const dishNames = state.q ? commonDishNames(state.q) : [];
   const nameSearch = state.q && page === 1 && mayNamePlace(state.q, dishNames) ? searchPlaceNames(state.q) : null;
+  // "La Pasiva Pocitos" is read as La Pasiva in Pocitos, and it is also a restaurant: its whole name is looked for beside it.
+  const wholeName = page === 1 ? typedName(state) : undefined;
+  const wholeNameDishes = wholeName ? commonDishNames(wholeName) : [];
+  const wholeNameSearch = wholeName && mayNamePlace(wholeName, wholeNameDishes) ? searchPlaceNames(wholeName) : null;
   const menus = ownMenus();
   const lineFilters = {
     ...place.location,
@@ -231,7 +239,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const city = searchCity(place, zones);
   const named = state.q ? namedLinks(state.q, zones, city) : [];
   // A barrio or a chain has a page of its own, which already lists the places named after it.
-  const restaurants = state.q && named.length === 0 ? placesNamed(state.q, (await nameSearch) ?? [], dishNames, city) : [];
+  const byWholeName = wholeName ? placesNamed(wholeName, (await wholeNameSearch) ?? [], wholeNameDishes, city) : [];
+  const placeName = byWholeName.length > 0 ? wholeName : state.q;
+  const restaurants = byWholeName.length > 0 ? byWholeName : state.q && named.length === 0 ? placesNamed(state.q, (await nameSearch) ?? [], dishNames, city) : [];
   // Words that found nothing at all (no dish, no menu line): offer the closest dish words ("chivto" → "chivito"), else the closest dishes.
   const found = dishes.length + hits.length + askHits.length + placeHits.length + unpriced.length;
   const lost = state.q && result.ok && found === 0 && named.length === 0 && restaurants.length === 0 ? state.q : null;
@@ -417,20 +427,18 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           </AskAddress>
         ) : null}
 
-        {named.length > 0 ? (
-          <section aria-labelledby="nombrado" className="mb-8">
-            <SectionHeading id="nombrado" title="¿Buscabas un lugar?" />
-            <ChipList items={named} />
-          </section>
-        ) : null}
-
-        {restaurants.length > 0 ? (
+        {named.length + restaurants.length > 0 ? (
           <section aria-labelledby="lugares" className="mb-8">
             <SectionHeading id="lugares" title="¿Buscabas un lugar?" />
-            <PlaceList places={restaurants.slice(0, NAMED_PLACES)} caption={`Lugares llamados ${state.q}`} />
+            {named.length > 0 ? <ChipList items={named} /> : null}
+            {restaurants.length > 0 ? (
+              <div className={named.length > 0 ? 'mt-4' : undefined}>
+                <PlaceList places={restaurants.slice(0, NAMED_PLACES)} caption={`Lugares llamados ${placeName}`} />
+              </div>
+            ) : null}
             {restaurants.length > NAMED_PLACES ? (
               <p className="mt-2">
-                <Link href={directoryHref({ q: state.q })} className="inline-flex h-10 items-center text-sm font-medium underline underline-offset-2">
+                <Link href={directoryHref({ q: placeName })} className="inline-flex h-10 items-center text-sm font-medium underline underline-offset-2">
                   Ver todos los lugares con ese nombre
                 </Link>
               </p>

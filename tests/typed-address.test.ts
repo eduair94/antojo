@@ -5,8 +5,40 @@ import { taxonomyDishes } from '@/lib/taxonomy';
 import { gaPageFieldsScript, hasCoordinates, withoutCoordinates } from '@/lib/tracking-url';
 import { looksLikeAddress } from '@/lib/typed-address';
 
-const ADDRESSES = ['Canelones 1312', '8 de Octubre 2700', 'Av. Italia 2050 apto 3', 'bulevar artigas 1234, Montevideo', 'José Ellauri 350'];
-const FOOD = ['pizza', 'agua 600 ml', 'helado 1500 gramos', 'pizza hasta 500', 'combo 1200', '100 sandwiches surtidos', 'milanesa para 2', '7up 1500ml', '', undefined, null];
+/** Read here: the first read of the index takes seconds on a busy machine, more than a test's time. */
+const PAGE_NAMES = taxonomyDishes()
+  .filter(hasPage)
+  .map(({ name }) => name);
+
+const ADDRESSES = [
+  'Canelones 1312',
+  '8 de Octubre 2700',
+  'Av. Italia 2050 apto 3',
+  'bulevar artigas 1234, Montevideo',
+  'José Ellauri 350',
+  'Canelones 1312 entre Ejido y Yaguarón',
+  'Av Brasil 2587 u 301',
+  'Canelones Nº1312',
+  'Canelones #1312',
+  'Canelones,1312',
+  'precio Canelones 1312',
+];
+const FOOD = [
+  'pizza',
+  'agua 600 ml',
+  'helado 1500 gramos',
+  'pizza hasta 500',
+  'pizza entre 300 y 500',
+  'milanesa precio 500',
+  'empanadas 100 u',
+  'combo 1200',
+  '100 sandwiches surtidos',
+  'milanesa para 2',
+  '7up 1500ml',
+  '',
+  undefined,
+  null,
+];
 
 describe('looksLikeAddress', () => {
   it('knows a street and its number from a dish and its size', () => {
@@ -15,12 +47,7 @@ describe('looksLikeAddress', () => {
   });
 
   it('takes two names of the whole index for one: they find results, so nobody is asked, and only analytics lose the word', () => {
-    expect(
-      taxonomyDishes()
-        .filter(hasPage)
-        .map(({ name }) => name)
-        .filter(looksLikeAddress),
-    ).toEqual(['Hamburguesa Hamburgo 1818', 'Nix pomelo 500']);
+    expect(PAGE_NAMES.filter(looksLikeAddress)).toEqual(['Hamburguesa Hamburgo 1818', 'Nix pomelo 500']);
   });
 });
 

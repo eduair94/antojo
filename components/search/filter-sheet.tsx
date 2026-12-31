@@ -2,8 +2,9 @@
 
 import { SlidersHorizontal } from 'lucide-react';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
+import { isPageChange } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 import { useOverlayBack } from '@/lib/use-overlay-back';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
@@ -32,6 +33,14 @@ export function FilterSheet({
   useEffect(() => setOpen(false), [pathname, query]);
   useOverlayBack(open, () => setOpen(false));
 
+  // A link to where we are ("Limpiar filtros" with none applied) has nothing to load: it closes the sheet, as "Ver resultados" does.
+  const onClickCapture = (event: MouseEvent) => {
+    const link = event.target instanceof Element ? event.target.closest('a') : null;
+    if (!link || isPageChange(window.location.href, link.href)) return;
+    event.preventDefault();
+    setOpen(false);
+  };
+
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
@@ -48,7 +57,7 @@ export function FilterSheet({
           <SheetTitle>Filtros</SheetTitle>
           <SheetDescription>{description}</SheetDescription>
         </SheetHeader>
-        <div className="px-4" onSubmitCapture={() => setOpen(false)}>
+        <div className="px-4" onSubmitCapture={() => setOpen(false)} onClickCapture={onClickCapture}>
           {children}
         </div>
       </SheetContent>

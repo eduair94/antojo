@@ -182,6 +182,9 @@ export function deliveryParams(address: Pick<Address, 'lat' | 'lng'>): { lat: st
   return { lat: address.lat.toFixed(4), lng: address.lng.toFixed(4), envio: '1' };
 }
 
+/** Search parameter that says the address was chosen after typing the words, so a zone among them ("sushi pocitos") gives way to it. Links do not carry it. */
+export const NEAR_POINT = 'cerca';
+
 /** True when a search's point is this address (the URL rounds it to 4 decimals). */
 export function isAddressPoint(address: Pick<Address, 'lat' | 'lng'>, lat: string | undefined, lng: string | undefined): boolean {
   if (!lat || !lng) return false;

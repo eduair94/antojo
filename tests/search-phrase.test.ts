@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { Zone } from '@/lib/catalog';
 import { hasPage } from '@/lib/dish';
-import { inTypedZone, parseSearch, searchBoxFields, searchHref } from '@/lib/search';
-import { typedZone } from '@/lib/search-named';
+import { inTypedZone, parseSearch, searchBoxFields, searchHref, typedName } from '@/lib/search';
+import { placesNamed, typedZone } from '@/lib/search-named';
 import { askedFood } from '@/lib/search-phrase';
 import { findDishes, taxonomyDishes } from '@/lib/taxonomy';
+
+/** Read here: the first read of the index takes seconds on a busy machine, more than a test's time. */
+const PAGE_NAMES = taxonomyDishes()
+  .filter(hasPage)
+  .map(({ name }) => name);
 
 // 2026-12-30: 11 of 13 searches written as a question found nothing on the live site.
 describe('askedFood', () => {
@@ -36,7 +41,7 @@ describe('askedFood', () => {
   });
 
   it('changes the name of no dish or drink', () => {
-    for (const { name } of taxonomyDishes().filter(hasPage)) expect(askedFood(name), name).toBeNull();
+    for (const name of PAGE_NAMES) expect(askedFood(name), name).toBeNull();
   });
 });
 
@@ -77,7 +82,19 @@ describe('typedZone', () => {
   });
 
   it('leaves a dish that says the name of a place, a place alone and what is no food', () => {
-    for (const q of ['chivito prado', 'torta durazno', 'helado de durazno', 'pocitos', 'punta del este', 'farmacia pocitos', 'pizza']) expect(inZone(q), q).toBeNull();
+    for (const q of [
+      'chivito prado',
+      'torta durazno',
+      'helado de durazno',
+      'pocitos',
+      'punta del este',
+      'farmacia pocitos',
+      'pizza',
+      'café del prado',
+      'sandwich del prado',
+      'sushi de pocitos',
+    ])
+      expect(inZone(q), q).toBeNull();
     expect(inZone('pizza en durazno')).toEqual({ q: 'pizza', zona: 'durazno' });
   });
 
@@ -87,5 +104,49 @@ describe('typedZone', () => {
     expect(searchHref(state)).toBe('/buscar?q=sushi&zona=pocitos&max=500');
     expect(state.said).toBe('sushi pocitos');
     expect(searchBoxFields(state)).toEqual({ max: '500' });
+  });
+
+  it('gives way to an address chosen after typing it', () => {
+    const chosen = parseSearch({ q: 'sushi pocitos', lat: '-34.9', lng: '-56.1', envio: '1' });
+    expect(searchHref(inTypedZone(chosen, { q: 'sushi', zona: 'pocitos' }, true))).toBe('/buscar?q=sushi&lat=-34.9&lng=-56.1&envio=1');
+  });
+
+  it('reads the diet or the cuisine typed with the zone, and every link keeps the same search', () => {
+    const asked = (q: string) => {
+      const typed = inZone(q);
+      if (!typed) throw new Error(q);
+      return inTypedZone(parseSearch({ q }), typed);
+    };
+    const pizza = asked('pizza sin gluten pocitos');
+    expect(pizza).toMatchObject({ q: 'pizza', dieta: ['sin-tacc'], zona: 'pocitos' });
+    expect(parseSearch(Object.fromEntries(new URL(searchHref(pizza), 'https://x').searchParams))).toMatchObject({ q: 'pizza', dieta: ['sin-tacc'], zona: 'pocitos' });
+    expect(searchBoxFields(pizza)).toEqual({});
+    expect(asked('vegano pocitos')).toMatchObject({ q: undefined, dieta: ['vegano'], zona: 'pocitos' });
+    expect(asked('comida china pocitos')).toMatchObject({ q: undefined, cocina: ['china'], zona: 'pocitos' });
+  });
+});
+
+// Restaurants whose own name holds a zone or the words of a question: the whole name is looked for too.
+describe('typedName', () => {
+  const named = (q: string, places: string[]) => {
+    const state = parseSearch({ q });
+    const typed = state.q ? inZone(state.q) : null;
+    const whole = typedName(typed ? inTypedZone(state, typed) : state);
+    return whole
+      ? placesNamed(
+          whole,
+          places.map((name) => ({ name, city: 'montevideo' })),
+          [],
+          'montevideo',
+        ).map(({ name }) => name)
+      : [];
+  };
+
+  it.each(['La Pasiva Pocitos', 'Pizza Centro', 'A la Plancha Delivery', 'Pizzas Delivery', 'Viandas a Domicilio', 'Quiero Pastel', 'Quiero Sin Gluten'])('%s', (name) => {
+    expect(named(name, ['Otro Lugar', name])).toEqual([name]);
+  });
+
+  it('is nothing when all the words were searched', () => {
+    for (const q of ['chivito', 'la pasiva', 'comida china']) expect(typedName(parseSearch({ q })), q).toBeUndefined();
   });
 });

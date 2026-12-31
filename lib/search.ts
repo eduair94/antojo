@@ -60,8 +60,8 @@ export interface SearchState {
   /** What was typed when `q` keeps only part of it: a cuisine or a diet became a filter ("comida china", "pizza sin gluten"), a question lost its words around the food ("cuánto sale un chivito"), a place its name ("sushi pocitos"). Links do not carry it. */
   said?: string;
   zona?: string;
-  /** `zona` was typed with the food, not chosen (inTypedZone). */
-  zonaTyped?: boolean;
+  /** The food as typed when a zone came with it ("sushi" of "sushi pocitos", inTypedZone): that zone was not chosen. */
+  foodTyped?: string;
   lat?: string;
   lng?: string;
   /** The point is the visitor's delivery address: only places within delivery distance. */
@@ -164,9 +164,27 @@ export function parseSearch(params: Params): SearchState {
   };
 }
 
-/** The same search in the place typed with the food ("sushi pocitos"): it takes over from the zone or the address chosen before. */
-export function inTypedZone(state: SearchState, { q, zona }: { q: string; zona: string }): SearchState {
-  return { ...state, q, said: state.said ?? state.q, zona, zonaTyped: true, lat: undefined, lng: undefined, envio: false, radio: undefined };
+/**
+ * The same search in the place typed with the food ("sushi pocitos"): it takes
+ * over from the zone or the address chosen before. An address chosen after
+ * typing it wins (`keepPoint`), and only the food stays of the words.
+ */
+export function inTypedZone(state: SearchState, { q, zona }: { q: string; zona: string }, keepPoint = false): SearchState {
+  const meaning = searchMeaning(q);
+  const food: SearchState = {
+    ...state,
+    q: meaning ? meaning.q : q,
+    said: state.said ?? state.q,
+    foodTyped: q,
+    cocina: meaning && 'cocina' in meaning ? [meaning.cocina] : state.cocina,
+    dieta: withTyped(state.dieta, meaning && 'dieta' in meaning ? meaning.dieta : undefined),
+  };
+  return keepPoint ? food : { ...food, zona, lat: undefined, lng: undefined, envio: false, radio: undefined };
+}
+
+/** The whole of what was typed when it may also be the name of a place ("La Pasiva Pocitos", "Pizzas Delivery") and only part of it is searched as food. */
+export function typedName(state: SearchState): string | undefined {
+  return state.said && (state.foodTyped || askedFood(state.said)) ? state.said : undefined;
 }
 
 /** Filters the catalog cannot apply: they are read from the dish index after the search. */
@@ -257,11 +275,11 @@ export function searchFields(state: Partial<SearchState>, overrides: SearchOverr
 
 /** The hidden fields of the search box. A filter that was typed in it stays out: the box still says it, and other words must take its place. */
 export function searchBoxFields(state: SearchState): Record<string, string> {
-  const typed = state.said ? searchMeaning(askedFood(state.said) ?? state.said) : null;
+  const typed = state.said ? searchMeaning(state.foodTyped ?? askedFood(state.said) ?? state.said) : null;
   const typedDiet = typed && 'dieta' in typed ? typed.dieta : undefined;
   return searchFields(state, {
     q: undefined,
-    ...(state.zonaTyped ? { zona: undefined } : {}),
+    ...(state.foodTyped ? { zona: undefined } : {}),
     ...(typed && 'cocina' in typed ? { cocina: undefined } : {}),
     dieta: state.dieta.filter((slug) => slug !== typedDiet),
   });
