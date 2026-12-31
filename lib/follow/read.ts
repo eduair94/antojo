@@ -144,6 +144,8 @@ async function readMenu(subject: Extract<Subject, { kind: 'lugar' }>): Promise<M
   return app ?? { source: 'propia', at: detail.lastSeenAt, lines: [] };
 }
 
+const isGlutenFree = ({ diets }: OfferRow) => Boolean(diets?.includes('sin-tacc'));
+
 /** A row of a dish's table at its lowest price, whoever publishes it. */
 function dishRow(row: OfferRow, byUnit: boolean): SellerRow {
   const list = listPrice(row);
@@ -155,7 +157,7 @@ function dishRow(row: OfferRow, byUnit: boolean): SellerRow {
     value: byUnit ? Math.round(lowest / (row.units ?? 1)) : lowest,
     href: row.href,
     at: row.observedAt,
-    ...(row.kitchen === 'warns' && row.diets?.includes('sin-tacc') ? { warns: true as const } : {}),
+    ...(row.kitchen === 'warns' && isGlutenFree(row) ? { warns: true as const } : {}),
   };
 }
 
@@ -169,6 +171,8 @@ async function readDish(subject: Extract<Subject, { kind: 'plato' }>): Promise<S
   if (subject.zona && !zone) return null;
   const table = await dishSellers(dish, zone ? zoneLocation(zone) : NATIONWIDE);
   if (!table) throw new Error('the catalog did not answer for the dish');
+  // As in readSearch: an alert goes out once, so it waits until somebody can tell who warns.
+  if (table.rows.some((row) => isGlutenFree(row) && row.kitchen === 'unread')) throw new Error('the catalog did not say who warns people with coeliac disease');
   const rows = table.rows.map((row) => dishRow(row, dish.byUnit));
   return { rows, whole: table.whole, ...(dish.byUnit ? { piece: true } : {}), at: newest(rows.map((row) => row.at)) ?? new Date(0).toISOString() };
 }

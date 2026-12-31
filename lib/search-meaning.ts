@@ -50,9 +50,9 @@ const DIET_WORDS: Record<DietSlug, RegExp> = {
 };
 
 /** "sin gluten" at the end of a search, or all of it. */
-const GLUTEN_FREE = /(?:^| )(?:(?:sin|libres? de) (?:gluten|tacc)|gluten free)$/;
+const GLUTEN_FREE = /(?:^|,? )(?:y )?(?:(?:sin|libres? de) (?:gluten|tacc)|gluten free)$/;
 /** "apto celíacos", "para celíacos": whoever names them asks for what is fit for them, not for anything without gluten. */
-const FOR_COELIACS = /(?:^| )(?:y )?(?:apt[ao]s? )?(?:para )?celiac[ao]s?$/;
+const FOR_COELIACS = /(?:^|,? )(?:y )?(?:apt[ao]s? )?(?:para )?celiac[ao]s?$/;
 
 /** What a search for a diet may say before it: "restaurantes vegetarianos", "opciones sin gluten". */
 const SOMEWHERE_TO_EAT =

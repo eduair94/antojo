@@ -453,7 +453,10 @@ export async function dishSellers(dish: Dish, location: Location): Promise<{ row
   if (!reading.ok) return null;
   const { lines, complete } = reading.value;
   const sellers = new Set(lines.map((hit) => hit.vendor.id));
-  return { rows: [...offerRows(lines, own), ...cartaRows(linesOffApp(carta.items, sellers, complete))], whole: complete && carta.complete };
+  const ownLines = linesOffApp(carta.items, sellers, complete);
+  // Nobody waits for this reading, so it takes the whole answer, however slow.
+  const kitchenOf = [...lines, ...ownLines].some(maybeGlutenFree) ? await kitchensRead() : UNREAD;
+  return { rows: [...offerRows(lines, own, kitchenOf), ...cartaRows(ownLines, kitchenOf)], whole: complete && carta.complete };
 }
 
 /** Dishes without a price one search answers: a place that names eight pizzas does not hide the other places. */
