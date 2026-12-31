@@ -3,9 +3,15 @@
  * Pure, tested in tests/ripple.test.ts.
  */
 
-/** What answers a tap with a wave. Text boxes and the map do not: a tap there is not an action. */
-export const RIPPLE_CONTROLS =
-  'a[href], button, summary, select, [role="button"], [role="tab"], [role="option"], [role="menuitem"], [role="switch"], label:has(input[type="checkbox"], input[type="radio"], [role="switch"], [role="checkbox"])';
+const ACTIONS = 'a[href], button, summary, select, [role="button"], [role="tab"], [role="option"], [role="menuitem"], [role="switch"]';
+export const RIPPLE_CONTROLS = `${ACTIONS}, label`;
+
+/** Check the label separately. A browser without :has rejects the entire selector on every tap. */
+export function rippleControl(target: Element): HTMLElement | null {
+  const control = target.closest<HTMLElement>(RIPPLE_CONTROLS);
+  if (control?.tagName !== 'LABEL' || control.querySelector('input[type="checkbox"], input[type="radio"], [role="switch"], [role="checkbox"]')) return control;
+  return control.parentElement?.closest<HTMLElement>(ACTIONS) ?? null;
+}
 
 /** Controls in front of the page: their wave goes in front too. The wave of the rest stays under the header and the tab bar. */
 export const RIPPLE_IN_FRONT = '[data-site-chrome], [role="dialog"], [role="alertdialog"], [role="listbox"], [role="menu"], [data-radix-popper-content-wrapper]';

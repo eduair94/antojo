@@ -1,7 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { rippleBox, rippleSeconds, rippleWave } from '@/lib/ripple';
+import { RIPPLE_CONTROLS, rippleBox, rippleControl, rippleSeconds, rippleWave } from '@/lib/ripple';
 
 const box = { left: 100, top: 50, width: 80, height: 40 };
+
+it('keeps the shared pointer selector valid on browsers without :has (ANTOJO-N)', () => {
+  expect(RIPPLE_CONTROLS).not.toContain(':has(');
+});
+
+it('only gives a label its own wave when it wraps a toggle or a choice', () => {
+  const card = { tagName: 'A' };
+  const label = { tagName: 'LABEL', querySelector: (selector: string) => selector.includes('input[type="radio"]'), parentElement: { closest: () => card } };
+  const target = { closest: () => label } as unknown as Element;
+  expect(rippleControl(target)).toBe(label);
+  label.querySelector = () => false;
+  expect(rippleControl(target)).toBe(card);
+});
 
 describe('rippleWave', () => {
   it('starts under the finger and reaches the furthest corner', () => {

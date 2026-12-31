@@ -2,7 +2,7 @@
 
 import { animate } from 'motion/mini';
 import { useEffect, useRef } from 'react';
-import { RIPPLE_CONTROLS, RIPPLE_IN_FRONT, rippleBox, rippleSeconds, rippleWave, type Box, type Point } from '@/lib/ripple';
+import { RIPPLE_IN_FRONT, rippleBox, rippleControl, rippleSeconds, rippleWave, type Box, type Point } from '@/lib/ripple';
 import { EASE_OUT } from './reveal';
 
 /** A finger that rests this long is a tap, not the start of a scroll. */
@@ -95,7 +95,7 @@ export function RippleHost() {
 
     const controlAt = (event: Event): HTMLElement | null => {
       if (!(event.target instanceof Element)) return null;
-      const control = event.target.closest<HTMLElement>(RIPPLE_CONTROLS);
+      const control = rippleControl(event.target);
       return !control || control.closest('[data-no-ripple], :disabled, [aria-disabled="true"], [inert]') ? null : control;
     };
     const cancel = () => {
