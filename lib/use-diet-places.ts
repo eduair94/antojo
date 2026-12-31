@@ -29,5 +29,6 @@ export function useDietPlaces({ dieta: diets, apto }: Pick<OfferFilters, 'dieta'
   useEffect(() => {
     if (answer) setLast(answer);
   }, [answer]);
-  return diets.length > 0 ? (answer ?? last) : null;
+  // Never the wider answer under "Apto celíacos".
+  return diets.length > 0 ? (answer ?? (apto && !last?.apto ? null : last)) : null;
 }

@@ -12,7 +12,7 @@ import {
   type ProductHit,
 } from '../catalog';
 import { NATIONWIDE, cartaIsDish, dishSellers, onlyPriced, searchSpellings, type Result } from '../data';
-import { menusFor } from '../diet-lines';
+import { coeliacMenus, menusFor, type KitchenOf } from '../diet-lines';
 import { getDish, getDrink, movedDishPath, type Dish } from '../dish';
 import { dishPath } from '../dish-path';
 import { placeFromParams, zoneBySlug, zoneLocation } from '../location';
@@ -155,6 +155,7 @@ function dishRow(row: OfferRow, byUnit: boolean): SellerRow {
     value: byUnit ? Math.round(lowest / (row.units ?? 1)) : lowest,
     href: row.href,
     at: row.observedAt,
+    ...(row.kitchen === 'warns' && row.diets?.includes('sin-tacc') ? { warns: true as const } : {}),
   };
 }
 
@@ -230,13 +231,17 @@ async function readSearch({ state }: Extract<Subject, { kind: 'busqueda' }>): Pr
   if (state.zona && !(await zoneOf(state.zona))) return null;
   const { location } = await catalogAsPage(() => placeFromParams({ zona: state.zona, radio: state.radio }));
   const spellings = state.q ? menuSpellings(state.q) : [];
-  const { isShown } = valueOf(await menusFor(state));
+  // An alert goes out once: without knowing who warns people with coeliac disease it waits for the next reading.
+  if (state.dieta.includes('sin-tacc')) valueOf(await coeliacMenus());
+  const { isShown, kitchenOf } = valueOf(await menusFor(state));
+  const warning = (hit: Parameters<KitchenOf>[0]) => (kitchenOf(hit) === 'warns' ? { warns: true as const } : {});
   const { hits, whole } = await searchHits(state, spellings, location, isShown);
   const app = onlyPriced(hits, { drinks: true })
     .filter((hit) => matchesPostFilters(hit, state))
     // A price that is under the ceiling only while a promotion lasts is not a new result, unless discounts are what they look for.
     .filter(({ product }) => state.oferta || !state.max || listPrice(product) <= state.max)
     .map(({ product, vendor }): SellerRow => ({
+      ...warning({ product, vendor }),
       place: vendor.id,
       name: vendor.name ?? 'Local',
       product: product.name,
@@ -256,6 +261,7 @@ async function readSearch({ state }: Extract<Subject, { kind: 'busqueda' }>): Pr
     .flatMap(({ items }) => items)
     .filter((hit) => cartaIsDish(undefined, hit) && statesDiets(hit.product, state.dieta) && isAbout(hit.product) && isShown(hit))
     .map(({ product, place }): SellerRow => ({
+      ...warning({ product, place }),
       place: `carta:${place!.id}`,
       name: place!.name,
       product: product.name,

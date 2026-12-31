@@ -15,8 +15,8 @@ export interface DietFit {
 /** It is, or may be, of every one of some diets. */
 export const fitsDiets = ({ diets, ask }: DietFit, wanted: readonly DietSlug[]): boolean => wanted.every((diet) => diets?.includes(diet) || ask?.includes(diet));
 
-/** What "Apto celíacos" lists: the menu itself calls the line fit for them and no menu of the business warns them of anything. A kitchen nobody could check is not one. */
-export const isApto = ({ coeliac, kitchen }: Pick<LineDiets, 'coeliac' | 'kitchen'>): boolean => coeliac === 'apto' && !kitchen;
+/** What "Apto celíacos" lists: the menu itself calls the line fit for them and no menu of the business warns them of anything. A kitchen nobody checked, or could check, is not one. */
+export const isApto = ({ coeliac, kitchen }: Pick<LineDiets, 'coeliac' | 'kitchen'>): boolean => coeliac === 'apto' && kitchen === 'clean';
 
 /** Those of the diets wanted that nobody states: what to ask the place. */
 export const toAsk = ({ diets, ask }: DietFit, wanted: readonly DietSlug[]): DietSlug[] => wanted.filter((diet) => !diets?.includes(diet) && ask?.includes(diet));

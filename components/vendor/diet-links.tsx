@@ -1,13 +1,13 @@
 import Link from 'next/link';
-import { CoeliacWarning, DietIcon } from '@/components/dish/diet-tags';
+import { DietIcon, MenuWarning } from '@/components/dish/diet-tags';
 import { DIET_PAGES, dietParam } from '@/lib/diet-pages';
 import { count } from '@/lib/format';
 import type { MenuDiet } from '@/lib/menu';
 
 /** What a place's menu states for each diet, in the place's header, with how many more are worth asking: each one opens the menu with only those lines. */
 export function DietLinks({ diets, menuPath }: { diets: readonly MenuDiet[]; menuPath: string }) {
-  const gluten = diets.find(({ warned }) => warned);
   const stated = diets.filter(({ count: lines }) => lines > 0);
+  const gluten = stated.find(({ warned, kitchen }) => warned || kitchen);
   return (
     <>
       <span className="-my-2 flex flex-wrap gap-x-4">
@@ -24,9 +24,9 @@ export function DietLinks({ diets, menuPath }: { diets: readonly MenuDiet[]; men
           </Link>
         ))}
       </span>
-      {gluten?.warned ? (
+      {gluten ? (
         <span className="mt-2 block">
-          <CoeliacWarning warned={gluten.warned} options={gluten.count} />
+          <MenuWarning diet={gluten} />
         </span>
       ) : null}
     </>

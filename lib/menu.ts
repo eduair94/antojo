@@ -77,16 +77,19 @@ export interface MenuDiet {
   ask?: number;
   /** Of the gluten-free ones, those the menu says are not for people with coeliac disease or may have traces. */
   warned?: number;
+  /** Only of gluten free: the business warns, on these lines or any other (LineDiets.kitchen). */
+  kitchen?: 'warns';
 }
 
 /** The diets a menu states or may have, with how many of its lines do and how many of those it warns about: the count never goes without the warning. */
-export function menuDiets(items: readonly Pick<MenuItem, 'diets' | 'ask' | 'coeliac'>[]): MenuDiet[] {
+export function menuDiets(items: readonly Pick<MenuItem, 'diets' | 'ask' | 'coeliac' | 'kitchen'>[]): MenuDiet[] {
   return DIET_SLUGS.flatMap((diet) => {
     const stated = items.filter((item) => item.diets?.includes(diet));
     const ask = items.filter((item) => item.ask?.includes(diet)).length;
     if (stated.length + ask === 0) return [];
     const warned = diet === 'sin-tacc' ? stated.filter(({ coeliac }) => coeliac && coeliac !== 'apto').length : 0;
-    return [{ diet, count: stated.length, ...(ask ? { ask } : {}), ...(warned ? { warned } : {}) }];
+    const warns = diet === 'sin-tacc' && items.some(({ kitchen }) => kitchen === 'warns');
+    return [{ diet, count: stated.length, ...(ask ? { ask } : {}), ...(warned ? { warned } : {}), ...(warns ? { kitchen: 'warns' as const } : {}) }];
   });
 }
 

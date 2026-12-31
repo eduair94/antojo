@@ -13,7 +13,8 @@ import { cityName, count, price, seen } from '@/lib/format';
 import { keepLastGood } from '@/lib/keep-last-good';
 import { bySection, shownPrice } from '@/lib/menu';
 import { describe, fitTitle, pageMetadata } from '@/lib/seo';
-import { dietsOfLine, dishOfProduct } from '@/lib/taxonomy';
+import { dietsOnMenu } from '@/lib/data';
+import { dishOfProduct } from '@/lib/taxonomy';
 import { CATEGORIES } from '@/lib/taxonomy/schema';
 
 export const revalidate = 1800;
@@ -52,7 +53,13 @@ export default async function ChainPage({ params }: { params: Params }) {
   const listed = branchesByCity(branches);
   const cities = new Set(branches.map((branch) => branch.city)).size;
   const lines = menu.ok ? menu.value.lines : [];
-  const sections = bySection(lines, { dishOf: dishOfProduct, dietsOf: dietsOfLine });
+  const sections = bySection(lines, {
+    dishOf: dishOfProduct,
+    dietsOf: await dietsOnMenu(
+      lines,
+      branches.map((vendor) => ({ vendor })),
+    ),
+  });
   const classics = classicLines(chain, lines);
   const { differ, example } = priceGaps(lines);
   const chips = listed.map((branch) => {

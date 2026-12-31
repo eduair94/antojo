@@ -328,6 +328,9 @@ export function offerDeliveries(rows: OfferRow[]): OfferDelivery[] {
 export const isUnchecked = (rows: readonly OfferRow[], { apto }: Pick<OfferFilters, 'apto'>): boolean =>
   apto && rows.some(({ coeliac, kitchen }) => coeliac === 'apto' && kitchen === 'unread');
 
+/** Whether "Apto celíacos" changes this list: some line says it is and not all are. Also where every line is without gluten ("Brownie sin gluten") and that filter says nothing. */
+export const offersApto = (rows: readonly OfferRow[]): boolean => rows.some(({ coeliac }) => coeliac === 'apto') && !rows.every(isApto);
+
 /** The diets that change this list: some lines state them, or may be of them, and some do not. */
 export function offerDiets(rows: OfferRow[]): DietSlug[] {
   return DIET_SLUGS.filter((diet) => {

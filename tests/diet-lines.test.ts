@@ -39,7 +39,7 @@ describe('menusFor', () => {
     const [free, fit] = await Promise.all([menusFor({ dieta: ['vegano', 'sin-tacc'], apto: false }), menusFor({ dieta: ['sin-tacc'], apto: true })]);
     const calls = searchProducts.mock.calls.length;
     expect(free.ok && LINES.map(free.value.isShown)).toEqual([true, true, true, true, true]);
-    expect(free.ok && LINES.map(free.value.kitchenOf)).toEqual(['warns', undefined, undefined, 'warns', 'warns']);
+    expect(free.ok && LINES.map(free.value.kitchenOf)).toEqual(['warns', 'clean', 'clean', 'warns', 'warns']);
     expect(fit.ok && LINES.map(fit.value.isShown)).toEqual([false, true, false, false, false]);
     await menusFor({ dieta: ['sin-tacc'], apto: true });
     expect(searchProducts).toHaveBeenCalledTimes(calls);
@@ -71,7 +71,7 @@ describe('kitchensRead', () => {
   it('says which businesses warn, also on another line than the one asked about', async () => {
     searchProducts.mockResolvedValue({ items: [line('1', 'Tito', 'No apto celíacos')], total: 1 });
     const { kitchensRead } = await import('@/lib/diet-lines');
-    expect([line('1', 'Tito'), line('2', 'Lola')].map(await kitchensRead())).toEqual(['warns', undefined]);
+    expect([line('1', 'Tito'), line('2', 'Lola')].map(await kitchensRead())).toEqual(['warns', 'clean']);
   });
 
   it('knows nothing when the catalog does not say who warns', async () => {

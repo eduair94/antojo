@@ -19,6 +19,7 @@ import {
   type ProductSearch,
 } from './catalog';
 import { DELIVERY_RADIUS_KM } from './addresses';
+import type { MenuOwner } from './coeliac-menus';
 import { attempt, type Result } from './attempt';
 import { acceptsDirectOrders, directOrder, orderChannels, phoneSearch, placeDirectOrder } from './contacts';
 import { appHandover } from './delivery';
@@ -37,6 +38,7 @@ import { kindInfo, placePath } from './places';
 import { renderAgainSoon } from './render-again';
 import { hitsIn, placeHitsIn, type SubArea } from './sub-area';
 import { dietsOfLine, isDishProduct, isDrinkProduct, photoInsight } from './taxonomy';
+import { warnsCoeliacs, type MenuWords } from './taxonomy/diets';
 import { pricedPlaces, unpricedRows, type UnpricedRow } from './unpriced';
 import { within } from './within';
 
@@ -523,13 +525,28 @@ export async function nearRows(dish: Dish, point: { lat: number; lng: number }, 
   return { ok: true, value: { rows: [...offerRows(lines, own, kitchenOf), ...cartaRows(ownLines, kitchenOf)], complete } };
 }
 
-const maybeGlutenFree = ({ product }: ProductHit | PlaceProductHit) => fitsDiets(dietsOfLine(product), ['sin-tacc']);
+const maybeGlutenFree = ({ product }: { product: MenuWords }) => fitsDiets(dietsOfLine(product), ['sin-tacc']);
 /** Nobody asked, or no answer yet: never taken for a kitchen that says nothing. */
 const UNREAD: KitchenOf = () => 'unread';
 
 /** What the businesses of some lines tell people with coeliac disease. The catalog is asked only when a line is, or may be, gluten free. */
 async function kitchensOf(...hits: (ProductHit | PlaceProductHit)[][]): Promise<KitchenOf> {
   return hits.flat().some(maybeGlutenFree) ? within(EXTRA_WAIT_MS, kitchensRead(), UNREAD) : UNREAD;
+}
+
+/**
+ * For the page of a menu: the diets of each line and, on the gluten-free ones,
+ * what its business tells people with coeliac disease, on another line of this
+ * menu or on another menu of its own. `owners`: whose menu it is (a chain has many).
+ */
+export async function dietsOnMenu(lines: readonly MenuWords[], owners: readonly MenuOwner[]): Promise<typeof dietsOfLine> {
+  const first = lines.find((product) => maybeGlutenFree({ product }));
+  if (!first) return dietsOfLine;
+  const kitchenOf = await within(EXTRA_WAIT_MS, kitchensRead(), UNREAD);
+  const said = lines.some(warnsCoeliacs) ? ['warns' as const] : owners.map((owner) => kitchenOf({ ...owner, product: first }));
+  const kitchen = said.includes('warns') ? 'warns' : said.length === 0 || said.includes('unread') ? 'unread' : 'clean';
+  if (kitchen === 'unread') await renderAgainSoon();
+  return (line) => ({ ...dietsOfLine(line), ...(maybeGlutenFree({ product: line }) ? { kitchen } : {}) });
 }
 
 /** The diets of a line and, when it is or may be gluten free, what its kitchen tells people with coeliac disease. */

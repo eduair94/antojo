@@ -48,6 +48,8 @@ export interface NewsLine {
   place?: string;
   /** That place's page. */
   href?: string;
+  /** A gluten-free line of a business that warns people with coeliac disease. */
+  warns?: true;
 }
 
 export type NewsKind =
@@ -72,6 +74,8 @@ export interface News {
   photo?: true;
   /** The prices are for one piece (sushi, empanadas). */
   piece?: true;
+  /** How many of them all warn people with coeliac disease (NewsLine.warns). */
+  warned?: number;
 }
 
 export interface Outcome<M> {
@@ -218,6 +222,8 @@ export interface SellerRow {
   value: number;
   href: string;
   at: string;
+  /** NewsLine.warns. */
+  warns?: true;
 }
 
 export interface SellersReading {
@@ -249,6 +255,8 @@ export interface SellersMemory {
  */
 export const memoryOf = (memory: SellersMemory | null, followed: string, reads: string): SellersMemory | null => (memory && (memory.of ?? followed) === reads ? memory : null);
 
+const newsLine = ({ product, value, name, href, warns }: SellerRow): NewsLine => ({ name: product, price: value, place: name, href, ...(warns ? { warns } : {}) });
+
 export function compareSellers(before: SellersMemory | null, reading: SellersReading, today: number): Outcome<SellersMemory> {
   const cheapest = reading.rows.reduce<SellerRow | null>((low, row) => (row.value > 0 && (!low || row.value < low.value) ? row : low), null);
   const alive = (days: Record<string, number> = {}) => dict(Object.entries(days).filter(([, day]) => today - day <= FORGET_DAYS));
@@ -262,7 +270,7 @@ export function compareSellers(before: SellersMemory | null, reading: SellersRea
   // After weeks without a reading the last one still stands.
   const reference = lows.length ? Math.min(...lows.map(([value]) => value)) : before?.lows.at(-1)?.[0];
   if (cheapest && reference !== undefined && pctOf(reference, cheapest.value) <= -MIN_DROP_PCT && pctOf(reference, cheapest.value) >= LARGEST_DROP_PCT) {
-    news.push({ kind: 'minimo', total: 1, lines: [{ name: cheapest.product, price: cheapest.value, before: reference, place: cheapest.name, href: cheapest.href }], ...unit });
+    news.push({ kind: 'minimo', total: 1, lines: [{ ...newsLine(cheapest), before: reference }], ...unit });
     dates.push(cheapest.at);
   }
 
@@ -284,11 +292,13 @@ export function compareSellers(before: SellersMemory | null, reading: SellersRea
   }
   if (reading.whole && fresh.size > 0) {
     const rows = [...fresh.values()].sort((a, b) => a.value - b.value);
+    const warned = rows.filter(({ warns }) => warns).length;
     news.push({
       kind: 'lugar',
       total: rows.length,
-      lines: rows.slice(0, LINES_KEPT).map((row) => ({ name: row.product, price: row.value, place: row.name, href: row.href })),
+      lines: rows.slice(0, LINES_KEPT).map(newsLine),
       ...unit,
+      ...(warned > 0 ? { warned } : {}),
     });
     dates.push(...rows.map(({ at }) => at));
   }
@@ -302,17 +312,21 @@ export function compareSellers(before: SellersMemory | null, reading: SellersRea
 
 /* ---------- In words ---------- */
 
-const list = (parts: string[], total: number): string => {
+/** `note`: about the ones only counted. */
+const list = (parts: string[], total: number, note = ''): string => {
   const rest = total - parts.length;
-  if (rest > 0) return `${parts.join(', ')} y ${count(rest)} más`;
+  if (rest > 0) return `${parts.join(', ')} y ${count(rest)} más${note}`;
   return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} y ${parts.at(-1)}` : (parts[0] ?? '');
 };
+
+/** What a gluten-free line's business warns of: never told without it. */
+const WARNS = 'avisa de gluten o trazas';
 
 /** Lines named in a sentence; the others are counted. */
 const NAMED = 3;
 
 /** One piece of news as a sentence without its full stop: "Bajó Muzzarella: de $450 a $390". */
-export function newsText({ kind, total, lines, photo, piece }: News, follow: FollowKind): string {
+export function newsText({ kind, total, lines, photo, piece, warned = 0 }: News, follow: FollowKind): string {
   const named = lines.slice(0, NAMED);
   const [first] = lines;
   const doubt = photo ? ' (leído de una foto de la carta: confirmalo con el local)' : '';
@@ -330,11 +344,14 @@ export function newsText({ kind, total, lines, photo, piece }: News, follow: Fol
     case 'carta':
       return `Ya tiene carta con precios: ${count(total)} ${total === 1 ? 'producto' : 'productos'}`;
     case 'minimo':
-      return `Ahora desde ${money(first.price)}${each} en ${first.place}. Lo más barato del último mes era ${money(first.before)}`;
+      return `Ahora desde ${money(first.price)}${each} en ${first.place}${first.warns ? ` (${WARNS})` : ''}. Lo más barato del último mes era ${money(first.before)}`;
     case 'lugar': {
-      const places = named.map((line) => `${line.place} (${money(line.price)}${each})`);
-      if (follow === 'busqueda') return total === 1 ? `Un lugar nuevo en los resultados: ${places[0]}` : `${count(total)} lugares nuevos en los resultados: ${list(places, total)}`;
-      return total === 1 ? `Un lugar más lo vende: ${places[0]}` : `${count(total)} lugares más lo venden: ${list(places, total)}`;
+      const places = named.map((line) => `${line.place} (${money(line.price)}${each}${line.warns ? `, ${WARNS}` : ''})`);
+      const unnamed = warned - named.filter(({ warns }) => warns).length;
+      const note = unnamed > 0 ? ` (${count(unnamed)} ${unnamed === 1 ? WARNS : 'avisan de gluten o trazas'})` : '';
+      if (follow === 'busqueda')
+        return total === 1 ? `Un lugar nuevo en los resultados: ${places[0]}` : `${count(total)} lugares nuevos en los resultados: ${list(places, total, note)}`;
+      return total === 1 ? `Un lugar más lo vende: ${places[0]}` : `${count(total)} lugares más lo venden: ${list(places, total, note)}`;
     }
   }
 }

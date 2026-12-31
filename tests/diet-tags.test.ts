@@ -12,9 +12,13 @@ const said = (line: Parameters<typeof DietTags>[0]['line']) =>
 
 describe('DietTags', () => {
   it('says beside "Sin gluten" that the menu warns elsewhere, whatever the line promises', () => {
-    expect(said({ diets: ['sin-tacc'], coeliac: 'apto' })).toBe('Sin gluten Dice apto celíacos');
+    expect(said({ diets: ['sin-tacc'], coeliac: 'apto', kitchen: 'clean' })).toBe('Sin gluten Dice apto celíacos');
     expect(said({ diets: ['sin-tacc'], coeliac: 'apto', kitchen: 'warns' })).toBe('Sin gluten Su carta avisa de gluten o trazas');
     expect(said({ diets: ['sin-tacc'], kitchen: 'unread' })).toBe('Sin gluten Preguntar si es apto celíacos');
+  });
+
+  it('does not say "apto" where nobody asked who warns', () => {
+    expect(said({ diets: ['sin-tacc'], coeliac: 'apto' })).toBe('Sin gluten');
   });
 
   it("keeps the line's own warning, and says nothing of the kitchen of a line that is not gluten free", () => {

@@ -245,9 +245,10 @@ export interface LineDiets {
   coeliac?: CoeliacNote;
   /**
    * Only where a list worked it out (lib/diet-lines.ts), for a line that is, or may be, gluten free. 'warns': some menu of its business
-   * warns people with coeliac disease, on this line or any other (lib/coeliac-menus.ts). 'unread': the catalog did not say who warns.
+   * warns people with coeliac disease, on this line or any other (lib/coeliac-menus.ts). 'clean': none does. 'unread': the catalog did not
+   * say who warns. Absent: nobody asked, so it is never taken for 'clean'.
    */
-  kitchen?: 'warns' | 'unread';
+  kitchen?: 'warns' | 'clean' | 'unread';
 }
 
 /** Diets the line says it is not of ("no apto para veganos"). */

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { askWords } from '@/lib/diet-pages';
 import { cn } from '@/lib/utils';
 import { isApto } from '@/lib/diet-fit';
+import type { MenuDiet } from '@/lib/menu';
 import type { LineDiets } from '@/lib/taxonomy/diets';
 import { DIETS, type DietSlug } from '@/lib/taxonomy/schema';
 
@@ -10,7 +11,7 @@ import { DIETS, type DietSlug } from '@/lib/taxonomy/schema';
 export const COELIAC_WARNINGS = { 'no-apto': 'No apto celíacos', trazas: 'Puede tener trazas' } as const;
 
 /** What is known of the kitchen behind a line that itself warns of nothing. */
-const KITCHEN = { warns: 'Su carta avisa de gluten o trazas', unread: 'Preguntar si es apto celíacos' } as const;
+const KITCHEN = { warns: 'Su carta avisa de gluten o trazas', unread: 'Preguntar si es apto celíacos', clean: null } as const;
 
 const Warning = ({ children }: { children: ReactNode }) => (
   <span className="flex items-start gap-1.5 text-sm font-semibold text-ember">
@@ -20,7 +21,7 @@ const Warning = ({ children }: { children: ReactNode }) => (
 );
 
 /** Beside a count of gluten-free options: how many of them the menu itself says are not for people with coeliac disease. */
-export function CoeliacWarning({ warned, options }: { warned: number; options: number }) {
+function CoeliacWarning({ warned, options }: { warned: number; options: number }) {
   const all = warned === options;
   return (
     <Warning>
@@ -31,6 +32,11 @@ export function CoeliacWarning({ warned, options }: { warned: number; options: n
 
 /** On the card of a place with gluten-free options and a menu that warns, on any of its lines. */
 export const KitchenWarning = () => <Warning>{KITCHEN.warns}</Warning>;
+
+/** Beside the gluten-free options of a place's menu, whatever it warns: how many of them, or that it does elsewhere. */
+export function MenuWarning({ diet }: { diet: MenuDiet }) {
+  return diet.warned ? <CoeliacWarning warned={diet.warned} options={diet.count} /> : diet.kitchen === 'warns' ? <KitchenWarning /> : null;
+}
 
 export function DietIcon({ diet, className }: { diet: DietSlug; className?: string }) {
   const Icon = diet === 'sin-tacc' ? WheatOff : Leaf;

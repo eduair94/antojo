@@ -26,7 +26,7 @@ import type { VendorDetail } from '@/lib/catalog';
 import { chainOf, chainPath } from '@/lib/chains';
 import { directOrder, orderChannels, phoneSearch } from '@/lib/contacts';
 import { creatorVideos } from '@/lib/creators';
-import { comparableChanges } from '@/lib/data';
+import { comparableChanges, dietsOnMenu } from '@/lib/data';
 import { appHandover, deliveryArea, directionsUrl, googleHandover } from '@/lib/delivery';
 import { placeId } from '@/lib/favorites';
 import { cityName, count, seen, weekdays } from '@/lib/format';
@@ -40,7 +40,7 @@ import { hoursRows, menuHeading, placePath, ratingText } from '@/lib/places';
 import { absolute } from '@/lib/site';
 import { AdSlot } from '@/components/ads/ad-slot';
 import { PlacingLinks } from '@/components/tops/placing-links';
-import { dietsOfLine, dishOfProduct } from '@/lib/taxonomy';
+import { dishOfProduct } from '@/lib/taxonomy';
 import { placings } from '@/lib/tops';
 import { describe, fitTitle, pageMetadata } from '@/lib/seo';
 
@@ -85,7 +85,11 @@ export default async function VendorPage({ params }: { params: Params }) {
   const own = google?.menuItems ? await ownMenuOf(google) : null;
   keepLastGood(menu);
   const priced = menu.ok ? menu.value.items.filter((item) => item.price != null) : [];
-  const sections = bySection(priced, { ownPrice: own ? (item) => ownPriceOf(own.prices, item) : undefined, dishOf: dishOfProduct, dietsOf: dietsOfLine });
+  const sections = bySection(priced, {
+    ownPrice: own ? (item) => ownPriceOf(own.prices, item) : undefined,
+    dishOf: dishOfProduct,
+    dietsOf: await dietsOnMenu(priced, [{ vendor: detail }]),
+  });
   const diets = menuDiets(sections.flatMap(([, items]) => items));
   const savings = own ? menuSavings(priced.map((item) => ({ price: item.price!, ownPrice: ownPriceOf(own.prices, item) }))) : null;
   const photos = menuPhotos(priced);

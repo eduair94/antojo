@@ -92,12 +92,12 @@ describe("a row's kitchen", () => {
   it('is unchecked unless somebody says who warns people with coeliac disease', () => {
     expect(offerRows([brownie])[0].kitchen).toBe('unread');
     expect(offerRows([brownie], undefined, () => 'warns')[0].kitchen).toBe('warns');
-    expect(offerRows([brownie], undefined, () => undefined)[0]).not.toHaveProperty('kitchen');
+    expect(offerRows([brownie], undefined, () => 'clean')[0].kitchen).toBe('clean');
   });
 
   it("warns by the line's own words too", () => {
     const traces = { ...brownie, product: { ...brownie.product, description: 'Puede contener trazas de gluten' } };
-    expect(offerRows([traces], undefined, () => undefined)[0]).toMatchObject({ diets: ['sin-tacc'], coeliac: 'trazas', kitchen: 'warns' });
+    expect(offerRows([traces], undefined, () => 'clean')[0]).toMatchObject({ diets: ['sin-tacc'], coeliac: 'trazas', kitchen: 'warns' });
   });
 
   it('says nothing on a line that is not gluten free', () => {

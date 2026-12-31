@@ -67,9 +67,10 @@ function match<T extends string>(words: string, table: Record<T, RegExp>): T | u
 /** The cuisine or diet a search names (`apto`: fit for people with coeliac disease), with the words left to look for in `q`; null when it names anything else ("pizza italiana", "comida casera"). */
 export function searchMeaning(q: string): (({ cocina: CuisineSlug } | { dieta: DietSlug; apto?: true }) & { q?: string }) | null {
   const words = normalize(q);
-  const apto = FOR_COELIACS.test(words);
+  // "torta sin gluten para celíacos" and "torta para celíacos sin gluten" ask for the same.
+  const apto = FOR_COELIACS.test(words) || FOR_COELIACS.test(words.replace(GLUTEN_FREE, ''));
   if (apto || GLUTEN_FREE.test(words)) {
-    const dish = words.replace(FOR_COELIACS, '').replace(GLUTEN_FREE, '').replace(SOMEWHERE_TO_EAT, '').trim();
+    const dish = words.replace(GLUTEN_FREE, '').replace(FOR_COELIACS, '').replace(GLUTEN_FREE, '').replace(SOMEWHERE_TO_EAT, '').trim();
     return { dieta: 'sin-tacc', ...(apto ? { apto } : {}), ...(dish ? { q: dish } : {}) };
   }
   const dieta = match(words.replace(SOMEWHERE_TO_EAT, ''), DIET_WORDS);

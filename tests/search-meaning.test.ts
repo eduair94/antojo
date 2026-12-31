@@ -49,6 +49,8 @@ describe('searchMeaning', () => {
     expect(searchMeaning('torta para celíacos')).toEqual({ dieta: 'sin-tacc', apto: true, q: 'torta' });
     expect(searchMeaning('pizza sin gluten apta para celíacos')).toEqual({ dieta: 'sin-tacc', apto: true, q: 'pizza' });
     expect(searchMeaning('sin gluten y apto celíacos')).toEqual({ dieta: 'sin-tacc', apto: true });
+    expect(searchMeaning('para celíacos sin gluten')).toEqual({ dieta: 'sin-tacc', apto: true });
+    expect(searchMeaning('torta para celiaco sin tacc')).toEqual({ dieta: 'sin-tacc', apto: true, q: 'torta' });
     expect(parseSearch({ q: 'pizza sin tacc' })).toMatchObject({ q: 'pizza', said: 'pizza sin tacc', dieta: ['sin-tacc'], apto: false });
   });
 

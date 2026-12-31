@@ -3,7 +3,7 @@
 import { Search, X } from 'lucide-react';
 import Link from 'next/link';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { CoeliacWarning, DietIcon, DietTags } from '@/components/dish/diet-tags';
+import { DietIcon, DietTags, MenuWarning } from '@/components/dish/diet-tags';
 import { GalleryRoot, GalleryThumb, type GalleryOrder } from '@/components/gallery/photo-gallery';
 import { CollapsibleRow } from '@/components/layout/collapsible-row';
 import { DIET_ASK_HINT } from '@/components/search/form-fields';
@@ -99,7 +99,7 @@ export function MenuBrowser({
   // A diet no line of this menu states or may be of would leave the page empty: said, not applied.
   const unknown = asked.filter((diet) => !diets.some((row) => row.diet === diet));
   const chosen = useMemo(() => asked.filter((diet) => diets.some((row) => row.diet === diet)), [asked, diets]);
-  const gluten = diets.find(({ warned }) => warned);
+  const gluten = diets.find(({ diet }) => diet === 'sin-tacc');
   const chooseDiet = (diet: DietSlug) => {
     const next = toggled(chosen, diet);
     setAsked(next);
@@ -129,7 +129,7 @@ export function MenuBrowser({
                 </li>
               ))}
           </ul>
-          {gluten?.warned && chosen.includes('sin-tacc') ? <CoeliacWarning warned={gluten.warned} options={gluten.count} /> : null}
+          {gluten && chosen.includes('sin-tacc') ? <MenuWarning diet={gluten} /> : null}
           {chosen.length > 0 ? <p className="text-sm text-muted-foreground">{DIET_ASK_HINT}</p> : null}
         </div>
       ) : null}

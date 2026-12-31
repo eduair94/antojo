@@ -31,11 +31,11 @@ import { placesAround, type PlaceDetail, type PlaceKind } from '@/lib/catalog';
 import { chainOf, chainPath } from '@/lib/chains';
 import { orderChannels, placeDirectOrder, placePhoneSearch } from '@/lib/contacts';
 import { creatorVideos } from '@/lib/creators';
-import { attempt } from '@/lib/data';
+import { attempt, dietsOnMenu } from '@/lib/data';
 import { deliveryArea, googleHandover, type Handover } from '@/lib/delivery';
 import { placeId } from '@/lib/favorites';
 import { count, seen } from '@/lib/format';
-import { bySection, menuDiets } from '@/lib/menu';
+import { bySection, menuDiets, type MenuLine } from '@/lib/menu';
 import { menuPhotos, ownPhotos } from '@/lib/menu-photos';
 import { menuHistory, menuHistoryLede } from '@/lib/menu-history';
 import { menuFromPictures, menuSearchLede, menuSourceText } from '@/lib/menu-research';
@@ -45,7 +45,7 @@ import { directoryHref, hoursRows, kindInfo, kindPath, menuHeading, placeCategor
 import { absolute } from '@/lib/site';
 import { AdSlot } from '@/components/ads/ad-slot';
 import { PlacingLinks } from '@/components/tops/placing-links';
-import { dietsOfLine, dishOfProduct } from '@/lib/taxonomy';
+import { dishOfProduct } from '@/lib/taxonomy';
 import { placings } from '@/lib/tops';
 import { describe, fitTitle, pageMetadata } from '@/lib/seo';
 import { hasNamesake, loadBranch, loadPlace, placeCity } from '@/lib/place-reads';
@@ -169,15 +169,16 @@ export default async function PlacePage({ params }: { params: Params }) {
   const kind = kindInfo(detail.kind);
   const chain = chainOf(detail.name);
   const menu = detail.menu ?? null;
-  const sections = menu ? bySection(menu.items, { dishOf: dishOfProduct, dietsOf: dietsOfLine }) : [];
   const history = menuHistory(menu?.changes);
   const media = detail.media ?? null;
   const logo = media?.logo ?? branch?.detail?.logo ?? null;
   // Its own menu says what it charges at the place; the app's stands in when it publishes none.
-  const lines = menu?.items.length ? menu.items : (branch?.lines ?? []);
+  const lines: MenuLine[] = menu?.items.length ? menu.items : (branch?.lines ?? []);
+  const dietsOf = await dietsOnMenu(lines, [{ place: detail }, ...(branch?.detail ? [{ vendor: branch.detail }] : [])]);
+  const sections = menu ? bySection(menu.items, { dishOf: dishOfProduct, dietsOf }) : [];
   // The page that has that menu.
   const menuPath = menu?.items.length ? path : `/local/${detail.vendorIds[0]}`;
-  const diets = menuDiets(lines.map((line) => dietsOfLine(line)));
+  const diets = menuDiets(lines.map(dietsOf));
   // Only the first branch's app menu is read here: when that failed, or there are more ("Bar Carlitos - Pizzas"), nobody knows which of them have a price.
   const unpriced =
     detail.vendorIds.length > 1 || (branch && !branch.menuRead) ? [] : withoutPrice(detail.dishes ?? [], [...(menu?.items ?? []), ...(branch?.lines ?? [])], dishOfProduct);

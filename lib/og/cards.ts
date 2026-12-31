@@ -200,7 +200,8 @@ async function dietCard(diet: DietSlug, city?: string): Promise<Card | null> {
   if (city && places.length === 0) return null;
   const { title, options } = DIET_PAGES[diet];
   const image = DIET_IMAGES[diet];
-  const rows = places.filter((place) => place.options > 0).slice(0, 4);
+  // The card has no room for a warning: the places with one stay out of it.
+  const rows = places.filter((place) => place.options > 0 && !place.warned).slice(0, 4);
   return {
     lead: city ? `En ${cityName(city)}` : 'En todo Uruguay',
     title,

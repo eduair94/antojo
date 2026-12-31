@@ -1,11 +1,11 @@
 import 'server-only';
 import { attempt, type Result } from './attempt';
 import { catalogAsPage, searchPlaceProducts, searchProducts, type Page, type PlaceProductHit, type ProductHit } from './catalog';
-import { isWarnedMenu, warnedMenus, type WarnedMenus } from './coeliac-menus';
+import { isWarnedMenu, warnedMenus, type MenuOwner, type WarnedMenus } from './coeliac-menus';
 import { LINES_PER_PLACE } from './diet-places';
 import { isApto } from './diet-fit';
 import type { SearchState } from './search';
-import { COELIAC_WARNINGS, coeliacNote, warnsCoeliacs, type LineDiets } from './taxonomy/diets';
+import { COELIAC_WARNINGS, coeliacNote, warnsCoeliacs, type LineDiets, type MenuWords } from './taxonomy/diets';
 
 /** The menu lines of the whole country that name a diet or warn about one: what the diet pages (lib/diet-reads.ts) and every list filtered by diet read. */
 
@@ -77,7 +77,7 @@ export const coeliacMenus = keptRead(async (): Promise<WarnedMenus> => {
 /** What was worked out of each menu, for as long as that read is kept: a dish page has hundreds of lines and asks for each one. */
 const judged = new WeakMap<WarnedMenus, Map<string, boolean>>();
 
-function isWarned(warned: WarnedMenus, hit: ProductHit | PlaceProductHit): boolean {
+function isWarned(warned: WarnedMenus, hit: MenuOwner): boolean {
   const known = judged.get(warned) ?? new Map<string, boolean>();
   judged.set(warned, known);
   const id = 'vendor' in hit ? hit.vendor.id : `carta:${hit.place?.id}`;
@@ -87,12 +87,12 @@ function isWarned(warned: WarnedMenus, hit: ProductHit | PlaceProductHit): boole
 }
 
 /** What the business behind a gluten-free line tells people with coeliac disease (LineDiets.kitchen), on that line or any other. */
-export type KitchenOf = (hit: ProductHit | PlaceProductHit) => LineDiets['kitchen'];
+export type KitchenOf = (hit: MenuOwner & { product: MenuWords }) => LineDiets['kitchen'];
 
 const kitchensIn =
   (warned: Result<WarnedMenus>): KitchenOf =>
   (hit) =>
-    warnsCoeliacs(hit.product) ? 'warns' : !warned.ok ? 'unread' : isWarned(warned.value, hit) ? 'warns' : undefined;
+    warnsCoeliacs(hit.product) ? 'warns' : !warned.ok ? 'unread' : isWarned(warned.value, hit) ? 'warns' : 'clean';
 
 /** For the lists of gluten-free food: each line carries the answer, shown beside it. */
 export const kitchensRead = async (): Promise<KitchenOf> => kitchensIn(await coeliacMenus());

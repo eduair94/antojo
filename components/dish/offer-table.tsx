@@ -34,6 +34,7 @@ import {
   offerCities,
   offerDeliveries,
   offerDiets,
+  offersApto,
   offerFilterNames,
   offerIngredients,
   offerPlace,
@@ -221,6 +222,21 @@ export function OfferTable({
   const placeOf = (row: OfferRow) => offerPlace(row, { from: selected?.label, withCity });
 
   const update = (patch: Partial<OfferFilters>) => setFilters((current) => ({ ...current, ...patch }));
+  // On a dish that is always without gluten there is no "Sin gluten" to tap first: "Apto celíacos" brings it along, and takes it away.
+  const byGluten = diets.includes('sin-tacc');
+  const tapApto = () =>
+    update(
+      !filters.apto
+        ? { apto: true, dieta: filters.dieta.includes('sin-tacc') ? filters.dieta : [...filters.dieta, 'sin-tacc'] }
+        : byGluten
+          ? { apto: false }
+          : tapDiet(filters, 'sin-tacc'),
+    );
+  const aptoButton = (
+    <Button variant={filters.apto ? 'secondary' : 'outline'} aria-pressed={filters.apto} onClick={tapApto}>
+      {APTO_LABEL}
+    </Button>
+  );
   const clear = () => setFilters({ ...EMPTY_OFFER_FILTERS, orden: filters.orden, variantes: filters.variantes, cerca: filters.cerca });
   const active = activeOfferCount(filters);
   const panelCount =
@@ -311,13 +327,10 @@ export function OfferTable({
                 <DietIcon diet={diet} />
                 {DIETS[diet]}
               </Button>
-              {diet === 'sin-tacc' && filters.dieta.includes(diet) ? (
-                <Button variant={filters.apto ? 'secondary' : 'outline'} aria-pressed={filters.apto} onClick={() => update({ apto: !filters.apto })}>
-                  {APTO_LABEL}
-                </Button>
-              ) : null}
+              {diet === 'sin-tacc' && filters.dieta.includes(diet) ? aptoButton : null}
             </Fragment>
           ))}
+          {!byGluten && (filters.apto || offersApto(rows)) ? aptoButton : null}
           <Button variant={panelOpen ? 'secondary' : 'outline'} aria-expanded={panelOpen} aria-controls={`${id}-panel`} onClick={() => setPanelOpen((open) => !open)}>
             <SlidersHorizontal aria-hidden="true" />
             Filtros

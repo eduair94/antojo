@@ -140,7 +140,7 @@ export function DietExplorer({ diet, places, zones }: { diet: DietSlug; places: 
               ) : null}
             </div>
           </FilterPanel>
-          {facets.apt ? (
+          {facets.apt || filters.apto ? (
             <Button variant={filters.apto ? 'secondary' : 'outline'} aria-pressed={filters.apto} onClick={() => update({ apto: !filters.apto })}>
               {DIET_FLAG_LABELS.apto}
             </Button>

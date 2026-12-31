@@ -196,6 +196,17 @@ describe('a dish or a search', () => {
     expect(news).toMatchObject([{ kind: 'lugar', total: 1, lines: [{ price: 600 }] }]);
   });
 
+  it('never names a gluten-free line without the warning of its business', () => {
+    const warns = { warns: true as const };
+    const [, one] = sellers([{ rows: [row('1', 500)] }, { rows: [row('1', 500), row('2', 400, warns)] }]);
+    expect(newsText(one[0], 'busqueda')).toBe('Ahora desde $400 en Local 2 (avisa de gluten o trazas). Lo más barato del último mes era $500');
+    expect(newsText(one[1], 'busqueda')).toBe('Un lugar nuevo en los resultados: Local 2 ($400, avisa de gluten o trazas)');
+    const [, many] = sellers([{ rows: [row('1', 500)] }, { rows: [row('1', 500), row('2', 600), row('3', 610, warns), row('4', 620), row('5', 630, warns), row('6', 640)] }]);
+    expect(newsText(many[0], 'busqueda')).toBe(
+      '5 lugares nuevos en los resultados: Local 2 ($600), Local 3 ($610, avisa de gluten o trazas), Local 4 ($620) y 2 más (1 avisa de gluten o trazas)',
+    );
+  });
+
   it('says when the price is for one piece', () => {
     const start = compareSellers(null, { rows: [row('1', 90)], whole: true, piece: true, at: AT }, 1);
     const { news } = compareSellers(start.memory, { rows: [row('1', 70)], whole: true, piece: true, at: AT }, 2);

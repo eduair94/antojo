@@ -16,6 +16,7 @@ import {
   offerPlace,
   offerQuery,
   offerSorts,
+  offersApto,
   offerTest,
   parseOfferFilters,
   photoScore,
@@ -283,7 +284,7 @@ describe('a list by diet', () => {
       row('duda que avisa', 40, { ask: ['sin-tacc'], kitchen: 'warns' }),
       row('sin leer', 45, { diets: ['sin-tacc'], coeliac: 'apto', kitchen: 'unread' }),
       row('no dice', 60, { diets: ['sin-tacc'] }),
-      row('apto', 400, { diets: ['sin-tacc'], coeliac: 'apto' }),
+      row('apto', 400, { diets: ['sin-tacc'], coeliac: 'apto', kitchen: 'clean' }),
       row('carta', 200, { ask: ['sin-tacc'] }),
       row('duda', 50, { ask: ['sin-tacc'] }),
     ];
@@ -299,6 +300,14 @@ describe('a list by diet', () => {
     expect(offerQuery(filters)).toBe('dieta=sin-tacc&apto=1');
     expect(activeOfferCount(filters)).toBe(2);
     expect(parseOfferFilters(new URLSearchParams('dieta=vegano&apto=1')).apto).toBe(false);
+  });
+
+  it('offers "apto celíacos" where every line is without gluten and only some are fit', () => {
+    const fit = row('apto', 90, { diets: ['sin-tacc'], coeliac: 'apto', kitchen: 'clean' });
+    expect(offerDiets([fit, row('no dice', 90, { diets: ['sin-tacc'], kitchen: 'clean' })])).toEqual([]);
+    expect(offersApto([fit, row('no dice', 90, { diets: ['sin-tacc'], kitchen: 'clean' })])).toBe(true);
+    expect(offersApto([fit])).toBe(false);
+    expect(offersApto([row('no dice', 90, { diets: ['sin-tacc'], kitchen: 'clean' })])).toBe(false);
   });
 
   it('tells "nobody could check the kitchens" from having none that is fit', () => {
