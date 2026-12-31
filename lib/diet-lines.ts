@@ -3,9 +3,9 @@ import { attempt, type Result } from './attempt';
 import { catalogAsPage, searchPlaceProducts, searchProducts, type Page, type PlaceProductHit, type ProductHit } from './catalog';
 import { isWarnedMenu, warnedMenus, type WarnedMenus } from './coeliac-menus';
 import { LINES_PER_PLACE } from './diet-places';
-import type { OfferRow } from './offer-table';
-import { COELIAC_WARNINGS, warnsCoeliacs } from './taxonomy/diets';
-import type { DietSlug } from './taxonomy/schema';
+import { isApto } from './diet-fit';
+import type { SearchState } from './search';
+import { COELIAC_WARNINGS, coeliacNote, warnsCoeliacs, type LineDiets } from './taxonomy/diets';
 
 /** The menu lines of the whole country that name a diet or warn about one: what the diet pages (lib/diet-reads.ts) and every list filtered by diet read. */
 
@@ -86,22 +86,33 @@ function isWarned(warned: WarnedMenus, hit: ProductHit | PlaceProductHit): boole
   return answer;
 }
 
-/**
- * Which lines a list filtered by some diets may show: with gluten free among
- * them, none that warns people with coeliac disease nor any other of its
- * business. Not known (the catalog did not answer) is a failure, never a yes.
- */
-export async function menusFor(diets: readonly DietSlug[]): Promise<Result<(hit: ProductHit | PlaceProductHit) => boolean>> {
-  if (!diets.includes('sin-tacc')) return { ok: true, value: () => true };
-  const warned = await coeliacMenus();
-  return warned.ok ? { ok: true, value: (hit) => !warnsCoeliacs(hit.product) && !isWarned(warned.value, hit) } : warned;
+/** What the business behind a gluten-free line tells people with coeliac disease (LineDiets.kitchen), on that line or any other. */
+export type KitchenOf = (hit: ProductHit | PlaceProductHit) => LineDiets['kitchen'];
+
+const kitchensIn =
+  (warned: Result<WarnedMenus>): KitchenOf =>
+  (hit) =>
+    warnsCoeliacs(hit.product) ? 'warns' : !warned.ok ? 'unread' : isWarned(warned.value, hit) ? 'warns' : undefined;
+
+/** For the lists of gluten-free food: each line carries the answer, shown beside it. */
+export const kitchensRead = async (): Promise<KitchenOf> => kitchensIn(await coeliacMenus());
+
+export interface DietRule {
+  /** Whether the list may show a line that states its diets. */
+  isShown: (hit: ProductHit | PlaceProductHit) => boolean;
+  kitchenOf: KitchenOf;
 }
 
-/** What the business behind a gluten-free line tells people with coeliac disease (OfferRow.kitchen), whatever the line says of itself. */
-export type KitchenOf = (hit: ProductHit | PlaceProductHit) => OfferRow['kitchen'];
-
-/** The same rule for a list that everybody gets whole and the browser filters (dish pages): each row carries the answer. */
-export async function kitchensRead(): Promise<KitchenOf> {
+/**
+ * The rule of a list filtered by diet (owner, 2026-12-31). Gluten free lists
+ * the lines that warn of traces too, each with its warning. "Apto celíacos"
+ * lists only what the menu calls fit for them, and nothing of a business that
+ * warns: when the catalog does not say who does, it fails, never a yes.
+ */
+export async function menusFor({ dieta, apto }: Pick<SearchState, 'dieta' | 'apto'>): Promise<Result<DietRule>> {
+  if (!dieta.includes('sin-tacc')) return { ok: true, value: { isShown: () => true, kitchenOf: () => undefined } };
   const warned = await coeliacMenus();
-  return warned.ok ? (hit) => (isWarned(warned.value, hit) ? 'warns' : undefined) : () => 'unread';
+  if (apto && !warned.ok) return warned;
+  const kitchenOf = kitchensIn(warned);
+  return { ok: true, value: { isShown: (hit) => !apto || isApto({ coeliac: coeliacNote(hit.product) ?? undefined, kitchen: kitchenOf(hit) }), kitchenOf } };
 }

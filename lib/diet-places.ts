@@ -3,7 +3,7 @@ import type { Place, PlaceProductHit, ProductHit } from './catalog';
 import { isWarnedMenu, type WarnedMenus } from './coeliac-menus';
 import { distanceMeters, fixMojibake } from './contact-match';
 import { appHandover } from './delivery';
-import { dietPath } from './diet-pages';
+import { APTO_LABEL, dietPath } from './diet-pages';
 import { cityName } from './format';
 import { median } from './insights';
 import type { DietMenus } from './offer-table';
@@ -20,9 +20,9 @@ import { normalize, productKey } from './text';
  * reads are lib/diet-reads.ts.
  *
  * Nothing here is worked out from ingredients: a place counts because its menu
- * says "sin gluten" somewhere. A business whose menu warns people with coeliac
- * disease on any line is not on the gluten-free list, nor marked as having it
- * on the others (lib/coeliac-menus.ts).
+ * says "sin gluten" somewhere. One whose menu warns people with coeliac
+ * disease on any line (lib/coeliac-menus.ts) carries that warning, and is not
+ * among the ones of "Apto celíacos".
  */
 
 /** The catalog answers at most these lines of one place for one search. */
@@ -36,6 +36,8 @@ export interface DietExample {
   name: string;
   /** Pesos; null when its menu prices it in dollars. */
   price: number | null;
+  /** On the gluten-free list, what the line warns people with coeliac disease about. */
+  coeliac?: Exclude<CoeliacNote, 'apto'>;
 }
 
 export interface DietPlace {
@@ -65,8 +67,10 @@ export interface DietPlace {
   /** The other diets some of those places' lines state. */
   also: DietSlug[];
   examples: DietExample[];
-  /** Of the gluten-free options, how many the menu calls fit for people with coeliac disease. */
+  /** Of the gluten-free options, how many the menu calls fit for people with coeliac disease; absent when it also warns them. */
   apt?: number;
+  /** Some menu of the business warns people with coeliac disease; only beside its gluten-free options. */
+  warned?: true;
 }
 
 export interface DietSources {
@@ -95,7 +99,7 @@ interface Line {
 }
 
 interface Seller {
-  base: Omit<DietPlace, 'dedicated' | 'options' | 'more' | 'also' | 'examples' | 'apt'>;
+  base: Omit<DietPlace, 'dedicated' | 'options' | 'more' | 'also' | 'examples' | 'apt' | 'warned'>;
   /** Google's own entries for it. */
   google: Set<string>;
   lines: Map<string, Line>;
@@ -107,6 +111,9 @@ interface Seller {
   /** One of its menus warns people with coeliac disease. */
   warned: boolean;
 }
+
+/** A line's warning to people with coeliac disease, if it has one. */
+const warningOf = ({ coeliac }: Pick<Line, 'coeliac'>) => (coeliac && coeliac !== 'apto' ? coeliac : null);
 
 /** About 10 metres: enough for "a 300 m", and the list travels whole to the browser. */
 const shortPoint = (degrees: number | null) => (degrees == null ? null : Math.round(degrees * 1e4) / 1e4);
@@ -131,9 +138,9 @@ export function dietPlaces({ lines, own, listed, dedicated, barrios, warned, isF
   const add = (seller: Seller, line: Line) => {
     const stated = DIET_SLUGS.filter((diet) => statesDiet(line, diet));
     if (stated.length === 0) return;
-    if (line.coeliac && line.coeliac !== 'apto') seller.warned = true;
+    if (warningOf(line)) seller.warned = true;
     const known = seller.lines.get(line.key);
-    // One dish in two sections or two menus is one option, at its lowest price.
+    // One dish in two sections or two menus is one option, at its lowest price; what either line warns stays.
     if (!known) return void seller.lines.set(line.key, line);
     for (const diet of stated) {
       const [before, price] = [known.prices[diet] ?? null, line.prices[diet] ?? null];
@@ -141,7 +148,7 @@ export function dietPlaces({ lines, own, listed, dedicated, barrios, warned, isF
     }
     if (line.app) known.app = true;
     if (line.own) known.own = true;
-    known.coeliac ??= line.coeliac;
+    known.coeliac = warningOf(known) ?? warningOf(line) ?? known.coeliac ?? line.coeliac;
   };
   const googleSeller = (place: Place): Seller => {
     const id = `carta:${place.id}`;
@@ -226,10 +233,8 @@ export function dietPlaces({ lines, own, listed, dedicated, barrios, warned, isF
       if (diet === 'vegano') about.vegetariano.add(seller);
     }
 
-  const offers = (seller: Seller, diet: DietSlug) => diet !== 'sin-tacc' || !seller.warned;
   const placesOf = (diet: DietSlug): DietPlace[] =>
     [...sellers.values()]
-      .filter((seller) => offers(seller, diet))
       .flatMap((seller): DietPlace[] => {
         const stated = [...seller.lines.values()].filter((line) => statesDiet(line, diet));
         const wholeMenu = stated.length >= DEDICATED_LINES && stated.length >= seller.menu * DEDICATED_SHARE;
@@ -237,6 +242,8 @@ export function dietPlaces({ lines, own, listed, dedicated, barrios, warned, isF
         if (stated.length === 0 && !about[diet].has(seller)) return [];
         const apt = stated.filter((line) => line.coeliac === 'apto').length;
         const diets = new Set([...seller.lines.values()].flatMap((line) => DIET_SLUGS.filter((other) => statesDiet(line, other))));
+        const also = DIET_SLUGS.filter((other) => other !== diet && (diets.has(other) || about[other].has(seller)));
+        const glutenFree = diet === 'sin-tacc';
         return [
           {
             ...seller.base,
@@ -244,13 +251,16 @@ export function dietPlaces({ lines, own, listed, dedicated, barrios, warned, isF
             ...(isAbout ? { dedicated: true as const } : {}),
             options: stated.length,
             ...(seller.appLines >= LINES_PER_PLACE ? { more: true as const } : {}),
-            also: DIET_SLUGS.filter((other) => other !== diet && offers(seller, other) && (diets.has(other) || about[other].has(seller))),
+            also,
             // Those that say it in their own name first: "Pan de molde" alone would not look like an answer.
             examples: [...stated]
               .sort((a, b) => Number(statedDiets(b.name).includes(diet)) - Number(statedDiets(a.name).includes(diet)))
               .slice(0, EXAMPLES)
-              .map(({ name, prices }) => ({ name, price: prices[diet] ?? null })),
-            ...(diet === 'sin-tacc' && apt ? { apt } : {}),
+              .map((line) => {
+                const warning = glutenFree ? warningOf(line) : null;
+                return { name: line.name, price: line.prices[diet] ?? null, ...(warning ? { coeliac: warning } : {}) };
+              }),
+            ...(seller.warned && (glutenFree || also.includes('sin-tacc')) ? { warned: true as const } : glutenFree && apt ? { apt } : {}),
           },
         ];
       })
@@ -286,7 +296,7 @@ export interface DietFilters {
   /** Other diets the place also has something for: all of them. */
   tambien: DietSlug[];
   especializados: boolean;
-  /** Some option its menu calls fit for people with coeliac disease. */
+  /** Some option its menu calls fit for people with coeliac disease, and nothing it warns them about. */
   apto: boolean;
   entrega: boolean;
   orden?: DietSort;
@@ -335,7 +345,7 @@ export const dietFilterNames = (filters: DietFilters): string[] =>
 /** Nothing chosen, the order kept. */
 export const withoutDietFilters = ({ orden }: DietFilters): DietFilters => ({ ...EMPTY_DIET_FILTERS, orden });
 
-export const DIET_FLAG_LABELS: Record<(typeof FLAGS)[number], string> = { especializados: 'Especializados', apto: 'Dicen apto celíacos', entrega: 'Con delivery' };
+export const DIET_FLAG_LABELS: Record<(typeof FLAGS)[number], string> = { especializados: 'Especializados', apto: APTO_LABEL, entrega: 'Con delivery' };
 
 export interface DietChip {
   key: string;
@@ -389,16 +399,16 @@ export function filterDietPlaces(places: readonly DietPlace[], filters: DietFilt
 /** Something on its menu states the diet: a place may be here only for what Google calls it. */
 const servesDiet = ({ options }: DietPlace): boolean => options > 0;
 
-/** The places whose menu states every one of some diets, not always on the same dish: the nearest to a point first, or without one those with most to choose from. */
+/** The places whose menu states every one of some diets, not always on the same dish: the nearest to a point first, or without one those with most to choose from. `apto`: only those of "Apto celíacos". */
 export function dietShortlist(
   lists: Record<DietSlug, readonly DietPlace[]>,
-  diets: readonly DietSlug[],
+  { dieta, apto = false }: { dieta: readonly DietSlug[]; apto?: boolean },
   from: { lat: number; lng: number } | null,
   limit: number,
 ): ListedDietPlace[] {
-  const lead = rarestDiet(diets);
+  const lead = rarestDiet(dieta);
   if (!lead) return [];
-  const filters: DietFilters = { ...EMPTY_DIET_FILTERS, tambien: diets.filter((diet) => diet !== lead), orden: 'cerca' };
+  const filters: DietFilters = { ...EMPTY_DIET_FILTERS, apto, tambien: dieta.filter((diet) => diet !== lead), orden: 'cerca' };
   return filterDietPlaces(lists[lead].filter(servesDiet), filters, from).slice(0, limit);
 }
 

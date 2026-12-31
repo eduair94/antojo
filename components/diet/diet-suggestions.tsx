@@ -9,7 +9,17 @@ import { DietPlaceCard } from './diet-place-card';
  * none of its own near the visitor: whatever they came for, here there is
  * something they can eat. `from` is the address, measured in the browser.
  */
-export function DietSuggestions({ places, diets, from }: { places: readonly ListedDietPlace[]; diets: readonly DietSlug[]; from?: { label: string; lat: number; lng: number } }) {
+export function DietSuggestions({
+  places,
+  diets,
+  apto,
+  from,
+}: {
+  places: readonly ListedDietPlace[];
+  diets: readonly DietSlug[];
+  apto: boolean;
+  from?: { label: string; lat: number; lng: number };
+}) {
   const diet = rarestDiet(diets);
   if (!diet || places.length === 0) return null;
   const measured = from
@@ -20,7 +30,7 @@ export function DietSuggestions({ places, diets, from }: { places: readonly List
   return (
     <div className="space-y-3">
       <div className="space-y-1">
-        <h3 className="font-heading text-xl font-bold">Lugares con {dietOptions(diets)}</h3>
+        <h3 className="font-heading text-xl font-bold">Lugares con {dietOptions(diets, apto)}</h3>
         <p className="text-sm text-muted-foreground">
           Lo dice su carta{diets.length > 1 ? ', no siempre en el mismo plato' : ''}.{from ? ` Primero los más cercanos a ${from.label}.` : ''}
         </p>

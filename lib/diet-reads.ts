@@ -33,7 +33,7 @@ async function read(): Promise<DietLists> {
     Promise.all(DIET_SLUGS.map((diet) => everyPage<Place>(GOOGLE_CATEGORY[diet], (page) => searchPlaces({ category: GOOGLE_CATEGORY[diet], sort: 'name', page, limit: PAGE })))),
     montevideoBarrios(),
   ]);
-  // Without knowing who warns, nobody is offered as gluten free.
+  // Nobody is offered as gluten free without the warnings of its menu.
   if (!warned.ok) throw new Error(warned.error);
   const lists = dietPlaces({
     lines,

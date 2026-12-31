@@ -1,5 +1,6 @@
 import type { ProductSort } from './catalog';
 import { searchMeaning } from './search-meaning';
+import { APTO_LABEL } from './diet-pages';
 import { askedFood } from './search-phrase';
 import { CATEGORIES, CUISINES, DIETS, DRINK_TYPES, type CategorySlug, type CuisineSlug, type DietSlug, type DrinkTypeSlug } from './taxonomy/schema';
 import { priceFilter, searchWords } from './text';
@@ -80,6 +81,8 @@ export interface SearchState {
   rareza?: RarityFilter;
   /** Diets the menu states: a line of all of them. */
   dieta: DietSlug[];
+  /** With gluten free: only what is fit for people with coeliac disease (isApto in lib/diet-fit.ts). */
+  apto: boolean;
   foto: boolean;
   oferta: boolean;
   /** Only places with a phone or WhatsApp to order from directly. */
@@ -123,8 +126,19 @@ export function toggled<T extends string>(values: readonly T[], value: T): T[] {
   return values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
 }
 
+/** "Apto celíacos" is a choice inside "Sin gluten": without it there is nothing to narrow. */
+export const aptoOf = (dieta: readonly DietSlug[], value: string | null | undefined): boolean => value === '1' && dieta.includes('sin-tacc');
+
+/** A diet tapped, added or taken away; "Apto celíacos" goes away with "Sin gluten". */
+export function tapDiet({ dieta, apto }: Pick<SearchState, 'dieta' | 'apto'>, diet: DietSlug): Pick<SearchState, 'dieta' | 'apto'> {
+  const next = toggled(dieta, diet);
+  return { dieta: next, apto: apto && next.includes('sin-tacc') };
+}
+
 /** The diet just typed joins the ones chosen before: people ask for several at once. */
 const withTyped = (chosen: DietSlug[], typed: DietSlug | undefined): DietSlug[] => (typed && !chosen.includes(typed) ? [...chosen, typed] : chosen);
+
+const isTypedApto = (meaning: ReturnType<typeof searchMeaning>): boolean => meaning !== null && 'apto' in meaning;
 
 export function parseSearch(params: Params): SearchState {
   const radius = one(params, 'radio');
@@ -138,6 +152,7 @@ export function parseSearch(params: Params): SearchState {
   const asked = typed ? askedFood(typed) : null;
   const words = asked ?? typed;
   const meaning = words ? searchMeaning(words) : null;
+  const dieta = withTyped(manyOf(params.dieta, DIETS), meaning && 'dieta' in meaning ? meaning.dieta : undefined);
   return {
     q: meaning ? meaning.q : words,
     said: meaning || asked ? typed : undefined,
@@ -155,7 +170,8 @@ export function parseSearch(params: Params): SearchState {
     // The cuisine just typed takes the place of the ones chosen before.
     cocina: meaning && 'cocina' in meaning ? [meaning.cocina] : manyOf(params.cocina, CUISINES),
     rareza: oneOf(one(params, 'rareza'), RARITIES),
-    dieta: withTyped(manyOf(params.dieta, DIETS), meaning && 'dieta' in meaning ? meaning.dieta : undefined),
+    dieta,
+    apto: isTypedApto(meaning) || aptoOf(dieta, one(params, 'apto')),
     foto: one(params, 'foto') === '1',
     oferta: one(params, 'oferta') === '1',
     directo: one(params, 'directo') === '1',
@@ -179,6 +195,7 @@ export function inTypedZone(state: SearchState, { q, zona }: { q: string; zona: 
     foodTyped: q,
     cocina: meaning && 'cocina' in meaning ? [meaning.cocina] : state.cocina,
     dieta: withTyped(state.dieta, meaning && 'dieta' in meaning ? meaning.dieta : undefined),
+    apto: state.apto || isTypedApto(meaning),
   };
   if (keepPoint) return { ...food, said: meaning ? q : undefined, foodTyped: undefined };
   return { ...food, zona, lat: undefined, lng: undefined, envio: false, radio: undefined };
@@ -255,6 +272,7 @@ export function searchFields(state: Partial<SearchState>, overrides: SearchOverr
     cocina: state.cocina,
     rareza: state.rareza,
     dieta: state.dieta,
+    apto: state.apto,
     foto: state.foto,
     oferta: state.oferta,
     directo: state.directo,
@@ -284,6 +302,7 @@ export function searchBoxFields(state: SearchState): Record<string, string> {
     ...(state.foodTyped ? { zona: undefined } : {}),
     ...(typed && 'cocina' in typed ? { cocina: undefined } : {}),
     dieta: state.dieta.filter((slug) => slug !== typedDiet),
+    ...(typedDiet === 'sin-tacc' ? { apto: undefined } : {}),
   });
 }
 
@@ -316,7 +335,8 @@ export function activeFilters(state: SearchState, placeLabel: string | undefined
   for (const slug of state.bebida) add('bebida', DRINK_TYPES[slug], { bebida: toggled(state.bebida, slug) });
   for (const slug of state.cocina) add('cocina', `Cocina ${CUISINES[slug].toLowerCase()}`, { cocina: toggled(state.cocina, slug) });
   if (state.rareza) add('rareza', RARITIES[state.rareza]);
-  for (const slug of state.dieta) add('dieta', DIETS[slug], { dieta: toggled(state.dieta, slug) });
+  for (const slug of state.dieta) add('dieta', DIETS[slug], tapDiet(state, slug));
+  if (state.apto) add('apto', APTO_LABEL);
   if (state.foto) add('foto', 'Con foto');
   if (state.oferta) add('oferta', 'Con descuento');
   if (state.directo) add('directo', 'Pedido directo');

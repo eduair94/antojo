@@ -110,7 +110,7 @@ async function readPlaces(location: { lat: number; lng: number; radiusKm: number
 export async function mapPins(state: MapState): Promise<Result<MapResult>> {
   const dish = dishOf(state);
   const [first, ...others] = dish ? searchesOf(dish) : state.q ? [state.q] : [];
-  const { searches: words, match, cut, isAbout } = lineSearches({ q: first, dieta: state.dieta }, others);
+  const { searches: words, match, cut, isAbout } = lineSearches({ q: first, dieta: state.dieta, apto: state.apto }, others);
   // A place's cheapest line found by these words is often something else: several are read.
   const shared = Boolean(dish?.keys) || state.dieta.length > 0;
   const location = { lat: state.lat, lng: state.lng, radiusKm: state.radio };
@@ -132,16 +132,17 @@ export async function mapPins(state: MapState): Promise<Result<MapResult>> {
       sort: 'price_asc',
       limit: PAGE_SIZE,
     }));
-    const [menusShown, lines, own, carta] = await Promise.all([
-      menusFor(state.dieta),
+    const [rule, lines, own, carta] = await Promise.all([
+      menusFor(state),
       readLines(queries, shared ? MAX_DISH_PAGES : MAX_PAGES),
       ownMenus(),
       // The first page of each search of own menus: far fewer lines than the app's (69 of milanesa in 3 km).
       Promise.all(words.map((q) => cartaLines({ q, match, exclude: dish?.exclude, ...location, sort: 'price_asc' }))).catch(() => []),
     ]);
-    if (!menusShown.ok) throw new Error(menusShown.error);
-    /** With diets: the line states all of them, is what was searched and is on a menu that may be shown for them. */
-    const fits = (hit: ProductHit | PlaceProductHit) => statesDiets(hit.product, state.dieta) && (dish !== undefined || isAbout(hit.product)) && menusShown.value(hit);
+    if (!rule.ok) throw new Error(rule.error);
+    const { isShown, kitchenOf } = rule.value;
+    /** With diets: the line states all of them, is what was searched and may be shown for them. */
+    const fits = (hit: ProductHit | PlaceProductHit) => statesDiets(hit.product, state.dieta) && (dish !== undefined || isAbout(hit.product)) && isShown(hit);
     const isDrinkSearch = dish ? dish.drinkType !== null : Boolean(state.q);
     const hits = onlyPriced(lines.items, { drinks: isDrinkSearch }).filter((hit) => fits(hit) && (!dish || productIsDish(dish, menuLine(hit))));
     const sellers = new Set(hits.map((hit) => hit.vendor.id));
@@ -154,6 +155,7 @@ export async function mapPins(state: MapState): Promise<Result<MapResult>> {
       direct: acceptsDirectOrders,
       noPhone: (vendor) => Boolean(phoneSearch(vendor)),
       placeHref: placePath,
+      kitchenOf,
       ownPrice: ({ product, vendor }) => ownPriceOf(own.get(vendor.id)?.prices, product),
     });
     return {

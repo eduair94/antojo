@@ -7,7 +7,7 @@ import { ChipList } from '@/components/layout/chip-list';
 import { ItemListLd } from '@/components/layout/item-list-ld';
 import { Notice, PageHeader, SectionHeading } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
-import { DIET_PAGES, DIET_PAGE_SLUGS, MIN_DIET_PLACES, dietPairs, dietPath, dishDietWords } from '@/lib/diet-pages';
+import { APTO_LABEL, DIET_PAGES, DIET_PAGE_SLUGS, MIN_DIET_PLACES, dietPairs, dietPath, dishDietWords } from '@/lib/diet-pages';
 import { dietCities, middlePoint } from '@/lib/diet-places';
 import { dietPlaceLists } from '@/lib/diet-reads';
 import { cityName, count } from '@/lib/format';
@@ -97,6 +97,13 @@ export async function DietPage({ diet, params }: { diet: DietSlug } & DietParams
               <Utensils aria-hidden="true" /> Platos {page.dishes}
             </Link>
           </Button>
+          {diet === 'sin-tacc' ? (
+            <Button variant="outline" asChild>
+              <Link href={searchHref(parseSearch({ dieta: diet, apto: '1', ...(city ? { zona: city } : {}) }))}>
+                <Utensils aria-hidden="true" /> Platos aptos para celíacos
+              </Link>
+            </Button>
+          ) : null}
           {dietPairs(diet).map((pair) => (
             <Button key={pair.join()} variant="outline" asChild>
               <Link href={searchHref(parseSearch({ dieta: pair.join(','), ...(city ? { zona: city } : {}) }))}>
@@ -154,8 +161,8 @@ export async function DietPage({ diet, params }: { diet: DietSlug } & DietParams
           </li>
           {diet === 'sin-tacc' ? (
             <li>
-              Que un plato no lleve gluten no quiere decir que sea apto para celíacos: puede tocar harina en la cocina. Un lugar cuya carta avisa de trazas o de que su comida sin
-              gluten no es apta para celíacos no figura en esta lista. Si la carta no dice nada, preguntalo.
+              Que un plato no lleve gluten no quiere decir que sea apto para celíacos: puede tocar harina en la cocina. Si la carta avisa de trazas, el lugar figura con ese aviso.
+              «{APTO_LABEL}» deja solo los que lo escriben en su carta y no avisan de nada. Si la carta no dice nada, preguntalo.
             </li>
           ) : null}
           <li>Los precios son los de cada carta, sin envío. El tipo de lugar y el puntaje son de Google Maps.</li>

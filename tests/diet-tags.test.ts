@@ -20,5 +20,7 @@ describe('DietTags', () => {
   it("keeps the line's own warning, and says nothing of the kitchen of a line that is not gluten free", () => {
     expect(said({ diets: ['sin-tacc'], coeliac: 'trazas', kitchen: 'warns' })).toBe('Sin gluten Puede tener trazas');
     expect(said({ diets: ['vegano'], kitchen: 'warns' })).toBe('Vegano');
+    expect(said({ diets: ['vegano'], ask: ['sin-tacc'], kitchen: 'warns' })).toBe('Vegano Su carta avisa de gluten o trazas Preguntar: sin gluten');
+    expect(said({ ask: ['sin-tacc'], kitchen: 'unread' })).toBe('Preguntar: sin gluten');
   });
 });

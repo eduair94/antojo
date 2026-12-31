@@ -29,6 +29,7 @@ import {
   type DietSort,
 } from '@/lib/diet-places';
 import { count } from '@/lib/format';
+import { coeliacRule } from '@/lib/diet-pages';
 import { DIETS, type DietSlug } from '@/lib/taxonomy/schema';
 import { useProgressiveList } from '@/lib/use-progressive-list';
 import { useUrlFilters } from '@/lib/use-url-filters';
@@ -69,7 +70,8 @@ export function DietExplorer({ diet, places, zones }: { diet: DietSlug; places: 
     // "Más cerca" needs to know of where: the order applies once there is an address.
     if (orden === 'cerca' && !selected) openAddresses({ adding: true });
   };
-  const chips = dietChips(filters, zones);
+  // "Apto celíacos" has its own button.
+  const chips = dietChips(filters, zones).filter(({ key }) => key !== 'apto');
 
   return (
     <div>
@@ -90,7 +92,7 @@ export function DietExplorer({ diet, places, zones }: { diet: DietSlug; places: 
             />
           </div>
           <FilterPanel
-            active={names.filter((name) => name !== 'texto').length}
+            active={names.filter((name) => name !== 'texto' && name !== 'apto').length}
             total={results.length}
             clear={() => setFilters((current) => ({ ...withoutDietFilters(current), texto: current.texto }))}
           >
@@ -127,15 +129,6 @@ export function DietExplorer({ diet, places, zones }: { diet: DietSlug; places: 
                   onCheckedChange={(especializados) => update({ especializados })}
                 />
               ) : null}
-              {facets.apt ? (
-                <Toggle
-                  id={`${id}-apto`}
-                  label={DIET_FLAG_LABELS.apto}
-                  hint="Su carta lo escribe. Confirmalo igual."
-                  checked={filters.apto}
-                  onCheckedChange={(apto) => update({ apto })}
-                />
-              ) : null}
               {facets.delivery ? (
                 <Toggle
                   id={`${id}-entrega`}
@@ -147,6 +140,11 @@ export function DietExplorer({ diet, places, zones }: { diet: DietSlug; places: 
               ) : null}
             </div>
           </FilterPanel>
+          {facets.apt ? (
+            <Button variant={filters.apto ? 'secondary' : 'outline'} aria-pressed={filters.apto} onClick={() => update({ apto: !filters.apto })}>
+              {DIET_FLAG_LABELS.apto}
+            </Button>
+          ) : null}
           <div className="min-w-0 flex-1 sm:flex-none">
             <SortSelect id={`${id}-orden`} value={filters.orden ?? 'opciones'} onChange={(event) => sortBy(event.target.value as DietSort)} options={SORT_OPTIONS} />
           </div>
@@ -168,6 +166,7 @@ export function DietExplorer({ diet, places, zones }: { diet: DietSlug; places: 
 
         <p className="tabular text-sm text-muted-foreground" aria-live="polite">
           {results.length === places.length ? `${count(places.length)} ${NOUN}` : `${count(results.length)} de ${count(places.length)} ${NOUN}`}
+          {diet === 'sin-tacc' ? `. ${coeliacRule(filters.apto)}` : null}
         </p>
       </div>
 

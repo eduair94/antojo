@@ -403,7 +403,7 @@ const askCarta = cache(async (dish: Dish, location: Location): Promise<OwnMenuLi
  */
 export async function dishRows(dish: Dish, location: Location): Promise<OfferRow[]> {
   const { rows } = await dishTable(dish, location);
-  // Its "Sin gluten" filter leaves out what could not be checked: not for half an hour.
+  // "Apto celíacos" leaves out what could not be checked: not for half an hour.
   if (rows.some(({ kitchen }) => kitchen === 'unread')) await renderAgainSoon();
   return rows;
 }

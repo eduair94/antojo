@@ -47,12 +47,12 @@ function saysAny(searches: readonly string[]): (line: MenuWords) => boolean {
  * there is nothing to look for.
  */
 export function lineSearches(
-  state: Pick<SearchState, 'q' | 'dieta'>,
+  state: Pick<SearchState, 'q' | 'dieta'> & Partial<Pick<SearchState, 'apto'>>,
   spellings: readonly string[],
 ): { searches: string[]; match: 'name' | 'full'; cut: boolean; isAbout: (line: MenuWords) => boolean } {
   const words = state.q ? [state.q, ...spellings] : [];
   if (state.dieta.length === 0) return { searches: words, match: 'name', cut: false, isAbout: () => true };
-  const perWord = words.length > 0 ? words.map((q) => dietSearches(state.dieta, q)) : [dietSearches(state.dieta)];
+  const perWord = words.length > 0 ? words.map((q) => dietSearches(state.dieta, q, state.apto)) : [dietSearches(state.dieta, undefined, state.apto)];
   const searches = perWord[0].flatMap((_, way) => perWord.map((written) => written[way]));
   return { searches: searches.slice(0, MAX_SEARCHES), match: 'full', cut: searches.length > MAX_SEARCHES, isAbout: saysAny(words) };
 }

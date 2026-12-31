@@ -5,7 +5,7 @@ import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useAddressUi } from '@/components/address/address-provider';
 import { AskAddress } from '@/components/address/ask-address';
 import { useAddressBook } from '@/components/address/address-store';
@@ -20,7 +20,7 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { DELIVERY_RADIUS_KM, WIDE_RADIUS_KM } from '@/lib/addresses';
 import { track } from '@/lib/analytics';
-import { COELIAC_RULE, dietOptions, dietPlacesHref } from '@/lib/diet-pages';
+import { APTO_LABEL, coeliacRule, dietOptions, dietPlacesHref } from '@/lib/diet-pages';
 import { cityName, count } from '@/lib/format';
 import {
   EMPTY_OFFER_FILTERS,
@@ -47,7 +47,7 @@ import {
   type OfferRow,
   type OfferSort,
 } from '@/lib/offer-table';
-import { toggled } from '@/lib/search';
+import { tapDiet } from '@/lib/search';
 import { DIETS } from '@/lib/taxonomy/schema';
 import { looksLikeAddress } from '@/lib/typed-address';
 import { useDietPlaces } from '@/lib/use-diet-places';
@@ -86,6 +86,8 @@ function Check({ id, checked, onChange, children }: { id: string; checked: boole
  * list is never left empty: it shows the nearest ones that do, further than
  * places usually deliver, and says so. Without an address, the first thing
  * above the list asks for it.
+ * "Sin gluten" shows the lines that warn of traces too, with their warning;
+ * "Apto celíacos", beside it, only what is fit for people with coeliac disease.
  * With a diet chosen most lines are only worth asking about, so what a menu
  * states goes first, then the places whose menu states it on other lines
  * (`useDietPlaces`), and a link leads to all of those.
@@ -162,14 +164,14 @@ export function OfferTable({
     const measuredNear = measureFrom(nearRows, selected);
     return { any: measuredNear.some(offerTest({ ...filters, texto: '', cerca: true })), typed: measuredNear.some(offerTest({ ...filters, cerca: true })) };
   }, [near, nearRows, selected, filters]);
-  const nearUnchecked = near && isUnchecked(nearRows, filters.dieta);
+  const nearUnchecked = near && isUnchecked(nearRows, filters);
   // None: the nearest ones further away. Not asked for because of a typed word, nor when the first answer was cut (there are more places near than one answer holds), failed or could not be checked.
   const wide = useNearRows(slug, !nearby.reading && !someNear.any && !nearUnchecked && nearby.rows && nearby.complete ? selected : null, WIDE_RADIUS_KM);
   const reading = nearby.reading || wide.reading;
   const fits = useMemo(() => offerTest({ ...filters, cerca: false }), [filters]);
   // Past that, the page's own rows.
   const rows = reading || someNear.typed ? nearRows : wide.rows?.some(fits) ? wide.rows : pageRows;
-  const dietPlaces = useDietPlaces(filters.dieta, selected);
+  const dietPlaces = useDietPlaces(filters, selected);
   // Distances from the visitor's address replace the page's own.
   const measured = useMemo(() => {
     const known = dietPlaces ? withMenus(rows, dietPlaces.menus) : rows;
@@ -229,12 +231,12 @@ export function OfferTable({
   const noun = filters.variantes ? 'opciones' : 'lugares';
   const total = filters.variantes ? rows.length : places;
   const typedAddress = looksLikeAddress(filters.texto);
-  const dietHref = dietPlacesHref(filters.dieta, selected != null);
+  const dietHref = dietPlacesHref(filters.dieta, { near: selected != null, apto: filters.apto });
   const farLine = far && results.length > 0;
   // Beside places too far to deliver, or none at all: where the menu does say there is something for them.
   const suggestions =
     !reading && dietPlaces && dietPlaces.places.length > 0 && (far || results.length === 0) ? (
-      <DietSuggestions places={farLine ? dietPlaces.places.slice(0, 3) : dietPlaces.places} diets={dietPlaces.diets} from={selected ?? undefined} />
+      <DietSuggestions places={farLine ? dietPlaces.places.slice(0, 3) : dietPlaces.places} diets={dietPlaces.diets} apto={dietPlaces.apto} from={selected ?? undefined} />
     ) : null;
 
   return (
@@ -304,15 +306,17 @@ export function OfferTable({
             </Button>
           ) : null}
           {diets.map((diet) => (
-            <Button
-              key={diet}
-              variant={filters.dieta.includes(diet) ? 'secondary' : 'outline'}
-              aria-pressed={filters.dieta.includes(diet)}
-              onClick={() => update({ dieta: toggled(filters.dieta, diet) })}
-            >
-              <DietIcon diet={diet} />
-              {DIETS[diet]}
-            </Button>
+            <Fragment key={diet}>
+              <Button variant={filters.dieta.includes(diet) ? 'secondary' : 'outline'} aria-pressed={filters.dieta.includes(diet)} onClick={() => update(tapDiet(filters, diet))}>
+                <DietIcon diet={diet} />
+                {DIETS[diet]}
+              </Button>
+              {diet === 'sin-tacc' && filters.dieta.includes(diet) ? (
+                <Button variant={filters.apto ? 'secondary' : 'outline'} aria-pressed={filters.apto} onClick={() => update({ apto: !filters.apto })}>
+                  {APTO_LABEL}
+                </Button>
+              ) : null}
+            </Fragment>
           ))}
           <Button variant={panelOpen ? 'secondary' : 'outline'} aria-expanded={panelOpen} aria-controls={`${id}-panel`} onClick={() => setPanelOpen((open) => !open)}>
             <SlidersHorizontal aria-hidden="true" />
@@ -451,10 +455,10 @@ export function OfferTable({
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <p className="min-w-0 flex-1 basis-72 text-sm text-muted-foreground">
               {DIET_ASK_HINT}
-              {filters.dieta.includes('sin-tacc') ? ` ${COELIAC_RULE}.` : ''}
+              {filters.dieta.includes('sin-tacc') ? ` ${coeliacRule(filters.apto)}` : ''}
             </p>
             <Button variant="outline" className="h-auto min-h-10 max-w-full py-2 text-left whitespace-normal" asChild>
-              <Link href={dietHref}>Lugares con {dietOptions(filters.dieta)}</Link>
+              <Link href={dietHref}>Lugares con {dietOptions(filters.dieta, filters.apto)}</Link>
             </Button>
           </div>
         ) : null}
@@ -487,7 +491,7 @@ export function OfferTable({
           ) : null}
           <div className="rounded-xl border border-dashed border-border bg-muted/50 px-4 py-8 text-center text-muted-foreground">
             <p>
-              {isUnchecked(rows, filters.dieta)
+              {isUnchecked(rows, filters)
                 ? 'No pudimos revisar qué cartas avisan de gluten o trazas, así que no te mostramos ninguna. Probá de nuevo en un minuto.'
                 : active === 0
                   ? `Ningún lugar tiene ${name} en las cartas que leemos.`

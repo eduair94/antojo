@@ -21,6 +21,7 @@ import {
 } from '@/lib/diet-places';
 import { dietOptions, dietPlacesHref } from '@/lib/diet-pages';
 import { placePath } from '@/lib/places';
+import type { DietSlug } from '@/lib/taxonomy/schema';
 
 const POCITOS = { slug: 'pocitos', name: 'Pocitos', lat: -34.91, lng: -56.15 };
 
@@ -108,21 +109,27 @@ describe('dietPlaces', () => {
     ).toEqual([]);
   });
 
-  it('leaves a place out of the gluten-free list when a line of it warns people with coeliac disease, whatever the others promise', () => {
+  it('carries what the menu warns people with coeliac disease, and a warning wins over a promise', () => {
     const found = lists({
       lines: [
         line('1', 'Brownie sin gluten', 100, { description: 'No apto celíacos' }),
         line('1', 'Pizza vegana sin gluten', 300, { description: 'Apta para celíacos' }),
         line('2', 'Torta sin gluten', 180, { description: 'Puede contener trazas de gluten' }),
+        line('2', 'Torta sin gluten', 200, { section: 'Postres', description: 'Apta para celíacos' }),
         line('3', 'Pizza sin gluten', 300, { description: 'Apta para celíacos' }),
       ],
     });
-    expect(found['sin-tacc'].map(({ id, options, apt }) => [id, options, apt])).toEqual([['app:3', 1, 1]]);
-    // It is still a place with something vegan, without the mark of the other diet.
-    expect(found.vegano).toMatchObject([{ id: 'app:1', also: ['vegetariano'] }]);
+    expect(found['sin-tacc'].map(({ id, options, apt, warned }) => [id, options, apt, warned])).toEqual([
+      ['app:1', 2, undefined, true],
+      ['app:2', 1, undefined, true],
+      ['app:3', 1, 1, undefined],
+    ]);
+    expect(found['sin-tacc'].map(({ examples }) => examples.map(({ coeliac }) => coeliac))).toEqual([['no-apto', undefined], ['trazas'], [undefined]]);
+    // Where it is marked as having the other diet, the warning goes with it.
+    expect(found.vegano).toMatchObject([{ id: 'app:1', also: ['vegetariano', 'sin-tacc'], warned: true }]);
   });
 
-  it('leaves out a business that warns on another of its menus, also one Google calls gluten free', () => {
+  it('warns of a business that does it on another of its menus, also one Google calls gluten free', () => {
     const cafe = place('g', { name: 'YinYang Café', city: 'montevideo', lat: -34.9101, lng: -56.1501 });
     const linked = place('h', { vendorIds: ['7'] });
     const warned = warnedMenus(
@@ -137,8 +144,7 @@ describe('dietPlaces', () => {
       dedicated: { vegano: [], vegetariano: [], 'sin-tacc': [linked, cafe] },
       warned,
     });
-    expect(found['sin-tacc'].map(({ id }) => id)).toEqual(['carta:ok']);
-    expect(found.vegano.map(({ id }) => id)).toEqual(['carta:g']);
+    expect(Object.fromEntries(found['sin-tacc'].map(({ id, warned }) => [id, warned]))).toEqual({ 'carta:g': true, 'carta:h': true, 'carta:ok': undefined });
   });
 
   it('never gives the price of the ordinary dish to the one that states the diet', () => {
@@ -214,6 +220,7 @@ describe('the places for a dish list by diet', () => {
       line('both', 'Pan sin gluten', 90),
       line('near', 'Wok vegano sin gluten', 400, {}, { lat: -34.6, lng: -56.25 }),
       line('gluten', 'Pan sin gluten', 90),
+      line('apt', 'Pan sin gluten', 90, { description: 'Apto celíacos' }),
       line('warned', 'Ensalada vegana sin gluten', 200, { description: 'No apta para celíacos' }),
       line('some', 'Pan sin gluten', 90),
       line('some', 'Brownie sin gluten', 90, { description: 'Puede contener trazas de gluten' }),
@@ -222,28 +229,30 @@ describe('the places for a dish list by diet', () => {
     dedicated: { vegano: [], vegetariano: [], 'sin-tacc': [place('nomenu')] },
   });
 
-  it('have every diet on their menu, the nearest first, and no menu that warns', () => {
+  it('have every diet on their menu, the nearest first, and only those fit for people with coeliac disease when asked', () => {
     const at = { lat: -34.61, lng: -56.25 };
-    expect(dietShortlist(found, ['vegetariano', 'sin-tacc'], at, 6).map(({ id }) => id)).toEqual(['app:near', 'app:both']);
-    expect(dietShortlist(found, ['vegetariano', 'sin-tacc'], at, 1)).toHaveLength(1);
-    expect(dietShortlist(found, ['vegano', 'sin-tacc'], null, 6).map(({ id }) => id)).toEqual(['app:near']);
-    expect(dietShortlist(found, [], at, 6)).toEqual([]);
+    const ids = (dieta: DietSlug[], from: typeof at | null, apto = false) => dietShortlist(found, { dieta, apto }, from, 6).map(({ id }) => id);
+    expect(ids(['vegetariano', 'sin-tacc'], at)).toEqual(['app:near', 'app:both', 'app:warned']);
+    expect(dietShortlist(found, { dieta: ['vegetariano', 'sin-tacc'] }, at, 1)).toHaveLength(1);
+    expect(ids(['vegano', 'sin-tacc'], null).sort()).toEqual(['app:near', 'app:warned']);
+    expect(ids(['sin-tacc'], at, true)).toEqual(['app:apt']);
+    expect(ids([], at)).toEqual([]);
   });
 
   it('are known by the id of a row of a dish', () => {
     const menus = dietMenus(found);
-    // "some" warns about one of its two: it is one kitchen.
-    expect([...menus['sin-tacc']!].sort()).toEqual(['both', 'gluten', 'near']);
+    expect([...menus['sin-tacc']!].sort()).toEqual(['apt', 'both', 'gluten', 'near', 'some', 'warned']);
     expect([...menus.vegetariano!].sort()).toEqual(['both', 'green', 'near', 'warned']);
   });
 
   it('have a page, with the parameters it reads', () => {
     expect(dietPlacesHref(['vegetariano'])).toBe('/vegetariano');
     expect(dietPlacesHref(['vegetariano', 'sin-tacc'])).toBe('/sin-gluten?tambien=vegetariano');
-    const href = dietPlacesHref(['vegano', 'vegetariano', 'sin-tacc'], true)!;
-    expect(parseDietFilters(new URLSearchParams(href.split('?')[1]))).toMatchObject({ tambien: ['vegano'], orden: 'cerca' });
+    const href = dietPlacesHref(['vegano', 'vegetariano', 'sin-tacc'], { near: true, apto: true })!;
+    expect(parseDietFilters(new URLSearchParams(href.split('?')[1]))).toMatchObject({ tambien: ['vegano'], apto: true, orden: 'cerca' });
     expect(dietPlacesHref([])).toBeNull();
     expect(dietOptions(['vegano', 'vegetariano', 'sin-tacc'])).toBe('opciones veganas y sin gluten');
+    expect(dietOptions(['vegano', 'sin-tacc'], true)).toBe('opciones veganas y aptas para celíacos');
   });
 });
 
@@ -275,7 +284,7 @@ describe('the filters of a diet page', () => {
     expect(ids({ orden: 'cerca' })).toEqual(ids({}));
   });
 
-  it('"apto celíacos" needs the menu to say so', () => {
+  it('"apto celíacos" needs the menu to say so and to warn of nothing', () => {
     const { 'sin-tacc': glutenFree } = lists({
       lines: [
         line('1', 'Pizza sin gluten', 100, { description: 'Apta para celíacos' }),

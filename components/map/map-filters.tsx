@@ -4,11 +4,12 @@ import { Check } from 'lucide-react';
 import { useState } from 'react';
 import { CollapsibleRow } from '@/components/layout/collapsible-row';
 import { pillClass } from '@/components/search/pill';
-import { toggled } from '@/lib/search';
+import { APTO_LABEL } from '@/lib/diet-pages';
+import { tapDiet } from '@/lib/search';
 import { DIET_SLUGS, DIETS } from '@/lib/taxonomy/schema';
 import { MAP_MAX_PRICES, MAP_MODES, MAP_ORDERS, MAP_RADII, type MapMode, type MapOrder, type MapState, type Radius } from '@/lib/map';
 
-export type FilterChange = Partial<Pick<MapState, 'max' | 'modo' | 'oferta' | 'directo' | 'abierto' | 'orden' | 'radio' | 'dieta'>>;
+export type FilterChange = Partial<Pick<MapState, 'max' | 'modo' | 'oferta' | 'directo' | 'abierto' | 'orden' | 'radio' | 'dieta' | 'apto'>>;
 
 function Pill({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
@@ -40,11 +41,16 @@ export function MapFilters({ state, onChange, rows = 1 }: { state: MapState; onC
       <Pill active={state.abierto} onClick={() => onChange({ abierto: !state.abierto })}>
         Abierto ahora
       </Pill>
-      {diets.map((diet) => (
-        <Pill key={diet} active={state.dieta.includes(diet)} onClick={() => onChange({ dieta: toggled(state.dieta, diet) })}>
+      {diets.flatMap((diet) => [
+        <Pill key={diet} active={state.dieta.includes(diet)} onClick={() => onChange(tapDiet(state, diet))}>
           {DIETS[diet]}
-        </Pill>
-      ))}
+        </Pill>,
+        diet === 'sin-tacc' && state.dieta.includes(diet) ? (
+          <Pill key="apto" active={state.apto} onClick={() => onChange({ apto: !state.apto })}>
+            {APTO_LABEL}
+          </Pill>
+        ) : null,
+      ])}
       {priced
         ? MAP_MAX_PRICES.map((max) => (
             <Pill key={max} active={state.max === max} onClick={() => onChange({ max: state.max === max ? undefined : max })}>

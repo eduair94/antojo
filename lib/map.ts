@@ -8,7 +8,8 @@ import { DELIVERY_RADIUS_KM, inUruguay } from './addresses';
 import type { Place, PlaceProductHit, ProductHit, Vendor } from './catalog';
 import { distanceMeters, fixMojibake } from './contact-match';
 import { appHandover } from './delivery';
-import { manyOf, readableQuery } from './search';
+import type { KitchenOf } from './diet-lines';
+import { aptoOf, manyOf, readableQuery } from './search';
 import { lineDiets, type LineDiets } from './taxonomy/diets';
 import { DIETS, type DietSlug } from './taxonomy/schema';
 import { priceFilter, searchWords } from './text';
@@ -38,6 +39,8 @@ export interface MapState {
   plato?: string;
   /** Diets the line's menu states, all of them; without a dish, every place with such a line. */
   dieta: DietSlug[];
+  /** With gluten free: only what is fit for people with coeliac disease (isApto in lib/diet-fit.ts). */
+  apto: boolean;
   /** No dish: every place to eat around the point, with a menu or without one. */
   lugares: boolean;
   lat: number;
@@ -114,6 +117,7 @@ export function parseMapState(params: Params): MapState {
     q: words,
     plato: dish,
     dieta,
+    apto: aptoOf(dieta, one(params, 'apto')),
     // A dish or a diet asked for wins: the map shows what sells it.
     lugares: !words && !dish && dieta.length === 0 && one(params, 'lugares') === '1',
     // About 10 m: nearby searches share the catalog cache, and the link stays short.
@@ -137,6 +141,7 @@ export function mapHref(state: Partial<MapState>, base = '/mapa'): string {
   else if (state.q) params.set('q', state.q);
   else if (state.lugares && !state.dieta?.length) params.set('lugares', '1');
   if (state.dieta?.length) params.set('dieta', state.dieta.join(','));
+  if (state.apto) params.set('apto', '1');
   if (state.located && state.lat !== undefined && state.lng !== undefined) {
     params.set('lat', state.lat.toFixed(4).replace(/\.?0+$/, ''));
     params.set('lng', state.lng.toFixed(4).replace(/\.?0+$/, ''));
@@ -165,7 +170,8 @@ export function isPlainMap(params: Params): boolean {
  * a price are left out, and so are own-site menus priced in dollars (Punta del
  * Este), which a peso price tag would misstate. `ownPrice` answers what the
  * place's own menu charges for an app line (null when it does not list it):
- * the pin then carries the lower of the two.
+ * the pin then carries the lower of the two. `kitchenOf`: only for a list
+ * of gluten-free food, what each business warns.
  */
 export function pinsFromHits(
   hits: ProductHit[],
@@ -175,9 +181,20 @@ export function pinsFromHits(
     noPhone,
     placeHref,
     ownPrice,
-  }: { direct: (vendor: Vendor) => boolean; noPhone?: (vendor: Vendor) => boolean; placeHref: (place: Place) => string; ownPrice?: (hit: ProductHit) => number | null },
+    kitchenOf,
+  }: {
+    direct: (vendor: Vendor) => boolean;
+    noPhone?: (vendor: Vendor) => boolean;
+    placeHref: (place: Place) => string;
+    ownPrice?: (hit: ProductHit) => number | null;
+    kitchenOf?: KitchenOf;
+  },
 ): MapPin[] {
   const pins = new Map<string, MapPin>();
+  const dietsOf = (hit: ProductHit | PlaceProductHit) => {
+    const kitchen = kitchenOf?.(hit);
+    return { ...lineDiets(hit.product), ...(kitchen ? { kitchen } : {}) };
+  };
   const keep = (next: MapPin) => {
     const current = pins.get(next.id);
     if (!current) return pins.set(next.id, next);
@@ -208,10 +225,11 @@ export function pinsFromHits(
       delivery: handover?.delivery ?? null,
       pickup: handover?.pickup ?? null,
       discount: product.discountPct && product.discountPct > 0 ? product.discountPct : null,
-      ...lineDiets(product),
+      ...dietsOf(hit),
     });
   }
-  for (const { product, place } of placeHits) {
+  for (const hit of placeHits) {
+    const { product, place } = hit;
     if (!place || product.currency !== 'UYU' || !(product.price > 0)) continue;
     keep({
       id: `carta:${place.id}`,
@@ -231,7 +249,7 @@ export function pinsFromHits(
       delivery: null,
       pickup: null,
       discount: null,
-      ...lineDiets(product),
+      ...dietsOf(hit),
     });
   }
   return [...pins.values()];
@@ -325,6 +343,7 @@ export function activeFilters(state: MapState): string[] {
   if (state.directo) names.push('directo');
   if (state.abierto) names.push('abierto');
   if (state.dieta.length) names.push('dieta');
+  if (state.apto) names.push('apto');
   return names;
 }
 

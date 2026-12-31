@@ -23,6 +23,7 @@ import {
   stepIndex,
   withMenus,
   type OfferRow,
+  type OfferFilters,
 } from '@/lib/offer-table';
 import type { DietSlug } from '@/lib/taxonomy/schema';
 
@@ -275,28 +276,37 @@ describe('a list by diet', () => {
     expect(filterOffers(withMenus(fries, menus), EMPTY_OFFER_FILTERS, 'precio').some((item) => item.menuDiets)).toBe(false);
   });
 
-  it('leaves out of gluten free the kitchens that warn people with coeliac disease, and the ones nobody could check', () => {
+  it('lists as gluten free the lines with a warning too, after the others, and as "apto celíacos" only what is fit for them', () => {
     const lines = [
       row('avisa', 90, { diets: ['sin-tacc'], coeliac: 'no-apto', kitchen: 'warns' }),
       row('otro plato avisa', 95, { diets: ['vegano', 'sin-tacc'], coeliac: 'apto', kitchen: 'warns' }),
       row('duda que avisa', 40, { ask: ['sin-tacc'], kitchen: 'warns' }),
-      row('sin leer', 45, { diets: ['sin-tacc'], kitchen: 'unread' }),
+      row('sin leer', 45, { diets: ['sin-tacc'], coeliac: 'apto', kitchen: 'unread' }),
+      row('no dice', 60, { diets: ['sin-tacc'] }),
       row('apto', 400, { diets: ['sin-tacc'], coeliac: 'apto' }),
       row('carta', 200, { ask: ['sin-tacc'] }),
       row('duda', 50, { ask: ['sin-tacc'] }),
     ];
-    expect(filterOffers(withMenus(lines, menus), { ...wanted, dieta: ['sin-tacc'] }, 'dieta').map((item) => item.vendorId)).toEqual(['apto', 'carta', 'duda']);
-    expect(filterOffers(lines, { ...wanted, dieta: ['vegano'] }, 'dieta').map((item) => item.vendorId)).toEqual(['otro plato avisa']);
-    expect(filterOffers(lines, EMPTY_OFFER_FILTERS, 'precio')).toHaveLength(lines.length);
-    expect(offerDiets(lines.filter((line) => line.kitchen === 'warns'))).toEqual(['vegano']);
+    const names = (filters: Partial<OfferFilters>) => filterOffers(withMenus(lines, menus), { ...EMPTY_OFFER_FILTERS, ...filters }, 'dieta').map((item) => item.vendorId);
+    expect(names({ dieta: ['sin-tacc'] })).toEqual(['sin leer', 'no dice', 'apto', 'avisa', 'otro plato avisa', 'carta', 'duda', 'duda que avisa']);
+    expect(names({ dieta: ['sin-tacc'], apto: true })).toEqual(['apto']);
+    expect(names({ dieta: ['vegano', 'sin-tacc'], apto: true })).toEqual([]);
   });
 
-  it('keeps the choice of gluten free when nobody could check the kitchens, and tells that from having none', () => {
-    const lines = [row('sin leer', 45, { diets: ['sin-tacc'], kitchen: 'unread' }), row('otro', 60)];
-    expect(offerDiets(lines)).toEqual(['sin-tacc']);
-    expect(isUnchecked(lines, ['sin-tacc'])).toBe(true);
-    expect(isUnchecked(lines, ['vegano'])).toBe(false);
-    expect(isUnchecked([row('avisa', 90, { diets: ['sin-tacc'], kitchen: 'warns' })], ['sin-tacc'])).toBe(false);
+  it('"apto celíacos" travels in the URL, only beside gluten free', () => {
+    const filters = parseOfferFilters(new URLSearchParams('dieta=sin-tacc&apto=1'));
+    expect(filters.apto).toBe(true);
+    expect(offerQuery(filters)).toBe('dieta=sin-tacc&apto=1');
+    expect(activeOfferCount(filters)).toBe(2);
+    expect(parseOfferFilters(new URLSearchParams('dieta=vegano&apto=1')).apto).toBe(false);
+  });
+
+  it('tells "nobody could check the kitchens" from having none that is fit', () => {
+    const lines = [row('sin leer', 45, { diets: ['sin-tacc'], coeliac: 'apto', kitchen: 'unread' }), row('otro', 60)];
+    expect(isUnchecked(lines, { apto: true })).toBe(true);
+    expect(isUnchecked(lines, { apto: false })).toBe(false);
+    expect(isUnchecked([row('avisa', 90, { diets: ['sin-tacc'], coeliac: 'apto', kitchen: 'warns' })], { apto: true })).toBe(false);
+    expect(isUnchecked([row('no dice', 90, { diets: ['sin-tacc'], kitchen: 'unread' })], { apto: true })).toBe(false);
   });
 
   it('offers that order only with a diet chosen', () => {

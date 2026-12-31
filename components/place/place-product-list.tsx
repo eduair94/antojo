@@ -2,15 +2,17 @@ import { MapPin } from 'lucide-react';
 import Link from 'next/link';
 import { GalleryRoot, GalleryThumb, type GalleryPhoto } from '@/components/gallery/photo-gallery';
 import type { Place, PlaceProduct, PlaceProductHit } from '@/lib/catalog';
+import type { KitchenOf } from '@/lib/diet-lines';
 import { amount, cityName, distance, thumbnail } from '@/lib/format';
 import { placePath } from '@/lib/places';
 import { DietTags } from '@/components/dish/diet-tags';
-import { lineDiets } from '@/lib/taxonomy/diets';
+import { lineDiets, type LineDiets } from '@/lib/taxonomy/diets';
 
 interface Row {
   product: PlaceProduct;
   place: Place;
   branches: number;
+  diets: LineDiets;
 }
 
 function where(place: Place, branches: number): string | null {
@@ -31,10 +33,9 @@ function PlaceLine({ row }: { row: Row }) {
 }
 
 function Diets({ row }: { row: Row }) {
-  const line = lineDiets(row.product);
-  return line.diets ? (
+  return row.diets.diets ? (
     <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs">
-      <DietTags line={line} />
+      <DietTags line={row.diets} />
     </p>
   ) : null;
 }
@@ -114,9 +115,13 @@ function ProductRow({ row }: { row: Row }) {
  * linking to the place's page. Prices are what the place charges to eat
  * there, so they sit apart from the delivery offers. When any dish has its
  * own photo the answer is a card grid and the photos open one gallery.
+ * `kitchenOf`: on a gluten-free list, what each business warns.
  */
-export function PlaceProductList({ hits, caption }: { hits: PlaceProductHit[]; caption: string }) {
-  const rows = hits.flatMap(({ product, place, branches }) => (place ? [{ product, place, branches }] : []));
+export function PlaceProductList({ hits, caption, kitchenOf }: { hits: PlaceProductHit[]; caption: string; kitchenOf?: KitchenOf }) {
+  const rows = hits.flatMap((hit): Row[] => {
+    const { product, place, branches } = hit;
+    return place ? [{ product, place, branches, diets: { ...lineDiets(product), kitchen: kitchenOf?.(hit) } }] : [];
+  });
   if (rows.length === 0) return null;
 
   const photos: GalleryPhoto[] = [];

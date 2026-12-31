@@ -230,7 +230,7 @@ async function readSearch({ state }: Extract<Subject, { kind: 'busqueda' }>): Pr
   if (state.zona && !(await zoneOf(state.zona))) return null;
   const { location } = await catalogAsPage(() => placeFromParams({ zona: state.zona, radio: state.radio }));
   const spellings = state.q ? menuSpellings(state.q) : [];
-  const isShown = valueOf(await menusFor(state.dieta));
+  const { isShown } = valueOf(await menusFor(state));
   const { hits, whole } = await searchHits(state, spellings, location, isShown);
   const app = onlyPriced(hits, { drinks: true })
     .filter((hit) => matchesPostFilters(hit, state))
@@ -286,8 +286,9 @@ export const catalogReader: FollowReader = {
     }
     const sellers = await look(() => (subject.kind === 'plato' ? readDish(subject) : readSearch(subject)));
     if (!sellers) return null;
-    // By diet, descriptions are read too since 2026-12-30: what only they say is no news, so those searches start over.
-    const reads = subject.kind === 'busqueda' && subject.state.dieta.length > 0 ? `${subject.id}#full` : subject.id;
+    // What a list holds since its rule changed is no news, so those searches start over: descriptions by diet (2026-12-30), and lines with a warning among the gluten-free ones (2026-12-31).
+    const dieta = subject.kind === 'busqueda' ? subject.state.dieta : [];
+    const reads = dieta.length > 0 ? `${subject.id}#${dieta.includes('sin-tacc') ? 'trazas' : 'full'}` : subject.id;
     const outcome = compareSellers(memoryOf(memory as SellersMemory | null, id, reads), sellers, today);
     return inMs(reads === id ? outcome : { ...outcome, memory: { ...outcome.memory, of: reads } });
   },

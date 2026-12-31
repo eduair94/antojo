@@ -50,7 +50,9 @@ const DIET_WORDS: Record<DietSlug, RegExp> = {
 };
 
 /** "sin gluten" at the end of a search, or all of it. */
-const GLUTEN_FREE = /(?:^| )(?:(?:sin|libres? de) (?:gluten|tacc)|(?:apt[ao]s? )?(?:para )?celiac[ao]s?|gluten free)$/;
+const GLUTEN_FREE = /(?:^| )(?:(?:sin|libres? de) (?:gluten|tacc)|gluten free)$/;
+/** "apto celíacos", "para celíacos": whoever names them asks for what is fit for them, not for anything without gluten. */
+const FOR_COELIACS = /(?:^| )(?:y )?(?:apt[ao]s? )?(?:para )?celiac[ao]s?$/;
 
 /** What a search for a diet may say before it: "restaurantes vegetarianos", "opciones sin gluten". */
 const SOMEWHERE_TO_EAT =
@@ -62,12 +64,13 @@ function match<T extends string>(words: string, table: Record<T, RegExp>): T | u
   return (Object.keys(table) as T[]).find((slug) => table[slug].test(words));
 }
 
-/** The cuisine or diet a search names, with the words left to look for in `q`; null when it names anything else ("pizza italiana", "comida casera"). */
-export function searchMeaning(q: string): (({ cocina: CuisineSlug } | { dieta: DietSlug }) & { q?: string }) | null {
+/** The cuisine or diet a search names (`apto`: fit for people with coeliac disease), with the words left to look for in `q`; null when it names anything else ("pizza italiana", "comida casera"). */
+export function searchMeaning(q: string): (({ cocina: CuisineSlug } | { dieta: DietSlug; apto?: true }) & { q?: string }) | null {
   const words = normalize(q);
-  if (GLUTEN_FREE.test(words)) {
-    const dish = words.replace(GLUTEN_FREE, '').replace(SOMEWHERE_TO_EAT, '').trim();
-    return { dieta: 'sin-tacc', ...(dish ? { q: dish } : {}) };
+  const apto = FOR_COELIACS.test(words);
+  if (apto || GLUTEN_FREE.test(words)) {
+    const dish = words.replace(FOR_COELIACS, '').replace(GLUTEN_FREE, '').replace(SOMEWHERE_TO_EAT, '').trim();
+    return { dieta: 'sin-tacc', ...(apto ? { apto } : {}), ...(dish ? { q: dish } : {}) };
   }
   const dieta = match(words.replace(SOMEWHERE_TO_EAT, ''), DIET_WORDS);
   if (dieta) return { dieta };

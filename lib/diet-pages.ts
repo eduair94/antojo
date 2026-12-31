@@ -78,8 +78,14 @@ export const dietPairs = (diet: DietSlug): DietSlug[][] =>
       ]
     : [[diet, 'sin-tacc']];
 
-/** What no gluten-free list shows (lib/coeliac-menus.ts), said beside it. Without its full stop. */
-export const COELIAC_RULE = 'No figuran los lugares cuya carta avisa de trazas o de que su comida sin gluten no es apta para celíacos';
+/** The choice inside "Sin gluten" for people with coeliac disease (isApto in lib/diet-fit.ts). */
+export const APTO_LABEL = 'Apto celíacos';
+
+/** What a gluten-free list holds, said beside it: with traces and their warning, or only what is fit for people with coeliac disease. */
+export const coeliacRule = (apto: boolean): string =>
+  apto
+    ? 'Solo lo que la carta llama apto para celíacos, sin los lugares cuya carta avisa de trazas.'
+    : `También figuran platos que pueden tener trazas, con su aviso. Si tenés celiaquía, elegí «${APTO_LABEL}».`;
 
 /** `?dieta=vegetariano,sin-tacc`, as every list with this filter reads it; nothing without a diet. */
 export const dietParam = (diets: readonly DietSlug[] | undefined): string => (diets?.length ? `?dieta=${diets.join(',')}` : '');
@@ -95,22 +101,23 @@ export const dietPath = (diet: DietSlug, city?: string): string => `${DIET_PAGES
 /** Some diets without the one another implies: a vegan menu is vegetarian. */
 const said = (diets: readonly DietSlug[]): DietSlug[] => diets.filter((diet) => diet !== 'vegetariano' || !diets.includes('vegano'));
 
-/** "veganas y sin gluten". */
-export const dietWords = (diets: readonly DietSlug[]): string => LIST.format(diets.map((diet) => DIET_PAGES[diet].word));
+/** "veganas y sin gluten"; "veganas y aptas para celíacos". */
+export const dietWords = (diets: readonly DietSlug[], apto = false): string =>
+  LIST.format(diets.map((diet) => (apto && diet === 'sin-tacc' ? 'aptas para celíacos' : DIET_PAGES[diet].word)));
 
 /** "opciones veganas y sin gluten", of a place's menu. */
-export const dietOptions = (diets: readonly DietSlug[]): string => `opciones ${dietWords(said(diets))}`;
+export const dietOptions = (diets: readonly DietSlug[], apto = false): string => `opciones ${dietWords(said(diets), apto)}`;
 
 /**
  * The page of the places whose menus state every one of some diets
  * ("/sin-gluten?tambien=vegetariano"), the nearest first when there is an
  * address. The parameters are those of `parseDietFilters` (lib/diet-places.ts).
  */
-export function dietPlacesHref(diets: readonly DietSlug[], near = false): string | null {
+export function dietPlacesHref(diets: readonly DietSlug[], { near = false, apto = false } = {}): string | null {
   const lead = rarestDiet(diets);
   if (!lead) return null;
   const others = said(diets).filter((diet) => diet !== lead);
-  const query = [others.length > 0 && `tambien=${others.join(',')}`, near && 'orden=cerca'].filter(Boolean).join('&');
+  const query = [others.length > 0 && `tambien=${others.join(',')}`, apto && lead === 'sin-tacc' && 'apto=1', near && 'orden=cerca'].filter(Boolean).join('&');
   return `${dietPath(lead)}${query && `?${query}`}`;
 }
 

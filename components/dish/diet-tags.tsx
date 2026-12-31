@@ -1,28 +1,36 @@
 import { Leaf, MessageCircleQuestion, TriangleAlert, WheatOff } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { askWords } from '@/lib/diet-pages';
 import { cn } from '@/lib/utils';
-import type { OfferRow } from '@/lib/offer-table';
+import { isApto } from '@/lib/diet-fit';
 import type { LineDiets } from '@/lib/taxonomy/diets';
 import { DIETS, type DietSlug } from '@/lib/taxonomy/schema';
 
 /** What the menu warns, in its own terms. */
 export const COELIAC_WARNINGS = { 'no-apto': 'No apto celíacos', trazas: 'Puede tener trazas' } as const;
 
-/** What is known of the kitchen behind a gluten-free line that itself warns of nothing. */
+/** What is known of the kitchen behind a line that itself warns of nothing. */
 const KITCHEN = { warns: 'Su carta avisa de gluten o trazas', unread: 'Preguntar si es apto celíacos' } as const;
+
+const Warning = ({ children }: { children: ReactNode }) => (
+  <span className="flex items-start gap-1.5 text-sm font-semibold text-ember">
+    <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+    <span>{children}</span>
+  </span>
+);
 
 /** Beside a count of gluten-free options: how many of them the menu itself says are not for people with coeliac disease. */
 export function CoeliacWarning({ warned, options }: { warned: number; options: number }) {
   const all = warned === options;
   return (
-    <span className="flex items-start gap-1.5 text-sm font-semibold text-ember">
-      <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-      <span>
-        Su carta avisa que {all ? 'no' : `${warned} no`} {warned === 1 ? 'es apta' : 'son aptas'} para celíacos o puede haber trazas
-      </span>
-    </span>
+    <Warning>
+      Su carta avisa que {all ? 'no' : `${warned} no`} {warned === 1 ? 'es apta' : 'son aptas'} para celíacos o puede haber trazas
+    </Warning>
   );
 }
+
+/** On the card of a place with gluten-free options and a menu that warns, on any of its lines. */
+export const KitchenWarning = () => <Warning>{KITCHEN.warns}</Warning>;
 
 export function DietIcon({ diet, className }: { diet: DietSlug; className?: string }) {
   const Icon = diet === 'sin-tacc' ? WheatOff : Leaf;
@@ -52,13 +60,15 @@ export function AskChip({ diets, className }: { diets: readonly DietSlug[]; clas
  * The diets a menu line states, and beside "Sin gluten" what the same line
  * tells people with coeliac disease: some gluten-free lines say they are not
  * for them, and some come from a kitchen whose menu warns elsewhere
- * (`kitchen`). Spans only: cards put them inside a button. A vegan line does
+ * (`kitchen`), which is said of a line in doubt too. Spans only: cards put them inside a button. A vegan line does
  * not repeat that it is vegetarian. The ones it may be of go last (`ask`; lists
  * leave there only those the visitor filtered by, withDoubts in lib/diet-fit.ts).
  */
-export function DietTags({ line }: { line: LineDiets & Pick<OfferRow, 'kitchen'> }) {
+export function DietTags({ line }: { line: LineDiets }) {
   const diets = (line.diets ?? []).filter((diet) => diet !== 'vegetariano' || !line.diets?.includes('vegano'));
-  const warning = line.coeliac && line.coeliac !== 'apto' ? COELIAC_WARNINGS[line.coeliac] : line.kitchen && diets.includes('sin-tacc') ? KITCHEN[line.kitchen] : null;
+  const isGlutenFree = diets.includes('sin-tacc');
+  const kitchen = line.kitchen && (isGlutenFree || (line.kitchen === 'warns' && line.ask?.includes('sin-tacc'))) ? KITCHEN[line.kitchen] : null;
+  const warning = line.coeliac && line.coeliac !== 'apto' ? COELIAC_WARNINGS[line.coeliac] : kitchen;
   return (
     <>
       {diets.map((diet) => (
@@ -72,7 +82,7 @@ export function DietTags({ line }: { line: LineDiets & Pick<OfferRow, 'kitchen'>
           <TriangleAlert className="size-3.5 shrink-0" aria-hidden="true" />
           {warning}
         </span>
-      ) : line.coeliac === 'apto' ? (
+      ) : isApto(line) ? (
         <span className="inline-flex shrink-0 items-center gap-1 text-foreground">Dice apto celíacos</span>
       ) : null}
       {line.ask?.length ? <AskChip diets={line.ask} /> : null}

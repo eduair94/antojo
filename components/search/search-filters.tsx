@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
+import { APTO_LABEL, coeliacRule } from '@/lib/diet-pages';
 import { RADII, RARITIES, UNITS, advancedCount, searchHref, type SearchState } from '@/lib/search';
 import {
   CATEGORIES,
@@ -102,6 +103,7 @@ export function SearchFilters({ state, hasPoint, zoneValue, zoneGroups, idPrefix
           options={CUISINE_SLUGS.map((slug) => ({ value: slug, label: CUISINES[slug] }))}
         />
         <CheckPills name="dieta" legend="Dieta" hint={DIET_ASK_HINT} value={state.dieta} options={DIET_SLUGS.map((slug) => ({ value: slug, label: DIETS[slug] }))} />
+        {state.dieta.includes('sin-tacc') ? <Toggle id={id('apto')} name="apto" label={APTO_LABEL} hint={coeliacRule(true)} checked={state.apto} /> : null}
       </Group>
 
       <Group title="Bebidas">

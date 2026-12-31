@@ -8,6 +8,7 @@ import { lineId } from '@/lib/favorites';
 import { distance, perUnit, price, seen, thumbnail } from '@/lib/format';
 import { lowestPrice, saving } from '@/lib/own-price';
 import { withDoubts } from '@/lib/diet-fit';
+import type { KitchenOf } from '@/lib/diet-lines';
 import { dietsOfLine } from '@/lib/taxonomy';
 import type { DietSlug } from '@/lib/taxonomy/schema';
 import { NO_PHONE_LABEL } from '@/lib/phone-search';
@@ -21,6 +22,8 @@ interface Props {
   hits: ProductHit[];
   /** The diets the list was asked for: its rows say which ones their menu does not state. */
   asked?: readonly DietSlug[];
+  /** On a gluten-free list, what each business warns people with coeliac disease. */
+  kitchenOf?: KitchenOf;
   /** Own-menu prices of the rows that have one: those rows show both prices and what ordering from the place saves. */
   own?: OwnPriceByRow;
   /** Accessible name of the list ("Dónde comer ramen en Montevideo…"). */
@@ -52,7 +55,7 @@ function where(hit: ProductHit): string | null {
  * Each class says which view it belongs to, so the two never fight over a
  * property.
  */
-export function OfferList({ hits, asked = [], own, caption, startRank = 1, highlightFirst = true, context, ranked = true }: Props) {
+export function OfferList({ hits, asked = [], kitchenOf, own, caption, startRank = 1, highlightFirst = true, context, ranked = true }: Props) {
   if (hits.length === 0) return null;
   const photos: GalleryPhoto[] = [];
   const photoIndex = new Map<string, number>();
@@ -90,7 +93,7 @@ export function OfferList({ hits, asked = [], own, caption, startRank = 1, highl
           const saved = saving(twoPrices);
           const unit = perUnit(saved ? { units: hit.product.units, price: twoPrices.ownPrice } : hit.product);
           const image = hit.product.image;
-          const diets = withDoubts(dietsOfLine(hit.product), asked);
+          const diets = withDoubts({ ...dietsOfLine(hit.product), kitchen: kitchenOf?.(hit) }, asked);
           return (
             <li
               key={key}

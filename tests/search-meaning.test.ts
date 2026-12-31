@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activeFilters, parseSearch, searchesByKind, searchHref } from '@/lib/search';
+import { activeFilters, parseSearch, searchBoxFields, searchesByKind, searchHref, tapDiet } from '@/lib/search';
 import { searchMeaning } from '@/lib/search-meaning';
 import { allDishPages, allDrinkPages } from '@/lib/dish';
 import { findDishes } from '@/lib/taxonomy';
@@ -35,7 +35,7 @@ describe('searchMeaning', () => {
     expect(searchMeaning('comida vegana')).toEqual({ dieta: 'vegano' });
     expect(searchMeaning('platos vegetarianos')).toEqual({ dieta: 'vegetariano' });
     expect(searchMeaning('comida sin gluten')).toEqual({ dieta: 'sin-tacc' });
-    expect(searchMeaning('comida para celíacos')).toEqual({ dieta: 'sin-tacc' });
+    expect(searchMeaning('comida para celíacos')).toEqual({ dieta: 'sin-tacc', apto: true });
   });
 
   it('reads a diet written alone, and "sin gluten" after the dish', () => {
@@ -46,8 +46,21 @@ describe('searchMeaning', () => {
     expect(searchMeaning('lugares con opciones veganas')).toEqual({ dieta: 'vegano' });
     expect(searchMeaning('opciones sin gluten')).toEqual({ dieta: 'sin-tacc' });
     expect(searchMeaning('pizza sin gluten')).toEqual({ dieta: 'sin-tacc', q: 'pizza' });
-    expect(searchMeaning('torta para celíacos')).toEqual({ dieta: 'sin-tacc', q: 'torta' });
-    expect(parseSearch({ q: 'pizza sin tacc' })).toMatchObject({ q: 'pizza', said: 'pizza sin tacc', dieta: ['sin-tacc'] });
+    expect(searchMeaning('torta para celíacos')).toEqual({ dieta: 'sin-tacc', apto: true, q: 'torta' });
+    expect(searchMeaning('pizza sin gluten apta para celíacos')).toEqual({ dieta: 'sin-tacc', apto: true, q: 'pizza' });
+    expect(searchMeaning('sin gluten y apto celíacos')).toEqual({ dieta: 'sin-tacc', apto: true });
+    expect(parseSearch({ q: 'pizza sin tacc' })).toMatchObject({ q: 'pizza', said: 'pizza sin tacc', dieta: ['sin-tacc'], apto: false });
+  });
+
+  it('"apto celíacos" stays with gluten free, and other words typed take its place', () => {
+    const typed = parseSearch({ q: 'torta para celíacos' });
+    expect(typed).toMatchObject({ q: 'torta', dieta: ['sin-tacc'], apto: true });
+    expect(searchBoxFields(typed)).toEqual({});
+    expect(searchHref(typed)).toBe('/buscar?q=torta&dieta=sin-tacc&apto=1');
+    expect(parseSearch({ dieta: 'sin-tacc', apto: '1' }).apto).toBe(true);
+    expect(parseSearch({ dieta: 'vegano', apto: '1' }).apto).toBe(false);
+    expect(tapDiet({ dieta: ['vegano', 'sin-tacc'], apto: true }, 'sin-tacc')).toEqual({ dieta: ['vegano'], apto: false });
+    expect(tapDiet({ dieta: ['sin-tacc'], apto: true }, 'vegano')).toEqual({ dieta: ['sin-tacc', 'vegano'], apto: true });
   });
 
   it('leaves everything else as words', () => {

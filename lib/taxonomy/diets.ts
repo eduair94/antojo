@@ -243,6 +243,11 @@ export interface LineDiets {
   ask?: DietSlug[];
   /** Only beside "sin gluten": what the same line tells people with coeliac disease. */
   coeliac?: CoeliacNote;
+  /**
+   * Only where a list worked it out (lib/diet-lines.ts), for a line that is, or may be, gluten free. 'warns': some menu of its business
+   * warns people with coeliac disease, on this line or any other (lib/coeliac-menus.ts). 'unread': the catalog did not say who warns.
+   */
+  kitchen?: 'warns' | 'unread';
 }
 
 /** Diets the line says it is not of ("no apto para veganos"). */
@@ -270,9 +275,12 @@ const WRITTEN: Record<DietSlug, readonly string[]> = {
   vegetariano: ['vegetariano', 'vegetariana', 'veggie', 'vegano', 'vegana'],
 };
 
-/** The catalog searches that find the lines of some diets ("pizza sin gluten", "pizza sin tacc"), for its `full` match: many menus say the diet only in the description. */
-export function dietSearches(diets: readonly DietSlug[], words?: string): string[] {
+/** No line is fit for people with coeliac disease without naming them. */
+const WRITTEN_APTO: readonly string[] = ['celiaco', 'celiaca'];
+
+/** The catalog searches that find the lines of some diets ("pizza sin gluten", "pizza sin tacc"), for its `full` match: many menus say the diet only in the description. `apto`: only those that may say they are fit for people with coeliac disease. */
+export function dietSearches(diets: readonly DietSlug[], words?: string, apto = false): string[] {
   // The fewest lines: with several diets the rarest is searched and the others are read on its lines.
   const rarest = rarestDiet(diets);
-  return rarest ? WRITTEN[rarest].map((written) => (words ? `${words} ${written}` : written)) : [];
+  return rarest ? (apto ? WRITTEN_APTO : WRITTEN[rarest]).map((written) => (words ? `${words} ${written}` : written)) : [];
 }

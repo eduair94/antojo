@@ -60,7 +60,7 @@ import { AskAddress } from '@/components/address/ask-address';
 import { looksLikeAddress } from '@/lib/typed-address';
 import { firstByDiet, fitsDiets, toAsk } from '@/lib/diet-fit';
 import { menusFor } from '@/lib/diet-lines';
-import { COELIAC_RULE, DIET_PAGES, dietParam, dietPath, dietWords } from '@/lib/diet-pages';
+import { coeliacRule, dietOptions, dietParam, dietPlacesHref, dietWords } from '@/lib/diet-pages';
 import { pageMetadata } from '@/lib/seo';
 
 const PAGE_SIZE = 20;
@@ -108,9 +108,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const inZone = asked.q ? typedZone(asked.q, zones, (words) => findDishes({ q: words }, 400).length) : null;
   const nearPoint = Boolean(asked.lat && asked.lng) && params[NEAR_POINT] === '1';
   const state = inZone ? inTypedZone(asked, inZone, nearPoint) : asked;
-  const [place, zoneGroups, menusShown] = await Promise.all([placeFromParams(inZone && !nearPoint ? { zona: inZone.zona } : params), zoneOptions(), menusFor(state.dieta)]);
-  // With gluten free on, no menu that warns people with coeliac disease; when nobody knows which ones do, none at all.
-  const isShown = menusShown.ok ? menusShown.value : () => false;
+  const [place, zoneGroups, rule] = await Promise.all([placeFromParams(inZone && !nearPoint ? { zona: inZone.zona } : params), zoneOptions(), menusFor(state)]);
+  // "Apto celíacos" when nobody knows which menus warn: none at all.
+  const { isShown, kitchenOf } = rule.ok ? rule.value : { isShown: () => false, kitchenOf: undefined };
   const sort = effectiveSort(state, place.hasPoint);
   const spellings = state.q ? menuSpellings(state.q) : [];
   const { searches, match, isAbout } = lineSearches(state, spellings);
@@ -123,27 +123,29 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const units = state.unidades ? UNITS[state.unidades] : undefined;
 
   const dishRoom = state.q ? 8 : byDiet ? DIET_DISHES : DISHES;
-  const dishes = toDishes(
-    firstByDiet(
-      findDishes(
-        {
-          q: state.q,
-          // Only kinds of drink ask for drinks, only types of food for dishes; both or neither, either.
-          kind: state.bebida.length && !state.cat.length ? 'bebidas' : state.cat.length && !state.bebida.length ? 'platos' : undefined,
-          drinkTypes: state.bebida,
-          categories: state.cat,
-          cuisines: state.cocina,
-          minRarity: state.rareza ? (Number(state.rareza) as Rarity) : undefined,
-          diets: state.dieta,
-          minVendors: 1,
-        },
-        // By diet, the ones of a single place come first and have no page: a cut here left fewer to show.
-        byDiet ? Infinity : 400,
-      ).filter(hasPage),
-      state.dieta,
-      dishRoom,
-    ),
-  );
+  // Whether a dish has a line fit for people with coeliac disease is not in the index: only the lines answer.
+  const listed = state.apto
+    ? []
+    : firstByDiet(
+        findDishes(
+          {
+            q: state.q,
+            // Only kinds of drink ask for drinks, only types of food for dishes; both or neither, either.
+            kind: state.bebida.length && !state.cat.length ? 'bebidas' : state.cat.length && !state.bebida.length ? 'platos' : undefined,
+            drinkTypes: state.bebida,
+            categories: state.cat,
+            cuisines: state.cocina,
+            minRarity: state.rareza ? (Number(state.rareza) as Rarity) : undefined,
+            diets: state.dieta,
+            minVendors: 1,
+          },
+          // By diet, the ones of a single place come first and have no page: a cut here left fewer to show.
+          byDiet ? Infinity : 400,
+        ).filter(hasPage),
+        state.dieta,
+        dishRoom,
+      );
+  const dishes = toDishes(listed);
 
   // Dine-in menus read from the places' own sites. The price range and what the
   // dish is (type, cuisine, rarity, diet) apply; the other filters describe
@@ -187,13 +189,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const doubtsRead = doubtful.length > 0 ? kindLines(kindSample(doubtful, [...state.cat, ...state.bebida], KIND_DISHES), lineFilters, 2) : null;
   // A type of food or drink with no words: the lines of its most sold dishes (from each chosen type).
   // Otherwise the same search with or without words; without, it lists every menu line, newest first by default.
-  const result = !menusShown.ok
-    ? menusShown
+  const result = !rule.ok
+    ? rule
     : byDiet
       ? await searchSpellings({ ...lineFilters, q: firstSearch, match, perVendor: 2, page, limit: PAGE_SIZE }, otherSearches, {
           keep: (hit) => matchesPostFilters(hit, state) && isAbout(hit.product) && isShown(hit) && onlyPriced([hit], { drinks }).length > 0,
           readPerVendor: linesReadPerPlace(state),
-          pages: state.q || narrowed ? undefined : 1,
+          pages: state.q || narrowed || state.apto ? undefined : 1,
         })
       : byKind
         ? await kindLines(kindSample(dishes, [...state.cat, ...state.bebida], KIND_DISHES), lineFilters, 2)
@@ -249,7 +251,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const restaurants = byWholeName.length > 0 ? byWholeName : state.q && named.length === 0 ? placesNamed(state.q, (await nameSearch) ?? [], dishNames, city) : [];
   // Words that found nothing at all (no dish, no menu line): offer the closest dish words ("chivto" → "chivito"), else the closest dishes.
   const found = dishes.length + hits.length + askHits.length + placeHits.length + unpriced.length;
-  const lost = state.q && result.ok && found === 0 && named.length === 0 && restaurants.length === 0 ? state.q : null;
+  const lost = state.q && !state.apto && result.ok && found === 0 && named.length === 0 && restaurants.length === 0 ? state.q : null;
   // A street and a number: no dish is close to it.
   const address = lost && looksLikeAddress(lost) ? lost : null;
   const suggestion = lost && !address ? spellingSuggestion(lost) : null;
@@ -261,7 +263,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   // The quick pills already show (and toggle) these; the chips list the rest.
   const chips = filters.filter(
     (filter) =>
-      !['oferta', 'foto', 'directo', 'entrega', 'rareza', 'dieta'].includes(filter.key) &&
+      !['oferta', 'foto', 'directo', 'entrega', 'rareza', 'dieta', 'apto'].includes(filter.key) &&
       !(filter.key === 'lat' && state.envio) &&
       !(filter.key === 'max' && (QUICK_MAX_PRICES as readonly number[]).includes(state.max ?? -1)),
   );
@@ -285,7 +287,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         title={state.q ? 'En las cartas' : sort === 'newest' ? 'Lo último en las cartas' : 'En las cartas'}
         lede={
           byDiet
-            ? `Hasta dos por local en ${place.label}, de las cartas que lo dicen. No lo deducimos de los ingredientes: ${state.dieta.includes('sin-tacc') ? `si tenés celiaquía, confirmá con el local cómo lo preparan. ${COELIAC_RULE}` : 'ante la duda, preguntá al pedir'}.`
+            ? `Hasta dos por local en ${place.label}, de las cartas que lo dicen. No lo deducimos de los ingredientes: ${state.dieta.includes('sin-tacc') ? `si tenés celiaquía, confirmá con el local cómo lo preparan. ${coeliacRule(state.apto)}` : 'ante la duda, preguntá al pedir.'}`
             : byKind
               ? `Hasta dos por local en ${place.label}, de los platos que más locales venden entre los que cumplen estos filtros.`
               : postFilter
@@ -332,6 +334,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           highlightFirst={Boolean(state.q) && sort === 'price_asc' && !state.max && !state.min}
           caption={state.q ? `Resultados para ${state.q} en ${place.label}` : `Productos de las cartas en ${place.label}`}
           own={ownPrices}
+          kitchenOf={kitchenOf}
           context="search"
           ranked={sort !== 'newest'}
         />
@@ -350,13 +353,26 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           lede={`Su carta no dice si son ${dietWords(state.dieta)}; por la receta podrían serlo. ${state.dieta.includes('sin-tacc') ? 'Si tenés celiaquía, preguntá por los ingredientes y por la cocina antes de pedir.' : 'Preguntá al local antes de pedir.'}`}
           action={<ViewToggle context="search" />}
         />
-        <OfferList hits={askHits} asked={state.dieta} caption={`Platos para preguntar en ${place.label}`} highlightFirst={false} context="search" ranked={false} />
+        <OfferList
+          hits={askHits}
+          asked={state.dieta}
+          kitchenOf={kitchenOf}
+          caption={`Platos para preguntar en ${place.label}`}
+          highlightFirst={false}
+          context="search"
+          ranked={false}
+        />
       </section>
     ) : null;
   // What the visitor typed, also when it was read as a filter; a cuisine chosen in the filters names the page too.
   const typed = state.said ?? state.q;
   const heading =
-    typed ?? (state.cocina.length === 1 ? `Cocina ${CUISINES[state.cocina[0]].toLowerCase()}` : state.dieta.length > 0 ? `Opciones ${dietWords(state.dieta)}` : 'Explorar platos');
+    typed ??
+    (state.cocina.length === 1
+      ? `Cocina ${CUISINES[state.cocina[0]].toLowerCase()}`
+      : state.dieta.length > 0
+        ? `Opciones ${dietWords(state.dieta, state.apto)}`
+        : 'Explorar platos');
   const title = `${heading[0].toUpperCase()}${heading.slice(1)}`;
 
   return (
@@ -374,7 +390,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           <SearchBox size="lg" defaultValue={typed} autoFocus={!typed} deliverToAddress={false} hidden={searchBoxFields(state)} />
           {state.q || byDiet ? (
             <p>
-              <Link href={mapHref({ q: state.q, dieta: state.dieta })} className="inline-flex h-10 items-center gap-1.5 text-sm font-medium underline underline-offset-2">
+              <Link
+                href={mapHref({ q: state.q, dieta: state.dieta, apto: state.apto })}
+                className="inline-flex h-10 items-center gap-1.5 text-sm font-medium underline underline-offset-2"
+              >
                 <MapPinned className="size-4" aria-hidden="true" />
                 Ver {state.q ?? 'los lugares'} en el mapa
               </Link>
@@ -403,8 +422,11 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             )}
             <AppliedFilters filters={chips} />
           </div>
-          {byDiet && !state.q ? (
-            <ChipList label="Lugares por dieta" items={state.dieta.map((diet) => ({ href: dietPath(diet), label: `Lugares con ${DIET_PAGES[diet].options}` }))} />
+          {byDiet && (!state.q || state.apto) ? (
+            <ChipList
+              label="Lugares por dieta"
+              items={state.dieta.map((diet) => ({ href: dietPlacesHref([diet], { apto: state.apto })!, label: `Lugares con ${dietOptions([diet], state.apto)}` }))}
+            />
           ) : null}
           {state.q && stats && stats.products > 0 && !postFilter ? (
             <p className="tabular text-muted-foreground" role="status">
@@ -521,7 +543,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               title="En la carta de otros locales"
               lede="Restaurantes que no están en PedidosYa, con la carta de su propio sitio. Son precios para comer ahí; no sabemos si hacen envíos."
             />
-            <PlaceProductList hits={placeHits} caption={`${heading} en cartas de restaurantes`} />
+            <PlaceProductList hits={placeHits} kitchenOf={kitchenOf} caption={`${heading} en cartas de restaurantes`} />
           </section>
         ) : null}
 
@@ -535,7 +557,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           </div>
         ) : null}
 
-        {state.q ? null : hasDishFilters(state) ? (
+        {state.q || state.apto ? null : hasDishFilters(state) ? (
           <section aria-labelledby="platos" className="mb-10">
             <SectionHeading
               id="platos"

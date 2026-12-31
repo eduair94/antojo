@@ -72,6 +72,14 @@ describe('GET /api/dietas', () => {
     expect(cache).toContain('s-maxage');
   });
 
+  it('with "apto" answers only places fit for people with coeliac disease', async () => {
+    const places = [place('app:1', -34.6), { ...place('app:3', -34.7), apt: 1 }];
+    dietPlaceLists.mockResolvedValue({ ok: true, value: { vegano: [], vegetariano: [], 'sin-tacc': places } });
+    const { body } = await ask(dietas, { dieta: 'sin-tacc', apto: '1' });
+    expect([body.apto, body.places.map(({ id }: DietPlace) => id)]).toEqual([true, ['app:3']]);
+    expect((await ask(dietas, { dieta: 'sin-tacc' })).body.places).toHaveLength(2);
+  });
+
   it('works without a point, and says no to a diet nobody knows', async () => {
     expect((await ask(dietas, { dieta: 'sin-tacc' })).body.places[0].distance).toBeNull();
     expect((await ask(dietas, { dieta: 'keto' })).status).toBe(400);

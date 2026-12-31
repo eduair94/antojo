@@ -20,31 +20,44 @@ describe('menusFor', () => {
 
   it('asks nothing for the other diets', async () => {
     const { menusFor } = await import('@/lib/diet-lines');
-    const shown = await menusFor(['vegano', 'vegetariano']);
-    expect(shown.ok && shown.value(line('1', 'Tito', 'No apto celíacos'))).toBe(true);
+    const rule = await menusFor({ dieta: ['vegano', 'vegetariano'], apto: false });
+    expect(rule.ok && rule.value.isShown(line('1', 'Tito', 'No apto celíacos'))).toBe(true);
     expect(searchProducts).not.toHaveBeenCalled();
   });
 
-  it('leaves out the menus that warn when gluten free is one of them, in one read for everybody', async () => {
+  const LINES = [
+    line('1', 'Tito', 'Apto celíacos'),
+    line('2', 'Lola', 'Apto celíacos'),
+    line('2', 'Lola'),
+    line('3', 'Ana', 'Puede contener trazas de gluten'),
+    line('4', 'Eva', 'No apto celíacos'),
+  ];
+
+  it('gluten free shows every line, each with what its business warns; "apto celíacos" only what is fit for them, in one read for everybody', async () => {
     searchProducts.mockResolvedValue({ items: [line('1', 'Tito', 'No apto celíacos')], total: 1 });
     const { menusFor } = await import('@/lib/diet-lines');
-    const [shown] = await Promise.all([menusFor(['vegano', 'sin-tacc']), menusFor(['sin-tacc'])]);
+    const [free, fit] = await Promise.all([menusFor({ dieta: ['vegano', 'sin-tacc'], apto: false }), menusFor({ dieta: ['sin-tacc'], apto: true })]);
     const calls = searchProducts.mock.calls.length;
-    expect(shown.ok && [line('1', 'Tito'), line('2', 'Lola'), line('3', 'Ana', 'Puede contener trazas de gluten')].map(shown.value)).toEqual([false, true, false]);
-    await menusFor(['sin-tacc']);
+    expect(free.ok && LINES.map(free.value.isShown)).toEqual([true, true, true, true, true]);
+    expect(free.ok && LINES.map(free.value.kitchenOf)).toEqual(['warns', undefined, undefined, 'warns', 'warns']);
+    expect(fit.ok && LINES.map(fit.value.isShown)).toEqual([false, true, false, false, false]);
+    await menusFor({ dieta: ['sin-tacc'], apto: true });
     expect(searchProducts).toHaveBeenCalledTimes(calls);
     expect(searchProducts.mock.calls.every(([query]) => query.match === 'full')).toBe(true);
   });
 
-  it('is a failure, not a yes, when the catalog does not say who warns', async () => {
+  it('when the catalog does not say who warns, "apto celíacos" is a failure, not a yes, and gluten free says it could not check', async () => {
     searchPlaceProducts.mockRejectedValue(new Error('down'));
     const { menusFor } = await import('@/lib/diet-lines');
-    expect((await menusFor(['sin-tacc'])).ok).toBe(false);
+    expect((await menusFor({ dieta: ['sin-tacc'], apto: true })).ok).toBe(false);
+    const free = await menusFor({ dieta: ['sin-tacc'], apto: false });
+    expect(free.ok && LINES.map(free.value.isShown)).toEqual([true, true, true, true, true]);
+    expect(free.ok && LINES.map(free.value.kitchenOf)).toEqual(['unread', 'unread', 'unread', 'warns', 'warns']);
   });
 
   it('takes an empty answer for no answer', async () => {
     const { menusFor } = await import('@/lib/diet-lines');
-    expect((await menusFor(['sin-tacc'])).ok).toBe(false);
+    expect((await menusFor({ dieta: ['sin-tacc'], apto: true })).ok).toBe(false);
   });
 });
 

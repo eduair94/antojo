@@ -17,6 +17,7 @@ describe('lineSearches', () => {
     expect(match).toBe('full');
     expect(searches).toEqual(expect.arrayContaining(['pizza sin gluten', 'pizza sin tacc']));
     expect(lineSearches({ q: undefined, dieta: ['vegano'] }, []).searches).toContain('vegano');
+    expect(lineSearches({ q: 'pizza', dieta: ['vegano', 'sin-tacc'], apto: true }, []).searches).toEqual(['pizza celiaco', 'pizza celiaca']);
   });
 
   it('with a diet, keeps the lines that are the words and not the ones made with them', () => {

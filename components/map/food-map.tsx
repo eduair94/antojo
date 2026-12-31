@@ -14,7 +14,7 @@ import { inUruguay, selectedAddress } from '@/lib/addresses';
 import { HOURS_BATCH, activeFilters, addressMove, filterPins, hasMapSearch, mapHref, sortPins, submitSearch, type MapPin, type MapState } from '@/lib/map';
 import type { MapResult } from '@/lib/map-data';
 import { openStatus, type Interval } from '@/lib/opening';
-import { dietWords } from '@/lib/diet-pages';
+import { coeliacRule, dietWords } from '@/lib/diet-pages';
 import { DIET_SLUGS, DIETS } from '@/lib/taxonomy/schema';
 import { useProgressiveList } from '@/lib/use-progressive-list';
 import { cn } from '@/lib/utils';
@@ -263,7 +263,7 @@ export function FoodMap({
     const next = { ...state, ...change, lugares: state.lugares && !change.dieta?.length };
     track({ name: 'map_filter', params: { filters: activeFilters(next).join(',') || 'ninguno' } });
     // The pins on screen are one line per place, the cheapest: another diet is another search.
-    if (change.dieta || (change.radio !== undefined && change.radio !== state.radio)) {
+    if (change.dieta || change.apto !== undefined || (change.radio !== undefined && change.radio !== state.radio)) {
       search(next);
       return;
     }
@@ -339,7 +339,7 @@ export function FoodMap({
   const dishName = result?.dish?.name ?? state.q;
   const hasSearch = hasMapSearch(state);
   // "pizza sin gluten"; without a dish, "opciones veganas".
-  const dietNoun = state.dieta.length > 0 ? `${dishName ? `${dishName.toLowerCase()}, opciones` : 'opciones'} ${dietWords(state.dieta)}` : null;
+  const dietNoun = state.dieta.length > 0 ? `${dishName ? `${dishName.toLowerCase()}, opciones` : 'opciones'} ${dietWords(state.dieta, state.apto)}` : null;
   const summary = (() => {
     if (!hasSearch) return '¿Qué tenés ganas de comer?';
     if (loading) return 'Buscando…';
@@ -531,7 +531,7 @@ export function FoodMap({
             <ul aria-label="Platos para buscar" className="flex flex-wrap gap-2">
               {DIET_SLUGS.map((diet) => (
                 <li key={diet}>
-                  <button type="button" onClick={() => changeFilters({ dieta: [diet] })} className={SUGGESTION}>
+                  <button type="button" onClick={() => changeFilters({ dieta: [diet], apto: false })} className={SUGGESTION}>
                     <DietIcon diet={diet} className="size-4" />
                     {DIETS[diet]}
                   </button>
@@ -584,6 +584,7 @@ export function FoodMap({
         ) : null}
         <p className="mt-4 text-xs text-muted-foreground">
           {state.dieta.length > 0 ? `${DIET_HINT} ` : null}
+          {state.dieta.includes('sin-tacc') ? `${coeliacRule(state.apto)} ` : null}
           Precios de las cartas online; pueden cambiar. La distancia es en línea recta: el local confirma si llega a tu dirección. Mapa © OpenStreetMap.
         </p>
       </MapSheet>

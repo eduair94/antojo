@@ -11,8 +11,8 @@ import { cityName, distance } from './format';
 import type { OrderChannels } from './order-channels';
 import { lowestPrice } from './own-price';
 import type { OfferLook } from './photo-insight';
-import { manyOf } from './search';
-import { fitsDiets, withDoubts } from './diet-fit';
+import { aptoOf, manyOf } from './search';
+import { fitsDiets, isApto, withDoubts } from './diet-fit';
 import type { LineDiets } from './taxonomy/diets';
 import { DIET_SLUGS, DIETS, type DietSlug } from './taxonomy/schema';
 
@@ -63,11 +63,6 @@ export interface OfferRow extends LineDiets {
   noPhone?: true;
   /** Added in the browser when the visitor chose a diet: of those to ask about (`ask`), the ones the place's menu states on other lines. */
   menuDiets?: DietSlug[];
-  /**
-   * Only on a line that is, or may be, gluten free, and never passed by that filter. 'warns': the menu of its business warns people
-   * with coeliac disease, on this line or any other (lib/coeliac-menus.ts). 'unread': the catalog did not say who warns.
-   */
-  kitchen?: 'warns' | 'unread';
   /** What the photo model saw in `image`; null when it has not looked at it yet (or there is no photo). */
   look: OfferLook | null;
 }
@@ -112,9 +107,11 @@ export interface OfferFilters {
   con: string[];
   /** Diets the line states or may be of: all of them. */
   dieta: DietSlug[];
+  /** With gluten free: only what is fit for people with coeliac disease (isApto in lib/diet-fit.ts). */
+  apto: boolean;
 }
 
-export const EMPTY_OFFER_FILTERS: OfferFilters = { texto: '', variantes: false, foto: false, directo: false, oferta: false, compartir: false, con: [], dieta: [] };
+export const EMPTY_OFFER_FILTERS: OfferFilters = { texto: '', variantes: false, foto: false, directo: false, oferta: false, compartir: false, con: [], dieta: [], apto: false };
 
 const FLAGS = ['variantes', 'foto', 'directo', 'oferta', 'compartir'] as const;
 
@@ -130,6 +127,7 @@ function positive(value: string | null): number | undefined {
 export function parseOfferFilters(params: URLSearchParams): OfferFilters {
   const orden = params.get('orden');
   const entrega = params.get('entrega');
+  const dieta = manyOf(params.getAll('dieta'), DIETS);
   return {
     orden: orden && orden in OFFER_SORTS ? (orden as OfferSort) : undefined,
     texto: (params.get('texto') ?? '').slice(0, 80),
@@ -144,7 +142,8 @@ export function parseOfferFilters(params: URLSearchParams): OfferFilters {
     ...(params.has('cerca') ? { cerca: params.get('cerca') === '1' } : {}),
     compartir: params.get('compartir') === '1',
     con: [...new Set((params.get('con') ?? '').split(',').map(plain).filter(Boolean))].slice(0, 6),
-    dieta: manyOf(params.getAll('dieta'), DIETS),
+    dieta,
+    apto: aptoOf(dieta, params.get('apto')),
   };
 }
 
@@ -161,13 +160,16 @@ export function offerQuery(filters: OfferFilters): string {
   if (filters.cerca != null) params.set('cerca', filters.cerca ? '1' : '0');
   if (filters.con.length > 0) params.set('con', filters.con.join(','));
   if (filters.dieta.length > 0) params.set('dieta', filters.dieta.join(','));
+  if (filters.apto) params.set('apto', '1');
   return params.toString();
 }
 
 /** How many filters narrow the list, for "Quitar filtros" (order, "every line" and the visitor's address do not count). */
 export function activeOfferCount(filters: OfferFilters): number {
   return (
-    [filters.texto.trim(), filters.ciudad, filters.min, filters.max, filters.entrega, filters.foto, filters.directo, filters.oferta, filters.compartir].filter(Boolean).length +
+    [filters.texto.trim(), filters.ciudad, filters.min, filters.max, filters.entrega, filters.foto, filters.directo, filters.oferta, filters.compartir, filters.apto].filter(
+      Boolean,
+    ).length +
     filters.con.length +
     filters.dieta.length
   );
@@ -254,13 +256,15 @@ const byName = (a: OfferRow, b: OfferRow) => (a.vendor ?? '').localeCompare(b.ve
 
 /**
  * How far a line is from what the visitor's diets need: 0 its menu states them on it; from 1 on it is a doubt, first in the
- * places whose menu has other things that state them (they know what they are asked about).
+ * places whose menu has other things that state them (they know what they are asked about). Among equals of a gluten-free
+ * list, a business that warns people with coeliac disease goes after the others.
  */
-const doubt = ({ ask = [], menuDiets = [] }: OfferRow) => (ask.length > 0 ? 1 + ask.filter((diet) => !menuDiets.includes(diet)).length : 0);
+const doubt = ({ ask = [], menuDiets = [], kitchen }: OfferRow, wanted: readonly DietSlug[]) =>
+  (ask.length > 0 ? 1 + ask.filter((diet) => !menuDiets.includes(diet)).length : 0) + (kitchen === 'warns' && wanted.includes('sin-tacc') ? 0.5 : 0);
 
 /** Compare functions; every order falls back to the cheaper line. */
-const ORDERS: Record<OfferSort, (a: OfferRow, b: OfferRow) => number> = {
-  dieta: (a, b) => doubt(a) - doubt(b) || cheaper(a, b),
+const ORDERS: Record<OfferSort, (a: OfferRow, b: OfferRow, wanted: readonly DietSlug[]) => number> = {
+  dieta: (a, b, wanted) => doubt(a, wanted) - doubt(b, wanted) || cheaper(a, b),
   precio: cheaper,
   'precio-desc': (a, b) => cheaper(b, a),
   unidad: (a, b) => lowestUnitPrice(a) - lowestUnitPrice(b),
@@ -320,16 +324,14 @@ export function offerDeliveries(rows: OfferRow[]): OfferDelivery[] {
   return known && unknown ? (Object.keys(OFFER_DELIVERY) as OfferDelivery[]) : [];
 }
 
-/** A line for somebody who eats of all these diets: with gluten free, never one from a kitchen that warns people with coeliac disease, or that nobody could check. */
-const suits = (row: OfferRow, wanted: readonly DietSlug[]): boolean => fitsDiets(row, wanted) && !(row.kitchen && wanted.includes('sin-tacc'));
+/** Whether "Apto celíacos" was asked of lines that say they are and whose kitchens nobody could check: its list is short for that, not for lack of places. */
+export const isUnchecked = (rows: readonly OfferRow[], { apto }: Pick<OfferFilters, 'apto'>): boolean =>
+  apto && rows.some(({ coeliac, kitchen }) => coeliac === 'apto' && kitchen === 'unread');
 
-/** Whether gluten free was asked of rows whose kitchens nobody could check: its list is short for that, not for lack of places. */
-export const isUnchecked = (rows: readonly OfferRow[], wanted: readonly DietSlug[]): boolean => wanted.includes('sin-tacc') && rows.some((row) => row.kitchen === 'unread');
-
-/** The diets that change this list: some lines state them, or may be of them, and some do not. One that could not be checked stays, and its list says so. */
+/** The diets that change this list: some lines state them, or may be of them, and some do not. */
 export function offerDiets(rows: OfferRow[]): DietSlug[] {
   return DIET_SLUGS.filter((diet) => {
-    const fit = rows.filter((row) => suits(row, [diet]) || (fitsDiets(row, [diet]) && isUnchecked([row], [diet]))).length;
+    const fit = rows.filter((row) => fitsDiets(row, [diet])).length;
     return fit > 0 && fit < rows.length;
   });
 }
@@ -360,7 +362,7 @@ export function offerTest(filters: OfferFilters): (row: OfferRow) => boolean {
     if (filters.foto && !realPhoto(row)) return false;
     if (filters.compartir && !row.look?.shared) return false;
     if (filters.con.length > 0 && !filters.con.every((wanted) => row.look?.ingredients.some((seen) => plain(seen) === wanted))) return false;
-    if (!suits(row, filters.dieta)) return false;
+    if (!fitsDiets(row, filters.dieta) || (filters.apto && !isApto(row))) return false;
     if (filters.directo && !row.direct) return false;
     if (filters.oferta && !row.originalPrice) return false;
     if (filters.cerca && !nearEnough(row)) return false;
@@ -375,7 +377,8 @@ export function offerTest(filters: OfferFilters): (row: OfferRow) => boolean {
 /** The rows that pass the filters, in the chosen order (or `fallback`), one per place unless `variantes`. */
 export function filterOffers(rows: OfferRow[], filters: OfferFilters, fallback: OfferSort): OfferRow[] {
   const kept = rows.filter(offerTest(filters));
-  const sorted = kept.map((row) => withDoubts(row, filters.dieta)).sort(ORDERS[filters.orden ?? fallback]);
+  const compare = ORDERS[filters.orden ?? fallback];
+  const sorted = kept.map((row) => withDoubts(row, filters.dieta)).sort((a, b) => compare(a, b, filters.dieta));
   if (filters.variantes) return sorted;
   const vendors = new Set<string>();
   return sorted.filter((row) => !vendors.has(row.vendorId) && vendors.add(row.vendorId));
