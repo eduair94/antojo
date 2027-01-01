@@ -132,6 +132,29 @@ describe('discountFinder', () => {
     expect(place?.page).toBe(`${ALL_CARD_DISCOUNTS}/local/freddo-002`);
   });
 
+  it('keeps the limit and the last day when the nearest entry only has the bare sentence', () => {
+    const bare = item({ locationId: 'freddo-k1', brandId: 'freddo-k', source: 'kingui' });
+    const detailed = item({ lat: -34.9002 });
+    const place = finder([bare, detailed], [offer({ cap: 'Tope de $3.000 por mes', endsAt: '2027-02-28' })]).at({ name: 'Freddo', ...at });
+    expect(place?.banks).toMatchObject([{ bank: 'OCA', offers: [{ cap: 'Tope de $3.000 por mes', until: '2027-02-28' }] }]);
+  });
+
+  it('leaves out a name that only resembles the place when another entry has its name', () => {
+    const jardin = { name: 'Café del Jardín', ...at };
+    const other = item({ brandName: 'Restaurante Jardín', banks: [bank({ bankId: 'bbva', bankName: 'BBVA' })] });
+    expect(
+      finder([other])
+        .at(jardin)
+        ?.banks.map((entry) => entry.bank),
+    ).toEqual(['BBVA']);
+    const own = item({ brandName: 'Café del Jardín', lat: -34.9002 });
+    expect(
+      finder([other, own])
+        .at(jardin)
+        ?.banks.map((entry) => entry.bank),
+    ).toEqual(['OCA']);
+  });
+
   it('drops an offer after its last day', () => {
     const offers = [offer({ endsAt: '2027-01-31' })];
     expect(finder([item()], offers, '2027-01-31').summary({ name: 'Freddo', ...at })?.best).toBe('20\u00a0%');

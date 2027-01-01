@@ -251,13 +251,31 @@ export interface DiscountFinder {
   summary(spot: Spot): CardSummary | null;
 }
 
-/** The sources may list one branch twice, each with its banks: these are one place, with the page of the nearest that has one. */
-function joined(near: { place: DiscountPlace; meters: number }[]): DiscountPlace | null {
+/** An entry around a spot, and how far its name let it be (`reachOf`). */
+interface Near {
+  place: DiscountPlace;
+  meters: number;
+  reach: number;
+}
+
+/** It gives the number, and with it the limit and the last day: the bank's bare sentence has neither. */
+const isDetailed = ({ offers }: BankDiscounts) => offers.some((offer) => offer.label);
+
+/**
+ * The sources may list one branch twice, each with its banks: these are one
+ * place, with the page of the nearest that has one. An entry that only the spot
+ * tells ("Restaurante Jardín") says nothing once another has the place's name.
+ */
+function joined(near: Near[]): DiscountPlace | null {
   if (near.length === 0) return null;
-  const [{ place: first }, ...others] = near.sort((a, b) => a.meters - b.meters);
+  const surest = Math.max(...near.map(({ reach }) => reach));
+  const [{ place: first }, ...others] = near.filter(({ reach }) => reach === surest).sort((a, b) => a.meters - b.meters);
   const same = [first, ...others.map(({ place }) => place).filter((place) => distanceMeters(first, place) <= TWICE_METERS)];
   const banks = new Map<string, BankDiscounts>();
-  for (const place of same) for (const bank of place.banks) if (!banks.has(bank.bank)) banks.set(bank.bank, bank);
+  for (const bank of same.flatMap((place) => place.banks)) {
+    const before = banks.get(bank.bank);
+    if (!before || (!isDetailed(before) && isDetailed(bank))) banks.set(bank.bank, bank);
+  }
   return { ...first, page: same.find((place) => place.page)?.page ?? null, banks: [...banks.values()] };
 }
 
@@ -275,7 +293,7 @@ export function discountFinder({ readAt, places }: CardDiscounts, today: () => s
     const before = matched.get(key);
     if (before !== undefined) return before;
     const [row, column] = cellOf(lat, lng);
-    const near: { place: DiscountPlace; meters: number }[] = [];
+    const near: Near[] = [];
     for (let i = row - 1; i <= row + 1; i++)
       for (let j = column - 1; j <= column + 1; j++)
         for (const place of cells.get(`${i},${j}`) ?? []) {
@@ -283,7 +301,7 @@ export function discountFinder({ readAt, places }: CardDiscounts, today: () => s
           if (meters > SAME_METERS) continue;
           // Two businesses may share one point (a food court): without a reach they are never one.
           const reach = reachOf(place.name, { name, city });
-          if (reach > 0 && meters <= reach) near.push({ place, meters });
+          if (reach > 0 && meters <= reach) near.push({ place, meters, reach });
         }
     const found = joined(near);
     matched.set(key, found);

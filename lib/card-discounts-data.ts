@@ -26,7 +26,7 @@ const FIRST_READ_MS = 2500;
 const TIMEOUT_MS = 20_000;
 /** It had 1,884 food places on 2027-01-01: far fewer is half an answer. */
 const MIN_PLACES = 500;
-/** Without one of its sources, or one big bank, it keeps 72 to 81 % of the places: then the answer before is better. */
+/** Without its second source, BROU, Itaú or Scotiabank it keeps 72 to 83 % of the places: then the answer before is better. */
 const WHOLE_SHARE = 0.85;
 /** Part of the name on disk: raise it when CardDiscounts changes its shape. */
 const SHAPE = 1;
