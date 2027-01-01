@@ -408,6 +408,16 @@ const MAX_IN_FLIGHT = BUILDING ? BUILD_REQUESTS_PER_WORKER : 16;
 /** A request that hangs gives its slot back after this long (and is not sent again). */
 const TIMEOUT_MS = BUILDING ? 60_000 : 15_000;
 const inFlight = limitConcurrency(MAX_IN_FLIGHT);
+/** This many failed requests in a row, with no answer between them, and the catalog is down. */
+const DOWN_AFTER = 5;
+/** Failures farther apart than this are not one outage. */
+const SAME_OUTAGE_MS = 60_000;
+/** While it is down a page waits this long for a request: enough for Next's cache (a few ms) and for a catalog that is back (0.36 s). */
+const DOWN_TIMEOUT_MS = 1_000;
+/** While it is down, this long after the last one, a request keeps the whole deadline behind the page that made it: it tells when the catalog is back, also a slow one. */
+const PROBE_EVERY_MS = 5_000;
+/** Next's fetch does not say which answers are from its cache. The catalog's own take 0.36 s and up. */
+const FROM_CATALOG_MS = 200;
 /** What nobody is waiting for takes at most these of the slots, so pages always have the rest. */
 const BACKGROUND_IN_FLIGHT = 6;
 const inBackground = limitConcurrency(BACKGROUND_IN_FLIGHT);
@@ -449,6 +459,40 @@ function pause(seconds: number): Promise<void> {
 /** Catalog requests go over HTTP/1.1 (see lib/http1.ts); built on first use, undefined = fetch's default. */
 let dispatcher: Dispatcher | undefined | null = null;
 
+/**
+ * Whether the catalog answers, from every request of this process. With it down,
+ * a search read several things one after the other, each to the deadline and
+ * holding its slot, so even the searches in Next's cache queued (over 40 s,
+ * 2026-12-31).
+ */
+const health = { failures: 0, failedAt: 0, answeredAt: 0, probing: false, probedAt: 0 };
+const isDown = () => health.failures >= DOWN_AFTER;
+
+/** The catalog itself answered something, be it that it has no such thing (404) or that we ask too much (429). */
+function noteAnswer(): void {
+  if (isDown()) console.warn('[catalog] it answers again');
+  health.failures = 0;
+  health.answeredAt = Date.now();
+}
+
+/** A request failed for good. One sent before the last answer says nothing of the catalog since, and while it is down only the probes count. */
+function noteFailure(sentAt: number): void {
+  if (isDown() || sentAt < health.answeredAt) return;
+  const now = Date.now();
+  health.failures = now - health.failedAt > SAME_OUTAGE_MS ? 1 : health.failures + 1;
+  health.failedAt = now;
+  if (!isDown()) return;
+  health.probedAt = now;
+  console.warn(`[catalog] down: ${DOWN_AFTER} requests in a row failed, pages wait ${DOWN_TIMEOUT_MS} ms for it until it answers`);
+}
+
+/** What a page's request is while the catalog is down: the probe when one is due, else a short one. */
+function whileDown(): 'probe' | 'short' {
+  if (health.probing || Date.now() - health.probedAt < PROBE_EVERY_MS) return 'short';
+  health.probing = true;
+  return 'probe';
+}
+
 /** One request with its body read, holding an in-flight slot until the body is in or the time runs out. */
 function send(url: URL, key: string): Promise<{ response: Response; body: unknown }> {
   if (dispatcher === null) {
@@ -456,18 +500,37 @@ function send(url: URL, key: string): Promise<{ response: Response; body: unknow
     if (!dispatcher) console.warn('[catalog] no HTTP/1.1 agent on this Node; using fetch defaults');
   }
   const job = background.getStore() === true;
-  const ask = async () => {
+  const ask = async (timeout: number) => {
+    const start = performance.now();
     const response = await fetch(url, {
       headers: { 'X-API-Key': key, Accept: 'application/json' },
       ...(job ? { cache: 'no-store' } : { next: { revalidate: REVALIDATE_SECONDS, tags: ['catalog'] } }),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeout),
       // Node's fetch option; Next's fetch passes it through untouched.
       ...(dispatcher ? { dispatcher } : {}),
     } as RequestInit);
+    const fromCatalog = performance.now() - start >= FROM_CATALOG_MS;
     const body: unknown = response.ok ? await response.json() : await response.json().catch(() => null);
-    return { response, body };
+    if (fromCatalog && response.status < 500) noteAnswer();
+    return { response, body, fromCatalog };
   };
-  return job ? inBackground(() => inFlight(ask)) : inFlight(ask);
+  if (job) return inBackground(() => inFlight(() => ask(TIMEOUT_MS)));
+  return new Promise((resolve, reject) => {
+    void inFlight(async () => {
+      // Decided with the slot in hand: what queued before the outage was noticed does not wait it out either.
+      const mode = !BUILDING && isDown() ? whileDown() : 'whole';
+      const asked = ask(mode === 'short' ? DOWN_TIMEOUT_MS : TIMEOUT_MS);
+      asked.then(resolve, reject);
+      if (mode !== 'probe') return void (await asked.catch(() => {}));
+      // The page goes on after a moment; the probe keeps its slot until it knows.
+      const late = setTimeout(reject, DOWN_TIMEOUT_MS, new DOMException('The catalog is down', 'TimeoutError'));
+      const answer = await asked.catch(() => null);
+      clearTimeout(late);
+      health.probing = false;
+      // An answer out of Next's cache proved nothing: the next request tries again.
+      health.probedAt = answer && !answer.fromCatalog ? 0 : Date.now();
+    });
+  });
 }
 
 /** The catalog is down or too slow, as opposed to an answer it gave on purpose (400, 404). */
@@ -549,20 +612,32 @@ async function get<T>(path: string, params: Params = {}, { publicPoint = false }
   return last.body;
 }
 
-/** One catalog request, sent again when the connection drops or the API asks to wait. */
+/** One catalog request, and whether its failure says that the catalog is down. */
 async function request<T>(path: string, url: URL, key: string): Promise<T> {
+  const sentAt = Date.now();
+  try {
+    return await requestWithRetries<T>(path, url, key);
+  } catch (error) {
+    if (unavailable(error) && !(error instanceof CatalogError && error.status === 429)) noteFailure(sentAt);
+    throw error;
+  }
+}
+
+/** Sent again when the connection drops or the API asks to wait; not by a page while the catalog is down. */
+async function requestWithRetries<T>(path: string, url: URL, key: string): Promise<T> {
+  const mayRetry = () => BUILDING || background.getStore() === true || !isDown();
   for (let attempt = 0; ; attempt++) {
     let answer: { response: Response; body: unknown };
     try {
       answer = await send(url, key);
     } catch (error) {
-      if (!droppedConnection(error) || attempt >= DROP_RETRIES) throw error;
+      if (!droppedConnection(error) || attempt >= DROP_RETRIES || !mayRetry()) throw error;
       await pause(dropWait(attempt));
       continue;
     }
     const { response } = answer;
     if (response.ok) return answer.body as T;
-    if (retryable(response.status) && attempt < RETRIES) {
+    if (retryable(response.status) && attempt < RETRIES && mayRetry()) {
       const advised = Number(response.headers.get('retry-after'));
       await pause(Math.min(Number.isFinite(advised) && advised > 0 ? advised : 2 ** attempt, MAX_WAIT_SECONDS));
       continue;
