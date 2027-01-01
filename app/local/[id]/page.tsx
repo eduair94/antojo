@@ -118,7 +118,6 @@ export default async function VendorPage({ params }: { params: Params }) {
 
   const facts: PlaceFact[] = [
     ...(diets.some((diet) => diet.count > 0) ? [{ label: 'Dietas', value: <DietLinks diets={diets} menuPath={path} /> }] : []),
-    ...(cards ? [{ label: 'Tarjetas', value: <CardDiscountsLink summary={cards} /> }] : []),
     ...(detail.cuisines.length ? [{ label: 'Cocina', value: detail.cuisines.join(', ') }] : []),
     {
       label: 'Carta',
@@ -128,6 +127,7 @@ export default async function VendorPage({ params }: { params: Params }) {
         </span>
       ),
     },
+    ...(cards ? [{ label: 'Tarjetas', value: <CardDiscountsLink summary={cards} /> }] : []),
     ...(hours.length
       ? [{ label: 'Horario', id: HOURS_ID, value: <HoursTable rows={hours.map((slot) => ({ days: weekdays(slot.days), times: `${slot.opens} a ${slot.closes}` }))} /> }]
       : []),

@@ -83,8 +83,8 @@ export function CardDiscounts({ place, readAt, name, from }: { place: DiscountPl
               className="inline-flex min-h-10 items-center text-sm font-medium underline underline-offset-4"
               event={{ name: 'card_discounts', params: { from, target: 'all' } }}
             >
-              Todos los descuentos con tarjeta de Uruguay
-              <span className="sr-only"> en Cambio Uruguay (se abre en otra pestaña)</span>
+              Todos los descuentos con tarjeta en Cambio Uruguay
+              <span className="sr-only"> (se abre en otra pestaña)</span>
             </TrackLink>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">Datos de Cambio Uruguay{readAt ? `, ${seen(readAt).replace('visto', 'leídos')}` : ''}.</p>

@@ -207,8 +207,8 @@ export default async function PlacePage({ params }: { params: Params }) {
 
   const facts: PlaceFact[] = [
     ...(diets.some((diet) => diet.count > 0) ? [{ label: 'Dietas', value: <DietLinks diets={diets} menuPath={menuPath} /> }] : []),
-    ...(cards ? [{ label: 'Tarjetas', value: <CardDiscountsLink summary={cards} /> }] : []),
     ...(hours.length ? [{ label: 'Horario', id: HOURS_ID, value: <HoursTable rows={hours} /> }] : []),
+    ...(cards ? [{ label: 'Tarjetas', value: <CardDiscountsLink summary={cards} /> }] : []),
     ...(detail.services.length ? [{ label: 'Servicios', value: detail.services.join(', ') }] : []),
     ...(detail.priceRange ? [{ label: 'Precios', value: detail.priceRange }] : []),
     ...(detail.description ? [{ label: 'Según Google', value: detail.description }] : []),
