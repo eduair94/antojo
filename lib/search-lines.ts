@@ -6,6 +6,7 @@ import { matchesCuisine, matchesKinds } from './dish-filter';
 import type { SearchState } from './search';
 import { dishOfProduct } from './taxonomy';
 import { dietSearches, statesDiets, type MenuWords } from './taxonomy/diets';
+import { hitRef, type LineRef } from './taxonomy/line-labels';
 import { IGNORED_WORDS, normalize } from './text';
 
 /** The filters of /buscar that are checked on each line after the catalog answers, shared by the page and by the daily reading of followed searches (lib/follow/read.ts). */
@@ -75,13 +76,13 @@ export function matchesDeliveryFilters(hit: ProductHit, state: Pick<SearchState,
 
 /** Filters checked on each row of a search with words: the line's own, then type, cuisine and rarity from the index. */
 export function matchesPostFilters(hit: ProductHit, state: SearchState): boolean {
-  return matchesLineFilters(hit, state) && matchesDishFilters(hit.product.name, state);
+  return matchesLineFilters(hit, state) && matchesDishFilters(hitRef(hit), state);
 }
 
 /** Type, cuisine and rarity of the dish a menu line is, from the index; a line it does not know passes only when none is asked for. */
-export function matchesDishFilters(name: string, state: SearchState): boolean {
+export function matchesDishFilters(line: LineRef, state: SearchState): boolean {
   if (!state.cat.length && !state.bebida.length && !state.cocina.length && !state.rareza) return true;
-  const dish = dishOfProduct(name);
+  const dish = dishOfProduct(line);
   if (!dish) return false;
   return matchesKinds(dish, state.cat, state.bebida) && matchesCuisine(dish.cuisine, state.cocina) && (!state.rareza || dish.rarity >= Number(state.rareza));
 }

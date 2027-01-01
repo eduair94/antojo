@@ -70,7 +70,7 @@ export function PlaceDishes({ dishes, placeId, name }: { dishes: PlaceDish[]; pl
       <SectionHeading id="tambien-hace" title="También hace" lede={`Platos que ${name} nombra y de los que no encontramos el precio. Consultalo con el local.`} />
       <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3" aria-label={`Platos sin precio de ${name}`}>
         {dishes.map((dish) => {
-          const page = dishOfProduct(dish.name);
+          const page = dishOfProduct(dish);
           return (
             <li key={dish.id} className="min-w-0 border-b border-border py-2">
               {page && hasPage(page) ? (

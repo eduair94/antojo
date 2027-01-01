@@ -5,7 +5,7 @@ import { dishQueries, familyQueries } from './dish-query';
 import { isBreadOrDough, lineMatchesRule, type DishRule, type MenuLine } from './dish-rule';
 import { photoContradicts } from './photo-insight';
 import { searchHref } from './search';
-import { catalogWordFrequency, dishRedirect, isDishProduct, photoInsight, taxonomyDish, taxonomyDishes } from './taxonomy';
+import { catalogWordFrequency, dishRedirect, isDishProduct, ownLabel, photoInsight, taxonomyDish, taxonomyDishes } from './taxonomy';
 import {
   hasPage,
   isDrinkCategory,
@@ -17,7 +17,7 @@ import {
   type DrinkTypeSlug,
   type Rarity,
 } from './taxonomy/schema';
-import { productKey } from './text';
+import { productKey, slugify } from './text';
 
 /**
  * One dish page, whichever source it comes from: a curated dish (hand-written
@@ -59,6 +59,8 @@ export interface Dish {
   curated: boolean;
   /** Product keys of this dish; null keeps every real dish the name search returns. */
   keys: ReadonlySet<string> | null;
+  /** Its entry of the index and those of its variants: what a line labelled by its menu section must be. */
+  slugs: ReadonlySet<string>;
   /** Words that drop look-alikes from the name search. */
   exclude: string[];
   /** What a line must be to count (curated dishes whose query word other food shares); null keeps every real dish. */
@@ -132,6 +134,7 @@ function fromCurated(curated: CuratedDish, entry: DishEntry | undefined): Dish {
     ...familyFields(curated.slug, entry),
     curated: true,
     keys: null,
+    slugs: new Set([curated.slug]),
     exclude: curated.exclude ?? [],
     rule: curated.only ?? null,
     byUnit: curated.byUnit ?? false,
@@ -150,9 +153,11 @@ function fromEntry(entry: DishEntry): Dish {
 function makeDish(entry: DishEntry): Dish {
   // The page of a base dish ("Milanesa") lists its variants too: "Milanesa napolitana" is one.
   const members = entry.whole ? [entry, ...variantEntries(entry.slug)] : [entry];
-  const names = members.flatMap((member) => member.names);
+  // Also what it is called only under some menu sections ("New York" under "Rolls"): its rows must be found, though the name alone is no proof.
+  const namesOf = (member: DishEntry) => [...member.names, ...(member.alsoNamed ?? [])];
+  const names = members.flatMap(namesOf);
   // The index does not say how many places use each name: a dish's places are shared out among its names.
-  const places = new Map(members.flatMap((member) => member.names.map((name) => [name, member.vendors / member.names.length] as const)));
+  const places = new Map(members.flatMap((member) => namesOf(member).map((name) => [name, member.vendors / namesOf(member).length] as const)));
   const queries = entry.whole ? familyQueries(places, catalogWordFrequency(), entry.query) : dishQueries(names, catalogWordFrequency(), entry.query);
   return {
     slug: entry.slug,
@@ -169,7 +174,8 @@ function makeDish(entry: DishEntry): Dish {
     photos: entry.photos,
     ...familyFields(entry.slug, entry),
     curated: false,
-    keys: new Set(names),
+    keys: new Set(members.flatMap((member) => member.names)),
+    slugs: new Set(members.map((member) => member.slug)),
     exclude: [],
     rule: null,
     byUnit: false,
@@ -243,7 +249,8 @@ export function allDrinkPages(): Dish[] {
 }
 
 /**
- * True when a menu line is this dish: one of its product names (taxonomy
+ * True when a menu line is this dish: by its own label when its menu section
+ * or its place has one (lib/taxonomy/line-labels.ts), else one of its product names (taxonomy
  * dishes), or a real dish that meets the dish's rule when it has one (curated
  * dishes: "roll" keeps sushi rolls, not cheese rolls; a bun for burgers is not
  * a burger). Either way, not when
@@ -251,23 +258,30 @@ export function allDrinkPages(): Dish[] {
  * pizza, whatever its name says).
  */
 export function productIsDish(dish: Dish, line: MenuLine): boolean {
-  const byText = dish.keys ? dish.keys.has(productKey(line.name)) : isDishProduct(line.name) && !isBreadOrDough(line.name) && (!dish.rule || lineMatchesRule(dish.rule, line));
-  return byText && !photoContradicts(photoInsight(line.image), dish.name);
+  return isByText(dish, line) && !photoContradicts(photoInsight(line.image), dish.name);
+}
+
+function isByText(dish: Dish, line: MenuLine): boolean {
+  const own = ownLabel(line);
+  if (own && dish.keys) return own.dish !== null && dish.slugs.has(slugify(own.dish));
+  if (dish.keys) return dish.keys.has(productKey(line.name));
+  if (own && own.category !== dish.category) return false;
+  return isDishProduct(line) && !isBreadOrDough(line.name) && (!dish.rule || lineMatchesRule(dish.rule, line));
 }
 
 /** "Chivitos" and "Chivito" are one word: the catalog's search reads a plural in -s as its singular. */
 export const singular = (word: string) => word.replace(/s$/, '');
 
-/** Product keys of the taxonomy's dishes by type of food and first word of their name. */
-let kindsCache: Map<string, string[]> | null = null;
-function keysOfKind(category: CategorySlug, word: string): string[] {
+/** The taxonomy's dishes by type of food and first word of their name. */
+let kindsCache: Map<string, DishEntry[]> | null = null;
+function entriesOfKind(category: CategorySlug, word: string): DishEntry[] {
   if (!kindsCache) {
     kindsCache = new Map();
     for (const entry of taxonomyDishes()) {
       const kind = `${entry.category} ${singular(productKey(entry.name).split(' ')[0])}`;
-      const keys = kindsCache.get(kind);
-      if (keys) keys.push(...entry.names);
-      else kindsCache.set(kind, [...entry.names]);
+      const known = kindsCache.get(kind);
+      if (known) known.push(entry);
+      else kindsCache.set(kind, [entry]);
     }
   }
   return kindsCache.get(`${category} ${word}`) ?? [];
@@ -284,7 +298,8 @@ function keysOfKind(category: CategorySlug, word: string): string[] {
 export function withKinds(dish: Dish): Dish {
   const word = singular(productKey(dish.name));
   if (!dish.keys || word.includes(' ')) return dish;
-  return { ...dish, keys: new Set([...dish.keys, ...keysOfKind(dish.category, word)]) };
+  const kinds = entriesOfKind(dish.category, word);
+  return { ...dish, keys: new Set([...dish.keys, ...kinds.flatMap((entry) => entry.names)]), slugs: new Set([...dish.slugs, ...kinds.map((entry) => entry.slug)]) };
 }
 
 export interface Variant {

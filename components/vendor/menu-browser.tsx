@@ -6,6 +6,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { DietIcon, DietTags, MenuWarning } from '@/components/dish/diet-tags';
 import { GalleryRoot, GalleryThumb, type GalleryOrder } from '@/components/gallery/photo-gallery';
 import { CollapsibleRow } from '@/components/layout/collapsible-row';
+import { ReportButton } from '@/components/report/report-button';
 import { DIET_ASK_HINT } from '@/components/search/form-fields';
 import { pillClass } from '@/components/search/pill';
 import { Input } from '@/components/ui/input';
@@ -62,12 +63,15 @@ export function MenuBrowser({
   vendorName,
   sections,
   order,
+  seller,
 }: {
   vendorId: string;
   vendorName: string;
   sections: MenuSection[];
   /** How to order from the place, offered under each photo; a chain's menu has no one place to order from. */
   order?: GalleryOrder;
+  /** Whose lines these are, for a report (lib/reports.ts); absent on a chain's menu, made of several. */
+  seller?: string;
 }) {
   const [filter, setFilter] = useState('');
   const tracked = useRef(false);
@@ -277,6 +281,7 @@ export function MenuBrowser({
           </ul>
         </section>
       ))}
+      {seller ? <ReportButton target={{ kind: 'menu', seller, place: vendorName, sections }} label="Reportar un error de esta carta" /> : null}
     </GalleryRoot>
   );
 }

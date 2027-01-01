@@ -10,6 +10,8 @@ export interface MenuLine {
   place?: string | null;
   /** The line's photo, checked against what the photo model saw in it (lib/photo-insight.ts). */
   image?: string | null;
+  /** Who sells it (LineRef in lib/taxonomy/line-labels.ts). */
+  sellers?: readonly string[];
 }
 
 /**

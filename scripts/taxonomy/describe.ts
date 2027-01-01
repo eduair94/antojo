@@ -8,7 +8,7 @@
 import { writeFile } from 'node:fs/promises';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod';
-import { CUISINES, hasPage, type DishEntry } from '../../lib/taxonomy/schema';
+import { CATEGORIES, CUISINES, hasPage, type DishEntry } from '../../lib/taxonomy/schema';
 import { writeIndex } from './build-index';
 import { mapLimit, askClaude } from './claude';
 import { DISHES_FILE, SUMMARIES_FILE, readJson, stableJson } from './common';
@@ -31,7 +31,10 @@ async function main() {
 
   await mapLimit(batches, CONCURRENCY, async (batch) => {
     const lines = batch
-      .map((dish, index) => `${index}. ${dish.name} (cocina ${CUISINES[dish.cuisine]}${dish.names.length ? `; así aparece en cartas: ${dish.names.slice(0, 3).join(' / ')}` : ''})`)
+      .map(
+        (dish, index) =>
+          `${index}. ${dish.name} (${CATEGORIES[dish.category].toLowerCase()}, cocina ${CUISINES[dish.cuisine]}${dish.names.length ? `; así aparece en cartas: ${dish.names.slice(0, 3).join(' / ')}` : ''})`,
+      )
       .join('\n');
     try {
       const response = await askClaude({

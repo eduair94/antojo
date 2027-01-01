@@ -125,7 +125,7 @@ describe('a rare dish in one area', () => {
     const own = (id: string, city: string) =>
       ({
         product: { id, name, price: 300, currency: 'UYU', section: null, description: null },
-        place: { id, name: id, city, lat: -34.9, lng: -56.1 },
+        place: { id, name: id, city, lat: -34.9, lng: -56.1, vendorIds: [] },
       }) as unknown as PlaceProductHit;
     searchPlaceProducts.mockResolvedValue({ items: [own('a', 'montevideo'), own('b', 'salto')], total: 2, page: 1, limit: 100 });
     expect((await dishCartaLines(rare, { city: 'salto' })).map(({ place }) => place?.id)).toEqual(['b']);

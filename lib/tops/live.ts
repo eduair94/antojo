@@ -53,8 +53,8 @@ export async function brandLines(name: string, query: string): Promise<TopLine[]
 
 /** Whether a menu line is the food of a ranking: by its category or, in one made from the menus, by its own rule. */
 export function isSold({ food, categories, carta }: Pick<TopFood, 'food' | 'categories' | 'carta'>, line: MenuText): boolean {
-  if (carta) return isLineOf(food, line) && (!dietOfFood(food) || isDishProduct(line.name));
-  const label = classify(line.name);
+  if (carta) return isLineOf(food, line) && (!dietOfFood(food) || isDishProduct(line));
+  const label = classify(line);
   return label?.dish != null && categories.includes(label.category);
 }
 
@@ -65,7 +65,7 @@ export async function dishLines(entry: Pick<TopEntry, 'slug' | 'dish'>, top: Pic
       const menu = vendorId ? await appLines(vendorId, top.food) : placeId ? await ownLines(placeId, top.food) : [];
       if (!menu) return [];
       const sold = menu.filter((line) => {
-        const dish = dishOfProduct(line.name);
+        const dish = dishOfProduct(line);
         return (dish?.slug === entry.slug || dish?.family === entry.slug) && isSold(top, line);
       });
       const [cheapest] = sold.sort((a, b) => a.price - b.price);

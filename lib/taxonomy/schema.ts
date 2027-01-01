@@ -173,6 +173,8 @@ export interface DishEntry {
   photos: string[];
   /** Normalized product names that classify as this dish (for matching live results). */
   names: string[];
+  /** Names that are this dish only under some menu sections (lib/taxonomy/line-labels.ts): enough to search for its lines, no proof by themselves. Absent when there are none. */
+  alsoNamed?: string[];
   /** Kind of drink; only on entries of a drink category (see DRINK_CATEGORIES). */
   drinkType?: DrinkTypeSlug;
   /** Slug of the base dish this one is a variant of ("Empanada de carne" → "empanadas"). */

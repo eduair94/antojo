@@ -56,7 +56,7 @@ export interface TaxonomyFacts {
 
 function dishEntries() {
   // Without the base dishes made for a family (no product goes by their name alone): their variants are counted already.
-  return taxonomyDishes().filter((entry) => entry.names.length > 0 && !entry.drinkType && !NON_DISH_CATEGORIES.has(entry.category));
+  return taxonomyDishes().filter((entry) => (entry.names.length > 0 || entry.alsoNamed) && !entry.drinkType && !NON_DISH_CATEGORIES.has(entry.category));
 }
 
 export function taxonomyFacts(): TaxonomyFacts {
@@ -197,7 +197,7 @@ export const priceTrend = cache(async (): Promise<Result<ChangeSummary<CategoryS
   return {
     ok: true,
     value: summarizeChanges(changes, (change) => {
-      const category = classify(change.product.name)?.category;
+      const category = classify(change.product)?.category;
       return category && !NOT_FOOD.has(category) ? category : null;
     }),
   };

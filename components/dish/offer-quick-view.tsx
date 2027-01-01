@@ -8,6 +8,7 @@ import { AskAddress } from '@/components/address/ask-address';
 import { OpenLine, useOpenNow } from '@/components/order/open-line';
 import { OrderButtons } from '@/components/order/order-buttons';
 import { PlaceReachNote, usePlaceReach } from '@/components/order/place-reach';
+import { ReportButton } from '@/components/report/report-button';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { hardlyServes } from '@/lib/delivery';
@@ -39,6 +40,7 @@ export function OfferQuickView({
   withCity,
   noun,
   cheapestFirst,
+  dish,
 }: {
   /** The list as filtered and ordered on the page. */
   rows: OfferRow[];
@@ -56,6 +58,8 @@ export function OfferQuickView({
   noun: 'lugar' | 'opción';
   /** The list is cheapest first and unfiltered: its first line is the cheapest. */
   cheapestFirst: boolean;
+  /** Slug of the dish the list is of, for a report. */
+  dish?: string;
 }) {
   const row = index != null ? rows[index] : undefined;
   const shown = open && row != null;
@@ -218,6 +222,10 @@ export function OfferQuickView({
                 <ArrowRight aria-hidden="true" />
               </Link>
             </Button>
+            <ReportButton
+              target={{ kind: 'line', dish, place: row.vendor ?? 'este local', line: { id: row.productId, seller: row.vendorId, name: row.product, price: row.price } }}
+              label="Reportar un error de este producto"
+            />
           </div>
         </div>
 

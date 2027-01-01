@@ -1,0 +1,93 @@
+name: Product reports
+
+# Five times a day: reads the reports visitors sent with "Reportar un error" (lib/reports-server.ts),
+# compares each one with the menus of that moment through the owner's Claude subscription and applies
+# the corrections the menus prove (scripts/reports). Then the same way out as the weekly refresh:
+# index, tests, a commit of data/taxonomy, CI and deploy. The reports are closed last, once their
+# corrections are saved, so a run that stops halfway is done again by the next one.
+# This repository and these logs are public: they never show what somebody wrote.
+
+on:
+  schedule:
+    - cron: '37 2,10,14,18,22 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  # A push made with GITHUB_TOKEN starts no workflow: the last step starts CI (= deploy) itself.
+  actions: write
+
+# The weekly refresh writes the same files. Its hour (Mondays 06:17) is far from these ones: a group keeps only one run waiting.
+concurrency:
+  group: taxonomy
+  cancel-in-progress: false
+
+jobs:
+  review:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CATALOG_API_KEY: ${{ secrets.CATALOG_API_KEY }}
+      # The subscription and nothing else: this job spends no credit.
+      CLAUDE_CLI_API_KEY: ${{ secrets.CLAUDE_CLI_API_KEY }}
+      REPORTS_TOKEN: ${{ secrets.REPORTS_TOKEN }}
+      SITE_URL: https://antojate.uy
+    steps:
+      - name: Count the open reports
+        id: open
+        run: |
+          count=$(curl --fail --silent --show-error --max-time 30 --retry 3 --config - "$SITE_URL/api/reportes" <<< "header = \"Authorization: Bearer $REPORTS_TOKEN\"" | jq .open)
+          echo "$count open reports" >> "$GITHUB_STEP_SUMMARY"
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.open.outputs.count != '0'
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        if: steps.open.outputs.count != '0'
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.open.outputs.count != '0'
+        run: npm ci
+      # By the hash of each question: a run done again does not ask twice (scripts/taxonomy/answers.ts).
+      - name: Answers of earlier runs
+        if: steps.open.outputs.count != '0'
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/taxonomy/answers.jsonl
+          key: taxonomy-answers-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: taxonomy-answers-
+      - name: Read the menus
+        if: steps.open.outputs.count != '0'
+        run: npm run taxonomy:dump
+      - name: Review
+        id: review
+        if: steps.open.outputs.count != '0'
+        timeout-minutes: 15
+        run: npm run reports:review
+      - name: Rebuild the dishes
+        id: rebuild
+        if: steps.review.outputs.changes > 0
+        run: npm run taxonomy:index && npm run taxonomy:describe && npm test
+      - name: Keep the answers
+        if: always() && steps.review.outcome != 'skipped'
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/taxonomy/answers.jsonl
+          key: taxonomy-answers-${{ github.run_id }}-${{ github.run_attempt }}-reports
+      - name: Save the corrections
+        id: save
+        if: steps.review.outputs.changes > 0
+        run: >-
+          bash scripts/taxonomy/commit.sh "fix(taxonomy): corrections from product reports"
+      # Before closing: a mail that fails turns the run red, and what was saved still has to go out.
+      - name: Deploy
+        if: steps.save.outputs.pushed == 'true'
+        run: gh workflow run ci.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Close the reports
+        if: steps.open.outputs.count != '0'
+        run: npm run reports:close

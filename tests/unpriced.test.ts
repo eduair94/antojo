@@ -42,7 +42,7 @@ describe('dishes without a price', () => {
 
   it("drops from a place's list what one of its menus prices, by name or as the same dish", () => {
     const named = ['Ramen', 'Chivito al plato', 'Boerek'].map((name) => ({ id: name, name }) as PlaceDish);
-    const dishOf = (name: string) => (name.startsWith('Chivito') ? { slug: 'chivito' } : undefined);
+    const dishOf = ({ name }: { name: string }) => (name.startsWith('Chivito') ? { slug: 'chivito' } : undefined);
     expect(withoutPrice(named, [{ name: 'RAMÉN' }, { name: 'Chivito canadiense' }, { name: 'Agua' }], dishOf).map(({ name }) => name)).toEqual(['Boerek']);
   });
 

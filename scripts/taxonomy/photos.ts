@@ -21,10 +21,9 @@ import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod';
 import { thumbnail } from '../../lib/format';
 import { PHOTO_KINDS, PHOTO_PORTIONS, PHOTO_SERVINGS, photoId, type PhotoInsight } from '../../lib/photo-insight';
-import { productKey } from '../../lib/text';
 import type { Classification } from '../../lib/taxonomy/schema';
 import { mapLimit, askClaude } from './claude';
-import { NAMES_FILE, PHOTOS_FILE, PRODUCTS_FILE, readJson, stableJson, type DumpedProduct } from './common';
+import { NAMES_FILE, PHOTOS_FILE, PRODUCTS_FILE, labelOf, readJson, readLines, stableJson, type DumpedProduct } from './common';
 
 /** Photos per request: one system prompt shared by several pictures. */
 const BATCH = 6;
@@ -138,6 +137,7 @@ async function main() {
   const products = readJson<DumpedProduct[]>(PRODUCTS_FILE, []);
   if (products.length === 0) throw new Error(`No products in ${PRODUCTS_FILE}: run catalog-dump first`);
   const names = readJson<Record<string, Classification>>(NAMES_FILE, {});
+  const lines = readLines();
   const photos = readJson<Record<string, PhotoInsight>>(PHOTOS_FILE, {});
   const redoFile = flag('--redo');
   if (redoFile) {
@@ -153,7 +153,7 @@ async function main() {
     if (!product.image || product.ownMenu) continue;
     const id = photoId(product.image);
     if (!id || photos[id] || (only && !only.has(id))) continue;
-    const task = byPhoto.get(id) ?? { id, url: product.image, names: [], dish: names[productKey(product.name)]?.dish ?? null };
+    const task = byPhoto.get(id) ?? { id, url: product.image, names: [], dish: labelOf(names, lines, product)?.dish ?? null };
     if (!task.names.includes(product.name)) task.names.push(product.name);
     byPhoto.set(id, task);
   }

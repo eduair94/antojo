@@ -20,12 +20,12 @@ import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod';
 import { CURATED } from '../../lib/dishes';
 import { CATEGORIES, UNINDEXED_CATEGORIES, isDrinkCategory, type CategorySlug, type Classification } from '../../lib/taxonomy/schema';
-import { normalize, productKey, slugify } from '../../lib/text';
+import { normalize, slugify } from '../../lib/text';
 import { mapLimit, askClaude } from './claude';
-import { ALIASES_FILE, FAMILIES_FILE, NAMES_FILE, PRODUCTS_FILE, REVIEWS_FILE, readJson, stableJson, type DumpedProduct } from './common';
+import { ALIASES_FILE, FAMILIES_FILE, NAMES_FILE, PRODUCTS_FILE, REVIEWS_FILE, labelOf, readJson, readLines, stableJson, type DumpedProduct } from './common';
 import { sameVariants, type Families } from './family-tree';
 import { GLOSSARY } from './guide';
-import { aliasesFromGroups, emptyReviews, mergeComponents, refineNames, signatureGroups, type Aliases, type Reviews } from './refine';
+import { aliasesFromGroups, emptyReviews, mergeComponents, refineLines, refineNames, signatureGroups, type Aliases, type Reviews } from './refine';
 
 /** Names per alphabetical chunk of a category. */
 const CHUNK = 150;
@@ -135,12 +135,13 @@ async function main() {
   if (products.length === 0) throw new Error(`No products in ${PRODUCTS_FILE}: run catalog-dump first`);
   const previous = readJson<Aliases>(ALIASES_FILE, {});
   const names = refineNames(readJson<Record<string, Classification>>(NAMES_FILE, {}), previous, readJson<Reviews>(REVIEWS_FILE, emptyReviews()));
+  const lines = refineLines(readLines(), previous);
 
   // Products per dish name and the dish's usual category, from the labels as they stand.
   const usage = new Map<string, number>();
   const categories = new Map<string, CategorySlug[]>();
   for (const product of products) {
-    const label = names[productKey(product.name)];
+    const label = labelOf(names, lines, product);
     if (!label?.dish || UNINDEXED_CATEGORIES.has(label.category)) continue;
     if (onlyDrinks && !isDrinkCategory(label.category)) continue;
     usage.set(label.dish, (usage.get(label.dish) ?? 0) + 1);

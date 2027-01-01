@@ -37,8 +37,9 @@ import { offerLook, showsFood } from './photo-insight';
 import { kindInfo, placePath } from './places';
 import { renderAgainSoon } from './render-again';
 import { hitsIn, placeHitsIn, type SubArea } from './sub-area';
-import { dietsOfLine, isDishProduct, isDrinkProduct, photoInsight } from './taxonomy';
+import { dietsOfLine, isDishProduct, isDrinkProduct, isHeld, photoInsight } from './taxonomy';
 import { warnsCoeliacs, type MenuWords } from './taxonomy/diets';
+import { hitRef, placeRef } from './taxonomy/line-labels';
 import { pricedPlaces, unpricedRows, type UnpricedRow } from './unpriced';
 import { within } from './within';
 
@@ -49,7 +50,12 @@ export { attempt, type Result };
 
 /** Rows with a real price that are a dish (or, with `drinks`, a drink), not an add-on ("Agregá huevo frito", $45). */
 export function onlyPriced(hits: ProductHit[], { drinks = false }: { drinks?: boolean } = {}): ProductHit[] {
-  return hits.filter((hit) => hit.product.price != null && hit.product.price > 0 && (isDishProduct(hit.product.name) || (drinks && isDrinkProduct(hit.product.name))));
+  return hits.filter((hit) => {
+    const { price } = hit.product;
+    if (price == null || price <= 0) return false;
+    const line = hitRef(hit);
+    return !isHeld(line, price) && (isDishProduct(line) || (drinks && isDrinkProduct(line)));
+  });
 }
 
 function median(values: number[]): number | null {
@@ -380,8 +386,8 @@ function dishFilters(dish: Dish, location: Location, q: string) {
 }
 
 /** What a catalog row says about itself, for productIsDish. */
-export function menuLine({ product, vendor }: ProductHit): MenuLine {
-  return { name: product.name, section: product.section, description: product.description, place: vendor.name, image: product.image };
+export function menuLine(hit: ProductHit): MenuLine {
+  return { ...hitRef(hit), description: hit.product.description, place: hit.vendor.name, image: hit.product.image };
 }
 
 /** The rows of a dish search that really are the dish (or drink). */
@@ -396,7 +402,9 @@ const CARTA_PAGE = 100;
 /** A line of a place's own menu that is the dish, in pesos, with a known place. */
 export function cartaIsDish(dish: Dish | undefined, { product, place }: PlaceProductHit): boolean {
   if (!place || product.currency !== 'UYU' || !(product.price > 0)) return false;
-  return !dish || productIsDish(dish, { name: product.name, section: product.section, description: product.description, place: place.name, image: product.image });
+  const line = placeRef(product, place);
+  if (isHeld(line, product.price)) return false;
+  return !dish || productIsDish(dish, { ...line, description: product.description, place: place.name, image: product.image });
 }
 
 /** One search of own menus, its first `pages` pages (the rest read together once the first says how many there are). */
@@ -551,7 +559,7 @@ export async function unpricedPlaces(dish: Dish, location: Location): Promise<Un
   return unpricedRows(
     hits.filter(
       ({ dish: line, place }) =>
-        (onlyShops || !(place && kindInfo(place.kind).shop)) && productIsDish(dish, { name: line.name, section: line.section, description: line.description, place: place?.name }),
+        (onlyShops || !(place && kindInfo(place.kind).shop)) && productIsDish(dish, { ...placeRef(line, place), description: line.description, place: place?.name }),
     ),
     { ids: pricedPlaces(rows), appComplete: appComplete && coversApp(location), ownMenusComplete },
   );
@@ -626,6 +634,7 @@ export function offerRows(lines: ProductHit[], own?: OwnMenus, kitchenOf = UNREA
       href: `/local/${vendor.id}`,
       vendorId: vendor.id,
       vendor: vendor.name,
+      productId: product.id,
       product: product.name,
       price: product.price!,
       ownPrice,
@@ -667,6 +676,7 @@ export function cartaRows(lines: PlaceProductHit[], kitchenOf = UNREAD): OfferRo
             href: `${placePath(place)}#carta`,
             vendorId: `carta:${place.id}`,
             vendor: place.name,
+            productId: product.id,
             product: product.name,
             price: product.price,
             ownPrice: null,

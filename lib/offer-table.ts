@@ -29,6 +29,8 @@ export interface OfferRow extends LineDiets {
   /** The place: the app branch id, or 'carta:<Google id>' for a row of its own menu. */
   vendorId: string;
   vendor: string | null;
+  /** The catalog's id of the line, to say which one is wrong (lib/reports.ts). */
+  productId: string;
   product: string;
   /** The app's price; for a 'carta' row, the price on the place's own menu. */
   price: number;

@@ -11,7 +11,7 @@ const SHOWN = 8;
 
 /** The first dishes of a place's menu on the delivery app, for the page of a place that publishes no menu of its own. */
 export function MenuPreview({ lines, href, name }: { lines: MenuLine[]; href: string; name: string }) {
-  const dishes = lines.filter((line) => isDishProduct(line.name)).slice(0, SHOWN);
+  const dishes = lines.filter((line) => isDishProduct(line)).slice(0, SHOWN);
   if (dishes.length < 3) return null;
   return (
     <section aria-labelledby="platos" className="mb-10">

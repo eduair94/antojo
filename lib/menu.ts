@@ -43,7 +43,7 @@ export function bySection(
     ownPrice,
     dishOf,
     dietsOf = lineDiets,
-  }: { ownPrice?: (item: MenuLine) => number | null; dishOf?: (name: string) => DishEntry | undefined; dietsOf?: (item: MenuLine) => LineDiets } = {},
+  }: { ownPrice?: (item: MenuLine) => number | null; dishOf?: (item: Pick<MenuLine, 'name' | 'section'>) => DishEntry | undefined; dietsOf?: (item: MenuLine) => LineDiets } = {},
 ): MenuSection[] {
   const groups = new Map<string, MenuItem[]>();
   for (const item of items) {
@@ -61,7 +61,7 @@ export function bySection(
       currency: item.currency === 'USD' ? 'USD' : 'UYU',
       ownPrice: ownPrice?.(item) ?? null,
       ...(item.range ? { range: item.range } : {}),
-      compare: comparison(dishOf?.(item.name)),
+      compare: comparison(dishOf?.(item)),
       ...dietsOf(item),
     });
     groups.set(section, list);

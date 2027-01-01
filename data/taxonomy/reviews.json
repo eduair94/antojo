@@ -106495,9 +106495,9 @@
    "rarity": 0
   },
   "americana": {
-   "dish": "Empanada americana",
-   "category": "empanadas",
-   "cuisine": "argentina",
+   "dish": "Pizza americana",
+   "category": "pizzas",
+   "cuisine": "uruguaya",
    "rarity": 0
   },
   "americana con fritas refresco": {
@@ -106537,10 +106537,10 @@
    "rarity": 0
   },
   "arepa burger": {
-   "dish": "Hamburguesa",
-   "category": "hamburguesas",
-   "cuisine": "estadounidense",
-   "rarity": 0
+   "dish": "Arepa hamburguesa",
+   "category": "arepas-y-latinas",
+   "cuisine": "venezolana",
+   "rarity": 2
   },
   "arepa de carne fritas": {
    "dish": null,
@@ -106939,10 +106939,10 @@
    "rarity": 0
   },
   "blue berry burger": {
-   "dish": "Hamburguesa de arándanos",
+   "dish": "Hamburguesa de queso azul y bacon",
    "category": "hamburguesas",
    "cuisine": "estadounidense",
-   "rarity": 0
+   "rarity": 1
   },
   "bocata con tu bebida preferida": {
    "dish": null,
@@ -107467,10 +107467,10 @@
    "rarity": 0
   },
   "caramel": {
-   "dish": "Roll de caramelo",
-   "category": "panaderia",
+   "dish": "Latte de caramelo",
+   "category": "bebidas",
    "cuisine": "internacional",
-   "rarity": 0
+   "rarity": 1
   },
   "caramel macchiato helado lemon pound cake": {
    "dish": "Caramel Macchiato Helado + Lemon Pound Cake",
@@ -108745,9 +108745,9 @@
    "rarity": 0
   },
   "denver": {
-   "dish": "Omelette Denver",
-   "category": "tartas-y-tortillas",
-   "cuisine": "estadounidense",
+   "dish": "Milanesa con cheddar y panceta",
+   "category": "milanesas",
+   "cuisine": "uruguaya",
    "rarity": 1
   },
   "desafio picante": {
@@ -108913,8 +108913,8 @@
    "rarity": 0
   },
   "empanada martin fierro": {
-   "dish": "Martín Fierro",
-   "category": "postres",
+   "dish": "Empanada de queso y membrillo",
+   "category": "empanadas",
    "cuisine": "uruguaya",
    "rarity": 0
   },
@@ -109357,10 +109357,10 @@
    "rarity": 1
   },
   "fresca": {
-   "dish": "Refresco",
-   "category": "bebidas",
+   "dish": "Ensalada fresca",
+   "category": "ensaladas-y-bowls",
    "cuisine": "internacional",
-   "rarity": 0
+   "rarity": 1
   },
   "friends": {
    "dish": null,
@@ -110575,10 +110575,10 @@
    "rarity": 0
   },
   "megaboston": {
-   "dish": "Megaboston",
-   "category": "sandwiches",
-   "cuisine": "estadounidense",
-   "rarity": 1
+   "dish": "Milanesa con cheddar y panceta",
+   "category": "milanesas",
+   "cuisine": "uruguaya",
+   "rarity": 0
   },
   "megamila volcan refresco": {
    "dish": "Combo milanesa + refresco",
@@ -110899,7 +110899,7 @@
    "rarity": 0
   },
   "mila completa al pan con papas": {
-   "dish": "Milanesa",
+   "dish": "Sándwich de milanesa",
    "category": "milanesas",
    "cuisine": "uruguaya",
    "rarity": 0
@@ -111691,9 +111691,9 @@
    "rarity": 0
   },
   "miniaturas de merluza": {
-   "dish": "Hot roll de merluza",
-   "category": "sushi",
-   "cuisine": "japonesa",
+   "dish": "Miniaturas de merluza",
+   "category": "pescados-y-mariscos",
+   "cuisine": "uruguaya",
    "rarity": 1
   },
   "mist malta": {
@@ -111715,10 +111715,10 @@
    "rarity": 0
   },
   "misteriosa de manzana": {
-   "dish": "Misteriosa",
+   "dish": "Budín de manzana",
    "category": "panaderia",
-   "cuisine": "uruguaya",
-   "rarity": 0
+   "cuisine": "internacional",
+   "rarity": 1
   },
   "mix 4 galletitas": {
    "dish": null,
@@ -111787,8 +111787,8 @@
    "rarity": 1
   },
   "monster": {
-   "dish": "Paleta helada",
-   "category": "helados",
+   "dish": "Bebida energizante",
+   "category": "bebidas",
    "cuisine": "internacional",
    "rarity": 0
   },
@@ -112153,9 +112153,9 @@
    "rarity": 0
   },
   "palmitos con salsa golf": {
-   "dish": "Palmitos con salsa golf",
-   "category": "ensaladas-y-bowls",
-   "cuisine": "internacional",
+   "dish": "Empanada de palmitos y salsa golf",
+   "category": "empanadas",
+   "cuisine": "uruguaya",
    "rarity": 1
   },
   "pan arabe camoranesi": {
@@ -112537,10 +112537,10 @@
    "rarity": 1
   },
   "peach passion": {
-   "dish": "Jugo de durazno y maracuyá",
+   "dish": "Jugo de frutilla, naranja y durazno",
    "category": "bebidas",
    "cuisine": "internacional",
-   "rarity": 0
+   "rarity": 1
   },
   "peceto feteado": {
    "dish": "Peceto feteado",
@@ -112675,9 +112675,9 @@
    "rarity": 1
   },
   "pituca": {
-   "dish": "Pizza pituca",
-   "category": "pizzas",
-   "cuisine": "uruguaya",
+   "dish": "Cerveza IPA",
+   "category": "bebidas-alcoholicas",
+   "cuisine": "internacional",
    "rarity": 0
   },
   "pizeta peperoni 2 fainas": {
@@ -116311,10 +116311,10 @@
    "rarity": 0
   },
   "te para dos": {
-   "dish": "Té",
-   "category": "bebidas",
-   "cuisine": "internacional",
-   "rarity": 0
+   "dish": "Merienda para dos",
+   "category": "desayunos-y-meriendas",
+   "cuisine": "uruguaya",
+   "rarity": 1
   },
   "tekken chicken fritas": {
    "dish": null,
@@ -118616,6 +118616,7 @@
   "almendrado 1 litro",
   "almendrado individual",
   "almendrado porteno",
+  "almendras",
   "almendras pasas nueces y miel",
   "almohadillas rellenas sabor frutilla",
   "almond cioboulette mango",
@@ -122942,6 +122943,7 @@
   "buena vida doble",
   "buena vida simple",
   "buena vida triple",
+  "buenos aires",
   "buenos aires lungo",
   "buenos aires roll",
   "buenos aires roll piezas",
@@ -126975,6 +126977,7 @@
   "chiviburguer especial",
   "chiviburguer especial c guarni",
   "chivicalzone con papas fritas",
+  "chivicalzone fritas pepsi",
   "chiviclassic",
   "chivifit vegetariano",
   "chivikids",
@@ -129016,6 +129019,7 @@
   "combiando clasico",
   "combinacion de dos pizzetas",
   "combinada",
+  "combinadas",
   "combinado 1",
   "combinado 100 salmon",
   "combinado 15 sin crudos",
@@ -129096,10 +129100,12 @@
   "combinados nikkei30 pza",
   "combo",
   "combo 1",
+  "combo 1 chowfan o lomein 1 comida eleccion",
   "combo 1 crispi",
   "combo 10 niguiris de atun",
   "combo 10 niguiris de langostin",
   "combo 10 niguiris de salmon",
+  "combo 10 personas",
   "combo 10 sashimi de atun",
   "combo 10 sashimi de salmon",
   "combo 10 sashimis mixtos",
@@ -129117,12 +129123,14 @@
   "combo 6 chivito al pan con papas fritas",
   "combo 6 niguiris mixtos",
   "combo 9 niguiris mixtos",
+  "combo bacon cheeseburger",
   "combo barbacoa",
   "combo big mac",
   "combo blue 30",
   "combo bondiola bbq",
   "combo bufalo wings",
   "combo caja de 15 empanadas",
+  "combo canadiense cosmica",
   "combo carne cheddar crispy 15",
   "combo carne huevo",
   "combo carrie and mr big 36 p",
@@ -129162,6 +129170,7 @@
   "combo empanadas para 2 personas",
   "combo familiar de 5 burguer",
   "combo familiar empanadas",
+  "combo flow",
   "combo frank underwood 24 p",
   "combo frank underwood 36 p",
   "combo frio caliente",
@@ -129176,6 +129185,7 @@
   "combo hot 15",
   "combo hot 18 solo salmon",
   "combo hot 26",
+  "combo individual",
   "combo kg",
   "combo king bacon",
   "combo mega golden gorilla z cheese bacon",
@@ -129189,6 +129199,9 @@
   "combo mix deluxe",
   "combo mix solo salmon",
   "combo papas cheddar y bacon p 2",
+  "combo para 2",
+  "combo para vos",
+  "combo parmesana",
   "combo pecado 1 0 guarnicion",
   "combo peya hamburguesas para 2",
   "combo pizza xl42cm 2 bebidas",
@@ -131849,6 +131862,7 @@
   "delux burger",
   "delux club",
   "delux tuna",
+  "deluxe",
   "deluxe bbq",
   "deluxe burger",
   "deluxe club",
@@ -132466,6 +132480,7 @@
   "dumplings veggie",
   "dumplings veggie o de cerdo",
   "dumplins de cerdo thai",
+  "duo",
   "duo 2 platos de ravioles c salsa a eleccion",
   "duo citrico",
   "duo clasico",
@@ -134896,6 +134911,7 @@
   "esparrago poke",
   "esparragos grillados",
   "esparta hot",
+  "especial",
   "especial 2 carnes",
   "especial 5 anos light lager",
   "especial 5 anos neipa",
@@ -136904,6 +136920,7 @@
   "galleta decorada de navidad",
   "galleta dietetica sin sal",
   "galleta doblada kg",
+  "galleta dulce",
   "galleta dulce baja",
   "galleta duo",
   "galleta fitrotrogenos",
@@ -137307,6 +137324,7 @@
   "gelattone ferrero rocher",
   "gemelli al pesto",
   "genesis",
+  "genovesa",
   "genovese",
   "genovese guarnicion chica",
   "genovesse",
@@ -143501,6 +143519,7 @@
   "mantequilla con dulce",
   "mantequilla crema",
   "mantequilla de crema",
+  "mantequilla de dulce de leche",
   "mantequilla de mani banana y leche",
   "mantequilla dulce de leche",
   "mantequilla relleno con banana",
@@ -150594,6 +150613,7 @@
   "nihon roll",
   "nihon roll cooked",
   "nike",
+  "nikkei",
   "nikkei fancy",
   "nikkei freestyle",
   "nikkei lima",
@@ -154959,6 +154979,7 @@
   "picanha de la casa individual",
   "picanha de la casa para compartir",
   "picanroll",
+  "picante",
   "picante con tabasco",
   "picantona doble",
   "picantona simple",
@@ -160474,6 +160495,7 @@
   "promo 1 milanesa a caballo",
   "promo 1 quesadilla jamon y queso con guarnicion quesadillas capresse con guarnicion nachos con salsa",
   "promo 1 y cebolla 1 faina casero de regalo",
+  "promo 10",
   "promo 10 alfajores surtidos sin gluten",
   "promo 10 congeladas",
   "promo 10 empanadas",
@@ -160684,6 +160706,7 @@
   "promo 5 sandwich caliente napolitano",
   "promo 5 tabla de milas",
   "promo 5 tabletas 1",
+  "promo 6",
   "promo 6 1",
   "promo 6 2 de pizza",
   "promo 6 3 pizzetas con muzza",
@@ -160723,6 +160746,7 @@
   "promo 7 milanesa en 2 panes",
   "promo 7 milanesa super imperial",
   "promo 7 pizzeta de 2 gustos",
+  "promo 8",
   "promo 8 1",
   "promo 8 4 burger criolla patricia de regalo",
   "promo 8 6 lehmeyun",
@@ -160885,6 +160909,7 @@
   "promo faina por dos",
   "promo faina porcion",
   "promo faina promooo",
+  "promo familiar",
   "promo familiar de pizzetas",
   "promo fatay 5 1 gratis",
   "promo figazza 2",
@@ -160926,6 +160951,7 @@
   "promo lehmeyunes surtidos",
   "promo light 6 cucuruchos",
   "promo light kg light 4 cucuruchos",
+  "promo linea",
   "promo lunes chivito canadiense al pan coca cola de regalo",
   "promo lunes chivito canadiense al plato para una persona refresco linea coca cola de regalo",
   "promo m de pizza muzzarella bebida",
@@ -161152,6 +161178,7 @@
   "promo siempre 2 pizza",
   "promo simple para 2 fritas pepsi",
   "promo slice clasico",
+  "promo slice pan de ajo bebida",
   "promo slice premium",
   "promo smash cheese doble",
   "promo super 2 hamburguesas al pan cheddar lechuga tomate huevo frito mayonesa papas fritas",
@@ -161775,6 +161802,7 @@
   "queso y oregano",
   "queso y panceta",
   "quesos",
+  "quesos chica",
   "quesos con albahaca",
   "quesos con cebolla",
   "quesos con oregano n13",
@@ -163821,6 +163849,7 @@
   "salchicha parrillera fina",
   "salchicha power 3",
   "salchicheta",
+  "salchichon",
   "salchichon de brownie",
   "salchichon de chocolate",
   "salchichon de chocolate con ganache de chocolate blanco",
@@ -163948,6 +163977,7 @@
   "salmon en salsa de camaron",
   "salmon en salsa de limon",
   "salmon en salsa tropical de mango y maracuya",
+  "salmon fresco",
   "salmon fresco palta queso philadelphia y un toque de sesamo",
   "salmon fresh",
   "salmon fresh green",
@@ -167849,6 +167879,7 @@
   "tabla armala vos",
   "tabla blues",
   "tabla brooklyn",
+  "tabla caliente",
   "tabla caliente el encuentro",
   "tabla caprese",
   "tabla caprichosa",
@@ -173376,6 +173407,7 @@
   "yogurt granola and fruit salad",
   "yogurt granola y cranberries",
   "yogurt granola y frutas",
+  "yogurt griego",
   "yogurt griego conaprole",
   "yogurt griego conaprole sin azucar",
   "yogurt griego sabor natural",

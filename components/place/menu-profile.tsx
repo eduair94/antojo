@@ -5,7 +5,7 @@ import { SectionHeading, Stat } from '@/components/layout/page-header';
 import { amount, count, price } from '@/lib/format';
 import type { MenuLine } from '@/lib/menu';
 import { menuKinds, menuNumbers, priceStanding, signatureDishes, type PriceStanding } from '@/lib/place-profile';
-import { dishOfProduct } from '@/lib/taxonomy';
+import { dishOfSeller } from '@/lib/taxonomy';
 import { cn } from '@/lib/utils';
 
 /** Columns that a few cards fill to the end of the row; any other number goes in three. */
@@ -31,14 +31,16 @@ const rarityText = (places: number) => (places <= 1 ? 'No lo vimos en ningún ot
  * what it costs, what it mostly sells and how its prices stand, then the
  * dishes few others in the country sell, each linked to its page. Nothing
  * when the menu is too short to say it. `menuHref`: where its whole menu is,
- * on this page or on the branch's; the numbers lead there.
+ * on this page or on the branch's; the numbers lead there. `sellers`: the ids
+ * of who sells them (lib/taxonomy/line-labels.ts).
  */
-export function MenuProfile({ lines, name, menuHref }: { lines: MenuLine[]; name: string; menuHref: string }) {
+export function MenuProfile({ lines, name, menuHref, sellers }: { lines: MenuLine[]; name: string; menuHref: string; sellers: readonly string[] }) {
+  const dishOf = dishOfSeller(sellers);
   const toMenu = { href: menuHref, label: 'Ver la carta' };
   const numbers = menuNumbers(lines);
-  const kinds = menuKinds(lines, dishOfProduct);
-  const standing = priceStanding(lines, dishOfProduct);
-  const signature = signatureDishes(lines, dishOfProduct);
+  const kinds = menuKinds(lines, dishOf);
+  const standing = priceStanding(lines, dishOf);
+  const signature = signatureDishes(lines, dishOf);
   return (
     <>
       {numbers ? (

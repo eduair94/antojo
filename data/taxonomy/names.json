@@ -3726,8 +3726,8 @@
   "rarity": 1
  },
  "aceitunas y jamon": {
-  "dish": "Empanada de jamón y queso",
-  "category": "empanadas",
+  "dish": "Pizza jamón y aceitunas",
+  "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
  },
@@ -3858,9 +3858,9 @@
   "rarity": 2
  },
  "acevichado": {
-  "dish": "Nigiri de salmón",
+  "dish": "Roll acevichado",
   "category": "sushi",
-  "cuisine": "japonesa",
+  "cuisine": "fusion",
   "rarity": 1
  },
  "acevichado clasico": {
@@ -6792,9 +6792,9 @@
   "rarity": 0
  },
  "al pan": {
-  "dish": "Pancho al pan",
-  "category": "sandwiches",
-  "cuisine": "estadounidense",
+  "dish": "Milanesa al pan",
+  "category": "milanesas",
+  "cuisine": "uruguaya",
   "rarity": 0
  },
  "al pan c fritas": {
@@ -6858,8 +6858,8 @@
   "rarity": 0
  },
  "al pan comun": {
-  "dish": "Pancho al pan",
-  "category": "sandwiches",
+  "dish": "Milanesa al pan",
+  "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 0
  },
@@ -6978,9 +6978,9 @@
   "rarity": 0
  },
  "al pesto": {
-  "dish": "Tortilla de papas al pesto",
-  "category": "tartas-y-tortillas",
-  "cuisine": "espanola",
+  "dish": "Pizza al pesto",
+  "category": "pizzas",
+  "cuisine": "uruguaya",
   "rarity": 1
  },
  "al pesto metro": {
@@ -6990,8 +6990,8 @@
   "rarity": 0
  },
  "al plato": {
-  "dish": "Milanesa al plato",
-  "category": "milanesas",
+  "dish": "Chivito al plato",
+  "category": "chivitos",
   "cuisine": "uruguaya",
   "rarity": 0
  },
@@ -13116,10 +13116,10 @@
   "rarity": 1
  },
  "almendras": {
-  "dish": "Almendras",
-  "category": "almacen",
-  "cuisine": "internacional",
-  "rarity": 0
+  "dish": "Croissant de almendras",
+  "category": "panaderia",
+  "cuisine": "francesa",
+  "rarity": 1
  },
  "almendras con chocolate": {
   "dish": "Almendras con chocolate",
@@ -13668,9 +13668,9 @@
   "rarity": 0
  },
  "american": {
-  "dish": "Pizza muzzarella",
-  "category": "pizzas",
-  "cuisine": "uruguaya",
+  "dish": "Hamburguesa con cheddar y panceta",
+  "category": "hamburguesas",
+  "cuisine": "estadounidense",
   "rarity": 0
  },
  "american 1 0 guarnicion": {
@@ -13938,9 +13938,9 @@
   "rarity": 0
  },
  "americana": {
-  "dish": "Empanada americana",
-  "category": "empanadas",
-  "cuisine": "argentina",
+  "dish": "Pizza americana",
+  "category": "pizzas",
+  "cuisine": "uruguaya",
   "rarity": 0
  },
  "americana 1 carne": {
@@ -14310,9 +14310,9 @@
   "rarity": 0
  },
  "anana": {
-  "dish": "Rollo de canela con ananá",
-  "category": "postres",
-  "cuisine": "internacional",
+  "dish": "Pizza de ananá",
+  "category": "pizzas",
+  "cuisine": "uruguaya",
   "rarity": 1
  },
  "anana a la crema": {
@@ -14346,10 +14346,10 @@
   "rarity": 0
  },
  "anana y jamon": {
-  "dish": "Pizza de jamón y ananá",
-  "category": "pizzas",
-  "cuisine": "uruguaya",
-  "rarity": 0
+  "dish": "Tarta de jamón y ananá",
+  "category": "tartas-y-tortillas",
+  "cuisine": "internacional",
+  "rarity": 1
  },
  "anana y menta": {
   "dish": "Jugo de ananá y menta",
@@ -15408,10 +15408,10 @@
   "rarity": 2
  },
  "arepa burger": {
-  "dish": "Hamburguesa",
-  "category": "hamburguesas",
-  "cuisine": "estadounidense",
-  "rarity": 0
+  "dish": "Arepa hamburguesa",
+  "category": "arepas-y-latinas",
+  "cuisine": "venezolana",
+  "rarity": 2
  },
  "arepa burger sencilla": {
   "dish": "Arepa burger",
@@ -19638,9 +19638,9 @@
   "rarity": 1
  },
  "asesina": {
-  "dish": "Milanesa napolitana",
-  "category": "milanesas",
-  "cuisine": "uruguaya",
+  "dish": "Hamburguesa con cheddar y panceta",
+  "category": "hamburguesas",
+  "cuisine": "estadounidense",
   "rarity": 0
  },
  "asesina en 2 panes con fritas": {
@@ -21192,9 +21192,9 @@
   "rarity": 0
  },
  "bacon cheddar": {
-  "dish": "Pizza cheddar y bacon",
-  "category": "pizzas",
-  "cuisine": "uruguaya",
+  "dish": "Hamburguesa con cheddar y panceta",
+  "category": "hamburguesas",
+  "cuisine": "estadounidense",
   "rarity": 0
  },
  "bacon cheddar papas o aros de cebolla": {
@@ -27762,10 +27762,10 @@
   "rarity": 0
  },
  "bbq bacon": {
-  "dish": "Hamburguesa barbacoa con bacon",
-  "category": "hamburguesas",
+  "dish": "Sándwich de pollo crispy",
+  "category": "sandwiches",
   "cuisine": "estadounidense",
-  "rarity": 0
+  "rarity": 1
  },
  "bbq burger con papas fritas": {
   "dish": "Hamburguesa barbacoa",
@@ -30096,7 +30096,7 @@
   "rarity": 0
  },
  "big berraca burger": {
-  "dish": "Hamburguesa berraca",
+  "dish": "Hamburguesa",
   "category": "hamburguesas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -32502,10 +32502,10 @@
   "rarity": 0
  },
  "blue berry burger": {
-  "dish": "Hamburguesa de arándanos",
+  "dish": "Hamburguesa de queso azul y bacon",
   "category": "hamburguesas",
   "cuisine": "estadounidense",
-  "rarity": 0
+  "rarity": 1
  },
  "blue berry burger doble": {
   "dish": "Hamburguesa de queso azul y bacon",
@@ -35328,7 +35328,7 @@
   "rarity": 0
  },
  "bon o bon": {
-  "dish": "Torta de chocolate y maní",
+  "dish": "Cookie rellena de bombón",
   "category": "postres",
   "cuisine": "estadounidense",
   "rarity": 1
@@ -35796,8 +35796,8 @@
   "rarity": 0
  },
  "bondiola rucula y queso": {
-  "dish": "Pizza de bondiola, rúcula y queso",
-  "category": "pizzas",
+  "dish": "Empanada de bondiola, rúcula y queso",
+  "category": "empanadas",
   "cuisine": "uruguaya",
   "rarity": 1
  },
@@ -36246,10 +36246,10 @@
   "rarity": 1
  },
  "boom": {
-  "dish": "Roll boom",
-  "category": "sushi",
-  "cuisine": "japonesa",
-  "rarity": 1
+  "dish": "Hamburguesa",
+  "category": "hamburguesas",
+  "cuisine": "estadounidense",
+  "rarity": 0
  },
  "boom boom kids": {
   "dish": "Hamburguesa",
@@ -41370,10 +41370,10 @@
   "rarity": 2
  },
  "bucatini": {
-  "dish": "Bucatini de konjac",
+  "dish": "Bucatini",
   "category": "pastas",
   "cuisine": "italiana",
-  "rarity": 2
+  "rarity": 1
  },
  "bucatini amatriciana": {
   "dish": "Bucatini amatriciana",
@@ -41796,9 +41796,9 @@
   "rarity": 1
  },
  "budin carrot cake entero": {
-  "dish": "Torta de zanahoria",
-  "category": "postres",
-  "cuisine": "estadounidense",
+  "dish": "Budín de zanahoria",
+  "category": "panaderia",
+  "cuisine": "internacional",
   "rarity": 1
  },
  "budin carrot y cream cheese": {
@@ -43176,9 +43176,9 @@
   "rarity": 1
  },
  "buenos aires": {
-  "dish": "Salsa Buenos Aires",
-  "category": "salsas-y-extras",
-  "cuisine": "fusion",
+  "dish": "Roll Buenos Aires",
+  "category": "sushi",
+  "cuisine": "japonesa",
   "rarity": 1
  },
  "buenos aires lungo": {
@@ -52404,10 +52404,10 @@
   "rarity": 0
  },
  "cajita feliz": {
-  "dish": "Hamburguesa",
-  "category": "hamburguesas",
-  "cuisine": "estadounidense",
-  "rarity": 0
+  "dish": "Menú infantil",
+  "category": "combos",
+  "cuisine": "internacional",
+  "rarity": 1
  },
  "cajita feliz chicken mcnuggets": {
   "dish": "Chicken McNuggets",
@@ -53322,10 +53322,10 @@
   "rarity": 1
  },
  "california": {
-  "dish": "Milanesa gourmet",
-  "category": "milanesas",
-  "cuisine": "uruguaya",
-  "rarity": 0
+  "dish": "Roll California",
+  "category": "sushi",
+  "cuisine": "japonesa",
+  "rarity": 1
  },
  "california 10": {
   "dish": null,
@@ -55692,8 +55692,8 @@
   "rarity": 0
  },
  "canadiense al pan con fritas": {
-  "dish": "Canadiense al pan",
-  "category": "sandwiches",
+  "dish": "Chivito canadiense",
+  "category": "chivitos",
   "cuisine": "uruguaya",
   "rarity": 0
  },
@@ -55806,8 +55806,8 @@
   "rarity": 0
  },
  "canadiense al plato para 2": {
-  "dish": "Milanesa canadiense",
-  "category": "milanesas",
+  "dish": "Chivito canadiense al plato",
+  "category": "chivitos",
   "cuisine": "uruguaya",
   "rarity": 0
  },
@@ -57642,10 +57642,10 @@
   "rarity": 1
  },
  "capelletis a la caruso": {
-  "dish": "Capeletis con salsa crema",
+  "dish": "Capeletis a la Caruso",
   "category": "pastas",
-  "cuisine": "italiana",
-  "rarity": 1
+  "cuisine": "uruguaya",
+  "rarity": 0
  },
  "capelletis artesanal": {
   "dish": "Capeletis de carne",
@@ -59682,10 +59682,10 @@
   "rarity": 0
  },
  "caramel": {
-  "dish": "Roll de caramelo",
-  "category": "panaderia",
+  "dish": "Latte de caramelo",
+  "category": "bebidas",
   "cuisine": "internacional",
-  "rarity": 0
+  "rarity": 1
  },
  "caramel barbacoa": {
   "dish": "Hamburguesa barbacoa",
@@ -60168,10 +60168,10 @@
   "rarity": 1
  },
  "carita": {
-  "dish": "Galleta decorada",
-  "category": "panaderia",
-  "cuisine": "internacional",
-  "rarity": 1
+  "dish": "Helado de dulce de leche",
+  "category": "helados",
+  "cuisine": "uruguaya",
+  "rarity": 0
  },
  "carita de chocolate": {
   "dish": "Caritas de chocolate",
@@ -60342,10 +60342,10 @@
   "rarity": 1
  },
  "carne al cuchillo": {
-  "dish": "Pizza carne al cuchillo",
-  "category": "pizzas",
-  "cuisine": "italiana",
-  "rarity": 0
+  "dish": "Empanada de carne cortada a cuchillo",
+  "category": "empanadas",
+  "cuisine": "argentina",
+  "rarity": 1
  },
  "carne al pan": {
   "dish": "Pan de carne",
@@ -63018,7 +63018,7 @@
   "rarity": 1
  },
  "cerdo braseado bbq": {
-  "dish": "Chivito al pan",
+  "dish": "Chivito de cerdo",
   "category": "chivitos",
   "cuisine": "uruguaya",
   "rarity": 1
@@ -67062,10 +67062,10 @@
   "rarity": 0
  },
  "cheddar lover": {
-  "dish": "Pan brioche de queso y jamón",
-  "category": "panaderia",
+  "dish": "Hamburguesa con cheddar y panceta",
+  "category": "hamburguesas",
   "cuisine": "estadounidense",
-  "rarity": 1
+  "rarity": 0
  },
  "cheddar p 1 xl refresco": {
   "dish": "Papas fritas con cheddar",
@@ -68028,8 +68028,8 @@
   "rarity": 2
  },
  "cheese pillows": {
-  "dish": "Cheese pillows",
-  "category": "pastas",
+  "dish": "Bocaditos de queso fritos",
+  "category": "guarniciones",
   "cuisine": "internacional",
   "rarity": 1
  },
@@ -68160,7 +68160,7 @@
   "rarity": 0
  },
  "cheeseburger con guarnicion": {
-  "dish": "Hamburguesa con bacon y cheddar",
+  "dish": "Hamburguesa con queso",
   "category": "hamburguesas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -68634,7 +68634,7 @@
   "rarity": 1
  },
  "cheesecake maracuya": {
-  "dish": "Rollo de canela",
+  "dish": "Cheesecake de maracuyá",
   "category": "postres",
   "cuisine": "estadounidense",
   "rarity": 1
@@ -71748,10 +71748,10 @@
   "rarity": 1
  },
  "chivicalzone fritas pepsi": {
-  "dish": "Chivito al pan",
+  "dish": "Calzone de chivito",
   "category": "combos",
   "cuisine": "uruguaya",
-  "rarity": 0
+  "rarity": 1
  },
  "chiviclassic": {
   "dish": "Chivito al pan",
@@ -77928,10 +77928,10 @@
   "rarity": 0
  },
  "chocolate belga": {
-  "dish": "Alfajor de dulce de leche",
-  "category": "postres",
-  "cuisine": "uruguaya",
-  "rarity": 0
+  "dish": "Chocolate",
+  "category": "almacen",
+  "cuisine": "internacional",
+  "rarity": 1
  },
  "chocolate belga caliente": {
   "dish": "Chocolate caliente belga",
@@ -78960,9 +78960,9 @@
   "rarity": 1
  },
  "chocopistacho": {
-  "dish": "Chocopistacho",
+  "dish": "Cookie de chocolate y pistacho",
   "category": "panaderia",
-  "cuisine": "francesa",
+  "cuisine": "estadounidense",
   "rarity": 1
  },
  "chocopoi": {
@@ -79152,8 +79152,8 @@
   "rarity": 1
  },
  "chop suey de pollo": {
-  "dish": "Empanada de pollo chop suey",
-  "category": "empanadas",
+  "dish": "Chop suey de pollo",
+  "category": "wok-y-salteados",
   "cuisine": "china",
   "rarity": 1
  },
@@ -82806,9 +82806,9 @@
   "rarity": 1
  },
  "clasico": {
-  "dish": "Jugo de naranja",
-  "category": "bebidas",
-  "cuisine": "internacional",
+  "dish": "Chivito",
+  "category": "chivitos",
+  "cuisine": "uruguaya",
   "rarity": 0
  },
  "clasico al pan con papas fritas": {
@@ -83046,8 +83046,8 @@
   "rarity": 0
  },
  "classic": {
-  "dish": "Donut de vainilla",
-  "category": "panaderia",
+  "dish": "Hamburguesa clásica",
+  "category": "hamburguesas",
   "cuisine": "estadounidense",
   "rarity": 0
  },
@@ -84708,7 +84708,7 @@
   "rarity": 2
  },
  "cochinita pibil de mexico df": {
-  "dish": "Stagliata de cochinita pibil",
+  "dish": "Sándwich de cochinita pibil",
   "category": "sandwiches",
   "cuisine": "mexicana",
   "rarity": 2
@@ -85542,8 +85542,8 @@
   "rarity": 1
  },
  "combinadas": {
-  "dish": "Rolls dragón y dinamita",
-  "category": "combos",
+  "dish": "Combinado de sushi",
+  "category": "sushi",
   "cuisine": "japonesa",
   "rarity": 1
  },
@@ -86412,9 +86412,9 @@
   "rarity": 1
  },
  "combo 1": {
-  "dish": "Empanada de carne",
-  "category": "empanadas",
-  "cuisine": "argentina",
+  "dish": "Combo de pizza",
+  "category": "combos",
+  "cuisine": "uruguaya",
   "rarity": 0
  },
  "combo 1 1 pizza 1 muzza 1 faina": {
@@ -86478,7 +86478,7 @@
   "rarity": 0
  },
  "combo 1 chowfan o lomein 1 comida eleccion": {
-  "dish": "Chowfan",
+  "dish": "Combo de comida china",
   "category": "combos",
   "cuisine": "china",
   "rarity": 1
@@ -86628,7 +86628,7 @@
   "rarity": 0
  },
  "combo 10 personas": {
-  "dish": "Combo de sándwiches",
+  "dish": "Lunch de bocados",
   "category": "combos",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -88140,7 +88140,7 @@
   "rarity": 0
  },
  "combo bacon cheeseburger": {
-  "dish": "Hamburguesa con queso",
+  "dish": "Hamburguesa con panceta y queso",
   "category": "combos",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -88614,7 +88614,7 @@
   "rarity": 0
  },
  "combo canadiense cosmica": {
-  "dish": "Milanesa",
+  "dish": "Milanesa canadiense",
   "category": "combos",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -90270,9 +90270,9 @@
   "rarity": 1
  },
  "combo flow": {
-  "dish": "Sushi variado",
-  "category": "combos",
-  "cuisine": "japonesa",
+  "dish": "Bowl",
+  "category": "ensaladas-y-bowls",
+  "cuisine": "internacional",
   "rarity": 1
  },
  "combo frank underwood 14 p": {
@@ -90732,10 +90732,10 @@
   "rarity": 0
  },
  "combo individual": {
-  "dish": "Combo individual de roll",
+  "dish": "Combo de hamburguesa",
   "category": "combos",
-  "cuisine": "japonesa",
-  "rarity": 1
+  "cuisine": "estadounidense",
+  "rarity": 0
  },
  "combo infantil": {
   "dish": null,
@@ -91962,10 +91962,10 @@
   "rarity": 0
  },
  "combo para 2": {
-  "dish": "Combo para 2",
+  "dish": "Combo de burritos",
   "category": "combos",
-  "cuisine": "venezolana",
-  "rarity": 2
+  "cuisine": "mexicana",
+  "rarity": 1
  },
  "combo para 2 de carne": {
   "dish": "Combo de shawarmas",
@@ -92028,7 +92028,7 @@
   "rarity": 0
  },
  "combo para vos": {
-  "dish": "Combo para vos",
+  "dish": "Combo de arepas con tequeños",
   "category": "combos",
   "cuisine": "venezolana",
   "rarity": 2
@@ -92046,7 +92046,7 @@
   "rarity": 0
  },
  "combo parmesana": {
-  "dish": "Milanesa a la parmesana",
+  "dish": "Milanesa",
   "category": "combos",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -93804,9 +93804,9 @@
   "rarity": 0
  },
  "completa": {
-  "dish": "Ensalada completa",
-  "category": "ensaladas-y-bowls",
-  "cuisine": "internacional",
+  "dish": "Hamburguesa completa",
+  "category": "hamburguesas",
+  "cuisine": "estadounidense",
   "rarity": 0
  },
  "completa al pan": {
@@ -94032,8 +94032,8 @@
   "rarity": 0
  },
  "completo con fritas": {
-  "dish": "Pancho completo",
-  "category": "sandwiches",
+  "dish": "Chivito completo con papas fritas",
+  "category": "chivitos",
   "cuisine": "uruguaya",
   "rarity": 0
  },
@@ -94302,9 +94302,9 @@
   "rarity": 0
  },
  "con cheddar y panceta": {
-  "dish": "Milanesa con cheddar y panceta",
-  "category": "milanesas",
-  "cuisine": "uruguaya",
+  "dish": "Papas fritas con cheddar y panceta",
+  "category": "guarniciones",
+  "cuisine": "estadounidense",
   "rarity": 0
  },
  "con cheddar y panceta para 1": {
@@ -94434,8 +94434,8 @@
   "rarity": 0
  },
  "con muzza": {
-  "dish": "Milanesa con muzzarella",
-  "category": "milanesas",
+  "dish": "Sándwich caliente de muzzarella",
+  "category": "sandwiches",
   "cuisine": "uruguaya",
   "rarity": 0
  },
@@ -95232,9 +95232,9 @@
   "rarity": 0
  },
  "cooked salmon": {
-  "dish": "Ensalada de salmón cocido",
+  "dish": "Poke de salmón cocido",
   "category": "ensaladas-y-bowls",
-  "cuisine": "japonesa",
+  "cuisine": "hawaiana",
   "rarity": 1
  },
  "cookie": {
@@ -98892,10 +98892,10 @@
   "rarity": 1
  },
  "corazon de fresa": {
-  "dish": "Paleta de frutilla",
-  "category": "helados",
+  "dish": "Gomitas",
+  "category": "almacen",
   "cuisine": "internacional",
-  "rarity": 1
+  "rarity": 0
  },
  "corazon de fresa relleno": {
   "dish": "Gomitas de fresa rellenas",
@@ -99018,10 +99018,10 @@
   "rarity": 2
  },
  "cordero braseado": {
-  "dish": "Ravioli de cordero braseado",
-  "category": "pastas",
-  "cuisine": "italiana",
-  "rarity": 1
+  "dish": "Cordero braseado",
+  "category": "carnes-y-parrilla",
+  "cuisine": "internacional",
+  "rarity": 2
  },
  "cordero braseado desmenuzado": {
   "dish": "Cordero braseado desmenuzado",
@@ -102132,10 +102132,10 @@
   "rarity": 1
  },
  "crispy": {
-  "dish": "Bowl crispy",
-  "category": "ensaladas-y-bowls",
-  "cuisine": "internacional",
-  "rarity": 1
+  "dish": "Hamburguesa",
+  "category": "hamburguesas",
+  "cuisine": "estadounidense",
+  "rarity": 0
  },
  "crispy 1 carne fritas": {
   "dish": "Hamburguesa de pollo",
@@ -102294,10 +102294,10 @@
   "rarity": 0
  },
  "crispy chicken": {
-  "dish": "Sándwich de pollo crispy",
-  "category": "sandwiches",
+  "dish": "Hamburguesa de pollo crispy",
+  "category": "hamburguesas",
   "cuisine": "estadounidense",
-  "rarity": 1
+  "rarity": 0
  },
  "crispy chicken baby poke": {
   "dish": "Poke de pollo crispy",
@@ -107934,10 +107934,10 @@
   "rarity": 1
  },
  "cubanitos": {
-  "dish": "Cucurucho",
-  "category": "helados",
-  "cuisine": "internacional",
-  "rarity": 0
+  "dish": "Cubanitos",
+  "category": "almacen",
+  "cuisine": "uruguaya",
+  "rarity": 1
  },
  "cubanitos artesanales": {
   "dish": "Cubanitos",
@@ -110076,15 +110076,15 @@
   "rarity": 1
  },
  "de salmon": {
-  "dish": "Combinado de salmón",
-  "category": "sushi",
-  "cuisine": "japonesa",
+  "dish": "Ensalada de salmón",
+  "category": "ensaladas-y-bowls",
+  "cuisine": "internacional",
   "rarity": 1
  },
  "de salmon ahumado": {
-  "dish": "Quesadilla de salmón ahumado",
-  "category": "tartas-y-tortillas",
-  "cuisine": "mexicana",
+  "dish": "Nigiri de salmón ahumado",
+  "category": "sushi",
+  "cuisine": "japonesa",
   "rarity": 1
  },
  "de salmon crudo": {
@@ -110094,9 +110094,9 @@
   "rarity": 1
  },
  "de salmon fresco": {
-  "dish": "Ensalada de salmón",
-  "category": "ensaladas-y-bowls",
-  "cuisine": "internacional",
+  "dish": "Nigiri de salmón",
+  "category": "sushi",
+  "cuisine": "japonesa",
   "rarity": 1
  },
  "de salsa": {
@@ -110988,9 +110988,9 @@
   "rarity": 1
  },
  "deluxe": {
-  "dish": "Combinado de sushi",
-  "category": "combos",
-  "cuisine": "japonesa",
+  "dish": "Sándwich de pollo crispy",
+  "category": "sandwiches",
+  "cuisine": "estadounidense",
   "rarity": 1
  },
  "deluxe 2 latas coca cola": {
@@ -111036,9 +111036,9 @@
   "rarity": 0
  },
  "denver": {
-  "dish": "Omelette Denver",
-  "category": "tartas-y-tortillas",
-  "cuisine": "estadounidense",
+  "dish": "Milanesa con cheddar y panceta",
+  "category": "milanesas",
+  "cuisine": "uruguaya",
   "rarity": 1
  },
  "denver roll": {
@@ -115242,9 +115242,9 @@
   "rarity": 1
  },
  "dulce de leche": {
-  "dish": "Dulce de leche",
-  "category": "postres",
-  "cuisine": "argentina",
+  "dish": "Empanada de dulce de leche",
+  "category": "empanadas",
+  "cuisine": "uruguaya",
   "rarity": 0
  },
  "dulce de leche al cioccolato croccante": {
@@ -115794,10 +115794,10 @@
   "rarity": 0
  },
  "duo": {
-  "dish": "Bourekas y falafel",
-  "category": "combos",
-  "cuisine": "arabe-y-medio-oriente",
-  "rarity": 2
+  "dish": "Combinado de sushi",
+  "category": "sushi",
+  "cuisine": "japonesa",
+  "rarity": 1
  },
  "duo 2 platos de ravioles c salsa a eleccion": {
   "dish": "Ravioles",
@@ -116538,10 +116538,10 @@
   "rarity": 1
  },
  "edicion limitada": {
-  "dish": "Hamburguesa edición limitada",
+  "dish": "Hamburguesa",
   "category": "hamburguesas",
   "cuisine": "estadounidense",
-  "rarity": 1
+  "rarity": 0
  },
  "eduardito": {
   "dish": "Eduardito",
@@ -116718,10 +116718,10 @@
   "rarity": 1
  },
  "el bendito": {
-  "dish": "Chivito",
-  "category": "chivitos",
-  "cuisine": "uruguaya",
-  "rarity": 0
+  "dish": "Burrito de cerdo desmenuzado",
+  "category": "tacos-y-mexicana",
+  "cuisine": "mexicana",
+  "rarity": 1
  },
  "el bidon de bilardo": {
   "dish": "Gramajo",
@@ -117144,9 +117144,9 @@
   "rarity": 2
  },
  "elegi 13 y paga 12": {
-  "dish": "Empanada de carne",
+  "dish": "Empanadas",
   "category": "empanadas",
-  "cuisine": "argentina",
+  "cuisine": "uruguaya",
   "rarity": 0
  },
  "elemental": {
@@ -121638,8 +121638,8 @@
   "rarity": 1
  },
  "empanada martin fierro": {
-  "dish": "Martín Fierro",
-  "category": "postres",
+  "dish": "Empanada de queso y membrillo",
+  "category": "empanadas",
   "cuisine": "uruguaya",
   "rarity": 0
  },
@@ -124704,10 +124704,10 @@
   "rarity": 0
  },
  "empanaditas": {
-  "dish": "Empanaditas de cordero",
+  "dish": "Empanaditas",
   "category": "empanadas",
-  "cuisine": "internacional",
-  "rarity": 1
+  "cuisine": "uruguaya",
+  "rarity": 0
  },
  "empanaditas agridulces": {
   "dish": "Empanaditas de pollo agridulces",
@@ -124728,9 +124728,9 @@
   "rarity": 0
  },
  "empanaditas copetin": {
-  "dish": "Empanada de carne",
+  "dish": "Empanadas",
   "category": "empanadas",
-  "cuisine": "argentina",
+  "cuisine": "uruguaya",
   "rarity": 0
  },
  "empanaditas copetin salsa levemente picante de tomates": {
@@ -131304,10 +131304,10 @@
   "rarity": 0
  },
  "especial": {
-  "dish": "Tequeños",
-  "category": "almacen",
-  "cuisine": "venezolana",
-  "rarity": 2
+  "dish": "Hamburguesa especial",
+  "category": "hamburguesas",
+  "cuisine": "estadounidense",
+  "rarity": 0
  },
  "especial 1": {
   "dish": null,
@@ -131988,8 +131988,8 @@
   "rarity": 0
  },
  "espinaca y queso": {
-  "dish": "Tarta de espinaca y queso",
-  "category": "tartas-y-tortillas",
+  "dish": "Empanada de espinaca y queso",
+  "category": "empanadas",
   "cuisine": "uruguaya",
   "rarity": 0
  },
@@ -133068,10 +133068,10 @@
   "rarity": 1
  },
  "express": {
-  "dish": "Sushi variado",
-  "category": "sushi",
-  "cuisine": "japonesa",
-  "rarity": 1
+  "dish": "Café con croissant",
+  "category": "desayunos-y-meriendas",
+  "cuisine": "internacional",
+  "rarity": 0
  },
  "expresso": {
   "dish": "Café espresso",
@@ -137178,10 +137178,10 @@
   "rarity": 0
  },
  "figazza con muzza": {
-  "dish": "Fugazza",
+  "dish": "Fugazzeta",
   "category": "pizzas",
-  "cuisine": "italiana",
-  "rarity": 1
+  "cuisine": "uruguaya",
+  "rarity": 0
  },
  "figazza con muzza porcion": {
   "dish": "Fainá con muzzarella",
@@ -137898,8 +137898,8 @@
   "rarity": 0
  },
  "finito con guarnicion": {
-  "dish": "Chivito finito",
-  "category": "sandwiches",
+  "dish": "Bife finito",
+  "category": "carnes-y-parrilla",
   "cuisine": "uruguaya",
   "rarity": 0
  },
@@ -141276,10 +141276,10 @@
   "rarity": 0
  },
  "fresca": {
-  "dish": "Refresco",
-  "category": "bebidas",
+  "dish": "Ensalada fresca",
+  "category": "ensaladas-y-bowls",
   "cuisine": "internacional",
-  "rarity": 0
+  "rarity": 1
  },
  "fresca burger": {
   "dish": "Hamburguesa fresca",
@@ -144084,8 +144084,8 @@
   "rarity": 1
  },
  "furai ahumado": {
-  "dish": "Furai de salmón ahumado",
-  "category": "sandwiches",
+  "dish": "Hot roll de salmón ahumado",
+  "category": "sushi",
   "cuisine": "japonesa",
   "rarity": 1
  },
@@ -144126,7 +144126,7 @@
   "rarity": 1
  },
  "furay": {
-  "dish": "Sushi variado",
+  "dish": "Hot roll",
   "category": "sushi",
   "cuisine": "japonesa",
   "rarity": 1
@@ -144943,8 +144943,8 @@
  },
  "galleta dulce": {
   "dish": "Galletitas dulces",
-  "category": "almacen",
-  "cuisine": "internacional",
+  "category": "panaderia",
+  "cuisine": "uruguaya",
   "rarity": 0
  },
  "galleta dulce baja": {
@@ -148746,9 +148746,9 @@
   "rarity": 0
  },
  "genovesa": {
-  "dish": "Salsa genovesa",
-  "category": "salsas-y-extras",
-  "cuisine": "italiana",
+  "dish": "Pizza genovesa",
+  "category": "pizzas",
+  "cuisine": "uruguaya",
   "rarity": 1
  },
  "genovese": {
@@ -151914,7 +151914,7 @@
   "rarity": 0
  },
  "green bush": {
-  "dish": "Roll Green bush",
+  "dish": "Roll de salmón y queso de cabra",
   "category": "sushi",
   "cuisine": "japonesa",
   "rarity": 1
@@ -164550,9 +164550,9 @@
   "rarity": 0
  },
  "heisenberg": {
-  "dish": "Sándwich de jamón crudo y brie",
-  "category": "sandwiches",
-  "cuisine": "italiana",
+  "dish": "Combo de sushi",
+  "category": "combos",
+  "cuisine": "japonesa",
   "rarity": 1
  },
  "heiwa": {
@@ -171306,9 +171306,9 @@
   "rarity": 1
  },
  "infantil": {
-  "dish": "Mini postre infantil",
-  "category": "postres",
-  "cuisine": "internacional",
+  "dish": "Hamburguesa",
+  "category": "hamburguesas",
+  "cuisine": "estadounidense",
   "rarity": 0
  },
  "infantil burger": {
@@ -176034,8 +176034,8 @@
   "rarity": 1
  },
  "kam lu wantan de pollo": {
-  "dish": "Wantán de pollo",
-  "category": "ramen-y-sopas",
+  "dish": "Kam lu wantán",
+  "category": "wok-y-salteados",
   "cuisine": "china",
   "rarity": 2
  },
@@ -177150,10 +177150,10 @@
   "rarity": 1
  },
  "king": {
-  "dish": "Hamburguesa King",
+  "dish": "Hamburguesa",
   "category": "hamburguesas",
   "cuisine": "estadounidense",
-  "rarity": 1
+  "rarity": 0
  },
  "king bacon": {
   "dish": "Hamburguesa King Bacon",
@@ -177234,7 +177234,7 @@
   "rarity": 1
  },
  "king mix baton": {
-  "dish": "Helado de chocolate",
+  "dish": "Helado con topping",
   "category": "helados",
   "cuisine": "internacional",
   "rarity": 0
@@ -177264,7 +177264,7 @@
   "rarity": 1
  },
  "king mix toddy": {
-  "dish": "Helado de chocolate",
+  "dish": "Helado con Toddy",
   "category": "helados",
   "cuisine": "internacional",
   "rarity": 0
@@ -177306,7 +177306,7 @@
   "rarity": 0
  },
  "kingmix rocklets con salsa a elegir": {
-  "dish": "Helado con galletitas",
+  "dish": "Helado con confites de chocolate",
   "category": "helados",
   "cuisine": "internacional",
   "rarity": 0
@@ -179292,9 +179292,9 @@
   "rarity": 1
  },
  "la santa": {
-  "dish": "Hamburguesa",
-  "category": "hamburguesas",
-  "cuisine": "estadounidense",
+  "dish": "Cerveza IPA",
+  "category": "bebidas-alcoholicas",
+  "cuisine": "internacional",
   "rarity": 0
  },
  "la sarah connor": {
@@ -184650,10 +184650,10 @@
   "rarity": 1
  },
  "lemonie": {
-  "dish": "Lemon pie",
+  "dish": "Cuadrado de limón",
   "category": "postres",
-  "cuisine": "estadounidense",
-  "rarity": 0
+  "cuisine": "internacional",
+  "rarity": 1
  },
  "lemonpie": {
   "dish": "Lemon pie",
@@ -188628,9 +188628,9 @@
   "rarity": 0
  },
  "lpm": {
-  "dish": "Vino",
-  "category": "bebidas-alcoholicas",
-  "cuisine": "internacional",
+  "dish": "Hamburguesa",
+  "category": "hamburguesas",
+  "cuisine": "estadounidense",
   "rarity": 0
  },
  "luana": {
@@ -190902,9 +190902,9 @@
   "rarity": 0
  },
  "malteadas": {
-  "dish": "Malteada",
-  "category": "bebidas",
-  "cuisine": "estadounidense",
+  "dish": "Galleta malteada",
+  "category": "almacen",
+  "cuisine": "uruguaya",
   "rarity": 0
  },
  "malteadas azucaradas": {
@@ -191706,8 +191706,8 @@
   "rarity": 1
  },
  "mantequilla de dulce de leche": {
-  "dish": "Dulce de leche",
-  "category": "almacen",
+  "dish": "Mantequilla de dulce de leche",
+  "category": "panaderia",
   "cuisine": "uruguaya",
   "rarity": 0
  },
@@ -195180,9 +195180,9 @@
   "rarity": 0
  },
  "media luna": {
-  "dish": "Media luna",
-  "category": "panaderia",
-  "cuisine": "internacional",
+  "dish": "Medialunas de jamón y queso",
+  "category": "sandwiches",
+  "cuisine": "uruguaya",
   "rarity": 0
  },
  "media luna a la manteca con jamon y queso": {
@@ -200322,10 +200322,10 @@
   "rarity": 0
  },
  "megaboston": {
-  "dish": "Megaboston",
-  "category": "sandwiches",
-  "cuisine": "estadounidense",
-  "rarity": 1
+  "dish": "Milanesa con cheddar y panceta",
+  "category": "milanesas",
+  "cuisine": "uruguaya",
+  "rarity": 0
  },
  "megaburg con fritas": {
   "dish": "Hamburguesa",
@@ -204936,10 +204936,10 @@
   "rarity": 1
  },
  "mexicana": {
-  "dish": "Hamburguesa a la mexicana",
-  "category": "hamburguesas",
-  "cuisine": "estadounidense",
-  "rarity": 0
+  "dish": "Pizza mexicana",
+  "category": "pizzas",
+  "cuisine": "uruguaya",
+  "rarity": 1
  },
  "mexicana doble con fritas": {
   "dish": "Hamburguesa a la mexicana",
@@ -207012,7 +207012,7 @@
   "rarity": 0
  },
  "mila completa al pan con papas": {
-  "dish": "Milanesa",
+  "dish": "Sándwich de milanesa",
   "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -209664,7 +209664,7 @@
   "rarity": 0
  },
  "mila pasta": {
-  "dish": "Milanesa napolitana",
+  "dish": "Milanesa con pasta",
   "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -226260,7 +226260,7 @@
   "rarity": 0
  },
  "mini figazza": {
-  "dish": "Pizza muzzarella",
+  "dish": "Fugazza",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -227466,9 +227466,9 @@
   "rarity": 1
  },
  "miniaturas de merluza": {
-  "dish": "Hot roll de merluza",
-  "category": "sushi",
-  "cuisine": "japonesa",
+  "dish": "Miniaturas de merluza",
+  "category": "pescados-y-mariscos",
+  "cuisine": "uruguaya",
   "rarity": 1
  },
  "miniaturas de merluza con papas rusticas": {
@@ -228216,10 +228216,10 @@
   "rarity": 1
  },
  "misteriosa de manzana": {
-  "dish": "Misteriosa",
+  "dish": "Budín de manzana",
   "category": "panaderia",
-  "cuisine": "uruguaya",
-  "rarity": 0
+  "cuisine": "internacional",
+  "rarity": 1
  },
  "mistico": {
   "dish": "Pancho",
@@ -228384,10 +228384,10 @@
   "rarity": 1
  },
  "mix": {
-  "dish": "Tequeños de queso",
-  "category": "tartas-y-tortillas",
-  "cuisine": "venezolana",
-  "rarity": 2
+  "dish": "Combinado de sushi",
+  "category": "sushi",
+  "cuisine": "japonesa",
+  "rarity": 1
  },
  "mix 3 bretzel salados 50 off": {
   "dish": "Bretzel",
@@ -230076,8 +230076,8 @@
   "rarity": 1
  },
  "monster": {
-  "dish": "Paleta helada",
-  "category": "helados",
+  "dish": "Bebida energética",
+  "category": "bebidas",
   "cuisine": "internacional",
   "rarity": 0
  },
@@ -235266,7 +235266,7 @@
   "rarity": 0
  },
  "muzzarella y cheddar": {
-  "dish": "Pizza muzzarella",
+  "dish": "Pizza de cheddar",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -236442,10 +236442,10 @@
   "rarity": 0
  },
  "napolitana": {
-  "dish": "Empanada napolitana",
-  "category": "empanadas",
-  "cuisine": "argentina",
-  "rarity": 1
+  "dish": "Milanesa napolitana",
+  "category": "milanesas",
+  "cuisine": "uruguaya",
+  "rarity": 0
  },
  "napolitana 17": {
   "dish": "Empanada napolitana",
@@ -237426,9 +237426,9 @@
   "rarity": 0
  },
  "napolitano": {
-  "dish": "Calzone napolitano",
-  "category": "pizzas",
-  "cuisine": "italiana",
+  "dish": "Sándwich napolitano",
+  "category": "sandwiches",
+  "cuisine": "uruguaya",
   "rarity": 1
  },
  "napolitano de jamon y queso": {
@@ -238014,10 +238014,10 @@
   "rarity": 1
  },
  "new york": {
-  "dish": "New York",
-  "category": "desayunos-y-meriendas",
-  "cuisine": "estadounidense",
-  "rarity": 2
+  "dish": "Roll Nueva York",
+  "category": "sushi",
+  "cuisine": "japonesa",
+  "rarity": 1
  },
  "new york burger": {
   "dish": "Hamburguesa",
@@ -239526,10 +239526,10 @@
   "rarity": 0
  },
  "nikkei": {
-  "dish": "Salsa nikkei",
-  "category": "salsas-y-extras",
+  "dish": "Combo de sushi nikkei",
+  "category": "combos",
   "cuisine": "fusion",
-  "rarity": 2
+  "rarity": 1
  },
  "nikkei fancy": {
   "dish": "Roll nikkei de salmón",
@@ -248130,9 +248130,9 @@
   "rarity": 1
  },
  "palmitos con salsa golf": {
-  "dish": "Palmitos con salsa golf",
-  "category": "ensaladas-y-bowls",
-  "cuisine": "internacional",
+  "dish": "Empanada de palmitos y salsa golf",
+  "category": "empanadas",
+  "cuisine": "uruguaya",
   "rarity": 1
  },
  "palmitos especial": {
@@ -252012,8 +252012,8 @@
   "rarity": 0
  },
  "panceta y cheddar": {
-  "dish": "Tostado de panceta y cheddar",
-  "category": "sandwiches",
+  "dish": "Pizza de panceta y cheddar",
+  "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
  },
@@ -261666,9 +261666,9 @@
   "rarity": 1
  },
  "pascualina": {
-  "dish": "Empanada pascualina",
-  "category": "empanadas",
-  "cuisine": "italiana",
+  "dish": "Tarta pascualina",
+  "category": "tartas-y-tortillas",
+  "cuisine": "uruguaya",
   "rarity": 0
  },
  "pascualina 100 espinaca": {
@@ -264048,8 +264048,8 @@
   "rarity": 0
  },
  "pastor": {
-  "dish": "Tostado pastor",
-  "category": "sandwiches",
+  "dish": "Tacos al pastor",
+  "category": "tacos-y-mexicana",
   "cuisine": "mexicana",
   "rarity": 1
  },
@@ -264894,10 +264894,10 @@
   "rarity": 1
  },
  "peach passion": {
-  "dish": "Jugo de durazno y maracuyá",
+  "dish": "Jugo de frutilla, naranja y durazno",
   "category": "bebidas",
   "cuisine": "internacional",
-  "rarity": 0
+  "rarity": 1
  },
  "pebete": {
   "dish": "Pebete",
@@ -267228,9 +267228,9 @@
   "rarity": 0
  },
  "pescado a la plancha": {
-  "dish": "Merluza a la plancha",
+  "dish": "Pescado a la plancha",
   "category": "pescados-y-mariscos",
-  "cuisine": "uruguaya",
+  "cuisine": "internacional",
   "rarity": 0
  },
  "pescado a la plancha con arroz con vegetales": {
@@ -269958,10 +269958,10 @@
   "rarity": 1
  },
  "picante": {
-  "dish": "Ají molido",
-  "category": "salsas-y-extras",
-  "cuisine": "internacional",
-  "rarity": 1
+  "dish": "Empanada de carne picante",
+  "category": "empanadas",
+  "cuisine": "uruguaya",
+  "rarity": 0
  },
  "picante con tabasco": {
   "dish": "Pizza picante",
@@ -271530,9 +271530,9 @@
   "rarity": 2
  },
  "pituca": {
-  "dish": "Pizza pituca",
-  "category": "pizzas",
-  "cuisine": "uruguaya",
+  "dish": "Cerveza IPA",
+  "category": "bebidas-alcoholicas",
+  "cuisine": "internacional",
   "rarity": 0
  },
  "pitufo berry": {
@@ -276078,7 +276078,7 @@
   "rarity": 1
  },
  "pizza fugazza": {
-  "dish": "Fugazza",
+  "dish": "Fugazzeta",
   "category": "pizzas",
   "cuisine": "argentina",
   "rarity": 0
@@ -283032,9 +283032,9 @@
   "rarity": 0
  },
  "pizzeta capre 42cms": {
-  "dish": "Pizza muzzarella",
+  "dish": "Pizza caprese",
   "category": "pizzas",
-  "cuisine": "italiana",
+  "cuisine": "uruguaya",
   "rarity": 0
  },
  "pizzeta caprese": {
@@ -283464,7 +283464,7 @@
   "rarity": 0
  },
  "pizzeta clasica": {
-  "dish": "Pizza muzzarella",
+  "dish": "Pizza de jamón",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -285894,10 +285894,10 @@
   "rarity": 0
  },
  "pizzeta di lore": {
-  "dish": "Pizza di lore",
+  "dish": "Pizza con gustos a elección",
   "category": "pizzas",
-  "cuisine": "italiana",
-  "rarity": 1
+  "cuisine": "uruguaya",
+  "rarity": 0
  },
  "pizzeta di mare": {
   "dish": "Pizza di mare",
@@ -286368,7 +286368,7 @@
   "rarity": 0
  },
  "pizzeta familiar comun": {
-  "dish": "Pizza muzzarella",
+  "dish": "Pizza común",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -287790,10 +287790,10 @@
   "rarity": 0
  },
  "pizzeta la mejor": {
-  "dish": "Pizza muzzarella",
+  "dish": "Pizza de panceta y cebolla",
   "category": "pizzas",
   "cuisine": "uruguaya",
-  "rarity": 0
+  "rarity": 1
  },
  "pizzeta la milonga": {
   "dish": "Pizzeta La Milonga",
@@ -287916,13 +287916,13 @@
   "rarity": 0
  },
  "pizzeta las vegas": {
-  "dish": "Pizza con papas fritas",
+  "dish": "Pizza de bondiola",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 1
  },
  "pizzeta latina": {
-  "dish": "Pizza muzzarella",
+  "dish": "Pizza de panceta y cheddar",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -288006,9 +288006,9 @@
   "rarity": 0
  },
  "pizzeta luigi": {
-  "dish": "Pizza luigi",
+  "dish": "Pizza pepperoni",
   "category": "pizzas",
-  "cuisine": "italiana",
+  "cuisine": "uruguaya",
   "rarity": 0
  },
  "pizzeta lukiis": {
@@ -288090,7 +288090,7 @@
   "rarity": 0
  },
  "pizzeta mancini": {
-  "dish": "Pizza mancini",
+  "dish": "Pizza con papas fritas y huevos",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 1
@@ -288156,9 +288156,9 @@
   "rarity": 0
  },
  "pizzeta margarita": {
-  "dish": "Pizza muzzarella",
+  "dish": "Pizza margarita",
   "category": "pizzas",
-  "cuisine": "uruguaya",
+  "cuisine": "italiana",
   "rarity": 0
  },
  "pizzeta margarita 1 faina": {
@@ -288336,10 +288336,10 @@
   "rarity": 1
  },
  "pizzeta milan": {
-  "dish": "Pizza rúcula y parmesano",
+  "dish": "Pizza con jamón, panceta y cebolla",
   "category": "pizzas",
-  "cuisine": "italiana",
-  "rarity": 1
+  "cuisine": "uruguaya",
+  "rarity": 0
  },
  "pizzeta milonga": {
   "dish": "Pizzeta",
@@ -288936,7 +288936,7 @@
   "rarity": 0
  },
  "pizzeta muzzarella con champignones": {
-  "dish": "Pizza muzzarella",
+  "dish": "Pizza de champiñones",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -289806,9 +289806,9 @@
   "rarity": 0
  },
  "pizzeta peppe": {
-  "dish": "Pizza muzzarella",
+  "dish": "Pizza pepperoni",
   "category": "pizzas",
-  "cuisine": "uruguaya",
+  "cuisine": "estadounidense",
   "rarity": 0
  },
  "pizzeta pepper pick": {
@@ -295908,10 +295908,10 @@
   "rarity": 1
  },
  "pollo especial": {
-  "dish": "Chivito al pan",
+  "dish": "Chivito de pollo",
   "category": "chivitos",
   "cuisine": "uruguaya",
-  "rarity": 1
+  "rarity": 0
  },
  "pollo fritas refl1 5": {
   "dish": "Pollo con papas fritas",
@@ -299052,7 +299052,7 @@
   "rarity": 0
  },
  "porcion de figazza con muzza": {
-  "dish": "Fainá con muzzarella",
+  "dish": "Fugazza con muzzarella",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -303666,9 +303666,9 @@
   "rarity": 0
  },
  "postre de chocolate": {
-  "dish": "Torta de chocolate",
+  "dish": "Postre de chocolate",
   "category": "postres",
-  "cuisine": "argentina",
+  "cuisine": "internacional",
   "rarity": 0
  },
  "postre de chocolate deli": {
@@ -303726,7 +303726,7 @@
   "rarity": 0
  },
  "postre de la casa": {
-  "dish": "Torta del día",
+  "dish": "Bombón escocés",
   "category": "postres",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -306492,7 +306492,7 @@
   "rarity": 0
  },
  "promo 10": {
-  "dish": "Combo de sándwiches calientes",
+  "dish": "Combo de pizza con cerveza",
   "category": "combos",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -309492,9 +309492,9 @@
   "rarity": 2
  },
  "promo 6": {
-  "dish": "Hamburguesa casera",
+  "dish": "Pizza con fainá",
   "category": "combos",
-  "cuisine": "estadounidense",
+  "cuisine": "uruguaya",
   "rarity": 0
  },
  "promo 6 1": {
@@ -310068,7 +310068,7 @@
   "rarity": 0
  },
  "promo 8": {
-  "dish": "Milanesa napolitana",
+  "dish": "Combo de pizza con fainá",
   "category": "combos",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -311874,9 +311874,9 @@
   "rarity": 0
  },
  "promo docena de 13 elegi 13 y paga 12": {
-  "dish": "Empanada de carne",
+  "dish": "Empanadas",
   "category": "empanadas",
-  "cuisine": "argentina",
+  "cuisine": "uruguaya",
   "rarity": 0
  },
  "promo docena de empanadas": {
@@ -312312,7 +312312,7 @@
   "rarity": 0
  },
  "promo familiar": {
-  "dish": "Promo familiar",
+  "dish": "Combo empanadas y bebida",
   "category": "combos",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -312384,7 +312384,7 @@
   "rarity": 0
  },
  "promo figazza con muzzarella 3x2": {
-  "dish": "Pizza muzzarella",
+  "dish": "Fugazza con muzzarella",
   "category": "pizzas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -312990,7 +312990,7 @@
   "rarity": 0
  },
  "promo linea": {
-  "dish": "Promo línea",
+  "dish": "Combo de pizza y fainá",
   "category": "combos",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -315612,10 +315612,10 @@
   "rarity": 0
  },
  "promo slice pan de ajo bebida": {
-  "dish": "Pizza muzzarella",
+  "dish": "Combo de pizza, pan de ajo y bebida",
   "category": "combos",
-  "cuisine": "italiana",
-  "rarity": 0
+  "cuisine": "internacional",
+  "rarity": 1
  },
  "promo slice premium": {
   "dish": "Pizza slice premium",
@@ -315750,8 +315750,8 @@
   "rarity": 2
  },
  "promo ta keria p 2": {
-  "dish": "Tacos",
-  "category": "tacos-y-mexicana",
+  "dish": "Combo mexicano",
+  "category": "combos",
   "cuisine": "mexicana",
   "rarity": 1
  },
@@ -317322,9 +317322,9 @@
   "rarity": 1
  },
  "provolone": {
-  "dish": "Empanada de provolone",
-  "category": "empanadas",
-  "cuisine": "argentina",
+  "dish": "Provolone a la parrilla",
+  "category": "carnes-y-parrilla",
+  "cuisine": "uruguaya",
   "rarity": 0
  },
  "provolone 2 0 fritas": {
@@ -319032,7 +319032,7 @@
   "rarity": 1
  },
  "queen": {
-  "dish": "Sushi queen",
+  "dish": "Roll de salmón y frutilla",
   "category": "sushi",
   "cuisine": "japonesa",
   "rarity": 1
@@ -320820,16 +320820,16 @@
   "rarity": 1
  },
  "quesos": {
-  "dish": "Empanada de cuatro quesos",
-  "category": "empanadas",
-  "cuisine": "argentina",
+  "dish": "Pizza cuatro quesos",
+  "category": "pizzas",
+  "cuisine": "italiana",
   "rarity": 0
  },
  "quesos chica": {
-  "dish": "Fondue de cuatro quesos",
-  "category": "salsas-y-extras",
+  "dish": "Pizza cuatro quesos",
+  "category": "pizzas",
   "cuisine": "italiana",
-  "rarity": 1
+  "rarity": 0
  },
  "quesos con albahaca": {
   "dish": "Pizza 4 quesos con albahaca",
@@ -321672,10 +321672,10 @@
   "rarity": 1
  },
  "rambla": {
-  "dish": "Rambla",
-  "category": "bebidas-alcoholicas",
+  "dish": "Ensalada",
+  "category": "ensaladas-y-bowls",
   "cuisine": "internacional",
-  "rarity": 1
+  "rarity": 0
  },
  "rambla cota mil": {
   "dish": "Hamburguesa",
@@ -327750,10 +327750,10 @@
   "rarity": 0
  },
  "refuerzo bola italiano mortadela": {
-  "dish": "Stagliata de bola italiana",
+  "dish": "Sándwich de mortadela",
   "category": "sandwiches",
   "cuisine": "italiana",
-  "rarity": 2
+  "rarity": 1
  },
  "refuerzo bondiola": {
   "dish": "Sándwich de bondiola",
@@ -329010,7 +329010,7 @@
   "rarity": 1
  },
  "ricota y nuez": {
-  "dish": "Raviolones de ricota y nuez",
+  "dish": "Sorrentinos de ricota y nuez",
   "category": "pastas",
   "cuisine": "italiana",
   "rarity": 1
@@ -329808,10 +329808,10 @@
   "rarity": 0
  },
  "rocklets": {
-  "dish": "Alfajor de rocklets",
-  "category": "postres",
-  "cuisine": "argentina",
-  "rarity": 1
+  "dish": "Confites de chocolate",
+  "category": "almacen",
+  "cuisine": "internacional",
+  "rarity": 0
  },
  "rocklets mani": {
   "dish": "Chocolate con maní",
@@ -331920,10 +331920,10 @@
   "rarity": 1
  },
  "roquefort": {
-  "dish": "Pizza de roquefort",
-  "category": "pizzas",
-  "cuisine": "italiana",
-  "rarity": 1
+  "dish": "Empanada de roquefort",
+  "category": "empanadas",
+  "cuisine": "argentina",
+  "rarity": 0
  },
  "roquefort apio jamon y nuez": {
   "dish": "Empanada de roquefort, apio, jamón y nuez",
@@ -332742,9 +332742,9 @@
   "rarity": 1
  },
  "rucula parmesano": {
-  "dish": "Ensalada de rúcula y parmesano",
-  "category": "ensaladas-y-bowls",
-  "cuisine": "internacional",
+  "dish": "Pizza rúcula y parmesano",
+  "category": "pizzas",
+  "cuisine": "uruguaya",
   "rarity": 0
  },
  "rucula pizza individual": {
@@ -332976,9 +332976,9 @@
   "rarity": 0
  },
  "rustica": {
-  "dish": "Pizza rústica",
-  "category": "pizzas",
-  "cuisine": "italiana",
+  "dish": "Pan rústico",
+  "category": "almacen",
+  "cuisine": "internacional",
   "rarity": 1
  },
  "rustica de la casa": {
@@ -334128,10 +334128,10 @@
   "rarity": 0
  },
  "salchichon": {
-  "dish": "Salchichón",
-  "category": "almacen",
-  "cuisine": "internacional",
-  "rarity": 0
+  "dish": "Salchichón de chocolate",
+  "category": "postres",
+  "cuisine": "uruguaya",
+  "rarity": 1
  },
  "salchichon choco blanco": {
   "dish": "Chocolate",
@@ -334968,8 +334968,8 @@
   "rarity": 1
  },
  "salmon fresco": {
-  "dish": "Combinado de salmón fresco",
-  "category": "combos",
+  "dish": "Sashimi de salmón",
+  "category": "sushi",
   "cuisine": "japonesa",
   "rarity": 1
  },
@@ -346062,9 +346062,9 @@
   "rarity": 0
  },
  "santa veggie": {
-  "dish": "Hamburguesa vegetariana",
-  "category": "hamburguesas",
-  "cuisine": "estadounidense",
+  "dish": "Burrito vegetariano",
+  "category": "tacos-y-mexicana",
+  "cuisine": "mexicana",
   "rarity": 1
  },
  "santas papas": {
@@ -348372,7 +348372,7 @@
   "rarity": 1
  },
  "seleccion 20 veggie": {
-  "dish": "Roll vegetariano",
+  "dish": "Combinado de sushi vegetariano",
   "category": "sushi",
   "cuisine": "japonesa",
   "rarity": 1
@@ -351120,10 +351120,10 @@
   "rarity": 0
  },
  "simples": {
-  "dish": "Papas fritas",
-  "category": "guarniciones",
-  "cuisine": "internacional",
-  "rarity": 0
+  "dish": "Xis",
+  "category": "sandwiches",
+  "cuisine": "brasilera",
+  "rarity": 2
  },
  "sin alcohol cerveza": {
   "dish": "Cerveza sin alcohol",
@@ -351138,8 +351138,8 @@
   "rarity": 0
  },
  "sin azucar": {
-  "dish": "Bombón de chocolate",
-  "category": "postres",
+  "dish": "Desayuno sin azúcar",
+  "category": "desayunos-y-meriendas",
   "cuisine": "internacional",
   "rarity": 1
  },
@@ -353598,10 +353598,10 @@
   "rarity": 0
  },
  "sorpreson": {
-  "dish": "Sorpresón",
+  "dish": "Alfajor de merengue",
   "category": "postres",
-  "cuisine": "argentina",
-  "rarity": 1
+  "cuisine": "uruguaya",
+  "rarity": 0
  },
  "sorr calabaza y queso": {
   "dish": "Sorrentinos de calabaza y queso",
@@ -359358,10 +359358,10 @@
   "rarity": 1
  },
  "super pizzeta cheddar": {
-  "dish": "Pizza de cheddar",
+  "dish": "Pizza con papas fritas y huevos",
   "category": "pizzas",
   "cuisine": "uruguaya",
-  "rarity": 0
+  "rarity": 1
  },
  "super pollo": {
   "dish": "Hamburguesa de pollo",
@@ -359682,8 +359682,8 @@
   "rarity": 0
  },
  "suprema": {
-  "dish": "Pizza suprema",
-  "category": "pizzas",
+  "dish": "Suprema de pollo",
+  "category": "pollo",
   "cuisine": "uruguaya",
   "rarity": 0
  },
@@ -361782,9 +361782,9 @@
   "rarity": 1
  },
  "tabla caliente": {
-  "dish": "Tabla caliente",
-  "category": "combos",
-  "cuisine": "japonesa",
+  "dish": "Picada de mariscos",
+  "category": "pescados-y-mariscos",
+  "cuisine": "uruguaya",
   "rarity": 1
  },
  "tabla caliente el encuentro": {
@@ -362400,9 +362400,9 @@
   "rarity": 1
  },
  "tabla degustacion": {
-  "dish": "Tabla de sushi variada",
-  "category": "sushi",
-  "cuisine": "japonesa",
+  "dish": "Tabla de milanesas",
+  "category": "milanesas",
+  "cuisine": "uruguaya",
   "rarity": 1
  },
  "tabla degustacion de pizza": {
@@ -366516,9 +366516,9 @@
   "rarity": 1
  },
  "tapa arterias": {
-  "dish": "Milanesa con cheddar y panceta",
-  "category": "milanesas",
-  "cuisine": "uruguaya",
+  "dish": "Hamburguesa con cheddar y panceta",
+  "category": "hamburguesas",
+  "cuisine": "estadounidense",
   "rarity": 0
  },
  "tapa de empanadas": {
@@ -372492,10 +372492,10 @@
   "rarity": 1
  },
  "te para dos": {
-  "dish": "Té",
-  "category": "bebidas",
-  "cuisine": "internacional",
-  "rarity": 0
+  "dish": "Merienda para dos",
+  "category": "desayunos-y-meriendas",
+  "cuisine": "uruguaya",
+  "rarity": 1
  },
  "te para dos personas amelia 1": {
   "dish": null,
@@ -373248,7 +373248,7 @@
   "rarity": 0
  },
  "tempura": {
-  "dish": "Tempura",
+  "dish": "Temaki de langostino",
   "category": "sushi",
   "cuisine": "japonesa",
   "rarity": 1
@@ -383341,7 +383341,7 @@
  },
  "tostado avocado": {
   "dish": "Tostada de palta",
-  "category": "desayunos-y-meriendas",
+  "category": "sandwiches",
   "cuisine": "internacional",
   "rarity": 1
  },
@@ -387060,10 +387060,10 @@
   "rarity": 1
  },
  "tropical": {
-  "dish": "Smoothie tropical",
-  "category": "bebidas",
+  "dish": "Pizza tropical",
+  "category": "pizzas",
   "cuisine": "internacional",
-  "rarity": 0
+  "rarity": 1
  },
  "tropical chicken bowl": {
   "dish": "Poke de pollo",
@@ -389712,8 +389712,8 @@
   "rarity": 0
  },
  "variete": {
-  "dish": "Geisha",
-  "category": "sushi",
+  "dish": "Combo de sushi",
+  "category": "combos",
   "cuisine": "japonesa",
   "rarity": 1
  },
@@ -389886,10 +389886,10 @@
   "rarity": 1
  },
  "vaso": {
-  "dish": "Açaí",
-  "category": "ensaladas-y-bowls",
-  "cuisine": "brasilera",
-  "rarity": 1
+  "dish": "Jugo de naranja",
+  "category": "bebidas",
+  "cuisine": "internacional",
+  "rarity": 0
  },
  "vaso amazonia acai": {
   "dish": "Açaí",
@@ -390720,9 +390720,9 @@
   "rarity": 1
  },
  "veggie": {
-  "dish": "Sándwich vegetariano",
-  "category": "sandwiches",
-  "cuisine": "internacional",
+  "dish": "Hamburguesa vegetariana",
+  "category": "hamburguesas",
+  "cuisine": "estadounidense",
   "rarity": 1
  },
  "veggie 6 0": {
@@ -393822,10 +393822,10 @@
   "rarity": 1
  },
  "vip": {
-  "dish": "Pizza vip",
-  "category": "pizzas",
-  "cuisine": "uruguaya",
-  "rarity": 0
+  "dish": "Combinado de sushi",
+  "category": "sushi",
+  "cuisine": "japonesa",
+  "rarity": 1
  },
  "vip burger": {
   "dish": "Hamburguesa vip",
@@ -394206,8 +394206,8 @@
   "rarity": 0
  },
  "vol au vent": {
-  "dish": "Vol au vent de salmón ahumado",
-  "category": "sandwiches",
+  "dish": "Vol au vent",
+  "category": "tartas-y-tortillas",
   "cuisine": "francesa",
   "rarity": 2
  },
@@ -398814,8 +398814,8 @@
   "rarity": 0
  },
  "yankee": {
-  "dish": "Pizza yankee",
-  "category": "pizzas",
+  "dish": "Milanesa yankee",
+  "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 0
  },
@@ -398892,10 +398892,10 @@
   "rarity": 1
  },
  "yasai crispy": {
-  "dish": "Yasai crispy",
-  "category": "sandwiches",
-  "cuisine": "fusion",
-  "rarity": 2
+  "dish": "Roll vegetariano",
+  "category": "sushi",
+  "cuisine": "japonesa",
+  "rarity": 1
  },
  "yellow": {
   "dish": "Jugo de ananá, manzana y jengibre",
@@ -399714,10 +399714,10 @@
   "rarity": 0
  },
  "yogurt griego": {
-  "dish": "Yogur griego",
-  "category": "almacen",
-  "cuisine": "griega",
-  "rarity": 0
+  "dish": "Yogur con granola",
+  "category": "desayunos-y-meriendas",
+  "cuisine": "internacional",
+  "rarity": 1
  },
  "yogurt griego conaprole": {
   "dish": "Yogur griego",

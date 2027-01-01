@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { menuKinds, menuNumbers, priceStanding, signatureDishes } from '@/lib/place-profile';
 import type { DishEntry } from '@/lib/taxonomy/schema';
 
-const line = (name: string, price: number | null, currency?: string) => ({ id: name, name, price, currency });
+const line = (name: string, price: number | null, currency?: string) => ({ id: name, name, section: null, price, currency });
 const entry = (slug: string, extra: Partial<DishEntry> = {}): DishEntry =>
   ({ slug, name: slug, category: 'postres', cuisine: 'japonesa', rarity: 0, vendors: 50, median: 300, ...extra }) as DishEntry;
 const index: Record<string, DishEntry> = {
@@ -12,7 +12,7 @@ const index: Record<string, DishEntry> = {
   Flan: entry('flan'),
   Kombucha: entry('kombucha', { category: 'bebidas', drinkType: 'jugos', rarity: 1 }),
 };
-const dishOf = (name: string) => index[name];
+const dishOf = ({ name }: { name: string }) => index[name];
 
 describe('menu numbers', () => {
   it('leave add-ons and dollar prices out', () => {
