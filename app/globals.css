@@ -203,6 +203,14 @@
 }
 
 /*
+ * A page's opening panel on phones: it ends where the tab bar begins, so the first screen shows it whole. What is left of
+ * the small viewport (the browser's own bar in sight) after the header, the address row (41 px) and the tab bar (57 px).
+ */
+@utility first-screen {
+  min-height: calc(100svh - var(--header-h) - 2.5625rem - 3.5625rem - env(safe-area-inset-bottom));
+}
+
+/*
  * A bar that sticks under the site header (a menu's sections) and follows it when the header leaves.
  * It tucks 1px under the header's bottom border: the two edges then never leave a hairline of the page between
  * them, whatever the rounding at fractional pixel ratios (it read as a line flickering while the page scrolled).

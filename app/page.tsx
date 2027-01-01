@@ -106,20 +106,21 @@ export default async function Home() {
 
       <section
         aria-labelledby="pregunta"
-        className="relative -mx-4 -mt-6 mb-10 bg-primary px-4 pb-8 text-primary-foreground sm:mx-0 sm:mt-0 sm:rounded-3xl sm:px-10 sm:pb-12 md:mb-12 md:py-14"
+        className="relative -mx-4 -mt-6 mb-10 bg-primary px-4 pb-4 text-primary-foreground max-sm:first-screen max-sm:flex max-sm:flex-col sm:mx-0 sm:mt-0 sm:rounded-3xl sm:px-10 sm:pb-12 md:mb-12 md:py-14"
       >
-        <HeroScene className="relative -mx-4 h-44 sm:-mx-10 sm:h-72 sm:rounded-t-3xl md:absolute md:inset-y-0 md:right-0 md:left-[40%] md:mx-0 md:h-auto md:rounded-l-none md:rounded-r-3xl" />
+        {/* On phones the picture takes the height the words leave. */}
+        <HeroScene className="relative -mx-4 max-sm:min-h-28 max-sm:flex-1 sm:-mx-10 sm:h-72 sm:rounded-t-3xl md:absolute md:inset-y-0 md:right-0 md:left-[40%] md:mx-0 md:h-auto md:rounded-l-none md:rounded-r-3xl" />
         <div className="relative -mt-10 md:mt-0 md:max-w-[56%]">
           <h1 id="pregunta" className="text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl">
             ¿Qué tenés ganas de comer?
           </h1>
-          <p className="mt-3 max-w-2xl text-lg text-primary-foreground/80">
+          <p className="mt-2 max-w-2xl text-primary-foreground/80 sm:mt-3 sm:text-lg">
             {totals.ok
               ? `Buscá un plato y mirá quién lo vende y a qué precio: ${count(totals.value.products)} productos de ${count(totals.value.vendorsWithMenu)} cartas de todo Uruguay.`
               : 'Buscá un plato y mirá quién lo vende y a qué precio, en las cartas de restaurantes de todo Uruguay.'}
           </p>
-          <SearchBox size="lg" className="mt-6" />
-          <div className="mt-5">
+          <SearchBox size="lg" className="mt-4 sm:mt-6" />
+          <div className="mt-4 sm:mt-5">
             <p className="mb-2 text-sm text-primary-foreground/70">Lo más buscado</p>
             <CollapsibleRow label="Lo más buscado">
               {POPULAR.map((slug) => curated.find((dish) => dish.slug === slug))
@@ -133,7 +134,7 @@ export default async function Home() {
                 ))}
             </CollapsibleRow>
           </div>
-          <div className="mt-4">
+          <div className="mt-3 sm:mt-4">
             <p className="mb-2 text-sm text-primary-foreground/70">Lugares con opciones</p>
             <ul aria-label="Lugares según la dieta" className="flex flex-wrap gap-2">
               {DIET_PAGE_SLUGS.map((diet) => (
