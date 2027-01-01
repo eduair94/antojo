@@ -7,8 +7,10 @@ import { RARE_BATCH, addSeen, parseSeen, rareHref, unseenFirst, type RareBatch }
 import { DishCard, type DishCardData } from './dish-card';
 
 const SEEN_KEY = 'antojo:raros';
-/** The next batch is asked for when this many cards or fewer are left ahead. */
-const AHEAD = 4;
+/** The next batch is asked for when fewer cards than this are left ahead: two turns of a large screen and some. */
+const AHEAD = 10;
+/** With only this much of the row peeking in at the bottom of the screen, its cards can still change places unnoticed. */
+const PEEK_PX = 96;
 
 const OPTIONS = { align: 'start' as const, breakpoints: { '(min-width: 640px)': { slidesToScroll: 'auto' as const } } };
 
@@ -53,6 +55,7 @@ export function RareRail({ first, seed, label }: { first: RareBatch<DishCardData
   const next = useRef(first.next);
   const loading = useRef(false);
   const inView = useRef(false);
+  const moved = useRef(false);
 
   const load = useCallback(async (): Promise<DishCardData[]> => {
     if (next.current == null || loading.current) return [];
@@ -102,7 +105,7 @@ export function RareRail({ first, seed, label }: { first: RareBatch<DishCardData
     void load().then((more) => {
       const box = row.current?.getBoundingClientRect();
       if (!box) return;
-      const outOfView = box.top >= window.innerHeight || box.bottom <= 0;
+      const outOfView = box.top >= window.innerHeight - PEEK_PX || box.bottom <= 0;
       setDishes((now) => (outOfView ? unseenFirst([...now, ...more], seen) : [...now, ...more]));
     });
   }, [first, load]);
@@ -110,8 +113,9 @@ export function RareRail({ first, seed, label }: { first: RareBatch<DishCardData
   useEffect(() => {
     if (!api) return;
     const more = async () => {
-      const last = Math.max(...api.slidesInView(), api.selectedScrollSnap());
-      if (last < dishes.length - AHEAD) return;
+      // The cards of the stop it is at: `slidesInView` is still that of the last one while it moves.
+      const last = Math.max(...(api.internalEngine().slideRegistry[api.selectedScrollSnap()] ?? [0]));
+      if (last + AHEAD < dishes.length) return;
       const batch = await load();
       if (batch.length === 0) return;
       whenStill(api, () => {
@@ -119,12 +123,20 @@ export function RareRail({ first, seed, label }: { first: RareBatch<DishCardData
           const shown = new Set(now.map(({ slug }) => slug));
           return [...now, ...batch.filter(({ slug }) => !shown.has(slug))];
         });
-        track({ name: 'rare_more', params: { shown: dishes.length + batch.length } });
+        if (moved.current) track({ name: 'rare_more', params: { shown: dishes.length + batch.length } });
       });
     };
-    api.on('select', more);
+    const onSelect = () => {
+      moved.current = true;
+      void more();
+    };
+    // Once it is on the screen it already has where to go.
+    const observer = new IntersectionObserver(([entry]) => entry.isIntersecting && void more());
+    observer.observe(api.rootNode());
+    api.on('select', onSelect);
     return () => {
-      api.off('select', more);
+      observer.disconnect();
+      api.off('select', onSelect);
     };
   }, [api, dishes.length, load]);
 

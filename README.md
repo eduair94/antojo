@@ -38,6 +38,7 @@ Delivery apps are organised by restaurant and promotion. Antojo is organised by 
 - **A page per dish and drink**: every place that sells it, its typical price per city and barrio, and photos from the menus. See [chivito al pan](https://antojate.uy/plato/chivito-al-pan).
 - **Two prices when there are two**: the delivery app's and the one on the restaurant's own menu, with what you save by ordering direct.
 - **Ordering in a tap or two**: call, WhatsApp, the place's website or the delivery app. With your address set, it says whether the place is near before you call.
+- **Ratings in one tap**: three faces on each dish of a menu, without an account. A result shows from five ratings on.
 - **[Map](https://antojate.uy/mapa)**: each place around you with its cheapest price on the pin; filter by open now, price, delivery or pickup.
 - **[Restaurants](https://antojate.uy/restaurantes)**: places on Google Maps by city, kind and cuisine ([Chinese food in Montevideo](https://antojate.uy/cocina/china/montevideo)), including the ones on no delivery app.
 - **[Alerts](https://antojate.uy/avisos)**: follow a place, a dish or a search and get one email or push notice a day, at most, when a price changes, a menu gains dishes or another place sells it. Needs a free account.
@@ -93,6 +94,7 @@ npm run dev                  # http://localhost:3000
 | `CATALOG_STORE_DIR`              | Optional folder for the last good answer to each catalog request, shown when the catalog does not answer. |
 | `NEXT_PUBLIC_FIREBASE_EMULATORS` | Optional host of the Firebase emulators (`localhost`), so that nothing touches the real accounts.         |
 | `FOLLOWS_DIR`                    | Optional folder for what accounts follow. Without it "Seguir" answers that it is not available.           |
+| `RATINGS_DIR`                    | Optional folder for the ratings of dishes. Without it, rating answers that it is not available.           |
 | `ADMIN_EMAIL_SHA256`             | Optional SHA-256 of the addresses that may open `/admin`, comma-separated. Without it nobody can.         |
 | `ADMIN_DIR`                      | Optional folder of the watchdog of the data sources. Without it no email is sent about them.              |
 

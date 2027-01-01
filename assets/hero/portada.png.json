@@ -1,0 +1,34 @@
+{
+  "saved": [
+    "assets/hero/portada.png"
+  ],
+  "command": "generate",
+  "model": "gpt-image-2.6-sunburst",
+  "size": "1536x864",
+  "quality": "high",
+  "background": "opaque",
+  "format": "png",
+  "inputs": [],
+  "mask": null,
+  "markup": null,
+  "inputFidelity": null,
+  "prompt": "Photorealistic wide hero photograph for the home page of a Uruguayan food directory, and the first frame of a short looping video. A generous milanesa napolitana, breaded beef cutlet with ham, bubbling melted mozzarella and tomato sauce, with golden fries, on a rustic oval cast-iron plate on a dark wooden counter. It fills the right 42 percent of the frame, seen from a low three-quarter angle, slightly cropped by the right edge. Above and behind it, soft out-of-focus warm pendant lamps of a cosy Montevideo bar at night. The whole left 55 percent of the frame is an empty, smooth, very dark iron-green painted wall, hex colour #213b2b, evenly lit with no objects, no texture and no lamps, so that white text can sit on it; the counter fades into that same green toward the left. Warm key light from the right, thin steam rising from the cheese, appetising, natural colours, shallow depth of field. No text, no letters, no logos, no people, no hands.",
+  "revisedPrompt": null,
+  "usage": {
+    "input_tokens": 226,
+    "input_tokens_details": {
+      "image_tokens": 0,
+      "text_tokens": 226
+    },
+    "output_tokens": 1078,
+    "output_tokens_details": {
+      "image_tokens": 1078,
+      "text_tokens": 0
+    },
+    "total_tokens": 1304
+  },
+  "estimatedCostUsd": 0.0335,
+  "seconds": 24.6,
+  "requestId": "req_e30c4fa7daa6489695cce4594459288e",
+  "createdAt": "2027-01-01T15:26:52.197Z"
+}

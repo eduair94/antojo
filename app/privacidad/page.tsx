@@ -77,8 +77,11 @@ export default function PrivacyPage() {
           <SectionHeading id="calificaciones" title="Si calificás un plato" />
           <p>
             No hace falta una cuenta. Tu navegador crea un número al azar y lo manda con cada calificación, para que puedas cambiarla o sacarla. En nuestro servidor guardamos el
-            plato, la carita que elegiste, la fecha y una huella de ese número, que no dice quién sos. No guardamos tu dirección IP: la usamos en el momento para frenar los votos
-            repetidos. Mostramos el resultado de un plato desde {MIN_VOTES} calificaciones, sin decir quién votó.
+            plato, la carita que elegiste, la fecha y una huella de ese número, que no dice quién sos.
+          </p>
+          <p>
+            No guardamos tu dirección IP: la usamos en el momento para frenar los votos repetidos. Mostramos el resultado de un plato desde {MIN_VOTES} calificaciones, sin decir
+            quién votó.
           </p>
         </section>
 

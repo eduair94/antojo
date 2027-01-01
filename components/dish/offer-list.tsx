@@ -1,4 +1,5 @@
 import { MapPin, Phone, PhoneOff, UtensilsCrossed } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { FavoriteButton } from '@/components/favorites/favorite-button';
 import { GalleryRoot, GalleryThumb, type GalleryPhoto } from '@/components/gallery/photo-gallery';
@@ -7,6 +8,7 @@ import { acceptsDirectOrders, directOrder, orderChannels, phoneSearch } from '@/
 import { lineId } from '@/lib/favorites';
 import { distance, perUnit, price, seen, thumbnail } from '@/lib/format';
 import { lowestPrice, saving } from '@/lib/own-price';
+import { isPlainLine } from '@/lib/plain-line';
 import { withDoubts } from '@/lib/diet-fit';
 import type { KitchenOf } from '@/lib/diet-lines';
 import { dietsOfLine } from '@/lib/taxonomy';
@@ -36,6 +38,8 @@ interface Props {
   context: string;
   /** Show each row's position: only when the order means something (cheapest, nearest), not for the newest lines. */
   ranked?: boolean;
+  /** The one dish of the list: a card without a photo shows its painted picture, labelled, when the line is plainly that dish. */
+  dish?: { name: string; illustration: string | null };
 }
 
 function where(hit: ProductHit): string | null {
@@ -55,7 +59,7 @@ function where(hit: ProductHit): string | null {
  * Each class says which view it belongs to, so the two never fight over a
  * property.
  */
-export function OfferList({ hits, asked = [], kitchenOf, own, caption, startRank = 1, highlightFirst = true, context, ranked = true }: Props) {
+export function OfferList({ hits, asked = [], kitchenOf, own, caption, startRank = 1, highlightFirst = true, context, ranked = true, dish }: Props) {
   if (hits.length === 0) return null;
   const photos: GalleryPhoto[] = [];
   const photoIndex = new Map<string, number>();
@@ -93,6 +97,7 @@ export function OfferList({ hits, asked = [], kitchenOf, own, caption, startRank
           const saved = saving(twoPrices);
           const unit = perUnit(saved ? { units: hit.product.units, price: twoPrices.ownPrice } : hit.product);
           const image = hit.product.image;
+          const picture = !image && dish?.illustration && isPlainLine(hit.product.name, dish.name) ? dish.illustration : null;
           const diets = withDoubts({ ...dietsOfLine(hit.product), kitchen: kitchenOf?.(hit) }, asked);
           return (
             <li
@@ -155,11 +160,16 @@ export function OfferList({ hits, asked = [], kitchenOf, own, caption, startRank
                   />
                 </GalleryThumb>
               ) : (
-                <span
-                  className="flex shrink-0 items-center justify-center bg-muted text-muted-foreground/50 view-list:size-14 view-list:rounded-lg view-list:sm:size-16 view-cards:aspect-[16/7] view-cards:w-full view-cards:sm:aspect-[4/3]"
-                  aria-hidden="true"
-                >
-                  <UtensilsCrossed className="view-list:size-6 view-cards:size-10" />
+                <span className="relative flex shrink-0 items-center justify-center bg-muted text-muted-foreground/50 view-list:size-14 view-list:rounded-lg view-list:sm:size-16 view-cards:aspect-[16/7] view-cards:w-full view-cards:sm:aspect-[4/3]">
+                  <UtensilsCrossed className={cn('view-list:size-6', picture ? 'view-cards:hidden' : 'view-cards:size-10')} aria-hidden="true" />
+                  {picture ? (
+                    <>
+                      <Image src={picture} alt="" width={320} height={248} sizes="(min-width: 640px) 320px, 60vw" className="h-full w-auto object-contain p-3 view-list:hidden" />
+                      <span className="absolute bottom-2 left-2 rounded-full bg-background/90 px-2.5 py-1 text-xs font-medium text-foreground shadow-sm view-list:hidden">
+                        Imagen ilustrativa
+                      </span>
+                    </>
+                  ) : null}
                 </span>
               )}
               <div className="min-w-0 flex-1 view-cards:flex view-cards:flex-col view-cards:gap-1 view-cards:px-3 view-cards:pt-3">

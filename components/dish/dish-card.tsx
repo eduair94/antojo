@@ -74,7 +74,7 @@ export function DishCard({
             {dish.name.slice(0, 1)}
           </span>
         )}
-        <RarityBadge rarity={dish.rarity} className="absolute top-2 left-2 shadow-sm" />
+        <RarityBadge rarity={dish.rarity} className="absolute bottom-2 left-2 shadow-sm" />
       </div>
       <FavoriteButton
         variant="photo"

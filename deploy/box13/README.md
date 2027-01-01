@@ -39,19 +39,20 @@ slot, a restart of the box, of `antojo-front` or of `cloudflared-antojo`.
 
 ## On the box (read-only for people; changes only through CI)
 
-| What            | Where                                                                                                                                                                                          |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Site            | `antojo@3422` or `antojo@3423` (Node 26, `server.js`, 127.0.0.1, user `antojo`, MemoryMax 3G)                                                                                                  |
-| Entrance        | `antojo-front.service` (nginx, 127.0.0.1:3424, `/etc/antojo/nginx.conf`); `/etc/antojo/upstream.conf` says which slot is live                                                                  |
-| Live release    | `/opt/antojo/current` → `/opt/antojo/releases/<sha>/.next/standalone`                                                                                                                          |
-| Build log       | `/opt/antojo/releases/<sha>.build.log`                                                                                                                                                         |
-| Deploy log      | `/var/log/antojo-deploy.log`                                                                                                                                                                   |
-| Settings        | `/etc/antojo/production-<slot>.env` (copy of `deploy/box13/production.env`), `/etc/antojo/secrets.env` (from the repository secrets) and the copy each slot started with, `secrets-<slot>.env` |
-| Public entrance | tunnel `antojo-box13` (remotely managed: routes in Cloudflare), connector `cloudflared-antojo.service`, token in `/etc/cloudflared/antojo-tunnel.env`                                          |
-| Feedback        | `/opt/antojo/feedback/feedback.jsonl` (one JSON line per "¿Algo para mejorar?" message; outside the releases, kept across deploys)                                                             |
-| Last answers    | `/opt/antojo/catalog-answers` (`lib/answer-store.ts`: shown when the catalog does not answer; at most 400 MB, 7 days old; safe to delete)                                                      |
-| Notices         | `/opt/antojo/follows/follows.db` (SQLite, `lib/follow/store.ts`: what each account follows, its email, its browsers and the keys that sign), copies of the last 7 days in `backups/`           |
-| Mail relay      | `127.0.0.1:2525` = `shop-smtp-tunnel.service` (shop-search-engine's autossh to Postfix on 104), used without login for the feedback notices and the emails of "Seguir"                         |
+| What            | Where                                                                                                                                                                                           |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Site            | `antojo@3422` or `antojo@3423` (Node 26, `server.js`, 127.0.0.1, user `antojo`, MemoryMax 3G)                                                                                                   |
+| Entrance        | `antojo-front.service` (nginx, 127.0.0.1:3424, `/etc/antojo/nginx.conf`); `/etc/antojo/upstream.conf` says which slot is live                                                                   |
+| Live release    | `/opt/antojo/current` → `/opt/antojo/releases/<sha>/.next/standalone`                                                                                                                           |
+| Build log       | `/opt/antojo/releases/<sha>.build.log`                                                                                                                                                          |
+| Deploy log      | `/var/log/antojo-deploy.log`                                                                                                                                                                    |
+| Settings        | `/etc/antojo/production-<slot>.env` (copy of `deploy/box13/production.env`), `/etc/antojo/secrets.env` (from the repository secrets) and the copy each slot started with, `secrets-<slot>.env`  |
+| Public entrance | tunnel `antojo-box13` (remotely managed: routes in Cloudflare), connector `cloudflared-antojo.service`, token in `/etc/cloudflared/antojo-tunnel.env`                                           |
+| Feedback        | `/opt/antojo/feedback/feedback.jsonl` (one JSON line per "¿Algo para mejorar?" message; outside the releases, kept across deploys)                                                              |
+| Last answers    | `/opt/antojo/catalog-answers` (`lib/answer-store.ts`: shown when the catalog does not answer; at most 400 MB, 7 days old; safe to delete)                                                       |
+| Notices         | `/opt/antojo/follows/follows.db` (SQLite, `lib/follow/store.ts`: what each account follows, its email, its browsers and the keys that sign), copies of the last 7 days in `backups/`            |
+| Ratings         | `/opt/antojo/ratings/ratings.db` (SQLite, `lib/ratings-server.ts`: the faces given to lines of menus, by the hash of a random number); the first release with `RATINGS_DIR` makes it; no copies |
+| Mail relay      | `127.0.0.1:2525` = `shop-smtp-tunnel.service` (shop-search-engine's autossh to Postfix on 104), used without login for the feedback notices and the emails of "Seguir"                          |
 
 ```bash
 ssh box13 'systemctl status "antojo@*" antojo-front cloudflared-antojo; tail -n 20 /var/log/antojo-deploy.log'

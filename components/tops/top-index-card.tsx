@@ -7,7 +7,7 @@ import { topPath, type Top } from '@/lib/tops';
 export function TopIndexCard({ top, priority = false, heading: Heading = 'h2' }: { top: Top; priority?: boolean; heading?: 'h2' | 'h3' }) {
   const { entries, opinions } = top.list;
   return (
-    <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors focus-within:ring-3 focus-within:ring-ring/50 hover:border-primary/40">
+    <div className="group/top relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-[box-shadow,translate] duration-200 focus-within:ring-3 focus-within:ring-ring/50 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0">
       {top.dish ? (
         <Image
           src={`/platos/${top.dish}.webp`}
@@ -16,7 +16,7 @@ export function TopIndexCard({ top, priority = false, heading: Heading = 'h2' }:
           height={360}
           sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
           priority={priority}
-          className="aspect-[2/1] w-full object-cover"
+          className="aspect-[2/1] w-full bg-secondary object-contain p-3 transition-transform duration-300 group-hover/top:scale-105"
         />
       ) : null}
       <div className="flex flex-1 flex-col gap-3 p-4">

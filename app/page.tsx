@@ -1,12 +1,14 @@
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { CollapsibleRow } from '@/components/layout/collapsible-row';
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { DietIcon } from '@/components/dish/diet-tags';
 import { DishRail } from '@/components/dish/dish-rail';
 import { RareRail } from '@/components/dish/rare-rail';
 import { OfferList } from '@/components/dish/offer-list';
-import { ChipList } from '@/components/layout/chip-list';
+import { HeroScene } from '@/components/home/hero-scene';
+import { PictureTiles } from '@/components/layout/picture-tiles';
 import { JsonLd } from '@/components/layout/json-ld';
 import { Notice, SectionHeading } from '@/components/layout/page-header';
 import { ViewToggle } from '@/components/layout/view-toggle';
@@ -19,6 +21,7 @@ import { countPagesBy, curatedDishes, getDish, rareDishes } from '@/lib/dish';
 import { count } from '@/lib/format';
 import { keepLastGood } from '@/lib/keep-last-good';
 import { rareBatch, seedAt } from '@/lib/rare-rail';
+import { CATEGORY_IMAGES, CUISINE_IMAGES, illustration } from '@/lib/og/illustrations';
 import { pageMetadata } from '@/lib/seo';
 import { SITE, absolute } from '@/lib/site';
 import { CATEGORIES, CUISINES, DIETS, NON_DISH_CATEGORIES } from '@/lib/taxonomy/schema';
@@ -43,13 +46,15 @@ const HOME_TOPS = ['hamburguesas', 'pizzas', 'chivitos'];
 const MORE = [
   {
     href: '/barrios',
+    image: 'barrios',
     title: 'Por barrio',
     text: 'Elegí un barrio de Montevideo o una ciudad y mirá qué cuesta cada plato ahí, con la distancia a cada lugar.',
     cta: 'Barrios y ciudades',
   },
-  { href: '/subas', title: 'Subas de precio', text: 'Cada vez que una carta cambia, lo anotamos. Mirá qué platos subieron y dónde.', cta: 'Ver las subas' },
+  { href: '/subas', image: 'subas', title: 'Subas de precio', text: 'Cada vez que una carta cambia, lo anotamos. Mirá qué platos subieron y dónde.', cta: 'Ver las subas' },
   {
     href: '/negocios',
+    image: 'negocios',
     title: 'Para negocios',
     text: 'Precio de mercado de cada plato por barrio, competencia alrededor de tu local y cambios de precio, también por API.',
     cta: 'Datos para tu negocio',
@@ -99,55 +104,64 @@ export default async function Home() {
         }}
       />
 
-      <section aria-labelledby="pregunta" className="-mx-4 -mt-6 mb-12 bg-primary px-4 py-10 text-primary-foreground sm:mx-0 sm:mt-0 sm:rounded-3xl sm:px-10 sm:py-14">
-        <h1 id="pregunta" className="max-w-3xl text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl">
-          ¿Qué tenés ganas de comer?
-        </h1>
-        <p className="mt-3 max-w-2xl text-lg text-primary-foreground/80">
-          {totals.ok
-            ? `Buscá un plato y mirá quién lo vende y a qué precio: ${count(totals.value.products)} productos de ${count(totals.value.vendorsWithMenu)} cartas de todo Uruguay.`
-            : 'Buscá un plato y mirá quién lo vende y a qué precio, en las cartas de restaurantes de todo Uruguay.'}
-        </p>
-        <SearchBox size="lg" className="mt-6 max-w-2xl" />
-        <div className="mt-5">
-          <p className="mb-2 text-sm text-primary-foreground/70">Lo más buscado</p>
-          <CollapsibleRow label="Lo más buscado">
-            {POPULAR.map((slug) => curated.find((dish) => dish.slug === slug))
-              .filter((dish) => dish !== undefined)
-              .map((dish) => (
-                <li key={dish.slug}>
-                  <Link href={`/plato/${dish.slug}`} className={HERO_PILL}>
-                    {dish.name}
+      <section
+        aria-labelledby="pregunta"
+        className="relative -mx-4 -mt-6 mb-10 bg-primary px-4 pb-8 text-primary-foreground sm:mx-0 sm:mt-0 sm:rounded-3xl sm:px-10 sm:pb-12 md:mb-12 md:py-14"
+      >
+        <HeroScene className="relative -mx-4 h-44 sm:-mx-10 sm:h-72 sm:rounded-t-3xl md:absolute md:inset-y-0 md:right-0 md:left-[40%] md:mx-0 md:h-auto md:rounded-l-none md:rounded-r-3xl" />
+        <div className="relative -mt-10 md:mt-0 md:max-w-[56%]">
+          <h1 id="pregunta" className="text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl">
+            ¿Qué tenés ganas de comer?
+          </h1>
+          <p className="mt-3 max-w-2xl text-lg text-primary-foreground/80">
+            {totals.ok
+              ? `Buscá un plato y mirá quién lo vende y a qué precio: ${count(totals.value.products)} productos de ${count(totals.value.vendorsWithMenu)} cartas de todo Uruguay.`
+              : 'Buscá un plato y mirá quién lo vende y a qué precio, en las cartas de restaurantes de todo Uruguay.'}
+          </p>
+          <SearchBox size="lg" className="mt-6" />
+          <div className="mt-5">
+            <p className="mb-2 text-sm text-primary-foreground/70">Lo más buscado</p>
+            <CollapsibleRow label="Lo más buscado">
+              {POPULAR.map((slug) => curated.find((dish) => dish.slug === slug))
+                .filter((dish) => dish !== undefined)
+                .map((dish) => (
+                  <li key={dish.slug}>
+                    <Link href={`/plato/${dish.slug}`} className={HERO_PILL}>
+                      {dish.name}
+                    </Link>
+                  </li>
+                ))}
+            </CollapsibleRow>
+          </div>
+          <div className="mt-4">
+            <p className="mb-2 text-sm text-primary-foreground/70">Lugares con opciones</p>
+            <ul aria-label="Lugares según la dieta" className="flex flex-wrap gap-2">
+              {DIET_PAGE_SLUGS.map((diet) => (
+                <li key={diet}>
+                  <Link href={dietPath(diet)} className={HERO_PILL}>
+                    <DietIcon diet={diet} className="hidden size-4 sm:block" />
+                    {DIETS[diet]}
                   </Link>
                 </li>
               ))}
-          </CollapsibleRow>
-        </div>
-        <div className="mt-4">
-          <p className="mb-2 text-sm text-primary-foreground/70">Lugares con opciones</p>
-          <ul aria-label="Lugares según la dieta" className="flex flex-wrap gap-2">
-            {DIET_PAGE_SLUGS.map((diet) => (
-              <li key={diet}>
-                <Link href={dietPath(diet)} className={HERO_PILL}>
-                  <DietIcon diet={diet} className="hidden size-4 sm:block" />
-                  {DIETS[diet]}
-                </Link>
-              </li>
-            ))}
-          </ul>
+            </ul>
+          </div>
         </div>
       </section>
 
       {exotic.dishes.length > 0 ? (
-        <section aria-labelledby="exoticos" className="mb-12">
+        <section aria-labelledby="exoticos" className="relative -mx-4 mb-12 bg-secondary px-4 py-8 sm:mx-0 sm:rounded-3xl sm:px-8">
+          {/* It stands on the band's top edge, clear of the title and of "Ver todos". */}
+          <Image
+            src={illustration('exoticos')}
+            alt=""
+            width={256}
+            height={198}
+            className="pointer-events-none absolute -top-9 right-3 w-24 sm:-top-12 sm:right-8 sm:w-28 lg:-top-14 lg:right-44 lg:w-40"
+          />
           <SectionHeading
             id="exoticos"
-            title={
-              <span className="inline-flex items-center gap-2">
-                <Sparkles className="size-6 text-ember" aria-hidden="true" />
-                Exóticos y poco comunes
-              </span>
-            }
+            title="Exóticos y poco comunes"
             lede="Platos que casi nadie vende en Uruguay, encontrados leyendo miles de cartas."
             action={
               <Button variant="outline" asChild>
@@ -200,7 +214,12 @@ export default async function Home() {
           }
         />
         {hits.length > 0 ? (
-          <OfferList hits={hits} caption={`Los lugares más baratos para ${featured.name.toLowerCase()} en Montevideo`} context="home-featured" />
+          <OfferList
+            hits={hits}
+            caption={`Los lugares más baratos para ${featured.name.toLowerCase()} en Montevideo`}
+            context="home-featured"
+            dish={{ name: featured.name, illustration: featured.illustration }}
+          />
         ) : (
           <Notice report={!offers.ok}>{offers.ok ? 'Todavía no hay precios recientes para este plato.' : offers.error}</Notice>
         )}
@@ -226,21 +245,38 @@ export default async function Home() {
       {categories.length > 0 ? (
         <section aria-labelledby="categorias" className="mb-12">
           <SectionHeading id="categorias" title="Por tipo de comida" />
-          <ChipList items={categories.map(([slug, total]) => ({ href: `/categoria/${slug}`, label: CATEGORIES[slug], meta: count(total) }))} />
+          <PictureTiles
+            label="Tipos de comida"
+            unit="platos"
+            items={categories.map(([slug, total]) => ({ href: `/categoria/${slug}`, label: CATEGORIES[slug], meta: count(total), image: CATEGORY_IMAGES[slug] }))}
+          />
         </section>
       ) : null}
 
       {cuisines.length > 0 ? (
         <section aria-labelledby="cocinas" className="mb-12">
           <SectionHeading id="cocinas" title="Por cocina del mundo" />
-          <ChipList items={cuisines.map(([slug, total]) => ({ href: `/cocina/${slug}`, label: CUISINES[slug], meta: count(total) }))} />
+          <PictureTiles
+            label="Cocinas"
+            unit="platos"
+            items={cuisines.map(([slug, total]) => ({ href: `/cocina/${slug}`, label: CUISINES[slug], meta: count(total), image: CUISINE_IMAGES[slug] }))}
+          />
         </section>
       ) : null}
 
       <section aria-label="Más formas de buscar" className="mb-4 grid gap-4 md:grid-cols-3">
         {MORE.map((item) => (
-          <div key={item.href} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-6">
-            <h2 className="text-xl font-bold">{item.title}</h2>
+          <div key={item.href} className="group/more flex flex-col gap-3 rounded-2xl border border-border bg-card p-6">
+            <div className="flex items-center justify-between gap-3 md:flex-col-reverse md:items-start">
+              <h2 className="text-xl font-bold">{item.title}</h2>
+              <Image
+                src={illustration(item.image)}
+                alt=""
+                width={240}
+                height={186}
+                className="h-20 w-auto transition-transform duration-300 group-hover/more:scale-105 group-hover/more:-rotate-2 md:h-28"
+              />
+            </div>
             <p className="text-muted-foreground">{item.text}</p>
             <Button variant="outline" className="mt-auto self-start" asChild>
               <Link href={item.href}>{item.cta}</Link>
