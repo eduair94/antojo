@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
+import { cache } from 'react';
 import { DishView, dishSearchHref } from '@/components/dish/dish-view';
 import { ChipList } from '@/components/layout/chip-list';
 import { SectionHeading } from '@/components/layout/page-header';
@@ -15,6 +16,9 @@ import { dishMetadata } from '@/lib/dish-seo';
 export const revalidate = 1800;
 
 const MONTEVIDEO = { city: 'montevideo' };
+// Curated dishes are built on demand. Both callers need the same object for
+// dishOffers to reuse the nationwide read behind the city list.
+const pageDish = cache(getDish);
 
 /** Curated dishes are built ahead; classifier dishes render on first visit. */
 export function generateStaticParams() {
@@ -24,13 +28,13 @@ export function generateStaticParams() {
 type Params = Promise<{ slug: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const dish = getDish((await params).slug);
+  const dish = pageDish((await params).slug);
   return dish ? dishMetadata(dish, await countryNumbers(dish)) : {};
 }
 
 export default async function DishPage({ params }: { params: Params }) {
   const { slug } = await params;
-  const dish = getDish(slug);
+  const dish = pageDish(slug);
   if (!dish) {
     if (getDrink(slug)) permanentRedirect(`/bebida/${slug}`);
     const moved = movedDishPath(slug);

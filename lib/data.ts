@@ -145,6 +145,14 @@ const readDish = cache(async (dish: Dish, location: Location): Promise<Result<Di
   return askDish(dish, location);
 });
 
+// The table and the check for thin areas have different page budgets but
+// can share every page both actually ask for within the same render.
+const dishPage = cache((dish: Dish, location: Location, q: string, page: number) => {
+  // Around a point the pages that do not fit are the furthest places, not the dearest.
+  const sort = location.lat != null ? 'distance' : dish.byUnit ? 'unit_price_asc' : 'price_asc';
+  return searchProducts({ ...dishFilters(dish, location, q), perVendor: LINES_PER_VENDOR, sort, limit: OFFER_POOL, page });
+});
+
 /**
  * Every line of a dish in a location: up to five per place (sizes and
  * variants), from each of the dish's searches, without repeats, cheapest
@@ -155,9 +163,7 @@ const readDish = cache(async (dish: Dish, location: Location): Promise<Result<Di
 const askDish = cache(async (dish: Dish, location: Location, wholeOnly = false): Promise<Result<DishReading>> =>
   attempt(async () => {
     const near = location.lat != null;
-    // Around a point the pages that do not fit are the furthest places, not the dearest.
-    const sort = near ? 'distance' : dish.byUnit ? 'unit_price_asc' : 'price_asc';
-    const read = (q: string, page: number) => searchProducts({ ...dishFilters(dish, location, q), perVendor: LINES_PER_VENDOR, sort, limit: OFFER_POOL, page });
+    const read = (q: string, page: number) => dishPage(dish, location, q, page);
     const firsts = await Promise.all(dish.queries.map((q) => read(q, 1)));
     const needed = firsts.reduce((pages, { total }) => pages + Math.max(1, Math.ceil(total / OFFER_POOL)), 0);
     if (wholeOnly && needed > MAX_LINE_PAGES) return { lines: [], complete: false };
