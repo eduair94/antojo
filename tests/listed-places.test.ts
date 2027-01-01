@@ -16,6 +16,8 @@ const row = {
   vendorIds: [],
   closed: null,
 } as unknown as Place;
+/** The same town, with a menu of its own. */
+const priced = { ...row, id: '999001', name: 'Panificadora Con Carta', menuItems: 30 } as Place;
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 const timedOut = () => Object.assign(new Error('The operation was aborted due to timeout'), { name: 'TimeoutError' });
 
@@ -39,7 +41,7 @@ describe('a place nobody opened before, while the catalog hangs', () => {
     fetchMock.mockImplementation(async (url: URL) => {
       if (url.pathname !== '/v1/places') return json({ items: [], cities: [], total: 0 });
       if (url.searchParams.get('kind') === 'liquor_store') return json({ items: [{ ...row, id: '777', name: 'Vinoteca', kind: 'liquor_store' }], total: 1, page: 1, limit: 100 });
-      return json({ items: url.searchParams.get('page') === '1' ? others : [row], total: 101, page: 1, limit: 100 });
+      return json({ items: url.searchParams.get('page') === '1' ? others : [row, priced], total: 102, page: 1, limit: 100 });
     });
     await sitemap().catch(() => {});
     await vi.waitFor(async () => expect((await readdir(dir, { recursive: true })).filter((name) => name.endsWith('.gz')).length).toBeGreaterThanOrEqual(3));
@@ -75,6 +77,14 @@ describe('a place nobody opened before, while the catalog hangs', () => {
     fetchMock.mockReset();
     fetchMock.mockRejectedValue(timedOut());
     expect(await reads.loadPlace('tefa-creaciones-888')).toMatchObject({ name: 'Tefa Creaciones', partial: true });
+  });
+
+  it('offers the priced places of its kind from the stored listing, without asking the catalog', async () => {
+    const { pricedAlike } = await import('@/lib/listed-places');
+    fetchMock.mockRejectedValue(timedOut());
+    const alike = await pricedAlike({ id: '5', kind: 'bakery', lat: row.lat, lng: row.lng }, 4);
+    expect(alike.map(({ name }) => name)).toEqual(['Panificadora Con Carta']);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('still fails for a place the listing does not have', async () => {

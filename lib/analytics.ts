@@ -42,6 +42,8 @@ export type AnalyticsEvent =
   | { name: 'gallery_order'; params: { context: string; channel: 'phone' | 'whatsapp' | 'web' | 'app' } }
   /** From a line of a place's menu to the dish's page, to compare prices: from the line itself or from its photo. */
   | { name: 'dish_compare'; params: { context: string; from: 'line' | 'photo' } }
+  /** From the page of a place without a menu here to a similar one with prices; `place_id` is the page's own. */
+  | { name: 'similar_place'; params: { place_id: string } }
   /** A place's line opened in the quick view of a dish page (`index` = its position in the filtered list). */
   | { name: 'quick_view_open'; params: { context: string; index: number; total: number } }
   | { name: 'quick_view_navigate'; params: { context: string; direction: 'prev' | 'next' } }

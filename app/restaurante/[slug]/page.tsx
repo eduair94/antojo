@@ -17,6 +17,7 @@ import { PlaceDishes } from '@/components/place/unpriced-list';
 import { MenuProfile } from '@/components/place/menu-profile';
 import { PlaceBio } from '@/components/place/place-bio';
 import { PlaceList } from '@/components/place/place-list';
+import { SimilarPlaces } from '@/components/place/similar-places';
 import { FollowButton } from '@/components/follow/follow-button';
 import { FollowRow } from '@/components/follow/follow-row';
 import { HoursTable, PlaceHeader, PlaceRating, type PlaceFact } from '@/components/place/place-header';
@@ -40,6 +41,7 @@ import { menuPhotos, ownPhotos } from '@/lib/menu-photos';
 import { menuHistory, menuHistoryLede } from '@/lib/menu-history';
 import { menuFromPictures, menuSearchLede, menuSourceText } from '@/lib/menu-research';
 import { googleIntervals, openingSpec, weeklyHours } from '@/lib/opening';
+import { pricedAlike } from '@/lib/listed-places';
 import { renderAgainSoon } from '@/lib/render-again';
 import { directoryHref, hoursRows, kindInfo, kindPath, menuHeading, placeCategory, placePath, ratingText } from '@/lib/places';
 import { absolute } from '@/lib/site';
@@ -52,6 +54,9 @@ import { hasNamesake, loadBranch, loadPlace, placeCity } from '@/lib/place-reads
 import { withoutPrice } from '@/lib/unpriced';
 
 export const revalidate = 1800;
+
+/** Places of its kind with prices, on the page of one whose menu we do not have. */
+const SIMILAR_PLACES = 4;
 
 export function generateStaticParams() {
   return [];
@@ -155,16 +160,22 @@ export default async function PlacePage({ params }: { params: Params }) {
   if (!detail.partial && `/restaurante/${slug}` !== path) permanentRedirect(path);
   if (detail.partial) await renderAgainSoon();
 
-  const [nearby, branch] = await Promise.all([
+  // A `partial` place may well have a menu: it was not read.
+  const noMenu = !detail.partial && detail.vendorIds.length === 0 && !detail.menu?.items.length;
+  const [nearby, branch, alike] = await Promise.all([
     // The catalog just failed to answer for the place itself: do not wait for it again.
     detail.partial ? null : attempt(() => placesAround(detail, 9)),
     loadBranch(detail),
+    noMenu ? pricedAlike(detail, SIMILAR_PLACES) : [],
   ]);
-  const neighbours = nearby?.ok ? nearby.value.items.filter((item) => item.id !== detail.id).slice(0, 8) : [];
+  const shown = new Set([detail.id, ...alike.map((item) => item.id)]);
+  const neighbours = nearby?.ok ? nearby.value.items.filter((item) => !shown.has(item.id)).slice(0, 8) : [];
   const city = placeCity(detail);
   const hours = hoursRows(detail.openingHours);
   const order = placeDirectOrder(detail);
   const channels = orderChannels(order, branch?.detail?.url);
+  const callable = Boolean(channels.phone || channels.whatsapp);
+  const similar = <SimilarPlaces of={detail} places={alike} />;
   const galleryOrder = detail.closed ? undefined : { channels, vendorId: `g${detail.id}`, name: detail.name };
   const kind = kindInfo(detail.kind);
   const chain = chainOf(detail.name);
@@ -337,6 +348,9 @@ export default async function PlacePage({ params }: { params: Params }) {
         </section>
       ) : null}
 
+      {/* With nobody to call, the way on comes before how to order from it. */}
+      {callable && !detail.closed ? null : similar}
+
       {detail.closed === 'permanent' ? null : (
         <HowToOrder
           contactId={`g${detail.id}`}
@@ -359,6 +373,8 @@ export default async function PlacePage({ params }: { params: Params }) {
           }
         />
       )}
+
+      {callable && !detail.closed ? similar : null}
 
       <CreatorVideos videos={creatorVideos({ placeId: detail.id, vendorIds: detail.vendorIds })} placeName={detail.name} contextId={`g${detail.id}`} />
 
@@ -405,7 +421,7 @@ export default async function PlacePage({ params }: { params: Params }) {
         <section aria-labelledby="carta" className="mb-10">
           <SectionHeading id="carta" title="Carta" lede={menuSearchLede(detail.menuResearch, seen(detail.menuResearch.checkedAt).replace('visto ', ''))} />
           <MenuResearchNote research={detail.menuResearch} placeId={detail.id} />
-          <p className="mt-3 text-sm text-muted-foreground">Mientras tanto, pedile la carta por teléfono o WhatsApp. La volvemos a buscar cada tanto.</p>
+          <p className="mt-3 text-sm text-muted-foreground">{callable ? 'Mientras tanto, pedile la carta por teléfono o WhatsApp. ' : ''}La volvemos a buscar cada tanto.</p>
         </section>
       ) : null}
 
