@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activeFilters, parseSearch, searchBoxFields, searchesByKind, searchHref, tapDiet } from '@/lib/search';
+import { activeFilters, inTypedZone, parseSearch, searchBoxFields, searchesByKind, searchHref, tapDiet } from '@/lib/search';
 import { searchMeaning } from '@/lib/search-meaning';
 import { allDishPages, allDrinkPages } from '@/lib/dish';
 import { findDishes } from '@/lib/taxonomy';
@@ -55,6 +55,38 @@ describe('searchMeaning', () => {
     expect(searchMeaning('pizza, sin gluten')).toEqual({ dieta: 'sin-tacc', q: 'pizza' });
     expect(searchMeaning('torta para celiaco sin tacc')).toEqual({ dieta: 'sin-tacc', apto: true, q: 'torta' });
     expect(parseSearch({ q: 'pizza sin tacc' })).toMatchObject({ q: 'pizza', said: 'pizza sin tacc', dieta: ['sin-tacc'], apto: false });
+  });
+
+  it.each([
+    ['Sin gluten vegetariano', 'vegetariano', false],
+    ['comida vegetariana sin gluten', 'vegetariano', false],
+    ['opciones sin TACC y veganas', 'vegano', false],
+    ['vegano, gluten free', 'vegano', false],
+    ['vegetarianas y aptas para celíacos', 'vegetariano', true],
+    ['para celíacos, vegano', 'vegano', true],
+  ])('applies both filters in "%s" just like selecting them together', (q, diet, apto) => {
+    const state = parseSearch({ q });
+    expect(state).toMatchObject({ q: undefined, said: q, dieta: ['sin-tacc', diet], apto });
+    expect(searchHref(state)).toBe(searchHref(parseSearch({ dieta: `sin-tacc,${diet}`, apto: apto ? '1' : undefined })));
+    expect(searchBoxFields(state)).toEqual({});
+  });
+
+  it('keeps a chosen filter once, handles a typed barrio and leaves dish names intact', () => {
+    const q = 'sin gluten vegetariano';
+    const state = inTypedZone(parseSearch({ q: q + ' en Pocitos', dieta: 'vegetariano', max: '500' }), { q, zona: 'pocitos' });
+    expect(state).toMatchObject({ q: undefined, zona: 'pocitos', dieta: ['vegetariano', 'sin-tacc'] });
+    expect(searchBoxFields(state)).toEqual({ max: '500' });
+    expect(searchMeaning('pizza vegana sin gluten')).toEqual({ dieta: 'sin-tacc', q: 'pizza vegana' });
+    expect(searchMeaning('sin gluten pizza vegetariana')).toBeNull();
+  });
+
+  it('keeps the stricter coeliac option selected in the form when a typed diet repeats gluten free', () => {
+    const q = 'sin gluten vegetariano';
+    const first = parseSearch({ q, dieta: 'sin-tacc', apto: '1' });
+    const hidden = searchBoxFields(first);
+    expect(hidden).toEqual({ dieta: 'sin-tacc', apto: '1' });
+    expect(parseSearch({ q, ...hidden })).toMatchObject({ dieta: ['sin-tacc', 'vegetariano'], apto: true });
+    expect(parseSearch({ q: 'pizza', ...hidden })).toMatchObject({ dieta: ['sin-tacc'], apto: true });
   });
 
   it('"apto celíacos" stays with gluten free, and other words typed take its place', () => {

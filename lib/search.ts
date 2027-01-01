@@ -135,8 +135,13 @@ export function tapDiet({ dieta, apto }: Pick<SearchState, 'dieta' | 'apto'>, di
   return { dieta: next, apto: apto && next.includes('sin-tacc') };
 }
 
-/** The diet just typed joins the ones chosen before: people ask for several at once. */
-const withTyped = (chosen: DietSlug[], typed: DietSlug | undefined): DietSlug[] => (typed && !chosen.includes(typed) ? [...chosen, typed] : chosen);
+/** The diets typed in the box, separate from those chosen through the form. */
+function typedDiets(meaning: ReturnType<typeof searchMeaning>): DietSlug[] {
+  if (!meaning || !('dieta' in meaning)) return [];
+  return meaning.otraDieta ? [meaning.dieta, meaning.otraDieta] : [meaning.dieta];
+}
+
+const withTyped = (chosen: DietSlug[], meaning: ReturnType<typeof searchMeaning>) => [...new Set([...chosen, ...typedDiets(meaning)])];
 
 const isTypedApto = (meaning: ReturnType<typeof searchMeaning>): boolean => meaning !== null && 'apto' in meaning;
 
@@ -152,7 +157,7 @@ export function parseSearch(params: Params): SearchState {
   const asked = typed ? askedFood(typed) : null;
   const words = asked ?? typed;
   const meaning = words ? searchMeaning(words) : null;
-  const dieta = withTyped(manyOf(params.dieta, DIETS), meaning && 'dieta' in meaning ? meaning.dieta : undefined);
+  const dieta = withTyped(manyOf(params.dieta, DIETS), meaning);
   return {
     q: meaning ? meaning.q : words,
     said: meaning || asked ? typed : undefined,
@@ -194,7 +199,7 @@ export function inTypedZone(state: SearchState, { q, zona }: { q: string; zona: 
     said: state.said ?? state.q,
     foodTyped: q,
     cocina: meaning && 'cocina' in meaning ? [meaning.cocina] : state.cocina,
-    dieta: withTyped(state.dieta, meaning && 'dieta' in meaning ? meaning.dieta : undefined),
+    dieta: withTyped(state.dieta, meaning),
     apto: state.apto || isTypedApto(meaning),
   };
   if (keepPoint) return { ...food, said: meaning ? q : undefined, foodTyped: undefined };
@@ -296,13 +301,15 @@ export function searchFields(state: Partial<SearchState>, overrides: SearchOverr
 /** The hidden fields of the search box. A filter that was typed in it stays out: the box still says it, and other words must take its place. */
 export function searchBoxFields(state: SearchState): Record<string, string> {
   const typed = state.said ? searchMeaning(state.foodTyped ?? askedFood(state.said) ?? state.said) : null;
-  const typedDiet = typed && 'dieta' in typed ? typed.dieta : undefined;
+  const diets = typedDiets(typed);
+  // "Sin gluten" alone cannot reapply a stricter choice made in the form.
+  const keepApto = state.apto && !isTypedApto(typed);
   return searchFields(state, {
     q: undefined,
     ...(state.foodTyped ? { zona: undefined } : {}),
     ...(typed && 'cocina' in typed ? { cocina: undefined } : {}),
-    dieta: state.dieta.filter((slug) => slug !== typedDiet),
-    ...(typedDiet === 'sin-tacc' ? { apto: undefined } : {}),
+    dieta: state.dieta.filter((slug) => !diets.includes(slug) || (keepApto && slug === 'sin-tacc')),
+    apto: keepApto,
   });
 }
 
