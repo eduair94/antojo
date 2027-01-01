@@ -11,8 +11,8 @@ import { DishCard, type DishCardData } from './dish-card';
 const SEEN_KEY = 'antojo:raros';
 /** A card's place in the row. */
 const CARD = 'w-[44vw] max-w-60 basis-auto pl-3 last:mr-5 sm:w-56 sm:last:mr-0 sm:max-w-none lg:w-auto lg:basis-1/4';
-/** The next batch is asked for when the end of the row is nearer than this: about ten cards of a phone, a turn and a half of a large screen. */
-const AHEAD_PX = 1700;
+/** The next batch is asked for when the end of the row is nearer than this: three turns of a large screen and some. */
+const AHEAD_PX = 4000;
 /** With only this much of the row peeking in at the bottom of the screen, its cards can still change places unnoticed. */
 const PEEK_PX = 96;
 
@@ -45,15 +45,23 @@ function joined(row: DishCardData[], batch: DishCardData[]): DishCardData[] {
   return [...row, ...batch.filter(({ slug }) => !shown.has(slug))];
 }
 
-/** Runs once the row is still: new cards would stop a turn short. At once on phones, where Embla does not move the row. */
+/**
+ * Runs once a turn of the row is over to the eye (its last pixel takes Embla
+ * half a second more): new cards would stop it short. At once on phones,
+ * where Embla does not move the row.
+ */
 function whenStill(api: NonNullable<CarouselApi>, run: () => void): void {
-  const { dragHandler, scrollBody, options } = api.internalEngine();
-  if (!options.active || (!dragHandler.pointerDown() && scrollBody.settled())) return run();
-  const settle = () => {
-    api.off('settle', settle);
+  const { dragHandler, location, target, options } = api.internalEngine();
+  const still = () => !options.active || (!dragHandler.pointerDown() && Math.abs(target.get() - location.get()) < 1);
+  if (still()) return run();
+  const look = () => {
+    if (!still()) return;
+    api.off('scroll', look);
+    api.off('settle', look);
     run();
   };
-  api.on('settle', settle);
+  api.on('scroll', look);
+  api.on('settle', look);
 }
 
 /** The end of the row while there is more to come: a card on its way, or the button that asks for it again. */
