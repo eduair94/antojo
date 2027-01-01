@@ -17,9 +17,9 @@ export function MenuRateButton({ line, name, open, controls, onClick }: { line: 
       aria-expanded={open}
       aria-controls={open ? controls : undefined}
       aria-label={own ? `Tu calificación de ${name}: ${RATINGS[own - 1].label}. Cambiarla` : `Calificar o guardar ${name}`}
-      // Above the row's stretched photo button.
+      // Above the row's stretched photo button, under the menu's sticky bar.
       className={cn(
-        'relative z-10 -my-2 -mr-2 -ml-1 inline-flex size-10 shrink-0 items-center justify-center rounded-full transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50',
+        'relative z-1 -my-2 -mr-2 -ml-1 inline-flex size-10 shrink-0 items-center justify-center rounded-full transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50',
         own ? 'text-foreground' : 'text-muted-foreground',
         open && 'bg-muted text-foreground',
       )}

@@ -16,6 +16,12 @@ export const RATINGS: readonly { value: Rating; label: string; slug: 'mal' | 'bi
 
 /** With fewer votes the result is not shown: two friends of the cook are not an opinion. */
 export const MIN_VOTES = 5;
+/**
+ * Lines whose result is never shown, by id, with the reason: somebody voted
+ * many times to sink or lift a place. Its votes stay, and come back to the page
+ * when the line leaves this list.
+ */
+export const HIDDEN_LINES: ReadonlySet<string> = new Set<string>();
 /** Lines whose result one request may ask for. */
 export const MAX_ASKED = 100;
 /** Ratings of one's own that the browser remembers. */

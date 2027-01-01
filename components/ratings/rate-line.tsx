@@ -6,7 +6,7 @@ import { triedStore } from '@/components/my-tops/tried-store';
 import { track } from '@/lib/analytics';
 import type { NewFavorite } from '@/lib/favorites';
 import { MIN_VOTES, RATINGS, summaryText, type Rating } from '@/lib/ratings';
-import { hasItem, putItem } from '@/lib/saved-list';
+import { dropItem, hasItem, putItem } from '@/lib/saved-list';
 import { MAX_TRIED, type NewTried } from '@/lib/tried';
 import { cn } from '@/lib/utils';
 import { FACES } from './faces';
@@ -15,7 +15,8 @@ import { rate, useOwnRating, useRatingProblem, useRatingResult } from './rating-
 /**
  * How was it? Three faces, one tap, no form and no account (lib/ratings.ts).
  * Another face changes it and the same one takes it back. What was rated was
- * eaten, so its dish is marked as "Lo probé". The heart comes with the faces,
+ * eaten, so its dish is marked as "Lo probé" (and unmarked when that same
+ * rating is taken back). The heart comes with the faces,
  * or only once they liked it where the page already shows one (`heart="after"`).
  */
 export function RateLine({
@@ -40,11 +41,23 @@ export function RateLine({
   // Only the face just tapped jumps, not the one that was chosen on another day.
   const [tapped, setTapped] = useState<Rating | null>(null);
 
+  // The tick of "Lo probé" came from here, not from the person.
+  const [marked, setMarked] = useState(false);
+
   const choose = (value: Rating) => {
     const next = own === value ? null : value;
     rate(line, next);
     setTapped(next);
-    if (next && tried && !hasItem(triedStore.get(), tried.id)) triedStore.set(putItem(triedStore.get(), { ...tried, savedAt: Date.now() }, MAX_TRIED));
+    if (tried) {
+      const book = triedStore.get();
+      if (next && !hasItem(book, tried.id)) {
+        triedStore.set(putItem(book, { ...tried, savedAt: Date.now() }, MAX_TRIED));
+        setMarked(true);
+      } else if (!next && marked) {
+        triedStore.set(dropItem(book, tried.id));
+        setMarked(false);
+      }
+    }
     track({ name: 'rating', params: { rating: next ? RATINGS[next - 1].slug : 'none', from } });
   };
 
@@ -78,8 +91,9 @@ export function RateLine({
         })}
       </div>
       <div className={cn('flex flex-wrap items-center justify-between gap-x-3 gap-y-2', !own && !problem && !result && !showHeart && 'sr-only')}>
-        <p role="status" className={cn('min-w-0 flex-1 text-sm', problem ? 'font-medium text-destructive' : 'text-muted-foreground')}>
+        <p role="status" className={cn('min-w-0 flex-1 text-sm max-sm:basis-full', problem ? 'font-medium text-destructive' : 'text-muted-foreground')}>
           {problem ?? (result ? `${summaryText(result)}.` : own ? `¡Gracias! Mostramos el resultado desde ${MIN_VOTES} calificaciones.` : '')}
+          {!problem && own && marked ? ' El plato quedó en «Lo probé».' : null}
         </p>
         {showHeart ? <FavoriteButton favorite={favorite} variant="label" /> : null}
       </div>

@@ -79,7 +79,7 @@ export function DishCard({
       <FavoriteButton
         variant="photo"
         // Above the card's stretched link.
-        className="absolute top-1.5 right-1.5 z-10"
+        className="absolute top-1.5 right-1.5 z-1"
         favorite={{ id: dishId(path), kind: 'plato', name: dish.name, href: path, ...(image ? { image } : {}), order: {} }}
       />
       <div className="flex flex-1 flex-col gap-1 p-3">

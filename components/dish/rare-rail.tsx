@@ -30,6 +30,12 @@ function remember(slugs: string[]): void {
   }
 }
 
+/** A batch after the row; a dish already in it stays where it is. */
+function joined(row: DishCardData[], batch: DishCardData[]): DishCardData[] {
+  const shown = new Set(row.map(({ slug }) => slug));
+  return [...row, ...batch.filter(({ slug }) => !shown.has(slug))];
+}
+
 /** Runs once the row is still: new cards put in while it moves would stop it short. */
 function whenStill(api: NonNullable<CarouselApi>, run: () => void): void {
   const { dragHandler, scrollBody } = api.internalEngine();
@@ -106,7 +112,7 @@ export function RareRail({ first, seed, label }: { first: RareBatch<DishCardData
       const box = row.current?.getBoundingClientRect();
       if (!box) return;
       const outOfView = box.top >= window.innerHeight - PEEK_PX || box.bottom <= 0;
-      setDishes((now) => (outOfView ? unseenFirst([...now, ...more], seen) : [...now, ...more]));
+      setDishes((now) => (outOfView ? unseenFirst(joined(now, more), seen) : joined(now, more)));
     });
   }, [first, load]);
 
@@ -119,10 +125,7 @@ export function RareRail({ first, seed, label }: { first: RareBatch<DishCardData
       const batch = await load();
       if (batch.length === 0) return;
       whenStill(api, () => {
-        setDishes((now) => {
-          const shown = new Set(now.map(({ slug }) => slug));
-          return [...now, ...batch.filter(({ slug }) => !shown.has(slug))];
-        });
+        setDishes((now) => joined(now, batch));
         if (moved.current) track({ name: 'rare_more', params: { shown: dishes.length + batch.length } });
       });
     };

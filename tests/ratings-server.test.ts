@@ -31,6 +31,18 @@ const request = (method: 'PUT' | 'POST', body: unknown, { ip = '200.40.1.1', ori
 const vote = (n: number, rating: number | null, ip?: string) => handleVote(request('PUT', { line: LINE, voter: voter(n), rating }, { ip }), deps);
 const ask = async () => (await (await handleAsk(request('POST', { lines: [LINE] }), deps)).json()) as { results: Record<string, unknown> };
 
+describe('a full store', () => {
+  it('takes nobody new, and still lets a vote change', async () => {
+    store.close();
+    store = RatingStore.open(dir, 1);
+    deps = { ...deps, store };
+    expect((await vote(1, 3)).status).toBe(200);
+    expect((await vote(2, 3)).status).toBe(503);
+    expect((await vote(1, 1)).status).toBe(200);
+    expect(store.counts(LINE)).toEqual({ bad: 1, good: 0, great: 0 });
+  });
+});
+
 describe('voting', () => {
   it('keeps the last face of a browser, and shows the result from five votes', async () => {
     await vote(1, 1, '200.40.1.1');

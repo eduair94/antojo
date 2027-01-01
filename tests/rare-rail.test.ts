@@ -1,7 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { rareDishes } from '@/lib/dish';
 import type { ExplorerDish } from '@/lib/dish-filter';
-import { MAX_SEEN, RARE_BATCH, addSeen, inBatches, parseRareQuery, parseSeen, rareBatch, rareHref, seedAt, shuffled, unseenFirst, type RareBatch } from '@/lib/rare-rail';
+import {
+  MAX_SEEN,
+  RARE_BATCH,
+  addSeen,
+  inBatches,
+  isRecentSeed,
+  parseRareQuery,
+  parseSeen,
+  rareBatch,
+  rareHref,
+  seedAt,
+  shuffled,
+  unseenFirst,
+  type RareBatch,
+} from '@/lib/rare-rail';
+
+/** Read once, outside the tests: the index and what was seen in 92,000 photos take seconds on a busy machine. */
+const pool = rareDishes();
 
 const named = (...slugs: string[]) => slugs.map((slug) => ({ slug }));
 const slugs = (items: readonly { slug: string }[]) => items.map(({ slug }) => slug);
@@ -32,7 +49,6 @@ describe('batches', () => {
   });
 
   it('goes through the real dishes once each, and then says there are no more', () => {
-    const pool = rareDishes();
     expect(pool.length).toBeGreaterThan(300);
     const shown: string[] = [];
     for (let from: number | null = 0; from != null;) {
@@ -51,7 +67,7 @@ describe('batches', () => {
 
 describe('the pool', () => {
   it('holds only rare food with a price and a picture', () => {
-    for (const dish of rareDishes()) {
+    for (const dish of pool) {
       expect(dish.rarity).toBeGreaterThanOrEqual(2);
       expect(dish.drinkType).toBeNull();
       expect(dish.median).not.toBeNull();
@@ -80,6 +96,17 @@ describe('the question of the row', () => {
       'semilla=1e3&desde=8',
     ])
       expect(ask(query), query).toBeNull();
+  });
+});
+
+describe('the seeds it answers', () => {
+  const now = Date.UTC(2027, 0, 8);
+
+  it('are those of the pages of the last week', () => {
+    expect(isRecentSeed(seedAt(now), now)).toBe(true);
+    expect(isRecentSeed(seedAt(now - 6 * 86_400_000), now)).toBe(true);
+    expect(isRecentSeed(seedAt(now - 8 * 86_400_000), now)).toBe(false);
+    expect(isRecentSeed(seedAt(now) + 2, now)).toBe(false);
   });
 });
 

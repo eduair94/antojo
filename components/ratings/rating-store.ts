@@ -17,6 +17,8 @@ const GATHER_MS = 60;
 const NONE: OwnRatings = {};
 const listeners = new Set<() => void>();
 let own: OwnRatings | null = null;
+/** Whether what is in `own` is also in localStorage. */
+let stored = true;
 let ownVoter: string | null = null;
 const results = new Map<string, RatingSummary>();
 const asked = new Set<string>();
@@ -37,11 +39,13 @@ function read(key: string): string | null {
   }
 }
 
-function write(key: string, value: string): void {
+/** False in private mode or with the storage full: it is remembered for this visit. */
+function write(key: string, value: string): boolean {
   try {
     localStorage.setItem(key, value);
+    return true;
   } catch {
-    // Private mode or full storage: it is remembered for this visit.
+    return false;
   }
 }
 
@@ -56,10 +60,10 @@ function ownRatings(): OwnRatings {
 }
 
 function setOwn(line: string, rating: Rating | null): void {
-  // Read again: another tab may have rated since.
-  own = null;
+  // Read again, because another tab may have rated since; but what was never stored is only here.
+  if (stored) own = null;
   own = setOwnRating(ownRatings(), line, rating);
-  write(OWN_KEY, JSON.stringify(own));
+  stored = write(OWN_KEY, JSON.stringify(own));
 }
 
 /** A random number, so a vote can be changed. It says nothing of who gave it. */
@@ -72,8 +76,8 @@ function voter(): string {
   return ownVoter;
 }
 
-async function request(method: 'PUT' | 'POST', body: unknown): Promise<Record<string, unknown>> {
-  const response = await fetch('/api/calificaciones', { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+async function request(method: 'PUT' | 'POST', body: unknown, keepalive = false): Promise<Record<string, unknown>> {
+  const response = await fetch('/api/calificaciones', { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), keepalive });
   const answer = (await response.json().catch(() => null)) as Record<string, unknown> | null;
   if (!response.ok || !answer) throw new Error(typeof answer?.error === 'string' ? answer.error : '');
   return answer;
@@ -81,12 +85,12 @@ async function request(method: 'PUT' | 'POST', body: unknown): Promise<Record<st
 
 const PROBLEM = 'No pudimos guardar tu calificación. Probá de nuevo.';
 
-/** Sends the line's face, and again while it changed meanwhile: the last tap wins, here and on the server. */
+/** Sends the line's face, also when the page closes right after the tap (`keepalive`), and again while it changed meanwhile: the last tap wins, here and on the server. */
 async function send(line: string): Promise<void> {
   let wanted = ownRatings()[line] ?? null;
   try {
     for (;;) {
-      const { result } = (await request('PUT', { line, voter: voter(), rating: wanted })) as { result: RatingSummary | null };
+      const { result } = (await request('PUT', { line, voter: voter(), rating: wanted }, true)) as { result: RatingSummary | null };
       sending.set(line, wanted);
       if (result) results.set(line, result);
       else results.delete(line);

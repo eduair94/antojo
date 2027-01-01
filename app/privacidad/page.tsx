@@ -31,12 +31,13 @@ export default function PrivacyPage() {
         <section aria-labelledby="datos" className="space-y-3">
           <SectionHeading id="datos" title="Lo que queda en tu navegador" />
           <p>
-            Las direcciones de entrega que agregás, tus favoritos, lo que marcaste como probado, los tops que armás y tus búsquedas recientes se guardan en este navegador
-            (almacenamiento local). No salen de tu equipo salvo que inicies sesión, con estas excepciones: al abrir tus favoritos le preguntamos a nuestro servidor el precio y los
-            contactos de hoy de esos locales y platos, sin decirle quién sos y sin guardar la lista. Si pusiste tu dirección, para buscar qué locales te quedan cerca le mandamos
-            sólo el punto del mapa, redondeado (a unos 100 metros en la página de un plato, a unos 10 en el buscador), sin la calle ni quién sos. Para ubicar una calle, tu búsqueda
-            pasa por el servicio de direcciones del Estado (IDE Uruguay) o por OpenStreetMap, también sin decirles quién sos. Si tocás «Usar mi ubicación» o movés el punto en el
-            mapa, esos servicios reciben el punto exacto para decirnos qué calle es. Las coordenadas se borran de toda dirección web que se mide.
+            Las direcciones de entrega que agregás, tus favoritos, lo que marcaste como probado, tus calificaciones, los tops que armás, tus búsquedas recientes y qué platos
+            exóticos ya te mostramos se guardan en este navegador (almacenamiento local). No salen de tu equipo salvo que inicies sesión, con estas excepciones: tus calificaciones
+            viajan sin tu nombre (más abajo decimos cómo); al abrir tus favoritos le preguntamos a nuestro servidor el precio y los contactos de hoy de esos locales y platos, sin
+            decirle quién sos y sin guardar la lista. Si pusiste tu dirección, para buscar qué locales te quedan cerca le mandamos sólo el punto del mapa, redondeado (a unos 100
+            metros en la página de un plato, a unos 10 en el buscador), sin la calle ni quién sos. Para ubicar una calle, tu búsqueda pasa por el servicio de direcciones del Estado
+            (IDE Uruguay) o por OpenStreetMap, también sin decirles quién sos. Si tocás «Usar mi ubicación» o movés el punto en el mapa, esos servicios reciben el punto exacto para
+            decirnos qué calle es. Las coordenadas se borran de toda dirección web que se mide.
           </p>
         </section>
 
@@ -80,8 +81,8 @@ export default function PrivacyPage() {
             plato, la carita que elegiste, la fecha y una huella de ese número, que no dice quién sos.
           </p>
           <p>
-            No guardamos tu dirección IP: la usamos en el momento para frenar los votos repetidos. Mostramos el resultado de un plato desde {MIN_VOTES} calificaciones, sin decir
-            quién votó.
+            Si sacás tu calificación, deja de contar. Queda sólo la huella, para que nadie vote dos veces. No guardamos tu dirección IP. Para frenar los votos repetidos, el
+            servidor recuerda otra huella, la de tu conexión, sólo en su memoria. Mostramos el resultado de un plato desde {MIN_VOTES} calificaciones, sin decir quién votó.
           </p>
         </section>
 

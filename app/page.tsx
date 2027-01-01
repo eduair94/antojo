@@ -190,7 +190,7 @@ export default async function Home() {
         />
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {HOME_TOPS.flatMap((slug) => topBySlug(slug) ?? []).map((top, index) => (
-            <li key={top.slug} className={index > 0 ? 'max-sm:hidden' : undefined}>
+            <li key={top.slug} className={index > 1 ? 'max-lg:hidden' : index > 0 ? 'max-sm:hidden' : undefined}>
               <TopIndexCard top={top} heading="h3" />
             </li>
           ))}

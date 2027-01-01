@@ -74,10 +74,29 @@ export interface RareBatch<T> {
   next: number | null;
 }
 
+/** The last orders, by pool: one takes about 10 ms and every visitor of half an hour shares it. */
+const orders = new WeakMap<readonly Named[], Map<number, Named[]>>();
+const ORDERS_KEPT = 4;
+
+function orderOf<T extends Named>(pool: readonly T[], seed: number): T[] {
+  const kept = orders.get(pool) ?? new Map<number, Named[]>();
+  orders.set(pool, kept);
+  const order = (kept.get(seed) as T[] | undefined) ?? inBatches(shuffled(pool, seed));
+  kept.set(seed, order);
+  if (kept.size > ORDERS_KEPT) kept.delete(kept.keys().next().value!);
+  return order;
+}
+
 export function rareBatch<T extends Named>(pool: readonly T[], seed: number, from = 0): RareBatch<T> {
   const end = from + RARE_BATCH;
-  return { dishes: inBatches(shuffled(pool, seed)).slice(from, end), next: end < pool.length ? end : null };
+  return { dishes: orderOf(pool, seed).slice(from, end), next: end < pool.length ? end : null };
 }
+
+/** A page may have been open, or cached, for this long and still ask for its own order. */
+const SEEDS_KEPT = (7 * 86_400_000) / SEED_MS;
+
+/** The orders a page of these days can ask for: any other seed is somebody trying numbers. */
+export const isRecentSeed = (seed: number, now: number): boolean => seed <= seedAt(now) + 1 && seed >= seedAt(now) - SEEDS_KEPT;
 
 /** What /api/exoticos was asked; null when it is not a question of this row. */
 export function parseRareQuery(query: URLSearchParams): { seed: number; from: number } | null {

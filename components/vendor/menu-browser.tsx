@@ -304,8 +304,8 @@ export function MenuBrowser({
                   ) : null}
                   {favorite && rated ? (
                     // Above the row's stretched photo button.
-                    <div id={`${facesId}-faces`} className="relative z-10 w-full cursor-default animate-in rounded-xl bg-muted p-3 duration-200 fade-in-0 slide-in-from-top-1">
-                      <RateLine favorite={favorite} tried={menuTried(item)} from="menu" className="max-w-md" />
+                    <div id={`${facesId}-faces`} className="relative z-1 w-full cursor-default animate-in rounded-xl bg-muted p-3 duration-200 fade-in-0 slide-in-from-top-1">
+                      <RateLine favorite={favorite} tried={menuTried(item)} from="menu" className="md:grid md:grid-cols-[auto_minmax(0,28rem)_1fr] md:items-center md:gap-4" />
                     </div>
                   ) : null}
                 </li>
