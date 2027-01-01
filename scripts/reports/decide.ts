@@ -249,8 +249,7 @@ export function decide({ report, lines, dish }: Evidence, proposal: Proposal, ca
       if (line.label?.by === REPORTED) done = true;
       // Claude wrote another name, and the index takes the two for one dish. Maybe that is the mistake: "Bondiola a la pizza" was lost here.
       else if (slugify(plato) !== slugify(target.name)) doubts.push(`El índice no separa «${plato}» de «${target.name}».`);
-    }
-    else if (line.label?.by === REPORTED) doubts.push(`Otro reporte ya cambió ${line.product.name}.`);
+    } else if (line.label?.by === REPORTED) doubts.push(`Otro reporte ya cambió ${line.product.name}.`);
     else if (!isInMenu(prueba, line)) doubts.push(`La carta no dice «${prueba}».`);
     else if (!sameDish(second.dishes.get(n) ?? null, target.name)) doubts.push(`Una segunda lectura no confirma que ${line.product.name} sea ${target.name}.`);
     else {
