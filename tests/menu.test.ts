@@ -2,7 +2,9 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { MenuBrowser } from '@/components/vendor/menu-browser';
-import { bySection, menuGallery, type MenuLine } from '@/lib/menu';
+import { bySection, menuFavorite, menuGallery, menuTried, type MenuLine } from '@/lib/menu';
+import { lineId } from '@/lib/favorites';
+import { triedDishId } from '@/lib/tried';
 import type { DishEntry } from '@/lib/taxonomy/schema';
 
 const line = (id: string, name: string, more: Partial<MenuLine> = {}): MenuLine => ({ id, name, description: null, section: 'Pizzas', price: 590, ...more });
@@ -34,6 +36,33 @@ describe('bySection', () => {
   });
 });
 
+describe('a line to save or rate', () => {
+  const [[, [pizza, own]]] = bySection([line('7', 'Muzzarella'), line('8', 'Algo sin clasificar', { price: 25, currency: 'USD' })], {
+    dishOf,
+    ownPrice: ({ id }) => (id === '7' ? 500 : null),
+  });
+
+  it('has the id a list of the dish gives it, and its cheapest price', () => {
+    expect(menuFavorite(pizza, { seller: '12', name: 'Bar Uno', path: '/local/12' })).toMatchObject({
+      id: lineId('app:12', '7'),
+      kind: 'linea',
+      detail: 'Bar Uno',
+      href: '/local/12',
+      price: 500,
+    });
+    expect(menuFavorite(pizza, { seller: 'carta:ChIJabc', name: 'Bar Uno', path: '/restaurante/bar-uno' }).id).toBe(lineId('carta:ChIJabc', '7'));
+  });
+
+  it('keeps no price in dollars: favorites are in pesos', () => {
+    expect(menuFavorite(own, { seller: '12', name: 'Bar Uno', path: '/local/12' })).not.toHaveProperty('price');
+  });
+
+  it('marks its dish as tried only when the dish has a page', () => {
+    expect(menuTried(pizza)).toEqual({ id: triedDishId('/plato/muzzarella'), name: 'muzzarella', href: '/plato/muzzarella' });
+    expect(menuTried(own)).toBeUndefined();
+  });
+});
+
 describe('menuGallery', () => {
   const sections = bySection([line('a', 'Muzzarella'), line('b', 'Fugazza', { image: 'https://example.com/b.jpg', price: 25, currency: 'USD' })], { dishOf });
 
@@ -57,6 +86,12 @@ describe('MenuBrowser', () => {
       sections: bySection([line('a', 'Muzzarella'), line('b', 'Coca-Cola', { image: 'https://example.com/b.jpg' }), line('c', 'Algo sin clasificar')], { dishOf }),
     }),
   );
+  it('offers the faces only on the menu of one place', () => {
+    const own = { vendorId: '1', vendorName: 'Bar Uno', sections: bySection([line('a', 'Muzzarella')], { dishOf }) };
+    expect(html).not.toContain('Calificar o guardar');
+    expect(renderToStaticMarkup(createElement(MenuBrowser, { ...own, seller: '1', path: '/local/1' }))).toContain('aria-label="Calificar o guardar Muzzarella"');
+  });
+
   const row = (name: string) => html.split('<li').find((item) => item.includes(name)) ?? '';
 
   it('answers a tap on every line it can: the photo when there is one, else the dish page', () => {

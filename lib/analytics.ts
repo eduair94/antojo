@@ -56,6 +56,10 @@ export type AnalyticsEvent =
   | { name: 'direct_contact'; params: { vendor_id: string; channel: 'phone' | 'whatsapp' | 'website' | 'instagram' } }
   /** A heart tapped: what kind of thing, never which one. */
   | { name: 'favorite'; params: { kind: 'lugar' | 'linea' | 'plato'; action: 'add' | 'remove' } }
+  /** A face tapped on a line of a place's menu (`none` = taken back): which face and where, never which line. */
+  | { name: 'rating'; params: { rating: 'mal' | 'bien' | 'rico' | 'none'; from: 'quick_view' | 'menu' } }
+  /** More rare dishes asked for by moving the home's row. */
+  | { name: 'rare_more'; params: { shown: number } }
   /** Something followed or left: what kind of thing and from where, never which one. */
   | { name: 'follow'; params: { kind: FollowKind; action: 'add' | 'remove'; source: FollowSource } }
   /** The hint to follow a page seen on another day. */

@@ -1,7 +1,11 @@
 import type { MenuItem, MenuSection } from '@/components/vendor/menu-browser';
 import type { GalleryPhoto } from '@/components/gallery/photo-gallery';
 import { dishPath } from '@/lib/dish-path';
+import { lineId, type NewFavorite, type PlaceRef } from '@/lib/favorites';
 import { amount, count } from '@/lib/format';
+import type { OrderChannels } from '@/lib/order-channels';
+import { lowestPrice } from '@/lib/own-price';
+import { triedDishId, type NewTried } from '@/lib/tried';
 import { fitsDiets, withDoubts } from '@/lib/diet-fit';
 import { lineDiets, type LineDiets } from '@/lib/taxonomy/diets';
 import { DIET_SLUGS, hasPage, placesOf, type DietSlug, type DishEntry } from '@/lib/taxonomy/schema';
@@ -48,6 +52,8 @@ export function bySection(
   const groups = new Map<string, MenuItem[]>();
   for (const item of items) {
     const section = item.section?.trim() || 'Otros';
+    const dish = dishOf?.(item);
+    const compare = comparison(dish);
     const list = groups.get(section) ?? [];
     list.push({
       id: item.id,
@@ -61,7 +67,8 @@ export function bySection(
       currency: item.currency === 'USD' ? 'USD' : 'UYU',
       ownPrice: ownPrice?.(item) ?? null,
       ...(item.range ? { range: item.range } : {}),
-      compare: comparison(dishOf?.(item)),
+      compare,
+      ...(dish && compare ? { dish: dish.name } : {}),
       ...dietsOf(item),
     });
     groups.set(section, list);
@@ -137,4 +144,25 @@ export function menuGallery(sections: readonly MenuSection[], placeName: string)
     }
   }
   return { photos, photoIndex };
+}
+
+/** A line of a place's menu as the heart saves it, with the id a dish's list gives the same line (`rowFavorite`): saved or rated in one, it shows in the other. */
+export function menuFavorite(item: MenuItem, place: { seller: string; name: string; path: string; order?: OrderChannels }): NewFavorite {
+  const ref = (place.seller.startsWith('carta:') ? place.seller : `app:${place.seller}`) as PlaceRef;
+  return {
+    id: lineId(ref, item.id),
+    kind: 'linea',
+    name: item.name,
+    detail: place.name,
+    href: place.path,
+    ...(item.image ? { image: item.image } : {}),
+    // Favorites are in pesos.
+    ...(item.price != null && item.currency !== 'USD' ? { price: lowestPrice({ price: item.price, ownPrice: item.ownPrice ?? null }) } : {}),
+    order: place.order ?? {},
+  };
+}
+
+/** The dish of a line, as "Lo probé" keeps it; undefined when it has no page to go to. */
+export function menuTried(item: MenuItem): NewTried | undefined {
+  return item.compare && item.dish ? { id: triedDishId(item.compare.href), name: item.dish, href: item.compare.href } : undefined;
 }

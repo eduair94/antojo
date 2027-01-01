@@ -1,6 +1,7 @@
 'use client';
 
 import { Heart } from 'lucide-react';
+import { useState } from 'react';
 import { offerSignIn } from '@/components/auth/ask-sign-in';
 import { offerFollow } from '@/components/follow/follow-notice-bus';
 import { track } from '@/lib/analytics';
@@ -27,7 +28,10 @@ export function FavoriteButton({
   className?: string;
 }) {
   const saved = isFavorite(useFavorites(), favorite.id);
+  // Only the one just tapped jumps, not every heart of a page that opens.
+  const [tapped, setTapped] = useState(false);
   const toggle = () => {
+    setTapped(true);
     const book = favoriteStore.get();
     favoriteStore.set(saved ? removeFavorite(book, favorite.id) : addFavorite(book, { ...favorite, savedAt: Date.now() }));
     if (saved) onRemove?.();
@@ -53,7 +57,7 @@ export function FavoriteButton({
         className,
       )}
     >
-      <Heart className={cn('size-5', saved && 'fill-ember text-ember')} aria-hidden="true" />
+      <Heart className={cn('size-5', saved && 'fill-ember text-ember', saved && tapped && 'animate-pop')} aria-hidden="true" />
       {variant === 'label' ? <span aria-hidden="true">{saved ? 'Guardado' : 'Guardar'}</span> : null}
     </button>
   );

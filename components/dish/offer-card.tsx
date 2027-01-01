@@ -1,4 +1,5 @@
 import { FavoriteButton } from '@/components/favorites/favorite-button';
+import { RatingResult } from '@/components/ratings/rating-result';
 import { rowFavorite } from '@/lib/favorites';
 import { seen } from '@/lib/format';
 import type { OfferRow } from '@/lib/offer-table';
@@ -17,6 +18,7 @@ import { OfferMeta, OfferPhoto, OfferPrice, OfferTwoPrices, PhotoNote } from './
  * that opens the quick view (the place's page is one tap further, from there).
  */
 export function OfferCard({ row, rank, best, place, onOpen }: { row: OfferRow; rank: number; best: boolean; place: string | null; onOpen: () => void }) {
+  const favorite = rowFavorite(row);
   return (
     <article className={cn('relative flex w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs', best && 'border-gilt bg-gilt/10')}>
       <button
@@ -55,6 +57,7 @@ export function OfferCard({ row, rank, best, place, onOpen }: { row: OfferRow; r
           </span>
           <OfferTwoPrices row={row} />
           <OfferMeta row={row} place={place} className="text-sm" />
+          <RatingResult line={favorite.id} />
           {row.observedAt ? (
             <span className="mt-auto block text-xs text-muted-foreground" suppressHydrationWarning>
               {seen(row.observedAt).replace(/^visto/, 'Precio visto')} en {row.source === 'carta' ? 'su propia carta' : 'la carta online'}
@@ -63,7 +66,7 @@ export function OfferCard({ row, rank, best, place, onOpen }: { row: OfferRow; r
         </span>
       </button>
       {/* Beside the card's button, not in it. A list row has no room for it: the quick view has one. */}
-      <FavoriteButton favorite={rowFavorite(row)} variant="photo" className="absolute top-2 right-2 view-list:hidden" />
+      <FavoriteButton favorite={favorite} variant="photo" className="absolute top-2 right-2 view-list:hidden" />
     </article>
   );
 }

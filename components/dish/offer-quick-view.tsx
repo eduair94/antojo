@@ -8,6 +8,7 @@ import { AskAddress } from '@/components/address/ask-address';
 import { OpenLine, useOpenNow } from '@/components/order/open-line';
 import { OrderButtons } from '@/components/order/order-buttons';
 import { PlaceReachNote, usePlaceReach } from '@/components/order/place-reach';
+import { RateLine } from '@/components/ratings/rate-line';
 import { ReportButton } from '@/components/report/report-button';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -17,6 +18,7 @@ import { count, seen } from '@/lib/format';
 import { offerPlace, type OfferRow } from '@/lib/offer-table';
 import { orderLinks } from '@/lib/order-channels';
 import { NO_PHONE_DETAIL } from '@/lib/phone-search';
+import type { NewTried } from '@/lib/tried';
 import { useOverlayBack } from '@/lib/use-overlay-back';
 import { OfferMeta, OfferPhoto, OfferPrice, OfferTwoPrices, PhotoNote } from './offer-parts';
 
@@ -41,6 +43,7 @@ export function OfferQuickView({
   noun,
   cheapestFirst,
   dish,
+  tried,
 }: {
   /** The list as filtered and ordered on the page. */
   rows: OfferRow[];
@@ -60,6 +63,8 @@ export function OfferQuickView({
   cheapestFirst: boolean;
   /** Slug of the dish the list is of, for a report. */
   dish?: string;
+  /** The same dish as "Lo probé" keeps it: rating a line marks it. */
+  tried?: NewTried;
 }) {
   const row = index != null ? rows[index] : undefined;
   const shown = open && row != null;
@@ -175,6 +180,7 @@ export function OfferQuickView({
               size="lg"
               quiet={unlikely || openNow?.open === false}
             />
+            <RateLine key={favorite.id} favorite={favorite} tried={tried} heart="after" from="quick_view" className="rounded-xl bg-muted/60 p-3" />
 
             {row.ownPrice != null && row.ownHref ? (
               <div className="space-y-2">

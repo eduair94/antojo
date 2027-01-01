@@ -397,7 +397,7 @@ export default async function PlacePage({ params }: { params: Params }) {
               Estos precios salen de fotos de la carta, leídas con IA: pueden tener errores. Confirmalos con el local antes de pedir.
             </p>
           ) : null}
-          <MenuBrowser vendorId={`g${detail.id}`} seller={`carta:${detail.id}`} vendorName={detail.name} sections={sections} order={galleryOrder} />
+          <MenuBrowser vendorId={`g${detail.id}`} seller={`carta:${detail.id}`} path={path} vendorName={detail.name} sections={sections} order={galleryOrder} />
           {menu.url ? (
             <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
               <ExternalLink className="size-3.5" aria-hidden="true" />

@@ -1,11 +1,14 @@
 'use client';
 
-import { Search, X } from 'lucide-react';
+import { Search, SmilePlus, X } from 'lucide-react';
 import Link from 'next/link';
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { DietIcon, DietTags, MenuWarning } from '@/components/dish/diet-tags';
 import { GalleryRoot, GalleryThumb, type GalleryOrder } from '@/components/gallery/photo-gallery';
 import { CollapsibleRow } from '@/components/layout/collapsible-row';
+import { MenuRateButton } from '@/components/ratings/menu-rate-button';
+import { RateLine } from '@/components/ratings/rate-line';
+import { RatingResult } from '@/components/ratings/rating-result';
 import { ReportButton } from '@/components/report/report-button';
 import { DIET_ASK_HINT } from '@/components/search/form-fields';
 import { pillClass } from '@/components/search/pill';
@@ -13,7 +16,7 @@ import { Input } from '@/components/ui/input';
 import { track } from '@/lib/analytics';
 import { perUnit, price, thumbnail } from '@/lib/format';
 import { dietChoices, dietWords, optionsCount } from '@/lib/diet-pages';
-import { filterMenu, menuDiets, menuGallery, shownPrice } from '@/lib/menu';
+import { filterMenu, menuDiets, menuFavorite, menuGallery, menuTried, shownPrice } from '@/lib/menu';
 import { saving } from '@/lib/own-price';
 import { toggled } from '@/lib/search';
 import type { LineDiets } from '@/lib/taxonomy/diets';
@@ -40,6 +43,8 @@ export interface MenuItem extends LineDiets {
   range?: { lowest: number; highest: number };
   /** The dish's page, where its price in other places is (lib/menu.ts `bySection`). */
   compare?: { href: string; label: string } | null;
+  /** The name of that dish. */
+  dish?: string;
 }
 
 export type MenuSection = [name: string, items: MenuItem[]];
@@ -64,6 +69,7 @@ export function MenuBrowser({
   sections,
   order,
   seller,
+  path,
 }: {
   vendorId: string;
   vendorName: string;
@@ -72,6 +78,8 @@ export function MenuBrowser({
   order?: GalleryOrder;
   /** Whose lines these are, for a report (lib/reports.ts); absent on a chain's menu, made of several. */
   seller?: string;
+  /** The place's page on this site. With `seller`, each line can be rated and saved. */
+  path?: string;
 }) {
   const [filter, setFilter] = useState('');
   const tracked = useRef(false);
@@ -111,6 +119,10 @@ export function MenuBrowser({
     if (next.length > 0) track({ name: 'filter_apply', params: { filters: `menu:dieta:${next.join('+')}` } });
   };
   const visible = useMemo(() => filterMenu(sections, { diets: chosen, text: needle }), [sections, chosen, needle]);
+  // One line at a time shows its faces.
+  const [rating, setRating] = useState<string | null>(null);
+  const facesId = useId();
+  const favoriteOf = seller && path ? (item: MenuItem) => menuFavorite(item, { seller, name: vendorName, path, order: order?.channels }) : null;
   const shown = visible.reduce((sum, [, items]) => sum + items.length, 0);
 
   return (
@@ -215,6 +227,12 @@ export function MenuBrowser({
         </p>
       </div>
 
+      {favoriteOf && visible.length > 0 ? (
+        <p className="mb-4 flex items-center gap-2 text-sm text-muted-foreground">
+          <SmilePlus className="size-5 shrink-0" aria-hidden="true" />
+          ¿Ya comiste acá? Tocá la carita de un plato para calificarlo o guardarlo.
+        </p>
+      ) : null}
       {visible.length === 0 ? (
         <p className="py-6 text-center text-muted-foreground">
           {needle ? `Nada en la carta coincide con «${filter}»` : 'Ningún plato de esta carta parece servir para las dos cosas a la vez'}
@@ -231,8 +249,13 @@ export function MenuBrowser({
               // Per-piece prices are in pesos only.
               const unit = item.currency === 'USD' ? null : perUnit(item);
               const saved = item.price != null ? saving({ price: item.price, ownPrice: item.ownPrice }) : null;
+              const favorite = favoriteOf?.(item);
+              const rated = rating === item.id;
               return (
-                <li key={item.id} className={cn('flex items-start gap-3 px-3 py-3 sm:px-4', photo !== undefined && 'relative transition-colors hover:bg-muted/50')}>
+                <li
+                  key={item.id}
+                  className={cn('flex flex-wrap items-start gap-x-3 gap-y-3 px-3 py-3 sm:px-4', photo !== undefined && 'relative transition-colors hover:bg-muted/50')}
+                >
                   {photo !== undefined ? (
                     <GalleryThumb wholeRow index={photo} label={`Ver foto: ${item.name}`} className="size-16 shrink-0 rounded-lg sm:size-20">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -262,6 +285,7 @@ export function MenuBrowser({
                         <DietTags line={item} />
                       </p>
                     ) : null}
+                    {favorite ? <RatingResult line={favorite.id} className="mt-1" /> : null}
                   </div>
                   <div className="shrink-0 text-right">
                     {item.originalPrice && item.originalPrice > (item.price ?? 0) ? (
@@ -275,6 +299,15 @@ export function MenuBrowser({
                       </span>
                     ) : null}
                   </div>
+                  {favorite ? (
+                    <MenuRateButton line={favorite.id} name={item.name} open={rated} controls={`${facesId}-faces`} onClick={() => setRating(rated ? null : item.id)} />
+                  ) : null}
+                  {favorite && rated ? (
+                    // Above the row's stretched photo button.
+                    <div id={`${facesId}-faces`} className="relative z-10 w-full cursor-default animate-in rounded-xl bg-muted p-3 duration-200 fade-in-0 slide-in-from-top-1">
+                      <RateLine favorite={favorite} tried={menuTried(item)} from="menu" className="max-w-md" />
+                    </div>
+                  ) : null}
                 </li>
               );
             })}

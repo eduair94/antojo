@@ -57,6 +57,7 @@ import { useProgressiveList } from '@/lib/use-progressive-list';
 import { useUrlFilters } from '@/lib/use-url-filters';
 import { DietIcon } from './diet-tags';
 import { OfferCard } from './offer-card';
+import type { NewTried } from '@/lib/tried';
 import { OfferQuickView } from './offer-quick-view';
 
 const PAGE = 25;
@@ -104,6 +105,7 @@ export function OfferTable({
   caption,
   fallbackSort,
   context,
+  tried,
 }: {
   rows: OfferRow[];
   /** The dish or drink, to ask for its places near the visitor. */
@@ -115,6 +117,8 @@ export function OfferTable({
   caption: string;
   fallbackSort: OfferSort;
   context: string;
+  /** The dish as "Lo probé" keeps it, for who rates a line of the list. */
+  tried?: NewTried;
 }) {
   const [filters, setFilters] = useUrlFilters(EMPTY_OFFER_FILTERS, parseOfferFilters, offerQuery);
   const [panelOpen, setPanelOpen] = useState(false);
@@ -544,6 +548,7 @@ export function OfferTable({
       <OfferQuickView
         rows={quickRows}
         dish={slug}
+        tried={tried}
         index={quick.index}
         open={quick.open}
         onIndexChange={stepQuick}

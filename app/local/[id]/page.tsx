@@ -260,7 +260,7 @@ export default async function VendorPage({ params }: { params: Params }) {
                 </Link>
               </p>
             ) : null}
-            <MenuBrowser vendorId={detail.id} seller={detail.id} vendorName={name} sections={sections} order={galleryOrder} />
+            <MenuBrowser vendorId={detail.id} seller={detail.id} path={path} vendorName={name} sections={sections} order={galleryOrder} />
           </>
         )}
       </section>

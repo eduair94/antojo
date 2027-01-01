@@ -4,6 +4,7 @@ import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { PageHeader, SectionHeading } from '@/components/layout/page-header';
 import { FOLLOWS_PATH } from '@/lib/follow/ids';
 import { FEEDBACK_HASH, FEEDBACK_HEADING } from '@/lib/feedback';
+import { MIN_VOTES } from '@/lib/ratings';
 import { SITE } from '@/lib/site';
 import { pageMetadata } from '@/lib/seo';
 
@@ -69,6 +70,15 @@ export default function PrivacyPage() {
             </Link>{' '}
             podés pausarlos, apagarlos o dejar de seguir todo: ahí borramos tu correo y tus dispositivos en el momento (al día siguiente, si sacaste las cosas de a una), y de las
             copias de seguridad en siete días.
+          </p>
+        </section>
+
+        <section aria-labelledby="calificaciones" className="space-y-3">
+          <SectionHeading id="calificaciones" title="Si calificás un plato" />
+          <p>
+            No hace falta una cuenta. Tu navegador crea un número al azar y lo manda con cada calificación, para que puedas cambiarla o sacarla. En nuestro servidor guardamos el
+            plato, la carita que elegiste, la fecha y una huella de ese número, que no dice quién sos. No guardamos tu dirección IP: la usamos en el momento para frenar los votos
+            repetidos. Mostramos el resultado de un plato desde {MIN_VOTES} calificaciones, sin decir quién votó.
           </p>
         </section>
 

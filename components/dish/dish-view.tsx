@@ -120,6 +120,7 @@ export function DishView({ dish, place, scope, zona, path, crumbs, offers, rows,
   const caption = `Dónde ${verb} ${dish.name.toLowerCase()} ${scope}, del más barato al más caro`;
   const top = dish.drinkType ? undefined : topOfDish(dish);
   const hero = dish.illustration ?? photos[0]?.src ?? null;
+  const tried = { id: triedDishId(dishPath(dish)), name: dish.name, href: dishPath(dish), ...(hero ? { image: hero } : {}) };
 
   return (
     <>
@@ -156,7 +157,7 @@ export function DishView({ dish, place, scope, zona, path, crumbs, offers, rows,
             <FavoriteButton favorite={{ id: dishId(dishPath(dish)), kind: 'plato', name: dish.name, href: path, ...(hero ? { image: hero } : {}), order: {} }} />
           </div>
           <DishBadges category={dish.category} cuisine={dish.cuisine} rarity={dish.rarity} diets={dish.diets} drinkType={dish.drinkType} />
-          <TriedButton item={{ id: triedDishId(dishPath(dish)), name: dish.name, href: dishPath(dish), ...(hero ? { image: hero } : {}) }} />
+          <TriedButton item={tried} />
           {dish.summary ? (
             <div className="max-w-2xl space-y-1">
               <p className="text-lg text-muted-foreground">{dish.summary}</p>
@@ -247,6 +248,7 @@ export function DishView({ dish, place, scope, zona, path, crumbs, offers, rows,
             caption={caption}
             fallbackSort={dish.byUnit ? 'unidad' : 'precio'}
             context={`dish:${dish.slug}`}
+            tried={tried}
           />
         ) : (
           <Notice report={!offers.ok}>{offers.ok ? `Todavía no vimos ${dish.name.toLowerCase()} con precio ${scope}.` : offers.error}</Notice>

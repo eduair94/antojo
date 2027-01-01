@@ -70,7 +70,11 @@ export class RatingStore {
   }
 
   counts(line: string): RatingCounts {
-    const row = this.db.prepare('SELECT count(*) FILTER (WHERE rating = 1) AS bad, count(*) FILTER (WHERE rating = 2) AS good, count(*) FILTER (WHERE rating = 3) AS great FROM votes WHERE line = ?').get(line);
+    const row = this.db
+      .prepare(
+        'SELECT count(*) FILTER (WHERE rating = 1) AS bad, count(*) FILTER (WHERE rating = 2) AS good, count(*) FILTER (WHERE rating = 3) AS great FROM votes WHERE line = ?',
+      )
+      .get(line);
     const { bad, good, great } = row as unknown as RatingCounts;
     return { bad, good, great };
   }
