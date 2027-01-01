@@ -23,15 +23,15 @@
 ## Tasks
 
 - [ ] **1. Rating rules.** `lib/ratings.ts`, `tests/ratings.test.ts`. `RATINGS` (1 mal, 2 bien, 3 rico), `isRatedLine(id)`,
-  `validateVote(body)`, `validateAsk(body)` (at most 100 ids), `summary({bad, good, great})` (null under 5), `parseOwnRatings`,
-  `setOwnRating`.
+      `validateVote(body)`, `validateAsk(body)` (at most 100 ids), `summary({bad, good, great})` (null under 5), `parseOwnRatings`,
+      `setOwnRating`.
 - [ ] **2. Rating store and API.** `lib/ratings-server.ts` (`RatingStore.open(dir)`, `vote`, `results`, `handleVote`, `handleAsk`),
-  `app/api/calificaciones/route.ts` (PUT votes, POST asks), `RATINGS_DIR` in `deploy/box13/production.env`,
-  `tests/ratings-server.test.ts` with two stores on one file.
+      `app/api/calificaciones/route.ts` (PUT votes, POST asks), `RATINGS_DIR` in `deploy/box13/production.env`,
+      `tests/ratings-server.test.ts` with two stores on one file.
 - [ ] **3. Rating in the page.** `components/ratings/rating-store.ts` (own votes, results asked in batches), `rate-line.tsx` (three
-  faces), `rating-result.tsx`; used in `offer-quick-view.tsx`, `offer-card.tsx` and `menu-browser.tsx`; event `rating`; privacy page.
+      faces), `rating-result.tsx`; used in `offer-quick-view.tsx`, `offer-card.tsx` and `menu-browser.tsx`; event `rating`; privacy page.
 - [ ] **4. Rare dishes.** `lib/rare-rail.ts` (pure: `shuffled(items, seed)`, `unseenFirst`, `seedAt`), `rareDishes()` in `lib/dish.ts`,
-  `app/api/exoticos/route.ts`, `components/dish/rare-rail.tsx`; heart on `DishCard`; event `rare_more`.
+      `app/api/exoticos/route.ts`, `components/dish/rare-rail.tsx`; heart on `DishCard`; event `rare_more`.
 - [ ] **5. Look.** `components/home/hero-scene.tsx`, `components/layout/picture-tiles.tsx`, home sections, files in `public/portada`.
 - [ ] **6. Ship-ready.** AGENTS.md and README, format, types, tests, build, `impeccable` detect/audit/polish at 360, 740 and 1280 px,
-  `change-reviewer`, screenshots to the owner.
+      `change-reviewer`, screenshots to the owner.

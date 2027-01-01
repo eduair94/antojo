@@ -10,21 +10,22 @@ but cannot say whether what a place cooks is good.
 
 ## What the owner decided
 
-| Question | Decision |
-|---|---|
-| Look | The painted pictures we have, and OpenAI for the missing ones, plus one short looping video (Higgsfield) |
-| What is rated | The dish of each place ("la napolitana de Bar X"), not the dish in general |
-| Who rates, who sees | No account, public. Shown from 5 votes. One vote per device, a limit per connection, no IP stored |
-| Publishing | Screenshots first; it ships when the owner says so |
+| Question            | Decision                                                                                                 |
+| ------------------- | -------------------------------------------------------------------------------------------------------- |
+| Look                | The painted pictures we have, and OpenAI for the missing ones, plus one short looping video (Higgsfield) |
+| What is rated       | The dish of each place ("la napolitana de Bar X"), not the dish in general                               |
+| Who rates, who sees | No account, public. Shown from 5 votes. One vote per device, a limit per connection, no IP stored        |
+| Publishing          | Screenshots first; it ships when the owner says so                                                       |
 
 ## Approaches
 
 1. Painted pictures only: lightest. 2. The same plus one video: **chosen**; the video loads after the picture. 3. A new visual
-identity: dropped, it loses the green, cream and red the social accounts use too.
+   identity: dropped, it loses the green, cream and red the social accounts use too.
 
 ## Design
 
 **Look (home and dish cards).**
+
 - The board at the top holds a real scene: a still first (the page's largest paint), then a silent loop of about 5 s over it.
   The loop is asked for only after the page has loaded, never with "reduce motion" or data saving on, and stops out of view.
 - Types of food and cuisines go from text pills to tiles with their painted picture (`CATEGORY_IMAGES`, `CUISINE_IMAGES`).
@@ -40,6 +41,7 @@ not seen. On desktop it becomes a row with arrows instead of a fixed grid.
 **Ratings.** Three faces: "No me gustó", "Bien", "Riquísimo". One tap saves, another face changes it, the same one takes it
 back. They sit in the quick view of a dish's list and on each line of a place's menu, with the heart beside them. Rating marks
 the dish as "Lo probé". From 5 votes everybody reads "Le gustó a 11 de 12" (Bien plus Riquísimo).
+
 - One SQLite file on box13 (`RATINGS_DIR`), as "Seguir" does: both releases of a deploy can use it at once.
 - The browser makes a random number for itself; the server keeps only its hash. From one connection, at most 3 new votes a day
   on one line and 100 in all, counted in memory.
