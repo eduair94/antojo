@@ -5,12 +5,13 @@
  * tests/map.test.ts.
  */
 import { DELIVERY_RADIUS_KM, inUruguay } from './addresses';
-import type { Place, PlaceProductHit, ProductHit, Vendor } from './catalog';
+import type { Location, Place, PlaceProductHit, ProductHit, Vendor, Zone } from './catalog';
 import { distanceMeters, fixMojibake } from './contact-match';
 import { appHandover } from './delivery';
 import { isApto } from './diet-fit';
 import type { KitchenOf } from './diet-lines';
-import { aptoOf, manyOf, readableQuery } from './search';
+import type { Place as SearchPlace } from './location';
+import { aptoOf, manyOf, readableQuery, type SearchState } from './search';
 import { lineDiets, type LineDiets } from './taxonomy/diets';
 import { DIETS, type DietSlug } from './taxonomy/schema';
 import { priceFilter, searchWords } from './text';
@@ -156,6 +157,19 @@ export function mapHref(state: Partial<MapState>, base = '/mapa'): string {
   if (state.abierto) params.set('abierto', '1');
   const query = readableQuery(params);
   return query ? `${base}?${query}` : base;
+}
+
+/** A chosen area wins over a saved address. A search without a point or explicit zone leaves the map free to use it. */
+export function areaMapHref(state: Partial<MapState>, location: Location, zone?: Zone): string {
+  const { lat, lng } = zone ?? location;
+  const { radiusKm } = location;
+  return mapHref({ ...state, lat, lng, located: lat != null && lng != null, radio: radiusKm && isRadius(radiusKm) ? radiusKm : undefined });
+}
+
+/** Carry across the filters shared by the search results and the map. */
+export function searchMapHref(state: SearchState, { location, zone }: SearchPlace): string {
+  const { q, dieta, apto, max, oferta, directo, entrega, orden } = state;
+  return areaMapHref({ q, dieta, apto, max, oferta, directo, modo: entrega ? 'delivery' : undefined, orden: orden === 'price_asc' ? 'barato' : 'cerca' }, location, zone);
 }
 
 /** Whether there is something to look for: a dish, a diet, or every place around. */

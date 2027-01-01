@@ -36,6 +36,8 @@ export function MapFilters({ state, onChange, rows = 1 }: { state: MapState; onC
   const priced = !state.lugares;
   // The diets of the link lead, or the folded row hides the one in use. Fixed from then on: no pill moves under a finger.
   const [diets] = useState(() => [...state.dieta, ...DIET_SLUGS.filter((diet) => !state.dieta.includes(diet))]);
+  // Search accepts any ceiling. Keep a custom one visible and removable alongside the presets.
+  const [prices] = useState(() => (state.max && !MAP_MAX_PRICES.some((max) => max === state.max) ? [state.max, ...MAP_MAX_PRICES] : MAP_MAX_PRICES));
   return (
     <CollapsibleRow label="Filtros del mapa" rows={rows} openClassName="max-h-[45dvh] overflow-y-auto lg:max-h-none">
       <Pill active={state.abierto} onClick={() => onChange({ abierto: !state.abierto })}>
@@ -52,7 +54,7 @@ export function MapFilters({ state, onChange, rows = 1 }: { state: MapState; onC
         ) : null,
       ])}
       {priced
-        ? MAP_MAX_PRICES.map((max) => (
+        ? prices.map((max) => (
             <Pill key={max} active={state.max === max} onClick={() => onChange({ max: state.max === max ? undefined : max })}>
               Hasta ${max}
             </Pill>

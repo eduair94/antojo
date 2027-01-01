@@ -16,6 +16,7 @@ import { UnpricedPlaces } from '@/components/place/unpriced-list';
 import { relatedDishes, type Dish } from '@/lib/dish';
 import { dishNumbers, indexNumbers, listGap } from '@/lib/dish-places';
 import { count, price, seen, thumbnail } from '@/lib/format';
+import { mapHref } from '@/lib/map';
 import type { OfferRow } from '@/lib/offer-table';
 import { absolute } from '@/lib/site';
 import { dishPath, drinksPath } from '@/lib/dish-path';
@@ -54,6 +55,8 @@ interface Props {
   unpriced?: UnpricedRow[];
   /** Opens the same search on /buscar with filters. */
   searchHref: string;
+  /** On an area page, open the map there as well. */
+  mapLink?: string;
   /** Places named in the page's structured data. */
   shown?: number;
   /** The list is the whole country's: when it is too long to read whole, the header takes the index's numbers. */
@@ -106,7 +109,7 @@ function listedPlaces(hits: ProductHit[], rows: OfferRow[], limit: number): List
 }
 
 /** A dish in one place: what it is, its numbers, real photos, and the places ranked by price. */
-export function DishView({ dish, place, scope, zona, path, crumbs, offers, rows, unpriced = [], searchHref, shown = 12, inCountry = false, children }: Props) {
+export function DishView({ dish, place, scope, zona, path, crumbs, offers, rows, unpriced = [], searchHref, mapLink, shown = 12, inCountry = false, children }: Props) {
   const hits = offers.ok ? offers.value.hits : [];
   const photos = galleryPhotos(dish, hits, rows);
   const listed = listedPlaces(hits, rows, shown);
@@ -227,7 +230,7 @@ export function DishView({ dish, place, scope, zona, path, crumbs, offers, rows,
           action={
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" asChild>
-                <Link href={`/mapa?plato=${dish.slug}`}>
+                <Link href={mapLink ?? mapHref({ plato: dish.slug })}>
                   <MapPinned />
                   Ver en el mapa
                 </Link>

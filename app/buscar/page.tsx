@@ -38,7 +38,7 @@ import { count, price } from '@/lib/format';
 import { searchSubject } from '@/lib/follow/subject';
 import { nearestZone } from '@/lib/insights';
 import { allZones, DEFAULT_ZONE, placeFromParams, zoneLabel, zoneOptions, zoneSlug } from '@/lib/location';
-import { mapHref } from '@/lib/map';
+import { searchMapHref } from '@/lib/map';
 import {
   activeFilters,
   effectiveSort,
@@ -476,10 +476,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             <SearchBox size="lg" defaultValue={typed} autoFocus={!typed} deliverToAddress={false} hidden={searchBoxFields(state)} />
             {state.q || byDiet ? (
               <p>
-                <Link
-                  href={mapHref({ q: state.q, dieta: state.dieta, apto: state.apto })}
-                  className="inline-flex h-10 items-center gap-1.5 text-sm font-medium underline underline-offset-2"
-                >
+                <Link href={searchMapHref(state, place)} className="inline-flex h-10 items-center gap-1.5 text-sm font-medium underline underline-offset-2">
                   <MapPinned className="size-4" aria-hidden="true" />
                   Ver {state.q ?? 'los lugares'} en el mapa
                 </Link>

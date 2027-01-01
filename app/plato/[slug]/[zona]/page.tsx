@@ -9,6 +9,7 @@ import { dishOffers, dishRows, thinAreas, unpricedPlaces } from '@/lib/data';
 import { getDish, movedDishPath } from '@/lib/dish';
 import { dishNumbers, MIN_INDEXED_PLACES } from '@/lib/dish-places';
 import { keepLastGood } from '@/lib/keep-last-good';
+import { areaMapHref } from '@/lib/map';
 import { montevideoBarrios, zoneBySlug, zoneLabel, zoneLocation, zonePath, zoneSlug } from '@/lib/location';
 import { dishInZoneMetadata } from '@/lib/dish-seo';
 
@@ -83,6 +84,7 @@ export default async function DishInZonePage({ params }: { params: Params }) {
       rows={rows}
       unpriced={unpriced}
       searchHref={dishSearchHref(dish, zoneSlug(zone))}
+      mapLink={areaMapHref({ plato: dish.slug }, location, zone)}
     >
       <section aria-label="Seguir buscando" className="mb-10 grid gap-8 md:grid-cols-2">
         {neighbours.length > 0 ? (
