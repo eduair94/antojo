@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Zone } from '@/lib/catalog';
-import { mayNamePlace, namedLinks, nothingFound, placesNamed, searchCity } from '@/lib/search-named';
-import { commonDishNames } from '@/lib/taxonomy';
+import { dishOfChain, mayNamePlace, namedLinks, nothingFound, placesNamed, searchCity } from '@/lib/search-named';
+import { commonDishNames, findDishes } from '@/lib/taxonomy';
 
 const zone = (id: string, name: string, kind: string): Zone => ({ id, name, kind, city: id.split('/')[0], lat: 0, lng: 0 });
 const ZONES = [
@@ -39,6 +39,23 @@ describe('namedLinks', () => {
 
   it('leaves dishes alone', () => {
     for (const dish of ['chivito', 'pizza', 'milanesa en pocitos', '', 'té']) expect(hrefs(dish)).toEqual([]);
+  });
+});
+
+// 2026-12-31: "Chivito la pasiva" found nothing and only offered "Chivito".
+describe('dishOfChain', () => {
+  const href = (q: string) => dishOfChain(q, (words) => findDishes({ q: words }, 1).length)?.href ?? null;
+
+  it('takes a dish wanted from a chain to the page of the chain, in either order', () => {
+    expect(href('Chivito la pasiva')).toBe('/cadena/la-pasiva');
+    expect(href('la pasiva chivito')).toBe('/cadena/la-pasiva');
+    expect(href('helado de grido')).toBe('/cadena/grido');
+    expect(href("hamburguesa mcdonald's")).toBe('/cadena/mcdonalds');
+  });
+
+  it('leaves alone a dish, a chain by itself, its branches and what is no food', () => {
+    for (const q of ['chivito', 'la pasiva', 'La Pasiva Pocitos', 'pollo a la mostaza', 'milanesa mostaza', 'medialunas calentitas', 'zzzz grido', ''])
+      expect(href(q), q).toBeNull();
   });
 });
 

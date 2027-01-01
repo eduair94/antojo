@@ -1,5 +1,5 @@
 import type { Place as EatingPlace, Zone } from './catalog';
-import { branchLabel, chainOf, chainPath } from './chains';
+import { branchLabel, chainOf, chainPath, type Chain } from './chains';
 import { cityName } from './format';
 import { nearestZone } from './insights';
 import { DEFAULT_ZONE, zoneLabel, zonePath, zoneSlug, type Place } from './location';
@@ -43,11 +43,33 @@ function zoneLinks(q: string, zones: readonly Zone[]): NamedLink[] {
     ]);
 }
 
+const chainLink = (chain: Chain): NamedLink => ({ href: chainPath(chain), label: `${chain.name}: precios y locales` });
+
+/**
+ * "Chivito la pasiva", "la pasiva chivito": a dish and the chain it is wanted
+ * from, which no menu writes in a name. The chain's page has its prices. Null
+ * when the words together are a dish ("pollo a la mostaza") or what goes with
+ * the chain is no food. `dishes`: how many dishes some words find.
+ */
+export function dishOfChain(q: string, dishes: (words: string) => number): NamedLink | null {
+  const typed = q.trim().split(/\s+/);
+  for (let at = 1; at < typed.length; at++) {
+    const parts = [typed.slice(0, at).join(' '), typed.slice(at).join(' ')];
+    for (const [name, rest] of [parts, [parts[1], parts[0]]]) {
+      const chain = chainOf(name);
+      if (!chain || branchLabel(chain, name) !== null) continue;
+      const food = normalize(rest).replace(/ (?:del?|en)(?: el| la)?$/, '');
+      if (dishes(food) > 0 && dishes(normalize(q)) === 0) return chainLink(chain);
+    }
+  }
+  return null;
+}
+
 /** The pages of the city, barrio, kind of place or chain a search names; empty when it names none. `city`: where the visitor is looking. */
 export function namedLinks(q: string, zones: readonly Zone[], city: string): NamedLink[] {
   const chain = chainOf(q.trim());
   const itself = chain && branchLabel(chain, q.trim()) === null;
-  return [...zoneLinks(q, zones), ...kindLinks(q, city), ...(itself ? [{ href: chainPath(chain), label: `${chain.name}: precios y locales` }] : [])];
+  return [...zoneLinks(q, zones), ...kindLinks(q, city), ...(itself ? [chainLink(chain)] : [])];
 }
 
 /** Dishes that say the name of a place in their own ("torta de durazno", "caramelo" for Melo): from here on, the word alone is food and the place needs "en" before it. */

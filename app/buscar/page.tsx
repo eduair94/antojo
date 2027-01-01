@@ -49,7 +49,7 @@ import {
 import { kindSample } from '@/lib/line-order';
 import { lineSearches, linesReadPerPlace, matchesDeliveryFilters, matchesDishFilters, matchesLineFilters, matchesPostFilters } from '@/lib/search-lines';
 import { directoryHref } from '@/lib/places';
-import { mayNamePlace, namedLinks, nothingFound, placesNamed, searchCity, typedZone } from '@/lib/search-named';
+import { mayNamePlace, dishOfChain, namedLinks, nothingFound, placesNamed, searchCity, typedZone } from '@/lib/search-named';
 import { dishPath } from '@/lib/dish-path';
 import { commonDishNames, dietsOfLine, findDishes, menuSpellings, nearDishes, spellingSuggestion } from '@/lib/taxonomy';
 import { statesDiets } from '@/lib/taxonomy/diets';
@@ -245,6 +245,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   // Words that name a barrio, a city, a kind of place or a chain have a page of their own.
   const city = searchCity(place, zones);
   const named = state.q ? namedLinks(state.q, zones, city) : [];
+  // The chain of "chivito la pasiva" is offered beside the dish, not in its place.
+  const ofChain = state.q && named.length === 0 ? dishOfChain(state.q, (words) => findDishes({ q: words }, 1).length) : null;
+  const placeLinks = ofChain ? [ofChain] : named;
   // A barrio or a chain has a page of its own, which already lists the places named after it.
   const byWholeName = wholeName ? placesNamed(wholeName, (await wholeNameSearch) ?? [], wholeNameDishes, city) : [];
   const placeName = byWholeName.length > 0 ? wholeName : state.q;
@@ -455,12 +458,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           </AskAddress>
         ) : null}
 
-        {named.length + restaurants.length > 0 ? (
+        {placeLinks.length + restaurants.length > 0 ? (
           <section aria-labelledby="lugares" className="mb-8">
             <SectionHeading id="lugares" title="¿Buscabas un lugar?" />
-            {named.length > 0 ? <ChipList items={named} /> : null}
+            {placeLinks.length > 0 ? <ChipList items={placeLinks} /> : null}
             {restaurants.length > 0 ? (
-              <div className={named.length > 0 ? 'mt-4' : undefined}>
+              <div className={placeLinks.length > 0 ? 'mt-4' : undefined}>
                 <PlaceList places={restaurants.slice(0, NAMED_PLACES)} caption={`Lugares llamados ${placeName}`} />
               </div>
             ) : null}
