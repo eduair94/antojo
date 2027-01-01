@@ -7,6 +7,7 @@
  * catalog could not give is left out, never guessed.
  */
 import { API_URL, GLAMA_URL, LIMITS, MCP_REGISTRY_NAME, MCP_TOOLS, MCP_URL, OPENAPI_URL, REPO_SLUG, SKILL_ZIP, STATUS_URL } from './developers';
+import { ALL_CARD_DISCOUNTS } from './card-discounts';
 import { count, price } from './format';
 import { DIET_PAGES } from './diet-pages';
 import { DIETS } from './taxonomy/schema';
@@ -140,7 +141,7 @@ const SEARCH = `## Cómo buscar
   .map(([value, label]) => `\`${value}\` ${label.toLowerCase()}`)
   .join(
     ', ',
-  )}), \`dieta\` (${code(Object.keys(DIETS))}; varias con coma; lo marcado «Preguntar» no lo dice la carta: hay que confirmarlo con el local), \`oferta=1\`, \`directo=1\` (se puede pedir directo al local), \`foto=1\`.
+  )}), \`dieta\` (${code(Object.keys(DIETS))}; varias con coma; lo marcado «Preguntar» no lo dice la carta: hay que confirmarlo con el local), \`oferta=1\`, \`directo=1\` (se puede pedir directo al local), \`tarjeta=1\` (lugares con descuento de algún banco), \`foto=1\`.
 - Ejemplo: ${link('milanesa napolitana en Pocitos, de la más barata a la más cara', '/buscar?q=milanesa%20napolitana&zona=pocitos&orden=price_asc')}.
 - ${link('Mapa', '/mapa')}: los lugares que venden un plato alrededor de un punto, con el precio más bajo en cada marcador; filtros de abierto ahora, precio, dieta, delivery o retiro.
 - Cada plato tiene su página (\`/plato/<plato>\`) y una por ciudad o barrio (\`/plato/<plato>/<zona>\`), por ejemplo ${link('chivito al pan en Montevideo', '/plato/chivito-al-pan/montevideo')}.`;
@@ -168,6 +169,7 @@ const SOURCES = `## De dónde salen los datos
 - Precios: las cartas que los restaurantes publican en PedidosYa, leídas de nuevo más o menos una vez por semana, y las cartas que algunos publican en su propia web o Instagram (por lo general el precio en el local). Cada precio muestra la fecha en que se leyó. Son precios base en pesos uruguayos, antes del envío y de los agregados.
 - Lugares para comer: Google Maps (nombre, tipo, dirección, teléfono, horario y puntaje). No se copian reseñas ni fotos de Google.
 - Contactos para pedir directo: OpenStreetMap (ODbL) y Google Maps, asociados a cada local por nombre y distancia.
+- Descuentos con tarjeta: [Cambio Uruguay](${ALL_CARD_DISCOUNTS}), asociados a cada lugar por nombre y distancia. Suelen valer al pagar en el local y los precios de Antojo no los incluyen.
 - Platos: un modelo de IA (Claude Haiku) clasifica cada nombre de producto en un plato, un tipo de comida, una cocina y una rareza; las descripciones escritas así lo dicen en la página. Las ilustraciones de los platos destacados son hechas con IA y lo indican; las fotos de las cartas son de cada restaurante.
 - Frescura: las páginas se actualizan varias veces por día con lo último leído. Las cifras por plato del índice (lugares y mediana) son de la última vez que se armó el índice; la página de cada plato lista los precios leídos, local por local.
 - Delivery: ninguna fuente publica las zonas de envío, así que una búsqueda con dirección muestra los lugares a 3 km y el local confirma al pedir.

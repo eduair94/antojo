@@ -37,6 +37,7 @@ export function QuickFilters({ state }: { state: SearchState }) {
     { label: 'Con foto', href: searchHref(state, { foto: !state.foto }), active: state.foto },
     { label: 'Con delivery', href: searchHref(state, { entrega: !state.entrega }), active: state.entrega },
     { label: 'Pedido directo', href: searchHref(state, { directo: !state.directo }), active: state.directo },
+    { label: 'Descuento con tarjeta', href: searchHref(state, { tarjeta: !state.tarjeta }), active: state.tarjeta },
   ];
   const item = (pill: Pill) => (
     <li key={pill.label}>

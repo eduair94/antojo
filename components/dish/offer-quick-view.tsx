@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, ChevronLeft, ChevronRight, Clock, Eye, PhoneOff, Truck, X } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Clock, CreditCard, Eye, PhoneOff, Truck, X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { FavoriteButton } from '@/components/favorites/favorite-button';
@@ -12,6 +12,7 @@ import { RateLine } from '@/components/ratings/rate-line';
 import { ReportButton } from '@/components/report/report-button';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { bankList, CARD_DISCOUNTS_ID } from '@/lib/card-discounts';
 import { hardlyServes } from '@/lib/delivery';
 import { contactId, rowFavorite } from '@/lib/favorites';
 import { count, seen } from '@/lib/format';
@@ -205,6 +206,17 @@ export function OfferQuickView({
                   <li className="flex items-start gap-1.5">
                     <Truck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                     {delivery}
+                  </li>
+                ) : null}
+                {row.cards ? (
+                  <li className="flex items-start gap-1.5">
+                    <CreditCard className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                    <span>
+                      El descuento con tarjeta es de {bankList(row.cards.banks)} y suele valer al pagar en el local.{' '}
+                      <Link href={`${row.href.split('#')[0]}#${CARD_DISCOUNTS_ID}`} className="font-medium text-foreground underline underline-offset-2">
+                        Ver con qué tarjetas
+                      </Link>
+                    </span>
                   </li>
                 ) : null}
                 {row.noPhone ? (

@@ -139,6 +139,7 @@ export function OfferTable({
       initial.foto ||
       initial.directo ||
       initial.oferta ||
+      initial.tarjeta ||
       initial.variantes ||
       initial.compartir ||
       initial.con.length > 0
@@ -192,6 +193,7 @@ export function OfferTable({
   const diets = useMemo(() => offerDiets(rows), [rows]);
   const anyDirect = rows.some((row) => row.direct);
   const anyDiscount = rows.some((row) => row.originalPrice != null);
+  const anyCards = rows.some((row) => row.cards);
   const anyPhoto = rows.some((row) => row.image);
   // What the photo model saw (scripts/taxonomy/photos.ts): only offered when some photo says it.
   const anyLook = rows.some((row) => row.look);
@@ -244,8 +246,18 @@ export function OfferTable({
   const clear = () => setFilters({ ...EMPTY_OFFER_FILTERS, orden: filters.orden, variantes: filters.variantes, cerca: filters.cerca });
   const active = activeOfferCount(filters);
   const panelCount =
-    [filters.ciudad, filters.min, filters.max, filters.entrega === 'sin', filters.foto, filters.directo, filters.oferta, filters.variantes, filters.compartir].filter(Boolean)
-      .length + filters.con.length;
+    [
+      filters.ciudad,
+      filters.min,
+      filters.max,
+      filters.entrega === 'sin',
+      filters.foto,
+      filters.directo,
+      filters.oferta,
+      filters.tarjeta,
+      filters.variantes,
+      filters.compartir,
+    ].filter(Boolean).length + filters.con.length;
   // Which one is the cheapest is known once all are here.
   const cheapestFirst = (sort === 'precio' || sort === 'unidad') && active === 0 && !reading;
   const noun = filters.variantes ? 'opciones' : 'lugares';
@@ -460,6 +472,11 @@ export function OfferTable({
                   {anyDiscount ? (
                     <Check id={`${id}-oferta`} checked={filters.oferta} onChange={(checked) => update({ oferta: checked })}>
                       Solo con descuento
+                    </Check>
+                  ) : null}
+                  {anyCards ? (
+                    <Check id={`${id}-tarjeta`} checked={filters.tarjeta} onChange={(checked) => update({ tarjeta: checked })}>
+                      Solo con descuento de tarjeta (suele valer al pagar en el local)
                     </Check>
                   ) : null}
                 </div>

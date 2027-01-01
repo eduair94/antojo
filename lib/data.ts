@@ -21,6 +21,8 @@ import {
 import { DELIVERY_RADIUS_KM } from './addresses';
 import type { MenuOwner } from './coeliac-menus';
 import { attempt, type Result } from './attempt';
+import type { DiscountFinder, Spot } from './card-discounts';
+import { cardDiscounts } from './card-discounts-data';
 import { acceptsDirectOrders, directOrder, orderChannels, phoneSearch, placeDirectOrder } from './contacts';
 import { appHandover } from './delivery';
 import { fitsDiets } from './diet-fit';
@@ -499,8 +501,13 @@ const dishTable = cache(async (dish: Dish, location: Location): Promise<{ rows: 
   const sellers = new Set(app.map((hit) => hit.vendor.id));
   const appComplete = reading.ok && reading.value.complete;
   const lines = linesOffApp(carta.items, sellers, appComplete);
-  const kitchenOf = await kitchensOf(app, lines);
-  return { rows: [...offerRows(app, own, kitchenOf), ...cartaRows(lines, kitchenOf)], appComplete, ownMenusComplete: carta.complete, onlyShops: onlyShopsSell(sellers, lines) };
+  const [kitchenOf, discounts] = await Promise.all([kitchensOf(app, lines), cardDiscounts()]);
+  return {
+    rows: [...offerRows(app, own, kitchenOf, discounts), ...cartaRows(lines, kitchenOf, discounts)],
+    appComplete,
+    ownMenusComplete: carta.complete,
+    onlyShops: onlyShopsSell(sellers, lines),
+  };
 });
 
 /**
@@ -585,8 +592,8 @@ export async function nearRows(dish: Dish, point: { lat: number; lng: number }, 
   const sellers = new Set(reading.value.lines.map((hit) => hit.vendor.id));
   const { lines, complete } = reading.value;
   const ownLines = linesOffApp(carta, sellers, complete);
-  const kitchenOf = await kitchensOf(lines, ownLines);
-  return { ok: true, value: { rows: [...offerRows(lines, own, kitchenOf), ...cartaRows(ownLines, kitchenOf)], complete } };
+  const [kitchenOf, discounts] = await Promise.all([kitchensOf(lines, ownLines), cardDiscounts()]);
+  return { ok: true, value: { rows: [...offerRows(lines, own, kitchenOf, discounts), ...cartaRows(ownLines, kitchenOf, discounts)], complete } };
 }
 
 const maybeGlutenFree = ({ product }: { product: MenuWords }) => fitsDiets(dietsOfLine(product), ['sin-tacc']);
@@ -622,8 +629,14 @@ function dietFields(hit: ProductHit | PlaceProductHit, kitchenOf: KitchenOf): Pi
   return { ...line, ...(kitchen ? { kitchen } : {}) };
 }
 
+/** What paying with a card takes off at a place, for its rows. */
+function cardFields(place: Spot, discounts?: DiscountFinder): Pick<OfferRow, 'cards'> {
+  const cards = discounts?.summary(place);
+  return cards ? { cards } : {};
+}
+
 /** Table rows as the browser needs them (lib/offer-table.ts): no descriptions; direct orders and own-menu prices worked out here. */
-export function offerRows(lines: ProductHit[], own?: OwnMenus, kitchenOf = UNREAD): OfferRow[] {
+export function offerRows(lines: ProductHit[], own?: OwnMenus, kitchenOf = UNREAD, discounts?: DiscountFinder): OfferRow[] {
   return lines.map((hit) => {
     const { product, vendor } = hit;
     const menu = own?.get(vendor.id);
@@ -655,6 +668,7 @@ export function offerRows(lines: ProductHit[], own?: OwnMenus, kitchenOf = UNREA
       direct: acceptsDirectOrders(vendor),
       order: orderChannels(directOrder(vendor), vendor.url),
       ...(phoneSearch(vendor) ? { noPhone: true as const } : {}),
+      ...cardFields(vendor, discounts),
     };
   });
 }
@@ -664,7 +678,7 @@ export function offerRows(lines: ProductHit[], own?: OwnMenus, kitchenOf = UNREA
  * delivers what is only there, so `delivers` stays null; a phone is a way to
  * ask and to order.
  */
-export function cartaRows(lines: PlaceProductHit[], kitchenOf = UNREAD): OfferRow[] {
+export function cartaRows(lines: PlaceProductHit[], kitchenOf = UNREAD, discounts?: DiscountFinder): OfferRow[] {
   return lines.flatMap((hit) => {
     const { product, place } = hit;
     return place
@@ -698,6 +712,7 @@ export function cartaRows(lines: PlaceProductHit[], kitchenOf = UNREAD): OfferRo
             order: orderChannels(placeDirectOrder(place)),
             // The place comes from Google Maps itself: no phone here means it lists none.
             ...(place.phone ? {} : { noPhone: true as const }),
+            ...cardFields(place, discounts),
           },
         ]
       : [];

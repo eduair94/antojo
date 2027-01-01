@@ -20,6 +20,7 @@ import { PlaceList } from '@/components/place/place-list';
 import { SimilarPlaces } from '@/components/place/similar-places';
 import { FollowButton } from '@/components/follow/follow-button';
 import { FollowRow } from '@/components/follow/follow-row';
+import { CardDiscounts, CardDiscountsLink } from '@/components/place/card-discounts';
 import { HoursTable, PlaceHeader, PlaceRating, type PlaceFact } from '@/components/place/place-header';
 import { Button } from '@/components/ui/button';
 import { ClientReviews } from '@/components/vendor/client-reviews';
@@ -28,6 +29,8 @@ import { HeadlinePhone } from '@/components/vendor/direct-order';
 import { HOURS_ID, HowToOrder } from '@/components/vendor/how-to-order';
 import { DietLinks } from '@/components/vendor/diet-links';
 import { MenuBrowser } from '@/components/vendor/menu-browser';
+import { summaryOf } from '@/lib/card-discounts';
+import { cardDiscounts } from '@/lib/card-discounts-data';
 import { placesAround, type PlaceDetail, type PlaceKind } from '@/lib/catalog';
 import { chainOf, chainPath } from '@/lib/chains';
 import { orderChannels, placeDirectOrder, placePhoneSearch } from '@/lib/contacts';
@@ -198,8 +201,13 @@ export default async function PlacePage({ params }: { params: Params }) {
   const unpriced = detail.vendorIds.length > 1 || (branch && !branch.menuRead) ? [] : withoutPrice(detail.dishes ?? [], [...(menu?.items ?? []), ...(branch?.lines ?? [])], dishOf);
   const photos = [...ownPhotos(media), ...menuPhotos([...(menu?.items ?? []), ...(branch?.lines ?? [])])];
 
+  const discounts = await cardDiscounts();
+  const discount = detail.closed === 'permanent' ? null : discounts.at(detail, ...(branch?.detail ? [branch.detail] : []));
+  const cards = discount && summaryOf(discount);
+
   const facts: PlaceFact[] = [
     ...(diets.some((diet) => diet.count > 0) ? [{ label: 'Dietas', value: <DietLinks diets={diets} menuPath={menuPath} /> }] : []),
+    ...(cards ? [{ label: 'Tarjetas', value: <CardDiscountsLink summary={cards} /> }] : []),
     ...(hours.length ? [{ label: 'Horario', id: HOURS_ID, value: <HoursTable rows={hours} /> }] : []),
     ...(detail.services.length ? [{ label: 'Servicios', value: detail.services.join(', ') }] : []),
     ...(detail.priceRange ? [{ label: 'Precios', value: detail.priceRange }] : []),
@@ -376,6 +384,8 @@ export default async function PlacePage({ params }: { params: Params }) {
           }
         />
       )}
+
+      <CardDiscounts place={discount} readAt={discounts.readAt} name={detail.name} from="restaurante" />
 
       {callable && !detail.closed ? similar : null}
 

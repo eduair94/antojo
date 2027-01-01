@@ -28,6 +28,10 @@ describe('a search to follow', () => {
     expect(search('q=sushi&zona=pocitos&max=500&orden=price_desc&pagina=3')).toBe('busqueda:q=sushi&zona=pocitos&max=500');
   });
 
+  it('leaves out a search by card discount: banks change them every month', () => {
+    expect(search('q=sushi&tarjeta=1')).toBeNull();
+  });
+
   it('is one thing however it is written', () => {
     const id = search('max=500&q=sushi&bebida=vinos&bebida=cervezas');
     expect(parseSubject(id)?.id).toBe(id);

@@ -89,6 +89,8 @@ export interface SearchState {
   oferta: boolean;
   /** Only places with a phone or WhatsApp to order from directly. */
   directo: boolean;
+  /** Only places where some bank's card has a discount (lib/card-discounts.ts). */
+  tarjeta: boolean;
   /** Only places known to deliver: app branches with a delivery mode. Places off the app (own menus) confirm none. */
   entrega: boolean;
   pagina: number;
@@ -181,6 +183,7 @@ export function parseSearch(params: Params): SearchState {
     foto: one(params, 'foto') === '1',
     oferta: one(params, 'oferta') === '1',
     directo: one(params, 'directo') === '1',
+    tarjeta: one(params, 'tarjeta') === '1',
     entrega: one(params, 'entrega') === '1',
     pagina: Math.max(1, Math.min(50, Number(one(params, 'pagina')) || 1)),
   };
@@ -229,9 +232,9 @@ export function searchesByKind(state: SearchState): boolean {
   return !state.q && state.dieta.length === 0 && hasDishFilters(state);
 }
 
-/** Filters applied to the rows after the search (dish index, direct-order contacts): results are not paged then. */
+/** Filters applied to the rows after the search (dish index, direct-order contacts, card discounts): results are not paged then. */
 export function hasPostFilters(state: SearchState): boolean {
-  return hasDishFilters(state) || state.directo;
+  return hasDishFilters(state) || state.directo || state.tarjeta;
 }
 
 /**
@@ -284,6 +287,7 @@ export function searchFields(state: Partial<SearchState>, overrides: SearchOverr
     foto: state.foto,
     oferta: state.oferta,
     directo: state.directo,
+    tarjeta: state.tarjeta,
     entrega: state.entrega,
     orden: state.orden,
     ...overrides,
@@ -349,6 +353,7 @@ export function activeFilters(state: SearchState, placeLabel: string | undefined
   if (state.foto) add('foto', 'Con foto');
   if (state.oferta) add('oferta', 'Con descuento');
   if (state.directo) add('directo', 'Pedido directo');
+  if (state.tarjeta) add('tarjeta', 'Descuento con tarjeta');
   if (state.entrega) add('entrega', 'Con delivery');
   return items;
 }

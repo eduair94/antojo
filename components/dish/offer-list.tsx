@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { FavoriteButton } from '@/components/favorites/favorite-button';
 import { GalleryRoot, GalleryThumb, type GalleryPhoto } from '@/components/gallery/photo-gallery';
+import type { DiscountFinder } from '@/lib/card-discounts';
 import type { ProductHit } from '@/lib/catalog';
 import { acceptsDirectOrders, directOrder, orderChannels, phoneSearch } from '@/lib/contacts';
 import { lineId } from '@/lib/favorites';
@@ -15,6 +16,7 @@ import { dietsOfLine } from '@/lib/taxonomy';
 import type { DietSlug } from '@/lib/taxonomy/schema';
 import { NO_PHONE_LABEL } from '@/lib/phone-search';
 import { cn } from '@/lib/utils';
+import { CardBadge } from './card-badge';
 import { DietTags } from './diet-tags';
 
 /** What the place's own menu charges for a row, and where that menu is on this site; by row key ("<vendor id>-<product id>"). */
@@ -26,6 +28,8 @@ interface Props {
   asked?: readonly DietSlug[];
   /** On a gluten-free list, what each business warns people with coeliac disease. */
   kitchenOf?: KitchenOf;
+  /** Card discounts by place: the rows of those places say the best one. */
+  discounts?: DiscountFinder;
   /** Own-menu prices of the rows that have one: those rows show both prices and what ordering from the place saves. */
   own?: OwnPriceByRow;
   /** Accessible name of the list ("Dónde comer ramen en Montevideo…"). */
@@ -59,7 +63,7 @@ function where(hit: ProductHit): string | null {
  * Each class says which view it belongs to, so the two never fight over a
  * property.
  */
-export function OfferList({ hits, asked = [], kitchenOf, own, caption, startRank = 1, highlightFirst = true, context, ranked = true, dish }: Props) {
+export function OfferList({ hits, asked = [], kitchenOf, discounts, own, caption, startRank = 1, highlightFirst = true, context, ranked = true, dish }: Props) {
   if (hits.length === 0) return null;
   const photos: GalleryPhoto[] = [];
   const photoIndex = new Map<string, number>();
@@ -99,6 +103,7 @@ export function OfferList({ hits, asked = [], kitchenOf, own, caption, startRank
           const image = hit.product.image;
           const picture = !image && dish?.illustration && isPlainLine(hit.product.name, dish.name) ? dish.illustration : null;
           const diets = withDoubts({ ...dietsOfLine(hit.product), kitchen: kitchenOf?.(hit) }, asked);
+          const cards = discounts?.summary(hit.vendor);
           return (
             <li
               key={key}
@@ -193,7 +198,7 @@ export function OfferList({ hits, asked = [], kitchenOf, own, caption, startRank
                   {hit.product.name}
                   <span className="text-muted-foreground view-cards:hidden"> · {seen(hit.product.observedAt)}</span>
                 </p>
-                {place || direct || noPhone || diets.diets || diets.ask ? (
+                {place || direct || noPhone || cards || diets.diets || diets.ask ? (
                   <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
                     {place ? (
                       <span className="flex min-w-0 items-center gap-1">
@@ -212,6 +217,7 @@ export function OfferList({ hits, asked = [], kitchenOf, own, caption, startRank
                         {NO_PHONE_LABEL}
                       </span>
                     ) : null}
+                    {cards ? <CardBadge summary={cards} small /> : null}
                     <DietTags line={diets} />
                   </p>
                 ) : null}

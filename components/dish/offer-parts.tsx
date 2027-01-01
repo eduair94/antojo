@@ -6,6 +6,7 @@ import { NO_PHONE_LABEL } from '@/lib/phone-search';
 import { photoNote } from '@/lib/photo-insight';
 import { dietOptions } from '@/lib/diet-pages';
 import { cn } from '@/lib/utils';
+import { CardBadge } from './card-badge';
 import { DietIcon, DietTags } from './diet-tags';
 
 /**
@@ -96,7 +97,7 @@ function handover(row: Pick<OfferRow, 'delivers' | 'source' | 'onApp'>): { icon:
   return { icon: Store, label: row.onApp ? 'De su propia carta: consultá el envío' : 'Fuera de PedidosYa: consultá el envío' };
 }
 
-/** Where it is, its rating, whether it delivers, "Pedido directo" or that Google Maps has no phone for it, and the diets its menu states, on this line or on others, in one wrapping row. */
+/** Where it is, its rating, whether it delivers, "Pedido directo" or that Google Maps has no phone for it, the best card discount, and the diets its menu states, on this line or on others, in one wrapping row. */
 export function OfferMeta({ row, place, className }: { row: OfferRow; place: string | null; className?: string }) {
   const { icon: HandoverIcon, label: handoverLabel } = handover(row);
   return (
@@ -129,6 +130,7 @@ export function OfferMeta({ row, place, className }: { row: OfferRow; place: str
           {NO_PHONE_LABEL}
         </span>
       ) : null}
+      {row.cards ? <CardBadge summary={row.cards} /> : null}
       <DietTags line={row} />
       {row.menuDiets?.length ? (
         <span className="flex items-center gap-1.5 font-medium text-foreground">

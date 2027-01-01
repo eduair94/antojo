@@ -20,6 +20,8 @@ import { SearchNear } from '@/components/search/search-near';
 import { SearchBox } from '@/components/search/search-box';
 import { SearchFilters } from '@/components/search/search-filters';
 import { SearchSort } from '@/components/search/search-sort';
+import type { Spot } from '@/lib/card-discounts';
+import { cardDiscounts } from '@/lib/card-discounts-data';
 import { searchProducts, type ProductHit } from '@/lib/catalog';
 import { attempt, coversApp, kindLines, onlyPriced, searchOwnMenus, searchPlaceNames, searchSpellings, searchUnpriced } from '@/lib/data';
 import { hasPage, rareDishes, toDishes, toExplorer } from '@/lib/dish';
@@ -111,9 +113,15 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const inZone = asked.q ? typedZone(asked.q, zones, (words) => findDishes({ q: words }, 400).length) : null;
   const nearPoint = Boolean(asked.lat && asked.lng) && params[NEAR_POINT] === '1';
   const state = inZone ? inTypedZone(asked, inZone, nearPoint) : asked;
-  const [place, zoneGroups, rule] = await Promise.all([placeFromParams(inZone && !nearPoint ? { zona: inZone.zona } : params), zoneOptions(), menusFor(state)]);
+  const [place, zoneGroups, rule, discounts] = await Promise.all([
+    placeFromParams(inZone && !nearPoint ? { zona: inZone.zona } : params),
+    zoneOptions(),
+    menusFor(state),
+    cardDiscounts(),
+  ]);
   // "Apto celíacos" when nobody knows which menus warn: none at all.
   const { isShown, kitchenOf } = rule.ok ? rule.value : { isShown: () => false, kitchenOf: undefined };
+  const fitsCards = (at: Spot | null) => !state.tarjeta || (at != null && discounts.summary(at) != null);
   const sort = effectiveSort(state, place.hasPoint);
   const spellings = state.q ? menuSpellings(state.q) : [];
   const { searches, match, isAbout } = lineSearches(state, spellings);
@@ -159,8 +167,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       ? searchOwnMenus(
           { q: firstSearch, match, ...place.location, minPrice: state.min, maxPrice: state.max, sort: place.hasPoint ? 'distance' : 'price_asc', limit: PLACE_PRODUCTS },
           otherSearches,
-          hasDishFilters(state)
-            ? (hit) => statesDiets(hit.product, state.dieta) && isAbout(hit.product) && isShown(hit) && matchesDishFilters(placeRef(hit.product, hit.place), state)
+          hasDishFilters(state) || state.tarjeta
+            ? (hit) =>
+                fitsCards(hit.place) && statesDiets(hit.product, state.dieta) && isAbout(hit.product) && isShown(hit) && matchesDishFilters(placeRef(hit.product, hit.place), state)
             : undefined,
         )
       : null;
@@ -196,21 +205,30 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   // Otherwise the same search with or without words; without, it lists every menu line, newest first by default.
   const result = !rule.ok
     ? rule
-    : byDiet
-      ? await searchSpellings({ ...lineFilters, q: firstSearch, match, perVendor: 2, page, limit: PAGE_SIZE }, otherSearches, {
-          keep: (hit) => matchesPostFilters(hit, state) && isAbout(hit.product) && isShown(hit) && onlyPriced([hit], { drinks }).length > 0,
-          readPerVendor: linesReadPerPlace(state),
-          pages: state.q || narrowed || state.apto ? undefined : 1,
-        })
-      : byKind
-        ? await kindLines(kindSample(dishes, [...state.cat, ...state.bebida], KIND_DISHES), lineFilters, 2)
-        : state.q
-          ? await searchSpellings({ ...lineFilters, q: state.q, match: 'name', perVendor: 2, page, limit: postFilter ? FILTER_POOL : PAGE_SIZE }, spellings)
-          : await attempt(() => searchProducts({ ...lineFilters, match: 'name', perVendor: 2, page, limit: postFilter ? FILTER_POOL : PAGE_SIZE }));
+    : state.tarjeta && discounts.size === 0
+      ? { ok: false as const, error: 'No pudimos leer los descuentos con tarjeta en este momento. Probá de nuevo en un rato.' }
+      : byDiet
+        ? await searchSpellings({ ...lineFilters, q: firstSearch, match, perVendor: 2, page, limit: PAGE_SIZE }, otherSearches, {
+            keep: (hit) => matchesPostFilters(hit, state) && fitsCards(hit.vendor) && isAbout(hit.product) && isShown(hit) && onlyPriced([hit], { drinks }).length > 0,
+            readPerVendor: linesReadPerPlace(state),
+            pages: state.q || narrowed || state.apto ? undefined : 1,
+          })
+        : byKind
+          ? await kindLines(kindSample(dishes, [...state.cat, ...state.bebida], KIND_DISHES), lineFilters, 2)
+          : state.q
+            ? await searchSpellings({ ...lineFilters, q: state.q, match: 'name', perVendor: 2, page, limit: postFilter ? FILTER_POOL : PAGE_SIZE }, spellings)
+            : await attempt(() => searchProducts({ ...lineFilters, match: 'name', perVendor: 2, page, limit: postFilter ? FILTER_POOL : PAGE_SIZE }));
   const doubts = await doubtsRead;
   const askHits = doubts?.ok
     ? doubts.value.items
-        .filter((hit) => matchesDeliveryFilters(hit, state) && !statesDiets(hit.product, state.dieta) && fitsDiets(dietsOfLine(hit.product), state.dieta) && isShown(hit))
+        .filter(
+          (hit) =>
+            matchesDeliveryFilters(hit, state) &&
+            fitsCards(hit.vendor) &&
+            !statesDiets(hit.product, state.dieta) &&
+            fitsDiets(dietsOfLine(hit.product), state.dieta) &&
+            isShown(hit),
+        )
         .slice(0, ASK_LINES)
     : [];
   const { items: placeHits, complete: ownMenusComplete } = (await placeSearch) ?? { items: [], complete: false };
@@ -218,8 +236,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const kept = !result.ok
     ? []
     : byKind
-      ? result.value.items.filter((hit) => matchesLineFilters(hit, state)).slice(0, KIND_LINES)
-      : onlyPriced(result.value.items, { drinks }).filter((hit) => matchesPostFilters(hit, state));
+      ? result.value.items.filter((hit) => matchesLineFilters(hit, state) && fitsCards(hit.vendor)).slice(0, KIND_LINES)
+      : onlyPriced(result.value.items, { drinks }).filter((hit) => matchesPostFilters(hit, state) && fitsCards(hit.vendor));
   // Both prices of a row whose place also publishes its own menu (lib/own-price.ts), by row key.
   const ownPrices: OwnPriceByRow = {};
   for (const { product, vendor } of kept) {
@@ -272,7 +290,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   // The quick pills already show (and toggle) these; the chips list the rest.
   const chips = filters.filter(
     (filter) =>
-      !['oferta', 'foto', 'directo', 'entrega', 'rareza', 'dieta', 'apto'].includes(filter.key) &&
+      !['oferta', 'foto', 'directo', 'tarjeta', 'entrega', 'rareza', 'dieta', 'apto'].includes(filter.key) &&
       !(filter.key === 'lat' && state.envio) &&
       !(filter.key === 'max' && (QUICK_MAX_PRICES as readonly number[]).includes(state.max ?? -1)),
   );
@@ -344,6 +362,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           caption={state.q ? `Resultados para ${state.q} en ${place.label}` : `Productos de las cartas en ${place.label}`}
           own={ownPrices}
           kitchenOf={kitchenOf}
+          discounts={discounts}
           context="search"
           ranked={sort !== 'newest'}
         />
@@ -366,6 +385,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           hits={askHits}
           asked={state.dieta}
           kitchenOf={kitchenOf}
+          discounts={discounts}
           caption={`Platos para preguntar en ${place.label}`}
           highlightFirst={false}
           context="search"
@@ -552,7 +572,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               title="En la carta de otros locales"
               lede="Restaurantes que no están en PedidosYa, con la carta de su propio sitio. Son precios para comer ahí; no sabemos si hacen envíos."
             />
-            <PlaceProductList hits={placeHits} kitchenOf={kitchenOf} caption={`${heading} en cartas de restaurantes`} />
+            <PlaceProductList hits={placeHits} kitchenOf={kitchenOf} discounts={discounts} caption={`${heading} en cartas de restaurantes`} />
           </section>
         ) : null}
 

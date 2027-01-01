@@ -72,6 +72,8 @@ export type AnalyticsEvent =
   | { name: 'own_top'; params: { action: 'create'; from: 'empty' | 'ranking' | 'tried' | 'shared'; entries: number } | { action: 'share' | 'unshare' | 'delete' } }
   /** The link of a shared top handed on: by its author or from its page. */
   | { name: 'top_share'; params: { method: 'native' | 'copy'; from: 'author' | 'page' } }
+  /** Out to Cambio Uruguay from a place's card discounts: the place's page there or the one with all of them. */
+  | { name: 'card_discounts'; params: { from: 'local' | 'restaurante'; target: 'place' | 'all' } }
   | { name: 'menu_filter'; params: { vendor_id: string } }
   /** A creator's video on a place's page: played here, or opened on its platform. */
   | { name: 'creator_video'; params: { vendor_id: string; platform: 'tiktok' | 'instagram' | 'youtube'; action: 'play' | 'open' } }

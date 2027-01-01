@@ -6,6 +6,7 @@
  */
 
 import { DELIVERY_RADIUS_KM } from './addresses';
+import type { CardSummary } from './card-discounts';
 import { distanceMeters } from './contact-match';
 import { cityName, distance } from './format';
 import type { OrderChannels } from './order-channels';
@@ -63,6 +64,8 @@ export interface OfferRow extends LineDiets {
   order: OrderChannels;
   /** Google Maps was searched for the place and has no phone for it (lib/phone-search.ts); absent otherwise. */
   noPhone?: true;
+  /** What paying with a card takes off at the place (lib/card-discounts.ts), never off `price`; absent when none is known. */
+  cards?: CardSummary;
   /** Added in the browser when the visitor chose a diet: of those to ask about (`ask`), the ones the place's menu states on other lines. */
   menuDiets?: DietSlug[];
   /** What the photo model saw in `image`; null when it has not looked at it yet (or there is no photo). */
@@ -101,6 +104,8 @@ export interface OfferFilters {
   foto: boolean;
   directo: boolean;
   oferta: boolean;
+  /** Only places where some bank's card has a discount. */
+  tarjeta: boolean;
   /** Only places within DELIVERY_RADIUS_KM of the visitor's address that are not pickup only. Unset: the page decides (yes, on a dish's own page). */
   cerca?: boolean;
   /** Only lines whose photo shows a portion to share (a big tray, a whole pizza for several). */
@@ -113,9 +118,20 @@ export interface OfferFilters {
   apto: boolean;
 }
 
-export const EMPTY_OFFER_FILTERS: OfferFilters = { texto: '', variantes: false, foto: false, directo: false, oferta: false, compartir: false, con: [], dieta: [], apto: false };
+export const EMPTY_OFFER_FILTERS: OfferFilters = {
+  texto: '',
+  variantes: false,
+  foto: false,
+  directo: false,
+  oferta: false,
+  tarjeta: false,
+  compartir: false,
+  con: [],
+  dieta: [],
+  apto: false,
+};
 
-const FLAGS = ['variantes', 'foto', 'directo', 'oferta', 'compartir'] as const;
+const FLAGS = ['variantes', 'foto', 'directo', 'oferta', 'tarjeta', 'compartir'] as const;
 
 function plain(value: string): string {
   return value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -141,6 +157,7 @@ export function parseOfferFilters(params: URLSearchParams): OfferFilters {
     foto: params.get('foto') === '1',
     directo: params.get('directo') === '1',
     oferta: params.get('oferta') === '1',
+    tarjeta: params.get('tarjeta') === '1',
     ...(params.has('cerca') ? { cerca: params.get('cerca') === '1' } : {}),
     compartir: params.get('compartir') === '1',
     con: [...new Set((params.get('con') ?? '').split(',').map(plain).filter(Boolean))].slice(0, 6),
@@ -169,9 +186,19 @@ export function offerQuery(filters: OfferFilters): string {
 /** How many filters narrow the list, for "Quitar filtros" (order, "every line" and the visitor's address do not count). */
 export function activeOfferCount(filters: OfferFilters): number {
   return (
-    [filters.texto.trim(), filters.ciudad, filters.min, filters.max, filters.entrega, filters.foto, filters.directo, filters.oferta, filters.compartir, filters.apto].filter(
-      Boolean,
-    ).length +
+    [
+      filters.texto.trim(),
+      filters.ciudad,
+      filters.min,
+      filters.max,
+      filters.entrega,
+      filters.foto,
+      filters.directo,
+      filters.oferta,
+      filters.tarjeta,
+      filters.compartir,
+      filters.apto,
+    ].filter(Boolean).length +
     filters.con.length +
     filters.dieta.length
   );
@@ -370,6 +397,7 @@ export function offerTest(filters: OfferFilters): (row: OfferRow) => boolean {
     if (!fitsDiets(row, filters.dieta) || (filters.apto && !isApto(row))) return false;
     if (filters.directo && !row.direct) return false;
     if (filters.oferta && !row.originalPrice) return false;
+    if (filters.tarjeta && !row.cards) return false;
     if (filters.cerca && !nearEnough(row)) return false;
     if (words.length > 0) {
       const text = plain(`${row.vendor ?? ''} ${row.product} ${row.street ?? ''}`);

@@ -2,9 +2,11 @@ import { MapPin } from 'lucide-react';
 import Link from 'next/link';
 import { GalleryRoot, GalleryThumb, type GalleryPhoto } from '@/components/gallery/photo-gallery';
 import type { Place, PlaceProduct, PlaceProductHit } from '@/lib/catalog';
+import type { CardSummary, DiscountFinder } from '@/lib/card-discounts';
 import type { KitchenOf } from '@/lib/diet-lines';
 import { amount, cityName, distance, thumbnail } from '@/lib/format';
 import { placePath } from '@/lib/places';
+import { CardBadge } from '@/components/dish/card-badge';
 import { DietTags } from '@/components/dish/diet-tags';
 import { lineDiets, type LineDiets } from '@/lib/taxonomy/diets';
 
@@ -13,6 +15,7 @@ interface Row {
   place: Place;
   branches: number;
   diets: LineDiets;
+  cards?: CardSummary | null;
 }
 
 function where(place: Place, branches: number): string | null {
@@ -32,9 +35,10 @@ function PlaceLine({ row }: { row: Row }) {
   );
 }
 
-function Diets({ row }: { row: Row }) {
-  return row.diets.diets ? (
+function Notes({ row }: { row: Row }) {
+  return row.diets.diets || row.cards ? (
     <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs">
+      {row.cards ? <CardBadge summary={row.cards} small /> : null}
       <DietTags line={row.diets} />
     </p>
   ) : null;
@@ -80,7 +84,7 @@ function ProductCard({ row, photo }: { row: Row; photo: number | undefined }) {
           <PlaceLine row={row} />
         </p>
         <Location row={row} />
-        <Diets row={row} />
+        <Notes row={row} />
         <p className="tabular mt-auto pt-1 text-lg font-bold">{amount(product.price, product.currency)}</p>
       </div>
     </li>
@@ -102,7 +106,7 @@ function ProductRow({ row }: { row: Row }) {
             <PlaceLine row={row} />
           </p>
           <Location row={row} />
-          <Diets row={row} />
+          <Notes row={row} />
         </div>
         <span className="tabular shrink-0 font-bold">{amount(product.price, product.currency)}</span>
       </Link>
@@ -115,12 +119,12 @@ function ProductRow({ row }: { row: Row }) {
  * linking to the place's page. Prices are what the place charges to eat
  * there, so they sit apart from the delivery offers. When any dish has its
  * own photo the answer is a card grid and the photos open one gallery.
- * `kitchenOf`: on a gluten-free list, what each business warns.
+ * `kitchenOf`: on a gluten-free list, what each business warns. `discounts`: card discounts by place.
  */
-export function PlaceProductList({ hits, caption, kitchenOf }: { hits: PlaceProductHit[]; caption: string; kitchenOf?: KitchenOf }) {
+export function PlaceProductList({ hits, caption, kitchenOf, discounts }: { hits: PlaceProductHit[]; caption: string; kitchenOf?: KitchenOf; discounts?: DiscountFinder }) {
   const rows = hits.flatMap((hit): Row[] => {
     const { product, place, branches } = hit;
-    return place ? [{ product, place, branches, diets: { ...lineDiets(product), kitchen: kitchenOf?.(hit) } }] : [];
+    return place ? [{ product, place, branches, diets: { ...lineDiets(product), kitchen: kitchenOf?.(hit) }, cards: discounts?.summary(place) }] : [];
   });
   if (rows.length === 0) return null;
 

@@ -14,6 +14,7 @@ import { Notice, SectionHeading } from '@/components/layout/page-header';
 import { ViewToggle } from '@/components/layout/view-toggle';
 import { SearchBox } from '@/components/search/search-box';
 import { Button } from '@/components/ui/button';
+import { cardDiscounts } from '@/lib/card-discounts-data';
 import { overview } from '@/lib/catalog';
 import { attempt, dishOffers } from '@/lib/data';
 import { DIET_PAGE_SLUGS, dietPath } from '@/lib/diet-pages';
@@ -217,6 +218,7 @@ export default async function Home() {
         {hits.length > 0 ? (
           <OfferList
             hits={hits}
+            discounts={await cardDiscounts()}
             caption={`Los lugares más baratos para ${featured.name.toLowerCase()} en Montevideo`}
             context="home-featured"
             dish={{ name: featured.name, illustration: featured.illustration }}

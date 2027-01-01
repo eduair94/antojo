@@ -91,6 +91,9 @@ describe('filterOffers', () => {
     expect(keys({ min: 420, max: 480 })).toEqual(['c-450']);
     expect(keys({ foto: true })).toEqual(['a-500']);
     expect(keys({ directo: true })).toEqual(['b-400']);
+    const cards = { best: 'Hasta 25\u00a0%', banks: ['Santander'] };
+    expect([row('a', 100), row('b', 200, { cards })].filter(offerTest({ ...EMPTY_OFFER_FILTERS, tarjeta: true })).map(({ key }) => key)).toEqual(['b-200']);
+    expect(parseOfferFilters(new URLSearchParams(offerQuery({ ...EMPTY_OFFER_FILTERS, tarjeta: true }))).tarjeta).toBe(true);
     expect(keys({ oferta: true })).toEqual(['b-400']);
   });
 });

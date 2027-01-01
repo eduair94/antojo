@@ -13,6 +13,7 @@ import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { JsonLd } from '@/components/layout/json-ld';
 import { Notice, SectionHeading } from '@/components/layout/page-header';
 import { MenuProfile } from '@/components/place/menu-profile';
+import { CardDiscounts, CardDiscountsLink } from '@/components/place/card-discounts';
 import { HoursTable, PlaceHeader, PlaceRating, type PlaceFact } from '@/components/place/place-header';
 import { Button } from '@/components/ui/button';
 import { ClientReviews } from '@/components/vendor/client-reviews';
@@ -22,6 +23,8 @@ import { HOURS_ID, HowToOrder } from '@/components/vendor/how-to-order';
 import { DietLinks } from '@/components/vendor/diet-links';
 import { MenuBrowser } from '@/components/vendor/menu-browser';
 import { branchReads, loadVendor } from '@/lib/branch-reads';
+import { summaryOf } from '@/lib/card-discounts';
+import { cardDiscounts } from '@/lib/card-discounts-data';
 import type { VendorDetail } from '@/lib/catalog';
 import { chainOf, chainPath } from '@/lib/chains';
 import { directOrder, orderChannels, phoneSearch } from '@/lib/contacts';
@@ -108,8 +111,14 @@ export default async function VendorPage({ params }: { params: Params }) {
   const point = detail.lat != null && detail.lng != null ? { lat: detail.lat, lng: detail.lng } : null;
   const handover = appHandover(detail.deliveryMethods) ?? (google ? googleHandover(google.services) : null);
 
+  const discounts = await cardDiscounts();
+  // The same place may have another name on Google Maps.
+  const discount = discounts.at(detail, ...(google ? [google] : []));
+  const cards = discount && summaryOf(discount);
+
   const facts: PlaceFact[] = [
     ...(diets.some((diet) => diet.count > 0) ? [{ label: 'Dietas', value: <DietLinks diets={diets} menuPath={path} /> }] : []),
+    ...(cards ? [{ label: 'Tarjetas', value: <CardDiscountsLink summary={cards} /> }] : []),
     ...(detail.cuisines.length ? [{ label: 'Cocina', value: detail.cuisines.join(', ') }] : []),
     {
       label: 'Carta',
@@ -226,6 +235,8 @@ export default async function VendorPage({ params }: { params: Params }) {
           ) : null
         }
       />
+
+      <CardDiscounts place={discount} readAt={discounts.readAt} name={name} from="local" />
 
       <CreatorVideos videos={creatorVideos({ placeId: google?.id, vendorIds: [detail.id] })} placeName={name} contextId={detail.id} />
 

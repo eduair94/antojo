@@ -35,10 +35,11 @@ const DISH = /^plato:(\/(plato|bebida)\/([a-z0-9-]{1,100}))(?:@([a-z0-9-]{1,80})
  * diet (which the menus write in words): without them the list is a sample of
  * the newest lines, so "a new result" would mean nothing. The order, the page and the visitor's point are left out: a point
  * is somebody's address, and it never gets stored. `near` is the barrio or
- * city that stands for it.
+ * city that stands for it. Nor is a search by card discount: banks change
+ * them, so a place that comes or goes is not news of the dish.
  */
 export function searchSubject(state: SearchState, near?: string): string | null {
-  if (!state.q && state.dieta.length === 0) return null;
+  if (state.tarjeta || (!state.q && state.dieta.length === 0)) return null;
   const point = Boolean(state.lat && state.lng);
   const zona = point ? near : state.zona;
   const radio = point ? undefined : state.radio;

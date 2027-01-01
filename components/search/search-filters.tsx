@@ -153,6 +153,7 @@ export function SearchFilters({ state, hasPoint, zoneValue, zoneGroups, idPrefix
           <Toggle id={id('foto')} name="foto" label="Con foto" checked={state.foto} />
           <Toggle id={id('entrega')} name="entrega" label="Con delivery" hint="Solo los que confirman envíos" checked={state.entrega} />
           <Toggle id={id('directo')} name="directo" label="Pedido directo al local" hint="Con teléfono o WhatsApp" checked={state.directo} />
+          <Toggle id={id('tarjeta')} name="tarjeta" label="Descuento con tarjeta" hint="Suele valer al pagar en el local" checked={state.tarjeta} />
         </div>
       </Group>
 

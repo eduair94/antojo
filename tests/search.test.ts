@@ -94,6 +94,12 @@ describe('searchHref', () => {
 });
 
 describe('activeFilters', () => {
+  it('keeps the card discount in the address and offers to take it off', () => {
+    const state = parseSearch({ q: 'pizza', tarjeta: '1' });
+    expect(searchHref(state)).toBe('/buscar?q=pizza&tarjeta=1');
+    expect(activeFilters(state, undefined)).toEqual([{ key: 'tarjeta', label: 'Descuento con tarjeta', removeHref: '/buscar?q=pizza' }]);
+  });
+
   it('lists applied filters with links that remove each one', () => {
     const state = parseSearch({ q: 'sushi', cocina: 'japonesa', oferta: '1' });
     const filters = activeFilters(state, undefined);
@@ -133,6 +139,7 @@ describe('searchesByKind', () => {
     // A diet is a word of the menu's line, not a kind of dish: its lines are searched.
     expect(searchesByKind(parseSearch({ dieta: 'vegano' }))).toBe(false);
     expect(searchesByKind(parseSearch({ directo: '1' }))).toBe(false);
+    expect(searchesByKind(parseSearch({ tarjeta: '1' }))).toBe(false);
     expect(searchesByKind(parseSearch({}))).toBe(false);
   });
 });

@@ -2,6 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import type { ProductHit } from '@/lib/catalog';
+import { discountFinder } from '@/lib/card-discounts';
 import { allDishPages, getDish } from '@/lib/dish';
 import type { UnpricedRow } from '@/lib/unpriced';
 
@@ -103,5 +104,16 @@ describe("a row's kitchen", () => {
   it('says nothing on a line that is not gluten free', () => {
     const milanesa = { ...hits[0], product: { ...hits[0].product, name: 'Milanesa napolitana', image: null } };
     expect(offerRows([milanesa], undefined, () => 'warns')[0]).not.toHaveProperty('kitchen');
+  });
+});
+
+describe("a row's card discount", () => {
+  const offer = { pct: 25, label: '25\u00a0%', text: 'Visa', days: null, daysKnown: true, cap: null, until: null };
+  const discounts = discountFinder({ readAt: null, places: [{ name: 'Local 1', lat: -34.9, lng: -56.1, page: null, banks: [{ bank: 'OCA', offers: [offer] }] }] });
+
+  it('is said beside the price, which stays the same', () => {
+    const [with1, without] = offerRows(hits, undefined, undefined, discounts);
+    expect(with1).toMatchObject({ price: 90, cards: { best: '25\u00a0%', banks: ['OCA'] } });
+    expect(without).not.toHaveProperty('cards');
   });
 });
