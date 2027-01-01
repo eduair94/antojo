@@ -69,3 +69,10 @@ export function parseSubject(id: unknown): Subject | null {
   const canonical = searchSubject({ ...state, lat: undefined, lng: undefined, envio: false });
   return canonical ? { kind: 'busqueda', id: canonical, query: canonical.slice('busqueda:'.length), state } : null;
 }
+
+/** Older searches kept diet words in q. Keep their original id for the history and the unfollow button. */
+export function followedId(ids: readonly string[], id: string): string | undefined {
+  if (ids.includes(id)) return id;
+  if (!id.startsWith('busqueda:')) return undefined;
+  return ids.find((saved) => typeof saved === 'string' && saved.startsWith('busqueda:q=') && parseSubject(saved)?.id === id);
+}

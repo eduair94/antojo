@@ -30,6 +30,27 @@ afterEach(() => {
 const change = (day = TODAY, at = NOW + 1000, id = bar.id) => store.saveReading(id, { memory: { day }, news: [news], at }, day, at);
 
 describe('following', () => {
+  it('keeps an existing search and its history when a second tab follows the same two diets as filters', () => {
+    const saved = { id: 'busqueda:q=sin+gluten+vegetariano', name: 'Sin gluten vegetariano', href: '/buscar?q=sin+gluten+vegetariano' };
+    const filters = { ...saved, id: 'busqueda:dieta=sin-tacc,vegetariano', href: '/buscar?dieta=sin-tacc,vegetariano' };
+    store.follow('ana', null, saved, NOW);
+    change(TODAY, NOW + 1000, saved.id);
+    const before = store.book('ana', null);
+    const otherTab = FollowStore.open(dir);
+    try {
+      expect(otherTab.follow('ana', null, filters, NOW + 2000)).toBe('ok');
+      expect(otherTab.follow('ana', null, filters, NOW + 3000, saved.id)).toBe('ok');
+      expect(otherTab.follow('leo', null, filters, NOW + 4000)).toBe('ok');
+    } finally {
+      otherTab.close();
+    }
+    expect(store.book('ana', null)).toEqual(before);
+    expect(store.memory(saved.id)).toEqual({ day: TODAY });
+    expect(store.book('leo', null).follows.map(({ id }) => id)).toEqual([filters.id]);
+    expect(store.follow('ana', null, { ...filters, id: filters.id + '&apto=1' }, NOW + 5000)).toBe('ok');
+    expect(store.book('ana', null).follows).toHaveLength(2);
+  });
+
   it('keeps what an account follows, once, and nothing for an account that never did', () => {
     expect(store.book('ana', 'ana@example.com')).toEqual({ mail: true, paused: false, devices: 0, follows: [] });
     expect(store.counts().people).toBe(0);

@@ -83,6 +83,8 @@ export interface SearchState {
   dieta: DietSlug[];
   /** With gluten free: only what is fit for people with coeliac disease (isApto in lib/diet-fit.ts). */
   apto: boolean;
+  /** Choices made outside the text box. Editing the words keeps these, even when the words repeated them. */
+  dietSelection?: { dieta: DietSlug[]; apto: boolean };
   foto: boolean;
   oferta: boolean;
   /** Only places with a phone or WhatsApp to order from directly. */
@@ -135,15 +137,14 @@ export function tapDiet({ dieta, apto }: Pick<SearchState, 'dieta' | 'apto'>, di
   return { dieta: next, apto: apto && next.includes('sin-tacc') };
 }
 
-/** The diets typed in the box, separate from those chosen through the form. */
-function typedDiets(meaning: ReturnType<typeof searchMeaning>): DietSlug[] {
-  if (!meaning || !('dieta' in meaning)) return [];
-  return meaning.otraDieta ? [meaning.dieta, meaning.otraDieta] : [meaning.dieta];
+/** A typed zone may reveal the diet only after the first pass through the words. */
+function withTyped(chosen: Pick<SearchState, 'dieta' | 'apto'>, meaning: ReturnType<typeof searchMeaning>) {
+  const typed = meaning && 'dieta' in meaning ? meaning : null;
+  const diets = new Set(chosen.dieta);
+  if (typed) diets.add(typed.dieta);
+  if (typed?.otraDieta) diets.add(typed.otraDieta);
+  return { dieta: [...diets], apto: Boolean(typed?.apto) || (chosen.apto && diets.has('sin-tacc')) };
 }
-
-const withTyped = (chosen: DietSlug[], meaning: ReturnType<typeof searchMeaning>) => [...new Set([...chosen, ...typedDiets(meaning)])];
-
-const isTypedApto = (meaning: ReturnType<typeof searchMeaning>): boolean => meaning !== null && 'apto' in meaning;
 
 export function parseSearch(params: Params): SearchState {
   const radius = one(params, 'radio');
@@ -157,7 +158,7 @@ export function parseSearch(params: Params): SearchState {
   const asked = typed ? askedFood(typed) : null;
   const words = asked ?? typed;
   const meaning = words ? searchMeaning(words) : null;
-  const dieta = withTyped(manyOf(params.dieta, DIETS), meaning);
+  const dietSelection = { dieta: manyOf(params.dieta, DIETS), apto: one(params, 'apto') === '1' };
   return {
     q: meaning ? meaning.q : words,
     said: meaning || asked ? typed : undefined,
@@ -175,8 +176,8 @@ export function parseSearch(params: Params): SearchState {
     // The cuisine just typed takes the place of the ones chosen before.
     cocina: meaning && 'cocina' in meaning ? [meaning.cocina] : manyOf(params.cocina, CUISINES),
     rareza: oneOf(one(params, 'rareza'), RARITIES),
-    dieta,
-    apto: isTypedApto(meaning) || aptoOf(dieta, one(params, 'apto')),
+    dietSelection,
+    ...withTyped(dietSelection, meaning),
     foto: one(params, 'foto') === '1',
     oferta: one(params, 'oferta') === '1',
     directo: one(params, 'directo') === '1',
@@ -193,16 +194,18 @@ export function parseSearch(params: Params): SearchState {
  */
 export function inTypedZone(state: SearchState, { q, zona }: { q: string; zona: string }, keepPoint = false): SearchState {
   const meaning = searchMeaning(q);
+  // In "pizza en Pocitos para celíacos" the first pass already read the restriction.
+  // When the box loses the zone it loses those words too, so keep them as filters.
+  const beforeZone = { dieta: state.dieta, apto: state.apto || Boolean(state.dietSelection?.apto) };
   const food: SearchState = {
     ...state,
     q: meaning ? meaning.q : q,
     said: state.said ?? state.q,
     foodTyped: q,
     cocina: meaning && 'cocina' in meaning ? [meaning.cocina] : state.cocina,
-    dieta: withTyped(state.dieta, meaning),
-    apto: state.apto || isTypedApto(meaning),
+    ...withTyped(beforeZone, meaning),
   };
-  if (keepPoint) return { ...food, said: meaning ? q : undefined, foodTyped: undefined };
+  if (keepPoint) return { ...food, said: meaning ? q : undefined, foodTyped: undefined, dietSelection: beforeZone };
   return { ...food, zona, lat: undefined, lng: undefined, envio: false, radio: undefined };
 }
 
@@ -301,14 +304,13 @@ export function searchFields(state: Partial<SearchState>, overrides: SearchOverr
 /** The hidden fields of the search box. A filter that was typed in it stays out: the box still says it, and other words must take its place. */
 export function searchBoxFields(state: SearchState): Record<string, string> {
   const typed = state.said ? searchMeaning(state.foodTyped ?? askedFood(state.said) ?? state.said) : null;
-  const diets = typedDiets(typed);
-  // "Sin gluten" alone cannot reapply a stricter choice made in the form.
-  const keepApto = state.apto && !isTypedApto(typed);
+  const chosen = state.dietSelection ?? state;
+  const keepApto = state.apto && chosen.apto;
   return searchFields(state, {
     q: undefined,
     ...(state.foodTyped ? { zona: undefined } : {}),
     ...(typed && 'cocina' in typed ? { cocina: undefined } : {}),
-    dieta: state.dieta.filter((slug) => !diets.includes(slug) || (keepApto && slug === 'sin-tacc')),
+    dieta: keepApto && !chosen.dieta.includes('sin-tacc') ? [...chosen.dieta, 'sin-tacc'] : chosen.dieta,
     apto: keepApto,
   });
 }

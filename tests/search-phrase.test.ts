@@ -74,6 +74,28 @@ const ZONES = [
 const inZone = (q: string) => typedZone(q, ZONES, (words) => findDishes({ q: words }, 400).length);
 
 describe('typedZone', () => {
+  it('keeps a restriction that came after the barrio when the address takes its place', () => {
+    const state = parseSearch({ q: 'pizza en Pocitos para celíacos', lat: '-34.9', lng: '-56.1' });
+    const zone = inZone(state.q!);
+    if (!zone) throw new Error(state.q);
+    expect(searchHref(inTypedZone(state, zone))).toBe('/buscar?q=pizza&zona=pocitos&dieta=sin-tacc&apto=1');
+    const near = inTypedZone(state, zone, true);
+    expect(near.apto).toBe(true);
+    expect(searchBoxFields(near)).toEqual({ lat: '-34.9', lng: '-56.1', dieta: 'sin-tacc', apto: '1' });
+  });
+
+  it.each(['sin gluten vegetariano', 'para celíacos vegano'])('applies the strict choice after splitting "%s" from its barrio', (food) => {
+    const q = `${food} en Pocitos`;
+    const zone = inZone(q);
+    if (!zone) throw new Error(q);
+    const state = inTypedZone(parseSearch({ q, apto: '1', max: '500' }), zone);
+    expect(state).toMatchObject({ zona: 'pocitos', q: undefined, apto: true });
+    expect(searchBoxFields(state)).toEqual({ dieta: 'sin-tacc', apto: '1', max: '500' });
+    const chosen = inTypedZone(parseSearch({ q, dieta: 'sin-tacc', apto: '1', lat: '-34.9', lng: '-56.1' }), zone, true);
+    expect(chosen.said).toBe(food);
+    expect(searchBoxFields(chosen)).toEqual({ dieta: 'sin-tacc', apto: '1', lat: '-34.9', lng: '-56.1' });
+  });
+
   it('splits the food and the place typed together', () => {
     expect(inZone('Sushi pocitos')).toEqual({ q: 'Sushi', zona: 'pocitos' });
     expect(inZone('milanesa en Punta del Este')).toEqual({ q: 'milanesa', zona: 'punta-del-este' });

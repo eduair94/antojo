@@ -64,9 +64,13 @@ describe('searchMeaning', () => {
     ['vegano, gluten free', 'vegano', false],
     ['vegetarianas y aptas para celíacos', 'vegetariano', true],
     ['para celíacos, vegano', 'vegano', true],
+    ['opciones sin gluten y veganas, aptas para celíacos', 'vegano', true],
+    ['para celíacos vegetariano sin TACC', 'vegetariano', true],
+    ['vegetariano sin gluten y vegetariano', 'vegetariano', false],
   ])('applies both filters in "%s" just like selecting them together', (q, diet, apto) => {
     const state = parseSearch({ q });
     expect(state).toMatchObject({ q: undefined, said: q, dieta: ['sin-tacc', diet], apto });
+    expect(searchHref(state)).toBe(`/buscar?dieta=sin-tacc,${diet}${apto ? '&apto=1' : ''}`);
     expect(searchHref(state)).toBe(searchHref(parseSearch({ dieta: `sin-tacc,${diet}`, apto: apto ? '1' : undefined })));
     expect(searchBoxFields(state)).toEqual({});
   });
@@ -75,7 +79,8 @@ describe('searchMeaning', () => {
     const q = 'sin gluten vegetariano';
     const state = inTypedZone(parseSearch({ q: q + ' en Pocitos', dieta: 'vegetariano', max: '500' }), { q, zona: 'pocitos' });
     expect(state).toMatchObject({ q: undefined, zona: 'pocitos', dieta: ['vegetariano', 'sin-tacc'] });
-    expect(searchBoxFields(state)).toEqual({ max: '500' });
+    expect(searchBoxFields(state)).toEqual({ max: '500', dieta: 'vegetariano' });
+    expect(parseSearch({ ...searchBoxFields(state), q: 'pizza' })).toMatchObject({ q: 'pizza', max: 500, dieta: ['vegetariano'] });
     expect(searchMeaning('pizza vegana sin gluten')).toEqual({ dieta: 'sin-tacc', q: 'pizza vegana' });
     expect(searchMeaning('sin gluten pizza vegetariana')).toBeNull();
   });
@@ -87,6 +92,15 @@ describe('searchMeaning', () => {
     expect(hidden).toEqual({ dieta: 'sin-tacc', apto: '1' });
     expect(parseSearch({ q, ...hidden })).toMatchObject({ dieta: ['sin-tacc', 'vegetariano'], apto: true });
     expect(parseSearch({ q: 'pizza', ...hidden })).toMatchObject({ dieta: ['sin-tacc'], apto: true });
+  });
+
+  it.each(['para celíacos, vegano', 'vegetariana apta para celíacos', 'torta para celíacos'])('keeps the selected restriction when editing "%s"', (q) => {
+    const first = parseSearch({ q, dieta: ['sin-tacc', 'sin-tacc'], apto: '1' });
+    const hidden = searchBoxFields(first);
+    expect(hidden).toEqual({ dieta: 'sin-tacc', apto: '1' });
+    expect(parseSearch({ ...hidden, q: 'pizza' })).toMatchObject({ q: 'pizza', dieta: ['sin-tacc'], apto: true });
+    expect(parseSearch({ ...hidden, q: '' })).toMatchObject({ q: undefined, dieta: ['sin-tacc'], apto: true });
+    expect(searchBoxFields(parseSearch({ q }))).toEqual({});
   });
 
   it('"apto celíacos" stays with gluten free, and other words typed take its place', () => {

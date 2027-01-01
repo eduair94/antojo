@@ -64,21 +64,43 @@ function match<T extends string>(words: string, table: Record<T, RegExp>): T | u
   return (Object.keys(table) as T[]).find((slug) => table[slug].test(words));
 }
 
+type DietMeaning = { dieta: DietSlug; otraDieta?: DietSlug; apto?: true };
+
+/** Read a pair in either order, including "sin gluten y veganas, aptas para celíacos".
+ * If a dish remains, leave the whole phrase to the usual dish search ("pizza vegana sin gluten"). */
+function dietPair(words: string): DietMeaning | null {
+  let rest = words.replace(SOMEWHERE_TO_EAT, '');
+  let glutenFree = false;
+  let apto = false;
+  let other: DietSlug | undefined;
+  while (rest) {
+    const strict = FOR_COELIACS.exec(rest);
+    const gluten = strict ?? GLUTEN_FREE.exec(rest);
+    if (gluten) {
+      glutenFree = true;
+      apto ||= Boolean(strict);
+      rest = rest.slice(0, gluten.index);
+      continue;
+    }
+    const last = /(?:^|,? )(?:y )?(\S+)$/.exec(rest);
+    if (!last) return null;
+    const diet = match(last[1], DIET_WORDS);
+    if (!diet || (other && diet !== other)) return null;
+    other = diet;
+    rest = rest.slice(0, last.index);
+  }
+  return glutenFree && other ? { dieta: 'sin-tacc', otraDieta: other, ...(apto ? { apto } : {}) } : null;
+}
+
 /** The cuisine or diet a search names (`apto`: fit for people with coeliac disease), with the words left to look for in `q`; null when it names anything else ("pizza italiana", "comida casera"). */
-export function searchMeaning(q: string): (({ cocina: CuisineSlug } | { dieta: DietSlug; otraDieta?: DietSlug; apto?: true }) & { q?: string }) | null {
+export function searchMeaning(q: string): (({ cocina: CuisineSlug } | DietMeaning) & { q?: string }) | null {
   const words = normalize(q);
-  // "Sin gluten vegetariano" and "vegetariano sin gluten" name two filters.
-  // Only take a trailing diet when the rest is itself a gluten restriction.
-  const tail = words.match(/^(.*?),? (?:y )?(\S+)$/);
-  const lastDiet = tail && match(tail[2], DIET_WORDS);
-  const restriction = lastDiet && tail ? tail[1] : words;
+  const pair = dietPair(words);
+  if (pair) return pair;
   // "torta sin gluten para celíacos" and "torta para celíacos sin gluten" ask for the same.
-  const apto = FOR_COELIACS.test(restriction) || FOR_COELIACS.test(restriction.replace(GLUTEN_FREE, ''));
-  if (apto || GLUTEN_FREE.test(restriction)) {
-    const dish = restriction.replace(GLUTEN_FREE, '').replace(FOR_COELIACS, '').replace(GLUTEN_FREE, '').replace(SOMEWHERE_TO_EAT, '').trim();
-    if (lastDiet && dish) return null;
-    const otraDieta = lastDiet || match(dish, DIET_WORDS);
-    if (otraDieta && otraDieta !== 'sin-tacc') return { dieta: 'sin-tacc', otraDieta, ...(apto ? { apto } : {}) };
+  const apto = FOR_COELIACS.test(words) || FOR_COELIACS.test(words.replace(GLUTEN_FREE, ''));
+  if (apto || GLUTEN_FREE.test(words)) {
+    const dish = words.replace(GLUTEN_FREE, '').replace(FOR_COELIACS, '').replace(GLUTEN_FREE, '').replace(SOMEWHERE_TO_EAT, '').trim();
     return { dieta: 'sin-tacc', ...(apto ? { apto } : {}), ...(dish ? { q: dish } : {}) };
   }
   const dieta = match(words.replace(SOMEWHERE_TO_EAT, ''), DIET_WORDS);

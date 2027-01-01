@@ -105,7 +105,8 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 export default async function SearchPage({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams;
   const asked = parseSearch(params);
-  const zones = asked.q ? await allZones() : [];
+  // A diet can consume every word. Following it near a point still needs the barrio.
+  const zones = asked.q || (asked.dieta.length && asked.lat && asked.lng) ? await allZones() : [];
   // "Sushi pocitos" is sushi, in Pocitos.
   const inZone = asked.q ? typedZone(asked.q, zones, (words) => findDishes({ q: words }, 400).length) : null;
   const nearPoint = Boolean(asked.lat && asked.lng) && params[NEAR_POINT] === '1';

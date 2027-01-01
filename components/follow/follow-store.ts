@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 import { accountFetch } from '@/components/auth/account-fetch';
+import { followedId } from '@/lib/follow/subject';
 import type { FollowBookView } from '@/lib/follow/view';
 import { forgetVisits } from './visit-store';
 
@@ -79,7 +80,8 @@ function subscribe(listener: () => void) {
 
 const useFollowState = () => useSyncExternalStore(subscribe, current, () => NOTHING);
 
-export const useFollowing = (id: string): boolean => useFollowState().ids.includes(id);
+export const useFollowedId = (id: string) => followedId(useFollowState().ids, id);
+export const useFollowing = (id: string): boolean => useFollowedId(id) !== undefined;
 export const useFollowBook = (): FollowBookView | null => useFollowState().book;
 
 export type Answer = { ok: true; book: FollowBookView } | { ok: false; error: string };

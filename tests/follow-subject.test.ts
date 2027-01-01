@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dishSubject } from '@/lib/follow/ids';
-import { parseSubject, searchSubject } from '@/lib/follow/subject';
+import { followedId, parseSubject, searchSubject } from '@/lib/follow/subject';
 import { parseSearch } from '@/lib/search';
 
 describe('what can be followed', () => {
@@ -51,5 +51,16 @@ describe('a search to follow', () => {
     expect(parseSubject('busqueda:q=vegano')).toMatchObject({ id: 'busqueda:dieta=vegano', state: { dieta: ['vegano'] } });
     expect(parseSubject('busqueda:q=sin+gluten&zona=pocitos')?.id).toBe(search('dieta=sin-tacc&zona=pocitos'));
     expect(parseSubject('busqueda:q=pizza+sin+gluten')?.id).toBe(search('q=pizza&dieta=sin-tacc'));
+  });
+
+  it('finds the original id to stop following a search saved before two diets became filters', () => {
+    const old = 'busqueda:q=sin+gluten+vegetariano&zona=pocitos';
+    const current = 'busqueda:zona=pocitos&dieta=sin-tacc,vegetariano';
+    expect(parseSubject(old)).toMatchObject({ id: current, state: { zona: 'pocitos', dieta: ['sin-tacc', 'vegetariano'], apto: false } });
+    expect(followedId([old], current)).toBe(old);
+    expect(followedId([old, current], current)).toBe(current);
+    expect(followedId([old], current + '&apto=1')).toBeUndefined();
+    expect(followedId([old], 'busqueda:dieta=sin-tacc,vegetariano')).toBeUndefined();
+    expect(followedId(['busqueda:q=vegana&dieta=sin-tacc&apto=1'], 'busqueda:dieta=sin-tacc,vegano&apto=1')).toBe('busqueda:q=vegana&dieta=sin-tacc&apto=1');
   });
 });

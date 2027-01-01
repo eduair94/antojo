@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import type { DigestItem } from './digest';
 import type { News } from './news';
-import { MAX_DEVICES, MAX_FOLLOWS, type FollowKind } from './subject';
+import { followedId, MAX_DEVICES, MAX_FOLLOWS, type FollowKind } from './subject';
 
 /**
  * Who follows what, what was read about it and what was told: one SQLite file
@@ -228,8 +228,17 @@ export class FollowStore {
   follow(uid: string, email: string | null, subject: { id: string; name: string; href: string }, now: number, instead?: string): FollowOutcome {
     return this.transaction(() => {
       const follows = (id: string) => Boolean(this.one('SELECT 1 FROM follows WHERE uid = ? AND subject = ?', uid, id));
-      const leaves = instead && instead !== subject.id && follows(instead) ? instead : null;
-      if (follows(subject.id)) {
+      // Only this account's searches (at most MAX_FOLLOWS), inside the same transaction as the insert.
+      const existing = subject.id.startsWith('busqueda:')
+        ? followedId(
+            this.all<{ subject: string }>("SELECT subject FROM follows WHERE uid = ? AND subject LIKE 'busqueda:%'", uid).map((row) => row.subject),
+            subject.id,
+          )
+        : follows(subject.id)
+          ? subject.id
+          : undefined;
+      const leaves = instead && instead !== existing && follows(instead) ? instead : null;
+      if (existing) {
         if (leaves) this.drop(uid, leaves);
         return 'ok';
       }

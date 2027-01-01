@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { askSignIn } from '@/components/auth/ask-sign-in';
 import { track, type FollowSource } from '@/lib/analytics';
 import type { FollowKind } from '@/lib/follow/subject';
-import { follow, unfollow, useFollowing, type Answer } from './follow-store';
+import { follow, unfollow, useFollowedId, type Answer } from './follow-store';
 import { tellFollow } from './follow-notice-bus';
 
 export const followKind = (id: string) => id.slice(0, id.indexOf(':')) as FollowKind;
@@ -15,7 +15,7 @@ export const followKind = (id: string) => id.slice(0, id.indexOf(':')) as Follow
  * by the notice at the bottom of the page.
  */
 export function useFollow(id: string, source: FollowSource): { following: boolean; busy: boolean; toggle: () => void } {
-  const following = useFollowing(id);
+  const saved = useFollowedId(id);
   const [busy, setBusy] = useState(false);
   const run = async (action: 'add' | 'remove', work: () => Promise<Answer>) => {
     setBusy(true);
@@ -26,8 +26,8 @@ export function useFollow(id: string, source: FollowSource): { following: boolea
   };
   const toggle = () => {
     if (busy) return;
-    if (following) void run('remove', () => unfollow(id));
+    if (saved) void run('remove', () => unfollow(saved));
     else void askSignIn({ reason: 'follow', onDone: () => void run('add', () => follow(id)) });
   };
-  return { following, busy, toggle };
+  return { following: saved !== undefined, busy, toggle };
 }
