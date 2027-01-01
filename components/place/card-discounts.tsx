@@ -34,7 +34,7 @@ export function CardDiscounts({ place, readAt, name, from }: { place: DiscountPl
       <SectionHeading
         id={CARD_DISCOUNTS_ID}
         title="Descuentos con tarjeta"
-        lede={`Lo que descuenta ${bankList(banks.map(({ bank }) => bank))} si pagás con su tarjeta en ${name}.`}
+        lede={`Lo que descuenta ${bankList(banks.map(({ bank }) => bank))} si pagás con su tarjeta en ${name.replace(/[\s.]+$/, '')}.`}
       />
       <div className="grid gap-4 md:grid-cols-2">
         {banks.map(({ bank, offers }) => (

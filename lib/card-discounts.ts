@@ -258,12 +258,14 @@ interface Near {
   reach: number;
 }
 
+/** The offers of a bank come best first. */
+const bestOf = ({ offers }: BankDiscounts) => offers[0].pct ?? 0;
 /** It gives the number, and with it the limit and the last day: the bank's bare sentence has neither. */
 const isDetailed = ({ offers }: BankDiscounts) => offers.some((offer) => offer.label);
 
 /**
  * The sources may list one branch twice, each with its banks: these are one
- * place, with the page of the nearest that has one. An entry that only the spot
+ * place, the best bank first, with the page of the nearest that has one. An entry that only the spot
  * tells ("Restaurante Jardín") says nothing once another has the place's name.
  */
 function joined(near: Near[]): DiscountPlace | null {
@@ -276,7 +278,7 @@ function joined(near: Near[]): DiscountPlace | null {
     const before = banks.get(bank.bank);
     if (!before || (!isDetailed(before) && isDetailed(bank))) banks.set(bank.bank, bank);
   }
-  return { ...first, page: same.find((place) => place.page)?.page ?? null, banks: [...banks.values()] };
+  return { ...first, page: same.find((place) => place.page)?.page ?? null, banks: [...banks.values()].sort((a, b) => bestOf(b) - bestOf(a)) };
 }
 
 /** Looks discounts up by place. Answers are remembered: a list asks for the same place on each of its lines. */

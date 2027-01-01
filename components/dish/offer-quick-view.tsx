@@ -213,7 +213,7 @@ export function OfferQuickView({
                     <CreditCard className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                     <span>
                       El descuento con tarjeta es de {bankList(row.cards.banks)} y suele valer al pagar en el local.{' '}
-                      <Link href={`${row.href.split('#')[0]}#${CARD_DISCOUNTS_ID}`} className="font-medium text-foreground underline underline-offset-2">
+                      <Link href={`${row.href.split('#')[0]}#${CARD_DISCOUNTS_ID}`} className="py-3 font-medium text-foreground underline underline-offset-2">
                         Ver con qué tarjetas
                       </Link>
                     </span>

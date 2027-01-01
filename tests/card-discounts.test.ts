@@ -122,13 +122,13 @@ describe('discountFinder', () => {
     expect(finder([item({ brandName: 'Burger time' })]).at({ name: 'Sushi Club Carrasco', ...at })).toBeNull();
   });
 
-  it('joins the banks of a branch its sources list twice, not those of the next branch', () => {
-    const santander = [bank({ bankId: 'santander', bankName: 'Santander' })];
+  it('joins the banks of a branch its sources list twice, best first, not those of the next branch', () => {
+    const santander = [bank({ bankId: 'santander', bankName: 'Santander', creditDescription: '25% de descuento' })];
     const twice = item({ source: 'kingui', lat: -34.90001 });
     const other = item({ locationId: 'freddo-002', lat: -34.9003, banks: santander });
     const next = item({ locationId: 'freddo-003', lat: -34.9011, banks: [bank({ bankId: 'bbva', bankName: 'BBVA' })] });
     const place = finder([next, other, twice]).at({ name: 'Freddo', ...at });
-    expect(place?.banks.map((entry) => entry.bank)).toEqual(['OCA', 'Santander']);
+    expect(place?.banks.map((entry) => entry.bank)).toEqual(['Santander', 'OCA']);
     expect(place?.page).toBe(`${ALL_CARD_DISCOUNTS}/local/freddo-002`);
   });
 
