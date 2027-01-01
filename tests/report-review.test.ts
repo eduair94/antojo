@@ -111,6 +111,12 @@ describe('another dish', () => {
     expect(run(report('plato', line('1', 'a')), isRoll('Rolls clásicos'), look({ dishes: new Map() })).outcome).toBe('persona');
   });
 
+  it('goes to a person when the index takes the two names for one dish', () => {
+    const proposal = { lineas: [{ n: 0, plato: 'York New', prueba: 'Rolls clásicos' }] };
+    expect(run(report('plato', line('1', 'a')), proposal)).toMatchObject({ outcome: 'persona', changes: [] });
+    expect(run(report('plato', line('1', 'a')), { lineas: [{ ...proposal.lineas[0], plato: 'New York' }] }).outcome).toBe('sin-cambios');
+  });
+
   it('a line number out of the list changes nothing', () => {
     expect(run(report('plato', line('1', 'a')), isRoll('Rolls clásicos', 7))).toMatchObject({ outcome: 'sin-cambios', changes: [] });
   });

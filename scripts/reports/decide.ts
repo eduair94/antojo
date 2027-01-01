@@ -245,7 +245,11 @@ export function decide({ report, lines, dish }: Evidence, proposal: Proposal, ca
     const target = dishNamed(plato, catalog.dishes);
     if (!target) doubts.push(`«${plato}» no está en el índice.`);
     // Already so: an earlier run corrected it and stopped before it closed the report, or another report of this run asked the same.
-    else if (sameDish(line.label?.dish ?? null, target.name)) done ||= line.label?.by === REPORTED;
+    else if (sameDish(line.label?.dish ?? null, target.name)) {
+      if (line.label?.by === REPORTED) done = true;
+      // Claude wrote another name, and the index takes the two for one dish. Maybe that is the mistake: "Bondiola a la pizza" was lost here.
+      else if (slugify(plato) !== slugify(target.name)) doubts.push(`El índice no separa «${plato}» de «${target.name}».`);
+    }
     else if (line.label?.by === REPORTED) doubts.push(`Otro reporte ya cambió ${line.product.name}.`);
     else if (!isInMenu(prueba, line)) doubts.push(`La carta no dice «${prueba}».`);
     else if (!sameDish(second.dishes.get(n) ?? null, target.name)) doubts.push(`Una segunda lectura no confirma que ${line.product.name} sea ${target.name}.`);
@@ -269,7 +273,7 @@ export function decide({ report, lines, dish }: Evidence, proposal: Proposal, ca
   }
   if (changes.length > 0) return { outcome: 'corregido', note: proposal.motivo, changes };
   if (done) return keep('corregido', 'Ya lo corrigió otro reporte.');
-  if (doubts.length > 0) return keep('persona', doubts.join(' '));
+  if (doubts.length > 0) return keep('persona', [...new Set(doubts)].join(' '));
   return report.problem === 'otro'
     ? keep('persona', proposal.motivo || 'El reporte no es sobre la clasificación.')
     : insist(proposal.motivo || 'La carta confirma lo que dice el sitio.');
