@@ -202,7 +202,7 @@ export default async function PlacePage({ params }: { params: Params }) {
   const photos = [...ownPhotos(media), ...menuPhotos([...(menu?.items ?? []), ...(branch?.lines ?? [])])];
 
   const discounts = await cardDiscounts();
-  const discount = detail.closed === 'permanent' ? null : discounts.at(detail, ...(branch?.detail ? [branch.detail] : []));
+  const discount = detail.closed === 'permanent' ? null : discounts.at(detail);
   const cards = discount && summaryOf(discount);
 
   const facts: PlaceFact[] = [

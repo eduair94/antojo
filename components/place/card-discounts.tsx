@@ -54,7 +54,7 @@ export function CardDiscounts({ place, readAt, name, from }: { place: DiscountPl
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-1.5 text-sm text-muted-foreground">{conditions}</p>
+                  {conditions ? <p className="mt-1.5 text-sm text-muted-foreground">{conditions}</p> : null}
                 </div>
               ))}
             </div>

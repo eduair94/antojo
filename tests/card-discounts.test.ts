@@ -122,8 +122,14 @@ describe('discountFinder', () => {
     expect(finder([item({ brandName: 'Burger time' })]).at({ name: 'Sushi Club Carrasco', ...at })).toBeNull();
   });
 
-  it('tries the other name of the place', () => {
-    expect(finder([item()]).at({ name: 'Helados del Sur', ...at }, { name: 'Freddo', ...at })?.name).toBe('Freddo');
+  it('joins the banks of a branch its sources list twice, not those of the next branch', () => {
+    const santander = [bank({ bankId: 'santander', bankName: 'Santander' })];
+    const twice = item({ source: 'kingui', lat: -34.90001 });
+    const other = item({ locationId: 'freddo-002', lat: -34.9003, banks: santander });
+    const next = item({ locationId: 'freddo-003', lat: -34.9011, banks: [bank({ bankId: 'bbva', bankName: 'BBVA' })] });
+    const place = finder([next, other, twice]).at({ name: 'Freddo', ...at });
+    expect(place?.banks.map((entry) => entry.bank)).toEqual(['OCA', 'Santander']);
+    expect(place?.page).toBe(`${ALL_CARD_DISCOUNTS}/local/freddo-002`);
   });
 
   it('drops an offer after its last day', () => {
@@ -169,6 +175,9 @@ describe('the words', () => {
       'De lunes a jueves · Tope de $2.000 por mes · Hasta el 30/6/2027',
     );
     expect(conditionsText(card({ daysKnown: false }))).toBe('Preguntá qué días');
+    // The sentence says its days: "todos los días" under it would be false.
+    expect(conditionsText(card({ label: null, text: 'Los viernes 20% con tarjetas de crédito OCA' }))).toBe('');
+    expect(conditionsText(card({ label: null, text: '20% con tarjetas de crédito OCA' }))).toBe('Todos los días');
     expect(byConditions([card(), card({ text: 'Black' }), card({ days: [5] })]).map(({ offers }) => offers.length)).toEqual([2, 1]);
   });
 

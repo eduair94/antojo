@@ -112,8 +112,7 @@ export default async function VendorPage({ params }: { params: Params }) {
   const handover = appHandover(detail.deliveryMethods) ?? (google ? googleHandover(google.services) : null);
 
   const discounts = await cardDiscounts();
-  // The same place may have another name on Google Maps.
-  const discount = discounts.at(detail, ...(google ? [google] : []));
+  const discount = discounts.at(detail);
   const cards = discount && summaryOf(discount);
 
   const facts: PlaceFact[] = [

@@ -190,6 +190,8 @@ export interface Spot {
 const SAME_METERS = 150;
 /** Where only the spot tells: "Café del Jardín" and "Restaurante Jardín" may be two places. */
 const DOOR_METERS = 15;
+/** Two entries of one brand this close are one branch, from two sources. */
+const TWICE_METERS = 60;
 const KINDS = [
   'restaurante',
   'restaurant',
@@ -240,9 +242,23 @@ export const todayInUruguay = (now = Date.now()) => new Date(now - 3 * 3_600_000
 export interface DiscountFinder {
   readAt: string | null;
   size: number;
-  /** The discounts in force at the first of these spots that has some (a place may have one name on the app and another on Google Maps). */
-  at(...spots: Spot[]): DiscountPlace | null;
-  summary(...spots: Spot[]): CardSummary | null;
+  /**
+   * The discounts in force at a place. By one name only, the page's own: the
+   * listing Google has on that spot may be the business the brand works in
+   * ("Sushi Haus" in "Café Haus"), and its discounts are not the brand's.
+   */
+  at(spot: Spot): DiscountPlace | null;
+  summary(spot: Spot): CardSummary | null;
+}
+
+/** The sources may list one branch twice, each with its banks: these are one place, with the page of the nearest that has one. */
+function joined(near: { place: DiscountPlace; meters: number }[]): DiscountPlace | null {
+  if (near.length === 0) return null;
+  const [{ place: first }, ...others] = near.sort((a, b) => a.meters - b.meters);
+  const same = [first, ...others.map(({ place }) => place).filter((place) => distanceMeters(first, place) <= TWICE_METERS)];
+  const banks = new Map<string, BankDiscounts>();
+  for (const place of same) for (const bank of place.banks) if (!banks.has(bank.bank)) banks.set(bank.bank, bank);
+  return { ...first, page: same.find((place) => place.page)?.page ?? null, banks: [...banks.values()] };
 }
 
 /** Looks discounts up by place. Answers are remembered: a list asks for the same place on each of its lines. */
@@ -259,37 +275,36 @@ export function discountFinder({ readAt, places }: CardDiscounts, today: () => s
     const before = matched.get(key);
     if (before !== undefined) return before;
     const [row, column] = cellOf(lat, lng);
-    let best: { place: DiscountPlace; meters: number } | null = null;
+    const near: { place: DiscountPlace; meters: number }[] = [];
     for (let i = row - 1; i <= row + 1; i++)
       for (let j = column - 1; j <= column + 1; j++)
         for (const place of cells.get(`${i},${j}`) ?? []) {
           const meters = distanceMeters({ lat, lng }, place);
-          if (meters > SAME_METERS || meters >= (best?.meters ?? Infinity)) continue;
+          if (meters > SAME_METERS) continue;
           // Two businesses may share one point (a food court): without a reach they are never one.
           const reach = reachOf(place.name, { name, city });
-          if (reach > 0 && meters <= reach) best = { place, meters };
+          if (reach > 0 && meters <= reach) near.push({ place, meters });
         }
-    matched.set(key, best?.place ?? null);
-    return best?.place ?? null;
+    const found = joined(near);
+    matched.set(key, found);
+    return found;
   };
-  const at = (...spots: Spot[]): DiscountPlace | null => {
+  const at = (spot: Spot): DiscountPlace | null => {
+    const place = match(spot);
+    if (!place) return null;
     const day = today();
-    for (const spot of spots) {
-      const place = match(spot);
-      const banks = place?.banks.flatMap(({ bank, offers }) => {
-        const current = offers.filter((offer) => !offer.until || offer.until >= day);
-        return current.length > 0 ? [{ bank, offers: current }] : [];
-      });
-      if (place && banks?.length) return { ...place, banks };
-    }
-    return null;
+    const banks = place.banks.flatMap(({ bank, offers }) => {
+      const current = offers.filter((offer) => !offer.until || offer.until >= day);
+      return current.length > 0 ? [{ bank, offers: current }] : [];
+    });
+    return banks.length > 0 ? { ...place, banks } : null;
   };
   return {
     readAt,
     size: places.length,
     at,
-    summary(...spots) {
-      const place = at(...spots);
+    summary(spot) {
+      const place = at(spot);
       return place && summaryOf(place);
     },
   };
@@ -322,11 +337,14 @@ export function daysText(days: number[] | null): string {
   return names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} y ${names.at(-1)}`;
 }
 
+/** A bank's sentence that already says its days: "Los viernes 20% con OCA". */
+const SAYS_DAYS = /\b(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bados?|domingos?|d[ií]as)\b/i;
+
 /** When and how much, in one line: "De lunes a jueves · Tope de $2.000 por mes · Hasta el 30/6/2027". */
-export function conditionsText({ days, daysKnown, cap, until }: CardOffer): string {
-  const when = daysKnown ? daysText(days) : 'preguntá qué días';
+export function conditionsText({ label, text, days, daysKnown, cap, until }: CardOffer): string {
+  const when = !label && SAYS_DAYS.test(text) ? '' : daysKnown ? daysText(days) : 'preguntá qué días';
   const [year, month, day] = (until ?? '').split('-').map(Number);
-  return [`${when[0].toUpperCase()}${when.slice(1)}`, cap, until ? `Hasta el ${day}/${month}/${year}` : null].filter(Boolean).join(' · ');
+  return [when.charAt(0).toUpperCase() + when.slice(1), cap, until ? `Hasta el ${day}/${month}/${year}` : null].filter(Boolean).join(' · ');
 }
 
 /** The offers of a bank under each set of conditions, so what three cards share is said once. */
