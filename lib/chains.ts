@@ -16,6 +16,8 @@ import { normalize, slugify } from './text';
 export interface Chain {
   slug: string;
   name: string;
+  /** Its name is food too ("papas con mostaza"): beside a dish, it does not mean the chain. */
+  alsoFood?: boolean;
   /** What it sells, after its name: "Grido, heladería". */
   sells: string;
   /** The food it is best known for: its picture, and the way to the same food elsewhere. */
@@ -82,6 +84,7 @@ export const CHAINS: readonly Chain[] = [
   {
     slug: 'freddo',
     name: 'Freddo',
+    alsoFood: true,
     sells: 'heladería',
     category: 'helados',
     prefix: /^freddo\b/i,
@@ -113,6 +116,7 @@ export const CHAINS: readonly Chain[] = [
   {
     slug: 'mostaza',
     name: 'Mostaza',
+    alsoFood: true,
     sells: 'hamburguesas',
     category: 'hamburguesas',
     prefix: /^mostaza\b(?![\s-]*(?:liviano|caf[eé]))/i,

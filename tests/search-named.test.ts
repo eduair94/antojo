@@ -53,6 +53,11 @@ describe('dishOfChain', () => {
     expect(href("hamburguesa mcdonald's")).toBe('/cadena/mcdonalds');
   });
 
+  it('does not take a condiment or a way to serve coffee for a chain', () => {
+    for (const q of ['papas con mostaza', 'pancho con mostaza', 'lomo a la mostaza', 'vinagreta mostaza', 'ensalada mostaza', 'capuccino freddo', 'espresso freddo'])
+      expect(href(q), q).toBeNull();
+  });
+
   it('leaves alone a dish, a chain by itself, its branches and what is no food', () => {
     for (const q of ['chivito', 'la pasiva', 'La Pasiva Pocitos', 'pollo a la mostaza', 'milanesa mostaza', 'medialunas calentitas', 'zzzz grido', ''])
       expect(href(q), q).toBeNull();

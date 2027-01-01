@@ -48,8 +48,8 @@ const chainLink = (chain: Chain): NamedLink => ({ href: chainPath(chain), label:
 /**
  * "Chivito la pasiva", "la pasiva chivito": a dish and the chain it is wanted
  * from, which no menu writes in a name. The chain's page has its prices. Null
- * when the words together are a dish ("pollo a la mostaza") or what goes with
- * the chain is no food. `dishes`: how many dishes some words find.
+ * when the words together are a dish, when the chain's name is food too
+ * ("papas con mostaza") or when what goes with the chain is no food. `dishes`: how many dishes some words find.
  */
 export function dishOfChain(q: string, dishes: (words: string) => number): NamedLink | null {
   const typed = q.trim().split(/\s+/);
@@ -57,7 +57,7 @@ export function dishOfChain(q: string, dishes: (words: string) => number): Named
     const parts = [typed.slice(0, at).join(' '), typed.slice(at).join(' ')];
     for (const [name, rest] of [parts, [parts[1], parts[0]]]) {
       const chain = chainOf(name);
-      if (!chain || branchLabel(chain, name) !== null) continue;
+      if (!chain || chain.alsoFood || branchLabel(chain, name) !== null) continue;
       const food = normalize(rest).replace(/ (?:del?|en)(?: el| la)?$/, '');
       if (dishes(food) > 0 && dishes(normalize(q)) === 0) return chainLink(chain);
     }

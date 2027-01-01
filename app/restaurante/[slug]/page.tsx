@@ -162,11 +162,13 @@ export default async function PlacePage({ params }: { params: Params }) {
 
   // A `partial` place may well have a menu: it was not read.
   const noMenu = !detail.partial && detail.vendorIds.length === 0 && !detail.menu?.items.length;
+  const chain = chainOf(detail.name);
   const [nearby, branch, alike] = await Promise.all([
     // The catalog just failed to answer for the place itself: do not wait for it again.
     detail.partial ? null : attempt(() => placesAround(detail, 9)),
     loadBranch(detail),
-    noMenu ? pricedAlike(detail, SIMILAR_PLACES) : [],
+    // A branch of a chain has the prices of its chain, one tap away.
+    noMenu && !chain ? pricedAlike(detail, SIMILAR_PLACES) : [],
   ]);
   const shown = new Set([detail.id, ...alike.map((item) => item.id)]);
   const neighbours = nearby?.ok ? nearby.value.items.filter((item) => !shown.has(item.id)).slice(0, 8) : [];
@@ -178,7 +180,6 @@ export default async function PlacePage({ params }: { params: Params }) {
   const similar = <SimilarPlaces of={detail} places={alike} />;
   const galleryOrder = detail.closed ? undefined : { channels, vendorId: `g${detail.id}`, name: detail.name };
   const kind = kindInfo(detail.kind);
-  const chain = chainOf(detail.name);
   const menu = detail.menu ?? null;
   const history = menuHistory(menu?.changes);
   const media = detail.media ?? null;
