@@ -18,6 +18,7 @@ describe('closestDishes', () => {
       { name: 'Tarta de jamón y queso', places: 60 },
       { name: 'Ravioles de nuez', places: 12 },
       { name: 'Pizza', places: 300 },
+      { name: 'Té', places: 50 },
     ].map(({ name, places }) => ({ dish: name, name, places })),
   );
 
@@ -32,6 +33,8 @@ describe('closestDishes', () => {
 
   it('offers nothing when no dish shares enough', () => {
     expect(closestDishes('cevapi', index)).toEqual([]);
+    // Here and not on the real index, which got a cocktail named "Como te quiero a vos" on 2027-01-01.
+    expect(closestDishes('hoy te quiero', index)).toEqual([]);
     expect(closestDishes('un regalo original con nuez', index)).toEqual([]);
     expect(closestDishes('', index)).toEqual([]);
     expect(closestDishes('de con y', index)).toEqual([]);
@@ -53,7 +56,7 @@ describe('nearDishes on the real index', () => {
     expect(nearDishes(search)[0]?.name).toMatch(close);
   });
 
-  it.each(['hoy te quiero', 'algo dulce', 'zzzzqqq', 'cevapi'])('%s has nothing close', (search) => {
+  it.each(['algo dulce', 'zzzzqqq', 'cevapi'])('%s has nothing close', (search) => {
     expect(nearDishes(search)).toEqual([]);
   });
 });

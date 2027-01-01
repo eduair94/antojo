@@ -48,8 +48,9 @@ describe('looksLikeAddress', () => {
     for (const text of FOOD) expect(looksLikeAddress(text), String(text)).toBe(false);
   });
 
-  it('takes two names of the whole index for one: they find results, so nobody is asked, and only analytics lose the word', () => {
-    expect(PAGE_NAMES.filter(looksLikeAddress)).toEqual(['Hamburguesa Hamburgo 1818', 'Nix pomelo 500']);
+  // A share and not a list: the weekly refresh adds names. On 2027-01-01 it was 3 of 10,697 ("Hamburguesa Hamburgo 1818", "Hamburguesa M-300", "Nix pomelo 500").
+  it('takes hardly any name of the whole index for one: they find results, so nobody is asked, and only analytics lose the word', () => {
+    expect(PAGE_NAMES.filter(looksLikeAddress).length).toBeLessThan(PAGE_NAMES.length / 2000);
   });
 });
 
