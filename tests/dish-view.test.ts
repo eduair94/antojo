@@ -109,11 +109,12 @@ describe("a row's kitchen", () => {
 
 describe("a row's card discount", () => {
   const offer = { pct: 25, label: '25\u00a0%', text: 'Visa', days: null, daysKnown: true, cap: null, until: null };
-  const discounts = discountFinder({ readAt: null, places: [{ name: 'Local 1', lat: -34.9, lng: -56.1, page: null, banks: [{ bank: 'OCA', offers: [offer] }] }] });
+  const discounts = discountFinder({ readAt: null, places: [{ name: 'Freddo', lat: -34.9, lng: -56.1, page: null, banks: [{ bank: 'OCA', offers: [offer] }] }] });
 
   it('is said beside the price, which stays the same', () => {
-    const [with1, without] = offerRows(hits, undefined, undefined, discounts);
-    expect(with1).toMatchObject({ price: 90, cards: { best: '25\u00a0%', banks: ['OCA'] } });
-    expect(without).not.toHaveProperty('cards');
+    const named = (name: string) => ({ ...hits[0], vendor: { ...hits[0].vendor, name } });
+    const [freddo, other] = offerRows([named('Freddo - Portones'), named('La Pasiva')], undefined, undefined, discounts);
+    expect(freddo).toMatchObject({ price: 90, cards: { best: '25\u00a0%', banks: ['OCA'] } });
+    expect(other).not.toHaveProperty('cards');
   });
 });
