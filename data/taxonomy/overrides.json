@@ -42,5 +42,8 @@
   },
   "cerveza-schneider-litro": {
     "rarity": 1
+  },
+  "pollo-a-la-pizza": {
+    "category": "pollo"
   }
 }

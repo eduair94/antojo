@@ -29,6 +29,11 @@ describe('dishSignature', () => {
     expect(dishSignature('Pizza de jamón')).not.toBe(dishSignature('Pizza de jamón y morrón'));
   });
 
+  it('tells what is served "a la pizza" from a pizza', () => {
+    expect(dishSignature('Bondiola a la pizza')).not.toBe(dishSignature('Pizza de bondiola'));
+    expect(dishSignature('Milanesas a la pizza')).toBe(dishSignature('Milanesa a la pizza'));
+  });
+
   it('groups only names that share a signature', () => {
     expect(signatureGroups(['Pizza muzzarella', 'Pizza de muzzarella', 'Fainá'])).toEqual([['Pizza muzzarella', 'Pizza de muzzarella']]);
   });
@@ -50,6 +55,12 @@ describe('mergeComponents and aliasesFromGroups', () => {
     ]);
     expect(groups.map((group) => [...group].sort())).toEqual([['Lahmacun', 'Lahmajun', 'Lehmeyun']]);
     expect(aliasesFromGroups(groups, usage)).toEqual({ Lahmacun: 'Lahmajun', Lehmeyun: 'Lahmajun' });
+  });
+
+  it('never makes one of a pizza and what is served "a la pizza", whoever said so', () => {
+    expect(aliasesFromGroups([['Bondiola a la pizza', 'Pizza de bondiola']], usage)).toEqual({});
+    expect(canonicalDish({ 'Bondiola a la pizza': 'Pizza de bondiola' }, 'Bondiola a la pizza')).toBe('Bondiola a la pizza');
+    expect(canonicalDish({ 'Milanesa pizza': 'Milanesa a la pizza' }, 'Milanesa pizza')).toBe('Milanesa a la pizza');
   });
 
   it('prefers the best spelled name over the most used one', () => {

@@ -35,11 +35,20 @@ export interface Reviews {
 
 export const emptyReviews = (): Reviews => ({ dishes: {}, names: {}, checked: [] });
 
-/** Follows merges to the surviving dish name ("A" → "B" → "C" gives "C"); stops on a cycle. */
+/** "A la pizza" is a way to serve meat, chicken or potatoes: under tomato and cheese. */
+const PIZZA_STYLE = /\ba la pizza\b/g;
+
+/** "Bondiola a la pizza" is pork and "Pizza de bondiola" a pizza: they say the same words, and were merged until a report said so (2027-01-01). */
+function oneIsPizza(a: string, b: string): boolean {
+  const names = [normalize(a), normalize(b)];
+  return names.some((name) => name.search(PIZZA_STYLE) > 0) && names.some((name) => /^pizzas?\b/.test(name));
+}
+
+/** Follows merges to the surviving dish name ("A" → "B" → "C" gives "C"); stops on a cycle, and before a merge of two foods. */
 export function canonicalDish(aliases: Aliases, dish: string): string {
   const seen = new Set<string>();
   let current = dish;
-  while (aliases[current] !== undefined && !seen.has(current)) {
+  while (aliases[current] !== undefined && !seen.has(current) && !oneIsPizza(dish, aliases[current])) {
     seen.add(current);
     current = aliases[current];
   }
@@ -134,10 +143,12 @@ function singular(word: string): string {
 /**
  * Words of a dish name without connectors, order or plurals: "Empanadas de
  * cebolla y queso" and "Empanada de queso y cebolla" share one. Numbers stay
- * ("Hamburguesa 3 quesos" is not "Hamburguesa con queso").
+ * ("Hamburguesa 3 quesos" is not "Hamburguesa con queso"), and so does
+ * "a la pizza", which is no pizza.
  */
 export function dishSignature(dish: string): string {
   const words = normalize(dish)
+    .replace(PIZZA_STYLE, 'alapizza')
     .replace(/[^a-z0-9ñ ]+/g, ' ')
     .split(' ')
     .filter((word) => word && !CONNECTORS.has(word))
@@ -195,7 +206,7 @@ export function aliasesFromGroups(
   for (const group of groups) {
     if (group.length < 2) continue;
     const survivor = group.reduce((best, name) => (better(name, best) ? name : best));
-    for (const name of group) if (name !== survivor) aliases[name] = survivor;
+    for (const name of group) if (name !== survivor && !oneIsPizza(name, survivor)) aliases[name] = survivor;
   }
   return aliases;
 }

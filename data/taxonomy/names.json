@@ -42186,37 +42186,37 @@
   "rarity": 0
  },
  "bondiola a la pizza": {
-  "dish": "Pizza de bondiola",
+  "dish": "Bondiola a la pizza",
   "category": "carnes-y-parrilla",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "bondiola a la pizza con pure": {
-  "dish": "Pizza de bondiola",
+  "dish": "Bondiola a la pizza",
   "category": "carnes-y-parrilla",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "bondiola a la pizza con pure de papas": {
-  "dish": "Pizza de bondiola",
+  "dish": "Bondiola a la pizza",
   "category": "carnes-y-parrilla",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "bondiola a la pizza con rusticas": {
-  "dish": "Pizza de bondiola",
+  "dish": "Bondiola a la pizza",
   "category": "carnes-y-parrilla",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "bondiola a la pizza fritas": {
-  "dish": "Pizza de bondiola",
+  "dish": "Bondiola a la pizza",
   "category": "carnes-y-parrilla",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "bondiola a la pizza guarnicion": {
-  "dish": "Pizza de bondiola",
+  "dish": "Bondiola a la pizza",
   "category": "carnes-y-parrilla",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -246984,7 +246984,7 @@
   "rarity": 0
  },
  "mila a la pizza para 2": {
-  "dish": "Milanesa napolitana",
+  "dish": "Milanesa a la pizza",
   "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -252660,7 +252660,7 @@
   "rarity": 0
  },
  "milanesa a la pizza con fritas": {
-  "dish": "Milanesa napolitana",
+  "dish": "Milanesa a la pizza",
   "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -306030,7 +306030,7 @@
   "rarity": 0
  },
  "papas a la pizza": {
-  "dish": "Pizza de papas",
+  "dish": "Papas fritas a la pizza",
   "category": "guarniciones",
   "cuisine": "italiana",
   "rarity": 0
@@ -307626,7 +307626,7 @@
   "rarity": 0
  },
  "papas fritas a la pizza": {
-  "dish": "Pizza con papas fritas",
+  "dish": "Papas fritas a la pizza",
   "category": "guarniciones",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -349494,25 +349494,25 @@
   "rarity": 0
  },
  "pollo a la pizza": {
-  "dish": "Pizza de pollo",
+  "dish": "Pollo a la pizza",
   "category": "pollo",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "pollo a la pizza con guarnicion": {
-  "dish": "Pizza de pollo",
-  "category": "milanesas",
+  "dish": "Pollo a la pizza",
+  "category": "pollo",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "pollo a la pizza con papas y boniatos": {
-  "dish": "Pollo al horno con papas y boniatos",
+  "dish": "Pollo a la pizza",
   "category": "pollo",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "pollo a la pizza con pure": {
-  "dish": "Pollo al horno con puré",
+  "dish": "Pollo a la pizza",
   "category": "pollo",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -425286,13 +425286,13 @@
   "rarity": 0
  },
  "suprema a la pizza": {
-  "dish": "Pizza suprema",
-  "category": "pollo",
+  "dish": "Suprema a la pizza",
+  "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 0
  },
  "suprema a la pizza con arroz o fritas": {
-  "dish": "Pizza suprema",
+  "dish": "Suprema a la pizza",
   "category": "milanesas",
   "cuisine": "uruguaya",
   "rarity": 0
