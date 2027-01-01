@@ -108247,10 +108247,10 @@
    "rarity": 0
   },
   "combo pecado 1 0 guarnicion": {
-   "dish": "Combo hamburguesa + papas",
-   "category": "combos",
+   "dish": "Hamburguesa vegetariana",
+   "category": "hamburguesas",
    "cuisine": "estadounidense",
-   "rarity": 0
+   "rarity": 1
   },
   "combo pizza xl42cm 2 bebidas": {
    "dish": null,
@@ -109249,8 +109249,8 @@
    "rarity": 0
   },
   "fiambre": {
-   "dish": "Fiambre",
-   "category": "almacen",
+   "dish": "Tarta de fiambre",
+   "category": "tartas-y-tortillas",
    "cuisine": "uruguaya",
    "rarity": 0
   },
@@ -112093,7 +112093,7 @@
    "rarity": 0
   },
   "only cheddar 1 0": {
-   "dish": "Hamburguesa",
+   "dish": "Hamburguesa de pollo crispy",
    "category": "hamburguesas",
    "cuisine": "estadounidense",
    "rarity": 0
@@ -129212,6 +129212,7 @@
   "combo premium",
   "combo primavera",
   "combo quarter to pound",
+  "combo simbiosis",
   "combo simple chivito canadiense",
   "combo simple hamburguesa cbh",
   "combo simple hamburguesa cheese lomo",
@@ -172075,6 +172076,7 @@
   "vegana 3",
   "vegana de frutilla y arandanos",
   "vegana proteica",
+  "veganillas",
   "vegano",
   "vegano frutilla y arandanos",
   "vegano roll",

@@ -8,6 +8,8 @@ import { productKey } from '../../lib/text';
 export const ROOT = process.cwd();
 export const CACHE_DIR = join(ROOT, '.cache', 'taxonomy');
 export const PRODUCTS_FILE = join(CACHE_DIR, 'products.json');
+/** Lines of own menus that the app menu of the same place lists too (repeatedProducts in own-menus.ts). */
+export const REPEATED_FILE = join(CACHE_DIR, 'repeated.json');
 /** Committed: product key → classification. Grows; only new names are sent to the model. */
 export const NAMES_FILE = join(ROOT, 'data', 'taxonomy', 'names.json');
 /** Committed, read by the site: what a line is where its name alone does not say it (contexts.ts and scripts/reports/review.ts). */
@@ -46,6 +48,8 @@ export interface DumpedProduct {
   image: string | null;
   /** Read from the restaurant's own menu, not from the delivery app (own-menus.ts). */
   ownMenu?: true;
+  /** `carta:<Google id>` of the place whose own menu it is, which the site gives as its seller also when `vendorId` is its app branch. */
+  place?: string;
   /** The place names it and nobody publishes its price: it never counts among the places that sell the dish. */
   unpriced?: true;
   /** A liquor store's: it counts only for what nobody else sells, like the rows of a dish's page (linesOffApp in lib/dish-places.ts). */

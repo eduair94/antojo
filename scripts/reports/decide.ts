@@ -50,9 +50,12 @@ export interface Evidence {
   lines: EvidenceLine[];
   /** The dish whose page it came from, or the one its line is under. */
   dish: DishEntry | undefined;
+  /** Lines of that dish everywhere: one line alone does not say what the whole dish is. */
+  dishLines: EvidenceLine[];
 }
 
 export interface Catalog {
+  /** Every line the site may show: the dump and the repeated lines of own menus (common.ts). */
   products: readonly DumpedProduct[];
   names: Record<string, Classification>;
   lines: Lines;
@@ -68,18 +71,26 @@ export const labelFor = ({ names, lines }: Catalog, product: DumpedProduct) => l
 /** The catalog by seller and by dish, made once: reading its 210,000 lines takes seconds, and a run has up to 60 reports. */
 export interface Shelves {
   bySeller: ReadonlyMap<string, readonly DumpedProduct[]>;
+  /** `carta:<Google id>` → the lines of that place's own menu, also those the dump files under its app branch. */
+  byPlace: ReadonlyMap<string, readonly DumpedProduct[]>;
   /** Slug of a dish, or of the base dish it is a variant of → one line for each name and section. */
   byDish: ReadonlyMap<string, readonly DumpedProduct[]>;
 }
 
+function add(shelf: Map<string, DumpedProduct[]>, key: string, product: DumpedProduct): void {
+  const known = shelf.get(key);
+  if (known) known.push(product);
+  else shelf.set(key, [product]);
+}
+
 export function shelvesOf(catalog: Catalog): Shelves {
   const bySeller = new Map<string, DumpedProduct[]>();
+  const byPlace = new Map<string, DumpedProduct[]>();
   const byDish = new Map<string, Map<string, DumpedProduct>>();
   const slugs = new Map<string, string>();
   for (const product of catalog.products) {
-    const sold = bySeller.get(product.vendorId);
-    if (sold) sold.push(product);
-    else bySeller.set(product.vendorId, [product]);
+    add(bySeller, product.vendorId, product);
+    if (product.place) add(byPlace, product.place, product);
     const dish = labelFor(catalog, product)?.dish;
     if (!dish) continue;
     const slug = slugs.get(dish) ?? slugify(dish);
@@ -91,17 +102,20 @@ export function shelvesOf(catalog: Catalog): Shelves {
       byDish.set(page, contexts);
     }
   }
-  return { bySeller, byDish: new Map([...byDish].map(([slug, contexts]) => [slug, [...contexts.values()]])) };
+  return { bySeller, byPlace, byDish: new Map([...byDish].map(([slug, contexts]) => [slug, [...contexts.values()]])) };
+}
+
+/** The line of a report in the menus of today. */
+function lineOf({ line }: ReportRecord, { bySeller, byPlace }: Shelves): DumpedProduct | undefined {
+  if (!line) return undefined;
+  const sold = byPlace.get(line.seller) ?? bySeller.get(line.seller) ?? [];
+  // The catalog may give a line another id when it reads the menu again.
+  return sold.find(({ id }) => id === line.id) ?? sold.find(({ name }) => productKey(name) === productKey(line.name));
 }
 
 /** The lines a report is about, as the menus say them today. A dish's page: one for each way it is named, with its section. */
 export function gather(report: ReportRecord, catalog: Catalog, shelves: Shelves): Evidence {
-  const { line } = report;
-  const sold = line ? (shelves.bySeller.get(line.seller) ?? []) : [];
-  // The catalog may give a line another id when it reads the menu again.
-  const own = line && (sold.find(({ id }) => id === line.id) ?? sold.find(({ name }) => productKey(name) === productKey(line.name)));
-  const found = line ? (own ? [own] : []) : (shelves.byDish.get(report.dish ?? '') ?? []);
-  const lines = found.map((product): EvidenceLine => {
+  const read = (product: DumpedProduct): EvidenceLine => {
     const id = product.image ? photoId(product.image) : null;
     return {
       product,
@@ -111,11 +125,14 @@ export function gather(report: ReportRecord, catalog: Catalog, shelves: Shelves)
         : [],
       photo: id ? catalog.photos[id] : undefined,
     };
-  });
+  };
+  const own = lineOf(report, shelves);
+  const dishLines = (slug: string | undefined) => (shelves.byDish.get(slug ?? '') ?? []).map(read);
+  const lines = report.line ? (own ? [read(own)] : []) : dishLines(report.dish);
   // The dish a line is under is the one the site gives it: the one the report names may be any other.
   const label = lines[0]?.label?.dish;
-  const slug = line ? label && slugify(label) : report.dish;
-  return { report, lines, dish: slug ? catalog.dishes.get(slug) : undefined };
+  const slug = report.line ? label && slugify(label) : report.dish;
+  return { report, lines, dish: slug ? catalog.dishes.get(slug) : undefined, dishLines: report.line ? dishLines(slug || undefined) : lines };
 }
 
 /** What Claude proposes for one report. */
@@ -238,7 +255,10 @@ export function decide({ report, lines, dish }: Evidence, proposal: Proposal, ca
     }
   }
   if (proposal.categoria && dish && proposal.categoria !== dish.category && changes.length === 0) {
-    if (CURATED_SLUGS.has(dish.slug) || catalog.overrides[dish.slug]?.category) doubts.push('La categoría de este plato ya se corrigió una vez.');
+    const fixed = catalog.overrides[dish.slug]?.category;
+    // Another report of this run asked the same: the index is built again after the last one.
+    if (fixed === proposal.categoria) done = true;
+    else if (CURATED_SLUGS.has(dish.slug) || fixed) doubts.push('La categoría de este plato ya se corrigió una vez.');
     else if (second.category !== proposal.categoria) doubts.push(`Una segunda lectura no confirma la categoría ${proposal.categoria}.`);
     else changes.push({ kind: 'category', slug: dish.slug, category: proposal.categoria });
   }

@@ -21078,9 +21078,9 @@
   "rarity": 1
  },
  "bacon": {
-  "dish": "Hamburguesa con bacon",
-  "category": "hamburguesas",
-  "cuisine": "estadounidense",
+  "dish": "Pizza de panceta",
+  "category": "pizzas",
+  "cuisine": "uruguaya",
   "rarity": 0
  },
  "bacon ahumada": {
@@ -84702,10 +84702,10 @@
   "rarity": 2
  },
  "cochinita": {
-  "dish": "Cochinita pibil",
-  "category": "tacos-y-mexicana",
-  "cuisine": "mexicana",
-  "rarity": 2
+  "dish": "Cerdo braseado",
+  "category": "carnes-y-parrilla",
+  "cuisine": "internacional",
+  "rarity": 1
  },
  "cochinita pibil de mexico df": {
   "dish": "Sándwich de cochinita pibil",
@@ -92064,10 +92064,10 @@
   "rarity": 0
  },
  "combo pecado 1 0 guarnicion": {
-  "dish": "Combo hamburguesa + papas",
-  "category": "combos",
+  "dish": "Hamburguesa vegetariana",
+  "category": "hamburguesas",
   "cuisine": "estadounidense",
-  "rarity": 0
+  "rarity": 1
  },
  "combo pechuga de pollo": {
   "dish": "Sub de pechuga de pollo",
@@ -92748,7 +92748,7 @@
   "rarity": 2
  },
  "combo simbiosis": {
-  "dish": "Milanesa con papas",
+  "dish": "Sándwich de milanesa",
   "category": "combos",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -136782,8 +136782,8 @@
   "rarity": 0
  },
  "fiambre": {
-  "dish": "Fiambre",
-  "category": "almacen",
+  "dish": "Tarta de fiambre",
+  "category": "tartas-y-tortillas",
   "cuisine": "uruguaya",
   "rarity": 0
  },
@@ -199440,10 +199440,10 @@
   "rarity": 0
  },
  "mega asesina": {
-  "dish": "Milanesa napolitana",
+  "dish": "Milanesa entre pizzetas",
   "category": "milanesas",
   "cuisine": "uruguaya",
-  "rarity": 0
+  "rarity": 1
  },
  "mega bacon doble": {
   "dish": "Hamburguesa con bacon",
@@ -245142,7 +245142,7 @@
   "rarity": 1
  },
  "only cheddar 1 0": {
-  "dish": "Hamburguesa",
+  "dish": "Hamburguesa de pollo crispy",
   "category": "hamburguesas",
   "cuisine": "estadounidense",
   "rarity": 0
@@ -266682,7 +266682,7 @@
   "rarity": 2
  },
  "perro caliente normal chico": {
-  "dish": "Pancho",
+  "dish": "Pancho venezolano",
   "category": "sandwiches",
   "cuisine": "venezolana",
   "rarity": 2
@@ -361224,7 +361224,7 @@
   "rarity": 2
  },
  "suspiro de merengue": {
-  "dish": "Suspiro de merengue",
+  "dish": "Alfajor de merengue",
   "category": "postres",
   "cuisine": "uruguaya",
   "rarity": 0
@@ -390390,10 +390390,10 @@
   "rarity": 1
  },
  "veganillas": {
-  "dish": "Tortilla de trigo",
-  "category": "salsas-y-extras",
+  "dish": "Quesadilla vegana",
+  "category": "tacos-y-mexicana",
   "cuisine": "mexicana",
-  "rarity": 1
+  "rarity": 2
  },
  "vegano": {
   "dish": "Roll vegano",

@@ -114,6 +114,12 @@
    "cuisine": "japonesa",
    "rarity": 1
   },
+  "acevichado|nigiris premium": {
+   "dish": "Nigiri acevichado",
+   "category": "sushi",
+   "cuisine": "fusion",
+   "rarity": 1
+  },
   "acevichado||52130": {
    "dish": "Ceviche",
    "category": "pescados-y-mariscos",
@@ -840,6 +846,12 @@
    "cuisine": "internacional",
    "rarity": 0
   },
+  "bacon|burgers": {
+   "dish": "Hamburguesa con bacon",
+   "category": "hamburguesas",
+   "cuisine": "estadounidense",
+   "rarity": 0
+  },
   "bacon|empanadas saladas": {
    "dish": "Empanada de queso y panceta",
    "category": "empanadas",
@@ -850,6 +862,30 @@
    "dish": null,
    "category": "salsas-y-extras",
    "cuisine": "internacional",
+   "rarity": 0
+  },
+  "bacon|hamburguesas": {
+   "dish": "Hamburguesa con bacon",
+   "category": "hamburguesas",
+   "cuisine": "estadounidense",
+   "rarity": 0
+  },
+  "bacon|hamburguesas clasicas con fritas": {
+   "dish": "Hamburguesa con bacon",
+   "category": "hamburguesas",
+   "cuisine": "estadounidense",
+   "rarity": 0
+  },
+  "bacon|hamburguesas linea clasica": {
+   "dish": "Hamburguesa con bacon",
+   "category": "hamburguesas",
+   "cuisine": "estadounidense",
+   "rarity": 0
+  },
+  "bacon|hamburguesas smash burgers": {
+   "dish": "Hamburguesa con bacon",
+   "category": "hamburguesas",
+   "cuisine": "estadounidense",
    "rarity": 0
   },
   "bacon|milanesas": {
@@ -864,52 +900,28 @@
    "cuisine": "uruguaya",
    "rarity": 0
   },
+  "bacon|nuestras burguers": {
+   "dish": "Hamburguesa con bacon",
+   "category": "hamburguesas",
+   "cuisine": "estadounidense",
+   "rarity": 0
+  },
+  "bacon|nuestro menu": {
+   "dish": "Hamburguesa con bacon",
+   "category": "hamburguesas",
+   "cuisine": "estadounidense",
+   "rarity": 0
+  },
   "bacon|panchos": {
    "dish": "Pancho con panceta",
    "category": "sandwiches",
    "cuisine": "uruguaya",
    "rarity": 0
   },
-  "bacon|pizetas grandes 33 aprox masa madre": {
-   "dish": "Pizza de panceta",
-   "category": "pizzas",
-   "cuisine": "uruguaya",
-   "rarity": 0
-  },
-  "bacon|pizzas": {
-   "dish": "Pizza de panceta",
-   "category": "pizzas",
-   "cuisine": "uruguaya",
-   "rarity": 0
-  },
-  "bacon|pizzas especiales|carta:17259202699858335551": {
-   "dish": "Pizza de panceta",
-   "category": "pizzas",
-   "cuisine": "uruguaya",
-   "rarity": 0
-  },
-  "bacon|pizzetas": {
-   "dish": "Pizza de panceta",
-   "category": "pizzas",
-   "cuisine": "uruguaya",
-   "rarity": 0
-  },
-  "bacon|pizzetas a la piedra": {
-   "dish": "Pizza de panceta",
-   "category": "pizzas",
-   "cuisine": "uruguaya",
-   "rarity": 0
-  },
-  "bacon|pizzetas abc": {
-   "dish": "Pizza de panceta",
-   "category": "pizzas",
-   "cuisine": "uruguaya",
-   "rarity": 0
-  },
-  "bacon|pizzetas con bordes rellenos": {
-   "dish": "Pizza de panceta",
-   "category": "pizzas",
-   "cuisine": "uruguaya",
+  "bacon|panchos y hamburguesas smash": {
+   "dish": "Hamburguesa con bacon",
+   "category": "hamburguesas",
+   "cuisine": "estadounidense",
    "rarity": 0
   },
   "balde supremo||128881": {
@@ -1107,6 +1119,12 @@
   "bbq|extras dip de salsa": {
    "dish": null,
    "category": "salsas-y-extras",
+   "cuisine": "estadounidense",
+   "rarity": 0
+  },
+  "bbq|pollos crispy": {
+   "dish": "Hamburguesa de pollo crispy",
+   "category": "hamburguesas",
    "cuisine": "estadounidense",
    "rarity": 0
   },
@@ -2370,6 +2388,12 @@
    "cuisine": "uruguaya",
    "rarity": 0
   },
+  "capresse|pizzas porcion": {
+   "dish": "Pizza caprese",
+   "category": "pizzas",
+   "cuisine": "uruguaya",
+   "rarity": 0
+  },
   "capresse|pizzas tradicionales": {
    "dish": "Pizza caprese",
    "category": "pizzas",
@@ -2502,6 +2526,12 @@
    "cuisine": "uruguaya",
    "rarity": 1
   },
+  "capresse||344878": {
+   "dish": "Pizza caprese",
+   "category": "pizzas",
+   "cuisine": "uruguaya",
+   "rarity": 0
+  },
   "capresse||605831": {
    "dish": "Milanesa caprese",
    "category": "milanesas",
@@ -2585,18 +2615,6 @@
    "category": "bebidas",
    "cuisine": "internacional",
    "rarity": 1
-  },
-  "caramel|bebidas": {
-   "dish": "Roll de caramelo",
-   "category": "panaderia",
-   "cuisine": "internacional",
-   "rarity": 0
-  },
-  "caramel|bebidas frias": {
-   "dish": "Roll de caramelo",
-   "category": "panaderia",
-   "cuisine": "internacional",
-   "rarity": 0
   },
   "caramel|cafe caliente": {
    "dish": "Café latte con caramelo",
@@ -2994,6 +3012,12 @@
    "cuisine": "uruguaya",
    "rarity": 0
   },
+  "cebolla y queso|tartas": {
+   "dish": "Tarta de queso y cebolla",
+   "category": "tartas-y-tortillas",
+   "cuisine": "uruguaya",
+   "rarity": 0
+  },
   "cebolla y queso|tartas artesanales": {
    "dish": "Tarta de queso y cebolla",
    "category": "tartas-y-tortillas",
@@ -3384,6 +3408,12 @@
    "cuisine": "brasilera",
    "rarity": 2
   },
+  "cheese bacon|pollos crispy": {
+   "dish": "Hamburguesa de pollo",
+   "category": "hamburguesas",
+   "cuisine": "estadounidense",
+   "rarity": 0
+  },
   "cheese burger simple|bocatas": {
    "dish": "Hamburguesa con panceta y queso",
    "category": "hamburguesas",
@@ -3538,6 +3568,12 @@
    "dish": "Chivito",
    "category": "chivitos",
    "cuisine": "uruguaya",
+   "rarity": 0
+  },
+  "chimi|pollos crispy": {
+   "dish": "Hamburguesa de pollo crispy",
+   "category": "hamburguesas",
+   "cuisine": "estadounidense",
    "rarity": 0
   },
   "chips de chocolate|toppings": {
@@ -4159,9 +4195,9 @@
    "rarity": 1
   },
   "clasico|calientes": {
-   "dish": "Jugo de naranja",
-   "category": "bebidas",
-   "cuisine": "internacional",
+   "dish": "Sándwich caliente",
+   "category": "sandwiches",
+   "cuisine": "uruguaya",
    "rarity": 0
   },
   "clasico|calzones": {
@@ -4414,6 +4450,12 @@
    "dish": "Pizzeta",
    "category": "pizzas",
    "cuisine": "uruguaya",
+   "rarity": 0
+  },
+  "classic|pollos crispy": {
+   "dish": "Hamburguesa de pollo",
+   "category": "hamburguesas",
+   "cuisine": "estadounidense",
    "rarity": 0
   },
   "classic|rosquillas": {
@@ -5934,6 +5976,12 @@
    "cuisine": "italiana",
    "rarity": 0
   },
+  "cuatro quesos|pizzas porcion": {
+   "dish": "Pizza cuatro quesos",
+   "category": "pizzas",
+   "cuisine": "uruguaya",
+   "rarity": 0
+  },
   "cuatro quesos|pizzeria": {
    "dish": "Pizza cuatro quesos",
    "category": "pizzas",
@@ -6011,6 +6059,12 @@
    "category": "tartas-y-tortillas",
    "cuisine": "uruguaya",
    "rarity": 1
+  },
+  "cuatro quesos||344878": {
+   "dish": "Pizza cuatro quesos",
+   "category": "pizzas",
+   "cuisine": "uruguaya",
+   "rarity": 0
   },
   "cuatro quesos||621176": {
    "dish": "Pizza cuatro quesos",
@@ -6365,6 +6419,12 @@
    "category": "salsas-y-extras",
    "cuisine": "internacional",
    "rarity": 0
+  },
+  "doble dixs|dicks papa": {
+   "dish": "Pollo crispy con papas fritas",
+   "category": "minutas",
+   "cuisine": "internacional",
+   "rarity": 1
   },
   "doble queso|extras": {
    "dish": null,
@@ -7554,6 +7614,12 @@
    "cuisine": "griega",
    "rarity": 1
   },
+  "griega||344878": {
+   "dish": "Pizza griega",
+   "category": "pizzas",
+   "cuisine": "uruguaya",
+   "rarity": 1
+  },
   "griega||51605": {
    "dish": "Ensalada griega",
    "category": "ensaladas-y-bowls",
@@ -7800,6 +7866,12 @@
    "cuisine": "internacional",
    "rarity": 0
   },
+  "infiel premium|para compartir": {
+   "dish": "Combo de hamburguesas",
+   "category": "combos",
+   "cuisine": "estadounidense",
+   "rarity": 0
+  },
   "involtinis|comidas prontas": {
    "dish": "Canelones de jamón y muzzarella",
    "category": "pastas",
@@ -7907,6 +7979,12 @@
    "category": "empanadas",
    "cuisine": "uruguaya",
    "rarity": 0
+  },
+  "jamon y anana|tartas": {
+   "dish": "Tarta de jamón y ananá",
+   "category": "tartas-y-tortillas",
+   "cuisine": "uruguaya",
+   "rarity": 1
   },
   "jamon y cheddar|pizzetas": {
    "dish": "Pizza de jamón y cheddar",
@@ -8382,6 +8460,12 @@
    "cuisine": "uruguaya",
    "rarity": 1
   },
+  "la pecadora|especiales infiel|581012": {
+   "dish": "Hamburguesa",
+   "category": "hamburguesas",
+   "cuisine": "estadounidense",
+   "rarity": 0
+  },
   "la santa|burgers": {
    "dish": "Hamburguesa",
    "category": "hamburguesas",
@@ -8770,6 +8854,12 @@
    "dish": "Cheesecake de maracuyá",
    "category": "postres",
    "cuisine": "estadounidense",
+   "rarity": 1
+  },
+  "maracuya||carta:8885993113361621360": {
+   "dish": "Torta de maracuyá",
+   "category": "postres",
+   "cuisine": "internacional",
    "rarity": 1
   },
   "maracuya||carta:9705137623242905823": {
@@ -9191,6 +9281,18 @@
    "category": "milanesas",
    "cuisine": "uruguaya",
    "rarity": 0
+  },
+  "milan|ciabatta": {
+   "dish": "Sándwich de mortadela",
+   "category": "sandwiches",
+   "cuisine": "italiana",
+   "rarity": 1
+  },
+  "milan|croissant": {
+   "dish": "Croissant de mortadela",
+   "category": "sandwiches",
+   "cuisine": "internacional",
+   "rarity": 1
   },
   "milan|panciabattas": {
    "dish": "Sándwich de mortadela y salame",
@@ -10044,6 +10146,12 @@
    "cuisine": "estadounidense",
    "rarity": 0
   },
+  "new york|pizzas porcion": {
+   "dish": "Pizza pepperoni",
+   "category": "pizzas",
+   "cuisine": "uruguaya",
+   "rarity": 0
+  },
   "new york|pizzetas": {
    "dish": "Pizzeta de pollo y brócoli",
    "category": "pizzas",
@@ -10494,6 +10602,12 @@
    "category": "sandwiches",
    "cuisine": "uruguaya",
    "rarity": 0
+  },
+  "panceta y queso|tartas": {
+   "dish": "Tarta de panceta y queso",
+   "category": "tartas-y-tortillas",
+   "cuisine": "uruguaya",
+   "rarity": 1
   },
   "panceta y queso|tequenos": {
    "dish": "Tequeños de queso y panceta",
@@ -11151,6 +11265,12 @@
   },
   "pituca|pizzas enteras": {
    "dish": "Pizza pituca",
+   "category": "pizzas",
+   "cuisine": "uruguaya",
+   "rarity": 0
+  },
+  "pituca|pizzas porcion": {
+   "dish": "Pizza de bondiola",
    "category": "pizzas",
    "cuisine": "uruguaya",
    "rarity": 0
@@ -11937,6 +12057,12 @@
   },
   "primavera|rolls": {
    "dish": "Roll vegetariano",
+   "category": "sushi",
+   "cuisine": "japonesa",
+   "rarity": 1
+  },
+  "primavera|temakis": {
+   "dish": "Temaki vegetariano",
    "category": "sushi",
    "cuisine": "japonesa",
    "rarity": 1
@@ -13093,6 +13219,12 @@
    "cuisine": "internacional",
    "rarity": 1
   },
+  "quarter|pollos crispy": {
+   "dish": "Hamburguesa de pollo",
+   "category": "hamburguesas",
+   "cuisine": "estadounidense",
+   "rarity": 0
+  },
   "queso azul|croquetas": {
    "dish": "Croquetas de queso azul",
    "category": "guarniciones",
@@ -13783,6 +13915,12 @@
    "cuisine": "internacional",
    "rarity": 1
   },
+  "roquefort|destacados|561165": {
+   "dish": "Pizza de roquefort",
+   "category": "pizzas",
+   "cuisine": "uruguaya",
+   "rarity": 0
+  },
   "roquefort|especiales|carta:9166445681409969412": {
    "dish": "Pizza de roquefort",
    "category": "pizzas",
@@ -13957,10 +14095,22 @@
    "cuisine": "italiana",
    "rarity": 1
   },
+  "salame|pebetes": {
+   "dish": "Pebete de salame",
+   "category": "sandwiches",
+   "cuisine": "uruguaya",
+   "rarity": 0
+  },
   "salame|pizzas": {
    "dish": "Pizza de salame",
    "category": "pizzas",
    "cuisine": "italiana",
+   "rarity": 0
+  },
+  "salame|sandwiches comunes": {
+   "dish": "Sándwich de salame",
+   "category": "sandwiches",
+   "cuisine": "uruguaya",
    "rarity": 0
   },
   "salchi hambur|panchos": {
@@ -14028,6 +14178,12 @@
    "category": "combos",
    "cuisine": "japonesa",
    "rarity": 1
+  },
+  "salmon huancayo|platos|18165": {
+   "dish": "Salmón a la huancaína",
+   "category": "pescados-y-mariscos",
+   "cuisine": "peruana",
+   "rarity": 2
   },
   "salmon skin|nigiris": {
    "dish": "Nigiri de piel de salmón",

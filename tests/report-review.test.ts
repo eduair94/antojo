@@ -55,6 +55,25 @@ describe('what a report is about', () => {
     expect(run(report('plato', line('9', 'a', 'Ramen'))).outcome).toBe('ya-no-esta');
   });
 
+  it("a line of a place's own menu, filed under its app branch and with its own price", () => {
+    const own = (vendorId: string, place: string) => product('x.uy#1', vendorId, 'New York', 'Porciones', 295, { ownMenu: true, place });
+    const from = catalog({ products: [product('app-1', '77', 'New York', 'Pizzas', 560), own('77', 'carta:123'), own('88', 'carta:456')] });
+    // A chain's menu has one id in every branch.
+    for (const [seller, vendorId] of [
+      ['carta:123', '77'],
+      ['carta:456', '88'],
+    ]) {
+      const [found] = see(report('precio', line('x.uy#1', seller)), from).lines;
+      expect([found.product.vendorId, found.product.price]).toEqual([vendorId, 295]);
+    }
+    expect(see(report('precio', line('app-1', '77')), from).lines[0].product.price).toBe(560);
+  });
+
+  it('a category, by every line of the dish and not only the one reported', () => {
+    const { lines, dishLines } = see(report('categoria', line('1', 'a')));
+    expect([lines.length, dishLines.length]).toEqual([1, 2]);
+  });
+
   it('a dish, by one line for each section that names it', () => {
     expect(see(report('categoria', { dish: 'new-york' })).lines.map(({ product: { id } }) => id)).toEqual(['1', '4']);
   });
@@ -145,6 +164,8 @@ describe('the rest of a dish', () => {
 
   it('never turns round a category that somebody fixed', () => {
     const fixed = catalog({ overrides: { 'new-york': { category: 'postres' } } });
+    const same = catalog({ overrides: { 'new-york': { category: 'sushi' } } });
+    expect(run(report('categoria', { dish: 'new-york' }), { categoria: 'sushi' }, look({ category: 'sushi' }), same)).toMatchObject({ outcome: 'corregido', changes: [] });
     expect(run(report('categoria', { dish: 'new-york' }), { categoria: 'sushi' }, look({ category: 'sushi' }), fixed)).toMatchObject({ outcome: 'persona', changes: [] });
   });
 

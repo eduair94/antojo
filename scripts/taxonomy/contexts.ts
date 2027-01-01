@@ -28,6 +28,7 @@ import {
   LINES_FILE,
   NAMES_FILE,
   PRODUCTS_FILE,
+  REPEATED_FILE,
   REVIEWS_FILE,
   linesJson,
   readJson,
@@ -128,8 +129,9 @@ async function main() {
   const flag = (name: string) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined);
   const dry = process.argv.includes('--dry');
   const only = flag('--only')?.split(',').map(productKey);
-  const products = readJson<DumpedProduct[]>(PRODUCTS_FILE, []);
-  if (products.length === 0) throw new Error(`No products in ${PRODUCTS_FILE}: run catalog-dump first`);
+  const dumped = readJson<DumpedProduct[]>(PRODUCTS_FILE, []);
+  if (dumped.length === 0) throw new Error(`No products in ${PRODUCTS_FILE}: run catalog-dump first`);
+  const products = dumped.concat(readJson<DumpedProduct[]>(REPEATED_FILE, []));
   const stored = readJson<Record<string, Classification>>(NAMES_FILE, {});
   const reviews = readJson<Reviews>(REVIEWS_FILE, emptyReviews());
   const names = refineNames(stored, readJson<Aliases>(ALIASES_FILE, {}), reviews);

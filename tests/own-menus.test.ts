@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildIndex } from '../scripts/taxonomy/build-index';
 import type { DumpedProduct } from '../scripts/taxonomy/common';
-import { ownMenuProducts, unpricedProducts, type OwnMenuItem } from '../scripts/taxonomy/own-menus';
+import { ownMenuProducts, repeatedProducts, unpricedProducts, type OwnMenuItem } from '../scripts/taxonomy/own-menus';
 import { hasPage } from '@/lib/taxonomy/schema';
 
 const item = (name: string, places: Partial<OwnMenuItem['places'][number]>[], product: Partial<OwnMenuItem['product']> = {}): OwnMenuItem => ({
@@ -22,6 +22,14 @@ describe('own menus in the taxonomy', () => {
   it('adds to a place on the app only what its app menu does not list', () => {
     const rows = ownMenuProducts([item('Bibimbap', [{ vendorIds: ['v1', 'v2'] }]), item('Ramén', [{ vendorIds: ['v1', 'v2'] }])], [app('v2', 'Ramen')]);
     expect(rows.map((row) => [row.name, row.vendorId])).toEqual([['Bibimbap', 'v1']]);
+  });
+
+  it('keeps apart what the app menu lists too, under the place whose menu it is', () => {
+    const items = [
+      item('Bibimbap', [{ vendorIds: ['v1'] }]),
+      item('Ramén', [{ id: '9', vendorIds: ['v1', 'v2'] }, { id: '10' }, { id: '11', vendorIds: ['v2'], closed: 'permanent' }]),
+    ];
+    expect(repeatedProducts(items, [app('v2', 'Ramen')]).map((row) => [row.name, row.vendorId, row.place])).toEqual([['Ramén', 'v1', 'carta:9']]);
   });
 
   it('keeps a dollar price out of the peso numbers', () => {

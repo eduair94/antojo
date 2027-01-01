@@ -27,6 +27,7 @@ import {
   OVERRIDES_FILE,
   PHOTOS_FILE,
   PRODUCTS_FILE,
+  REPEATED_FILE,
   SUMMARIES_FILE,
   linesJson,
   readJson,
@@ -123,7 +124,7 @@ const ask = async <T>(system: string, content: string, schema: z.ZodType<T>): Pr
 };
 
 /** The same lines read again, without a word of the report: what it said cannot move this answer. */
-async function lookAgain({ lines, dish, report }: Evidence, proposal: Proposal, { dishes }: Catalog): Promise<SecondLook> {
+async function lookAgain({ lines, dish, dishLines, report }: Evidence, proposal: Proposal, { dishes }: Catalog): Promise<SecondLook> {
   const choices = proposal.lineas.flatMap(({ n, plato }) => {
     const target = dishNamed(plato, dishes);
     return lines[n] && target
@@ -145,7 +146,7 @@ async function lookAgain({ lines, dish, report }: Evidence, proposal: Proposal, 
       ? (
           await ask(
             `Decís en qué categoría de un directorio de comida de Uruguay va un plato, por cómo lo escriben las cartas. Categorías: ${CATEGORY_SLUGS.map((slug) => `${slug} (${CATEGORIES[slug]})`).join(', ')}.\n\n${GLOSSARY}`,
-            [`Plato: ${dish.name}`, ...lines.map((line) => `- ${menuWords(line)}`)].join('\n'),
+            [`Plato: ${dish.name}`, ...dishLines.map((line) => `- ${menuWords(line)}`)].join('\n'),
             z.object({ categoria: categorySlug }),
           )
         ).categoria
@@ -177,8 +178,9 @@ const WITHOUT_CLAUDE: ReadonlySet<string> = new Set(['precio', 'no-esta', 'foto'
 async function main() {
   const dry = process.argv.includes('--dry');
   const reports = await openReports();
-  const products = readJson<DumpedProduct[]>(PRODUCTS_FILE, []);
-  if (products.length === 0) throw new Error(`No products in ${PRODUCTS_FILE}: run catalog-dump first`);
+  const dumped = readJson<DumpedProduct[]>(PRODUCTS_FILE, []);
+  if (dumped.length === 0) throw new Error(`No products in ${PRODUCTS_FILE}: run catalog-dump first`);
+  const products = dumped.concat(readJson<DumpedProduct[]>(REPEATED_FILE, []));
   const lines = readLines();
   const photos = readJson<Record<string, PhotoInsight>>(PHOTOS_FILE, {});
   const overrides = readJson<Overrides>(OVERRIDES_FILE, {});
