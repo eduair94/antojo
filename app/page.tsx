@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { DietIcon } from '@/components/dish/diet-tags';
 import { DishRail } from '@/components/dish/dish-rail';
+import { RareRail } from '@/components/dish/rare-rail';
 import { OfferList } from '@/components/dish/offer-list';
 import { ChipList } from '@/components/layout/chip-list';
 import { JsonLd } from '@/components/layout/json-ld';
@@ -14,9 +15,10 @@ import { Button } from '@/components/ui/button';
 import { overview } from '@/lib/catalog';
 import { attempt, dishOffers } from '@/lib/data';
 import { DIET_PAGE_SLUGS, dietPath } from '@/lib/diet-pages';
-import { countPagesBy, curatedDishes, getDish, showcaseRare } from '@/lib/dish';
+import { countPagesBy, curatedDishes, getDish, rareDishes } from '@/lib/dish';
 import { count } from '@/lib/format';
 import { keepLastGood } from '@/lib/keep-last-good';
+import { rareBatch, seedAt } from '@/lib/rare-rail';
 import { pageMetadata } from '@/lib/seo';
 import { SITE, absolute } from '@/lib/site';
 import { CATEGORIES, CUISINES, DIETS, NON_DISH_CATEGORIES } from '@/lib/taxonomy/schema';
@@ -58,7 +60,8 @@ export default async function Home() {
   const featured = getDish(FEATURED)!;
   const curated = curatedDishes();
   const classics = CLASSICS.map((slug) => curated.find((dish) => dish.slug === slug)).filter((dish) => dish !== undefined);
-  const exotic = showcaseRare(8);
+  const seed = seedAt(Date.now());
+  const exotic = rareBatch(rareDishes(), seed);
   const categories = countPagesBy('category').filter(([slug]) => !NON_DISH_CATEGORIES.has(slug));
   const cuisines = countPagesBy('cuisine').filter(([slug]) => slug !== 'internacional');
 
@@ -135,7 +138,7 @@ export default async function Home() {
         </div>
       </section>
 
-      {exotic.length > 0 ? (
+      {exotic.dishes.length > 0 ? (
         <section aria-labelledby="exoticos" className="mb-12">
           <SectionHeading
             id="exoticos"
@@ -154,7 +157,7 @@ export default async function Home() {
               </Button>
             }
           />
-          <DishRail dishes={exotic} priorityCount={2} label="Platos exóticos" />
+          <RareRail first={exotic} seed={seed} label="Platos exóticos" />
         </section>
       ) : null}
 

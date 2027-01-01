@@ -22,7 +22,8 @@ import { SearchFilters } from '@/components/search/search-filters';
 import { SearchSort } from '@/components/search/search-sort';
 import { searchProducts, type ProductHit } from '@/lib/catalog';
 import { attempt, coversApp, kindLines, onlyPriced, searchOwnMenus, searchPlaceNames, searchSpellings, searchUnpriced } from '@/lib/data';
-import { hasPage, showcaseRare, toDishes, toExplorer } from '@/lib/dish';
+import { hasPage, rareDishes, toDishes, toExplorer } from '@/lib/dish';
+import { rareBatch, seedAt } from '@/lib/rare-rail';
 import { ownMenus } from '@/lib/own-menus';
 import { NEAR_POINT } from '@/lib/addresses';
 import { ownPriceOf, rankByLowest } from '@/lib/own-price';
@@ -580,7 +581,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         ) : page === 1 ? (
           <section aria-labelledby="ideas" className="mb-10">
             <SectionHeading id="ideas" title="Para descubrir" lede="Platos que casi nadie vende en Uruguay, con dónde los encontrás." />
-            <DishGrid dishes={showcaseRare(8)} />
+            <DishGrid dishes={rareBatch(rareDishes(), seedAt(Date.now())).dishes} />
           </section>
         ) : null}
 

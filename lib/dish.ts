@@ -363,25 +363,21 @@ export function dishesWhere(test: (dish: Dish) => boolean, kind: 'platos' | 'beb
   return pool.filter(test).sort((a, b) => b.vendors - a.vendors || Number(b.curated) - Number(a.curated));
 }
 
-/**
- * Rare dishes for a showcase: rarest first, with photos, at most one per
- * main word, so eight cards are not eight ways of cooking octopus.
- */
-export function showcaseRare(limit = 8): Dish[] {
-  const used = new Set<string>();
-  const picked: Dish[] = [];
-  const pool = allDishPages()
-    .filter((dish) => dish.rarity >= 2)
-    .sort((a, b) => b.rarity - a.rarity || Number(b.photos.length > 0) - Number(a.photos.length > 0) || b.vendors - a.vendors);
-  for (const dish of pool) {
-    // "Sashimi de pulpo" after "Pulpo" repeats the ingredient: one card per main word.
-    const words = dish.slug.split('-').filter((word) => word.length >= 4);
-    if (words.some((word) => used.has(word))) continue;
-    for (const word of words) used.add(word);
-    picked.push(dish);
-    if (picked.length >= limit) break;
-  }
-  return picked;
+/** The photo that sells a dish best: a real one of that dish, sharp and appetizing; undefined when it has none. */
+const goodPhoto = (dish: Dish): string | undefined => {
+  const good = dish.photos.map((url) => ({ url, insight: photoInsight(url) })).filter(({ insight }) => insight?.kind === 'foto' && insight.matches && insight.appeal >= 4);
+  return good.sort((a, b) => b.insight!.appeal - a.insight!.appeal)[0]?.url;
+};
+
+/** Rare dishes worth a showcase: with a price and a photo that makes you want them, which goes first. lib/rare-rail.ts picks among them. */
+let rareCache: ExplorerDish[] | null = null;
+export function rareDishes(): ExplorerDish[] {
+  rareCache ??= allDishPages().flatMap((dish) => {
+    if (dish.rarity < 2 || dish.vendors === 0 || dish.median == null) return [];
+    const photo = goodPhoto(dish);
+    return photo || dish.illustration ? [{ ...toExplorer(dish), photos: photo ? [photo] : [] }] : [];
+  });
+  return rareCache;
 }
 
 /** How many dish pages each category or cuisine has, most first. */

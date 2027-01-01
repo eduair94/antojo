@@ -6,6 +6,8 @@ import { dishPath } from '@/lib/dish-path';
 import { toAsk } from '@/lib/diet-fit';
 import { dietParam } from '@/lib/diet-pages';
 import { CUISINES, DRINK_TYPES, type DietSlug } from '@/lib/taxonomy/schema';
+import { FavoriteButton } from '@/components/favorites/favorite-button';
+import { dishId } from '@/lib/favorites';
 import { RevealItem } from '@/components/motion/reveal';
 import { cn } from '@/lib/utils';
 import { RarityBadge } from './dish-badges';
@@ -43,6 +45,8 @@ export function DishCard({
   priority?: boolean;
 }) {
   const photo = dish.photos[0];
+  const path = dishPath(dish);
+  const image = dish.illustration ?? photo;
   const doubts = toAsk(dish, diets);
   return (
     <article className="group/card relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-[box-shadow,translate] duration-200 hover:-translate-y-0.5 hover:shadow-md focus-within:ring-3 focus-within:ring-ring/50 active:translate-y-0">
@@ -72,10 +76,16 @@ export function DishCard({
         )}
         <RarityBadge rarity={dish.rarity} className="absolute top-2 left-2 shadow-sm" />
       </div>
+      <FavoriteButton
+        variant="photo"
+        // Above the card's stretched link.
+        className="absolute top-1.5 right-1.5 z-10"
+        favorite={{ id: dishId(path), kind: 'plato', name: dish.name, href: path, ...(image ? { image } : {}), order: {} }}
+      />
       <div className="flex flex-1 flex-col gap-1 p-3">
         <Heading className="text-base leading-snug font-bold">
           <Link
-            href={href ?? `${dishPath(dish)}${dietParam(diets)}`}
+            href={href ?? `${path}${dietParam(diets)}`}
             className="after:absolute after:inset-0 focus-visible:underline focus-visible:decoration-2 focus-visible:underline-offset-4 focus-visible:outline-none"
           >
             {dish.name}
