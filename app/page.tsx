@@ -106,7 +106,7 @@ export default async function Home() {
 
       <section
         aria-labelledby="pregunta"
-        className="relative -mx-4 -mt-6 mb-10 bg-primary px-4 pb-4 text-primary-foreground max-sm:first-screen max-sm:flex max-sm:flex-col sm:mx-0 sm:mt-0 sm:rounded-3xl sm:px-10 sm:pb-12 md:mb-12 md:py-14"
+        className="relative -mx-4 -mt-6 bg-primary px-4 pb-4 text-primary-foreground max-sm:first-screen max-sm:flex max-sm:flex-col sm:mx-0 sm:mt-0 sm:mb-10 sm:rounded-3xl sm:px-10 sm:pb-12 md:mb-12 md:py-14"
       >
         {/* On phones the picture takes the height the words leave. */}
         <HeroScene className="relative -mx-4 max-sm:min-h-28 max-sm:flex-1 sm:-mx-10 sm:h-72 sm:rounded-t-3xl md:absolute md:inset-y-0 md:right-0 md:left-[40%] md:mx-0 md:h-auto md:rounded-l-none md:rounded-r-3xl" />
@@ -151,14 +151,14 @@ export default async function Home() {
       </section>
 
       {exotic.dishes.length > 0 ? (
-        <section aria-labelledby="exoticos" className="relative -mx-4 mb-12 bg-secondary px-4 py-8 sm:mx-0 sm:rounded-3xl sm:px-8">
-          {/* It stands on the band's top edge, clear of the title and of "Ver todos". */}
+        <section aria-labelledby="exoticos" className="relative -mx-4 mb-8 bg-secondary px-4 py-8 sm:mx-0 sm:mb-12 sm:rounded-3xl sm:px-8">
+          {/* It stands on the band's top edge, clear of the title and of "Ver todos"; on phones the band touches the panel above, and it stays inside. */}
           <Image
             src={illustration('exoticos')}
             alt=""
             width={256}
             height={198}
-            className="pointer-events-none absolute -top-9 right-3 w-24 sm:-top-12 sm:right-8 sm:w-28 lg:-top-14 lg:right-44 lg:w-40"
+            className="pointer-events-none absolute top-1.5 right-3 w-20 sm:-top-12 sm:right-8 sm:w-28 lg:-top-14 lg:right-44 lg:w-40"
           />
           <SectionHeading
             id="exoticos"
@@ -176,7 +176,7 @@ export default async function Home() {
         </section>
       ) : null}
 
-      <section aria-labelledby="tops" className="mb-12">
+      <section aria-labelledby="tops" className="mb-8 sm:mb-12">
         <SectionHeading
           id="tops"
           title="Los mejores, según la gente"
@@ -198,7 +198,7 @@ export default async function Home() {
         </ul>
       </section>
 
-      <section aria-labelledby="destacado" className="mb-12">
+      <section aria-labelledby="destacado" className="mb-8 sm:mb-12">
         <SectionHeading
           id="destacado"
           title={`${featured.name} más barata en Montevideo`}
@@ -226,9 +226,9 @@ export default async function Home() {
         )}
       </section>
 
-      <AdSlot kind="display" className="mt-0 mb-12" />
+      <AdSlot kind="display" className="mt-0 mb-8 sm:mb-12" />
 
-      <section aria-labelledby="clasicos" className="mb-12">
+      <section aria-labelledby="clasicos" className="mb-8 sm:mb-12">
         <SectionHeading
           id="clasicos"
           title="Los clásicos"
@@ -244,7 +244,7 @@ export default async function Home() {
       </section>
 
       {categories.length > 0 ? (
-        <section aria-labelledby="categorias" className="mb-12">
+        <section aria-labelledby="categorias" className="mb-8 sm:mb-12">
           <SectionHeading id="categorias" title="Por tipo de comida" />
           <PictureTiles
             label="Tipos de comida"
@@ -255,7 +255,7 @@ export default async function Home() {
       ) : null}
 
       {cuisines.length > 0 ? (
-        <section aria-labelledby="cocinas" className="mb-12">
+        <section aria-labelledby="cocinas" className="mb-8 sm:mb-12">
           <SectionHeading id="cocinas" title="Por cocina del mundo" />
           <PictureTiles
             label="Cocinas"

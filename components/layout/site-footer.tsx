@@ -11,7 +11,7 @@ const FOOTER_CATEGORIES = ['milanesas', 'chivitos', 'pizzas', 'empanadas', 'past
 
 export function SiteFooter() {
   return (
-    <footer className="mt-16 border-t border-border bg-primary text-primary-foreground">
+    <footer className="mt-4 border-t border-border bg-primary text-primary-foreground sm:mt-16">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
         <div className="space-y-3 text-sm text-primary-foreground/85">
           <p className="font-display text-3xl text-primary-foreground">{SITE.name}</p>
