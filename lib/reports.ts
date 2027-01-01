@@ -77,7 +77,8 @@ export type ReportValidation = { ok: true; spam: false; value: ReportInput } | {
 
 const SLUG = /^[a-z0-9ñ]+(-[a-z0-9ñ]+)*$/;
 const SELLER = /^(carta:)?[A-Za-z0-9_-]{1,40}$/;
-const PRODUCT_ID = /^[A-Za-z0-9_:.-]{1,80}$/;
+/** A line of a place's own menu has its address in its id: "hasami.uy#b24468077599017d". The longest of the catalog has 168 characters (2027-01-01). */
+const PRODUCT_ID = /^[\w:.#/%~+=@-]{1,250}$/;
 
 function cleanLine(value: unknown): ReportLine | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
@@ -119,6 +120,7 @@ export function validateReport(body: unknown): ReportValidation {
 /** "REP-7K2QD" from five random bytes. */
 export const reportId = (random: Uint8Array): string => `REP-${ticketCode(random)}`;
 const REPORT_ID = new RegExp(`^REP-${TICKET_CODE}$`);
+export const isReportId = (id: unknown): id is string => typeof id === 'string' && REPORT_ID.test(id);
 
 export const isTestReport = ({ detail }: ReportInput): boolean => isTestMessage(detail ?? '');
 
@@ -128,7 +130,7 @@ export function validateResults(body: unknown): ReportResult[] {
   if (!Array.isArray(results)) return [];
   return results.slice(0, 500).flatMap((value: unknown) => {
     const { id, outcome, note } = (value ?? {}) as Record<string, unknown>;
-    if (typeof id !== 'string' || !REPORT_ID.test(id) || typeof outcome !== 'string' || !Object.hasOwn(REPORT_OUTCOMES, outcome)) return [];
+    if (!isReportId(id) || typeof outcome !== 'string' || !Object.hasOwn(REPORT_OUTCOMES, outcome)) return [];
     return [{ id, outcome: outcome as ReportOutcome, note: typeof note === 'string' ? cleanText(note).slice(0, 500) : '' }];
   });
 }

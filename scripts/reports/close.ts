@@ -12,7 +12,7 @@ async function main() {
   const results = readJson<ReportResult[]>(RESULTS_FILE, []);
   if (results.length === 0) return console.log('nothing to close');
   const { closed, waiting, mailed } = await sendResults(results);
-  console.log(`${closed} reports closed, ${waiting} wait for a person`);
+  console.log(`${Number(closed)} reports closed, ${Number(waiting)} wait for a person`);
   if (!mailed) throw new Error('the owner was not told about the reports that need a person: read reports.jsonl');
 }
 

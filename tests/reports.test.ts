@@ -34,6 +34,12 @@ describe('validateReport', () => {
     expect(validateReport({ ...valid, elapsedMs: 300 })).toEqual({ ok: true, spam: true });
   });
 
+  it("takes the ids of places' own menus, which have an address in them", () => {
+    for (const id of ['hasami.uy#b24468077599017d', 'betrue.com.uy#10e0ca7e6705b187', 'x.com/carta/men%C3%BA_1#a-b'])
+      expect(validateReport({ ...valid, line: { ...line, id, seller: 'carta:12206337243860538357' } })).toMatchObject({ ok: true, spam: false, value: { line: { id } } });
+    expect(validateReport({ ...valid, line: { ...line, id: 'a b<c>' } }).ok).toBe(false);
+  });
+
   it('reads the results of a review and drops the rest', () => {
     const good = { id: 'REP-12345', outcome: 'corregido', note: 'Va en sushi.' };
     expect(validateResults({ results: [good, { ...good, id: 'x' }, { ...good, outcome: 'constructor' }, null] })).toEqual([good]);

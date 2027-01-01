@@ -31,7 +31,7 @@ export interface LineRef {
 
 /** Names and sections repeat across the lines of a menu and of a dish, and reading one takes 0.03 ms: kept by their text, emptied when full. */
 const keys = new Map<string, string>();
-const KEYS_KEPT = 100_000;
+const KEYS_KEPT = 200_000;
 function keyOf(text: string): string {
   let key = keys.get(text);
   if (key === undefined) {

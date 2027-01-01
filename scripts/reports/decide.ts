@@ -4,6 +4,7 @@ import type { ReportOutcome, ReportRecord } from '../../lib/reports';
 import { contextKey, labelOfLine, sameDish, sellerKey, type Lines } from '../../lib/taxonomy/line-labels';
 import type { CategorySlug, Classification, DishEntry } from '../../lib/taxonomy/schema';
 import { normalize, productKey, slugify } from '../../lib/text';
+import type { Overrides } from '../taxonomy/build-index';
 import { refOf, type DumpedProduct } from '../taxonomy/common';
 import { REPORTED } from '../taxonomy/line-contexts';
 import { dishSignature } from '../taxonomy/refine';
@@ -13,12 +14,17 @@ import { dishSignature } from '../taxonomy/refine';
  * tests/report-review.test.ts.
  *
  * Anybody can send a report, so its text proves nothing: it only says where to
- * look. Claude proposes (review.ts) and this file decides, against the menu:
+ * look. Claude reads it beside the menus and proposes; then it reads the same
+ * lines again without the report (`SecondLook`, review.ts), and this file
+ * changes something only when both agree:
  * - a line goes to another dish only with words of that line, or of the lines
  *   beside it, and only to a dish the index already has;
  * - a price is never written. One that cannot be right is held: the line
  *   stays out of comparisons until the menu says another (lines.json `held`);
- * - what a report corrected once is not turned round by another: a person looks.
+ * - a price is compared with the dish the site gives the line, never with one
+ *   the report names;
+ * - what a report corrected once, or somebody fixed by hand, is not turned
+ *   round by another: a person looks.
  */
 
 /** Lines of a dish read for a report on its page. */
@@ -35,7 +41,7 @@ export interface EvidenceLine {
   /** What the site says it is today. */
   label: Classification | undefined;
   /** Other lines of the same section of the same menu. */
-  neighbours: string[];
+  neighbours: DumpedProduct[];
   photo: PhotoInsight | undefined;
 }
 
@@ -52,48 +58,63 @@ export interface Catalog {
   lines: Lines;
   photos: Record<string, PhotoInsight>;
   dishes: ReadonlyMap<string, DishEntry>;
+  /** Fixes made by hand or by an earlier report. */
+  overrides: Overrides;
 }
 
 /** What the site says a line is, with the corrections made so far. */
 export const labelFor = ({ names, lines }: Catalog, product: DumpedProduct) => labelOfLine(lines, refOf(product)) ?? names[productKey(product.name)];
 
-/** The lines a report is about, as the menus say them today. A dish's page: one for each way it is named, with its section. */
-export function gather(report: ReportRecord, catalog: Catalog): Evidence {
-  const { line } = report;
-  let found: DumpedProduct[];
-  if (line) {
-    const key = productKey(line.name);
-    const ofPlace = catalog.products.filter((product) => product.id === line.id || product.vendorId === line.seller);
-    const exact = ofPlace.filter((product) => product.id === line.id && (product.vendorId === line.seller || product.ownMenu));
-    // The catalog may give a line another id when it reads the menu again.
-    found = (exact.length > 0 ? exact : ofPlace.filter((product) => product.vendorId === line.seller && productKey(product.name) === key)).slice(0, 1);
-  } else {
-    const contexts = new Map<string, DumpedProduct>();
-    for (const product of catalog.products) {
-      const dish = labelFor(catalog, product)?.dish;
-      if (!dish) continue;
-      const slug = slugify(dish);
-      if (slug !== report.dish && catalog.dishes.get(slug)?.family !== report.dish) continue;
-      const context = `${productKey(product.name)}|${normalize(product.section ?? '')}`;
-      if (!contexts.has(context)) contexts.set(context, product);
+/** The catalog by seller and by dish, made once: reading its 210,000 lines takes seconds, and a run has up to 60 reports. */
+export interface Shelves {
+  bySeller: ReadonlyMap<string, readonly DumpedProduct[]>;
+  /** Slug of a dish, or of the base dish it is a variant of → one line for each name and section. */
+  byDish: ReadonlyMap<string, readonly DumpedProduct[]>;
+}
+
+export function shelvesOf(catalog: Catalog): Shelves {
+  const bySeller = new Map<string, DumpedProduct[]>();
+  const byDish = new Map<string, Map<string, DumpedProduct>>();
+  const slugs = new Map<string, string>();
+  for (const product of catalog.products) {
+    const sold = bySeller.get(product.vendorId);
+    if (sold) sold.push(product);
+    else bySeller.set(product.vendorId, [product]);
+    const dish = labelFor(catalog, product)?.dish;
+    if (!dish) continue;
+    const slug = slugs.get(dish) ?? slugify(dish);
+    slugs.set(dish, slug);
+    const context = contextKey(refOf(product));
+    for (const page of new Set([slug, catalog.dishes.get(slug)?.family ?? slug])) {
+      const contexts = byDish.get(page) ?? new Map<string, DumpedProduct>();
+      if (contexts.size < LINES_PER_DISH && !contexts.has(context)) contexts.set(context, product);
+      byDish.set(page, contexts);
     }
-    found = [...contexts.values()].slice(0, LINES_PER_DISH);
   }
+  return { bySeller, byDish: new Map([...byDish].map(([slug, contexts]) => [slug, [...contexts.values()]])) };
+}
+
+/** The lines a report is about, as the menus say them today. A dish's page: one for each way it is named, with its section. */
+export function gather(report: ReportRecord, catalog: Catalog, shelves: Shelves): Evidence {
+  const { line } = report;
+  const sold = line ? (shelves.bySeller.get(line.seller) ?? []) : [];
+  // The catalog may give a line another id when it reads the menu again.
+  const own = line && (sold.find(({ id }) => id === line.id) ?? sold.find(({ name }) => productKey(name) === productKey(line.name)));
+  const found = line ? (own ? [own] : []) : (shelves.byDish.get(report.dish ?? '') ?? []);
   const lines = found.map((product): EvidenceLine => {
     const id = product.image ? photoId(product.image) : null;
     return {
       product,
       label: labelFor(catalog, product),
       neighbours: product.section
-        ? catalog.products
-            .filter((other) => other.vendorId === product.vendorId && other.section === product.section && other.name !== product.name)
-            .slice(0, NEIGHBOURS)
-            .map(({ name }) => name)
+        ? (shelves.bySeller.get(product.vendorId) ?? []).filter((other) => other.section === product.section && other.name !== product.name).slice(0, NEIGHBOURS)
         : [],
       photo: id ? catalog.photos[id] : undefined,
     };
   });
-  const slug = report.dish ?? (lines[0]?.label?.dish ? slugify(lines[0].label.dish) : undefined);
+  // The dish a line is under is the one the site gives it: the one the report names may be any other.
+  const label = lines[0]?.label?.dish;
+  const slug = line ? label && slugify(label) : report.dish;
   return { report, lines, dish: slug ? catalog.dishes.get(slug) : undefined };
 }
 
@@ -107,6 +128,17 @@ export interface Proposal {
   descripcion: boolean;
   motivo: string;
 }
+
+/** What Claude says of the same lines without knowing of the report. */
+export interface SecondLook {
+  /** Number of a line → the dish it chose for it, out of the one it has today and the one proposed. */
+  dishes: ReadonlyMap<number, string>;
+  category: string | null;
+  /** The price cannot be that of what the line describes: a dozen or a whole cake costs more than one. */
+  wrongPrice: boolean;
+}
+
+export const NO_LOOK: SecondLook = { dishes: new Map(), category: null, wrongPrice: false };
 
 export type Change =
   | { kind: 'label'; key: string; label: Classification }
@@ -124,7 +156,7 @@ export interface Decision {
 const CURATED_SLUGS = new Set(CURATED.map(({ slug }) => slug));
 
 /** The dish of the index a name means, however it is written. */
-function dishNamed(name: string, dishes: ReadonlyMap<string, DishEntry>): DishEntry | undefined {
+export function dishNamed(name: string, dishes: ReadonlyMap<string, DishEntry>): DishEntry | undefined {
   const exact = dishes.get(slugify(name));
   if (exact) return exact;
   const signature = dishSignature(name);
@@ -142,7 +174,8 @@ function isIn(proof: string, texts: readonly (string | null | undefined)[]): boo
 }
 
 /** True when the words are in the menu: the line itself, its photo or the lines beside it. */
-const isInMenu = (proof: string, { product, neighbours, photo }: EvidenceLine) => isIn(proof, [product.name, product.section, product.description, photo?.seen, ...neighbours]);
+const isInMenu = (proof: string, { product, neighbours, photo }: EvidenceLine) =>
+  isIn(proof, [product.name, product.section, product.description, photo?.seen, ...neighbours.map(({ name }) => name)]);
 
 /**
  * Which lines a correction reaches. One reported on a dish's page, proved by
@@ -161,15 +194,15 @@ export function isOddPrice(price: number | null, dish: DishEntry | undefined): b
 
 const keep = (outcome: ReportOutcome, note: string): Decision => ({ outcome, note, changes: [] });
 
-/** `agreed`: a second look, which does not know of the report, gives the dish the proposed category (review.ts). `repeated`: another open report says the same of the same line. */
-export function decide({ report, lines, dish }: Evidence, proposal: Proposal, catalog: Catalog, { agreed, repeated }: { agreed: boolean; repeated: boolean }): Decision {
+/** `repeated`: another open report says the same of the same line. */
+export function decide({ report, lines, dish }: Evidence, proposal: Proposal, catalog: Catalog, { second, repeated }: { second: SecondLook; repeated: boolean }): Decision {
   if (report.line && lines.length === 0) return keep('ya-no-esta', 'La carta ya no tiene ese producto.');
   const first = lines[0];
   const insist = (note: string): Decision => keep(repeated ? 'persona' : 'sin-cambios', repeated ? `${note} Hay más de un reporte igual.` : note);
 
   if (report.problem === 'precio' && first) {
     const { price } = first.product;
-    if (price !== null && isOddPrice(price, dish)) {
+    if (price !== null && isOddPrice(price, dish) && second.wrongPrice) {
       return {
         outcome: 'corregido',
         note: `La carta dice $ ${price}, fuera de lo que cuesta el plato. Se oculta hasta que cambie.`,
@@ -198,19 +231,20 @@ export function decide({ report, lines, dish }: Evidence, proposal: Proposal, ca
     else if (sameDish(line.label?.dish ?? null, target.name)) done ||= line.label?.by === REPORTED;
     else if (line.label?.by === REPORTED) doubts.push(`Otro reporte ya cambió ${line.product.name}.`);
     else if (!isInMenu(prueba, line)) doubts.push(`La carta no dice «${prueba}».`);
+    else if (!sameDish(second.dishes.get(n) ?? null, target.name)) doubts.push(`Una segunda lectura no confirma que ${line.product.name} sea ${target.name}.`);
     else {
       const { name, category, cuisine, rarity } = target;
       changes.push({ kind: 'label', key: reachOf(report, line, prueba), label: { dish: name, category, cuisine, rarity, by: REPORTED } });
     }
   }
   if (proposal.categoria && dish && proposal.categoria !== dish.category && changes.length === 0) {
-    if (CURATED_SLUGS.has(dish.slug)) doubts.push('La categoría de este plato está escrita a mano.');
-    else if (!agreed) doubts.push(`Una segunda lectura no confirma la categoría ${proposal.categoria}.`);
+    if (CURATED_SLUGS.has(dish.slug) || catalog.overrides[dish.slug]?.category) doubts.push('La categoría de este plato ya se corrigió una vez.');
+    else if (second.category !== proposal.categoria) doubts.push(`Una segunda lectura no confirma la categoría ${proposal.categoria}.`);
     else changes.push({ kind: 'category', slug: dish.slug, category: proposal.categoria });
   }
   // A dish that was in the wrong category was described as something else too.
   if (proposal.descripcion && dish?.summary && (report.problem === 'descripcion' || changes.some(({ kind }) => kind === 'category'))) {
-    if (CURATED_SLUGS.has(dish.slug)) doubts.push('La descripción de este plato está escrita a mano.');
+    if (CURATED_SLUGS.has(dish.slug) || catalog.overrides[dish.slug]?.summary) doubts.push('La descripción de este plato está escrita a mano.');
     else changes.push({ kind: 'summary', slug: dish.slug });
   }
   if (changes.length > 0) return { outcome: 'corregido', note: proposal.motivo, changes };

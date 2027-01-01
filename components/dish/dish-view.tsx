@@ -173,7 +173,6 @@ export function DishView({ dish, place, scope, zona, path, crumbs, offers, rows,
               offers.ok && !offers.value.complete ? `Te avisamos si aparece un precio más bajo ${scope}.` : `Te avisamos si baja el precio o lo suma otro lugar ${scope}.`
             }
           />
-          <ReportButton target={{ kind: 'dish', dish: dish.slug, name: dish.name }} />
           {places > 0 ? (
             <dl className={cn('grid max-w-xl gap-2 sm:gap-3', median == null ? 'grid-cols-2' : 'grid-cols-3')}>
               <Stat label={atLeast ? 'Lugares, al menos' : places === 1 ? 'Lugar' : 'Lugares'} value={count(places)} />
@@ -191,6 +190,7 @@ export function DishView({ dish, place, scope, zona, path, crumbs, offers, rows,
             </Button>
           ) : null}
           {top ? <TopTeaser top={top} /> : null}
+          <ReportButton target={{ kind: 'dish', dish: dish.slug, name: dish.name }} />
         </div>
         {hero ? (
           <figure className="overflow-hidden rounded-2xl border border-border bg-muted">

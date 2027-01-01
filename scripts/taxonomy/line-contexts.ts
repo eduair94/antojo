@@ -27,6 +27,8 @@ export interface Context {
   /** Its key in lines.json. */
   key: string;
   products: DumpedProduct[];
+  /** No section and no description: nothing but the name. */
+  unread: boolean;
   /** True when the section already says what the name's label says, or there is nothing to read: not asked. */
   plain: boolean;
 }
@@ -73,6 +75,7 @@ export function ambiguousNames(products: readonly DumpedProduct[], names: Record
         contexts.set(key, {
           key,
           products: [product],
+          unread: generic && !product.description && !section,
           plain: generic ? !product.description && !section : wordsOf(section).includes(head) || (isDrinkCategory(label.category) && DRINK_SECTION.test(section)),
         });
     }
@@ -93,7 +96,8 @@ const places = ({ products }: Context) => new Set(products.map(({ vendorId }) =>
  * that are something else. What a report corrected is never touched.
  */
 export function settle(entry: NameContexts, answers: ReadonlyMap<string, Classification>, lines: Lines): { label: Classification; labels: Record<string, Classification | null> } {
-  const own = entry.contexts.map((context) => ({ context, label: answers.get(context.key) ?? lines.labels[context.key] ?? entry.label }));
+  // A line with no section and no description says nothing but its name: it is what the name is, and has no say in what that is.
+  const own = entry.contexts.filter(({ unread }) => !unread).map((context) => ({ context, label: answers.get(context.key) ?? lines.labels[context.key] ?? entry.label }));
   const votes = new Map<string, { label: Classification; places: number }>();
   for (const { context, label } of own) {
     if (!label.dish) continue;
@@ -106,6 +110,7 @@ export function settle(entry: NameContexts, answers: ReadonlyMap<string, Classif
   const total = [...votes.values()].reduce((sum, vote) => sum + vote.places, 0);
   const label = first && first.places > current && (first.places * 2 > total || first.places >= PLACES_TO_RENAME) ? first.label : entry.label;
   const labels: Record<string, Classification | null> = {};
+  for (const { key, unread } of entry.contexts) if (unread && lines.labels[key] && lines.labels[key].by !== REPORTED) labels[key] = null;
   for (const { context, label: mine } of own) {
     if (lines.labels[context.key]?.by === REPORTED) continue;
     labels[context.key] = sameDish(mine.dish, label.dish) && mine.category === label.category ? null : mine;

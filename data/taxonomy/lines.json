@@ -372,12 +372,6 @@
    "cuisine": "internacional",
    "rarity": 0
   },
-  "almendras||carta:4727543493452202752": {
-   "dish": "Almendras",
-   "category": "almacen",
-   "cuisine": "internacional",
-   "rarity": 0
-  },
   "alpino|chocolates": {
    "dish": "Chocolate caliente",
    "category": "bebidas",
@@ -478,18 +472,6 @@
    "dish": "Milanesa americana",
    "category": "milanesas",
    "cuisine": "uruguaya",
-   "rarity": 0
-  },
-  "americana||carta:5598793300430367556": {
-   "dish": "Empanada americana",
-   "category": "empanadas",
-   "cuisine": "argentina",
-   "rarity": 0
-  },
-  "americana||carta:8965161374336999771": {
-   "dish": "Empanada americana",
-   "category": "empanadas",
-   "cuisine": "argentina",
    "rarity": 0
   },
   "americano|aperitivos y clasicos": {
@@ -601,12 +583,6 @@
    "rarity": 0
   },
   "anana|sabores": {
-   "dish": "Rollo de canela con ananá",
-   "category": "postres",
-   "cuisine": "internacional",
-   "rarity": 1
-  },
-  "anana||558622": {
    "dish": "Rollo de canela con ananá",
    "category": "postres",
    "cuisine": "internacional",
@@ -2700,18 +2676,6 @@
    "cuisine": "internacional",
    "rarity": 1
   },
-  "carne al cuchillo||carta:10744824673021342623": {
-   "dish": "Pizza carne al cuchillo",
-   "category": "pizzas",
-   "cuisine": "italiana",
-   "rarity": 0
-  },
-  "carne al cuchillo||carta:505369502075034056": {
-   "dish": "Pizza carne al cuchillo",
-   "category": "pizzas",
-   "cuisine": "italiana",
-   "rarity": 0
-  },
   "carne braseada|clasicos": {
    "dish": "Carne braseada",
    "category": "carnes-y-parrilla",
@@ -4422,19 +4386,7 @@
    "cuisine": "uruguaya",
    "rarity": 0
   },
-  "clasico||331403": {
-   "dish": "Jugo de naranja",
-   "category": "bebidas",
-   "cuisine": "internacional",
-   "rarity": 0
-  },
   "clasico||545097": {
-   "dish": "Jugo de naranja",
-   "category": "bebidas",
-   "cuisine": "internacional",
-   "rarity": 0
-  },
-  "clasico||carta:15672187212487791968": {
    "dish": "Jugo de naranja",
    "category": "bebidas",
    "cuisine": "internacional",
@@ -4465,18 +4417,6 @@
    "rarity": 0
   },
   "classic|rosquillas": {
-   "dish": "Donut de vainilla",
-   "category": "panaderia",
-   "cuisine": "estadounidense",
-   "rarity": 0
-  },
-  "classic||carta:10189263867765506826": {
-   "dish": "Donut de vainilla",
-   "category": "panaderia",
-   "cuisine": "estadounidense",
-   "rarity": 0
-  },
-  "classic||carta:3516200492923679373": {
    "dish": "Donut de vainilla",
    "category": "panaderia",
    "cuisine": "estadounidense",
@@ -4829,12 +4769,6 @@
    "category": "combos",
    "cuisine": "estadounidense",
    "rarity": 1
-  },
-  "combo 1||carta:11388444474591121417": {
-   "dish": "Empanada de carne",
-   "category": "empanadas",
-   "cuisine": "argentina",
-   "rarity": 0
   },
   "combo 24|combos tablas sushi|carta:2870518156706386037": {
    "dish": "Combo de sushi",
@@ -5862,18 +5796,6 @@
    "cuisine": "estadounidense",
    "rarity": 0
   },
-  "crispy||carta:10924995975848844394": {
-   "dish": "Bowl crispy",
-   "category": "ensaladas-y-bowls",
-   "cuisine": "internacional",
-   "rarity": 1
-  },
-  "crispy||carta:1478111040851606571": {
-   "dish": "Bowl crispy",
-   "category": "ensaladas-y-bowls",
-   "cuisine": "internacional",
-   "rarity": 1
-  },
   "crocante|pizzetas": {
    "dish": "Pizzeta con jamón, panceta y choclo",
    "category": "pizzas",
@@ -6708,52 +6630,10 @@
    "cuisine": "internacional",
    "rarity": 1
   },
-  "dulce de leche||16992": {
-   "dish": "Dulce de leche",
-   "category": "postres",
-   "cuisine": "argentina",
-   "rarity": 0
-  },
-  "dulce de leche||336733": {
-   "dish": "Dulce de leche",
-   "category": "postres",
-   "cuisine": "argentina",
-   "rarity": 0
-  },
-  "dulce de leche||407609": {
-   "dish": "Dulce de leche",
-   "category": "postres",
-   "cuisine": "argentina",
-   "rarity": 0
-  },
   "dulce de leche||53893": {
    "dish": "Helado de dulce de leche",
    "category": "helados",
    "cuisine": "uruguaya",
-   "rarity": 0
-  },
-  "dulce de leche||558622": {
-   "dish": "Dulce de leche",
-   "category": "postres",
-   "cuisine": "argentina",
-   "rarity": 0
-  },
-  "dulce de leche||5761": {
-   "dish": "Dulce de leche",
-   "category": "postres",
-   "cuisine": "argentina",
-   "rarity": 0
-  },
-  "dulce de leche||carta:13203297756615584218": {
-   "dish": "Dulce de leche",
-   "category": "postres",
-   "cuisine": "argentina",
-   "rarity": 0
-  },
-  "dulce de leche||carta:15614266880700850759": {
-   "dish": "Dulce de leche",
-   "category": "postres",
-   "cuisine": "argentina",
    "rarity": 0
   },
   "dulce de membrillo|empanadas lokotas dulces": {
@@ -6876,59 +6756,11 @@
    "cuisine": "internacional",
    "rarity": 1
   },
-  "empanaditas||carta:12497194727151937810": {
-   "dish": "Empanaditas de cordero",
-   "category": "empanadas",
-   "cuisine": "internacional",
-   "rarity": 1
-  },
-  "empanaditas||carta:14151969766228145520": {
-   "dish": "Empanaditas de cordero",
-   "category": "empanadas",
-   "cuisine": "internacional",
-   "rarity": 1
-  },
-  "empanaditas||carta:16400352154022801350": {
-   "dish": "Empanaditas de cordero",
-   "category": "empanadas",
-   "cuisine": "internacional",
-   "rarity": 1
-  },
-  "empanaditas||carta:17785623627291243672": {
-   "dish": "Empanaditas de cordero",
-   "category": "empanadas",
-   "cuisine": "internacional",
-   "rarity": 1
-  },
-  "empanaditas||carta:17796841178164439009": {
-   "dish": "Empanaditas de cordero",
-   "category": "empanadas",
-   "cuisine": "internacional",
-   "rarity": 1
-  },
   "empanaditas||carta:17938597266129947990": {
    "dish": "Empanaditas de pollo",
    "category": "empanadas",
    "cuisine": "uruguaya",
    "rarity": 0
-  },
-  "empanaditas||carta:5637083537095813423": {
-   "dish": "Empanaditas de cordero",
-   "category": "empanadas",
-   "cuisine": "internacional",
-   "rarity": 1
-  },
-  "empanaditas||carta:8479124241967212244": {
-   "dish": "Empanaditas de cordero",
-   "category": "empanadas",
-   "cuisine": "internacional",
-   "rarity": 1
-  },
-  "empanaditas||carta:8555796459919898672": {
-   "dish": "Empanaditas de cordero",
-   "category": "empanadas",
-   "cuisine": "internacional",
-   "rarity": 1
   },
   "emperador|sandwiches": {
    "dish": "Sándwich caliente",
@@ -7165,12 +6997,6 @@
    "rarity": 0
   },
   "express|promociones|617909": {
-   "dish": "Sushi variado",
-   "category": "sushi",
-   "cuisine": "japonesa",
-   "rarity": 1
-  },
-  "express||carta:15472856753787477289": {
    "dish": "Sushi variado",
    "category": "sushi",
    "cuisine": "japonesa",
@@ -8802,24 +8628,6 @@
    "cuisine": "japonesa",
    "rarity": 1
   },
-  "malteadas||carta:12767384494581252664": {
-   "dish": "Malteada",
-   "category": "bebidas",
-   "cuisine": "estadounidense",
-   "rarity": 0
-  },
-  "malteadas||carta:15130036680172773238": {
-   "dish": "Malteada",
-   "category": "bebidas",
-   "cuisine": "estadounidense",
-   "rarity": 0
-  },
-  "malteadas||carta:8773985869412903926": {
-   "dish": "Malteada",
-   "category": "bebidas",
-   "cuisine": "estadounidense",
-   "rarity": 0
-  },
   "malteada|bebidas frias": {
    "dish": "Malteada",
    "category": "bebidas",
@@ -9067,12 +8875,6 @@
    "rarity": 0
   },
   "media luna|variedad salada": {
-   "dish": "Media luna",
-   "category": "panaderia",
-   "cuisine": "internacional",
-   "rarity": 0
-  },
-  "media luna||carta:12064079723933978748": {
    "dish": "Media luna",
    "category": "panaderia",
    "cuisine": "internacional",
@@ -10074,35 +9876,11 @@
    "cuisine": "argentina",
    "rarity": 1
   },
-  "napolitana||carta:11846640789964341036": {
-   "dish": "Empanada napolitana",
-   "category": "empanadas",
-   "cuisine": "argentina",
-   "rarity": 1
-  },
-  "napolitana||carta:12968799801769146453": {
-   "dish": "Empanada napolitana",
-   "category": "empanadas",
-   "cuisine": "argentina",
-   "rarity": 1
-  },
   "napolitana||carta:198208195843290015": {
    "dish": "Pizza napolitana",
    "category": "pizzas",
    "cuisine": "uruguaya",
    "rarity": 0
-  },
-  "napolitana||carta:5043945439631921824": {
-   "dish": "Empanada napolitana",
-   "category": "empanadas",
-   "cuisine": "argentina",
-   "rarity": 1
-  },
-  "napolitana||carta:6596470273374476470": {
-   "dish": "Empanada napolitana",
-   "category": "empanadas",
-   "cuisine": "argentina",
-   "rarity": 1
   },
   "napolitano|calzone clasico": {
    "dish": "Calzone napolitano",
@@ -10279,10 +10057,11 @@
    "rarity": 1
   },
   "new york||carta:12206337243860538357": {
-   "dish": "Desayuno Nueva York",
-   "category": "desayunos-y-meriendas",
+   "dish": "Hamburguesa New York",
+   "category": "hamburguesas",
    "cuisine": "estadounidense",
-   "rarity": 1
+   "rarity": 1,
+   "by": "reporte"
   },
   "nikkei|ceviches": {
    "dish": "Ceviche",
@@ -10962,48 +10741,6 @@
    "cuisine": "italiana",
    "rarity": 0
   },
-  "pascualina||331403": {
-   "dish": "Empanada pascualina",
-   "category": "empanadas",
-   "cuisine": "italiana",
-   "rarity": 0
-  },
-  "pascualina||carta:111301662641869630": {
-   "dish": "Empanada pascualina",
-   "category": "empanadas",
-   "cuisine": "italiana",
-   "rarity": 0
-  },
-  "pascualina||carta:1417670025068295231": {
-   "dish": "Empanada pascualina",
-   "category": "empanadas",
-   "cuisine": "italiana",
-   "rarity": 0
-  },
-  "pascualina||carta:16982330503498293811": {
-   "dish": "Empanada pascualina",
-   "category": "empanadas",
-   "cuisine": "italiana",
-   "rarity": 0
-  },
-  "pascualina||carta:6113680310768907377": {
-   "dish": "Empanada pascualina",
-   "category": "empanadas",
-   "cuisine": "italiana",
-   "rarity": 0
-  },
-  "pascualina||carta:8295003452518832644": {
-   "dish": "Empanada pascualina",
-   "category": "empanadas",
-   "cuisine": "italiana",
-   "rarity": 0
-  },
-  "pascualina||carta:8395859613239785164": {
-   "dish": "Empanada pascualina",
-   "category": "empanadas",
-   "cuisine": "italiana",
-   "rarity": 0
-  },
   "pasion de chocolate|coleccion de tes": {
    "dish": "Té",
    "category": "bebidas",
@@ -11041,12 +10778,6 @@
    "rarity": 1
   },
   "pastor|tostados": {
-   "dish": "Tostado pastor",
-   "category": "sandwiches",
-   "cuisine": "mexicana",
-   "rarity": 1
-  },
-  "pastor||carta:3516200492923679373": {
    "dish": "Tostado pastor",
    "category": "sandwiches",
    "cuisine": "mexicana",
@@ -13254,24 +12985,6 @@
    "cuisine": "italiana",
    "rarity": 1
   },
-  "provolone||51605": {
-   "dish": "Empanada de provolone",
-   "category": "empanadas",
-   "cuisine": "argentina",
-   "rarity": 0
-  },
-  "provolone||carta:12700207464838654699": {
-   "dish": "Empanada de provolone",
-   "category": "empanadas",
-   "cuisine": "argentina",
-   "rarity": 0
-  },
-  "provolone||carta:18423098733293018228": {
-   "dish": "Empanada de provolone",
-   "category": "empanadas",
-   "cuisine": "argentina",
-   "rarity": 0
-  },
   "puerro y panceta|canastitas saladas de copetin": {
    "dish": "Canastita de puerro y panceta",
    "category": "empanadas",
@@ -13698,24 +13411,6 @@
    "cuisine": "uruguaya",
    "rarity": 1
   },
-  "quesos||carta:2992407702820365923": {
-   "dish": "Empanada de cuatro quesos",
-   "category": "empanadas",
-   "cuisine": "argentina",
-   "rarity": 0
-  },
-  "quesos||carta:6199854759219669785": {
-   "dish": "Empanada de cuatro quesos",
-   "category": "empanadas",
-   "cuisine": "argentina",
-   "rarity": 0
-  },
-  "quesos||carta:8505378784806500712": {
-   "dish": "Empanada de cuatro quesos",
-   "category": "empanadas",
-   "cuisine": "argentina",
-   "rarity": 0
-  },
   "queso|bizcochos": {
    "dish": "Croissant de queso",
    "category": "panaderia",
@@ -14010,30 +13705,6 @@
    "cuisine": "argentina",
    "rarity": 1
   },
-  "rocklets||128881": {
-   "dish": "Alfajor de rocklets",
-   "category": "postres",
-   "cuisine": "argentina",
-   "rarity": 1
-  },
-  "rocklets||356282": {
-   "dish": "Alfajor de rocklets",
-   "category": "postres",
-   "cuisine": "argentina",
-   "rarity": 1
-  },
-  "rocklets||51432": {
-   "dish": "Alfajor de rocklets",
-   "category": "postres",
-   "cuisine": "argentina",
-   "rarity": 1
-  },
-  "rocklets||54631": {
-   "dish": "Alfajor de rocklets",
-   "category": "postres",
-   "cuisine": "argentina",
-   "rarity": 1
-  },
   "roll vegetariano|combos sushi|34596": {
    "dish": "Roll vegetariano",
    "category": "sushi",
@@ -14167,12 +13838,6 @@
    "rarity": 0
   },
   "roquefort||49646": {
-   "dish": "Pizza de roquefort",
-   "category": "pizzas",
-   "cuisine": "italiana",
-   "rarity": 1
-  },
-  "roquefort||carta:3619873028025383042": {
    "dish": "Pizza de roquefort",
    "category": "pizzas",
    "cuisine": "italiana",
@@ -16030,12 +15695,6 @@
    "dish": "Roll vegetariano",
    "category": "sushi",
    "cuisine": "japonesa",
-   "rarity": 1
-  },
-  "veggie||carta:9540442119146350118": {
-   "dish": "Sándwich vegetariano",
-   "category": "sandwiches",
-   "cuisine": "internacional",
    "rarity": 1
   },
   "venecia|burgers": {

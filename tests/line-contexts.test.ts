@@ -68,7 +68,7 @@ describe('what the answers settle', () => {
       emptyLines(),
     );
     expect(name).toBe(roll);
-    expect(labels).toEqual({ 'new york|rolls': null, 'new york|promos|7': null, 'new york|pizzas': pizza, 'new york|brunch': breakfast, 'new york||8': breakfast });
+    expect(labels).toEqual({ 'new york|rolls': null, 'new york|promos|7': null, 'new york|pizzas': pizza, 'new york|brunch': breakfast });
   });
 
   it('a tie between single places changes nothing of the name', () => {
@@ -84,6 +84,11 @@ describe('what the answers settle', () => {
     );
     expect(name.dish).toBe('Pituca');
     expect(labels).toEqual({ 'pituca|pizzas': pizza, 'pituca|cervezas': beer });
+  });
+
+  it('a line with nothing but its name follows the name', () => {
+    const pinned = { labels: { 'new york||8': breakfast }, held: {} };
+    expect(settle(entry, new Map([['new york|rolls', roll]]), pinned)).toMatchObject({ label: roll, labels: { 'new york||8': null } });
   });
 
   it('never touches what a report corrected', () => {

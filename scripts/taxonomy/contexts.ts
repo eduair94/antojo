@@ -190,7 +190,7 @@ async function main() {
     await writeFile(NAMES_FILE, stableJson(stored));
     await writeFile(LINES_FILE, linesJson(lines));
     await writeFile(CHECKED_LINES_FILE, stableJson(checked));
-    await writeFile(REVIEWS_FILE, JSON.stringify({ ...reviews, checked: [...settled].sort() }, null, 1) + '\n');
+    await writeFile(REVIEWS_FILE, JSON.stringify({ ...reviews, checked: [...settled].sort((a, b) => (a < b ? -1 : Number(a > b))) }, null, 1) + '\n');
   }
   console.log(`${renamed} names with another dish, ${labelled} contexts with a label of their own, ${failed} left for the next run`);
 }

@@ -50,7 +50,7 @@ jobs:
           node-version: 22
           cache: npm
       - if: steps.open.outputs.count != '0'
-        run: npm ci
+        run: npm ci --ignore-scripts
       # By the hash of each question: a run done again does not ask twice (scripts/taxonomy/answers.ts).
       - name: Answers of earlier runs
         if: steps.open.outputs.count != '0'
@@ -67,6 +67,9 @@ jobs:
         if: steps.open.outputs.count != '0'
         timeout-minutes: 15
         run: npm run reports:review
+        env:
+          # They may repeat what somebody wrote: they stay on this machine, out of the cache below. A run done again asks again, 180 short questions at most.
+          ANSWERS_FILE: .cache/reports/answers.jsonl
       - name: Rebuild the dishes
         id: rebuild
         if: steps.review.outputs.changes > 0
