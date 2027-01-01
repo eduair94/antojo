@@ -122,7 +122,8 @@ export function CollapsibleRow({
               : undefined
           }
           className={cn(
-            'collapsible-row',
+            // No transition: with reduced motion every property has a 0.01 ms one (globals.css), and `measure` would read the width it just cleared.
+            'collapsible-row transition-none',
             // Unfolded, the pills wrap in the outer row (`contents`): its whole width, and the button after the last one.
             // A row that scrolls inside a maximum height keeps its own box, with the button under it.
             open && !openClassName ? 'contents' : 'relative -m-1 flex min-w-0 flex-1 flex-wrap gap-2 p-1',
@@ -142,7 +143,8 @@ export function CollapsibleRow({
             onClick={() => setOpen((value) => !value)}
             style={{ height: itemHeight }}
             className={cn(
-              'collapsible-row-toggle inline-flex shrink-0 items-center justify-center gap-1 rounded-full border border-border bg-card px-3 text-sm font-medium whitespace-nowrap text-card-foreground transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
+              // Digits of one width: with "+5" narrower than "+4" one more pill fitted, the count changed, it no longer fitted, and so on without end.
+              'collapsible-row-toggle inline-flex shrink-0 items-center justify-center gap-1 rounded-full border border-border bg-card px-3 text-sm font-medium whitespace-nowrap text-card-foreground tabular-nums transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
               open && openClassName && 'basis-full',
             )}
           >
