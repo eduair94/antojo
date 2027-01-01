@@ -81,8 +81,9 @@ export default function PrivacyPage() {
             plato, la carita que elegiste, la fecha y una huella de ese número, que no dice quién sos.
           </p>
           <p>
-            Si sacás tu calificación, deja de contar. Queda sólo la huella, para que nadie vote dos veces. No guardamos tu dirección IP. Para frenar los votos repetidos, el
-            servidor recuerda otra huella, la de tu conexión, sólo en su memoria. Mostramos el resultado de un plato desde {MIN_VOTES} calificaciones, sin decir quién votó.
+            Si sacás tu calificación, deja de contar. Quedan el plato, la fecha y la huella, sin la carita, para que nadie vote dos veces. No guardamos tu dirección IP. Para frenar
+            los votos repetidos, el servidor recuerda otra huella, la de tu conexión, sólo en su memoria. Mostramos el resultado de un plato desde {MIN_VOTES} calificaciones, sin
+            decir quién votó.
           </p>
         </section>
 
