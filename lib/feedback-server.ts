@@ -30,7 +30,7 @@ export interface FeedbackDeps {
   defer: (task: () => Promise<void>) => void;
   now: () => Date;
   random: (size: number) => Uint8Array;
-  limits: { perMinute: RateWindow; perDay: RateWindow; notices: RateWindow };
+  limits: SenderLimits & { notices: RateWindow };
 }
 
 export const FEEDBACK_PER_IP_PER_MINUTE = 5;
@@ -48,34 +48,51 @@ export function feedbackLimits() {
 
 const HEADERS = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer' };
 
-function json(body: Record<string, unknown>, status = 200, extra: Record<string, string> = {}): Response {
+/** An answer of this route or of /api/reportes: never kept, never indexed. */
+export function answer(body: Record<string, unknown>, status = 200, extra: Record<string, string> = {}): Response {
   return Response.json(body, { status, headers: { ...HEADERS, ...extra } });
 }
 
-export async function handleFeedback(request: Request, deps: FeedbackDeps): Promise<Response> {
-  if (!sameOrigin(request.headers)) return json({ ok: false, error: 'Mandalo desde el formulario del sitio.' }, 403);
-
+/** What a form of this site sent, or the answer that refuses it: from another site, too long or not JSON. */
+export async function readForm(request: Request, maxBytes: number): Promise<{ body: unknown } | Response> {
+  if (!sameOrigin(request.headers)) return answer({ ok: false, error: 'Mandalo desde el formulario del sitio.' }, 403);
   const raw = await request.text().catch(() => '');
-  if (new TextEncoder().encode(raw).length > FEEDBACK_BODY_MAX_BYTES) return json({ ok: false, error: 'El mensaje es demasiado largo.' }, 413);
-  let body: unknown;
+  if (new TextEncoder().encode(raw).length > maxBytes) return answer({ ok: false, error: 'El mensaje es demasiado largo.' }, 413);
   try {
-    body = JSON.parse(raw);
+    return { body: JSON.parse(raw) };
   } catch {
-    return json({ ok: false, error: 'No pudimos leer el mensaje.' }, 400);
+    return answer({ ok: false, error: 'No pudimos leer el mensaje.' }, 400);
   }
+}
+
+/** How much one connection may send; counted in memory, the IP is never stored. */
+export interface SenderLimits {
+  perMinute: RateWindow;
+  perDay: RateWindow;
+}
+
+/** Counts a message of this connection; the answer that refuses it once it sent too many. */
+export function overLimit(request: Request, limits: SenderLimits, now: Date): Response | null {
+  const ip = clientIp(request.headers);
+  if (limits.perMinute.take(ip, now.getTime()) && limits.perDay.take(ip, now.getTime())) return null;
+  const retry = Math.max(limits.perMinute.retryAfter(ip, now.getTime()), 60);
+  return answer({ ok: false, error: 'Recibimos muchos mensajes desde tu conexión. Probá de nuevo en un rato.' }, 429, { 'Retry-After': String(retry) });
+}
+
+export async function handleFeedback(request: Request, deps: FeedbackDeps): Promise<Response> {
+  const form = await readForm(request, FEEDBACK_BODY_MAX_BYTES);
+  if (form instanceof Response) return form;
+  const { body } = form;
 
   const result = validateFeedback(body);
-  if (!result.ok) return json({ ok: false, error: result.error, field: result.field }, 400);
+  if (!result.ok) return answer({ ok: false, error: result.error, field: result.field }, 400);
   const kind = (body as { kind?: unknown }).kind === 'bug' ? 'bug' : 'suggestion';
   // Look saved so the bot moves on; keep nothing.
-  if (result.spam) return json({ ok: true, id: ticketId(kind, deps.random(5)) });
+  if (result.spam) return answer({ ok: true, id: ticketId(kind, deps.random(5)) });
 
-  const ip = clientIp(request.headers);
   const now = deps.now();
-  if (!deps.limits.perMinute.take(ip, now.getTime()) || !deps.limits.perDay.take(ip, now.getTime())) {
-    const retry = Math.max(deps.limits.perMinute.retryAfter(ip, now.getTime()), 60);
-    return json({ ok: false, error: 'Recibimos muchos mensajes desde tu conexión. Probá de nuevo en un rato.' }, 429, { 'Retry-After': String(retry) });
-  }
+  const refused = overLimit(request, deps.limits, now);
+  if (refused) return refused;
 
   const value = result.value;
   const test = isTestMessage(value.message);
@@ -114,7 +131,7 @@ export async function handleFeedback(request: Request, deps: FeedbackDeps): Prom
         }
       });
     }
-    return json({ ok: true, id: record.id });
+    return answer({ ok: true, id: record.id });
   }
 
   // Not stored: the mail is the only copy, so the answer waits for it.
@@ -122,12 +139,12 @@ export async function handleFeedback(request: Request, deps: FeedbackDeps): Prom
     try {
       await notify(record);
       console.info(`[feedback] mailed ${record.id} (not stored)`);
-      return json({ ok: true, id: record.id });
+      return answer({ ok: true, id: record.id });
     } catch (error) {
       console.error(`[feedback] mail of ${record.id} failed and it was not stored:`, error instanceof Error ? error.message : error);
     }
   }
-  return json({ ok: false, error: 'No pudimos guardar tu mensaje ahora. Probá de nuevo en un minuto.' }, 503);
+  return answer({ ok: false, error: 'No pudimos guardar tu mensaje ahora. Probá de nuevo en un minuto.' }, 503);
 }
 
 /** Appends each record as one JSON line to `<dir>/feedback.jsonl` (owner-only file). */

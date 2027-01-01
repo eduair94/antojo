@@ -1,6 +1,7 @@
 'use client';
 
 import type { FeedbackKind, FeedbackSource } from './feedback';
+import type { ReportProblem } from './reports';
 import type { FollowKind } from './follow/subject';
 import type { SignInReason } from './sign-in';
 import { pageFields } from './tracking-url';
@@ -83,7 +84,9 @@ export type AnalyticsEvent =
   | { name: 'trustpilot'; params: { action: 'write' | 'profile' | 'review' } }
   /** "¿Algo para mejorar?": never the message or the email, only the kind and where it opened. */
   | { name: 'feedback_open'; params: { kind: FeedbackKind; source: FeedbackSource } }
-  | { name: 'feedback_sent'; params: { kind: FeedbackKind } };
+  | { name: 'feedback_sent'; params: { kind: FeedbackKind } }
+  /** "Reportar un error" on a product, a dish or a menu: what is wrong, never what was written nor about which. */
+  | { name: 'product_report'; params: { problem: ReportProblem; target: 'line' | 'dish' | 'menu' } };
 
 /** Events that mean a visitor left to order from or contact a place (GA4 key events). */
 export const KEY_EVENTS: ReadonlySet<AnalyticsEvent['name']> = new Set(['outbound_menu', 'outbound_place', 'direct_contact']);

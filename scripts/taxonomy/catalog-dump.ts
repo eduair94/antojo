@@ -12,8 +12,8 @@
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { appHandover } from '../../lib/delivery';
-import { CACHE_DIR, PRODUCTS_FILE, env, type DumpedProduct } from './common';
-import { ownMenuProducts, unpricedProducts, type OwnMenuItem, type UnpricedItem } from './own-menus';
+import { CACHE_DIR, PRODUCTS_FILE, REPEATED_FILE, env, type DumpedProduct } from './common';
+import { ownMenuProducts, repeatedProducts, unpricedProducts, type OwnMenuItem, type UnpricedItem } from './own-menus';
 
 const PAGE_SIZE = 1000;
 const RETRIES = 5;
@@ -93,7 +93,9 @@ async function main() {
 
   await mkdir(CACHE_DIR, { recursive: true });
   await writeFile(PRODUCTS_FILE, JSON.stringify(products));
-  console.log(`wrote ${products.length} products to ${PRODUCTS_FILE}`);
+  const repeated = repeatedProducts(items, app);
+  await writeFile(REPEATED_FILE, JSON.stringify(repeated));
+  console.log(`wrote ${products.length} products to ${PRODUCTS_FILE}, and apart ${repeated.length} of own menus that the app lists too`);
 }
 
 main().catch((error) => {

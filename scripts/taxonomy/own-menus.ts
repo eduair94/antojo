@@ -24,29 +24,47 @@ export interface UnpricedItem {
 type Known = readonly Pick<DumpedProduct, 'vendorId' | 'name'>[];
 type Line = Pick<DumpedProduct, 'id' | 'name' | 'description' | 'section' | 'price' | 'image'>;
 
-/** One product per open place that makes it, except the places on the app whose menu there (`listed`) already has it. */
-function perPlace(line: Line, places: OwnMenuItem['places'], listed: ReadonlySet<string>): DumpedProduct[] {
+/** One product per open place that makes it: the ones its menu on the app (`listed`) lacks, or with `repeated` the ones it already has. */
+function perPlace(line: Line, places: OwnMenuItem['places'], listed: ReadonlySet<string>, repeated = false): DumpedProduct[] {
   return places.flatMap((place) =>
-    place.closed === 'permanent' || place.vendorIds.some((branch) => listed.has(lineOf(branch, line.name)))
+    place.closed === 'permanent' || place.vendorIds.some((branch) => listed.has(lineOf(branch, line.name))) !== repeated
       ? []
-      : [{ ...line, vendorId: place.vendorIds[0] ?? `carta:${place.id}`, city: place.city, ownMenu: true as const, ...(kindInfo(place.kind).shop ? { shop: true as const } : {}) }],
+      : [
+          {
+            ...line,
+            vendorId: place.vendorIds[0] ?? `carta:${place.id}`,
+            place: `carta:${place.id}`,
+            city: place.city,
+            ownMenu: true as const,
+            ...(kindInfo(place.kind).shop ? { shop: true as const } : {}),
+          },
+        ],
   );
 }
 
 const lineOf = (vendorId: string, name: string) => `${vendorId}|${productKey(name)}`;
 const linesOf = (known: Known) => new Set(known.map((product) => lineOf(product.vendorId, product.name)));
 
+const ofItems = (items: readonly OwnMenuItem[], app: Known, repeated: boolean): DumpedProduct[] => {
+  const listed = linesOf(app);
+  return items.flatMap(({ product: { id, name, description, section, price, currency, image }, places }) =>
+    perPlace({ id, name, description, section, price: currency === 'UYU' ? price : null, image: image ?? null }, places, listed, repeated),
+  );
+};
+
 /**
  * One product per item and open place. A place that is also on the app keeps
  * its app branch as the seller, so it counts once, and adds only the items
  * its app menu does not list. Dollar prices are left out: medians are pesos.
  */
-export function ownMenuProducts(items: readonly OwnMenuItem[], app: Known): DumpedProduct[] {
-  const listed = linesOf(app);
-  return items.flatMap(({ product: { id, name, description, section, price, currency, image }, places }) =>
-    perPlace({ id, name, description, section, price: currency === 'UYU' ? price : null, image: image ?? null }, places, listed),
-  );
-}
+export const ownMenuProducts = (items: readonly OwnMenuItem[], app: Known): DumpedProduct[] => ofItems(items, app, false);
+
+/**
+ * The items the app menu lists too. They count in no number, but the site
+ * shows them with the section and the price of the place's own menu, so that
+ * section has to be judged (contexts.ts) and a report may be about them.
+ */
+export const repeatedProducts = (items: readonly OwnMenuItem[], app: Known): DumpedProduct[] => ofItems(items, app, true);
 
 /** The same for the dishes known without a price, so one that nobody prices gets its page too. */
 export function unpricedProducts(items: readonly UnpricedItem[], known: Known): DumpedProduct[] {

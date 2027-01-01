@@ -40,7 +40,7 @@ import { hoursRows, menuHeading, placePath, ratingText } from '@/lib/places';
 import { absolute } from '@/lib/site';
 import { AdSlot } from '@/components/ads/ad-slot';
 import { PlacingLinks } from '@/components/tops/placing-links';
-import { dishOfProduct } from '@/lib/taxonomy';
+import { dishOfSeller } from '@/lib/taxonomy';
 import { placings } from '@/lib/tops';
 import { describe, fitTitle, pageMetadata } from '@/lib/seo';
 
@@ -87,7 +87,7 @@ export default async function VendorPage({ params }: { params: Params }) {
   const priced = menu.ok ? menu.value.items.filter((item) => item.price != null) : [];
   const sections = bySection(priced, {
     ownPrice: own ? (item) => ownPriceOf(own.prices, item) : undefined,
-    dishOf: dishOfProduct,
+    dishOf: dishOfSeller([detail.id]),
     dietsOf: await dietsOnMenu(priced, [{ vendor: detail }]),
   });
   const diets = menuDiets(sections.flatMap(([, items]) => items));
@@ -229,7 +229,7 @@ export default async function VendorPage({ params }: { params: Params }) {
 
       <CreatorVideos videos={creatorVideos({ placeId: google?.id, vendorIds: [detail.id] })} placeName={name} contextId={detail.id} />
 
-      <MenuProfile lines={priced} name={name} menuHref="#carta" />
+      <MenuProfile lines={priced} name={name} menuHref="#carta" sellers={[detail.id]} />
 
       <section aria-labelledby="carta" className="mb-10">
         <SectionHeading
@@ -260,7 +260,7 @@ export default async function VendorPage({ params }: { params: Params }) {
                 </Link>
               </p>
             ) : null}
-            <MenuBrowser vendorId={detail.id} vendorName={name} sections={sections} order={galleryOrder} />
+            <MenuBrowser vendorId={detail.id} seller={detail.id} vendorName={name} sections={sections} order={galleryOrder} />
           </>
         )}
       </section>

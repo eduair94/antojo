@@ -34,6 +34,7 @@ const row = (vendorId: string, price: number, extra: Partial<OfferRow> = {}): Of
   href: `/local/${vendorId}`,
   vendorId,
   vendor: `Local ${vendorId}`,
+  productId: `p-${vendorId}`,
   product: 'Kina roll',
   price,
   ownPrice: null,

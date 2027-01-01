@@ -5,7 +5,8 @@
  *   npx tsx scripts/taxonomy/build-index.ts
  */
 import { writeFile } from 'node:fs/promises';
-import type { PhotoInsight } from '../../lib/photo-insight';
+import { photoId, showsFood, type PhotoInsight } from '../../lib/photo-insight';
+import { emptyLines, isPriceHeld, labelOfLine, type Lines } from '../../lib/taxonomy/line-labels';
 import { asksOf, type DietAsks } from '../../lib/taxonomy/diet-asks';
 import { dietsOf } from '../../lib/taxonomy/diets';
 import { drinkTypeOfEntry } from '../../lib/taxonomy/drinks';
@@ -29,6 +30,7 @@ import {
   DIET_ASKS_FILE,
   DISHES_FILE,
   FAMILIES_FILE,
+  LINES_FILE,
   NAMES_FILE,
   OVERRIDES_FILE,
   PHOTOS_FILE,
@@ -36,13 +38,16 @@ import {
   REDIRECTS_FILE,
   REVIEWS_FILE,
   SUMMARIES_FILE,
+  linesJson,
   pictured,
   readJson,
+  readLines,
+  refOf,
   stableJson,
   type DumpedProduct,
 } from './common';
 import { familyTree, MIN_VARIANTS, type Families } from './family-tree';
-import { dishSignature, emptyReviews, redirectsFor, redirectsForMoves, refineNames, type Aliases, type DishVerdict, type Reviews } from './refine';
+import { dishSignature, emptyReviews, redirectsFor, redirectsForMoves, refineLines, refineNames, type Aliases, type DishVerdict, type Reviews } from './refine';
 
 /** Prices under this are placeholders ("$1, elegí gustos"), not prices. */
 const MIN_REAL_PRICE = 40;
@@ -136,7 +141,8 @@ export type Overrides = Record<
 
 /**
  * Groups products into dishes, and drinks into drink entries (with their kind
- * of drink, see lib/taxonomy/drinks.ts). `names` are the refined labels (see refine.ts);
+ * of drink, see lib/taxonomy/drinks.ts). `names` are the refined labels (see refine.ts)
+ * and `lines` those of the menu sections where a name is another dish (contexts.ts);
  * `verdicts` are the review's label per dish slug, and `overrides` (hand fixes) win over everything.
  */
 export function buildIndex(
@@ -149,19 +155,24 @@ export function buildIndex(
   previous: readonly DishEntry[] = [],
   dietAsks: DietAsks = {},
   photoInsights: Record<string, PhotoInsight> = {},
+  lines: Lines = emptyLines(),
 ): DishEntry[] {
-  type Group = { products: DumpedProduct[]; labels: Classification[]; keys: Map<string, number> };
+  /** `keys`: names that are this dish wherever they are; `also`: names that are it only in some sections. */
+  type Group = { products: DumpedProduct[]; labels: Classification[]; keys: Map<string, number>; also: Map<string, number> };
   const groups = new Map<string, Group>();
   for (const product of products) {
     const key = productKey(product.name);
-    const label = names[key];
+    const own = labelOfLine(lines, refOf(product));
+    const label = own ?? names[key];
+    if (isPriceHeld(lines, refOf(product), product.price)) continue;
     if (!label?.dish || UNINDEXED_CATEGORIES.has(label.category)) continue;
     const slug = slugify(label.dish);
     if (!slug) continue;
-    const group: Group = groups.get(slug) ?? { products: [], labels: [], keys: new Map() };
+    const group: Group = groups.get(slug) ?? { products: [], labels: [], keys: new Map(), also: new Map() };
     group.products.push(product);
     group.labels.push(label);
-    group.keys.set(key, (group.keys.get(key) ?? 0) + 1);
+    const spelled = own && slugify(names[key]?.dish ?? '') !== slug ? group.also : group.keys;
+    spelled.set(key, (spelled.get(key) ?? 0) + 1);
     groups.set(slug, group);
   }
 
@@ -175,11 +186,13 @@ export function buildIndex(
     const photoVendors = new Set<string>();
     for (const product of group.products) {
       if (photos.length >= MAX_PHOTOS) break;
-      if (!product.image || photoVendors.has(product.vendorId)) continue;
+      if (!product.image || photoVendors.has(product.vendorId) || !showsFood(photoInsights[photoId(product.image) ?? ''])) continue;
       photoVendors.add(product.vendorId);
       photos.push(product.image);
     }
-    const keys = [...group.keys.entries()].sort((a, b) => b[1] - a[1]).map(([key]) => key);
+    const byUse = (used: Map<string, number>) => [...used.entries()].sort((a, b) => b[1] - a[1]).map(([key]) => key);
+    const keys = byUse(group.keys);
+    const also = byUse(group.also);
     const { family: _family, variant: _variant, ...fix } = overrides[slug] ?? {};
     const verdict = verdicts[slug];
     const name = mode(group.labels.map((label) => label.dish!));
@@ -198,7 +211,7 @@ export function buildIndex(
       rarity: rarityFor(verdict ? [verdict.rarity] : group.labels.map((label) => label.rarity), makersOf(numbers)),
       diets,
       ...(ask.length > 0 ? { ask } : {}),
-      query: bestQuery(name, group.keys),
+      query: bestQuery(name, new Map([...group.also, ...group.keys])),
       summary: summaries[slug] ?? '',
       vendors: numbers.vendors,
       ...(numbers.unpriced ? { unpriced: numbers.unpriced } : {}),
@@ -210,7 +223,8 @@ export function buildIndex(
       median: numbers.median,
       photos,
       names: keys,
-      ...(isDrinkCategory(category) ? { drinkType: verdict?.drinkType ?? drinkTypeOfEntry(fix.name ?? name, category, keys) } : {}),
+      ...(also.length > 0 ? { alsoNamed: also } : {}),
+      ...(isDrinkCategory(category) ? { drinkType: verdict?.drinkType ?? drinkTypeOfEntry(fix.name ?? name, category, [...keys, ...also]) } : {}),
       ...fix,
     });
   }
@@ -265,7 +279,7 @@ function joinFamilies(dishes: DishEntry[], productsOf: (slug: string) => DumpedP
 const CURATED_SLUGS: ReadonlySet<string> = new Set(CURATED.map((dish) => dish.slug));
 
 /** An entry made for a family (baseDish): no product carries its bare name. */
-const isMade = (dish: Pick<DishEntry, 'names' | 'whole'>) => dish.names.length === 0 && dish.whole !== undefined;
+const isMade = (dish: Pick<DishEntry, 'names' | 'alsoNamed' | 'whole'>) => dish.names.length === 0 && !dish.alsoNamed && dish.whole !== undefined;
 
 /** A family's own entry when no product goes by its bare name: what its variants share, no product names. */
 function baseDish(slug: string, name: string, variants: DishEntry[]): DishEntry {
@@ -297,6 +311,7 @@ export async function writeIndex(): Promise<DishEntry[]> {
   const reviews = readJson<Reviews>(REVIEWS_FILE, emptyReviews());
   // names.json keeps the best current label of every name, so the site reads the same labels the index was built from.
   const names = refineNames(readJson(NAMES_FILE, {}), aliases, reviews);
+  const lines = refineLines(readLines(), aliases);
   // Pages that left the index answer 301 (see redirectsForMoves); a merge recorded in aliases.json wins over the vote.
   const previous = readJson<DishEntry[]>(DISHES_FILE, []);
   const dishes = buildIndex(
@@ -309,8 +324,10 @@ export async function writeIndex(): Promise<DishEntry[]> {
     previous,
     readJson<DietAsks>(DIET_ASKS_FILE, {}),
     readJson<Record<string, PhotoInsight>>(PHOTOS_FILE, {}),
+    lines,
   );
   await writeFile(NAMES_FILE, stableJson(names));
+  await writeFile(LINES_FILE, linesJson(lines));
   await writeFile(DISHES_FILE, JSON.stringify(dishes) + '\n');
   const redirects = redirectsForMoves(previous, dishes, readJson<Partial<DishRedirects>>(REDIRECTS_FILE, {}));
   for (const [from, to] of Object.entries(redirectsFor(aliases, new Set(dishes.filter(hasPage).map((dish) => dish.slug))))) {

@@ -104,7 +104,8 @@ const VERSION = /^[0-9a-f]{7,40}$/;
 const SCREEN = /^\d{2,5}x\d{2,5}$/;
 const LANGUAGE = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8}){0,3}$/;
 
-function cleanText(value: string): string {
+/** Text as it is kept: one kind of line break, no control characters, no space around. */
+export function cleanText(value: string): string {
   return value.replace(/\r\n?/g, '\n').replace(CONTROL, '').trim();
 }
 
@@ -181,15 +182,20 @@ export function emailProblem(raw: string): string | null {
 
 /** Crockford base32: no I, L, O or U, so a ticket number read aloud is not misheard. */
 const TICKET_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-export const TICKET_PATTERN = /^(SUG|BUG)-[0-9A-HJKMNP-TV-Z]{5}$/;
+/** The code of a ticket, as a regular expression. */
+export const TICKET_CODE = '[0-9A-HJKMNP-TV-Z]{5}';
+export const TICKET_PATTERN = new RegExp(`^(SUG|BUG)-${TICKET_CODE}$`);
 
-/** "SUG-7K2QD" / "BUG-…" from five random bytes. */
-export function ticketId(kind: FeedbackKind, random: Uint8Array): string {
-  if (random.length < 5) throw new RangeError('ticketId needs 5 random bytes');
+/** "7K2QD" from five random bytes. */
+export function ticketCode(random: Uint8Array): string {
+  if (random.length < 5) throw new RangeError('a ticket needs 5 random bytes');
   let code = '';
   for (let i = 0; i < 5; i++) code += TICKET_ALPHABET[random[i] & 31];
-  return `${FEEDBACK_COPY[kind].prefix}-${code}`;
+  return code;
 }
+
+/** "SUG-7K2QD" / "BUG-…" from five random bytes. */
+export const ticketId = (kind: FeedbackKind, random: Uint8Array): string => `${FEEDBACK_COPY[kind].prefix}-${ticketCode(random)}`;
 
 /** A message that starts with "[prueba]" is a test of the form: stored closed, read by nobody. */
 export function isTestMessage(message: string): boolean {

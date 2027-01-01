@@ -79,6 +79,10 @@ export default function PrivacyPage() {
             responderte. En un reporte de error podés adjuntar datos técnicos: la página sin su búsqueda, la versión del sitio, el navegador, el tamaño de la pantalla, el idioma y
             la hora. No guardamos tu dirección IP. Para que borremos un mensaje tuyo, pedilo desde el mismo formulario.
           </p>
+          <p>
+            Un reporte de error de un producto es anónimo. Guardamos el producto, la página, qué está mal y lo que escribas. Una IA (Claude, de Anthropic) lo compara con la carta
+            que publica el local.
+          </p>
         </section>
 
         <section aria-labelledby="medicion" className="space-y-3">

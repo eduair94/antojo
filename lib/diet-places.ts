@@ -12,6 +12,7 @@ import { manyOf, readableQuery } from './search';
 import { coeliacNote, dietsOf, statedDiets, type CoeliacNote, type MenuWords } from './taxonomy/diets';
 import { DIET_SLUGS, DIETS, rarestDiet, type DietSlug } from './taxonomy/schema';
 import { normalize, productKey } from './text';
+import { hitRef, placeRef, type LineRef } from './taxonomy/line-labels';
 
 /**
  * The places with something to eat for a diet (/sin-gluten, /vegetariano,
@@ -84,7 +85,7 @@ export interface DietSources {
   /** The menus that warn people with coeliac disease. */
   warned: WarnedMenus;
   /** Whether a product is something to eat, not a drink nor an ingredient from a shop. */
-  isFood: (name: string) => boolean;
+  isFood: (line: LineRef) => boolean;
 }
 
 interface Line {
@@ -188,7 +189,7 @@ export function dietPlaces({ lines, own, listed, dedicated, barrios, warned, isF
   };
 
   for (const { product, vendor } of lines) {
-    if (product.price == null || product.price <= 0 || !isFood(product.name)) continue;
+    if (product.price == null || product.price <= 0 || !isFood(hitRef({ product, vendor }))) continue;
     const id = `app:${vendor.id}`;
     let seller = sellers.get(id);
     if (!seller) {
@@ -220,7 +221,7 @@ export function dietPlaces({ lines, own, listed, dedicated, barrios, warned, isF
     add(seller, lineOf(product, product.price, 'app'));
   }
   for (const { product, place } of own) {
-    if (!place || place.closed === 'permanent' || !isFood(product.name)) continue;
+    if (!place || place.closed === 'permanent' || !isFood(placeRef(product, place))) continue;
     const seller = googleSeller(place);
     seller.google.add(place.id);
     // The larger of its two menus is its menu: the same dishes are in both.

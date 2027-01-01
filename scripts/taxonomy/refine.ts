@@ -1,4 +1,5 @@
 import { hasPage, type CategorySlug, type Classification, type CuisineSlug, type DishRedirects, type DrinkTypeSlug, type Rarity } from '../../lib/taxonomy/schema';
+import type { Lines } from '../../lib/taxonomy/line-labels';
 import { normalize, slugify } from '../../lib/text';
 
 /**
@@ -53,6 +54,12 @@ export function refineNames(names: Record<string, Classification>, aliases: Alia
     refined[key] = fixed.dish ? { ...fixed, dish: canonicalDish(aliases, fixed.dish) } : fixed;
   }
   return refined;
+}
+
+/** The same merges for the labels of lines.json, so a line and a name of one dish lead to one page. */
+export function refineLines(lines: Lines, aliases: Aliases): Lines {
+  const labels = Object.fromEntries(Object.entries(lines.labels).map(([key, label]) => [key, label.dish ? { ...label, dish: canonicalDish(aliases, label.dish) } : label]));
+  return { ...lines, labels };
 }
 
 type IndexedDish = { slug: string; name: string; names: string[]; category: string; vendors: number; rarity: number };

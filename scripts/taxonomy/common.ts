@@ -1,12 +1,21 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { photoId, photoWords, type PhotoInsight } from '../../lib/photo-insight';
+import { emptyLines, labelOfLine, type LineRef, type Lines } from '../../lib/taxonomy/line-labels';
+import type { Classification } from '../../lib/taxonomy/schema';
+import { productKey } from '../../lib/text';
 
 export const ROOT = process.cwd();
 export const CACHE_DIR = join(ROOT, '.cache', 'taxonomy');
 export const PRODUCTS_FILE = join(CACHE_DIR, 'products.json');
+/** Lines of own menus that the app menu of the same place lists too (repeatedProducts in own-menus.ts). */
+export const REPEATED_FILE = join(CACHE_DIR, 'repeated.json');
 /** Committed: product key → classification. Grows; only new names are sent to the model. */
 export const NAMES_FILE = join(ROOT, 'data', 'taxonomy', 'names.json');
+/** Committed, read by the site: what a line is where its name alone does not say it (contexts.ts and scripts/reports/review.ts). */
+export const LINES_FILE = join(ROOT, 'data', 'taxonomy', 'lines.json');
+/** Committed: contexts already judged to be what their name says (contexts.ts): not asked again. */
+export const CHECKED_LINES_FILE = join(ROOT, 'data', 'taxonomy', 'lines-checked.json');
 /** Committed: canonical dish slug → one-sentence description. */
 export const SUMMARIES_FILE = join(ROOT, 'data', 'taxonomy', 'summaries.json');
 /** Committed: the dish index the site reads. */
@@ -39,6 +48,8 @@ export interface DumpedProduct {
   image: string | null;
   /** Read from the restaurant's own menu, not from the delivery app (own-menus.ts). */
   ownMenu?: true;
+  /** `carta:<Google id>` of the place whose own menu it is, which the site gives as its seller also when `vendorId` is its app branch. */
+  place?: string;
   /** The place names it and nobody publishes its price: it never counts among the places that sell the dish. */
   unpriced?: true;
   /** A liquor store's: it counts only for what nobody else sells, like the rows of a dish's page (linesOffApp in lib/dish-places.ts). */
@@ -70,6 +81,18 @@ export function readJson<T>(path: string, fallback: T): T {
   return existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as T) : fallback;
 }
 
+/** lines.json, whole: a file made before one of its parts existed has the rest empty. */
+export const readLines = (): Lines => ({ ...emptyLines(), ...readJson<Partial<Lines>>(LINES_FILE, {}) });
+
+export const refOf = ({ name, section, vendorId }: Pick<DumpedProduct, 'name' | 'section' | 'vendorId'>): LineRef => ({ name, section, sellers: [vendorId] });
+
+/** What a product is: by its name and its section when they say more than the name alone (lib/taxonomy/line-labels.ts). */
+export const labelOf = (names: Record<string, Classification>, lines: Lines, product: Pick<DumpedProduct, 'name' | 'section' | 'vendorId'>): Classification | undefined =>
+  labelOfLine(lines, refOf(product)) ?? names[productKey(product.name)];
+
+/** lines.json as it is written: sorted, so it diffs cleanly. */
+export const linesJson = ({ labels, held }: Lines): string => JSON.stringify({ labels: sortedRecord(labels), held: sortedRecord(held) }, null, 1) + '\n';
+
 /** The words of a product with what its photo shows, when it has been looked at: what the site reads for its diets (dietsOfLine). */
 export function pictured(product: DumpedProduct, photos: Record<string, PhotoInsight>): DumpedProduct & { photo: string | null } {
   const id = product.image ? photoId(product.image) : null;
@@ -78,10 +101,13 @@ export function pictured(product: DumpedProduct, photos: Record<string, PhotoIns
 
 /** Stable JSON: sorted keys, so regenerated files diff cleanly. */
 export function stableJson(value: Record<string, unknown>): string {
-  const sorted = Object.fromEntries(
-    Object.keys(value)
+  return JSON.stringify(sortedRecord(value), null, 1) + '\n';
+}
+
+function sortedRecord<T>(record: Record<string, T>): Record<string, T> {
+  return Object.fromEntries(
+    Object.keys(record)
       .sort()
-      .map((key) => [key, value[key]]),
+      .map((key) => [key, record[key]]),
   );
-  return JSON.stringify(sorted, null, 1) + '\n';
 }

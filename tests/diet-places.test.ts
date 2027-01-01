@@ -67,7 +67,7 @@ const lists = (sources: Partial<DietSources>) =>
     dedicated: { vegano: [], vegetariano: [], 'sin-tacc': [] },
     barrios: [POCITOS],
     warned: warnedMenus([], []),
-    isFood: (name) => name !== 'Cerveza sin gluten',
+    isFood: ({ name }) => name !== 'Cerveza sin gluten',
     ...sources,
   });
 

@@ -21,7 +21,7 @@ export function menuPhotos(lines: readonly MenuLine[]): GalleryPhoto[] {
         alt: line.name,
         title: line.name,
         detail: line.price != null ? amount(line.price, line.currency === 'USD' ? 'USD' : 'UYU') : undefined,
-        compare: comparison(dishOfProduct(line.name)) ?? undefined,
+        compare: comparison(dishOfProduct(line)) ?? undefined,
       };
       return [{ photo, appeal: offerLook(insight)?.appeal ?? 3 }];
     })

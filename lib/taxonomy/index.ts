@@ -8,9 +8,10 @@ import { closestDishes, indexDishWords, type DishWords } from '../near-dishes';
 import { buildVocabulary, correctQuery, withoutCount, type Vocabulary } from '../spelling';
 import { otherSpellings, sameButPlural } from '../spelling-groups';
 import { photoId, photoWords, type PhotoInsight } from '../photo-insight';
-import { normalize, productKey } from '../text';
+import { normalize, productKey, slugify } from '../text';
 import { asksOf, type DietAsks } from './diet-asks';
 import { lineDiets, type LineDiets, type MenuWords } from './diets';
+import { emptyLines, isPriceHeld, labelOfLine, type LineRef, type Lines } from './line-labels';
 import {
   DRINK_CATEGORIES,
   hasPage,
@@ -86,7 +87,7 @@ export function dietsOfLine(line: MenuWords & { image?: string | null }): LineDi
   const known = lineDietsCache.get(words);
   if (known) return known;
   dietAsksCache ??= load<DietAsks>('diet-asks.json', {});
-  const ask = asksOf({ ...line, photo }, dietAsksCache, classify(line.name)?.dish);
+  const ask = asksOf({ ...line, photo }, dietAsksCache, classify(line)?.dish);
   const diets = ask.length > 0 ? { ...lineDiets(line), ask } : lineDiets(line);
   if (lineDietsCache.size >= LINES_KEPT) lineDietsCache.clear();
   lineDietsCache.set(words, diets);
@@ -109,29 +110,51 @@ export function catalogWordFrequency(): ReadonlyMap<string, number> {
   return frequencyCache;
 }
 
-/** Classification of a product name, if the classifier has seen it. */
-export function classify(productName: string): Classification | undefined {
-  return names()[productKey(productName)];
+let linesCache: Lines | null = null;
+
+/** What a line is where its name alone does not say it (data/taxonomy/lines.json, lib/taxonomy/line-labels.ts). */
+function lines(): Lines {
+  linesCache ??= { ...emptyLines(), ...load<Partial<Lines>>('lines.json', {}) };
+  return linesCache;
 }
 
-/** The canonical dish a product name belongs to. */
-export function dishOfProduct(productName: string): DishEntry | undefined {
+/** The label of a line that is something else than its name says, by its menu section or its place. */
+export const ownLabel = (line: LineRef): Classification | undefined => labelOfLine(lines(), line);
+
+/** True for a price somebody reported and the review found wrong, while the line still says it: it is not compared with others. */
+export const isHeld = (line: LineRef, price: number | null): boolean => isPriceHeld(lines(), line, price);
+
+/** Classification of a menu line, if the classifier has seen its name. */
+export function classify(line: LineRef): Classification | undefined {
+  return ownLabel(line) ?? names()[productKey(line.name)];
+}
+
+/** The canonical dish a menu line belongs to. */
+export function dishOfProduct(line: LineRef): DishEntry | undefined {
+  const own = ownLabel(line);
+  if (own) return own.dish ? taxonomyDish(slugify(own.dish)) : undefined;
   if (!byKeyCache) {
     byKeyCache = new Map();
     for (const dish of taxonomyDishes()) for (const key of dish.names) byKeyCache.set(key, dish);
   }
-  return byKeyCache.get(productKey(productName));
+  return byKeyCache.get(productKey(line.name));
 }
 
+/** The same for the lines of one place, whose ids a menu does not repeat on each line (`placeSellers`, or a branch's own). */
+export const dishOfSeller =
+  (sellers: readonly string[]) =>
+  ({ name, section }: LineRef): DishEntry | undefined =>
+    dishOfProduct({ name, section, sellers });
+
 /** False for add-ons, drinks, groceries and non-food rows ("Agregá huevo frito", "Bolsa"). Unknown names pass. */
-export function isDishProduct(productName: string): boolean {
-  const label = classify(productName);
+export function isDishProduct(line: LineRef): boolean {
+  const label = classify(line);
   return !label || (label.dish !== null && !NON_DISH_CATEGORIES.has(label.category));
 }
 
 /** True for a row the classifier named as a drink ("Coca-Cola 600 ml", "Cerveza Patricia"). */
-export function isDrinkProduct(productName: string): boolean {
-  const label = classify(productName);
+export function isDrinkProduct(line: LineRef): boolean {
+  const label = classify(line);
   return Boolean(label && label.dish !== null && DRINK_CATEGORIES.has(label.category));
 }
 

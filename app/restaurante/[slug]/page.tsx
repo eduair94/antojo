@@ -47,7 +47,8 @@ import { directoryHref, hoursRows, kindInfo, kindPath, menuHeading, placeCategor
 import { absolute } from '@/lib/site';
 import { AdSlot } from '@/components/ads/ad-slot';
 import { PlacingLinks } from '@/components/tops/placing-links';
-import { dishOfProduct } from '@/lib/taxonomy';
+import { dishOfSeller } from '@/lib/taxonomy';
+import { placeSellers } from '@/lib/taxonomy/line-labels';
 import { placings } from '@/lib/tops';
 import { describe, fitTitle, pageMetadata } from '@/lib/seo';
 import { hasNamesake, loadBranch, loadPlace, placeCity } from '@/lib/place-reads';
@@ -186,14 +187,15 @@ export default async function PlacePage({ params }: { params: Params }) {
   const logo = media?.logo ?? branch?.detail?.logo ?? null;
   // Its own menu says what it charges at the place; the app's stands in when it publishes none.
   const lines: MenuLine[] = menu?.items.length ? menu.items : (branch?.lines ?? []);
+  const sellers = placeSellers(detail);
+  const dishOf = dishOfSeller(sellers);
   const dietsOf = await dietsOnMenu(lines, [{ place: detail }, ...(branch?.detail ? [{ vendor: branch.detail }] : [])]);
-  const sections = menu ? bySection(menu.items, { dishOf: dishOfProduct, dietsOf }) : [];
+  const sections = menu ? bySection(menu.items, { dishOf, dietsOf }) : [];
   // The page that has that menu.
   const menuPath = menu?.items.length ? path : `/local/${detail.vendorIds[0]}`;
   const diets = menuDiets(lines.map(dietsOf));
   // Only the first branch's app menu is read here: when that failed, or there are more ("Bar Carlitos - Pizzas"), nobody knows which of them have a price.
-  const unpriced =
-    detail.vendorIds.length > 1 || (branch && !branch.menuRead) ? [] : withoutPrice(detail.dishes ?? [], [...(menu?.items ?? []), ...(branch?.lines ?? [])], dishOfProduct);
+  const unpriced = detail.vendorIds.length > 1 || (branch && !branch.menuRead) ? [] : withoutPrice(detail.dishes ?? [], [...(menu?.items ?? []), ...(branch?.lines ?? [])], dishOf);
   const photos = [...ownPhotos(media), ...menuPhotos([...(menu?.items ?? []), ...(branch?.lines ?? [])])];
 
   const facts: PlaceFact[] = [
@@ -381,7 +383,7 @@ export default async function PlacePage({ params }: { params: Params }) {
 
       {branch && !menu?.items.length ? <MenuPreview lines={branch.lines} href={`/local/${detail.vendorIds[0]}#carta`} name={detail.name} /> : null}
 
-      <MenuProfile lines={lines} name={detail.name} menuHref={menu?.items.length ? '#carta' : `/local/${detail.vendorIds[0]}#carta`} />
+      <MenuProfile lines={lines} sellers={sellers} name={detail.name} menuHref={menu?.items.length ? '#carta' : `/local/${detail.vendorIds[0]}#carta`} />
 
       {menu && sections.length > 0 ? (
         <section aria-labelledby="carta" className="mb-10">
@@ -395,7 +397,7 @@ export default async function PlacePage({ params }: { params: Params }) {
               Estos precios salen de fotos de la carta, leídas con IA: pueden tener errores. Confirmalos con el local antes de pedir.
             </p>
           ) : null}
-          <MenuBrowser vendorId={`g${detail.id}`} vendorName={detail.name} sections={sections} order={galleryOrder} />
+          <MenuBrowser vendorId={`g${detail.id}`} seller={`carta:${detail.id}`} vendorName={detail.name} sections={sections} order={galleryOrder} />
           {menu.url ? (
             <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
               <ExternalLink className="size-3.5" aria-hidden="true" />

@@ -25,9 +25,9 @@ import { CATEGORY_SLUGS, CUISINE_SLUGS, DRINK_TYPE_SLUGS, isDrinkCategory, type 
 import { productKey } from '../../lib/text';
 import { buildIndex } from './build-index';
 import { mapLimit, askClaude } from './claude';
-import { ALIASES_FILE, NAMES_FILE, OVERRIDES_FILE, PRODUCTS_FILE, REVIEWS_FILE, SUMMARIES_FILE, readJson, type DumpedProduct } from './common';
+import { ALIASES_FILE, NAMES_FILE, OVERRIDES_FILE, PRODUCTS_FILE, REVIEWS_FILE, SUMMARIES_FILE, readJson, readLines, type DumpedProduct } from './common';
 import { CATEGORY_GUIDE, CUISINE_GUIDE, DRINK_RARITY_GUIDE, DRINK_TYPE_GUIDE, GLOSSARY, RARITY_GUIDE } from './guide';
-import { emptyReviews, refineNames, type Aliases, type Reviews } from './refine';
+import { emptyReviews, refineLines, refineNames, type Aliases, type Reviews } from './refine';
 
 /** Menu lines shown per item; a dish with more names is sent in several items. */
 const LINES = 12;
@@ -158,9 +158,10 @@ async function main() {
     for (const slug of rare) delete reviews.dishes[slug];
     console.log(`--recheck-rare: ${rare.length} dishes judged again`);
   }
-  const names = refineNames(readJson(NAMES_FILE, {}), readJson<Aliases>(ALIASES_FILE, {}), reviews);
+  const aliases = readJson<Aliases>(ALIASES_FILE, {});
+  const names = refineNames(readJson(NAMES_FILE, {}), aliases, reviews);
   // The model judges the index as the site would show it, overrides included.
-  const index = buildIndex(products, names, readJson(SUMMARIES_FILE, {}), readJson(OVERRIDES_FILE, {}), reviews.dishes);
+  const index = buildIndex(products, names, readJson(SUMMARIES_FILE, {}), readJson(OVERRIDES_FILE, {}), reviews.dishes, {}, [], {}, {}, refineLines(readLines(), aliases));
   // --only-drinks: review only the drinks (the dishes keep their verdicts).
   const dishes = process.argv.includes('--only-drinks') ? index.filter((dish) => isDrinkCategory(dish.category)) : index;
 

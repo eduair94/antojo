@@ -114,7 +114,8 @@ process.on('exit', () => {
   for (const [model, { answers, usd }] of fromGemini) console.log(`[claude] ${answers} answers of this run are from ${model}, not Claude (USD ${usd.toFixed(4)})`);
 });
 
-const journal = new AnswerJournal(join(CACHE_DIR, 'answers.jsonl'));
+/** ANSWERS_FILE: the review of reports keeps its answers apart, because the cache of GitHub where the others are kept is public. */
+const journal = new AnswerJournal(process.env.ANSWERS_FILE || join(CACHE_DIR, 'answers.jsonl'));
 
 type Ask<T> = Omit<Anthropic.MessageCreateParamsNonStreaming, 'model' | 'output_config'> & {
   output_config: Omit<Anthropic.OutputConfig, 'format'> & { format: AutoParseableOutputFormat<T> };

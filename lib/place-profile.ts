@@ -9,8 +9,8 @@ import { median } from './insights';
 import type { MenuLine } from './menu';
 import { CATEGORIES, DRINK_TYPES, hasPage, type DishEntry, type Rarity } from './taxonomy/schema';
 
-type Line = Pick<MenuLine, 'id' | 'name' | 'price' | 'currency'>;
-type DishOf = (productName: string) => DishEntry | undefined;
+type Line = Pick<MenuLine, 'id' | 'name' | 'section' | 'price' | 'currency'>;
+type DishOf = (line: Pick<MenuLine, 'name' | 'section'>) => DishEntry | undefined;
 
 /** Below this a price is an add-on or a placeholder ("$1, elegí gustos"), the same floor the dish index uses. */
 const MIN_REAL_PRICE = 40;
@@ -41,7 +41,7 @@ export interface MenuKind {
 export function menuKinds(lines: readonly Line[], dishOf: DishOf, limit = 6): MenuKind[] {
   const kinds = new Map<string, MenuKind>();
   for (const line of lines) {
-    const dish = dishOf(line.name);
+    const dish = dishOf(line);
     if (!dish) continue;
     const kind = dish.drinkType
       ? { label: DRINK_TYPES[dish.drinkType], href: drinksPath(dish.drinkType) }
@@ -71,7 +71,7 @@ export interface SignatureDish {
 export function signatureDishes(lines: readonly Line[], dishOf: DishOf, limit = 6): SignatureDish[] {
   const dishes = new Map<string, SignatureDish>();
   for (const line of lines) {
-    const dish = dishOf(line.name);
+    const dish = dishOf(line);
     if (!dish || dish.rarity < 2 || !hasPage(dish) || dishes.has(dish.slug)) continue;
     dishes.set(dish.slug, {
       name: line.name,
@@ -107,7 +107,7 @@ export function priceStanding(lines: readonly Line[], dishOf: DishOf): PriceStan
   const standing: PriceStanding = { compared: 0, below: 0, same: 0, above: 0 };
   for (const line of lines) {
     if (!pesos(line)) continue;
-    const dish = dishOf(line.name);
+    const dish = dishOf(line);
     if (!dish?.median || dish.vendors < MIN_PLACES) continue;
     const ratio = line.price / dish.median;
     if (ratio < COMPARABLE.min || ratio > COMPARABLE.max) continue;

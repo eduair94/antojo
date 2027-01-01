@@ -60,6 +60,7 @@ import { AskAddress } from '@/components/address/ask-address';
 import { looksLikeAddress } from '@/lib/typed-address';
 import { firstByDiet, fitsDiets, toAsk } from '@/lib/diet-fit';
 import { menusFor } from '@/lib/diet-lines';
+import { placeRef } from '@/lib/taxonomy/line-labels';
 import { coeliacRule, dietOptions, dietParam, dietPlacesHref, dietWords } from '@/lib/diet-pages';
 import { pageMetadata } from '@/lib/seo';
 
@@ -156,7 +157,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       ? searchOwnMenus(
           { q: firstSearch, match, ...place.location, minPrice: state.min, maxPrice: state.max, sort: place.hasPoint ? 'distance' : 'price_asc', limit: PLACE_PRODUCTS },
           otherSearches,
-          hasDishFilters(state) ? (hit) => statesDiets(hit.product, state.dieta) && isAbout(hit.product) && isShown(hit) && matchesDishFilters(hit.product.name, state) : undefined,
+          hasDishFilters(state)
+            ? (hit) => statesDiets(hit.product, state.dieta) && isAbout(hit.product) && isShown(hit) && matchesDishFilters(placeRef(hit.product, hit.place), state)
+            : undefined,
         )
       : null;
   // Who makes it without saying what it costs: only when no filter asks for something nobody knows of them.

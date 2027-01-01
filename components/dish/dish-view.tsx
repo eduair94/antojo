@@ -21,12 +21,15 @@ import { absolute } from '@/lib/site';
 import { dishPath, drinksPath } from '@/lib/dish-path';
 import { dishId } from '@/lib/favorites';
 import { dishSubject } from '@/lib/follow/ids';
+import { showsFood } from '@/lib/photo-insight';
+import { photoInsight } from '@/lib/taxonomy';
 import { CATEGORIES, DRINK_TYPES } from '@/lib/taxonomy/schema';
 import { DishBadges } from './dish-badges';
 import { DishGrid } from './dish-card';
 import { DishVariants } from './dish-variants';
 import { OfferTable } from './offer-table';
 import { PhotoStrip } from './photo-strip';
+import { ReportButton } from '@/components/report/report-button';
 import { AdSlot } from '@/components/ads/ad-slot';
 import { TopTeaser } from '@/components/tops/top-teaser';
 import { topOfDish } from '@/lib/tops';
@@ -61,7 +64,7 @@ interface Props {
 /** Photos for the gallery: live lines first (they carry place and price), the app's and then own menus'; else the index's photos. */
 function galleryPhotos(dish: Dish, hits: ProductHit[], rows: OfferRow[]): GalleryPhoto[] {
   const photos: GalleryPhoto[] = hits
-    .filter((hit) => hit.product.image)
+    .filter((hit) => hit.product.image && showsFood(photoInsight(hit.product.image)))
     .map((hit) => ({
       src: hit.product.image!,
       alt: `${hit.product.name}, foto publicada por ${hit.vendor.name ?? 'el local'}`,
@@ -187,6 +190,7 @@ export function DishView({ dish, place, scope, zona, path, crumbs, offers, rows,
             </Button>
           ) : null}
           {top ? <TopTeaser top={top} /> : null}
+          <ReportButton target={{ kind: 'dish', dish: dish.slug, name: dish.name }} />
         </div>
         {hero ? (
           <figure className="overflow-hidden rounded-2xl border border-border bg-muted">

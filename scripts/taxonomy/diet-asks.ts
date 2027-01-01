@@ -20,10 +20,11 @@ import { z } from 'zod';
 import { askKey, askLetters, openDiets, type DietAsks } from '../../lib/taxonomy/diet-asks';
 import { DIET_SLUGS, DRINK_CATEGORIES, UNINDEXED_CATEGORIES, type CategorySlug, type Classification } from '../../lib/taxonomy/schema';
 import type { PhotoInsight } from '../../lib/photo-insight';
+import type { Lines } from '../../lib/taxonomy/line-labels';
 import { productKey } from '../../lib/text';
 import { askClaude, mapLimit } from './claude';
 import type { ClaudeTier } from './claudeModels';
-import { DIET_ASKS_FILE, NAMES_FILE, PHOTOS_FILE, PRODUCTS_FILE, pictured, readJson, stableJson, type DumpedProduct } from './common';
+import { DIET_ASKS_FILE, NAMES_FILE, PHOTOS_FILE, PRODUCTS_FILE, labelOf, pictured, readJson, readLines, stableJson, type DumpedProduct } from './common';
 import { GLOSSARY } from './guide';
 
 const BATCH = 60;
@@ -70,9 +71,9 @@ const written = ({ name, section, description, photo }: Line): string =>
     .join(' · ');
 
 /** Lines of dishes: not drinks, nor extras, groceries, sets of several things and what is not food. A name nobody has classified yet waits. */
-function isDish(product: DumpedProduct, names: Record<string, Classification>): boolean {
-  const label = names[productKey(product.name)];
-  return Boolean(label?.dish) && !UNINDEXED_CATEGORIES.has(label.category as CategorySlug) && !DRINK_CATEGORIES.has(label.category as CategorySlug);
+function isDish(product: DumpedProduct, names: Record<string, Classification>, lines: Lines): boolean {
+  const label = labelOf(names, lines, product);
+  return label !== undefined && label.dish !== null && !UNINDEXED_CATEGORIES.has(label.category as CategorySlug) && !DRINK_CATEGORIES.has(label.category as CategorySlug);
 }
 
 async function read(batch: { key: string; product: Line }[], tier: ClaudeTier): Promise<DietAsks> {
@@ -110,6 +111,7 @@ async function main() {
   const products = readJson<DumpedProduct[]>(PRODUCTS_FILE, []);
   if (products.length === 0) throw new Error(`No products in ${PRODUCTS_FILE}: run catalog-dump first`);
   const names = readJson<Record<string, Classification>>(NAMES_FILE, {});
+  const labels = readLines();
   const photos = readJson<Record<string, PhotoInsight>>(PHOTOS_FILE, {});
   const before = readJson<DietAsks>(out, {});
 
@@ -118,7 +120,7 @@ async function main() {
   const wordsAlone = new Map<string, string>();
   for (const product of products) {
     const line = pictured(product, photos);
-    if (!isDish(product, names) || openDiets(line).length === 0) continue;
+    if (!isDish(product, names, labels) || openDiets(line).length === 0) continue;
     lines.set(askKey(line), line);
     if (line.photo) wordsAlone.set(askKey(line), askKey(product));
   }

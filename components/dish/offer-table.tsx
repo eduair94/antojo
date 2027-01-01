@@ -543,6 +543,7 @@ export function OfferTable({
       {/* Outside the list: it stays open while the list behind it is read again for a new address. */}
       <OfferQuickView
         rows={quickRows}
+        dish={slug}
         index={quick.index}
         open={quick.open}
         onIndexChange={stepQuick}

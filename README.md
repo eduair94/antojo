@@ -144,7 +144,8 @@ flowchart LR
 
 - **The catalog API** collects menus and places and keeps their price history. Its code is not in this repository.
 - **The site** (this repository) reads it from the server only and regenerates its pages about every 30 minutes. When the catalog does not answer, visitors get the last good answer.
-- **The taxonomy** is what makes searching by dish possible: Claude labels each product name with its dish, type, cuisine, diet and rarity, and groups the variants of a dish under it (empanadas: beef, chicken, ham and cheese…). The labels are committed in `data/taxonomy`; hand fixes live in `overrides.json` and win over the model.
+- **The taxonomy** is what makes searching by dish possible: Claude labels each product name with its dish, type, cuisine, diet and rarity, and groups the variants of a dish under it (empanadas: beef, chicken, ham and cheese…). The labels are committed in `data/taxonomy`; hand fixes live in `overrides.json` and win over the model. A name that is several dishes ("New York": a roll, a cookie, a breakfast) is told apart by its menu section, in `lines.json`.
+- **Product reports**: anybody can report a wrong price, dish, category, photo or description from the page. Several times a day Claude compares the open reports with the menus, and only what the menu proves is corrected (`scripts/reports`). The rest goes to the maintainer.
 - **Deploys**: a push to `main` that passes CI is built and switched on without downtime, and only CI touches production. See [deploy/box13/README.md](deploy/box13/README.md).
 
 Built with [Next.js](https://nextjs.org) 16 (App Router), React 19, TypeScript, [Tailwind CSS](https://tailwindcss.com) v4, [shadcn/ui](https://ui.shadcn.com), [MapLibre](https://maplibre.org), [Motion](https://motion.dev), [Firebase](https://firebase.google.com) (optional sign-in and saved lists) and [Vitest](https://vitest.dev).
@@ -157,7 +158,7 @@ Built with [Next.js](https://nextjs.org) 16 (App Router), React 19, TypeScript, 
 | `components/`     | UI by domain (`dish`, `search`, `vendor`, `place`, `order`, `address`, `tops`, ...). `components/ui` holds the shadcn/ui primitives. |
 | `lib/`            | Catalog client, dish model and the pure, tested rules: search URLs, filters, prices, opening hours, delivery.                        |
 | `data/`           | Generated and hand-kept JSON: taxonomy, rankings, creator videos, contacts.                                                          |
-| `scripts/`        | What writes `data/`: `taxonomy`, `tops`, `creators`, `contacts`.                                                                     |
+| `scripts/`        | What writes `data/`: `taxonomy`, `reports`, `tops`, `creators`, `contacts`.                                                          |
 | `tests/`          | Unit tests.                                                                                                                          |
 | `plugins/antojo/` | The Agent Skill and Claude Code plugin; `.claude-plugin/` is its marketplace.                                                        |
 | `deploy/box13/`   | Production setup, deploy gate and rollback.                                                                                          |

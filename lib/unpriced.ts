@@ -48,17 +48,22 @@ export function unpricedRows(hits: readonly PlaceDishHit[], priced: PricedPlaces
   });
 }
 
+interface MenuName {
+  name: string;
+  section?: string | null;
+}
+
 /**
  * The dishes a place names that none of its menus, its own or the app's,
  * prices: neither under that name nor as the same dish (`dishOf`: "Chivito
  * canadiense" priced, "Chivito canadiense al plato" named).
  */
-export function withoutPrice(dishes: readonly PlaceDish[], priced: readonly { name: string }[], dishOf: (name: string) => { slug: string } | undefined): PlaceDish[] {
+export function withoutPrice(dishes: readonly PlaceDish[], priced: readonly MenuName[], dishOf: (line: MenuName) => { slug: string } | undefined): PlaceDish[] {
   const names = new Set(priced.map(({ name }) => productKey(name)));
-  const slugs = new Set(priced.map(({ name }) => dishOf(name)?.slug));
-  return dishes.filter(({ name }) => {
-    const slug = dishOf(name)?.slug;
-    return !names.has(productKey(name)) && !(slug && slugs.has(slug));
+  const slugs = new Set(priced.map((line) => dishOf(line)?.slug));
+  return dishes.filter((dish) => {
+    const slug = dishOf(dish)?.slug;
+    return !names.has(productKey(dish.name)) && !(slug && slugs.has(slug));
   });
 }
 

@@ -17,7 +17,7 @@ const DISHES: Record<string, DishEntry> = {
   // Rare enough for a page of its own, but nobody else sells it: nothing to compare.
   'Pizza de la casa': dish('pizza-de-la-casa', 1, { rarity: 3 }),
 };
-const dishOf = (name: string) => DISHES[name];
+const dishOf = ({ name }: { name: string }) => DISHES[name];
 const compareOf = (name: string) => bySection([line('1', name)], { dishOf })[0][1][0].compare;
 
 describe('bySection', () => {
