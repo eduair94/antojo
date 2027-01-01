@@ -154,7 +154,7 @@ export function RareRail({ first, seed, label }: { first: RareBatch<DishCardData
           {dishes.map((dish, index) => (
             <CarouselItem key={dish.slug} aria-label={dish.name} className="w-[44vw] max-w-60 basis-auto pl-3 last:mr-5 sm:w-56 sm:last:mr-0 sm:max-w-none lg:w-auto lg:basis-1/4">
               <div className={index >= RARE_BATCH ? 'h-full animate-in duration-300 fade-in-0' : 'h-full'}>
-                <DishCard dish={dish} priority={index < 2} />
+                <DishCard dish={dish} priority={index < 2} prefetch={false} />
               </div>
             </CarouselItem>
           ))}

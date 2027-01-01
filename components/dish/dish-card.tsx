@@ -34,6 +34,7 @@ export function DishCard({
   zone,
   headingLevel: Heading = 'h3',
   priority = false,
+  prefetch,
   diets = [],
 }: {
   dish: DishCardData;
@@ -43,6 +44,8 @@ export function DishCard({
   zone?: string;
   headingLevel?: 'h2' | 'h3';
   priority?: boolean;
+  /** `false` in a row whose dishes change on every visit: their pages are seldom cached, and each one costs catalog reads. */
+  prefetch?: false;
 }) {
   const photo = dish.photos[0];
   const path = dishPath(dish);
@@ -86,6 +89,7 @@ export function DishCard({
         <Heading className="text-base leading-snug font-bold">
           <Link
             href={href ?? `${path}${dietParam(diets)}`}
+            prefetch={prefetch}
             className="after:absolute after:inset-0 focus-visible:underline focus-visible:decoration-2 focus-visible:underline-offset-4 focus-visible:outline-none"
           >
             {dish.name}
