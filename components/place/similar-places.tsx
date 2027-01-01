@@ -9,7 +9,7 @@ export function SimilarPlaces({ of, places }: { of: Pick<Place, 'id' | 'name' | 
   if (places.length === 0) return null;
   return (
     <section aria-labelledby="con-precios" className="mb-10">
-      <SectionHeading id="con-precios" title={alikeTitle(of.kind)} lede={`No tenemos la carta de ${of.name}. De estos lugares sí, del más cercano al más lejano.`} />
+      <SectionHeading id="con-precios" title={alikeTitle(of.kind)} lede={`No tenemos los precios de ${of.name}. De estos lugares sí, del más cercano al más lejano.`} />
       <TrackTaps event={{ name: 'similar_place', params: { place_id: of.id } }}>
         <PlaceList places={places} caption={alikeTitle(of.kind)} />
       </TrackTaps>
