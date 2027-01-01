@@ -12,7 +12,8 @@ const { menuDiets } = await import('@/lib/menu');
 const line = (name: string, description: string | null = null): MenuWords => ({ name, description, section: null });
 const branch = (id: string) => ({ vendor: { id, name: `Local ${id}` } }) as unknown as MenuOwner;
 const BROWNIE = line('Brownie sin gluten', 'Apto celíacos');
-const STEAK = line('Bife de chorizo');
+/** Words no menu has: what Claude guessed about a real line (data/taxonomy/diet-asks.json) changes with each refresh. */
+const STEAK = line('Bife de chorizo', 'Línea inventada para esta prueba');
 
 /** What the page of a menu says of its lines. */
 async function menu(lines: MenuWords[], owners = [branch('1')]) {
