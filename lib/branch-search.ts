@@ -14,9 +14,11 @@ export type AppBranch = Pick<Vendor, 'id' | 'name' | 'city' | 'lat' | 'lng'>;
 
 /** The longest list of branches the catalog takes in one request (201 is an error), about 28 of them. */
 const MAX_IDS_LENGTH = 200;
-/** The most lines of one place the catalog gives in a request, and in all. */
-export const DEEP_LINES = 20;
-const DEEP_IDS = 5;
+/** How a branch with no line that counts is read again: 20 lines of each of five branches (the most the catalog gives of one), then its whole menu, one branch a request. */
+export const DEEPER = [
+  { lines: 20, branches: 5 },
+  { lines: null, branches: 1 },
+] as const;
 /** Requests one search may take this way: one and a half rounds of the catalog client's 16 slots. */
 const MAX_REQUESTS = 24;
 
@@ -42,20 +44,26 @@ export function idBatches(ids: readonly string[]): string[] {
   return batches;
 }
 
-/** Whether reading every batch for each of these searches is worth it. Many batches mean many places with a discount, so the first lines already hold plenty. */
-export const fitsBatches = (batches: readonly string[], searches: number): boolean => batches.length * searches <= MAX_REQUESTS;
+/** How many searches may read every batch. None when the batches are too many: many places have a discount then, so the first lines already hold plenty. */
+export const searchesThatFit = (batches: readonly string[]): number => (batches.length > 0 ? Math.floor(MAX_REQUESTS / batches.length) : Infinity);
 
 /**
- * The branches to read deeper, in lists of a request each: those that gave as
- * many lines as were asked of them (`asked`) and none that counts, as when the
- * newest three are drinks. Without it 47 of the 413 discounted branches of
- * Montevideo never appeared (2027-01-02). `all` is false when some are left out.
+ * The branches to read deeper, in lists of `size`: those that gave as many
+ * lines as were asked of them (`asked`) and none that counts, as when the
+ * newest three are drinks or the 20 dearest are combos. Without it 47 of the
+ * 413 discounted branches of Montevideo never appeared, and the order changed
+ * which ones did (2027-01-02). `all` is false when some are left out.
  */
-export function deeperBatches<T extends { vendor: { id: string } }>(read: readonly T[], keep: (hit: T) => boolean, asked: number): { batches: string[]; all: boolean } {
+export function deeperBatches<T extends { vendor: { id: string } }>(
+  read: readonly T[],
+  keep: (hit: T) => boolean,
+  asked: number,
+  size: number,
+): { batches: string[]; all: boolean } {
   const lines = new Map<string, number>();
   for (const { vendor } of read) lines.set(vendor.id, (lines.get(vendor.id) ?? 0) + 1);
   const shown = new Set(read.filter(keep).map(({ vendor }) => vendor.id));
-  const ids = asked < DEEP_LINES ? [...lines].filter(([id, count]) => count >= asked && !shown.has(id)).map(([id]) => id) : [];
-  const batches = Array.from({ length: Math.ceil(ids.length / DEEP_IDS) }, (_, index) => ids.slice(index * DEEP_IDS, (index + 1) * DEEP_IDS).join(','));
+  const ids = [...lines].filter(([id, count]) => count >= asked && !shown.has(id)).map(([id]) => id);
+  const batches = Array.from({ length: Math.ceil(ids.length / size) }, (_, index) => ids.slice(index * size, (index + 1) * size).join(','));
   return { batches: batches.slice(0, MAX_REQUESTS), all: batches.length <= MAX_REQUESTS };
 }

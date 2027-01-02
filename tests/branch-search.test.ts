@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { branchesIn, deeperBatches, fitsBatches, idBatches, type AppBranch } from '@/lib/branch-search';
+import { branchesIn, deeperBatches, idBatches, searchesThatFit, type AppBranch } from '@/lib/branch-search';
 
 const branch = (id: string, city: string, lat: number | null, lng: number | null): AppBranch => ({ id, name: id, city, lat, lng });
 // 0.01 degrees of latitude are 1.1 km.
@@ -32,9 +32,10 @@ describe('idBatches', () => {
 
   it('reads every discounted branch of Montevideo in one search, not in many', () => {
     const batches = idBatches(Array.from({ length: 413 }, (_, index) => String(100_000 + index)));
-    expect(fitsBatches(batches, 1)).toBe(true);
-    expect(fitsBatches(batches, 2)).toBe(false);
-    expect(fitsBatches([], 8)).toBe(true);
+    expect(searchesThatFit(batches)).toBe(1);
+    expect(searchesThatFit(batches.slice(0, 3))).toBe(8);
+    expect(searchesThatFit([...batches, ...batches])).toBe(0);
+    expect(searchesThatFit([])).toBe(Infinity);
   });
 });
 
@@ -44,12 +45,12 @@ describe('deeperBatches', () => {
 
   it('reads deeper the branches whose first lines are all drinks, not those with a dish nor those read whole', () => {
     const read = [...lines('1', 'agua', 'agua', 'agua'), ...lines('2', 'agua', 'pizza', 'agua'), ...lines('3', 'agua')];
-    expect(deeperBatches(read, isDish, 3)).toEqual({ batches: ['1'], all: true });
+    expect(deeperBatches(read, isDish, 3, 5)).toEqual({ batches: ['1'], all: true });
   });
 
   it('asks for five at a time, and says when they are too many', () => {
     const read = Array.from({ length: 130 }, (_, index) => lines(`${index}`, 'agua')).flat();
-    const { batches, all } = deeperBatches(read, isDish, 1);
+    const { batches, all } = deeperBatches(read, isDish, 1, 5);
     expect(batches[0]).toBe('0,1,2,3,4');
     expect(batches).toHaveLength(24);
     expect(all).toBe(false);

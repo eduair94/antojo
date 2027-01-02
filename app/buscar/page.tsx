@@ -29,7 +29,7 @@ import { CARDS_COOKIE, cardsCookie, readCardsCookie } from '@/lib/my-cards';
 import { coversApp, KIND_POOL, kindLines, onlyPriced, searchOwnMenus, searchPlaceNames, searchSpellings, searchUnpriced } from '@/lib/data';
 import { hasPage, rareDishes, toDishes, toExplorer } from '@/lib/dish';
 import { appBranches } from '@/lib/app-branches';
-import { branchesIn, fitsBatches, idBatches } from '@/lib/branch-search';
+import { branchesIn, idBatches, searchesThatFit } from '@/lib/branch-search';
 import { rareBatch, seedAt } from '@/lib/rare-rail';
 import { ownMenus } from '@/lib/own-menus';
 import { NEAR_POINT } from '@/lib/addresses';
@@ -152,7 +152,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const checksAll = byDiet || state.tarjeta;
   const inPlace = branches && discounts.size > 0 ? branchesIn(branches, place.location, await allZones()) : null;
   const discounted = inPlace && idBatches(inPlace.filter(asRead.hasDiscount).map(({ id }) => id));
-  const discountedFor = (reads: number) => (discounted && fitsBatches(discounted, reads * (band ? 2 : 1)) ? discounted : undefined);
+  const room = discounted ? Math.floor(searchesThatFit(discounted) / (band ? 2 : 1)) : 0;
   const postFilter = (byKind || !checksAll) && hasPostFilters(state);
   const page = postFilter ? 1 : state.pagina;
   const units = state.unidades ? UNITS[state.unidades] : undefined;
@@ -234,8 +234,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   // Lines whose menu does not say it and whose recipe suggests it, of the dishes above: after the ones that state it, on the first page. Read beside them.
   const doubtful = byDiet && page === 1 ? dishes.filter((dish) => toAsk(dish, state.dieta).length > 0) : [];
   const doubtsRead = doubtful.length > 0 ? kindLines(kindSample(doubtful, [...state.cat, ...state.bebida], KIND_DISHES), lineFilters, 2, band) : null;
-  const kinds = byKind ? kindSample(dishes, [...state.cat, ...state.bebida], KIND_DISHES) : [];
-  const onlyAt = discountedFor(byKind ? kinds.length : Math.max(1, searches.length));
+  // With a discount asked for, fewer dishes at every place that has one find more than all of them in the first lines.
+  const kinds = byKind ? kindSample(dishes, [...state.cat, ...state.bebida], room > 0 ? Math.min(KIND_DISHES, room) : KIND_DISHES) : [];
+  const onlyAt = discounted && room >= (byKind ? 1 : Math.max(1, searches.length)) ? discounted : undefined;
   // A type of food or drink with no words: the lines of its most sold dishes (from each chosen type).
   // Otherwise the same search with or without words; without, it lists every menu line, newest first by default.
   const result = !rule.ok
@@ -339,35 +340,33 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   // Why there is nothing: the words are nowhere here, or the filters left them out.
   // The place is named in the sentence itself, so it is not one of "those filters".
   const filtered = filters.some(({ key }) => !['zona', 'lat', 'radio'].includes(key));
-  // Filters checked on part of the lines: the page says so instead of "there is nothing".
-  const linesChecked = byKind ? (state.tarjeta ? kinds.length * KIND_POOL : 0) : checksAll && !stats ? CARD_PAGES * 100 : 0;
-  const onlyFirst = onlyAt || !linesChecked ? undefined : linesChecked;
-  const nothing = nothingFound({ q: state.q, place, filtered, listed: total > 0, onlyFirst });
+  // Filters checked on part of the lines (a type of food reads its most sold dishes only): the page says so, also beside what it found.
+  const partial = result.ok && (byKind ? state.tarjeta : checksAll && !stats);
+  const nothing = nothingFound({ q: state.q, place, filtered, listed: total > 0, partial });
   const formProps = { state, hasPoint: place.hasPoint, zoneValue: state.zona ?? (state.lat ? undefined : DEFAULT_ZONE), zoneGroups };
   // An order the visitor chose, or a discount, is about these lines: they come right under the controls, so the change is in view.
   const byDiscount = state.oferta || state.tarjeta;
   const noDiscounts = discounted?.length === 0;
   const linesFirst = Boolean(state.orden) || byDiscount;
   const ofCards = hasCards ? 'Con descuento de tus tarjetas' : 'Con descuento de tarjeta';
+  const lede = byDiet
+    ? `Hasta dos por local en ${place.label}, de las cartas que lo dicen. No lo deducimos de los ingredientes: ${state.dieta.includes('sin-tacc') ? `si tenés celiaquía, confirmá con el local cómo lo preparan. ${coeliacRule(state.apto)}` : 'ante la duda, preguntá al pedir.'}`
+    : byKind
+      ? `Hasta dos por local en ${place.label}, de los platos que más locales venden entre los que cumplen estos filtros.`
+      : postFilter
+        ? `De los primeros ${FILTER_POOL} resultados, los que cumplen estos filtros.`
+        : state.q
+          ? undefined
+          : sort === 'newest'
+            ? `Hasta dos por local en ${place.label}, de las cartas que leímos más recientemente.`
+            : `Hasta dos por local en ${place.label}.`;
   const cartas = (
     <section aria-labelledby="resultados" className="mb-10 last:mb-0">
       <SectionHeading
         id="resultados"
         title={state.tarjeta ? ofCards : state.q ? 'En las cartas' : sort === 'newest' ? 'Lo último en las cartas' : 'En las cartas'}
         lede={
-          byDiet
-            ? `Hasta dos por local en ${place.label}, de las cartas que lo dicen. No lo deducimos de los ingredientes: ${state.dieta.includes('sin-tacc') ? `si tenés celiaquía, confirmá con el local cómo lo preparan. ${coeliacRule(state.apto)}` : 'ante la duda, preguntá al pedir.'}`
-            : byKind
-              ? `Hasta dos por local en ${place.label}, de los platos que más locales venden entre los que cumplen estos filtros.`
-              : postFilter
-                ? `De los primeros ${FILTER_POOL} resultados, los que cumplen estos filtros.`
-                : onlyFirst
-                  ? `De los primeros ${onlyFirst} resultados, los que cumplen estos filtros.`
-                  : state.q
-                    ? undefined
-                    : sort === 'newest'
-                      ? `Hasta dos por local en ${place.label}, de las cartas que leímos más recientemente.`
-                      : `Hasta dos por local en ${place.label}.`
+          [lede, partial && state.tarjeta && hits.length > 0 ? 'Puede haber más lugares con descuento: no leímos todas las cartas.' : null].filter(Boolean).join(' ') || undefined
         }
         action={
           hits.length > 0 ? (

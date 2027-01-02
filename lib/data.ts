@@ -21,7 +21,7 @@ import {
 import { DELIVERY_RADIUS_KM } from './addresses';
 import type { MenuOwner } from './coeliac-menus';
 import { attempt, type Result } from './attempt';
-import { DEEP_LINES, deeperBatches } from './branch-search';
+import { DEEPER, deeperBatches } from './branch-search';
 import type { DiscountFinder, Spot } from './card-discounts';
 import { cardDiscounts } from './card-discounts-data';
 import { acceptsDirectOrders, directOrder, orderChannels, phoneSearch, placeDirectOrder } from './contacts';
@@ -357,8 +357,8 @@ export async function searchSpellings(
   const plain = others.length === 0 && !keep && !branches;
   if (plain && !cards) return attempt(() => searchProducts(query));
   if (branches?.length === 0) return { ok: true, value: { items: [], total: 0, page, limit: query.limit, stats: summarize([]) } };
-  const readList = async (q: string | undefined, prices: Partial<ProductQuery>, vendorId?: string, perVendor = readPerVendor) => {
-    const read = (page: number) => searchProducts({ ...query, ...prices, q, vendorId, page, perVendor, limit: SPELLING_PAGE });
+  const readList = async (q: string | undefined, prices: Partial<ProductQuery>, vendorId?: string, perVendor: number | null = readPerVendor) => {
+    const read = (page: number) => searchProducts({ ...query, ...prices, q, vendorId, page, perVendor: perVendor ?? undefined, limit: SPELLING_PAGE });
     const first = await read(1);
     const pages = Math.max(1, Math.ceil(first.total / SPELLING_PAGE));
     const later = await Promise.allSettled(Array.from({ length: Math.min(pages, most) - 1 }, (_, index) => read(index + 2)));
@@ -371,12 +371,24 @@ export async function searchSpellings(
     const lists = reads.flatMap(answered);
     // One list that fails leaves the others; all of them is an error, as with a single read.
     if (lists.length === 0) throw (reads[0] as PromiseRejectedResult).reason;
-    const items = lists.flatMap((list) => list.items);
-    const deeper = keep ? deeperBatches(items, keep, readPerVendor) : { batches: [], all: true };
-    const again = await Promise.allSettled(deeper.batches.map((ids) => readList(q, prices, ids, DEEP_LINES)));
-    const more = again.flatMap(answered);
-    const whole = deeper.all && lists.length === reads.length && more.length === again.length;
-    return { first: lists[0].first, items: [...items, ...more.flatMap((list) => list.items)], complete: whole && [...lists, ...more].every(({ complete }) => complete) };
+    let complete = lists.length === reads.length;
+    let asked = readPerVendor;
+    let last = lists;
+    for (const { lines, branches: size } of keep ? DEEPER : []) {
+      if (lines !== null && lines <= asked) continue;
+      const deeper = deeperBatches(
+        last.flatMap(({ items }) => items),
+        keep!,
+        asked,
+        size,
+      );
+      const again = await Promise.allSettled(deeper.batches.map((ids) => readList(q, prices, ids, lines)));
+      last = again.flatMap(answered);
+      lists.push(...last);
+      complete &&= deeper.all && last.length === again.length;
+      asked = lines ?? asked;
+    }
+    return { first: lists[0].first, items: lists.flatMap(({ items }) => items), complete: complete && lists.every((list) => list.complete) };
   };
   const words = [query.q, ...others];
   const band = cards?.band;

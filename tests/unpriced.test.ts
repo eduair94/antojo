@@ -152,14 +152,23 @@ describe('a search at some branches only', () => {
     expect(await search(['3'])).toMatchObject({ ok: false });
   });
 
-  it('reads deeper a branch whose first lines do not count', async () => {
-    const water = at('1', 'agua', 50);
-    searchProducts.mockImplementation(async ({ perVendor }: { perVendor: number }) => page(perVendor === 20 ? [water, lines['1,2'][0]] : [water, lines['1,2'][1]]));
-    const found = await searchSpellings({ sort: 'price_asc', perVendor: 2, limit: 9 }, [], { branches: ['1,2'], readPerVendor: 1, keep: ({ product }) => product.id !== 'agua' });
-    expect(found.ok && found.value.items.map(({ product }) => product.id)).toEqual(['b', 'a']);
+  it('reads deeper a branch whose first lines do not count, up to its whole menu', async () => {
+    const water = (id: number) => at('1', `agua ${id}`, 900);
+    const waters = Array.from({ length: 20 }, (_, index) => water(index));
+    searchProducts.mockImplementation(async ({ perVendor }: { perVendor?: number }) =>
+      page(perVendor === 1 ? [waters[0], lines['1,2'][1]] : perVendor === 20 ? waters : [...waters, lines['1,2'][0]]),
+    );
+    const found = await searchSpellings({ sort: 'price_desc', perVendor: 2, limit: 9 }, [], {
+      branches: ['1,2'],
+      readPerVendor: 1,
+      keep: ({ product }) => !product.id.startsWith('agua'),
+    });
+    expect(found.ok && found.value.items.map(({ product }) => product.id)).toEqual(['a', 'b']);
+    expect(found.ok && found.value.stats).toBeDefined();
     expect(searchProducts.mock.calls.map(([query]) => [query.vendorId, query.perVendor])).toEqual([
       ['1,2', 1],
       ['1', 20],
+      ['1', undefined],
     ]);
   });
 

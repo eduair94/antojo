@@ -230,14 +230,14 @@ interface NothingFound {
   place: Pick<Place, 'label' | 'delivery' | 'zoneId'>;
   filtered: boolean;
   listed: boolean;
-  onlyFirst?: number;
+  partial?: boolean;
 }
 
-/** What a search that shows nothing says: only that the words are nowhere here when no filter left them out and the menus list no line of them (`listed`: some do, as an extra or without a price). `onlyFirst`: the filters were checked on that many lines, not on all of them. */
-export function nothingFound({ q, place, filtered, listed, onlyFirst }: NothingFound): string {
+/** What a search that shows nothing says: only that the words are nowhere here when no filter left them out and the menus list no line of them (`listed`: some do, as an extra or without a price). `partial`: not every line was read, so some place may have it. */
+export function nothingFound({ q, place, filtered, listed, partial }: NothingFound): string {
   // The delivery menus only: the places' own menus are listed apart, and may well have it.
   const where = `en las cartas para delivery ${place.zoneId ? `de ${place.label}` : place.delivery ? 'cerca de tu dirección' : place.label}`;
-  if (filtered && onlyFirst) return `Entre los primeros ${onlyFirst} resultados${q ? ` de «${q}»` : ''} ${where} no hay nada con esos filtros.`;
+  if (filtered && partial) return `En lo que leímos no hay nada${q ? ` de «${q}»` : ''} ${where} con esos filtros.`;
   if (filtered) return q ? `Con esos filtros no hay nada de «${q}» ${where}.` : `No hay productos ${where} con esos filtros.`;
   if (!q) return `No hay productos ${where}.`;
   return listed ? `«${q}» aparece ${where}, pero no como un plato.` : `No encontramos «${q}» ${where}.`;
