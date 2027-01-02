@@ -82,8 +82,40 @@ describe("a dish's page in a city", () => {
 
   it("asks for the main photo at the size it is shown, before the page's other images", () => {
     const hero = page(true).match(/<figure class="overflow-hidden[^>]*><img[^>]*>/)![0];
-    expect(hero).toContain('width=800');
+    // 208 px wide from md, twice that for sharp screens.
+    expect(hero).toContain('width=416');
     expect(hero.toLowerCase()).toContain('fetchpriority="high"');
+  });
+});
+
+describe('the header of a dish many places sell', () => {
+  const many = Array.from({ length: 20 }, (_, index) => hit(String(index), 300 + index * 40));
+  const wide = { products: 20, vendors: 20, min: 300, max: 1060, avg: 680, median: 680 };
+  const header = (slug: string, complete: boolean) => {
+    const sold = getDish(slug)!;
+    return renderToStaticMarkup(
+      createElement(DishView, {
+        dish: sold,
+        scope: 'en Montevideo',
+        path: `/plato/${slug}`,
+        crumbs: [],
+        offers: { ok: true, value: { hits: many, summary: wide, complete } },
+        rows: offerRows(many),
+        searchHref: '/buscar',
+      }),
+    ).split('</header>')[0];
+  };
+
+  it('shows between which prices half of them are, with the handles that filter by price', () => {
+    expect(header('milanesa-napolitana', true)).toContain('La mitad cobra entre $490 y $870');
+  });
+
+  it('draws no bars of the cheap end alone', () => {
+    expect(header('milanesa-napolitana', false)).not.toContain('La mitad cobra');
+  });
+
+  it("keeps the ranking by people's opinions beside the dish, before the list", () => {
+    expect(header('milanesa-napolitana', true)).toMatch(/href="\/tops\/[^"]+"/);
   });
 });
 

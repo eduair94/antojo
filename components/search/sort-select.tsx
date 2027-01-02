@@ -12,10 +12,11 @@ export function SortSelect<T extends string>({
   id,
   options,
   className,
+  wrapperClassName,
   ...props
-}: Omit<ComponentProps<'select'>, 'id' | 'children'> & { id: string; options: readonly { value: T; label: string }[] }) {
+}: Omit<ComponentProps<'select'>, 'id' | 'children'> & { id: string; options: readonly { value: T; label: string }[]; wrapperClassName?: string }) {
   return (
-    <div className="relative">
+    <div className={cn('relative', wrapperClassName)}>
       <label className="sr-only" htmlFor={id}>
         Ordenar por
       </label>

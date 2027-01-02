@@ -45,6 +45,7 @@ import {
   offerSorts,
   offerTest,
   parseOfferFilters,
+  placePrices,
   withMenus,
   type OfferDelivery,
   type OfferFilters,
@@ -53,17 +54,20 @@ import {
 } from '@/lib/offer-table';
 import { rowFavorite } from '@/lib/favorites';
 import { MIN_DECK, offerCard } from '@/lib/preview';
+import { priceSpread } from '@/lib/price-spread';
 import { tapDiet } from '@/lib/search';
 import { DIETS } from '@/lib/taxonomy/schema';
 import { looksLikeAddress } from '@/lib/typed-address';
 import { useDietPlaces } from '@/lib/use-diet-places';
 import { useNearRows } from '@/lib/use-near-rows';
 import { useProgressiveList } from '@/lib/use-progressive-list';
-import { useUrlFilters } from '@/lib/use-url-filters';
+import { cn } from '@/lib/utils';
 import { DietIcon } from './diet-tags';
 import { OfferCard } from './offer-card';
 import type { NewTried } from '@/lib/tried';
+import { useOfferFilters } from './offer-filters';
 import { OfferPage } from './offer-page';
+import { PriceChart } from './price-chart';
 
 const PAGE = 25;
 
@@ -77,6 +81,11 @@ function Check({ id, checked, onChange, children }: { id: string; checked: boole
       {children}
     </label>
   );
+}
+
+/** How many filters are in use, on the button that opens them. */
+function CountBadge({ className, children }: { className?: string; children: ReactNode }) {
+  return <span className={cn('rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground', className)}>{children}</span>;
 }
 
 /**
@@ -111,6 +120,7 @@ export function OfferTable({
   fallbackSort,
   context,
   tried,
+  bars = false,
 }: {
   rows: OfferRow[];
   /** The dish or drink, to ask for its places near the visitor. */
@@ -124,8 +134,10 @@ export function OfferTable({
   context: string;
   /** The dish as "Lo probé" keeps it, for who rates a line of the list. */
   tried?: NewTried;
+  /** Price bars in the filter panel on phones, where the header has no room for them. Off when the rows are only the cheap end of the list. */
+  bars?: boolean;
 }) {
-  const [filters, setFilters] = useUrlFilters(EMPTY_OFFER_FILTERS, parseOfferFilters, offerQuery);
+  const { filters, setFilters } = useOfferFilters();
   const [panelOpen, setPanelOpen] = useState(false);
   const reported = useRef('');
   const id = useId();
@@ -205,6 +217,7 @@ export function OfferTable({
   const anyShared = rows.some((row) => row.look?.shared);
   const ingredients = useMemo(() => offerIngredients(rows), [rows]);
   const places = useMemo(() => new Set(rows.map((row) => row.vendorId)).size, [rows]);
+  const spread = useMemo(() => (bars && panelOpen ? priceSpread(placePrices(rows)) : null), [bars, panelOpen, rows]);
 
   const usual = sorts.includes(fallbackSort) ? fallbackSort : 'precio';
   const base = far ? 'cerca' : filters.dieta.length > 0 ? 'dieta' : usual;
@@ -254,6 +267,33 @@ export function OfferTable({
       {APTO_LABEL}
     </Button>
   );
+  const anyApto = !byGluten && (filters.apto || offersApto(rows));
+  const anyQuick = deliveries.length > 0 || diets.length > 0 || anyApto;
+  // In the bar from md; on phones inside the panel, so the places start on the first screen.
+  const quickButtons = (
+    <>
+      {deliveries.length > 0 ? (
+        <Button
+          variant={filters.entrega === 'delivery' ? 'secondary' : 'outline'}
+          aria-pressed={filters.entrega === 'delivery'}
+          onClick={() => update({ entrega: filters.entrega === 'delivery' ? undefined : 'delivery' })}
+        >
+          <Bike aria-hidden="true" />
+          Con delivery
+        </Button>
+      ) : null}
+      {diets.map((diet) => (
+        <Fragment key={diet}>
+          <Button variant={filters.dieta.includes(diet) ? 'secondary' : 'outline'} aria-pressed={filters.dieta.includes(diet)} onClick={() => update(tapDiet(filters, diet))}>
+            <DietIcon diet={diet} />
+            {DIETS[diet]}
+          </Button>
+          {diet === 'sin-tacc' && filters.dieta.includes(diet) ? aptoButton : null}
+        </Fragment>
+      ))}
+      {anyApto ? aptoButton : null}
+    </>
+  );
   const clear = () => setFilters({ ...EMPTY_OFFER_FILTERS, orden: filters.orden, variantes: filters.variantes, cerca: filters.cerca });
   const active = activeOfferCount(filters);
   const panelCount =
@@ -269,6 +309,8 @@ export function OfferTable({
       filters.variantes,
       filters.compartir,
     ].filter(Boolean).length + filters.con.length;
+  // On phones the one-tap filters of the bar are in the panel too, so its button counts them.
+  const quickCount = [filters.entrega === 'delivery', filters.apto].filter(Boolean).length + filters.dieta.length;
   // Which one is the cheapest is known once all are here.
   const cheapestFirst = (sort === 'precio' || sort === 'unidad') && active === 0 && !reading;
   const noun = filters.variantes ? 'opciones' : 'lugares';
@@ -311,13 +353,13 @@ export function OfferTable({
           </div>
         </div>
       ) : (
-        <AskAddress title="¿Te lo envían a tu casa?" className="mb-4">
-          Poné tu dirección y te mostramos los lugares que te quedan cerca.
+        <AskAddress compact title="¿Te lo envían?" className="mb-3">
+          Poné tu dirección
         </AskAddress>
       )}
       <div role="search" aria-label="Filtrar lugares" className="mb-4 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-0 flex-1 basis-56">
+          <div className="relative min-w-0 flex-1 max-md:basis-full md:basis-56">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <label htmlFor={`${id}-texto`} className="sr-only">
               Buscar local, variante o calle
@@ -333,43 +375,25 @@ export function OfferTable({
           </div>
           <SortSelect
             id={`${id}-orden`}
-            className="w-auto"
+            className="w-full md:w-auto"
+            wrapperClassName="min-w-0 max-md:flex-1"
             value={sort}
             onChange={(event) => update({ orden: event.target.value as OfferSort })}
             options={sorts.map((value) => ({ value, label: value === 'cerca' && selected ? `Más cerca de ${selected.label}` : OFFER_SORTS[value] }))}
           />
-          {deliveries.length > 0 ? (
-            <Button
-              variant={filters.entrega === 'delivery' ? 'secondary' : 'outline'}
-              aria-pressed={filters.entrega === 'delivery'}
-              onClick={() => update({ entrega: filters.entrega === 'delivery' ? undefined : 'delivery' })}
-            >
-              <Bike aria-hidden="true" />
-              Con delivery
-            </Button>
-          ) : null}
-          {diets.map((diet) => (
-            <Fragment key={diet}>
-              <Button variant={filters.dieta.includes(diet) ? 'secondary' : 'outline'} aria-pressed={filters.dieta.includes(diet)} onClick={() => update(tapDiet(filters, diet))}>
-                <DietIcon diet={diet} />
-                {DIETS[diet]}
-              </Button>
-              {diet === 'sin-tacc' && filters.dieta.includes(diet) ? aptoButton : null}
-            </Fragment>
-          ))}
-          {!byGluten && (filters.apto || offersApto(rows)) ? aptoButton : null}
+          {anyQuick ? <div className="hidden flex-wrap gap-2 md:flex">{quickButtons}</div> : null}
           <Button variant={panelOpen ? 'secondary' : 'outline'} aria-expanded={panelOpen} aria-controls={`${id}-panel`} onClick={() => setPanelOpen((open) => !open)}>
             <SlidersHorizontal aria-hidden="true" />
             Filtros
-            {panelCount > 0 ? <span className="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">{panelCount}</span> : null}
+            {panelCount > 0 ? <CountBadge className="max-md:hidden">{panelCount}</CountBadge> : null}
+            {panelCount + quickCount > 0 ? <CountBadge className="md:hidden">{panelCount + quickCount}</CountBadge> : null}
           </Button>
           {active > 0 ? (
-            <Button variant="ghost" onClick={clear}>
+            <Button variant="ghost" onClick={clear} className="max-md:hidden">
               <X aria-hidden="true" />
               Quitar filtros
             </Button>
           ) : null}
-          <ViewToggle context={context} className="ml-auto" />
         </div>
 
         <AnimatePresence initial={false}>
@@ -384,6 +408,8 @@ export function OfferTable({
               className="overflow-hidden"
             >
               <div className="grid gap-4 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4">
+                {anyQuick ? <div className="flex flex-wrap gap-2 sm:col-span-2 md:hidden">{quickButtons}</div> : null}
+                {spread ? <PriceChart spread={spread} className="sm:col-span-2 md:hidden" /> : null}
                 {cities.length > 1 ? (
                   <div className="space-y-1.5">
                     <label htmlFor={`${id}-ciudad`} className="text-sm font-medium">
@@ -508,8 +534,12 @@ export function OfferTable({
           </div>
         ) : null}
 
-        <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <p className="tabular min-w-0 flex-1 basis-40 text-sm text-muted-foreground" aria-live="polite">
+        <div className="flex min-h-10 flex-wrap items-center justify-between gap-2">
+          {/* The bare count shares its line with the buttons on a phone; a whole sentence takes its own. */}
+          <p
+            className={cn('tabular min-w-0 flex-1 text-sm text-muted-foreground', reading || near ? 'basis-full md:basis-40' : active > 0 ? 'basis-40' : 'basis-18 md:basis-40')}
+            aria-live="polite"
+          >
             {reading
               ? `Buscando ${waiting ? 'los' : 'más lugares'} que te quedan cerca de ${selected?.label}…`
               : farLine
@@ -522,6 +552,13 @@ export function OfferTable({
             {near && !far && nearby.failed ? ' No pudimos traer todos los de tu zona: puede haber más.' : ''}
             {near && !nearby.complete ? (farLine ? ' Puede haber otros.' : ' Son los más cercanos: puede haber más.') : ''}
           </p>
+          {/* On a phone it sits beside the count: in the bar it would leave no room for the order. With no results the empty box has its own. */}
+          {active > 0 && results.length > 0 ? (
+            <Button variant="ghost" onClick={clear} className="md:hidden">
+              <X aria-hidden="true" />
+              Quitar filtros
+            </Button>
+          ) : null}
           {results.length >= MIN_DECK ? (
             <DeckButton
               onOpen={(element) => {
@@ -530,6 +567,7 @@ export function OfferTable({
               }}
             />
           ) : null}
+          <ViewToggle context={context} className="ml-auto" />
         </div>
       </div>
 

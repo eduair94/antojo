@@ -32,6 +32,7 @@ export function FollowRow({
   gives,
   label,
   strong = false,
+  compact = false,
   className,
 }: {
   id: string;
@@ -40,6 +41,8 @@ export function FollowRow({
   label?: string;
   /** Following is the way out here (a search that found nothing). */
   strong?: boolean;
+  /** Only the button, for a row of buttons. On a page seen on an earlier day it is filled instead of outlined: same size, nothing moves. */
+  compact?: boolean;
   className?: string;
 }) {
   const following = useFollowing(id);
@@ -58,6 +61,7 @@ export function FollowRow({
     if (hint) track({ name: 'follow_hint', params: { kind, action: 'shown' } });
   }, [hint, kind]);
 
+  if (compact) return <FollowButton id={id} source={hint ? 'hint' : source} label={label} variant={hint ? 'default' : 'outline'} className={className} />;
   return (
     <div
       className={cn(
