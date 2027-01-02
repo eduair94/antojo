@@ -1,0 +1,480 @@
+{
+ "date": "2027-01-01",
+ "from": "2026-12-25",
+ "title": "Pan dulce a $390 y 51 locales que se sumaron a PedidosYa",
+ "intro": "El pan dulce de Porto Vanila - Ellauri, en Montevideo, bajó su precio de lista de $650 a $390. En Paysandú, el postre chajá especial de Chajá Bistró pasó de $1.050 a $1.500. Si pagás con crédito BROU, mirá los descuentos de 50 % en Gelato Factory y Atlántida Beer Company.",
+ "words": {
+  "branches": "Se sumaron 51 locales a PedidosYa. Para las fiestas, mirá Lagandara By Emporio - El Gaucho, en 18 de Julio, que vende pan dulce a $760.",
+  "prices": "Entre las bajas de lista, la mila con fritas de Ferran, en Punta del Este, quedó en $850. Aparte, como oferta de la app que puede terminar en cualquier momento, The Milanga tiene la Milanga Clásica a $250.",
+  "cards": "Los descuentos de BROU al 50 % son con ciertas tarjetas de crédito y tienen un tope de $1.000 por mes. Suelen valer al pagar en el local, así que confirmalo antes de pedir.",
+  "videos": "En Punta del Este, a un creador de TikTok le gustó la tarta vasca de VASCANA, cremosa y sin base. En Montevideo, otro recomienda el chivito en pan francés de Il Mondo della Pizza y lo ve ideal para tres.",
+  "picks": "En Internet, 119 de 129 personas hablan a favor de las hamburguesas de HDP Smash Burger, aunque varias las notan aceitosas o menos parejas que antes. También recomiendan las pizzas de Papiros y el chivito de Bar Arocena, que algunos ven caro."
+ },
+ "facts": {
+  "branches": [
+   {
+    "href": "/local/658816",
+    "name": "Lagandara By Emporio - El Gaucho",
+    "city": "montevideo",
+    "street": "Avenida 18 de Julio 1458",
+    "lines": 195,
+    "sells": [
+     {
+      "name": "Pan dulce",
+      "price": 760
+     },
+     {
+      "name": "Budin dubai",
+      "price": 625
+     },
+     {
+      "name": "Pan dulce dubai",
+      "price": 1392
+     }
+    ]
+   },
+   {
+    "href": "/local/658787",
+    "name": "Pizzeria Chiviteria Pico Alto",
+    "city": "san-carlos",
+    "street": null,
+    "lines": 72,
+    "sells": [
+     {
+      "name": "Pizza muzzarella (1/4 metro)",
+      "price": 485
+     },
+     {
+      "name": "Pizza sin muzzarella (1/4 metro)",
+      "price": 350
+     },
+     {
+      "name": "Pizza dos quesos (1/4 metro)",
+      "price": 650
+     }
+    ]
+   },
+   {
+    "href": "/local/655439",
+    "name": "Don Quijote Gourmet - Punta",
+    "city": "punta-del-este",
+    "street": "Los Meros 9001",
+    "lines": 70,
+    "sells": [
+     {
+      "name": "Pizzeta Don Quijote Gourmet",
+      "price": 1040
+     },
+     {
+      "name": "Pizzeta Margarita",
+      "price": 910
+     },
+     {
+      "name": "Pizzeta Parma",
+      "price": 910
+     }
+    ]
+   },
+   {
+    "href": "/local/658047",
+    "name": "Parada Barra - Mvd",
+    "city": "montevideo",
+    "street": "26 de Marzo 3605",
+    "lines": 54,
+    "sells": [
+     {
+      "name": "Coxinhas (3 Unidades)",
+      "price": 590
+     },
+     {
+      "name": "Hummus mas tostaditas",
+      "price": 490
+     },
+     {
+      "name": "Babaganoush mas tostaditas",
+      "price": 490
+     }
+    ]
+   },
+   {
+    "href": "/local/657730",
+    "name": "Kienes Son Estos - Colon",
+    "city": "montevideo",
+    "street": "5709 Av. Lezica",
+    "lines": 52,
+    "sells": [
+     {
+      "name": "Burger Casi nada",
+      "price": 199
+     },
+     {
+      "name": "Casi todo",
+      "price": 330
+     },
+     {
+      "name": "Burger Casi todo con cheddar",
+      "price": 280
+     }
+    ]
+   },
+   {
+    "href": "/local/658534",
+    "name": "Mafalda Pizzas- Prado",
+    "city": "montevideo",
+    "street": "Eusebio Valdenegro 3409",
+    "lines": 49,
+    "sells": [
+     {
+      "name": "2 Cookies a elección",
+      "price": 450
+     },
+     {
+      "name": "6 Medialunas veganas",
+      "price": 396
+     },
+     {
+      "name": "Sándwich caliente",
+      "price": 400
+     }
+    ]
+   },
+   {
+    "href": "/local/657721",
+    "name": "De La Ostia - Solymar",
+    "city": "ciudad-de-la-costa",
+    "street": "Ciudad de San Ramón",
+    "lines": 43,
+    "sells": [
+     {
+      "name": "Milanesa al plato con fritas",
+      "price": 640
+     },
+     {
+      "name": "Milanesa al plato con cheddar y panceta",
+      "price": 850
+     },
+     {
+      "name": "Milanesa al plato p/1 con muzza y roquefort",
+      "price": 900
+     }
+    ]
+   },
+   {
+    "href": "/local/655189",
+    "name": "The Godfather New",
+    "city": "montevideo",
+    "street": "3374 Av. José Belloni",
+    "lines": 43,
+    "sells": [
+     {
+      "name": "Super mila cheddar panceta para 2",
+      "price": 770
+     },
+     {
+      "name": "Pizzeta consiglieri",
+      "price": 870
+     },
+     {
+      "name": "Cheeseburger",
+      "price": 160
+     }
+    ]
+   }
+  ],
+  "branchesTotal": 51,
+  "ups": [
+   {
+    "href": "/local/52798",
+    "place": "Chajá Bistró Paysandú",
+    "city": "paysandu",
+    "product": "Postre chaja especial uruguay",
+    "before": 1050,
+    "price": 1500,
+    "pct": 43
+   },
+   {
+    "href": "/local/386999",
+    "place": "Barra Vip.",
+    "city": "san-carlos",
+    "product": "Flan con dulce de leche",
+    "before": 260,
+    "price": 350,
+    "pct": 35
+   },
+   {
+    "href": "/local/657980",
+    "place": "Ta Que Arde",
+    "city": "montevideo",
+    "product": "Porción de papas fritas",
+    "before": 150,
+    "price": 200,
+    "pct": 33
+   },
+   {
+    "href": "/local/203843",
+    "place": "Parrillada El Viejo Sosa",
+    "city": "montevideo",
+    "product": "Chorizo al pan don sosa",
+    "before": 320,
+    "price": 420,
+    "pct": 31
+   }
+  ],
+  "downs": [
+   {
+    "href": "/local/60504",
+    "place": "Porto Vanila - Ellauri",
+    "city": "montevideo",
+    "product": "Pan dulce",
+    "before": 650,
+    "price": 390,
+    "pct": -40
+   },
+   {
+    "href": "/local/237269",
+    "place": "Confitería Y Panaderia Ferran",
+    "city": "punta-del-este",
+    "product": "Mila ferran+ fritas",
+    "before": 1200,
+    "price": 850,
+    "pct": -29
+   },
+   {
+    "href": "/local/488980",
+    "place": "Desmadre - Pocitos",
+    "city": "montevideo",
+    "product": "Pan de campo",
+    "before": 350,
+    "price": 250,
+    "pct": -29
+   },
+   {
+    "href": "/local/577676",
+    "place": "Horno De José - Lagomar",
+    "city": "ciudad-de-la-costa",
+    "product": "Helado Conaprole Triple Crema Chocolate Frutilla 1 L",
+    "before": 360,
+    "price": 260,
+    "pct": -28
+   }
+  ],
+  "offers": [
+   {
+    "href": "/local/161722",
+    "place": "The Milanga",
+    "city": "montevideo",
+    "product": "Milanga Clasica",
+    "before": 597,
+    "price": 250,
+    "pct": -58
+   },
+   {
+    "href": "/local/579952",
+    "place": "McDonald's Paseo Del Este",
+    "city": "maldonado",
+    "product": "Hamburguesa Big Mac + Papas Medianas",
+    "before": 574,
+    "price": 259,
+    "pct": -55
+   },
+   {
+    "href": "/local/567166",
+    "place": "Pizzería La 9 - Buceo",
+    "city": "montevideo",
+    "product": "Milanesa c/guarnición",
+    "before": 510,
+    "price": 279,
+    "pct": -45
+   },
+   {
+    "href": "/local/617944",
+    "place": "Mostaza Liviano- Punta Carretas",
+    "city": "montevideo",
+    "product": "Ensalada Caesar Crispy",
+    "before": 549,
+    "price": 309,
+    "pct": -44
+   }
+  ],
+  "cards": [
+   {
+    "href": "/local/605831",
+    "place": "Atlántida Beer Company.",
+    "city": "costa-de-oro",
+    "bank": "BROU",
+    "label": "50 %",
+    "cards": "Visa Infinite, Visa Platinum, Visa Internacional u Oro, Recompensa Black, Recompensa Platinum, Recompensa Internacional u Oro (crédito)",
+    "days": "todos los días",
+    "cap": "Tope de descuento $1.000 por mes",
+    "until": "2027-02-28"
+   },
+   {
+    "href": "/local/6418",
+    "place": "Freddo - 21 De Setiembre",
+    "city": "montevideo",
+    "bank": "Itaú",
+    "label": "2x1",
+    "cards": "Visa Infinite, Mastercard Black, Visa Platinum, Internacional (crédito)",
+    "days": "todos los días",
+    "cap": null,
+    "until": "2027-02-28"
+   },
+   {
+    "href": "/local/186065",
+    "place": "Gelato Factory",
+    "city": "maldonado",
+    "bank": "BROU",
+    "label": "50 %",
+    "cards": "Visa Infinite, Visa Platinum, Visa Internacional u Oro, Recompensa Black, Recompensa Platinum, Recompensa Internacional u Oro (crédito)",
+    "days": "todos los días",
+    "cap": "Tope de descuento $1.000 por mes",
+    "until": "2027-02-28"
+   },
+   {
+    "href": "/local/474858",
+    "place": "McDonald's - Atlantico",
+    "city": "maldonado",
+    "bank": "Santander",
+    "label": "30 %",
+    "cards": "Visa Platinum, Select, Private Banking, Infinite o Black, Internacional (crédito)",
+    "days": "todos los días",
+    "cap": null,
+    "until": null
+   },
+   {
+    "href": "/local/3596",
+    "place": "Sushi True By Danny Sadi",
+    "city": "montevideo",
+    "bank": "Itaú",
+    "label": "25 %",
+    "cards": "Visa Infinite, Mastercard Black (crédito)",
+    "days": "todos los días",
+    "cap": null,
+    "until": "2027-02-28"
+   },
+   {
+    "href": "/local/8362",
+    "place": "100% Artesanal",
+    "city": "punta-del-este",
+    "bank": "BBVA",
+    "label": "30 %",
+    "cards": "Mastercard Platinum, Visa Platinum, Black o Infinite (crédito)",
+    "days": "todos los días",
+    "cap": null,
+    "until": "2027-09-30"
+   }
+  ],
+  "videos": [
+   {
+    "href": "/restaurante/vascana-14118118956542575681",
+    "place": "VASCANA",
+    "city": "Punta del Este",
+    "creator": "@re_comiendo_",
+    "platform": "TikTok",
+    "at": "2026-12-29",
+    "url": "https://www.tiktok.com/@re_comiendo_/video/7724764795500629270",
+    "verdict": "Le gustó",
+    "product": "tarta vasca",
+    "said": "Encuentra muy buena la tarta clásica, cremosa y sin base; la especial con caramelo salado le parece una locura",
+    "ad": false
+   },
+   {
+    "href": "/restaurante/jonica-cafe-11147930967417509719",
+    "place": "Jónica Café",
+    "city": "Montevideo",
+    "creator": "@leandrososa_uy",
+    "platform": "TikTok",
+    "at": "2026-12-23",
+    "url": "https://www.tiktok.com/@leandrososa_uy/video/7722504901498047765",
+    "verdict": "Le gustó",
+    "product": "merienda para dos",
+    "said": "Recomienda apoyar a estas emprendedoras y destaca la merienda fit con tostada, palta y huevo, muy buena",
+    "ad": false
+   },
+   {
+    "href": "/restaurante/sabores-del-alma-8826304972745525859",
+    "place": "Sabores del Alma",
+    "city": "Ciudad de la Costa",
+    "creator": "@comeren.uy",
+    "platform": "TikTok",
+    "at": "2026-12-20",
+    "url": "https://www.tiktok.com/@comeren.uy/video/7721532352748342548",
+    "verdict": "De sus favoritos",
+    "product": "alfajores",
+    "said": "Dice que es su cafetería favorita, con vitrina espectacular y alfajores muy buenos",
+    "ad": false
+   },
+   {
+    "href": "/restaurante/castillo-lamas-1856630846840883468",
+    "place": "Castillo Lamas",
+    "city": "Playa Verde",
+    "creator": "@recorriendote",
+    "platform": "TikTok",
+    "at": "2026-12-27",
+    "url": "https://www.tiktok.com/@recorriendote/video/7724125018900221190",
+    "verdict": "Le gustó",
+    "product": "menú de merienda",
+    "said": "Lo describe como un lugar sacado de una película, con un menú y una escapada que vale la pena",
+    "ad": false
+   },
+   {
+    "href": "/restaurante/il-mondo-della-pizza-12547980807452750158",
+    "place": "Il Mondo della Pizza",
+    "city": "Montevideo",
+    "creator": "@julihernandez_16",
+    "platform": "TikTok",
+    "at": "2026-12-21",
+    "url": "https://www.tiktok.com/@julihernandez_16/video/7721878070935833862",
+    "verdict": "Le gustó",
+    "product": "Chivito en pan francés",
+    "said": "Recomienda el chivito en pan francés por su sabor riquísimo, buenos ingredientes y porción abundante, ideal para tres personas",
+    "ad": false
+   },
+   {
+    "href": "/restaurante/kraken-16432773478226823503",
+    "place": "Kraken",
+    "city": "Piriápolis",
+    "creator": "@somoscomiendo",
+    "platform": "Instagram",
+    "at": "2026-12-18",
+    "url": "https://www.instagram.com/reel/DhGuSsBJx9o/",
+    "verdict": "De sus favoritos",
+    "product": null,
+    "said": "Lo considera uno de sus lugares favoritos de Uruguay, con espacio mágico, atención de lujo y comida de 10",
+    "ad": false
+   }
+  ],
+  "picks": [
+   {
+    "href": "/restaurante/hdp-smash-burgers-26-de-marzo-9520770266698525797",
+    "place": "HDP Smash Burger",
+    "food": "Hamburguesas",
+    "topHref": "/tops/hamburguesas#hdp-smash-burger",
+    "position": 1,
+    "people": 129,
+    "inFavour": 119,
+    "why": "Contundente y abundante, muchos la ponen primera, aunque varios la notan aceitosa o menos pareja que antes"
+   },
+   {
+    "href": "/restaurante/papiros-1921025948033176681",
+    "place": "Papiros",
+    "food": "Pizzas",
+    "topHref": "/tops/pizzas#papiros",
+    "position": 1,
+    "people": 24,
+    "inFavour": 24,
+    "why": "La muzza, clásica pizza uruguaya, se destaca por rica y accesible, y algunos valoran que sale rápido"
+   },
+   {
+    "href": "/restaurante/bar-arocena-2349120054497775345",
+    "place": "Bar Arocena",
+    "food": "Chivitos",
+    "topHref": "/tops/chivitos#bar-arocena",
+    "position": 1,
+    "people": 93,
+    "inFavour": 82,
+    "why": "El chivito es para muchos el mejor de Montevideo, sobre todo en Carrasco, aunque algunos lo notan caro"
+   }
+  ]
+ }
+}

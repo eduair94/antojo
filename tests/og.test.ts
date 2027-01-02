@@ -124,6 +124,10 @@ describe('cards', () => {
     'negocios',
     'desarrolladores',
     'privacidad',
+    'novedades',
+    'acerca',
+    'contacto',
+    'terminos',
   ];
 
   it('are drawn for the site pages with the catalog down, light enough for WhatsApp', async () => {

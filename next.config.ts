@@ -34,6 +34,7 @@ const config: NextConfig = {
       './data/app-only.json',
       './data/tops/tops.json',
       './data/creators/videos.json',
+      './data/weekly/*.json',
     ],
     // The share cards' backdrop and fonts (lib/og/draw.tsx), and the native library sharp loads at run time, which the tracer does not see.
     '/og/**': ['./assets/og/*', './node_modules/@img/**/*'],

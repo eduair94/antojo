@@ -305,6 +305,11 @@ export interface PriceChange {
   product: { id: string; name: string };
   price: number | null;
   previousPrice: number | null;
+  /** List price while an offer runs, after and before the change; null without an offer. */
+  originalPrice?: number | null;
+  previousOriginalPrice?: number | null;
+  /** False for the rows before 2026-12-26: nobody can tell an offer from a new price. */
+  discountKnown?: boolean;
   changePct: number | null;
   vendor: { id: string; name: string | null; city: string | null };
 }

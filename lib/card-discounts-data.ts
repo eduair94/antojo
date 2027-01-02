@@ -1,6 +1,6 @@
 import 'server-only';
 import { sharedAnswerStore } from './answer-store';
-import { discountFinder, readDiscounts, type CardDiscounts, type DiscountFinder, type DiscountsAnswer } from './card-discounts';
+import { discountFinder, discountsUrl, readDiscounts, type CardDiscounts, type DiscountFinder, type DiscountsAnswer } from './card-discounts';
 import { USER_AGENT } from './site';
 import { within } from './within';
 
@@ -17,8 +17,6 @@ import { within } from './within';
  * dropped. Off without CARD_DISCOUNTS_URL (CI, tests): then no place has any.
  */
 
-/** Every issuer the API knows; it answers nothing without a choice. */
-const BANKS = ['itau', 'bbva', 'santander', 'scotiabank', 'brou', 'oca', 'clubelpais', 'mercadopago', 'prex', 'anda'];
 const FRESH_MS = 3 * 3_600_000;
 const RETRY_MS = 10 * 60_000;
 const MAX_AGE_MS = 7 * 24 * 3_600_000;
@@ -73,7 +71,7 @@ async function read(url: string, request: string): Promise<void> {
 export async function cardDiscounts(): Promise<DiscountFinder> {
   const base = process.env.CARD_DISCOUNTS_URL?.trim();
   if (!base) return NONE;
-  const url = `${base}?banks=${BANKS.join(',')}`;
+  const url = discountsUrl(base);
   const request = `${url}#${SHAPE}`;
   await (restoring ??= restore(request));
   const now = Date.now();

@@ -11,10 +11,12 @@ import { allDishPages, allDrinkPages, countPagesBy, curatedDishes } from '@/lib/
 import { keepLastGood } from '@/lib/keep-last-good';
 import { allZones, montevideoBarrios, zoneSlug } from '@/lib/location';
 import { OPEN_PATH } from '@/lib/open-kinds';
-import { kindPages, PLACE_LISTINGS, placePath } from '@/lib/places';
+import { hasPrices, kindPages, PLACE_LISTINGS, placePath } from '@/lib/places';
 import { absolute } from '@/lib/site';
 import { NON_DISH_CATEGORIES } from '@/lib/taxonomy/schema';
 import { allTops, topPath, topsUpdated } from '@/lib/tops';
+import { weeklyNotes } from '@/lib/weekly';
+import { WEEKLY_PATH, weeklyPath } from '@/lib/weekly/schema';
 
 export const revalidate = 86400;
 
@@ -31,7 +33,7 @@ async function everyPage<T>(read: (page: number, limit: number) => Promise<Page<
 
 /**
  * Hubs, the places of each diet by city, every dish page, every category and cuisine, every restaurant city
- * (and kind of place or cuisine in it) and every open place to eat from Google Maps, every delivery-app branch
+ * (and kind of place or cuisine in it), every open place to eat whose page has prices (`hasPrices`), every delivery-app branch
  * with a menu, and each curated dish in each city with menus. Dish-in-barrio
  * pages are reached through links; they index themselves only when they have
  * enough places (see /plato/[slug]/[zona]).
@@ -86,6 +88,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry('/analiticas', 0.7),
     entry('/negocios', 0.5, 'weekly'),
     entry('/desarrolladores', 0.4, 'weekly'),
+    entry(WEEKLY_PATH, 0.8),
+    ...weeklyNotes().map(({ date }) => entry(weeklyPath(date), 0.6, 'weekly', date)),
+    entry('/acerca', 0.4, 'weekly'),
+    entry('/contacto', 0.2, 'weekly'),
+    entry('/terminos', 0.1, 'weekly'),
     entry('/privacidad', 0.1, 'weekly'),
     entry('/restaurantes', 0.8),
     ...(chains.length ? [entry('/cadenas', 0.7, 'weekly'), ...chains.map((chain) => entry(chainPath(chain), 0.7, 'weekly'))] : []),
@@ -94,7 +101,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...placeCities.map((city) => entry(`/restaurantes/${city}`, 0.7, 'weekly')),
     ...(places.ok ? kindPages(places.value).map((path) => entry(path, 0.7, 'weekly')) : []),
     ...(places.ok ? cuisinePages(places.value).map((path) => entry(path, 0.7, 'weekly')) : []),
-    ...(places.ok ? places.value.map((place) => entry(placePath(place), 0.5, 'weekly')) : []),
+    ...(places.ok ? places.value.filter(hasPrices).map((place) => entry(placePath(place), 0.5, 'weekly')) : []),
     // The branch page is noindex while its menu is empty (app/local/[id]).
     ...(branches.ok ? branches.value.filter((branch) => branch.menuProducts > 0).map((branch) => entry(`/local/${branch.id}`, 0.6, 'weekly', branch.menuObservedAt)) : []),
     ...countPagesBy('category')

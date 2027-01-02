@@ -149,6 +149,20 @@ Read `README.md` for what the site is and how it runs. This file is the short li
 - Do not copy videos, covers or quotes: the text is ours and the platform's own player opens on a tap (`video-player.tsx`). Before the tap the page asks nothing of those platforms.
 - Somebody asks to take a video out: add it to `HIDDEN` in `scripts/creators/publish.ts` with the reason and run `creators:build`.
 
+## News and the week's note
+
+- `/novedades` changes by itself: what the menus added, prices that moved and recent creator videos, from the catalog and `data/creators`, by the pure rules of `lib/weekly/pick.ts` (tested). A list price that went up or down is never mixed with an offer of the app.
+- `/novedades/<date>` is the week's note, `data/weekly/<date>.json`, written by `npm run weekly` (`scripts/weekly/build.ts`; `-- --facts` prints the facts and asks Claude nothing). The rules choose the facts, Sonnet writes the words, `lib/weekly/check.ts` stops a figure the facts do not hold or a banned word, and a second Sonnet looks for claims the facts do not support. Three attempts, or no note. It goes through the owner's subscription (`scripts/tops/ask.ts`).
+- **Nobody reads a note before it is published** (owner, 2027-01-01), and its byline says so. Never write that a person wrote or reviewed it. To take one out, delete its file and push; to fix a fact, fix the rule.
+- "Se sumaron a PedidosYa" comes from `data/weekly/seen.json` (the branch ids we know): never say that a place opened, we do not know it. Commit that file with the note: without it every branch would be new.
+- The run on the OMEN 15 writes the note once a week, after the creator videos.
+
+## Ads and thin pages
+
+- AdSense rejected the site on 2027-01-01 for low-value content. Where no ad goes is one rule, `adsAllowed` in `lib/ads.ts` (tested): the notes, the pages about the site, shared tops and the panel, by address; any other page with too little to read says it with `<NoAds/>`.
+- A place without a menu of its own and off the app (`hasPrices` in `lib/places.ts` says no) has no ads and is not in the sitemap (owner). It stays open, linked and indexable, and comes back to both by itself when a menu is found.
+- `/acerca`, `/contacto` and `/terminos` say who answers for the site (`SITE.owner`, `SITE.email`).
+
 ## Before shipping
 
 ```bash
