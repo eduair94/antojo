@@ -1,7 +1,8 @@
 'use client';
 
 import { ChevronDown } from 'lucide-react';
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Children, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 
 // useLayoutEffect warns on the server; the measurement only matters in the browser.
@@ -16,6 +17,9 @@ type Container = 'ul' | 'div' | 'nav';
  * is one line, under the lines when there are more. Unfolded, the pills take the whole
  * width and "Menos" follows the last one; in a row with a maximum height
  * (`openClassName`) the pills scroll and it stays under them.
+ *
+ * With `overlay` the row never unfolds in place: "+N" opens the pills that did
+ * not fit in a panel over the page, so nothing around it moves or grows.
  *
  * The fold is CSS from the first paint (no jump on load); the browser then
  * counts the hidden pills, makes them `inert` so the keyboard skips them, and
@@ -32,6 +36,7 @@ export function CollapsibleRow({
   rows = 1,
   itemHeight = '2.5rem',
   closeOnSelect = false,
+  overlay = false,
   openClassName,
   className,
   listClassName,
@@ -47,6 +52,8 @@ export function CollapsibleRow({
   itemHeight?: string;
   /** Fold again after a pill is chosen (jump links in a sticky bar). */
   closeOnSelect?: boolean;
+  /** Show the rest in a floating panel, where the height must not change (the home banner). The pills take its text color: style them with `current`. */
+  overlay?: boolean;
   /** Maximum height and scroll of the unfolded row, for a sticky bar ("max-h-[45dvh] overflow-y-auto"). */
   openClassName?: string;
   className?: string;
@@ -60,7 +67,9 @@ export function CollapsibleRow({
   // null until measured: the button stays (folded rows are the common case) so nothing moves on load.
   const [hidden, setHidden] = useState<number | null>(null);
 
-  const showButton = open || hidden === null || hidden > 0;
+  // In a panel the row itself stays folded.
+  const unfolded = open && !overlay;
+  const showButton = unfolded || hidden === null || hidden > 0;
 
   const measure = useCallback(() => {
     const list = listRef.current;
@@ -69,7 +78,7 @@ export function CollapsibleRow({
     // Back to the whole room there is: the width set below is the answer, not the question.
     list.style.width = '';
     list.style.flex = '';
-    if (open) {
+    if (unfolded) {
       for (const pill of pills) pill.inert = false;
       return;
     }
@@ -89,7 +98,7 @@ export function CollapsibleRow({
       list.style.flex = '0 1 auto';
     }
     setHidden(count);
-  }, [open, rows]);
+  }, [unfolded, rows]);
 
   useIsoLayoutEffect(() => {
     measure();
@@ -103,11 +112,30 @@ export function CollapsibleRow({
   }, [measure, children, showButton]);
 
   // Pills have a 3px focus ring: the 0.25rem padding (p-1) keeps it inside the clipped box.
-  const style: CSSProperties | undefined = open ? undefined : { maxHeight: `calc(${rows} * ${itemHeight} + ${(rows - 1) * 0.5 + 0.5}rem)` };
+  const style: CSSProperties | undefined = unfolded ? undefined : { maxHeight: `calc(${rows} * ${itemHeight} + ${(rows - 1) * 0.5 + 0.5}rem)` };
+
+  const toggle = (
+    <button
+      ref={buttonRef}
+      type="button"
+      {...(overlay ? {} : { 'aria-expanded': open, 'aria-controls': listId, onClick: () => setOpen((value) => !value) })}
+      style={{ height: itemHeight }}
+      className={cn(
+        // Digits of one width: with "+5" narrower than "+4" one more pill fitted, the count changed, it no longer fitted, and so on without end.
+        'collapsible-row-toggle inline-flex shrink-0 items-center justify-center gap-1 rounded-full border border-border bg-card px-3 text-sm font-medium whitespace-nowrap text-card-foreground tabular-nums transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
+        unfolded && openClassName && 'basis-full',
+      )}
+    >
+      {/* The visible word starts the accessible name (WCAG 2.5.3); the rest says what it unfolds. */}
+      {unfolded ? 'Menos' : hidden ? `+${hidden}` : 'Más'}
+      <span className="sr-only"> {label.charAt(0).toLowerCase() + label.slice(1)}</span>
+      <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} aria-hidden="true" />
+    </button>
+  );
 
   return (
     <div className={className}>
-      <div ref={rowRef} className={cn('flex gap-2', open || rows > 1 ? 'flex-wrap' : 'items-start')}>
+      <div ref={rowRef} className={cn('flex gap-2', unfolded || rows > 1 ? 'flex-wrap' : 'items-start')}>
         <Tag
           ref={listRef as never}
           id={listId}
@@ -126,34 +154,33 @@ export function CollapsibleRow({
             'collapsible-row transition-none',
             // Unfolded, the pills wrap in the outer row (`contents`): its whole width, and the button after the last one.
             // A row that scrolls inside a maximum height keeps its own box, with the button under it.
-            open && !openClassName ? 'contents' : 'relative -m-1 flex min-w-0 flex-1 flex-wrap gap-2 p-1',
-            open ? openClassName : 'overflow-hidden',
-            (open || rows > 1) && 'basis-full',
+            unfolded && !openClassName ? 'contents' : 'relative -m-1 flex min-w-0 flex-1 flex-wrap gap-2 p-1',
+            unfolded ? openClassName : 'overflow-hidden',
+            (unfolded || rows > 1) && 'basis-full',
             listClassName,
           )}
         >
           {children}
         </Tag>
-        {showButton ? (
-          <button
-            ref={buttonRef}
-            type="button"
-            aria-expanded={open}
-            aria-controls={listId}
-            onClick={() => setOpen((value) => !value)}
-            style={{ height: itemHeight }}
-            className={cn(
-              // Digits of one width: with "+5" narrower than "+4" one more pill fitted, the count changed, it no longer fitted, and so on without end.
-              'collapsible-row-toggle inline-flex shrink-0 items-center justify-center gap-1 rounded-full border border-border bg-card px-3 text-sm font-medium whitespace-nowrap text-card-foreground tabular-nums transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
-              open && openClassName && 'basis-full',
-            )}
-          >
-            {/* The visible word starts the accessible name (WCAG 2.5.3); the rest says what it unfolds. */}
-            {open ? 'Menos' : hidden ? `+${hidden}` : 'Más'}
-            <span className="sr-only"> {label.charAt(0).toLowerCase() + label.slice(1)}</span>
-            <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} aria-hidden="true" />
-          </button>
-        ) : null}
+        {!showButton ? null : overlay ? (
+          <Popover open={open} onOpenChange={setOpen}>
+            <PopoverTrigger asChild>{toggle}</PopoverTrigger>
+            <PopoverContent
+              aria-label={label}
+              align="end"
+              sideOffset={8}
+              collisionPadding={16}
+              className="max-h-(--radix-popover-content-available-height) w-auto max-w-[min(24rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl p-3"
+              onClick={(event) => {
+                if ((event.target as HTMLElement).closest('a')) setOpen(false);
+              }}
+            >
+              <Tag className="flex flex-wrap gap-2">{Children.toArray(children).slice(-(hidden ?? 0))}</Tag>
+            </PopoverContent>
+          </Popover>
+        ) : (
+          toggle
+        )}
       </div>
     </div>
   );

@@ -49,6 +49,7 @@ import { renderAgainSoon } from '@/lib/render-again';
 import { directoryHref, hoursRows, kindInfo, kindPath, menuHeading, placeCategory, placePath, ratingText } from '@/lib/places';
 import { absolute } from '@/lib/site';
 import { AdSlot } from '@/components/ads/ad-slot';
+import { NoAds } from '@/components/ads/no-ads';
 import { PlacingLinks } from '@/components/tops/placing-links';
 import { dishOfSeller } from '@/lib/taxonomy';
 import { placeSellers } from '@/lib/taxonomy/line-labels';
@@ -461,7 +462,8 @@ export default async function PlacePage({ params }: { params: Params }) {
         </section>
       ) : null}
 
-      <AdSlot kind="multiplex" />
+      {/* Without prices the page says too little to carry ads (lib/places.ts, hasPrices). */}
+      {noMenu ? <NoAds /> : <AdSlot kind="multiplex" />}
     </>
   );
 }

@@ -40,6 +40,7 @@
     "creators:check": "tsx scripts/creators/check.ts",
     "creators:build": "tsx scripts/creators/build.ts",
     "creators": "npm run creators:tiktok && npm run creators:instagram && npm run creators:youtube && npm run creators:read && npm run creators:link && npm run creators:check && npm run creators:build",
+    "weekly": "tsx scripts/weekly/build.ts",
     "tops": "npm run tops:reddit && npm run tops:youtube && npm run tops:extract && npm run tops:catalog && npm run tops:resolve && npm run tops:build",
     "format:check": "prettier --check .",
     "contacts": "tsx scripts/contacts/osm-contacts.ts",

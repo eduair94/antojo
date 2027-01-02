@@ -12,7 +12,7 @@ import { allDishPages, allDrinkPages, dishesWhere, getDish, getDrink, type Dish 
 import { countryNumbers, localNumbers } from '../dish-facts';
 import type { DishNumbers } from '../dish-places';
 import { dishImage } from '../dishes';
-import { cityName, count, percent, price } from '../format';
+import { cityName, count, percent, price, shortDate } from '../format';
 import { allZones, montevideoBarrios, zoneBySlug, zoneLabel, zoneLocation } from '../location';
 import { menuPhotos, ownPhotos } from '../menu-photos';
 import { offerLook, showsFood } from '../photo-insight';
@@ -20,9 +20,11 @@ import { loadBranch, loadPlace, placeCity } from '../place-reads';
 import { signedBy } from '../own-tops';
 import { kindInfo, placeCategory, ratingText } from '../places';
 import { readSharedTop } from '../shared-tops';
+import { SITE } from '../site';
 import { photoInsight } from '../taxonomy';
 import { CATEGORIES, CUISINES, type CategorySlug, type CuisineSlug, type DietSlug } from '../taxonomy/schema';
 import { allTops, topBySlug, type Top } from '../tops';
+import { weeklyNote } from '../weekly';
 import type { BoardRow, Card, Visual } from './card';
 import { CATEGORY_IMAGES, CUISINE_IMAGES, DIET_IMAGES, DRINK_IMAGES, KIND_IMAGES, illustration, topImage } from './illustrations';
 
@@ -416,6 +418,30 @@ const PAGES: Record<string, () => Promise<Card> | Card> = {
     detail: 'Los precios de la comida en Uruguay, sin clave',
     visual: { type: 'cutout', image: illustration('desarrolladores') },
   }),
+  novedades: () => ({
+    lead: 'Lo que cambió en las cartas',
+    title: 'Novedades para comer',
+    detail: 'Platos nuevos, precios, descuentos y videos',
+    visual: { type: 'cutout', image: illustration('restaurantes') },
+  }),
+  acerca: () => ({
+    lead: 'Quién hace Antojo',
+    title: 'Quiénes somos',
+    detail: 'De dónde salen los datos y cómo los corregimos',
+    visual: { type: 'cutout', image: illustration('buscar') },
+  }),
+  contacto: () => ({
+    lead: 'Un error, una idea, tu local',
+    title: 'Contacto',
+    detail: SITE.email,
+    visual: { type: 'cutout', image: illustration('negocios') },
+  }),
+  terminos: () => ({
+    lead: 'Antes de usar los datos',
+    title: 'Términos de uso',
+    detail: 'Los precios pueden cambiar: confirmá con el local',
+    visual: { type: 'cutout', image: illustration('privacidad') },
+  }),
   privacidad: () => ({
     lead: 'Qué se guarda y qué se mide',
     title: 'Privacidad',
@@ -437,6 +463,21 @@ export async function homeCard(): Promise<Card> {
 }
 
 /** The card of a page, or null when there is no such page. Catalog outages propagate. */
+/** The week's note: its title is a sentence, so the card names what it holds. */
+function noteCard(date: string): Card | null {
+  const note = weeklyNote(date);
+  if (!note) return null;
+  const { branchesTotal, cards, videos } = note.facts;
+  return {
+    lead: `La nota del ${shortDate(`${date}T12:00:00Z`)}`,
+    title: 'Novedades para comer',
+    detail: [branchesTotal > 0 && `${count(branchesTotal)} locales nuevos en PedidosYa`, cards.length > 0 && 'descuentos', videos.length > 0 && 'videos']
+      .filter(Boolean)
+      .join(', '),
+    visual: { type: 'cutout', image: illustration('restaurantes') },
+  };
+}
+
 export async function cardFor(segments: readonly string[], visitor = 'unknown'): Promise<Card | null> {
   const [section, slug, sub, ...rest] = segments;
   if (!section) return homeCard();
@@ -484,6 +525,8 @@ export async function cardFor(segments: readonly string[], visitor = 'unknown'):
       return cityCard(slug);
     case 'cadena':
       return chainCard(slug);
+    case 'novedades':
+      return noteCard(slug);
     case 'local':
       return branchCard(slug);
     case 'restaurante':

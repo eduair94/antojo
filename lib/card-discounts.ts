@@ -1,6 +1,7 @@
 import { distanceMeters, nameWords } from './contact-match';
 import { brandEverywhere, BRAND_POINTS, everywhereKey, reachOf, SAME_METERS } from './discount-match';
 import { ALL_CARD_DISCOUNTS, type BankDiscounts, type CardDeal, type CardOffer, type CardSummary, type CardType, type DiscountPlace } from './card-offers';
+import { CARD_BANKS } from './my-cards';
 
 /**
  * Discounts for paying with a card at a place, as Cambio Uruguay publishes
@@ -12,6 +13,9 @@ import { ALL_CARD_DISCOUNTS, type BankDiscounts, type CardDeal, type CardOffer, 
  * app order counts. Nobody's price changes for them, except for who says which
  * cards they have (lib/my-cards.ts, lib/card-price.ts).
  */
+
+/** The request for the discounts of every bank, since it answers nothing without a choice; `base` is CARD_DISCOUNTS_URL. */
+export const discountsUrl = (base: string): string => `${base}?banks=${CARD_BANKS.map(({ id }) => id).join(',')}`;
 
 interface SourceItem {
   locationId: string;
