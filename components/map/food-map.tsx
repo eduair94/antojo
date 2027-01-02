@@ -433,7 +433,7 @@ export function FoodMap({
             search(submit.state);
             (document.activeElement as HTMLElement | null)?.blur();
           }}
-          className="flex items-center gap-2 rounded-full border border-border bg-card p-1 pl-4 shadow-md lg:shadow-none"
+          className="flex items-center gap-2 rounded-full border border-border bg-card p-1 pl-4 shadow-md transition-shadow has-[input:focus-visible]:border-ring has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-ring/40 lg:shadow-none"
         >
           <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
           <label htmlFor="mapa-q" className="sr-only">
