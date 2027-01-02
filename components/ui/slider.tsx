@@ -17,8 +17,8 @@ function Slider({
 }: React.ComponentProps<typeof SliderPrimitive.Root> & {
   /** Accessible name of each thumb, in order. */
   thumbLabels?: readonly string[]
-  /** Writes a value for screen readers ("$600"). */
-  valueText?: (value: number) => string
+  /** Writes the value of a thumb for screen readers ("$600"). */
+  valueText?: (value: number, index: number) => string
   thumbClassName?: string
 }) {
   const _values = React.useMemo(
@@ -58,7 +58,7 @@ function Slider({
           data-slot="slider-thumb"
           key={index}
           aria-label={thumbLabels?.[index]}
-          aria-valuetext={valueText?.(_values[index])}
+          aria-valuetext={valueText?.(_values[index], index)}
           className={cn(
             "relative block size-3 shrink-0 rounded-full border border-ring bg-white ring-ring/50 transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-3 focus-visible:ring-3 focus-visible:outline-hidden active:ring-3 disabled:pointer-events-none disabled:opacity-50",
             thumbClassName

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { placePrices, type OfferRow } from '@/lib/offer-table';
-import { filled, handlesOf, priceSpread, rangeOfHandles } from '@/lib/price-spread';
+import { filled, handlesOf, middleOf, priceSpread, rangeAfter, rangeOfHandles } from '@/lib/price-spread';
 
 /** 21 places from $200 to $1200, every $50. */
 const PRICES = Array.from({ length: 21 }, (_, index) => 200 + index * 50);
@@ -27,6 +27,25 @@ describe('priceSpread', () => {
     expect(rangeOfHandles(tray, [tray.from, tray.to])).toEqual({});
   });
 
+  it.each([
+    ['one tray among 13 places', [300, 340, 380, 420, 450, 480, 500, 520, 560, 600, 650, 700, 3500]],
+    ['two trays among 27', [...Array.from({ length: 25 }, (_, index) => 300 + index * 16), 4000, 4200]],
+  ])('does not let %s flatten the rest', (_, prices) => {
+    const tray = priceSpread(prices)!;
+    expect(tray.to).toBeLessThanOrEqual(750);
+    expect(tray.bars.filter((bar) => bar.places > 0).length).toBeGreaterThanOrEqual(8);
+    expect(tray.bars.reduce((sum, bar) => sum + bar.places, 0)).toBe(prices.length);
+  });
+
+  it('marks the bar of a price that half of the places share', () => {
+    const brand = priceSpread([60, 75, 90, ...Array.from({ length: 14 }, () => 120), 150, 180, 210])!;
+    expect(brand.low).toBe(brand.high);
+    const [low, high] = middleOf(brand);
+    expect(low).toBeLessThanOrEqual(120);
+    expect(high).toBeGreaterThan(120);
+    expect(middleOf(spread)).toEqual([450, 950]);
+  });
+
   it('draws nothing for a few places, nor when all charge about the same', () => {
     expect(priceSpread(PRICES.slice(0, 11))).toBeNull();
     expect(priceSpread(Array.from({ length: 40 }, () => 350))).toBeNull();
@@ -46,6 +65,17 @@ describe('the handles', () => {
   it('go to a range typed or shared, and back to the same range', () => {
     expect(handlesOf(spread, { min: 300, max: 700 })).toEqual([300, 700]);
     expect(rangeOfHandles(spread, [300, 700])).toEqual({ min: 300, max: 700 });
+  });
+
+  it('leave the end that did not move as it was typed', () => {
+    const typed = { min: 620, max: 640 };
+    const [low, high] = handlesOf(spread, typed);
+    expect(rangeAfter(spread, typed, [low, high])).toEqual(typed);
+    expect(rangeAfter(spread, typed, [500, high])).toEqual({ min: 500, max: 640 });
+    expect(rangeAfter(spread, { max: 5000 }, [300, 1200])).toEqual({ min: 300, max: 5000 });
+    // The low handle went over what was typed as the top: both ends follow the handles.
+    expect(rangeAfter(spread, { min: 300, max: 640 }, [600, 700])).toEqual({ min: 600, max: 700 });
+    expect(rangeAfter(spread, { min: 300, max: 610 }, [650, 710])).toEqual({ min: 650, max: 710 });
   });
 
   it('stay inside the bars and apart with a range that is not on them', () => {

@@ -1,9 +1,9 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Slider } from '@/components/ui/slider';
 import { price } from '@/lib/format';
-import { filled, handlesOf, rangeOfHandles, type PriceRange, type PriceSpread } from '@/lib/price-spread';
+import { filled, handlesOf, middleOf, rangeAfter, type PriceRange, type PriceSpread } from '@/lib/price-spread';
 import { cn } from '@/lib/utils';
 import { useOfferFilters } from './offer-filters';
 
@@ -11,6 +11,11 @@ import { useOfferFilters } from './offer-filters';
 function rangeWords({ min, max }: PriceRange): string {
   if (min && max) return `Entre ${price(min)} y ${price(max)}`;
   return min ? `Desde ${price(min)}` : `Hasta ${price(max)}`;
+}
+
+/** What most places charge, for a range that cuts nothing. */
+function usualWords({ low, high }: PriceSpread): string {
+  return low < high ? `La mitad cobra entre ${price(low)} y ${price(high)}` : `Lo más común es ${price(low)}`;
 }
 
 /**
@@ -26,16 +31,24 @@ export function PriceChart({ spread, className }: { spread: PriceSpread; classNa
   const id = useId();
   const { filters, setFilters } = useOfferFilters();
   const [moving, setMoving] = useState<[number, number] | null>(null);
-  const range: PriceRange = moving ? rangeOfHandles(spread, moving) : { min: filters.min, max: filters.max };
+  // Set while a finger or the mouse holds the slider. Radix reports a key's change after its commit, and no commit at all when the gesture is cancelled or ends where it began.
+  const held = useRef(false);
+  const range: PriceRange = moving ? rangeAfter(spread, filters, moving) : { min: filters.min, max: filters.max };
   const handles = moving ?? handlesOf(spread, range);
   const whole = !range.min && !range.max;
-  const [low, high] = whole ? [spread.low, spread.high] : handles;
+  const [low, high] = whole ? middleOf(spread) : [range.min ?? spread.from, range.max ?? spread.to];
+  const [lowest, dearest] = [spread.prices[0], spread.prices[spread.prices.length - 1]];
+  const apply = (next: [number, number]) => setFilters((current) => ({ ...current, ...rangeAfter(spread, current, next) }));
+  const letGo = () => {
+    held.current = false;
+    setMoving(null);
+  };
   const tallest = Math.max(...spread.bars.map((bar) => bar.places));
 
   return (
     <div role="group" aria-labelledby={`${id}-title`} className={cn('flex flex-col justify-between gap-3', className)}>
       <p id={`${id}-title`} className="tabular font-semibold">
-        {whole ? `La mitad cobra entre ${price(spread.low)} y ${price(spread.high)}` : rangeWords(range)}
+        {whole ? usualWords(spread) : rangeWords(range)}
       </p>
       <div>
         {/* As wide as the path of the handles' centres, so a bar stands over its price. */}
@@ -59,20 +72,24 @@ export function PriceChart({ spread, className }: { spread: PriceSpread; classNa
           max={spread.to}
           step={spread.step}
           minStepsBetweenThumbs={1}
-          onValueChange={([from, to]) => setMoving([from, to])}
+          onPointerDown={() => {
+            held.current = true;
+          }}
+          onPointerCancel={letGo}
+          onLostPointerCapture={letGo}
+          onValueChange={([from, to]) => (held.current ? setMoving([from, to]) : apply([from, to]))}
           onValueCommit={([from, to]) => {
-            setFilters((current) => ({ ...current, ...rangeOfHandles(spread, [from, to]) }));
-            setMoving(null);
+            if (held.current) apply([from, to]);
           }}
           thumbLabels={['Precio mínimo', 'Precio máximo']}
-          valueText={price}
+          valueText={(_, index) => price(index === 0 ? (range.min ?? lowest) : (range.max ?? dearest))}
           // The bars are part of the slider: a tap on one brings the nearest handle. A finger going up or down still scrolls the page.
           className="-mt-3 h-6 touch-pan-y before:absolute before:inset-x-0 before:bottom-full before:h-11 before:content-['']"
           thumbClassName="size-6 border-2 border-primary bg-card shadow-sm after:-inset-2.5"
         />
       </div>
       <div className="tabular flex min-h-6 items-center justify-between gap-3 text-sm">
-        <span className={cn('font-semibold', !range.min && 'text-ember')}>{price(range.min ?? spread.prices[0])}</span>
+        <span className={cn('font-semibold', !range.min && 'text-ember')}>{price(range.min ?? lowest)}</span>
         {whole ? (
           <span className="text-center text-muted-foreground">Mové los extremos para filtrar</span>
         ) : (
@@ -84,7 +101,7 @@ export function PriceChart({ spread, className }: { spread: PriceSpread; classNa
             Ver todos los precios
           </button>
         )}
-        <span className="font-semibold">{price(range.max ?? spread.prices[spread.prices.length - 1])}</span>
+        <span className="font-semibold">{price(range.max ?? dearest)}</span>
       </div>
     </div>
   );

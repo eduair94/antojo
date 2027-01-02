@@ -171,12 +171,6 @@ export function OfferTable({
     reported.current = names;
   }, [filters]);
 
-  // The street typed as a filter became the visitor's address: as a filter it would keep the list empty.
-  const addressId = selected?.id;
-  useEffect(() => {
-    if (addressId) setFilters((current) => (looksLikeAddress(current.texto) ? { ...current, texto: '' } : current));
-  }, [addressId, setFilters]);
-
   // "cerca" means nothing without an address. While its places are read, a line says so; if they cannot be, the page's own rows are cut to it.
   const near = selected != null && (filters.cerca ?? nearFirst);
   const nearby = useNearRows(slug, near ? selected : null);
