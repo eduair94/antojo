@@ -7,8 +7,7 @@ import type { PlaceProductHit, PriceSummary } from './catalog';
 import type { Dish } from './dish';
 import { count } from './format';
 import { median } from './insights';
-import type { OfferRow } from './offer-table';
-import { lowestPrice } from './own-price';
+import { placePrices, type OfferRow } from './offer-table';
 import { kindInfo } from './places';
 
 /** Whether only liquor stores sell a dish: `sellers` are its app branches, `lines` its own-menu lines. */
@@ -78,11 +77,9 @@ export interface DishNumbers {
  */
 export function dishNumbers(read: { complete: boolean; summary: PriceSummary } | null, rows: readonly OfferRow[], known?: { vendors: number; median: number | null }): DishNumbers {
   const summary = read?.summary ?? null;
-  const lowest = new Map<string, number>();
-  for (const row of rows) lowest.set(row.vendorId, Math.min(lowest.get(row.vendorId) ?? Infinity, lowestPrice(row)));
+  const prices = placePrices(rows);
   const own = new Set(rows.filter((row) => row.source === 'carta').map((row) => row.vendorId)).size;
-  const onApp = lowest.size - own;
-  const prices = [...lowest.values()];
+  const onApp = prices.length - own;
   const listed = Math.max(summary?.vendors ?? 0, onApp);
   if (known && known.vendors > listed + own) {
     return { places: known.vendors, from: prices.length ? Math.min(...prices) : (summary?.min ?? null), median: known.median };

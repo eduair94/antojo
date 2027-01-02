@@ -2,6 +2,7 @@
 
 import { CreditCard } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { AskLine } from '@/components/layout/ask-line';
 import { Button } from '@/components/ui/button';
 import type { CardsSource } from '@/lib/analytics';
 import { bankList } from '@/lib/card-offers';
@@ -38,6 +39,15 @@ export function MyCardsLine({ source, className, children }: { source: CardsSour
         {any ? 'Cambiar' : 'Elegir mis tarjetas'}
       </Button>
     </div>
+  );
+}
+
+/** The same invitation in one line, above a list that should start on the first screen. */
+export function AskCards({ source, half, className }: { source: CardsSource; half?: boolean; className?: string }) {
+  return (
+    <AskLine icon={<CreditCard className="text-primary" aria-hidden="true" />} title="Mis tarjetas" half={half} onClick={() => openCards({ source })} className={className}>
+      Elegilas y mirá tu descuento
+    </AskLine>
   );
 }
 

@@ -398,6 +398,13 @@ export function hasVariants(rows: OfferRow[]): boolean {
   return rows.some((row) => vendors.has(row.vendorId) || !vendors.add(row.vendorId));
 }
 
+/** One price per place: the lowest of its lines, the app's or its own menu's. */
+export function placePrices(rows: readonly OfferRow[]): number[] {
+  const lowest = new Map<string, number>();
+  for (const row of rows) lowest.set(row.vendorId, Math.min(lowest.get(row.vendorId) ?? Infinity, lowestPrice(row)));
+  return [...lowest.values()];
+}
+
 /** Whether a line passes the filters. */
 export function offerTest(filters: OfferFilters): (row: OfferRow) => boolean {
   const words = plain(filters.texto).split(/\s+/).filter(Boolean);
