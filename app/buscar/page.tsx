@@ -428,7 +428,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         <SearchMap
           state={state}
           rows={[...listRows(hits, { kitchenOf, discounts, own: ownPrices }), ...ownPins]}
-          label={state.q ? `Mapa de ${state.q} en ${place.label}` : `Mapa de las cartas en ${place.label}`}
+          label={state.q ? `Mapa de ${state.q}: ${place.label}` : `Mapa de las cartas: ${place.label}`}
           note={notOnMap ? 'Hay más lugares: acercate a una zona y tocá «Buscar en esta zona».' : undefined}
           empty={result.ok ? empty : result.error}
           filters={

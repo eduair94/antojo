@@ -24,18 +24,16 @@ export function FullScreen({ full, label, className, children }: { full: boolean
       host.className = 'h-full';
       host.removeAttribute('role');
       host.removeAttribute('aria-modal');
-      host.removeAttribute('aria-label');
       place.current?.append(host);
       return;
     }
     const root = document.documentElement;
-    const behind = [...document.body.children].filter((element): element is HTMLElement => element instanceof HTMLElement && !element.inert);
+    const behind = [...document.body.children].filter((element): element is HTMLElement => element instanceof HTMLElement && element !== host && !element.inert);
     const { overflow } = root.style;
     // Over the header and the tab bar (z-40) and under the "Cargando…" pill (z-60); dialogs (z-50) come after it in <body>.
     host.className = 'fixed inset-0 z-50 h-dvh bg-background outline-none';
     host.setAttribute('role', 'dialog');
     host.setAttribute('aria-modal', 'true');
-    host.setAttribute('aria-label', label);
     document.body.append(host);
     for (const element of behind) element.inert = true;
     root.style.overflow = 'hidden';
@@ -46,6 +44,12 @@ export function FullScreen({ full, label, className, children }: { full: boolean
       root.style.overflow = overflow;
       delete root.dataset.mapFull;
     };
+  }, [full, host]);
+
+  // Apart: the name changes with the search, and the page behind does not have to be set up again for it.
+  useLayoutEffect(() => {
+    if (full) host.setAttribute('aria-label', label);
+    else host.removeAttribute('aria-label');
   }, [full, host, label]);
 
   useLayoutEffect(() => () => host.remove(), [host]);

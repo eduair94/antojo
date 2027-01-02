@@ -738,6 +738,8 @@ export function OfferTable({
                   : () => {
                       // Closing takes back the history entry the view added, and the address bar with it: the filter changes after that, or its URL would be lost.
                       window.addEventListener('popstate', () => update({ cerca: true }), { once: true });
+                      // The places of the zone the map was moved to are not the near ones.
+                      area.clear();
                       quick.close();
                     }
               }

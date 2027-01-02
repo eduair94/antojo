@@ -113,9 +113,9 @@ export function ResultsMap({
     setSelectedId(null);
     track({ name: 'map_fullscreen', params: { open: next ? 1 : 0, context } });
   };
-  // The place first: what was opened last closes first.
   useOverlayBack(full && selected != null, () => setSelectedId(null));
-  useOverlayBack(full, () => resize(false), page);
+  // While a search is read too: its answer writes the entry again, also when the URL is the same.
+  useOverlayBack(full, () => resize(false), page && `${page} ${busy}`);
 
   // Another search: what was open belongs to the one before.
   useEffect(() => {
