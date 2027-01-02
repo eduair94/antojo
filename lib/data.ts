@@ -755,7 +755,7 @@ const maybeGlutenFree = ({ product }: { product: MenuWords }) => fitsDiets(diets
 const UNREAD: KitchenOf = () => 'unread';
 
 /** What the businesses of some lines tell people with coeliac disease. The catalog is asked only when a line is, or may be, gluten free. */
-async function kitchensOf(...hits: (ProductHit | PlaceProductHit)[][]): Promise<KitchenOf> {
+export async function kitchensOf(...hits: (ProductHit | PlaceProductHit)[][]): Promise<KitchenOf> {
   return hits.flat().some(maybeGlutenFree) ? within(EXTRA_WAIT_MS, kitchensRead(), UNREAD) : UNREAD;
 }
 

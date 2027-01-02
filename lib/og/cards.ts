@@ -5,6 +5,7 @@ import { loadChain, loadChainMenu } from '../chain-reads';
 import { CHAINS } from '../chains';
 import { cityKind, cityPlaces, cuisineInCity } from '../city-places';
 import { businessesWithVideos } from '../creators/list';
+import { cardPlaces } from '../card-places-data';
 import { attempt, comparableChanges, dishSummary } from '../data';
 import { DIET_PAGES, DIET_PAGE_SLUGS, dietPath } from '../diet-pages';
 import { dietPlaceLists } from '../diet-reads';
@@ -331,6 +332,16 @@ const PAGES: Record<string, () => Promise<Card> | Card> = {
         rows: businesses.slice(0, 4).map(({ name, unpaid }) => ({ label: name, value: count(unpaid) })),
         image: dishImage('hamburguesa'),
       },
+    };
+  },
+  'descuentos-con-tarjeta': async () => {
+    const places = await cardPlaces();
+    return {
+      lead: 'Itaú, BROU, Santander, OCA y más',
+      title: 'Comé con descuento de tu tarjeta',
+      detail: 'Cuánto sale cada plato, en lista o en el mapa',
+      figure: places ? { value: count(places.length), label: 'lugares con descuento' } : undefined,
+      visual: { type: 'cutout', image: dishImage('hamburguesa') },
     };
   },
   barrios: async () => {

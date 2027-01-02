@@ -390,6 +390,14 @@ export function pinsFrame(points: readonly { lat: number; lng: number }[]): Boun
   };
 }
 
+/** Room a chosen pin keeps under it on a map that is mostly covered. */
+const PIN_ROOM = 40;
+
+/** What covers the foot of a map, cut to the map's height: on a short phone the place's card would push its pin out at the top. */
+export function paddingWithin<P extends { top: number; bottom: number }>(padding: P, height: number): P {
+  return { ...padding, bottom: Math.min(padding.bottom, Math.max(0, height - padding.top - PIN_ROOM)) };
+}
+
 /** A pin's tag on the map: its price, or for a place shown for itself whether it has a menu. */
 export function pinLabel(pin: Pick<MapPin, 'price' | 'hasMenu'>, formatPrice: (value: number) => string): string {
   if (pin.price != null) return formatPrice(pin.price);

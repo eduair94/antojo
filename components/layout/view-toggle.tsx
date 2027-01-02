@@ -3,8 +3,8 @@
 import { LayoutGrid, List, MapPinned } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 import { track } from '@/lib/analytics';
-import { cn } from '@/lib/utils';
 import { DEFAULT_VIEW, VIEW_EVENT, VIEW_LABELS, VIEW_STORAGE_KEY, parseViewMode, type ViewMode } from '@/lib/view-mode';
+import { Segmented } from './segmented';
 
 function subscribe(onChange: () => void) {
   // Another tab's choice arrives as a storage event: mirror it here too.
@@ -60,26 +60,12 @@ export function ViewToggle({ context, map, className }: { context: string; map?:
   };
   const options = [...(Object.keys(VIEW_LABELS) as ViewMode[]), ...(map ? (['mapa'] as const) : [])];
   return (
-    <div role="group" aria-label="Vista de la lista" className={cn('inline-flex shrink-0 rounded-lg border border-border bg-background p-0.5', className)}>
-      {options.map((key) => {
-        const Icon = ICONS[key];
-        const on = key === shown;
-        return (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={on}
-            onClick={() => choose(key)}
-            className={cn(
-              'inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-md px-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-              on ? 'bg-secondary text-secondary-foreground shadow-xs' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-            )}
-          >
-            <Icon className="size-4" aria-hidden="true" />
-            <span className="sr-only sm:not-sr-only">{key === 'mapa' ? 'Mapa' : VIEW_LABELS[key]}</span>
-          </button>
-        );
-      })}
-    </div>
+    <Segmented
+      label="Vista de la lista"
+      value={shown}
+      onChange={choose}
+      options={options.map((key) => ({ value: key, label: key === 'mapa' ? 'Mapa' : VIEW_LABELS[key], icon: ICONS[key] }))}
+      className={className}
+    />
   );
 }

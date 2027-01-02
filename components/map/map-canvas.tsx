@@ -4,7 +4,7 @@ import type { GeoJSONSource, Map as MapLibreMap, MapGeoJSONFeature, Marker, Poin
 import { useEffect, useRef, useState } from 'react';
 import { circleRing } from '@/lib/delivery';
 import { price } from '@/lib/format';
-import { pinLabel, pinsFrame, radiusForView, type MapPin, type Radius } from '@/lib/map';
+import { paddingWithin, pinLabel, pinsFrame, radiusForView, type Bounds, type MapPin, type Radius } from '@/lib/map';
 import { cn } from '@/lib/utils';
 import { MAP_FONT_BOLD, MAP_LOCALE, STYLE_URL, loadMapLibre, pin as roundPin, themeColor } from './maplibre';
 
@@ -17,6 +17,9 @@ export interface MapView {
   center: LatLng;
   radius: Radius;
 }
+
+/** A pin of any map. `tag` and `rank` when it says something else than its price: with crowded tags the lowest rank stays. */
+export type CanvasPin = Pick<MapPin, 'id' | 'lat' | 'lng' | 'price' | 'hasMenu'> & { tag?: string; rank?: number };
 
 interface Colors {
   primary: string;
@@ -47,13 +50,13 @@ function tagImage(): { width: number; height: number; data: Uint8ClampedArray } 
   return { width, height, data: context.getImageData(0, 0, width, height).data };
 }
 
-function toFeatures(pins: MapPin[]) {
+function toFeatures(pins: readonly CanvasPin[]) {
   return {
     type: 'FeatureCollection' as const,
     features: pins.map((item) => ({
       type: 'Feature' as const,
       // Crowded tags give way by `rank`: the cheapest, or a place with a menu before one without.
-      properties: { id: item.id, label: pinLabel(item, price), rank: item.price ?? (item.hasMenu ? 0 : 1) },
+      properties: { id: item.id, label: item.tag ?? pinLabel(item, price), rank: item.rank ?? item.price ?? (item.hasMenu ? 0 : 1) },
       geometry: { type: 'Point' as const, coordinates: [item.lng, item.lat] },
     })),
   };
@@ -91,14 +94,16 @@ function tapped(map: MapLibreMap, point: Point): MapGeoJSONFeature[] {
 }
 
 /**
- * The map of /mapa and of the lists seen as a map (results-map.tsx): one
+ * The map of /mapa, of the lists seen as a map (results-map.tsx) and of
+ * /descuentos-con-tarjeta: one
  * OpenStreetMap base (OpenFreeMap), every pin with its
  * price, nearby pins grouped with a count (tap to zoom in), the searched
  * circle and the visitor's point. A price that does not fit leaves a dot, so
  * the place still shows. It reports pin taps and, after the visitor
  * moves or zooms it, the view to search again; it never searches by itself.
  * `fitKey` changes when a new search arrives: the map then frames its circle
- * or, without one (`radiusKm` null), the pins.
+ * or, without one (`radiusKm` null), `area` or else the pins. `onBounds` says
+ * what part of the map is in view, after every move.
  * `padding` keeps the circle clear of what covers the map (the phone sheet).
  * `inPage`: part of a page that scrolls, so one finger moves the page and two
  * the map. When it changes the map has another size: it frames itself again,
@@ -108,6 +113,7 @@ export function MapCanvas({
   pins,
   center,
   radiusKm,
+  area,
   user,
   selectedId,
   hoveredId,
@@ -116,11 +122,13 @@ export function MapCanvas({
   inPage = false,
   onSelect,
   onMoved,
+  onBounds,
   className,
 }: {
-  pins: MapPin[];
+  pins: readonly CanvasPin[];
   center: LatLng;
   radiusKm: number | null;
+  area?: Bounds | null;
   user: LatLng | null;
   selectedId: string | null;
   hoveredId: string | null;
@@ -128,7 +136,8 @@ export function MapCanvas({
   padding: { top: number; bottom: number; left: number; right: number };
   inPage?: boolean;
   onSelect: (id: string | null) => void;
-  onMoved: (view: MapView) => void;
+  onMoved?: (view: MapView) => void;
+  onBounds?: (bounds: Bounds) => void;
   className?: string;
 }) {
   const container = useRef<HTMLDivElement>(null);
@@ -138,8 +147,8 @@ export function MapCanvas({
   const centered = useRef<string | null>(null);
   /** The visitor moved the map since it was last framed: their view stays. */
   const moved = useRef(false);
-  const latest = useRef({ onSelect, onMoved, selectedId });
-  latest.current = { onSelect, onMoved, selectedId };
+  const latest = useRef({ onSelect, onMoved, onBounds, selectedId });
+  latest.current = { onSelect, onMoved, onBounds, selectedId };
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -255,6 +264,12 @@ export function MapCanvas({
             // A tap on a group is a move of the visitor's: with its event, the new view offers to search there.
             instance!.easeTo({ center: cluster.geometry.coordinates as [number, number], zoom: zoom + 0.5 }, { originalEvent: event.originalEvent });
           });
+          const report = () => {
+            const bounds = instance!.getBounds();
+            latest.current.onBounds?.({ west: bounds.getWest(), south: bounds.getSouth(), east: bounds.getEast(), north: bounds.getNorth() });
+          };
+          report();
+          instance.on('moveend', report);
           // Only the visitor's own moves count: framing a new search is not a reason to search again.
           instance.on('moveend', (event) => {
             if (!('originalEvent' in event) || !event.originalEvent) return;
@@ -262,7 +277,7 @@ export function MapCanvas({
             const middle = instance!.getCenter();
             const bounds = instance!.getBounds();
             const corner = bounds.getNorthEast();
-            latest.current.onMoved({
+            latest.current.onMoved?.({
               center: { lat: middle.lat, lng: middle.lng },
               radius: radiusForView({ lat: middle.lat, lng: middle.lng }, { lat: corner.lat, lng: corner.lng }),
             });
@@ -293,9 +308,9 @@ export function MapCanvas({
     const instance = map.current;
     if (!instance) return;
     const around = radiusKm == null ? null : circleRing({ lat: center.lat, lng: center.lng, radiusMeters: radiusKm * 1000 }).map(([lng, lat]) => ({ lat, lng }));
-    const box = pinsFrame(around ?? [...pins, ...(user ? [user] : [])]);
+    const box = around ? pinsFrame(around) : (area ?? pinsFrame([...pins, ...(user ? [user] : [])]));
     if (!box) return;
-    instance.fitBounds([box.west, box.south, box.east, box.north], { padding, maxZoom: 16, duration: 0 });
+    instance.fitBounds([box.west, box.south, box.east, box.north], { padding: paddingWithin(padding, instance.getCanvas().clientHeight), maxZoom: 16, duration: 0 });
   };
 
   // Pins.
@@ -345,7 +360,8 @@ export function MapCanvas({
     const canvas = instance.getCanvas();
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
-    const inside = point.x > padding.left && point.x < width - padding.right && point.y > padding.top && point.y < height - padding.bottom;
+    const { top, bottom, left, right } = paddingWithin(padding, height);
+    const inside = point.x > left && point.x < width - right && point.y > top && point.y < height - bottom;
     // Chosen in the list while its pin is inside a group: closer, until it stands alone.
     const alone = instance.queryRenderedFeatures({ layers: ['pin-dots'], filter: ['==', ['get', 'id'], chosen.id] }).length > 0;
     if (inside && alone) return;
@@ -360,7 +376,7 @@ export function MapCanvas({
     instance.easeTo({
       center: [chosen.lng, chosen.lat],
       // Not `padding`: the map would keep it, and the next framing would add its own.
-      offset: [(padding.left - padding.right) / 2, (padding.top - padding.bottom) / 2],
+      offset: [(left - right) / 2, (top - bottom) / 2],
       ...(grouped ? { zoom: Math.max(instance.getZoom(), CLUSTER_MAX_ZOOM + 1) } : {}),
       duration: 300,
     });

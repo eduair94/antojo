@@ -24,7 +24,7 @@ export type AddressKind = 'Casa' | 'Trabajo' | 'Otra';
 export type FollowSource = 'page' | 'hint' | 'favorite' | 'changes' | 'empty' | 'manage';
 
 /** Where "Mis tarjetas" was opened. */
-export type CardsSource = 'pill' | 'filters' | 'search' | 'dish' | 'quick_view' | 'place' | 'menu' | 'account';
+export type CardsSource = 'pill' | 'filters' | 'search' | 'dish' | 'quick_view' | 'place' | 'menu' | 'account' | 'discounts';
 
 export type AnalyticsEvent =
   | { name: 'search'; params: { search_term: string; zone?: string; filters: string } }

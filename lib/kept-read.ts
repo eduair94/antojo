@@ -10,7 +10,7 @@ interface KeptReadOptions<T, N> {
   none: N;
   /** Past this age the copy still serves, while it is read again. */
   freshMs: number;
-  /** The most a page waits for the very first read; `next build` waits for it whole. */
+  /** The most a page waits for the very first read, unless it says how long it can; `next build` waits for it whole. */
   firstReadMs: number;
 }
 
@@ -20,7 +20,7 @@ interface KeptReadOptions<T, N> {
  * read that fails leaves the copy there was, or `none`, and the next page
  * starts another.
  */
-export function keptRead<T, N>({ name, read, none, freshMs, firstReadMs }: KeptReadOptions<T, N>): () => Promise<T | N> {
+export function keptRead<T, N>({ name, read, none, freshMs, firstReadMs }: KeptReadOptions<T, N>): (waitMs?: number) => Promise<T | N> {
   let kept: { value: T; at: number } | null = null;
   let reading: Promise<T | N> | null = null;
   const refresh = (): Promise<T | N> => {
@@ -38,11 +38,11 @@ export function keptRead<T, N>({ name, read, none, freshMs, firstReadMs }: KeptR
       });
     return reading;
   };
-  return async () => {
+  return async (waitMs = firstReadMs) => {
     if (kept) {
       if (Date.now() - kept.at > freshMs) void refresh();
       return kept.value;
     }
-    return BUILDING ? refresh() : within(firstReadMs, refresh(), none);
+    return BUILDING ? refresh() : within(waitMs, refresh(), none);
   };
 }

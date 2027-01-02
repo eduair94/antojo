@@ -28,24 +28,36 @@ interface Listing {
 /** Reading all 151 pages takes about a second, so it is kept for an hour. */
 let index: { builtAt: number; listing: Promise<Listing> } | null = null;
 
-async function buildIndex(): Promise<Listing> {
-  const pageOf = new Map<string, PlaceQuery>();
-  const priced: Place[] = [];
+/** Every row of the stored listing, page by page. */
+async function walk(visit: (item: Place, query: PlaceQuery) => void): Promise<void> {
   for (const listing of PLACE_LISTINGS) {
     for (let first = 1; first <= MAX_PAGES; first += BATCH) {
       const queries = Array.from({ length: Math.min(BATCH, MAX_PAGES - first + 1) }, (_, offset) => ({ ...listing, page: first + offset }));
       const pages = await Promise.all(queries.map((query) => storedPlaces(query)));
-      pages.forEach((page, at) =>
-        page?.items.forEach((item) => {
-          // A place that moved between two readings of the listing is on two pages.
-          if (!pageOf.has(item.id) && hasPrices(item)) priced.push(item);
-          pageOf.set(item.id, queries[at]);
-        }),
-      );
+      pages.forEach((page, at) => page?.items.forEach((item) => visit(item, queries[at])));
       if (pages.every((page) => !page)) break;
     }
   }
+}
+
+async function buildIndex(): Promise<Listing> {
+  const pageOf = new Map<string, PlaceQuery>();
+  const priced: Place[] = [];
+  await walk((item, query) => {
+    // A place that moved between two readings of the listing is on two pages.
+    if (!pageOf.has(item.id) && hasPrices(item)) priced.push(item);
+    pageOf.set(item.id, query);
+  });
   return { pageOf, priced };
+}
+
+/** The places of the stored listing that pass a test, without a request to the catalog. Empty without a listing (development, the build). */
+export async function listedWhere(keep: (place: Place) => boolean): Promise<Place[]> {
+  const kept = new Map<string, Place>();
+  await walk((item) => {
+    if (!kept.has(item.id) && keep(item)) kept.set(item.id, item);
+  });
+  return [...kept.values()];
 }
 
 function listing(): Promise<Listing> {
