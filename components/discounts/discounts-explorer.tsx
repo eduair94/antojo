@@ -196,9 +196,11 @@ export function DiscountsExplorer({ first, dishes: firstDishes, total, byDay }: 
       <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
       {search.loading ? `Buscando «${words}» en las cartas…` : 'Buscando tus descuentos…'}
     </span>
+  ) : failed ? (
+    'Solo los primeros lugares'
   ) : (
     <>
-      <strong className="font-semibold text-foreground">{places(whole || failed ? listed.length : total)}</strong>
+      <strong className="font-semibold text-foreground">{places(whole ? listed.length : total)}</strong>
       {mapa && inView.length < results.length ? ' en esta parte del mapa' : ''}
       {dia ? ` el ${WEEK[dia - 1]}` : ''}
       {banks.length > 0 ? <span data-clarity-mask="true"> con {bankList(banks)}</span> : ' con alguna tarjeta'}
@@ -222,7 +224,16 @@ export function DiscountsExplorer({ first, dishes: firstDishes, total, byDay }: 
   const withMenu = visible.filter(({ menu }) => menu);
   const without = visible.filter(({ menu }) => !menu);
 
-  const nothing = (
+  const nothing = failed ? (
+    // Only the first places are here: that none of them fits says nothing of the rest.
+    <>
+      <p className="font-semibold">No pudimos leer todos los lugares</p>
+      <p className="mt-1 text-sm text-muted-foreground">Entre los primeros no hay ninguno así. Puede haber en el resto.</p>
+      <Button variant="outline" className="mt-3" onClick={retry}>
+        Probar de nuevo
+      </Button>
+    </>
+  ) : (
     <>
       <p className="font-semibold">{results.length > 0 ? 'Nada en esta parte del mapa' : words ? `Ningún lugar con descuento tiene «${words}»` : 'Ningún lugar cumple todo eso'}</p>
       <p className="mt-1 text-sm text-muted-foreground">

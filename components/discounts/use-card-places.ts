@@ -63,8 +63,15 @@ export function usePlaceDishes(ids: readonly string[], first: PackedRows, places
         const batch = missing.slice(from, from + DISHES_BATCH);
         for (const id of batch) sent.current.add(id);
         // In the body: which places somebody looks at tells which cards they have, and URLs are kept in logs.
-        readJson<PackedRows>('/api/descuentos/platos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: batch }) })
-          .then((rows) => setPacked((before) => [...before, rows]))
+        readJson<PackedRows & { missed: string[] }>('/api/descuentos/platos', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ids: batch }),
+        })
+          .then(({ missed, ...rows }) => {
+            for (const id of missed) sent.current.delete(id);
+            setPacked((before) => [...before, rows]);
+          })
           // Asked again when the place comes back to the list; meanwhile the card says where its prices are.
           .catch(() => batch.forEach((id) => sent.current.delete(id)))
           .finally(() => setAsked((before) => new Set([...before, ...batch])));

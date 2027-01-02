@@ -116,8 +116,8 @@ function keep(id: string, read: Promise<[string, OfferRow[]][]>, now: number): v
   kept.set(id, entry);
 }
 
-/** The dishes to show of some places of the page; an id that is not one of them, or whose read failed, is left out. Throws when none could be read. */
-export async function dishesOf(ids: readonly string[]): Promise<PackedRows> {
+/** The dishes to show of some places of the page; an id that is not one of them, or whose read failed, is left out. `missed`: the ones to ask for again. Throws when none could be read. */
+export async function dishesOf(ids: readonly string[]): Promise<PackedRows & { missed: string[] }> {
   const known = new Set((await cardPlaces())?.flatMap((place) => (place.menu ? [place.id] : [])));
   const wanted = [...new Set(ids)].filter((id) => known.has(id));
   const now = Date.now();
@@ -134,7 +134,7 @@ export async function dishesOf(ids: readonly string[]): Promise<PackedRows> {
   const read = answers.filter((answer) => answer.status === 'fulfilled');
   const failure = answers.find((answer) => answer.status === 'rejected');
   if (failure && read.length === 0) throw failure.reason;
-  return packRows(read.flatMap(({ value }) => value));
+  return { ...packRows(read.flatMap(({ value }) => value)), missed: wanted.filter((_, index) => answers[index].status === 'rejected') };
 }
 
 const searches = new Map<string, { at: number; rows: Promise<PackedRows> }>();

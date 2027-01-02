@@ -72,7 +72,9 @@ describe('dishesOf', () => {
       if (id === 'b') throw new Error('down');
       return ofPlace(id);
     });
-    expect(Object.keys((await data.dishesOf(['carta:a', 'carta:b'])).places)).toEqual(['carta:a']);
+    const { places, missed } = await data.dishesOf(['carta:a', 'carta:b']);
+    expect(Object.keys(places)).toEqual(['carta:a']);
+    expect(missed).toEqual(['carta:b']);
   });
 });
 
