@@ -13,6 +13,7 @@ import { RippleHost } from '@/components/motion/ripple-host';
 import { AddressProvider } from '@/components/address/address-provider';
 import { AuthBoot } from '@/components/auth/account';
 import { SignInPromptHost } from '@/components/auth/sign-in-prompt';
+import { CardsHost } from '@/components/cards/cards-host';
 import { FeedbackHost } from '@/components/feedback/feedback-host';
 import { FollowNotice } from '@/components/follow/follow-notice';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -89,6 +90,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <SignInPromptHost />
                 <FollowNotice />
                 <FeedbackHost />
+                <CardsHost />
                 <RippleHost />
               </TooltipProvider>
             </AddressProvider>

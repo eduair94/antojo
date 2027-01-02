@@ -3,6 +3,7 @@ import { collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs, 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FIREBASE_CONFIG } from '@/lib/firebase-config';
 import { MAX_FAVORITES } from '@/lib/favorites';
+import { MAX_CARDS } from '@/lib/my-cards';
 import { MAX_ENTRIES, MAX_SHARED, slotId, STORED_TOPS, toPublic, type OwnTop } from '@/lib/own-tops';
 import { MAX_TRIED } from '@/lib/tried';
 
@@ -73,6 +74,7 @@ describe.runIf(EMULATOR)('firestore.rules', () => {
     ['antojo_favorites', MAX_FAVORITES],
     ['antojo_tried', MAX_TRIED],
     ['antojo_own_tops', STORED_TOPS],
+    ['antojo_cards', MAX_CARDS],
   ])('%s: only for its owner, a list of up to %i and a date', async (list, most) => {
     const body = { items: [{ id: 'x' }], updatedAt: serverTimestamp() };
     await setDoc(doc(ana, list, 'ana'), body);

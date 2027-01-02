@@ -7,7 +7,7 @@
  * catalog could not give is left out, never guessed.
  */
 import { API_URL, GLAMA_URL, LIMITS, MCP_REGISTRY_NAME, MCP_TOOLS, MCP_URL, OPENAPI_URL, REPO_SLUG, SKILL_ZIP, STATUS_URL } from './developers';
-import { ALL_CARD_DISCOUNTS } from './card-discounts';
+import { ALL_CARD_DISCOUNTS } from './card-offers';
 import { count, price } from './format';
 import { DIET_PAGES } from './diet-pages';
 import { DIETS } from './taxonomy/schema';

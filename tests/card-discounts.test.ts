@@ -1,19 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  ALL_CARD_DISCOUNTS,
-  bankList,
-  byConditions,
-  cardLabel,
-  conditionsText,
-  daysText,
-  discountFinder,
-  reachOf,
-  readDiscounts,
-  summaryOf,
-  todayInUruguay,
-  type CardOffer,
-  type DiscountsAnswer,
-} from '@/lib/card-discounts';
+import { dealsOf, discountFinder, readDiscounts, summaryOf, todayInUruguay, type DiscountsAnswer } from '@/lib/card-discounts';
+import { ALL_CARD_DISCOUNTS, bankList, byConditions, cardLabel, conditionsText, daysText, shortDays, type CardOffer } from '@/lib/card-offers';
 
 type Item = DiscountsAnswer['items'][number];
 type Bank = Item['banks'][number];
@@ -39,7 +26,18 @@ const item = (extra: Partial<Item> = {}): Item => ({
 });
 const offer = (extra: Partial<Offer> = {}): Offer => ({ bankId: 'oca', kind: 'credit', percentage: 20, extra: null, days: null, daysConfirmed: true, endsAt: null, ...extra });
 const read = (items: Item[], offers?: Offer[]) => readDiscounts({ generatedAt: '2027-01-01T10:00:00Z', items, brandFacts: offers ? { freddo: { offers } } : undefined });
-const card = (extra: Partial<CardOffer> = {}): CardOffer => ({ pct: 20, label: '20\u00a0%', text: 'Visa', days: null, daysKnown: true, cap: null, until: null, ...extra });
+const card = (extra: Partial<CardOffer> = {}): CardOffer => ({
+  pct: 20,
+  label: '20\u00a0%',
+  text: 'Visa',
+  days: null,
+  daysKnown: true,
+  cap: null,
+  until: null,
+  kind: 'credit',
+  cards: [],
+  ...extra,
+});
 
 describe('readDiscounts', () => {
   it('keeps places to eat with a known point, and links to their page', () => {
@@ -53,7 +51,7 @@ describe('readDiscounts', () => {
       [item()],
       [offer({ cardLabel: 'Visa', cap: 'Tope de $2.000', endsAt: '2027-06-30T23:59:59Z' }), offer({ cardLabel: 'Visa', cap: 'Tope de $2.000', endsAt: '2027-06-30' })],
     ).places;
-    expect(place.banks).toEqual([{ bank: 'OCA', offers: [card({ text: 'Visa (crédito)', cap: 'Tope de $2.000', until: '2027-06-30' })] }]);
+    expect(place.banks).toEqual([{ id: 'oca', bank: 'OCA', offers: [card({ text: 'Visa (crédito)', cap: 'Tope de $2.000', until: '2027-06-30' })] }]);
   });
 
   it('leaves out an offer of other branches, or of one nobody could locate', () => {
@@ -72,37 +70,25 @@ describe('readDiscounts', () => {
     ]);
   });
 
+  it('keeps which cards each offer names', () => {
+    const [place] = read([item({ banks: [bank({ debitDescription: '10% con OCA Blue débito' })] })], [offer({ productIds: ['oca-visa'] })]).places;
+    expect(place.banks[0].offers.map(({ kind, cards }) => [kind, cards])).toEqual([
+      ['credit', ['oca-visa']],
+      ['debit', []],
+    ]);
+  });
+
+  it('puts a brand without an address where it was found, and leaves the others out', () => {
+    const { places } = readDiscounts({ generatedAt: null, items: [], brandOnly: [item({ brandName: 'Pastrami', lat: 0, lng: 0 }), item({ brandName: 'Adokin', lat: 0, lng: 0 })] });
+    expect(places).toMatchObject([{ name: 'Pastrami', lat: -34.9252133 }]);
+  });
+
   it('reads a 2x1, alone or beside a percentage', () => {
     const [place] = read([item()], [offer({ percentage: null, extra: '2x1' }), offer({ percentage: 30, extra: '2x1', cardLabel: 'Black' })]).places;
     expect(place.banks[0].offers.map(({ pct, label }) => [pct, label])).toEqual([
       [50, '2x1'],
       [30, '30\u00a0% o 2x1'],
     ]);
-  });
-});
-
-describe('reachOf', () => {
-  it.each([
-    ['Freddo', 'Freddo - Portones'],
-    ["Alberto's", 'Alberto´s'],
-    ['Porto Vanila', 'Cafetería Porto Vanila Express'],
-    ['La Cigale', 'Heladería La Cigale Las Piedras'],
-  ])('%s is %s', (brand, name) => {
-    expect(reachOf(brand, { name })).toBe(150);
-  });
-
-  // Pairs a looser rule made on the live data.
-  it.each([
-    ['Rosa', 'La Panera Rosa', null],
-    ['Heladería Atlántida', 'Atlántida Beer Company', 'atlantida'],
-    ['TaTa', 'Pagnifique Resto 322', null],
-    ['Burger time', 'Sushi Club Carrasco', null],
-  ])('%s is not %s', (brand, name, city) => {
-    expect(reachOf(brand, { name, city })).toBe(0);
-  });
-
-  it('asks for the same door when the names only resemble each other', () => {
-    expect(reachOf('Emporio de los Sándwiches', { name: 'Emporio Café' })).toBeLessThanOrEqual(15);
   });
 });
 
@@ -155,6 +141,22 @@ describe('discountFinder', () => {
     ).toEqual(['OCA']);
   });
 
+  it('gives one object per place, so a page sends it once however many lines it has', () => {
+    const found = finder([item()]);
+    expect(found.summary({ name: 'Freddo', ...at })).toBe(found.summary({ name: 'Freddo', ...at }));
+  });
+
+  it("gives a chain's discount to the branch whose address the source lacks, and says to ask there", () => {
+    const grido = item({ brandName: 'Grido', brandId: 'freddo' });
+    const far = { name: 'Grido helado', lat: -33.5, lng: -56.9 };
+    expect(finder([grido]).at(far)).toMatchObject({ name: 'Grido', page: null, otherBranches: true });
+    expect(finder([grido]).summary(far)?.ask).toBe(true);
+    expect(finder([grido]).at({ name: 'Grido', ...at })?.otherBranches).toBeUndefined();
+    // An offer for one address only says nothing of the others; nor does a chain where few branches take part.
+    expect(finder([grido], [offer({ locationIds: ['freddo-001'] })]).at(far)).toBeNull();
+    expect(finder([item({ brandName: 'La Pasiva' })]).at({ ...far, name: 'La Pasiva Entrevero' })).toBeNull();
+  });
+
   it('drops an offer after its last day', () => {
     const offers = [offer({ endsAt: '2027-01-31' })];
     expect(finder([item()], offers, '2027-01-31').summary({ name: 'Freddo', ...at })?.best).toBe('20\u00a0%');
@@ -163,10 +165,14 @@ describe('discountFinder', () => {
 });
 
 describe('the words', () => {
-  const summary = (...banks: [string, CardOffer[]][]) => summaryOf({ banks: banks.map(([name, offers]) => ({ bank: name, offers })) });
+  const summary = (...banks: [string, CardOffer[]][]) => summaryOf({ banks: banks.map(([name, offers]) => ({ id: name.toLowerCase(), bank: name, offers })) });
 
   it('sums a place up by its best discount', () => {
-    expect(summary(['OCA', [card()]])).toEqual({ best: '20\u00a0%', banks: ['OCA'] });
+    expect(summary(['OCA', [card()]])).toEqual({
+      best: '20\u00a0%',
+      banks: ['OCA'],
+      deals: [{ bank: 'oca', pct: 20, label: '20\u00a0%', kind: 'credit', cards: [], days: null, daysKnown: true, cap: null }],
+    });
     expect(summary(['OCA', [card(), card({ pct: 10 })]])?.best).toBe('Hasta 20\u00a0%');
     expect(summary(['OCA', [card({ pct: 50, label: '2x1' })]])?.best).toBe('2x1');
     expect(summary(['OCA', [card({ pct: null, label: null, text: 'Beneficio' })]])).toBeNull();
@@ -191,6 +197,15 @@ describe('the words', () => {
       'miércoles',
       'todos los días',
     ]);
+  });
+
+  it('shortens the days for a list, and leaves out "every day"', () => {
+    expect([null, [1, 2, 3, 4], [5, 7], [3], [2, 4, 6]].map(shortDays)).toEqual([null, 'lun a jue', 'vie y dom', 'mié', 'mar, jue y sáb']);
+  });
+
+  it('joins the cards of one discount, never with those nobody named', () => {
+    const deals = dealsOf([{ id: 'oca', bank: 'OCA', offers: [card({ cards: ['oca-visa'] }), card({ cards: ['oca-mastercard'] }), card(), card({ pct: null, label: null })] }]);
+    expect(deals.map(({ cards }) => cards)).toEqual([['oca-visa', 'oca-mastercard'], []]);
   });
 
   it('says the conditions once for the cards that share them', () => {

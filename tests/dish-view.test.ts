@@ -108,8 +108,12 @@ describe("a row's kitchen", () => {
 });
 
 describe("a row's card discount", () => {
-  const offer = { pct: 25, label: '25\u00a0%', text: 'Visa', days: null, daysKnown: true, cap: null, until: null };
-  const discounts = discountFinder({ readAt: null, places: [{ name: 'Freddo', lat: -34.9, lng: -56.1, page: null, banks: [{ bank: 'OCA', offers: [offer] }] }] });
+  const offer = { pct: 25, label: '25\u00a0%', text: 'Visa', days: null, daysKnown: true, cap: null, until: null, kind: 'credit' as const, cards: [] };
+  const discounts = discountFinder({
+    readAt: null,
+    places: [{ name: 'Freddo', lat: -34.9, lng: -56.1, page: null, banks: [{ id: 'oca', bank: 'OCA', offers: [offer] }] }],
+    brands: {},
+  });
 
   it('is said beside the price, which stays the same', () => {
     const named = (name: string) => ({ ...hits[0], vendor: { ...hits[0].vendor, name } });

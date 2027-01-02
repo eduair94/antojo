@@ -11,6 +11,7 @@ vi.mock('@/lib/data', async (original) => ({
   searchOwnMenus: async () => ({ items: [], complete: true }),
   searchPlaceNames: async () => [],
 }));
+vi.mock('next/headers', () => ({ cookies: async () => new Map() }));
 vi.mock('@/lib/own-menus', () => ({ ownMenus: async () => null }));
 vi.mock('@/lib/location', async (original) => ({
   ...(await original<object>()),

@@ -90,19 +90,6 @@ export function saving(row: TwoPrices): Saving | null {
   return { amount, pct: Math.max(1, Math.round((amount / row.price) * 100)) };
 }
 
-/**
- * Rows a catalog price order ranked by their app price, ranked again by the
- * lowest price of each (ties keep the catalog's order). One page at a time:
- * a row can only move within the page the catalog put it on.
- */
-export function rankByLowest<T>(rows: T[], prices: (row: T) => TwoPrices, direction: 'asc' | 'desc' = 'asc'): T[] {
-  const sign = direction === 'asc' ? 1 : -1;
-  return rows
-    .map((row, index) => ({ row, index, value: lowestPrice(prices(row)) }))
-    .sort((a, b) => sign * (a.value - b.value) || a.index - b.index)
-    .map(({ row }) => row);
-}
-
 /** How the two prices compare, for the words next to them. */
 export type PriceVerdict = 'own-cheaper' | 'same' | 'app-cheaper';
 

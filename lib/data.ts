@@ -308,6 +308,8 @@ interface SpellingRules {
   readPerVendor?: number;
   /** Catalog pages read of each spelling. One is enough for the first 100 lines in the asked order. */
   pages?: number;
+  /** Another order than the catalog's for the lines read (prices with the visitor's cards); past them, the catalog's own goes on. */
+  rank?: (hits: ProductHit[]) => ProductHit[];
 }
 
 /**
@@ -316,34 +318,35 @@ interface SpellingRules {
  * order, counted together and with its own pages.
  */
 export async function searchSpellings(
-  query: ProductQuery & { q: string; perVendor: number; limit: number },
+  query: ProductQuery & { perVendor: number; limit: number },
   others: readonly string[],
-  { keep, readPerVendor = query.perVendor, pages: most = SPELLING_PAGES }: SpellingRules = {},
+  { keep, readPerVendor = query.perVendor, pages: most = SPELLING_PAGES, rank }: SpellingRules = {},
 ): Promise<Result<ProductSearch>> {
-  if (others.length === 0 && !keep) return attempt(() => searchProducts(query));
-  const read = (q: string, page: number) => searchProducts({ ...query, q, page, perVendor: readPerVendor, limit: SPELLING_PAGE });
-  const readAll = async (q: string) => {
+  const page = query.page ?? 1;
+  const start = (page - 1) * query.limit;
+  const plain = others.length === 0 && !keep;
+  if (plain && (!rank || start >= most * SPELLING_PAGE)) return attempt(() => searchProducts(query));
+  const read = (q: string | undefined, page: number) => searchProducts({ ...query, q, page, perVendor: readPerVendor, limit: SPELLING_PAGE });
+  const readAll = async (q: string | undefined) => {
     const first = await read(q, 1);
     const pages = Math.max(1, Math.ceil(first.total / SPELLING_PAGE));
     const later = await Promise.allSettled(Array.from({ length: Math.min(pages, most) - 1 }, (_, index) => read(q, index + 2)));
     const rest = later.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : []));
-    return { items: [first, ...rest].flatMap((page) => page.items), complete: rest.length + 1 === pages };
+    return { first, items: [first, ...rest].flatMap((page) => page.items), complete: rest.length + 1 === pages };
   };
   const [typed, ...reads] = await Promise.allSettled([query.q, ...others].map(readAll));
   if (typed.status === 'rejected') return attempt(() => Promise.reject(typed.reason));
   const lists = [typed.value, ...reads.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : []))];
-  const items = mergeLines(
+  const merged = mergeLines(
     lists.map((list) => (keep ? list.items.filter(keep) : list.items)),
     query.sort ?? 'price_asc',
     query.perVendor,
   );
-  const page = query.page ?? 1;
+  const items = rank ? rank(merged) : merged;
   const complete = lists.length === others.length + 1 && lists.every((list) => list.complete);
-  const start = (page - 1) * query.limit;
-  return {
-    ok: true,
-    value: { items: items.slice(start, start + query.limit), total: items.length, page, limit: query.limit, stats: complete ? summarize(onlyPriced(items)) : undefined },
-  };
+  // One search with nothing left out: the catalog counted it whole, also what was not read.
+  const counted = plain ? typed.value.first : { total: items.length, stats: complete ? summarize(onlyPriced(items)) : undefined };
+  return { ok: true, value: { items: items.slice(start, start + query.limit), total: counted.total, page, limit: query.limit, stats: counted.stats } };
 }
 
 interface OwnMenuLines {
@@ -356,26 +359,29 @@ interface OwnMenuLines {
  * The lines of places' own menus for a search by words: those of the words as
  * typed and, when they leave room, of the dish's other spellings, in one
  * order. `keep` says which lines count (a diet, a type of food): more are
- * read then, since the catalog cannot tell them apart. An extra of the page: a
- * search that fails adds nothing.
+ * read then, since the catalog cannot tell them apart. `order` takes the place
+ * of the catalog's (prices with the visitor's cards) and reads as many. An
+ * extra of the page: a search that fails adds nothing.
  */
 export async function searchOwnMenus(
   query: PlaceProductQuery & { q: string; sort: 'distance' | 'price_asc'; limit: number },
   others: readonly string[],
   keep?: (hit: PlaceProductHit) => boolean,
+  order?: (a: PlaceProductHit, b: PlaceProductHit) => number,
 ): Promise<OwnMenuLines> {
   const read = async (q: string): Promise<OwnMenuLines> => {
-    const answer = await attempt(() => searchPlaceProducts({ match: 'name', ...query, q, limit: keep ? CARTA_PAGE : query.limit }));
+    const answer = await attempt(() => searchPlaceProducts({ match: 'name', ...query, q, limit: keep || order ? CARTA_PAGE : query.limit }));
     if (!answer.ok) return { items: [], complete: false };
     const { items, total } = answer.value;
-    return { items: keep ? items.filter(keep) : items, complete: total <= items.length };
+    const kept = keep ? items.filter(keep) : items;
+    return { items: order ? [...kept].sort(order) : kept, complete: total <= items.length };
   };
   const typed = await read(query.q);
   if (typed.items.length >= query.limit) return { items: typed.items.slice(0, query.limit), complete: typed.complete && others.length === 0 && typed.items.length === query.limit };
   if (others.length === 0) return typed;
   const reads = [typed, ...(await Promise.all(others.map(read)))];
   const all = new Map(reads.flatMap(({ items }) => items).map((hit) => [hit.product.id, hit]));
-  return { items: [...all.values()].sort(ownMenuOrder(query.sort)).slice(0, query.limit), complete: all.size <= query.limit && reads.every(({ complete }) => complete) };
+  return { items: [...all.values()].sort(order ?? ownMenuOrder(query.sort)).slice(0, query.limit), complete: all.size <= query.limit && reads.every(({ complete }) => complete) };
 }
 
 /** The catalog's statistics over the query would count rows that are not the dish: summarize the dish's own rows. */

@@ -51,6 +51,11 @@ service cloud.firestore {
       allow read, delete: if mine(uid);
       allow create, update: if mine(uid) && isList(60);
     }
+    // Antojo: the cards somebody says they have, ids only (lib/my-cards.ts, MAX_CARDS).
+    match /antojo_cards/{uid} {
+      allow read, delete: if mine(uid);
+      allow create, update: if mine(uid) && isList(60);
+    }
 
     // Antojo: the public copy of a shared top (lib/own-tops.ts). Anyone may read one
     // whose address they have; nobody can list them. The id is the hash of the account

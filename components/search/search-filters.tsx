@@ -1,6 +1,7 @@
 import { ChevronDown } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { MyCardsButton } from '@/components/cards/my-cards-line';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -147,13 +148,25 @@ export function SearchFilters({ state, hasPoint, zoneValue, zoneGroups, idPrefix
         <LocateButton />
       </Group>
 
+      <Group title="Descuentos">
+        <div className="-my-1">
+          <Toggle
+            id={id('tarjeta')}
+            name="tarjeta"
+            label="Con descuento de tarjeta"
+            hint="De las tuyas, si las elegiste. Suele valer al pagar en el local"
+            checked={state.tarjeta}
+          />
+          <Toggle id={id('oferta')} name="oferta" label="Con descuento en la app" hint="El local rebajó el precio en PedidosYa" checked={state.oferta} />
+        </div>
+        <MyCardsButton source="filters" />
+      </Group>
+
       <Group title="Opciones">
         <div className="-my-1">
-          <Toggle id={id('oferta')} name="oferta" label="Con descuento" checked={state.oferta} />
           <Toggle id={id('foto')} name="foto" label="Con foto" checked={state.foto} />
           <Toggle id={id('entrega')} name="entrega" label="Con delivery" hint="Solo los que confirman envíos" checked={state.entrega} />
           <Toggle id={id('directo')} name="directo" label="Pedido directo al local" hint="Con teléfono o WhatsApp" checked={state.directo} />
-          <Toggle id={id('tarjeta')} name="tarjeta" label="Descuento con tarjeta" hint="Suele valer al pagar en el local" checked={state.tarjeta} />
         </div>
       </Group>
 

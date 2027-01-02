@@ -22,6 +22,7 @@ import {
   photoScore,
   realPhoto,
   stepIndex,
+  withCardPrices,
   withMenus,
   type OfferRow,
   type OfferFilters,
@@ -91,10 +92,49 @@ describe('filterOffers', () => {
     expect(keys({ min: 420, max: 480 })).toEqual(['c-450']);
     expect(keys({ foto: true })).toEqual(['a-500']);
     expect(keys({ directo: true })).toEqual(['b-400']);
-    const cards = { best: 'Hasta 25\u00a0%', banks: ['Santander'] };
+    const cards = { best: 'Hasta 25\u00a0%', banks: ['Santander'], deals: [] };
     expect([row('a', 100), row('b', 200, { cards })].filter(offerTest({ ...EMPTY_OFFER_FILTERS, tarjeta: true })).map(({ key }) => key)).toEqual(['b-200']);
     expect(parseOfferFilters(new URLSearchParams(offerQuery({ ...EMPTY_OFFER_FILTERS, tarjeta: true }))).tarjeta).toBe(true);
     expect(keys({ oferta: true })).toEqual(['b-400']);
+  });
+});
+
+describe("the visitor's cards", () => {
+  const off = (pct: number, days: number[] | null = null) => ({
+    best: '',
+    banks: ['Itaú'],
+    deals: [{ bank: 'itau', pct, label: `${pct}\u00a0%`, kind: 'credit' as const, cards: ['itau-platinum'], days, daysKnown: true, cap: null }],
+  });
+  const list = [
+    row('a', 300),
+    row('b', 400, { cards: off(40) }),
+    row('c', 350, { cards: off(50, [4]) }),
+    row('d', 500, { originalPrice: 700 }),
+    row('e', 600, { cards: { ...off(50), deals: off(50).deals.map((deal) => ({ ...deal, bank: 'oca', cards: [] })) } }),
+  ];
+  // A Friday.
+  const mine = withCardPrices(list, new Set(['itau-platinum']), 5);
+  const keys = (rows: OfferRow[], patch: Partial<OfferFilters> = {}) => filterOffers(rows, { ...EMPTY_OFFER_FILTERS, ...patch }, 'precio').map((r) => r.vendorId);
+
+  it('order by what they pay today; a discount of another day changes no order', () => {
+    expect(keys(list)).toEqual(['a', 'c', 'b', 'd', 'e']);
+    expect(keys(mine)).toEqual(['b', 'a', 'c', 'd', 'e']);
+    expect(mine.map((r) => r.card && [r.card.price, r.card.counts])).toEqual([undefined, [240, true], [175, false], undefined, undefined]);
+  });
+
+  it('count in the price range and in the biggest discount', () => {
+    expect(keys(mine, { max: 250 })).toEqual(['b']);
+    expect(keys(mine, { min: 250 })).toEqual(['a', 'c', 'd', 'e']);
+    expect(keys(mine, { orden: 'descuento' }).slice(0, 2)).toEqual(['b', 'd']);
+  });
+
+  it('"con tarjeta" is then only theirs, whatever the day', () => {
+    expect(keys(list, { tarjeta: true })).toEqual(['c', 'b', 'e']);
+    expect(keys(mine, { tarjeta: true })).toEqual(['b', 'c']);
+  });
+
+  it('with none chosen the rows are the same', () => {
+    expect(withCardPrices(list, new Set())).toBe(list);
   });
 });
 

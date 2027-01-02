@@ -49,7 +49,7 @@ export function AccountPanel() {
         <p className="text-sm text-muted-foreground" role="status">
           {auth.syncError || auth.listsError
             ? 'No pudimos guardar lo último en tu cuenta. Sigue en este dispositivo.'
-            : ['Tus direcciones, favoritos y tops se guardan en tu cuenta.', waysIn(auth.user.providers)].filter(Boolean).join(' ')}
+            : ['Tus direcciones, tarjetas, favoritos y tops se guardan en tu cuenta.', waysIn(auth.user.providers)].filter(Boolean).join(' ')}
         </p>
         <Button variant="outline" className="w-full" asChild>
           <Link href={FOLLOWS_PATH}>
@@ -84,7 +84,7 @@ export function AccountPanel() {
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">Ingresá para tener tus direcciones, favoritos y tops en todos tus dispositivos.</p>
+      <p className="text-sm text-muted-foreground">Ingresá para tener tus direcciones, tarjetas, favoritos y tops en todos tus dispositivos.</p>
       <SignInForm />
     </div>
   );

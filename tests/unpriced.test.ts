@@ -8,7 +8,7 @@ const searchPlaceDishes = vi.fn();
 vi.mock('@/lib/catalog', async (original) => ({ ...(await original<object>()), searchProducts, searchPlaceProducts, searchPlaceDishes }));
 vi.mock('@/lib/own-menus', () => ({ ownMenus: async () => new Map() }));
 
-const { NATIONWIDE, searchOwnMenus, unpricedPlaces } = await import('@/lib/data');
+const { NATIONWIDE, searchOwnMenus, searchSpellings, unpricedPlaces } = await import('@/lib/data');
 const { allDishPages, getDish } = await import('@/lib/dish');
 
 const hit = (id: string, name: string, vendorIds: string[] = [], menuItems = 0) =>
@@ -114,5 +114,47 @@ describe("a dish's places without a price", () => {
     expect(await search()).toMatchObject({ complete: false });
     searchPlaceProducts.mockResolvedValueOnce(page([own('1')])).mockRejectedValueOnce(new Error('timeout'));
     expect(await search()).toMatchObject({ complete: false, items: [{ product: { id: '1' } }] });
+  });
+});
+
+describe('a search put in another order', () => {
+  const at = (id: number) => ({ product: { id: `${id}`, name: 'Pizza', price: id, section: null }, vendor: { id: `v${id}` } }) as unknown as ProductHit;
+  // 450 lines, cheapest first, in catalog pages of any size.
+  const lines = Array.from({ length: 450 }, (_, index) => at(index + 1));
+  const rank = (hits: ProductHit[]) => [...hits].sort((a, b) => Number(b.product.id === '300') - Number(a.product.id === '300'));
+  const search = (page: number) => searchSpellings({ q: 'pizza', sort: 'price_asc', perVendor: 2, limit: 20, page }, [], { rank });
+  const names = (found: Awaited<ReturnType<typeof search>>) => (found.ok ? found.value.items.map(({ product }) => product.id) : []);
+
+  beforeEach(() => {
+    searchProducts.mockReset().mockImplementation(async ({ page = 1, limit }: { page?: number; limit: number }) => ({
+      items: lines.slice((page - 1) * limit, page * limit),
+      total: lines.length,
+      page,
+      limit,
+      stats: { products: 450, vendors: 450, min: 1, median: 225 },
+    }));
+  });
+
+  it('reads 300 lines and puts first one the catalog had at the end of them', async () => {
+    const found = await search(1);
+    expect(names(found).slice(0, 3)).toEqual(['300', '1', '2']);
+    expect(found).toMatchObject({ value: { total: 450, stats: { products: 450 } } });
+    expect(searchProducts).toHaveBeenCalledTimes(3);
+  });
+
+  it('shows every line once from the first page to the last, those past the 300 in the order of the catalog', async () => {
+    const all = [];
+    for (let page = 1; page <= 23; page++) all.push(...names(await search(page)));
+    expect(new Set(all).size).toBe(450);
+    expect(all.length).toBe(450);
+    searchProducts.mockClear();
+    expect(names(await search(16))[0]).toBe('301');
+    expect(searchProducts).toHaveBeenCalledTimes(1);
+  });
+
+  it('without an order of its own asks once, as always', async () => {
+    searchProducts.mockClear();
+    await searchSpellings({ q: 'pizza', sort: 'price_asc', perVendor: 2, limit: 20, page: 1 }, []);
+    expect(searchProducts).toHaveBeenCalledTimes(1);
   });
 });

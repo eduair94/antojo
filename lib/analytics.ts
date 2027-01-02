@@ -18,6 +18,9 @@ export type AddressKind = 'Casa' | 'Trabajo' | 'Otra';
 /** Where "Seguir" was tapped: the page's own button, the hint of a page seen again, after a heart, a list of price changes, a search without results or /avisos. */
 export type FollowSource = 'page' | 'hint' | 'favorite' | 'changes' | 'empty' | 'manage';
 
+/** Where "Mis tarjetas" was opened. */
+export type CardsSource = 'pill' | 'filters' | 'search' | 'dish' | 'quick_view' | 'place' | 'menu' | 'account';
+
 export type AnalyticsEvent =
   | { name: 'search'; params: { search_term: string; zone?: string; filters: string } }
   | { name: 'search_suggestion'; params: { dish: string } }
@@ -74,6 +77,8 @@ export type AnalyticsEvent =
   | { name: 'top_share'; params: { method: 'native' | 'copy'; from: 'author' | 'page' } }
   /** Out to Cambio Uruguay from a place's card discounts: the place's page there or the one with all of them. */
   | { name: 'card_discounts'; params: { from: 'local' | 'restaurante'; target: 'place' | 'all' } }
+  /** "Mis tarjetas" opened or closed, and whether the visitor has any chosen (1) then. Never which ones nor how many. */
+  | { name: 'my_cards'; params: { action: 'open' | 'done'; source: CardsSource; chosen: 0 | 1 } }
   | { name: 'menu_filter'; params: { vendor_id: string } }
   /** A creator's video on a place's page: played here, or opened on its platform. */
   | { name: 'creator_video'; params: { vendor_id: string; platform: 'tiktok' | 'instagram' | 'youtube'; action: 'play' | 'open' } }
