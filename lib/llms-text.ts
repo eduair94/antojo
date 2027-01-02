@@ -8,6 +8,7 @@
  */
 import { API_URL, GLAMA_URL, LIMITS, MCP_REGISTRY_NAME, MCP_TOOLS, MCP_URL, OPENAPI_URL, REPO_SLUG, SKILL_ZIP, STATUS_URL } from './developers';
 import { ALL_CARD_DISCOUNTS } from './card-offers';
+import { CARD_PLACES_PATH } from './card-places';
 import { count, price } from './format';
 import { DIET_PAGES } from './diet-pages';
 import { DIETS } from './taxonomy/schema';
@@ -160,6 +161,7 @@ const HUBS = `## Páginas principales
 - ${link('Barrios y ciudades', '/barrios')}: qué cuesta cada plato en un barrio de Montevideo (\`/barrio/<barrio>\`) o en una ciudad (\`/ciudad/<ciudad>\`).
 - ${link('Restaurantes', '/restaurantes')}: todos los lugares para comer de Uruguay, con o sin delivery, por ciudad (\`/restaurantes/<ciudad>\`) y tipo (\`/restaurantes/<ciudad>/<tipo>\`), por ejemplo ${link('parrillas en Montevideo', '/restaurantes/montevideo/parrillas')}. Cada lugar (\`/restaurante/<nombre>-<id>\`) tiene dirección, teléfono, horario, puntaje de Google y cómo pedir; cada local de delivery (\`/local/<id>\`) tiene su carta con precios y fotos.
 - ${link('Abierto ahora', OPEN_PATH)}: los lugares mejor puntuados de Montevideo que están abiertos en este momento, por tipo, y hasta qué hora, según su horario en Google Maps.
+- ${link('Descuentos con tarjeta', CARD_PLACES_PATH)}: los lugares para comer donde un banco uruguayo descuenta al pagar con su tarjeta, por día, ciudad y tipo, en lista o en el mapa, con cuánto sale cada plato con la tarjeta. Los descuentos son de Cambio Uruguay y suelen valer al pagar en el local.
 - ${link('Cadenas', '/cadenas')}: Grido, McDonald's, Mostaza, La Pasiva y otras (\`/cadena/<nombre>\`): el precio de cada producto, cuánto cambia de un local a otro y todos sus locales.
 - ${link('Novedades', '/novedades')}: platos nuevos en las cartas, precios que se movieron y videos recientes, con una nota por semana (\`/novedades/<fecha>\`) escrita con IA a partir de esos datos.
 - ${link('Subas de precio', '/subas')}: qué platos subieron o bajaron, con el precio anterior, el nuevo y las fechas.

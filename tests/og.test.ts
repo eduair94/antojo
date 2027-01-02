@@ -110,6 +110,7 @@ describe('cards', () => {
     'bebidas',
     'tops',
     'videos',
+    'descuentos-con-tarjeta',
     'sin-gluten',
     'vegetariano',
     'vegano',

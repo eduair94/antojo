@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { FeedbackEntries } from '@/components/feedback/feedback-entries';
+import { CARD_PLACES_PATH } from '@/lib/card-places';
 import { DIET_PAGES, DIET_PAGE_SLUGS, dietPath } from '@/lib/diet-pages';
 import { FOLLOWS_PATH } from '@/lib/follow/ids';
 import { OPEN_PATH } from '@/lib/open-kinds';
@@ -48,6 +49,7 @@ export function SiteFooter() {
               { href: '/tops', label: 'Tops de comida según la gente' },
               { href: '/videos', label: 'Videos de influencers' },
               { href: OPEN_PATH, label: 'Restaurantes abiertos ahora' },
+              { href: CARD_PLACES_PATH, label: 'Descuentos con tarjeta' },
               { href: '/cadenas', label: 'Cadenas: precios y locales' },
               { href: '/exoticos', label: 'Platos exóticos y poco comunes' },
               ...DIET_PAGE_SLUGS.map((diet) => ({ href: dietPath(diet), label: DIET_PAGES[diet].title })),

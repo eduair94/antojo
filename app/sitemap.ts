@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { CARD_PLACES_PATH } from '@/lib/card-places';
 import { cities, placeFacets, searchPlaces, vendorsWithMenu, type Page } from '@/lib/catalog';
 import { CHAINS, chainOf, chainPath, MIN_BRANCHES } from '@/lib/chains';
 import { creatorsData } from '@/lib/creators';
@@ -77,6 +78,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ]),
     entry('/videos', 0.8, 'weekly', creatorsData().updated),
     entry('/bebidas', 0.8),
+    entry(CARD_PLACES_PATH, 0.9),
     ...DIET_PAGE_SLUGS.flatMap((diet) => [
       entry(dietPath(diet), 0.8),
       ...dietCities(diets.ok ? diets.value[diet] : [])

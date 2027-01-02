@@ -56,6 +56,8 @@ export interface Vendor {
   logo: string | null;
   menuObservedAt: string | null;
   menuProducts: number;
+  /** What the app says it cooks ("Pizzas"); lists of branches have it, the branch of a product does not. */
+  cuisines?: string[];
 }
 
 export interface OpeningHours {

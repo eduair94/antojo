@@ -102,7 +102,7 @@ describe('sitemap', () => {
   });
 
   it('lists the news page, its notes and who makes the site', async () => {
-    expect(await paths()).toEqual(expect.arrayContaining(['/novedades', '/acerca', '/contacto', '/terminos']));
+    expect(await paths()).toEqual(expect.arrayContaining(['/novedades', '/descuentos-con-tarjeta', '/acerca', '/contacto', '/terminos']));
   });
 
   it('keeps the places to eat', async () => {
