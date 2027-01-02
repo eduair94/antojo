@@ -139,7 +139,7 @@ Devolvé:
 Reglas:
 - Español rioplatense simple, con voseo. Una idea por oración, 25 palabras como máximo. Sin exclamaciones, sin signos de pregunta, sin adjetivos de publicidad.
 - Sólo lo que dicen los hechos. Ninguna cifra que no esté ahí, tampoco una suma o un promedio tuyo.
-- Cada precio o porcentaje va en la misma oración que el nombre de su local o de su banco. En el título alcanza con el producto.
+- Cada precio o porcentaje va en la misma oración que el nombre de su local o de su banco, y después de ese nombre. En el título alcanza con el producto.
 - Precios con "$" y punto de miles: $1.290. Porcentajes con espacio: 25 %.
 - branches: se sumaron a PedidosYa. No digas que abren, que abrieron, que son nuevos ni "locales nuevos": no lo sabemos.
 - prices: "ups" y "downs" son precios de lista. "offers" son descuentos de la app, que pueden terminar en cualquier momento. No los mezcles ni digas que una oferta es una baja de precio.
@@ -165,7 +165,7 @@ async function write(facts: WeeklyFacts): Promise<WeeklyWords> {
   };
   const content = `Hechos:\n${JSON.stringify(told, null, 1)}`.toWellFormed();
   let wrong: string[] = [];
-  for (let attempt = 1; attempt <= 3; attempt++) {
+  for (let attempt = 1; attempt <= 4; attempt++) {
     const again = wrong.length > 0 ? `\n\nTu versión anterior no pasó el control:\n- ${wrong.join('\n- ')}\nEscribila de nuevo sin esos problemas.` : '';
     const { answer } = await ask(
       { max_tokens: 6000, system: WRITER, output_config: { effort: 'medium', format: zodOutputFormat(Words) }, messages: [{ role: 'user', content: content + again }] },

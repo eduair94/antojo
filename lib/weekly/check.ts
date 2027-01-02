@@ -50,26 +50,28 @@ function owners({ branches, ups, downs, offers, cards, picks }: WeeklyFacts): { 
 }
 
 /**
- * Prices and percentages that stand beside no name they belong to: a figure
- * taken from another place reads as true and is not. In the title, where the
- * place may not fit, the product is enough.
+ * Prices and percentages that are not of the place named just before them (or,
+ * with no name before, of one named later in the sentence): a figure taken from
+ * another place reads as true and is not. In the title, where the place may not
+ * fit, the product is enough.
  */
-function strayFigures(text: string, facts: WeeklyFacts, inTitle: boolean): string[] {
-  const all = owners(facts);
-  return text.split(/(?<=[.:;])\s+/).flatMap((sentence) => {
-    const said = new Set(wordsOf(sentence));
-    const isNamed = (name: string) => plain(sentence).includes(plain(name)) || wordsOf(name).some((word) => said.has(word));
-    return [...sentence.matchAll(/\$\s?[\d.]+\d|\d+(?:,\d+)?\s?%/g)]
-      .map(([raw]) => raw)
-      .filter((raw) => {
-        const [figure] = numbersIn(raw);
-        // One that no fact holds is reported as such already.
-        return (
-          all.some(({ numbers }) => numbers.has(figure)) &&
-          !all.some(({ names, products, numbers }) => numbers.has(figure) && (names.some(isNamed) || (inTitle && products.some(isNamed))))
-        );
-      });
-  });
+function strayFigures(text: string, facts: WeeklyFacts, inTitle: boolean): { figure: number; raw: string }[] {
+  const all = owners(facts).map(({ names, products, numbers }) => ({
+    words: (inTitle ? [...names, ...products] : names).map((name) => [plain(name), ...wordsOf(name)]).flat(),
+    numbers,
+  }));
+  /** Where a place is last named in a text, or -1. */
+  const lastNamed = (said: string, words: readonly string[]) => Math.max(-1, ...words.map((word) => said.lastIndexOf(word)));
+  return text.split(/(?<=[.:;])\s+/).flatMap((sentence) =>
+    [...sentence.matchAll(/\$\s?[\d.]+\d|\d+(?:,\d+)?\s?%/g)].flatMap((match) => {
+      const [raw] = match;
+      const [figure] = numbersIn(raw);
+      const before = all.map(({ words, numbers }) => ({ numbers, at: lastNamed(plain(sentence.slice(0, match.index)), words) }));
+      const nearest = Math.max(...before.map(({ at }) => at));
+      const named = nearest >= 0 ? before.filter(({ at }) => at === nearest) : all.filter(({ words }) => lastNamed(plain(sentence), words) >= 0);
+      return named.some(({ numbers }) => numbers.has(figure)) ? [] : [{ figure, raw }];
+    }),
+  );
 }
 
 /** Why a note cannot go out; empty when it can. */
@@ -79,7 +81,9 @@ export function problems({ title, intro, words }: WeeklyWords, facts: WeeklyFact
   const look = (name: string, text: string, [min, max]: readonly [number, number]) => {
     if (text.length < min || text.length > max) found.push(`${name}: ${text.length} caracteres, tiene que tener entre ${min} y ${max}`);
     for (const number of numbersIn(text)) if (!known.has(number)) found.push(`${name}: la cifra ${number} no está en los hechos`);
-    for (const figure of strayFigures(text, facts, name === 'title')) found.push(`${name}: «${figure}» no está junto al nombre de su local o su banco`);
+    // One that no fact holds is reported above already.
+    for (const { figure, raw } of strayFigures(text, facts, name === 'title'))
+      if (known.has(figure)) found.push(`${name}: «${raw}» no es del local o del banco que se nombra antes`);
     const banned = BANNED.exec(text);
     if (banned) found.push(`${name}: no uses «${banned[0]}»`);
     // A creator's handle may hold an underscore ("@re_comiendo_").

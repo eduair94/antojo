@@ -214,7 +214,16 @@ describe('the check before a note is published', () => {
     };
     const say = (prices: string) => problems({ ...words, words: { ...words.words, prices } }, two);
     expect(say('El flan de Barra Vip pasó de $260 a $350 en la lista.')).toEqual([]);
-    expect(say('El flan de Barra Vip está en la lista a $390.')).toEqual(['prices: «$390» no está junto al nombre de su local o su banco']);
+    expect(say('El flan de Barra Vip está en la lista a $390.')).toEqual(['prices: «$390» no es del local o del banco que se nombra antes']);
+    // Two prices swapped in one sentence, and the digits of a date taken for a discount.
+    expect(say('El flan de Barra Vip está a $390 y el pan dulce de Porto Vanila a $350.')).toHaveLength(2);
+    const dated = { ...two, videos: [{ at: '2026-12-27' }] } as unknown as WeeklyFacts;
+    expect(
+      problems(
+        { ...words, words: { ...words.words, videos: 'A un creador le gustó la tarta vasca de VASCANA.', prices: 'El flan de Barra Vip subió 27 % en la lista esta semana.' } },
+        dated,
+      ),
+    ).toHaveLength(1);
   });
   it('does not take the digits of an address for a fact', () => {
     const branches = [{ ...facts.branches[0], href: '/local/658816' }];
