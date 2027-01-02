@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { CollapsibleRow } from '@/components/layout/collapsible-row';
 
-const html = renderToStaticMarkup(createElement(CollapsibleRow, { label: 'Lo más buscado' }, createElement('li', null, 'Asado')));
+const html = renderToStaticMarkup(createElement(CollapsibleRow, { label: 'Lo más buscado', children: createElement('li', null, 'Asado') }));
 const classesOf = (marker: string) => [...html.matchAll(/class="([^"]*)"/g)].map((match) => match[1].split(' ')).find((classes) => classes.includes(marker)) ?? [];
 
 describe('CollapsibleRow', () => {
