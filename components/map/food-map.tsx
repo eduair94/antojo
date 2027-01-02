@@ -10,6 +10,7 @@ import { DIET_HINT } from '@/components/search/form-fields';
 import { Button } from '@/components/ui/button';
 import { track } from '@/lib/analytics';
 import { count } from '@/lib/format';
+import { holidayNote } from '@/lib/holidays';
 import { inUruguay, selectedAddress } from '@/lib/addresses';
 import { HOURS_BATCH, activeFilters, addressMove, filterPins, hasMapSearch, mapHref, sortPins, submitSearch, type MapPin, type MapState } from '@/lib/map';
 import type { MapResult } from '@/lib/map-data';
@@ -379,6 +380,8 @@ export function FoodMap({
       {hasSearch && !loading && !error ? (
         <p className="mt-1 text-xs text-muted-foreground empty:hidden">
           {[
+            // The pins say "Abierto" from the first time it was asked, also with the filter off.
+            state.abierto || hours.size > 0 ? (holidayNote(now) ?? '') : '',
             state.abierto && hoursLoading ? 'Revisando horarios…' : '',
             state.abierto && filtered.unknownHours > 0 ? `${count(filtered.unknownHours)} sin horario publicado quedan fuera.` : '',
             state.abierto && !hoursLoading && filtered.unread > 0 ? `Revisamos los ${HOURS_LIMIT} más cercanos; acercá el mapa para ver los otros ${count(filtered.unread)}.` : '',

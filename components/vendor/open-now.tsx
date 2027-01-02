@@ -1,6 +1,7 @@
 'use client';
 
 import { ChevronRight, Clock } from 'lucide-react';
+import { HolidayNote } from '@/components/order/holiday-note';
 import { openStatus, type WeeklyHours } from '@/lib/opening';
 import { useNow } from '@/lib/use-now';
 import { cn } from '@/lib/utils';
@@ -47,7 +48,7 @@ export function OpenNow({ hours, hoursHref, className }: { hours: WeeklyHours | 
   );
 
   return (
-    <p className={cn('flex flex-wrap items-center gap-x-2 gap-y-1', className)}>
+    <div className={cn('flex flex-wrap items-center gap-x-2 gap-y-1', className)}>
       {hoursHref ? (
         <a href={hoursHref} className={cn(badgeClass, 'transition-opacity hover:opacity-90')}>
           {badge}
@@ -59,6 +60,7 @@ export function OpenNow({ hours, hoursHref, className }: { hours: WeeklyHours | 
       )}
       {detail ? <span className="tabular font-medium">{detail}</span> : null}
       <span className="text-sm text-muted-foreground">({SOURCE[hours.source]})</span>
-    </p>
+      {open ? <HolidayNote className="basis-full" /> : null}
+    </div>
   );
 }

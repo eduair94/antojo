@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { FavoriteButton } from '@/components/favorites/favorite-button';
 import { AskAddress } from '@/components/address/ask-address';
+import { HolidayNote } from '@/components/order/holiday-note';
 import { OpenLine, useOpenNow } from '@/components/order/open-line';
 import { OrderButtons } from '@/components/order/order-buttons';
 import { PlaceReachNote, usePlaceReach } from '@/components/order/place-reach';
@@ -174,6 +175,7 @@ export function OfferQuickView({
               </AskAddress>
             )}
             {canOrder ? <OpenLine now={openNow} /> : null}
+            {canOrder ? <HolidayNote /> : null}
             <OrderButtons
               channels={row.order}
               vendorId={contactId(favorite.id) ?? row.vendorId}

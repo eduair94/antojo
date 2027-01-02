@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ChipList } from '@/components/layout/chip-list';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { Notice, PageHeader, SectionHeading } from '@/components/layout/page-header';
+import { HolidayNote } from '@/components/order/holiday-note';
 import { OpenUntil } from '@/components/order/open-line';
 import { PlaceList } from '@/components/place/place-list';
 import { Button } from '@/components/ui/button';
@@ -59,6 +60,7 @@ export default async function OpenNowPage() {
               Ver en el mapa los abiertos cerca tuyo
             </Link>
           </Button>
+          <HolidayNote at={now.getTime()} />
         </PageHeader>
 
         <section aria-labelledby="comida">
