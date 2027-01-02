@@ -120,6 +120,64 @@ interface DishReading {
 /** A dish sold in at most this many places fits whole in the country's answer (8,225 of 8,421 pages, 2026-12-23). */
 const RARE_PLACES = 80;
 
+// Give a saved answer the same head start as the catalog's recent answers.
+// Two readers used to wait in parallel. Retrying only after a slow failure
+// made two 6.8 s errors take 13.6 s during a simulated outage.
+const SHARE_WAIT_MS = 50;
+
+/** A second reader can use the first answer, or make its own request if the first stalls or fails early. */
+async function secondRead<T>(first: Promise<T>, read: () => Promise<T>): Promise<T> {
+  try {
+    const answer = await within(SHARE_WAIT_MS, first, null);
+    if (answer !== null) return answer;
+  } catch (error) {
+    if (error instanceof Error && error.name === 'TimeoutError') throw error;
+  }
+  return read();
+}
+
+/** Share a catalog page across the metadata, menu and thinAreas of this render. Never keep a failed read. */
+function shareDishRead<Q, T>(read: (query: Q) => Promise<T>) {
+  const pages = cache(() => new Map<string, () => Promise<T>>());
+  return (query: Q): Promise<T> => {
+    const answers = pages();
+    // These queries contain only the catalog's filters, sort and pagination.
+    const key = JSON.stringify(query);
+    const pending = answers.get(key);
+    if (pending) return pending();
+
+    const first = read(query);
+    const result = Promise.withResolvers<T>();
+    let joined = false;
+    const fail = (error: unknown) => {
+      answers.delete(key);
+      result.reject(error);
+    };
+    const reuse = () => result.promise;
+    first.then(
+      (value) => {
+        answers.set(key, reuse);
+        result.resolve(value);
+      },
+      (error) => {
+        if (!joined) fail(error);
+      },
+    );
+    answers.set(key, () => {
+      joined = true;
+      answers.set(key, reuse);
+      // Whichever reader arrived first, both need the same successful answer.
+      Promise.any([first, secondRead(first, () => read(query))]).then(result.resolve, (failure: AggregateError) => fail(failure.errors[0]));
+      return result.promise;
+    });
+    return result.promise;
+  };
+}
+
+const dishProducts = shareDishRead((query: ProductQuery) => searchProducts(query));
+const dishStats = shareDishRead((query: ProductQuery) => priceStats(query));
+const ownProducts = shareDishRead((query: PlaceProductQuery) => searchPlaceProducts(query));
+
 /**
  * The area to cut out of the country's answer instead of asking the catalog,
  * for a dish few places sell. There are 80 barrio and city pages per dish and
@@ -159,7 +217,7 @@ const askDish = cache(async (dish: Dish, location: Location, wholeOnly = false):
     const near = location.lat != null;
     // Around a point the pages that do not fit are the furthest places, not the dearest.
     const sort = near ? 'distance' : dish.byUnit ? 'unit_price_asc' : 'price_asc';
-    const read = (q: string, page: number) => searchProducts({ ...dishFilters(dish, location, q), perVendor: LINES_PER_VENDOR, sort, limit: OFFER_POOL, page });
+    const read = (q: string, page: number) => dishProducts({ ...dishFilters(dish, location, q), perVendor: LINES_PER_VENDOR, sort, limit: OFFER_POOL, page });
     const firsts = await Promise.all(dish.queries.map((q) => read(q, 1)));
     const needed = firsts.reduce((pages, { total }) => pages + Math.max(1, Math.ceil(total / OFFER_POOL)), 0);
     if (wholeOnly && needed > MAX_LINE_PAGES) return { lines: [], complete: false };
@@ -209,7 +267,7 @@ export async function dishLines(dish: Dish, location: Location): Promise<Result<
  */
 export async function burgerOffers(dish: Dish, location: Location, maxPages = MAX_NEAR_PAGES) {
   const filters = { ...dishFilters(dish, location, dish.query), sort: 'price_asc' as const, limit: OFFER_POOL };
-  const read = (page: number) => searchProducts({ ...filters, perVendor: 1, page });
+  const read = (page: number) => dishProducts({ ...filters, perVendor: 1, page });
   const first = await read(1);
   const pages = Math.min(maxPages, Math.ceil(first.total / OFFER_POOL));
   const batch = Math.floor(OFFER_POOL / LINES_PER_VENDOR);
@@ -228,7 +286,7 @@ export async function burgerOffers(dish: Dish, location: Location, maxPages = MA
     const more = [];
     for (let start = 0; start < ids.length && budget > 0; start += batch, budget--) {
       const vendorId = ids.slice(start, start + batch).join(',');
-      more.push(searchProducts({ ...filters, vendorId, perVendor: LINES_PER_VENDOR }));
+      more.push(dishProducts({ ...filters, vendorId, perVendor: LINES_PER_VENDOR }));
     }
     const extra = await Promise.all(more);
     const candidates = extra.flatMap((page) => page.items);
@@ -270,7 +328,7 @@ export const dishOffers = cache(async (dish: Dish, location: Location, sort: Off
   return attempt(async () => {
     const filters = dishFilters(dish, location, dish.query);
     const order = sort === 'price_asc' && dish.byUnit ? 'unit_price_asc' : sort;
-    const [search, stats] = await Promise.all([searchProducts({ ...filters, perVendor: 1, sort: order, limit: OFFER_POOL }), priceStats(filters)]);
+    const [search, stats] = await Promise.all([dishProducts({ ...filters, perVendor: 1, sort: order, limit: OFFER_POOL }), dishStats(filters)]);
     return { hits: dishHits(dish, search.items), summary: stats.overall, complete: true };
   });
 });
@@ -510,9 +568,9 @@ export async function cartaLines(query: Omit<PlaceProductQuery, 'page' | 'limit'
 
 /** The same, and whether those pages were all there is. */
 async function readCarta(query: Omit<PlaceProductQuery, 'page' | 'limit'>, pages: number): Promise<OwnMenuLines> {
-  const first = await searchPlaceProducts({ ...query, limit: CARTA_PAGE, page: 1 });
+  const first = await ownProducts({ ...query, limit: CARTA_PAGE, page: 1 });
   const last = Math.min(pages, Math.ceil(first.total / CARTA_PAGE));
-  const rest = await Promise.all(Array.from({ length: Math.max(0, last - 1) }, (_, index) => searchPlaceProducts({ ...query, limit: CARTA_PAGE, page: index + 2 })));
+  const rest = await Promise.all(Array.from({ length: Math.max(0, last - 1) }, (_, index) => ownProducts({ ...query, limit: CARTA_PAGE, page: index + 2 })));
   return { items: [first, ...rest].flatMap((answer) => answer.items), complete: first.total <= pages * CARTA_PAGE };
 }
 
