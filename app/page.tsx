@@ -40,7 +40,7 @@ const POPULAR = ['milanesa-napolitana', 'chivito-al-pan', 'pizza-muzzarella', 'h
 const CLASSICS = ['chivito-al-pan', 'pizza-muzzarella', 'hamburguesa', 'empanadas', 'milanesa-al-pan', 'ravioles', 'faina', 'chaja'];
 
 const HERO_PILL =
-  'inline-flex h-10 items-center gap-1.5 rounded-full border whitespace-nowrap border-primary-foreground/25 px-4 text-sm font-medium transition-colors hover:bg-primary-foreground/10 focus-visible:ring-3 focus-visible:ring-primary-foreground/50 focus-visible:outline-none';
+  'inline-flex h-10 items-center gap-1.5 rounded-full border whitespace-nowrap border-current/25 px-4 text-sm font-medium transition-colors hover:bg-current/10 focus-visible:ring-3 focus-visible:ring-current/50 focus-visible:outline-none';
 
 const HOME_TOPS = ['hamburguesas', 'pizzas', 'chivitos'];
 
@@ -123,7 +123,7 @@ export default async function Home() {
           <SearchBox size="lg" className="mt-4 sm:mt-6" />
           <div className="mt-4 sm:mt-5">
             <p className="mb-2 text-sm text-primary-foreground/70">Lo más buscado</p>
-            <CollapsibleRow label="Lo más buscado">
+            <CollapsibleRow label="Lo más buscado" overlay>
               {POPULAR.map((slug) => curated.find((dish) => dish.slug === slug))
                 .filter((dish) => dish !== undefined)
                 .map((dish) => (

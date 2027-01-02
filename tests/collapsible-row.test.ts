@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -15,5 +16,20 @@ describe('CollapsibleRow', () => {
   // With reduced motion every property has a 0.01 ms transition (globals.css): a width just reset still read as the old one.
   it('measures the row with no transition of its width', () => {
     expect(classesOf('collapsible-row')).toContain('transition-none');
+  });
+
+  // The home banner grew by a line when "+4" was pressed (owner, 2027-01-01): there the rest opens over the page.
+  it('opens the rest in a panel, not in the row, with `overlay`', () => {
+    const overlay = renderToStaticMarkup(createElement(CollapsibleRow, { label: 'Lo más buscado', overlay: true, children: createElement('li', null, 'Asado') }));
+    expect(html).not.toContain('aria-haspopup');
+    expect(overlay).toContain('aria-haspopup="dialog"');
+    expect(overlay).toContain('aria-expanded="false"');
+  });
+
+  it('keeps the height of the home banner', () => {
+    const home = readFileSync(new URL('../app/page.tsx', import.meta.url), 'utf8');
+    const rows = home.match(/<CollapsibleRow[^>]*>/g) ?? [];
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) expect(row).toContain(' overlay');
   });
 });
