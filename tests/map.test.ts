@@ -9,13 +9,16 @@ import {
   mapHref,
   parseMapState,
   pinLabel,
+  pinsFrame,
   pinsFromHits,
   pinsFromPlaces,
+  pinsFromRows,
   radiusForView,
   sortPins,
   submitSearch,
   type MapPin,
 } from '@/lib/map';
+import type { OfferRow } from '@/lib/offer-table';
 
 const vendor = (id: string, extra: Partial<Vendor> = {}): Vendor => ({
   id,
@@ -401,5 +404,88 @@ describe('submitSearch', () => {
     const places = parseMapState({ lugares: '1' });
     expect(submitSearch('', places)).toEqual({ kind: 'search', state: places });
     expect(submitSearch('pizza', places)).toEqual({ kind: 'search', state: { ...places, q: 'pizza', plato: undefined, lugares: false } });
+  });
+});
+
+describe('pinsFromRows', () => {
+  const line = (vendorId: string, price: number, extra: Partial<OfferRow> = {}) =>
+    ({
+      key: `${vendorId}-${price}`,
+      source: 'app',
+      href: `/local/${vendorId}`,
+      vendorId,
+      vendor: `Local ${vendorId}`,
+      product: 'Chivito',
+      price,
+      ownPrice: null,
+      originalPrice: null,
+      lat: -34.9,
+      lng: -56.16,
+      distanceMeters: null,
+      rating: null,
+      image: null,
+      direct: false,
+      delivers: true,
+      ...extra,
+    }) as OfferRow;
+
+  it('makes one pin per place, with its cheapest line, and answers the line of each', () => {
+    const { pins, rowOf } = pinsFromRows([line('a', 500), line('b', 450), line('a', 300)]);
+    expect(pins.map(({ id, price }) => [id, price])).toEqual([
+      ['a', 300],
+      ['b', 450],
+    ]);
+    expect(rowOf.get('a')?.key).toBe('a-300');
+  });
+
+  it('puts on the tag the lowest of the two prices, as the list does', () => {
+    const { pins, rowOf } = pinsFromRows([line('a', 500, { ownPrice: 380 }), line('a', 400)]);
+    expect(pins[0].price).toBe(380);
+    expect(rowOf.get('a')?.key).toBe('a-500');
+  });
+
+  it('counts the places without a point once each, and not the ones another line places', () => {
+    const nowhere = { lat: null, lng: null };
+    const { pins, unplaced } = pinsFromRows([line('a', 1, nowhere), line('a', 2, nowhere), line('b', 1, nowhere), line('b', 2)]);
+    expect(pins.map(({ id }) => id)).toEqual(['b']);
+    expect(unplaced).toBe(1);
+  });
+});
+
+describe('pinsFrame', () => {
+  const near = (count: number, lat: number, lng: number) => Array.from({ length: count }, (_, index) => ({ lat: lat + (index % 5) * 0.005, lng: lng + (index % 7) * 0.005 }));
+
+  it('has no frame without places', () => {
+    expect(pinsFrame([])).toBeNull();
+  });
+
+  it('frames one place on itself', () => {
+    expect(pinsFrame([{ lat: -34.9, lng: -56.1 }])).toEqual({ west: -56.1, east: -56.1, south: -34.9, north: -34.9 });
+  });
+
+  it('leaves out one place far from all the others', () => {
+    const frame = pinsFrame([...near(30, -34.9, -56.18), { lat: -31.38, lng: -57.96 }])!;
+    expect(frame.north).toBeLessThan(-34.8);
+    expect(frame.west).toBeGreaterThan(-56.2);
+  });
+
+  it('opens where most of the places are, though many are elsewhere', () => {
+    const frame = pinsFrame([...near(60, -34.9, -56.18), ...near(20, -31.38, -57.96), ...near(20, -34.92, -54.95)])!;
+    expect(frame.north).toBeLessThan(-34.8);
+    expect(frame.east).toBeLessThan(-56);
+  });
+
+  it('shows the country for a dish sold all over it', () => {
+    const frame = pinsFrame([...near(3, -34.9, -56.18), ...near(3, -31.38, -57.96), ...near(3, -34.92, -54.95), ...near(3, -32.32, -58.08)])!;
+    expect(frame.north).toBeGreaterThan(-32);
+    expect(frame.east).toBeGreaterThan(-55);
+  });
+
+  it('shows both of two places far apart', () => {
+    const frame = pinsFrame([
+      { lat: -34.9, lng: -56.18 },
+      { lat: -31.38, lng: -57.96 },
+    ])!;
+    expect([frame.south, frame.north]).toEqual([-34.9, -31.38]);
   });
 });

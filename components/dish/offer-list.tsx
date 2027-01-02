@@ -9,6 +9,7 @@ import type { ProductHit } from '@/lib/catalog';
 import { offerRows } from '@/lib/data';
 import { rowFavorite } from '@/lib/favorites';
 import { distance, perUnit, price, seen, thumbnail } from '@/lib/format';
+import type { OfferRow } from '@/lib/offer-table';
 import { lowestPrice, saving } from '@/lib/own-price';
 import { isPlainLine } from '@/lib/plain-line';
 import { withDoubts } from '@/lib/diet-fit';
@@ -51,6 +52,16 @@ interface Props {
   dish?: { name: string; illustration: string | null };
 }
 
+/** The lines of a list as the quick view and the map show them: with both prices and, on a list by diet, what their menu does not state. One without a price has no row. */
+export function listRows(hits: readonly ProductHit[], { asked = [], kitchenOf, discounts, own }: Pick<Props, 'asked' | 'kitchenOf' | 'discounts' | 'own'>): OfferRow[] {
+  return offerRows(
+    hits.filter((hit) => hit.product.price != null),
+    undefined,
+    kitchenOf,
+    discounts,
+  ).map((row) => withDoubts(own?.[row.key] ? { ...row, ownPrice: own[row.key].price, ownHref: own[row.key].href } : row, asked));
+}
+
 function where(hit: ProductHit): string | null {
   return distance(hit.vendor.distanceMeters) ?? hit.vendor.address?.street ?? null;
 }
@@ -84,13 +95,8 @@ export function OfferList({
   dish,
 }: Props) {
   if (hits.length === 0) return null;
-  // What the quick view shows of each line; one without a price has none, and its card goes to the place.
-  const rows = offerRows(
-    hits.filter((hit) => hit.product.price != null),
-    undefined,
-    kitchenOf,
-    discounts,
-  ).map((row) => withDoubts(own?.[row.key] ? { ...row, ownPrice: own[row.key].price, ownHref: own[row.key].href } : row, asked));
+  // A line without a price has no quick view: its card goes to the place.
+  const rows = listRows(hits, { asked, kitchenOf, discounts, own });
   const rowOf = new Map(rows.map((row) => [row.key, row]));
 
   return (

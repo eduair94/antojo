@@ -26,6 +26,7 @@ describe('a search to follow', () => {
 
   it('keeps the words and the filters, not the order nor the page', () => {
     expect(search('q=sushi&zona=pocitos&max=500&orden=price_desc&pagina=3')).toBe('busqueda:q=sushi&zona=pocitos&max=500');
+    expect(search('q=sushi&vista=mapa')).toBe(search('q=sushi'));
   });
 
   it('leaves out a search by card discount: banks change them every month', () => {

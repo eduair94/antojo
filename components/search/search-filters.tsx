@@ -68,6 +68,7 @@ export function SearchFilters({ state, hasPoint, zoneGroups, idPrefix, autoApply
     <TrackedFilterForm key={searchHref(state)} action="/buscar" method="get" aria-label="Filtros de búsqueda" className="space-y-7" autoApply={autoApply}>
       {state.q ? <input type="hidden" name="q" value={state.q} /> : null}
       {state.orden ? <input type="hidden" name="orden" value={state.orden} /> : null}
+      {state.vista ? <input type="hidden" name="vista" value={state.vista} /> : null}
       {state.lat && state.lng ? (
         <>
           <input type="hidden" name="lat" value={state.lat} />

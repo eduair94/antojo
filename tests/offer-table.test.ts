@@ -8,6 +8,7 @@ import {
   lowestUnitPrice,
   measureFrom,
   nearEnough,
+  offerChips,
   offerCities,
   offerDeliveries,
   offerDiets,
@@ -451,5 +452,59 @@ describe('what the photo shows', () => {
   it('offers "Mejor foto primero" only when some photo was looked at', () => {
     expect(offerSorts(photos)).toContain('foto');
     expect(offerSorts([row('a', 1, { image: 'https://img/a.jpg' })])).not.toContain('foto');
+  });
+});
+
+describe('the list as a map (vista=mapa)', () => {
+  it('lives in the link, and is no filter: it does not count nor reach analytics', () => {
+    const filters = parseOfferFilters(new URLSearchParams('max=500&vista=mapa'));
+    expect(filters.mapa).toBe(true);
+    expect(offerQuery(filters)).toBe('max=500&vista=mapa');
+    expect(activeOfferCount(filters)).toBe(1);
+    expect(offerFilterNames(filters)).toBe('max');
+  });
+
+  it('reads any other view as the list', () => {
+    expect(parseOfferFilters(new URLSearchParams('vista=globo')).mapa).toBe(false);
+  });
+});
+
+describe('offerChips', () => {
+  const all: OfferFilters = {
+    ...EMPTY_OFFER_FILTERS,
+    texto: ' muzza ',
+    ciudad: 'montevideo',
+    min: 100,
+    max: 900,
+    entrega: 'delivery',
+    foto: true,
+    directo: true,
+    oferta: true,
+    tarjeta: true,
+    compartir: true,
+    con: ['queso', 'tomate'],
+    dieta: ['sin-tacc', 'vegano'],
+    apto: true,
+    mapa: true,
+  };
+
+  it('has one chip for each filter the button counts', () => {
+    expect(offerChips(all)).toHaveLength(activeOfferCount(all));
+    expect(offerChips(EMPTY_OFFER_FILTERS)).toEqual([]);
+  });
+
+  it('takes its own filter off and leaves the map on', () => {
+    for (const { key, patch } of offerChips(all)) {
+      const left = { ...all, ...patch };
+      expect(activeOfferCount(left), key).toBeLessThan(activeOfferCount(all));
+      expect(left.mapa, key).toBe(true);
+    }
+    const queso = offerChips(all).find(({ key }) => key === 'con-queso');
+    expect(queso?.patch).toEqual({ con: ['tomate'] });
+  });
+
+  it('takes "Apto celíacos" off with "Sin gluten", which it belongs to', () => {
+    const chip = offerChips(all).find(({ key }) => key === 'dieta-sin-tacc');
+    expect({ ...all, ...chip?.patch }).toMatchObject({ dieta: ['vegano'], apto: false });
   });
 });

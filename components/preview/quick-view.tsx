@@ -38,6 +38,7 @@ export function QuickView({
   noun,
   page,
   action,
+  back = 'Volver a la lista',
 }: {
   view: QuickViewState;
   cards: readonly PreviewCard[];
@@ -45,6 +46,8 @@ export function QuickView({
   noun: string;
   page: ReactNode;
   action?: ReactNode;
+  /** Where closing it leads, in words. */
+  back?: string;
 }) {
   const card = cards[view.index];
   const shown = view.open && card != null;
@@ -88,7 +91,7 @@ export function QuickView({
         <header className="flex h-14 shrink-0 items-center gap-1 border-b border-border px-2 md:gap-2 md:px-3">
           <Button variant="ghost" className="h-11 px-2 text-base md:hidden" onClick={view.close}>
             <ChevronLeft className="size-5" aria-hidden="true" />
-            Volver a la lista
+            {back}
           </Button>
           {isDeck ? (
             <>

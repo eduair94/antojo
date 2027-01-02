@@ -93,6 +93,8 @@ export interface SearchState {
   tarjeta: boolean;
   /** Only places known to deliver: app branches with a delivery mode. Places off the app (own menus) confirm none. */
   entrega: boolean;
+  /** The lines shown on a map instead of a list. A view, not a filter: it gets no chip. */
+  vista?: 'mapa';
   pagina: number;
 }
 
@@ -185,6 +187,7 @@ export function parseSearch(params: Params): SearchState {
     directo: one(params, 'directo') === '1',
     tarjeta: one(params, 'tarjeta') === '1',
     entrega: one(params, 'entrega') === '1',
+    vista: one(params, 'vista') === 'mapa' ? 'mapa' : undefined,
     pagina: Math.max(1, Math.min(50, Number(one(params, 'pagina')) || 1)),
   };
 }
@@ -290,6 +293,7 @@ export function searchFields(state: Partial<SearchState>, overrides: SearchOverr
     tarjeta: state.tarjeta,
     entrega: state.entrega,
     orden: state.orden,
+    vista: state.vista,
     ...overrides,
   };
   if (!('pagina' in overrides)) merged.pagina = undefined;
@@ -337,7 +341,14 @@ export function activeFilters(state: SearchState, placeLabel: string | undefined
   const items: ActiveFilter[] = [];
   const add = (key: keyof SearchState, label: string, overrides: Parameters<typeof searchHref>[1] = { [key]: undefined }) =>
     items.push({ key, label, removeHref: searchHref(state, overrides) });
-  if (state.lat && state.lng) add('lat', state.envio ? 'Envío a tu dirección' : 'Cerca tuyo', { lat: undefined, lng: undefined, envio: undefined });
+  if (state.lat && state.lng)
+    add('lat', state.envio ? 'Envío a tu dirección' : state.vista ? 'Zona del mapa' : 'Cerca tuyo', {
+      lat: undefined,
+      lng: undefined,
+      envio: undefined,
+      // The radius of a zone of the map came with it: it is the size of what was in view.
+      ...(state.vista && !state.envio ? { radio: undefined } : {}),
+    });
   else if (state.zona && placeLabel) add('zona', placeLabel);
   if (state.radio) add('radio', `${state.radio} km`);
   if (state.min) add('min', `Desde $${state.min}`);

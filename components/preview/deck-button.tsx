@@ -21,7 +21,9 @@ export function DeckButton({ className, ...to }: { className?: string } & ({ lis
   return (
     <Button variant="outline" aria-haspopup="dialog" className={className} onClick={(event) => ('list' in to ? decks.get(to.list) : to.onOpen)?.(event.currentTarget)}>
       <GalleryHorizontalEnd aria-hidden="true" />
-      Elegir deslizando
+      {/* Short on a phone, where it shares its line with the switch of views. */}
+      <span className="sm:hidden">Deslizar</span>
+      <span className="max-sm:hidden">Elegir deslizando</span>
     </Button>
   );
 }

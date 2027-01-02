@@ -32,10 +32,12 @@ interface Props {
   name?: string;
   /** Hears the position shown, for a list that brings more. */
   onStep?: (index: number) => void;
+  /** Where closing the view leads, when it is not a list. */
+  back?: string;
   children: ReactNode;
 }
 
-function Previews({ list, cards, context, name, onStep, children }: Props & { list: PreviewList; cards: readonly PreviewCard[] }) {
+function Previews({ list, cards, context, name, onStep, back, children }: Props & { list: PreviewList; cards: readonly PreviewCard[] }) {
   const section = usePathname()?.split('/')[1] || 'inicio';
   const view = useQuickView({ cards, kind: list.kind, context: context ?? section, onStep });
   const current = useRef({ view, cards });
@@ -62,7 +64,7 @@ function Previews({ list, cards, context, name, onStep, children }: Props & { li
   return (
     <div data-preview-list="" className="contents" onPointerDownCapture={() => void loadDialog()}>
       <PreviewContext value={value}>{children}</PreviewContext>
-      {view.id != null ? <PreviewDialog view={view} cards={cards} list={list} /> : null}
+      {view.id != null ? <PreviewDialog view={view} cards={cards} list={list} back={back} /> : null}
     </div>
   );
 }
@@ -87,14 +89,20 @@ export function PlacePreviews({ places, ...props }: Props & { places: readonly P
   return <Previews {...props} list={list} cards={cards} />;
 }
 
-/** Lines of menus. With an address, distances are measured from it, and with the visitor's cards they say that price, as on a dish's own page. */
-export function OfferPreviews({ rows, ...props }: Props & { rows: readonly OfferRow[] }) {
+/** Lines as this visitor reads them: measured from their address (`from`, its name) and with the price their cards make. */
+export function useMyRows(rows: readonly OfferRow[]): { items: OfferRow[]; from?: string } {
   const { selected } = useAddressBook();
   const ids = useMyCards();
-  const list = useMemo(() => {
+  return useMemo(() => {
     const mine = withCardPrices([...rows], ids);
-    return { kind: 'linea' as const, items: selected ? measureFrom(mine, selected) : mine, from: selected?.label };
+    return { items: selected ? measureFrom(mine, selected) : mine, from: selected?.label };
   }, [rows, selected, ids]);
+}
+
+/** Lines of menus. With an address, distances are measured from it, and with the visitor's cards they say that price, as on a dish's own page. */
+export function OfferPreviews({ rows, ...props }: Props & { rows: readonly OfferRow[] }) {
+  const mine = useMyRows(rows);
+  const list = useMemo(() => ({ kind: 'linea' as const, ...mine }), [mine]);
   const cards = useMemo(() => list.items.map((row) => offerCard(row, offerPlace(row, { from: list.from }))), [list]);
   return <Previews {...props} list={list} cards={cards} />;
 }

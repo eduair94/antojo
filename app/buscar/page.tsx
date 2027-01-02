@@ -7,7 +7,7 @@ import { MyCardsLine } from '@/components/cards/my-cards-line';
 import { TrackView } from '@/components/analytics/track-view';
 import { DishCollection } from '@/components/dish/dish-collection';
 import { DishGrid } from '@/components/dish/dish-card';
-import { OfferList, type OwnPriceByRow } from '@/components/dish/offer-list';
+import { listRows, OfferList, type OwnPriceByRow } from '@/components/dish/offer-list';
 import { PlaceProductList } from '@/components/place/place-product-list';
 import { PlaceList } from '@/components/place/place-list';
 import { UnpricedPlaces } from '@/components/place/unpriced-list';
@@ -21,12 +21,13 @@ import { FilterSheet } from '@/components/search/filter-sheet';
 import { QuickFilters } from '@/components/search/quick-filters';
 import { SearchNear } from '@/components/search/search-near';
 import { SearchBox } from '@/components/search/search-box';
+import { SearchMap, SearchViewToggle } from '@/components/search/search-map';
 import { SearchFilters } from '@/components/search/search-filters';
 import { SearchSort } from '@/components/search/search-sort';
 import type { Spot } from '@/lib/card-discounts';
 import { cardDiscounts } from '@/lib/card-discounts-data';
 import { CARDS_COOKIE, cardsCookie, readCardsCookie } from '@/lib/my-cards';
-import { coversApp, KIND_POOL, kindLines, onlyPriced, searchOwnMenus, searchPlaceNames, searchSpellings, searchUnpriced } from '@/lib/data';
+import { cartaRows, coversApp, KIND_POOL, kindLines, onlyPriced, searchOwnMenus, searchPlaceNames, searchSpellings, searchUnpriced } from '@/lib/data';
 import { hasPage, rareDishes, toDishes, toExplorer } from '@/lib/dish';
 import { appBranches } from '@/lib/app-branches';
 import { branchesIn, idBatches, searchesThatFit } from '@/lib/branch-search';
@@ -77,6 +78,10 @@ import { MIN_DECK } from '@/lib/preview';
 const PAGE_SIZE = 20;
 /** Rows read when the dish filters run after the search (they cannot be paged by the catalog). */
 const FILTER_POOL = 100;
+/** Lines read for the map, two requests of a hundred, and the own menus shown on it. At most two lines per place, so they hold a hundred places or more. */
+const MAP_PAGES = 2;
+const MAP_LINES = 100 * MAP_PAGES;
+const MAP_PLACE_PRODUCTS = 50;
 /** Rows read when the visitor's cards filter or order them: the cheapest 300, or the first 300 of the order asked. */
 const CARD_PAGES = 3;
 /** Lines read of each place with a discount, to show two: the first ones may be drinks or extras, which are left out. */
@@ -154,7 +159,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const discounted = inPlace && idBatches(inPlace.filter(asRead.hasDiscount).map(({ id }) => id));
   const room = discounted ? Math.floor(searchesThatFit(discounted) / (band ? 2 : 1)) : 0;
   const postFilter = (byKind || !checksAll) && hasPostFilters(state);
-  const page = postFilter ? 1 : state.pagina;
+  // The map shows at once what the list has in several pages.
+  const onMap = state.vista === 'mapa';
+  const page = postFilter || onMap ? 1 : state.pagina;
   const units = state.unidades ? UNITS[state.unidades] : undefined;
 
   const dishRoom = state.q ? 8 : byDiet ? DIET_DISHES : DISHES;
@@ -196,7 +203,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             minPrice: state.min,
             maxPrice: state.max,
             sort: place.hasPoint ? 'distance' : 'price_asc',
-            limit: PLACE_PRODUCTS,
+            limit: onMap ? MAP_PLACE_PRODUCTS : PLACE_PRODUCTS,
           },
           otherSearches,
           hasDishFilters(state) || state.tarjeta
@@ -245,7 +252,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       ? { ok: false as const, error: 'No pudimos leer los descuentos con tarjeta en este momento. Probá de nuevo en un rato.' }
       : byKind
         ? await kindLines(kinds, lineFilters, 2, band, onlyAt)
-        : await searchSpellings({ ...lineFilters, q: firstSearch, match, perVendor: 2, page, limit: postFilter ? FILTER_POOL : PAGE_SIZE }, otherSearches, {
+        : await searchSpellings({ ...lineFilters, q: firstSearch, match, perVendor: 2, page, limit: onMap ? MAP_LINES : postFilter ? FILTER_POOL : PAGE_SIZE }, otherSearches, {
             keep: checksAll
               ? (hit) => matchesPostFilters(hit, state) && fitsCards(hit.vendor) && isAbout(hit.product) && isShown(hit) && onlyPriced([hit], { drinks }).length > 0
               : undefined,
@@ -253,7 +260,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             branches: onlyAt,
             ...(byDiet
               ? { readPerVendor: linesReadPerPlace(state), pages: state.q || narrowed || state.apto ? undefined : 1 }
-              : { pages: CARD_PAGES, readPerVendor: onlyAt ? DISCOUNT_LINES : undefined }),
+              : { pages: onMap && !hasCards ? MAP_PAGES : CARD_PAGES, readPerVendor: onlyAt ? DISCOUNT_LINES : undefined }),
           });
   const doubts = await doubtsRead;
   const askHits = doubts?.ok
@@ -276,7 +283,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       ? prices
           .rank(result.value.items, sort)
           .filter((hit) => matchesLineFilters(hit, state) && fitsCards(hit.vendor))
-          .slice(0, KIND_LINES)
+          .slice(0, onMap ? MAP_LINES : KIND_LINES)
       : onlyPriced(result.value.items, { drinks }).filter((hit) => matchesPostFilters(hit, state) && fitsCards(hit.vendor));
   // Both prices of a row whose place also publishes its own menu (lib/own-price.ts), by row key.
   const ownPrices: OwnPriceByRow = {};
@@ -347,19 +354,57 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   // An order the visitor chose, or a discount, is about these lines: they come right under the controls, so the change is in view.
   const byDiscount = state.oferta || state.tarjeta;
   const noDiscounts = discounted?.length === 0;
-  const linesFirst = Boolean(state.orden) || byDiscount;
+  const linesFirst = Boolean(state.orden) || byDiscount || onMap;
   const ofCards = hasCards ? 'Con descuento de tus tarjetas' : 'Con descuento de tarjeta';
   const lede = byDiet
     ? `Hasta dos por local en ${place.label}, de las cartas que lo dicen. No lo deducimos de los ingredientes: ${state.dieta.includes('sin-tacc') ? `si tenés celiaquía, confirmá con el local cómo lo preparan. ${coeliacRule(state.apto)}` : 'ante la duda, preguntá al pedir.'}`
     : byKind
       ? `Hasta dos por local en ${place.label}, de los platos que más locales venden entre los que cumplen estos filtros.`
       : postFilter
-        ? `De los primeros ${FILTER_POOL} resultados, los que cumplen estos filtros.`
+        ? `De los primeros ${onMap ? MAP_LINES : FILTER_POOL} resultados, los que cumplen estos filtros.`
         : state.q
           ? undefined
           : sort === 'newest'
             ? `Hasta dos por local en ${place.label}, de las cartas que leímos más recientemente.`
             : `Hasta dos por local en ${place.label}.`;
+  const empty = (
+    <>
+      {noDiscounts ? `Ningún local para delivery ${place.zoneId ? `de ${place.label}` : 'de esa zona'} tiene descuento con ${hasCards ? 'tus tarjetas' : 'tarjeta'}.` : nothing}{' '}
+      {suggestion ? (
+        <>
+          Probá con{' '}
+          <Link href={suggestionHref} className="font-medium text-foreground underline underline-offset-4">
+            «{suggestion}»
+          </Link>
+          , otro barrio o quitando filtros.
+        </>
+      ) : restaurants.length > 0 && !filtered && !onMap ? (
+        'Arriba están los lugares con ese nombre.'
+      ) : onlyOpen && !onMap ? (
+        'Arriba está lo que abre ahora.'
+      ) : state.q && filters.length > 0 ? (
+        <>
+          Probá{' '}
+          <Link href={searchHref(parseSearch({ q: state.q, vista: state.vista }))} className="font-medium text-foreground underline underline-offset-4">
+            buscarlo sin filtros
+          </Link>
+          , con otro nombre u otro barrio.
+        </>
+      ) : (
+        `Probá con otro nombre, otro barrio${filters.length > 0 ? ' o quitando filtros' : ' u otra ciudad'}.`
+      )}
+    </>
+  );
+  // On the map, the places off the app that sell it too: in pesos, as the price tags are, and only when no filter asks for what their menus cannot answer.
+  const ownPins =
+    onMap && !state.oferta && !state.unidades
+      ? cartaRows(
+          placeHits.filter(({ product, place: at }) => product.currency !== 'USD' && (!state.foto || product.image) && (!state.directo || at?.phone)),
+          kitchenOf,
+          discounts,
+        )
+      : [];
+  const notOnMap = onMap && result.ok && !byKind && total > MAP_LINES;
   const cartas = (
     <section aria-labelledby="resultados" className="mb-10 last:mb-0">
       <SectionHeading
@@ -369,44 +414,35 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           [lede, partial && state.tarjeta && hits.length > 0 ? 'Puede haber más lugares con descuento: no leímos todas las cartas.' : null].filter(Boolean).join(' ') || undefined
         }
         action={
-          hits.length > 0 ? (
+          hits.length > 0 || onMap ? (
             <div className="flex flex-wrap items-center gap-2">
-              {hits.length >= MIN_DECK ? <DeckButton list="resultados" /> : null}
-              <ViewToggle context="search" />
+              {hits.length >= MIN_DECK && !onMap ? <DeckButton list="resultados" /> : null}
+              <SearchViewToggle state={state} />
             </div>
           ) : undefined
         }
       />
       {hasCards || state.tarjeta || hits.some((hit) => discounts.summary(hit.vendor)) ? <MyCardsLine source="search" className="mb-4" /> : null}
-      {!result.ok ? (
+      {/* The map stays with nothing to show, and with a search that failed: another zone or one filter less is a tap away on it. */}
+      {onMap ? (
+        <SearchMap
+          state={state}
+          rows={[...listRows(hits, { kitchenOf, discounts, own: ownPrices }), ...ownPins]}
+          label={state.q ? `Mapa de ${state.q} en ${place.label}` : `Mapa de las cartas en ${place.label}`}
+          note={notOnMap ? 'Hay más lugares: acercate a una zona y tocá «Buscar en esta zona».' : undefined}
+          empty={result.ok ? empty : result.error}
+          filters={
+            <FilterSheet active={filters.length} side="right">
+              <SearchFilters {...formProps} idPrefix="v-" />
+            </FilterSheet>
+          }
+          order={<SearchSort id="mapa-orden" state={state} hasPoint={place.hasPoint} />}
+          chips={filters.map(({ key, label, removeHref }) => ({ key: `${key}-${label}`, label, href: removeHref }))}
+        />
+      ) : !result.ok ? (
         <Notice report>{result.error}</Notice>
       ) : hits.length === 0 ? (
-        <Notice>
-          {noDiscounts ? `Ningún local para delivery ${place.zoneId ? `de ${place.label}` : 'de esa zona'} tiene descuento con ${hasCards ? 'tus tarjetas' : 'tarjeta'}.` : nothing}{' '}
-          {suggestion ? (
-            <>
-              Probá con{' '}
-              <Link href={suggestionHref} className="font-medium text-foreground underline underline-offset-4">
-                «{suggestion}»
-              </Link>
-              , otro barrio o quitando filtros.
-            </>
-          ) : restaurants.length > 0 && !filtered ? (
-            'Arriba están los lugares con ese nombre.'
-          ) : onlyOpen ? (
-            'Arriba está lo que abre ahora.'
-          ) : state.q && filters.length > 0 ? (
-            <>
-              Probá{' '}
-              <Link href={searchHref(parseSearch({ q: state.q }))} className="font-medium text-foreground underline underline-offset-4">
-                buscarlo sin filtros
-              </Link>
-              , con otro nombre u otro barrio.
-            </>
-          ) : (
-            `Probá con otro nombre, otro barrio${filters.length > 0 ? ' o quitando filtros' : ' u otra ciudad'}.`
-          )}
-        </Notice>
+        <Notice>{empty}</Notice>
       ) : (
         <OfferList
           hits={hits}
@@ -422,7 +458,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           name="resultados"
         />
       )}
-      {hits.length > 0 ? (
+      {hits.length > 0 && !onMap ? (
         <Pager page={page} pages={pages} prevHref={searchHref(state, { pagina: page - 1 })} nextHref={searchHref(state, { pagina: page + 1 })} anchor="resultados" />
       ) : null}
     </section>
@@ -637,7 +673,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                 title="En la carta de otros locales"
                 lede="Restaurantes que no están en PedidosYa, con la carta de su propio sitio. Son precios para comer ahí; no sabemos si hacen envíos."
               />
-              <PlaceProductList hits={placeHits} kitchenOf={kitchenOf} discounts={discounts} caption={`${heading} en cartas de restaurantes`} />
+              <PlaceProductList hits={placeHits.slice(0, PLACE_PRODUCTS)} kitchenOf={kitchenOf} discounts={discounts} caption={`${heading} en cartas de restaurantes`} />
             </section>
           ) : null}
 

@@ -24,7 +24,7 @@ function Onward({ href, onGo, children }: { href: string; onGo: (leaves: boolean
 }
 
 /** The quick view of a list of dishes, places or menu lines (previews.tsx). */
-export function PreviewDialog({ view, cards, list }: { view: QuickViewState; cards: readonly PreviewCard[]; list: PreviewList }) {
+export function PreviewDialog({ view, cards, list, back }: { view: QuickViewState; cards: readonly PreviewCard[]; list: PreviewList; back?: string }) {
   const { index } = view;
   const card = cards[index];
   const toPage = (leaves: boolean) => view.go('page', leaves);
@@ -67,6 +67,7 @@ export function PreviewDialog({ view, cards, list }: { view: QuickViewState; car
       view={view}
       cards={cards}
       noun="Opción"
+      back={back}
       page={<OfferPage key={card.id} row={row} best={false} place={offerPlace(row, { from: list.from })} from={list.from} onGo={toPage} />}
     />
   );

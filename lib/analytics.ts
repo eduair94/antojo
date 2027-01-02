@@ -35,6 +35,10 @@ export type AnalyticsEvent =
   /** A search on /mapa: the words or dish, how many places it put on the map and the radius (never the point). */
   | { name: 'map_search'; params: { search_term: string; results: number; radius: number } }
   | { name: 'map_filter'; params: { filters: string } }
+  /** The map of a list grew to the whole screen, or went back into the page. */
+  | { name: 'map_fullscreen'; params: { open: 0 | 1; context: string } }
+  /** "Buscar en esta zona" on the map of a list (never where). */
+  | { name: 'map_area'; params: { context: string } }
   | { name: 'map_select'; params: { source: 'app' | 'carta' | 'lugar'; from: 'map' | 'list' } }
   | { name: 'locate'; params: { result: 'granted' | 'denied' | 'unsupported' } }
   | { name: 'address_add'; params: { kind: AddressKind; method: 'search' | 'location' | 'map'; pinned: 0 | 1 } }
@@ -69,7 +73,7 @@ export type AnalyticsEvent =
   /** The deck left after deciding something in it; `left` = cards without a decision (0 = went through them all). */
   | { name: 'deck_close'; params: { context: string; kind: PreviewKind; liked: number; passed: number; left: number } }
   /** The cards / list switch of place lists (one preference for the whole site); `context` = the list it was used on. */
-  | { name: 'view_mode'; params: { mode: 'tarjetas' | 'lista'; context: string } }
+  | { name: 'view_mode'; params: { mode: 'tarjetas' | 'lista' | 'mapa'; context: string } }
   | { name: 'error_retry'; params: { mode: 'auto' | 'manual' } }
   | { name: 'outbound_menu'; params: { vendor_id: string } }
   | { name: 'outbound_place'; params: { place_id: string; target: 'maps' | 'reservation' | 'order' | 'menu' } }

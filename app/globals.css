@@ -269,7 +269,10 @@
 /* A page without ads (lib/ads.ts), reached from one that had them: what Auto ads left on the screen goes away. */
 [data-ad-free] .ad-slot,
 [data-ad-free] .google-auto-placed,
-[data-ad-free] ins.adsbygoogle {
+[data-ad-free] ins.adsbygoogle,
+/* A list's map in full screen (components/map/full-screen.tsx): an ad fixed to the screen would sit on its controls. */
+[data-map-full] .google-auto-placed,
+[data-map-full] ins.adsbygoogle {
   display: none !important;
 }
 /* An ad keeps the pixel width it was loaded with: in a window made narrower (or zoomed in) it widened the page. */

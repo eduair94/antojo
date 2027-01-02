@@ -162,3 +162,30 @@ describe('sortOptions', () => {
       for (const params of [{}, { q: 'pizza' }, { orden: 'distance' }]) expect(values(hasPoint)).toContain(effectiveSort(parseSearch(params), hasPoint));
   });
 });
+
+describe('the results on a map (vista=mapa)', () => {
+  const state = parseSearch({ q: 'chivito', max: '500', vista: 'mapa', pagina: '3' });
+
+  it('stays in every link made from it, and a filter does not leave the map', () => {
+    expect(state.vista).toBe('mapa');
+    expect(searchHref(state, { max: undefined })).toContain('vista=mapa');
+    expect(searchFields(state)).toMatchObject({ vista: 'mapa' });
+    expect(searchHref(state, { vista: undefined })).not.toContain('vista');
+  });
+
+  it('is no filter: no chip of its own', () => {
+    expect(activeFilters(state, undefined).map(({ key }) => key)).toEqual(['max']);
+    expect(parseSearch({ vista: 'globo' }).vista).toBeUndefined();
+  });
+
+  it('names a point reached by moving the map for what it is', () => {
+    const at = { lat: '-34.9', lng: '-56.1', q: 'chivito' };
+    expect(activeFilters(parseSearch({ ...at, vista: 'mapa' }), undefined)[0].label).toBe('Zona del mapa');
+    expect(activeFilters(parseSearch(at), undefined)[0].label).toBe('Cerca tuyo');
+  });
+
+  it('takes the radius off with the zone of the map it came with', () => {
+    const [zone] = activeFilters(parseSearch({ q: 'chivito', lat: '-34.9', lng: '-56.1', radio: '5', vista: 'mapa' }), undefined);
+    expect(zone.removeHref).toBe('/buscar?q=chivito&vista=mapa');
+  });
+});

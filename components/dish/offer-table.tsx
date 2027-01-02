@@ -12,8 +12,10 @@ import { useAddressBook } from '@/components/address/address-store';
 import { useMyCards } from '@/components/cards/cards-store';
 import { AskCards, MyCardsLine } from '@/components/cards/my-cards-line';
 import { LoadMore } from '@/components/layout/load-more';
+import { MapLoading } from '@/components/map/map-loading';
 import { ViewToggle } from '@/components/layout/view-toggle';
 import { DIET_ASK_HINT } from '@/components/search/form-fields';
+import { FilterPanel } from '@/components/search/filter-panel';
 import { MultiSelect } from '@/components/search/multi-select';
 import { SortSelect } from '@/components/search/sort-select';
 import { EASE_OUT } from '@/components/motion/reveal';
@@ -36,6 +38,7 @@ import {
   hasVariants,
   isUnchecked,
   measureFrom,
+  offerChips,
   offerCities,
   offerDeliveries,
   offerDiets,
@@ -71,9 +74,12 @@ import type { NewTried } from '@/lib/tried';
 import { useOfferFilters } from './offer-filters';
 import { OfferPage } from './offer-page';
 import { PriceChart } from './price-chart';
+import { useMapArea } from './use-map-area';
 
 const PAGE = 25;
 
+/** The map library is heavy: only for who opens the map, and it only runs in a browser. */
+const ResultsMap = dynamic(() => import('@/components/map/results-map').then((module) => module.ResultsMap), { ssr: false, loading: () => <MapLoading /> });
 /** Only downloaded by who needs it: a list by diet with nothing near. */
 const DietSuggestions = dynamic(() => import('@/components/diet/diet-suggestions').then((module) => module.DietSuggestions));
 
@@ -112,6 +118,9 @@ function CountBadge({ className, children }: { className?: string; children: Rea
  * (`useDietPlaces`), and a link leads to all of those.
  * With the visitor's cards ("Mis tarjetas") each line says its price with them,
  * and the orders and the price range count it (lib/card-price.ts).
+ * "Mapa", the third view, shows the same filtered places on a map in the
+ * list's place (`ResultsMap`); it goes in the URL (`vista=mapa`). Moving it
+ * asks for the places around there (`useMapArea`), which take the list's place.
  * Tapping a line opens it in the quick view, which steps through the same
  * filtered list. The server renders the first rows in price order
  * (indexable, works without JavaScript); the rest load as the visitor scrolls.
@@ -178,7 +187,9 @@ export function OfferTable({
   }, [filters]);
 
   // "cerca" means nothing without an address. While its places are read, a line says so; if they cannot be, the page's own rows are cut to it.
-  const near = selected != null && (filters.cerca ?? nearFirst);
+  // Nor does it where the visitor moved the map: there, the list is of that place.
+  const area = useMapArea(slug, filters.mapa);
+  const near = !area.rows && selected != null && (filters.cerca ?? nearFirst);
   const nearby = useNearRows(slug, near ? selected : null);
   // With the visitor's cards every row says what they pay with them, and the orders and the price range read that.
   const own = useMemo(() => withCardPrices(pageRows, cards), [pageRows, cards]);
@@ -197,13 +208,17 @@ export function OfferTable({
   const fits = useMemo(() => offerTest({ ...filters, cerca: false }), [filters]);
   // Past that, the page's own rows.
   const wideRows = useMemo(() => wide.rows && withCardPrices(wide.rows, cards), [wide.rows, cards]);
-  const rows = reading || someNear.typed ? nearRows : wideRows?.some(fits) ? wideRows : own;
+  const areaRows = useMemo(() => area.rows && withCardPrices(area.rows, cards), [area.rows, cards]);
+  const rows = areaRows ?? (reading || someNear.typed ? nearRows : wideRows?.some(fits) ? wideRows : own);
   const dietPlaces = useDietPlaces(filters, selected);
   // Distances from the visitor's address replace the page's own.
   const measured = useMemo(() => {
     const known = dietPlaces ? withMenus(rows, dietPlaces.menus) : rows;
-    return selected ? measureFrom(known, selected) : known;
-  }, [rows, dietPlaces, selected]);
+    const from = selected ?? area.user;
+    if (from) return measureFrom(known, from);
+    // Measured from the middle of the map, which is nobody's place.
+    return areaRows ? known.map((row) => ({ ...row, distanceMeters: null })) : known;
+  }, [rows, dietPlaces, selected, area.user, areaRows]);
   // Said of the rows shown: the page's own may hold a near one that the answers left out.
   const far = useMemo(() => near && !reading && !measured.some(offerTest({ ...filters, cerca: true })), [near, reading, measured, filters]);
 
@@ -240,6 +255,12 @@ export function OfferTable({
   // The quick view keeps the list it was opened from: an address added inside it changes the page's list, not the place the visitor is looking at.
   const [opened, setOpened] = useState<OfferRow[]>([]);
   const quickRows = useMemo(() => (selected ? measureFrom(opened, selected) : opened), [opened, selected]);
+  // The map frames its places again when it is about another place, not for every filter.
+  const home = useMemo(() => (selected ? { lat: selected.lat, lng: selected.lng } : null), [selected]);
+  const where = [near, far, home?.lat, home?.lng, filters.ciudad].join('|');
+  const [framed, setFramed] = useState(where);
+  if (!areaRows && framed !== where) setFramed(where);
+  const fitKey = `${areaRows ? framed : where}|${area.frames}`;
   const cardsOf = (list: OfferRow[]) => list.map((row) => offerCard(row, placeOf(row)));
   const quickCards = cardsOf(quickRows);
   const quick = useQuickView({
@@ -300,7 +321,145 @@ export function OfferTable({
       {anyApto ? aptoButton : null}
     </>
   );
-  const clear = () => setFilters({ ...EMPTY_OFFER_FILTERS, orden: filters.orden, variantes: filters.variantes, cerca: filters.cerca });
+  const textBox = (prefix: string, className?: string) => (
+    <div className={cn('relative min-w-0', className)}>
+      <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+      <label htmlFor={`${prefix}-texto`} className="sr-only">
+        Buscar local, variante o calle
+      </label>
+      <Input
+        id={`${prefix}-texto`}
+        type="search"
+        placeholder="Buscar local, variante o calle"
+        value={filters.texto}
+        onChange={(event) => update({ texto: event.target.value })}
+        className="h-10 pl-9"
+      />
+    </div>
+  );
+  const sortSelect = (prefix: string, className: string, wrapperClassName?: string) => (
+    <SortSelect
+      id={`${prefix}-orden`}
+      className={className}
+      wrapperClassName={wrapperClassName}
+      value={sort}
+      onChange={(event) => update({ orden: event.target.value as OfferSort })}
+      options={sorts.map((value) => ({ value, label: value === 'cerca' && selected ? `Más cerca de ${selected.label}` : OFFER_SORTS[value] }))}
+    />
+  );
+  // In the page's own panel and in the one of the full-screen map: each needs ids of its own.
+  const fields = (prefix: string) => (
+    <>
+      {cities.length > 1 ? (
+        <div className="space-y-1.5">
+          <label htmlFor={`${prefix}-ciudad`} className="text-sm font-medium">
+            Ciudad
+          </label>
+          <NativeSelect id={`${prefix}-ciudad`} value={filters.ciudad ?? ''} onChange={(event) => update({ ciudad: event.target.value || undefined })}>
+            <option value="">Todas</option>
+            {cities.map(({ city, places: inCity }) => (
+              <option key={city} value={city}>
+                {cityName(city)} ({inCity})
+              </option>
+            ))}
+          </NativeSelect>
+        </div>
+      ) : null}
+      <fieldset className="space-y-1.5">
+        <legend className="text-sm font-medium">Precio</legend>
+        <div className="flex items-center gap-2">
+          <label htmlFor={`${prefix}-min`} className="sr-only">
+            Precio desde
+          </label>
+          <Input
+            id={`${prefix}-min`}
+            type="number"
+            inputMode="numeric"
+            min={0}
+            step={50}
+            placeholder="Desde $"
+            value={filters.min ?? ''}
+            onChange={(event) => update({ min: Number(event.target.value) > 0 ? Math.round(Number(event.target.value)) : undefined })}
+          />
+          <label htmlFor={`${prefix}-max`} className="sr-only">
+            Precio hasta
+          </label>
+          <Input
+            id={`${prefix}-max`}
+            type="number"
+            inputMode="numeric"
+            min={0}
+            step={50}
+            placeholder="Hasta $"
+            value={filters.max ?? ''}
+            onChange={(event) => update({ max: Number(event.target.value) > 0 ? Math.round(Number(event.target.value)) : undefined })}
+          />
+        </div>
+      </fieldset>
+      {deliveries.length > 0 ? (
+        <div className="space-y-1.5">
+          <label htmlFor={`${prefix}-entrega`} className="text-sm font-medium">
+            Delivery
+          </label>
+          <NativeSelect
+            id={`${prefix}-entrega`}
+            value={filters.entrega ?? ''}
+            onChange={(event) => update({ entrega: (event.target.value || undefined) as OfferDelivery | undefined })}
+          >
+            <option value="">Todos los lugares</option>
+            {deliveries.map((choice) => (
+              <option key={choice} value={choice}>
+                {OFFER_DELIVERY[choice]}
+              </option>
+            ))}
+          </NativeSelect>
+        </div>
+      ) : null}
+      {ingredients.length > 0 ? (
+        <MultiSelect
+          id={`${prefix}-con`}
+          label="Se ve en la foto"
+          allLabel="Cualquier ingrediente"
+          options={ingredients}
+          value={filters.con}
+          onChange={(values) => update({ con: values })}
+        />
+      ) : null}
+      <div className="space-y-0.5 sm:col-span-2">
+        {variants ? (
+          <Check id={`${prefix}-variantes`} checked={filters.variantes} onChange={(checked) => update({ variantes: checked })}>
+            Ver todas las opciones de cada local (tamaños y variantes)
+          </Check>
+        ) : null}
+        {anyPhoto ? (
+          <Check id={`${prefix}-foto`} checked={filters.foto} onChange={(checked) => update({ foto: checked })}>
+            {anyLook ? 'Solo con foto real del plato (sin imágenes de marca ni dibujos)' : 'Solo con foto'}
+          </Check>
+        ) : null}
+        {anyShared ? (
+          <Check id={`${prefix}-compartir`} checked={filters.compartir} onChange={(checked) => update({ compartir: checked })}>
+            Para compartir (la foto muestra una porción grande o varias)
+          </Check>
+        ) : null}
+        {anyDirect ? (
+          <Check id={`${prefix}-directo`} checked={filters.directo} onChange={(checked) => update({ directo: checked })}>
+            Solo con pedido directo (teléfono o WhatsApp)
+          </Check>
+        ) : null}
+        {anyDiscount ? (
+          <Check id={`${prefix}-oferta`} checked={filters.oferta} onChange={(checked) => update({ oferta: checked })}>
+            Solo con descuento en la app
+          </Check>
+        ) : null}
+        {anyCards ? (
+          <Check id={`${prefix}-tarjeta`} checked={filters.tarjeta} onChange={(checked) => update({ tarjeta: checked })}>
+            {chosen ? 'Solo con descuento de mis tarjetas' : 'Solo con descuento de tarjeta'} (suele valer al pagar en el local)
+          </Check>
+        ) : null}
+      </div>
+    </>
+  );
+  const clear = () => setFilters({ ...EMPTY_OFFER_FILTERS, orden: filters.orden, variantes: filters.variantes, cerca: filters.cerca, mapa: filters.mapa });
   const active = activeOfferCount(filters);
   const panelCount =
     [
@@ -324,6 +483,13 @@ export function OfferTable({
   const typedAddress = looksLikeAddress(filters.texto);
   const dietHref = dietPlacesHref(filters.dieta, { near: selected != null, apto: filters.apto });
   const farLine = far && results.length > 0;
+  const emptyText = isUnchecked(rows, filters)
+    ? 'No pudimos revisar qué cartas avisan de gluten o trazas, así que no te mostramos ninguna. Probá de nuevo en un minuto.'
+    : active === 0
+      ? areaRows
+        ? `No vimos ${name} en esta zona. Mové el mapa y buscá de nuevo.`
+        : `Ningún lugar tiene ${name} en las cartas que leemos.`
+      : 'Ningún lugar cumple todos esos filtros.';
   // Beside places too far to deliver, or none at all: where the menu does say there is something for them.
   const suggestions =
     !reading && dietPlaces && dietPlaces.places.length > 0 && (far || results.length === 0) ? (
@@ -338,11 +504,13 @@ export function OfferTable({
             <MapPin className="mt-0.5 size-5 shrink-0 text-ember" aria-hidden="true" />
             <span className="min-w-0">
               <span className="block font-semibold">
-                {farLine
-                  ? `Los lugares más cercanos a ${selected.label}`
-                  : near
-                    ? `Lugares cerca de ${selected.label}`
-                    : `Todos los lugares, también los que quedan lejos de ${selected.label}`}
+                {areaRows
+                  ? 'Lugares en la zona del mapa'
+                  : farLine
+                    ? `Los lugares más cercanos a ${selected.label}`
+                    : near
+                      ? `Lugares cerca de ${selected.label}`
+                      : `Todos los lugares, también los que quedan lejos de ${selected.label}`}
               </span>
               <span className="block truncate text-sm text-muted-foreground" data-clarity-mask="true">
                 {selected.line}
@@ -353,9 +521,13 @@ export function OfferTable({
             <Button variant="outline" onClick={() => openAddresses()} aria-haspopup="dialog">
               Cambiar dirección
             </Button>
-            <Button variant={near ? 'ghost' : 'default'} onClick={() => update({ cerca: !near })}>
-              {near ? 'Ver todos' : 'Ver los de cerca'}
-            </Button>
+            {areaRows ? (
+              <Button onClick={area.clear}>Dejar la zona</Button>
+            ) : (
+              <Button variant={near ? 'ghost' : 'default'} onClick={() => update({ cerca: !near })}>
+                {near ? 'Ver todos' : 'Ver los de cerca'}
+              </Button>
+            )}
           </div>
         </div>
       ) : (
@@ -370,28 +542,8 @@ export function OfferTable({
       {anyCards && chosen ? <MyCardsLine source="dish" className="mb-3" /> : null}
       <div role="search" aria-label="Filtrar lugares" className="mb-4 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-0 flex-1 max-md:basis-full md:basis-56">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-            <label htmlFor={`${id}-texto`} className="sr-only">
-              Buscar local, variante o calle
-            </label>
-            <Input
-              id={`${id}-texto`}
-              type="search"
-              placeholder="Buscar local, variante o calle"
-              value={filters.texto}
-              onChange={(event) => update({ texto: event.target.value })}
-              className="h-10 pl-9"
-            />
-          </div>
-          <SortSelect
-            id={`${id}-orden`}
-            className="w-full md:w-auto"
-            wrapperClassName="min-w-0 max-md:flex-1"
-            value={sort}
-            onChange={(event) => update({ orden: event.target.value as OfferSort })}
-            options={sorts.map((value) => ({ value, label: value === 'cerca' && selected ? `Más cerca de ${selected.label}` : OFFER_SORTS[value] }))}
-          />
+          {textBox(id, 'flex-1 max-md:basis-full md:basis-56')}
+          {sortSelect(id, 'w-full md:w-auto', 'min-w-0 max-md:flex-1')}
           {anyQuick ? <div className="hidden flex-wrap gap-2 md:flex">{quickButtons}</div> : null}
           <Button variant={panelOpen ? 'secondary' : 'outline'} aria-expanded={panelOpen} aria-controls={`${id}-panel`} onClick={() => setPanelOpen((open) => !open)}>
             <SlidersHorizontal aria-hidden="true" />
@@ -421,113 +573,7 @@ export function OfferTable({
               <div className="grid gap-4 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4">
                 {anyQuick ? <div className="flex flex-wrap gap-2 sm:col-span-2 md:hidden">{quickButtons}</div> : null}
                 {spread ? <PriceChart spread={spread} className="sm:col-span-2 md:hidden" /> : null}
-                {cities.length > 1 ? (
-                  <div className="space-y-1.5">
-                    <label htmlFor={`${id}-ciudad`} className="text-sm font-medium">
-                      Ciudad
-                    </label>
-                    <NativeSelect id={`${id}-ciudad`} value={filters.ciudad ?? ''} onChange={(event) => update({ ciudad: event.target.value || undefined })}>
-                      <option value="">Todas</option>
-                      {cities.map(({ city, places: inCity }) => (
-                        <option key={city} value={city}>
-                          {cityName(city)} ({inCity})
-                        </option>
-                      ))}
-                    </NativeSelect>
-                  </div>
-                ) : null}
-                <fieldset className="space-y-1.5">
-                  <legend className="text-sm font-medium">Precio</legend>
-                  <div className="flex items-center gap-2">
-                    <label htmlFor={`${id}-min`} className="sr-only">
-                      Precio desde
-                    </label>
-                    <Input
-                      id={`${id}-min`}
-                      type="number"
-                      inputMode="numeric"
-                      min={0}
-                      step={50}
-                      placeholder="Desde $"
-                      value={filters.min ?? ''}
-                      onChange={(event) => update({ min: Number(event.target.value) > 0 ? Math.round(Number(event.target.value)) : undefined })}
-                    />
-                    <label htmlFor={`${id}-max`} className="sr-only">
-                      Precio hasta
-                    </label>
-                    <Input
-                      id={`${id}-max`}
-                      type="number"
-                      inputMode="numeric"
-                      min={0}
-                      step={50}
-                      placeholder="Hasta $"
-                      value={filters.max ?? ''}
-                      onChange={(event) => update({ max: Number(event.target.value) > 0 ? Math.round(Number(event.target.value)) : undefined })}
-                    />
-                  </div>
-                </fieldset>
-                {deliveries.length > 0 ? (
-                  <div className="space-y-1.5">
-                    <label htmlFor={`${id}-entrega`} className="text-sm font-medium">
-                      Delivery
-                    </label>
-                    <NativeSelect
-                      id={`${id}-entrega`}
-                      value={filters.entrega ?? ''}
-                      onChange={(event) => update({ entrega: (event.target.value || undefined) as OfferDelivery | undefined })}
-                    >
-                      <option value="">Todos los lugares</option>
-                      {deliveries.map((choice) => (
-                        <option key={choice} value={choice}>
-                          {OFFER_DELIVERY[choice]}
-                        </option>
-                      ))}
-                    </NativeSelect>
-                  </div>
-                ) : null}
-                {ingredients.length > 0 ? (
-                  <MultiSelect
-                    id={`${id}-con`}
-                    label="Se ve en la foto"
-                    allLabel="Cualquier ingrediente"
-                    options={ingredients}
-                    value={filters.con}
-                    onChange={(values) => update({ con: values })}
-                  />
-                ) : null}
-                <div className="space-y-0.5 sm:col-span-2">
-                  {variants ? (
-                    <Check id={`${id}-variantes`} checked={filters.variantes} onChange={(checked) => update({ variantes: checked })}>
-                      Ver todas las opciones de cada local (tamaños y variantes)
-                    </Check>
-                  ) : null}
-                  {anyPhoto ? (
-                    <Check id={`${id}-foto`} checked={filters.foto} onChange={(checked) => update({ foto: checked })}>
-                      {anyLook ? 'Solo con foto real del plato (sin imágenes de marca ni dibujos)' : 'Solo con foto'}
-                    </Check>
-                  ) : null}
-                  {anyShared ? (
-                    <Check id={`${id}-compartir`} checked={filters.compartir} onChange={(checked) => update({ compartir: checked })}>
-                      Para compartir (la foto muestra una porción grande o varias)
-                    </Check>
-                  ) : null}
-                  {anyDirect ? (
-                    <Check id={`${id}-directo`} checked={filters.directo} onChange={(checked) => update({ directo: checked })}>
-                      Solo con pedido directo (teléfono o WhatsApp)
-                    </Check>
-                  ) : null}
-                  {anyDiscount ? (
-                    <Check id={`${id}-oferta`} checked={filters.oferta} onChange={(checked) => update({ oferta: checked })}>
-                      Solo con descuento en la app
-                    </Check>
-                  ) : null}
-                  {anyCards ? (
-                    <Check id={`${id}-tarjeta`} checked={filters.tarjeta} onChange={(checked) => update({ tarjeta: checked })}>
-                      {chosen ? 'Solo con descuento de mis tarjetas' : 'Solo con descuento de tarjeta'} (suele valer al pagar en el local)
-                    </Check>
-                  ) : null}
-                </div>
+                {fields(id)}
               </div>
             </m.div>
           ) : null}
@@ -560,6 +606,7 @@ export function OfferTable({
                   : results.length === total
                     ? `${count(total)} ${noun}`
                     : `${count(results.length)} de ${count(total)} ${noun}`}
+            {areaRows ? ' en la zona del mapa' : ''}
             {near && !far && nearby.failed ? ' No pudimos traer todos los de tu zona: puede haber más.' : ''}
             {near && !nearby.complete ? (farLine ? ' Puede haber otros.' : ' Son los más cercanos: puede haber más.') : ''}
           </p>
@@ -570,7 +617,7 @@ export function OfferTable({
               Quitar filtros
             </Button>
           ) : null}
-          {results.length >= MIN_DECK ? (
+          {results.length >= MIN_DECK && !filters.mapa ? (
             <DeckButton
               onOpen={(element) => {
                 setOpened(results);
@@ -578,11 +625,53 @@ export function OfferTable({
               }}
             />
           ) : null}
-          <ViewToggle context={context} className="ml-auto" />
+          {areaRows && !selected ? (
+            <Button variant="ghost" onClick={area.clear}>
+              Dejar la zona
+            </Button>
+          ) : null}
+          <ViewToggle context={context} map={{ on: filters.mapa, onChange: (mapa) => update({ mapa }) }} className="ml-auto" />
         </div>
       </div>
 
-      {waiting ? (
+      {filters.mapa ? (
+        <ResultsMap
+          rows={results}
+          placeOf={placeOf}
+          context={context}
+          label={`Mapa: ${caption}`}
+          user={area.user ?? home}
+          fitKey={fitKey}
+          busy={reading || area.reading}
+          note={area.note}
+          empty={
+            <>
+              <p>{emptyText}</p>
+              {active > 0 ? (
+                <Button variant="outline" onClick={clear} className="mt-3">
+                  Quitar filtros
+                </Button>
+              ) : null}
+            </>
+          }
+          filters={
+            <FilterPanel active={active} total={results.length} clear={clear} noun="El mapa">
+              {textBox(`${id}-m`)}
+              {anyQuick ? <div className="flex flex-wrap gap-2">{quickButtons}</div> : null}
+              {fields(`${id}-m`)}
+            </FilterPanel>
+          }
+          order={sortSelect(`${id}-m`, 'w-full')}
+          chips={[
+            ...(areaRows ? [{ key: 'zona', label: 'Zona del mapa', onRemove: area.clear }] : []),
+            ...offerChips(filters).map(({ key, label, patch }) => ({ key, label, onRemove: () => update(patch) })),
+          ]}
+          onOpen={openQuick}
+          onArea={({ center, radius }) => area.search(center, radius)}
+          onLocate={area.locate}
+          onLeave={() => update({ mapa: false })}
+        />
+      ) : waiting ? (
         <div className="flex min-h-80 items-center justify-center rounded-2xl border border-border bg-muted/40 text-muted-foreground" aria-hidden="true">
           <LoaderCircle className="size-8 animate-spin" />
         </div>
@@ -594,13 +683,7 @@ export function OfferTable({
             </AskAddress>
           ) : null}
           <div className="rounded-xl border border-dashed border-border bg-muted/50 px-4 py-8 text-center text-muted-foreground">
-            <p>
-              {isUnchecked(rows, filters)
-                ? 'No pudimos revisar qué cartas avisan de gluten o trazas, así que no te mostramos ninguna. Probá de nuevo en un minuto.'
-                : active === 0
-                  ? `Ningún lugar tiene ${name} en las cartas que leemos.`
-                  : 'Ningún lugar cumple todos esos filtros.'}
-            </p>
+            <p>{emptyText}</p>
             <div className="mt-3 flex flex-wrap justify-center gap-2">
               {active > 0 ? (
                 <Button variant="outline" onClick={clear}>
@@ -637,6 +720,7 @@ export function OfferTable({
           view={quick}
           cards={quickCards}
           noun={filters.variantes ? 'Opción' : 'Lugar'}
+          back={filters.mapa ? 'Volver al mapa' : undefined}
           page={
             <OfferPage
               key={quickRow.key}
@@ -662,7 +746,7 @@ export function OfferTable({
         />
       ) : null}
 
-      {reading ? null : <LoadMore sentinelRef={sentinelRef} shown={shown} total={results.length} batch={PAGE} onMore={more} noun={noun} />}
+      {reading || filters.mapa ? null : <LoadMore sentinelRef={sentinelRef} shown={shown} total={results.length} batch={PAGE} onMore={more} noun={noun} />}
     </div>
   );
 }

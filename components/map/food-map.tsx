@@ -17,6 +17,8 @@ import type { MapResult } from '@/lib/map-data';
 import { openStatus, type Interval } from '@/lib/opening';
 import { coeliacRule, dietWords } from '@/lib/diet-pages';
 import { DIET_SLUGS, DIETS } from '@/lib/taxonomy/schema';
+import { useDesktop } from '@/lib/use-desktop';
+import { useLocate } from '@/lib/use-locate';
 import { useProgressiveList } from '@/lib/use-progressive-list';
 import { cn } from '@/lib/utils';
 import { MapCanvas, type LatLng, type MapView } from './map-canvas';
@@ -51,23 +53,9 @@ async function fetchHours(ids: string[]): Promise<Hours | null> {
   return null;
 }
 
-type Locate = 'idle' | 'locating' | 'denied';
-
 export interface Suggestion {
   slug: string;
   name: string;
-}
-
-function useDesktop(): boolean {
-  const [desktop, setDesktop] = useState(false);
-  useEffect(() => {
-    const query = window.matchMedia('(min-width: 1024px)');
-    const update = () => setDesktop(query.matches);
-    update();
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, []);
-  return desktop;
 }
 
 /** Open (true), closed (false) or unknown (null) at `now`, from week spans. */
@@ -121,7 +109,6 @@ export function FoodMap({
   const [snap, setSnap] = useState<SheetSnap>('peek');
   const [sheetHeight, setSheetHeight] = useState(120);
   const [controlsHeight, setControlsHeight] = useState(120);
-  const [locate, setLocate] = useState<Locate>('idle');
   const [text, setText] = useState(initialState.plato ? '' : (initialState.q ?? ''));
   // Said when the button cannot search what was typed (nothing, or one letter).
   const [hint, setHint] = useState<string | null>(null);
@@ -191,6 +178,12 @@ export function FoodMap({
     [writeUrl],
   );
 
+  const { state: locating, locate } = useLocate((point) => {
+    moved.current = true;
+    setUser(point);
+    search({ ...stateRef.current, ...point, located: true });
+  });
+
   // The selected delivery address (the bar under the header) moves the map there: at first, unless the link names a point, and whenever another one is chosen.
   // The store is read directly: on the first render the hook still holds the server's empty book.
   useEffect(() => {
@@ -236,37 +229,6 @@ export function FoodMap({
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
-
-  // The "could not use your location" note goes away by itself.
-  useEffect(() => {
-    if (locate !== 'denied') return;
-    const timer = setTimeout(() => setLocate('idle'), 8000);
-    return () => clearTimeout(timer);
-  }, [locate]);
-
-  function locateMe() {
-    if (!('geolocation' in navigator)) {
-      setLocate('denied');
-      track({ name: 'locate', params: { result: 'unsupported' } });
-      return;
-    }
-    setLocate('locating');
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setLocate('idle');
-        track({ name: 'locate', params: { result: 'granted' } });
-        const point = { lat: position.coords.latitude, lng: position.coords.longitude };
-        moved.current = true;
-        setUser(point);
-        search({ ...stateRef.current, ...point, located: true });
-      },
-      () => {
-        setLocate('denied');
-        track({ name: 'locate', params: { result: 'denied' } });
-      },
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 },
-    );
-  }
 
   function changeFilters(change: FilterChange) {
     // A diet picks what is sold: it takes the place of the list of every place around.
@@ -459,12 +421,12 @@ export function FoodMap({
             type="button"
             variant="ghost"
             size="icon"
-            onClick={locateMe}
-            disabled={locate === 'locating'}
+            onClick={locate}
+            disabled={locating === 'locating'}
             aria-label="Usar mi ubicación"
             className="size-10 shrink-0 rounded-full"
           >
-            {locate === 'locating' ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <LocateFixed aria-hidden="true" />}
+            {locating === 'locating' ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <LocateFixed aria-hidden="true" />}
           </Button>
           <Button type="submit" className="h-10 shrink-0 rounded-full px-4">
             Buscar
@@ -475,7 +437,7 @@ export function FoodMap({
             {hint}
           </p>
         ) : null}
-        {locate === 'denied' ? (
+        {locating === 'denied' ? (
           <p role="alert" className="rounded-lg bg-card px-3 py-2 text-sm shadow-md lg:shadow-none">
             No pudimos usar tu ubicación. Mové el mapa hasta tu zona y tocá «Buscar en esta zona».
           </p>

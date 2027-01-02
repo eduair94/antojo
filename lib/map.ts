@@ -11,7 +11,7 @@ import { appHandover } from './delivery';
 import { isApto } from './diet-fit';
 import type { KitchenOf } from './diet-lines';
 import type { Place as SearchPlace } from './location';
-import type { OfferFilters } from './offer-table';
+import { discountPct, rowPrice, type OfferFilters, type OfferRow } from './offer-table';
 import { aptoOf, manyOf, readableQuery, type SearchState } from './search';
 import { lineDiets, type LineDiets } from './taxonomy/diets';
 import { DIETS, type DietSlug } from './taxonomy/schema';
@@ -315,6 +315,79 @@ export function pinsFromPlaces(places: Place[], { placeHref, kindLabel }: { plac
     pickup: null,
     discount: null,
   }));
+}
+
+/**
+ * A list of lines as pins: one per place, with its cheapest line, so a map
+ * shows the places of the list it replaces. `rowOf` answers the line of a pin.
+ * `unplaced`: places without a point, which no map can show.
+ */
+export function pinsFromRows(rows: readonly OfferRow[]): { pins: MapPin[]; rowOf: ReadonlyMap<string, OfferRow>; unplaced: number } {
+  const rowOf = new Map<string, OfferRow>();
+  const unplaced = new Set<string>();
+  for (const row of rows) {
+    if (row.lat == null || row.lng == null) {
+      unplaced.add(row.vendorId);
+      continue;
+    }
+    const current = rowOf.get(row.vendorId);
+    if (!current || rowPrice(row) < rowPrice(current)) rowOf.set(row.vendorId, row);
+  }
+  const pins = [...rowOf.values()].map((row): MapPin => ({
+    id: row.vendorId,
+    source: row.source,
+    name: row.vendor ?? 'Local sin nombre',
+    lat: row.lat!,
+    lng: row.lng!,
+    price: rowPrice(row),
+    appPrice: null,
+    product: row.product,
+    distance: row.distanceMeters,
+    rating: row.rating,
+    href: row.href,
+    image: row.image,
+    direct: row.direct,
+    delivery: row.delivers,
+    pickup: null,
+    discount: discountPct(row) || null,
+  }));
+  return { pins, rowOf, unplaced: [...unplaced].filter((id) => !rowOf.has(id)).length };
+}
+
+export interface Bounds {
+  west: number;
+  south: number;
+  east: number;
+  north: number;
+}
+
+const median = (sorted: readonly number[]): number => sorted[Math.floor(sorted.length / 2)];
+
+/** Points this near the middle of the list are always in view. */
+const FRAME_KM = 6;
+
+/** So few that all of them are in view, wherever they are. */
+const FRAME_ALL = 4;
+
+/**
+ * The box a map opens with: where at least half of the points are, and what is
+ * around them. A dish sold all over the country by 351 places, 224 of them
+ * near Montevideo, opens on Montevideo, where its prices can be read; the
+ * others are a pinch away. One with no such place opens on the country.
+ */
+export function pinsFrame(points: readonly { lat: number; lng: number }[]): Bounds | null {
+  if (points.length === 0) return null;
+  const ascending = (values: number[]) => values.sort((a, b) => a - b);
+  const middle = { lat: median(ascending(points.map(({ lat }) => lat))), lng: median(ascending(points.map(({ lng }) => lng))) };
+  const away = points.map((point) => distanceMeters(middle, point) / 1000);
+  const reach = points.length <= FRAME_ALL ? Infinity : Math.max(FRAME_KM, median(ascending([...away])) * 2);
+  const shown = points.filter((_, index) => away[index] <= reach);
+  return {
+    west: Math.min(...shown.map(({ lng }) => lng)),
+    south: Math.min(...shown.map(({ lat }) => lat)),
+    east: Math.max(...shown.map(({ lng }) => lng)),
+    north: Math.max(...shown.map(({ lat }) => lat)),
+  };
 }
 
 /** A pin's tag on the map: its price, or for a place shown for itself whether it has a menu. */

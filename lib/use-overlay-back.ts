@@ -32,13 +32,20 @@ export function releaseOverlay(): void {
  * When both close at once the inner one must take its entry back first: call
  * its hook before the outer one's.
  *
+ * `page`: for an overlay that stays open while the page under it changes its
+ * own URL (the full-screen map over the search results): what names that URL.
+ * The new entry is then marked as this overlay's too, so Back still closes only
+ * what is on top, and Back on the overlay itself undoes that change first.
+ * Nobody added that entry for the overlay, so closing leaves it where it is.
+ *
  * Removing the entry waits a tick: an effect that runs again at once (React's
  * StrictMode in development, or closing and reopening in one go) keeps the
  * entry it already has instead of popping it and closing itself.
  */
-export function useOverlayBack(open: boolean, close: () => void) {
+export function useOverlayBack(open: boolean, close: () => void, page?: string) {
   const closeRef = useRef(close);
   const level = useRef(0);
+  const adopted = useRef(false);
   const pendingBack = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     closeRef.current = close;
@@ -51,6 +58,7 @@ export function useOverlayBack(open: boolean, close: () => void) {
       pendingBack.current = null;
     } else {
       level.current = depth() + 1;
+      adopted.current = false;
       window.history.pushState({ ...(window.history.state ?? {}), [MARK]: level.current }, '');
     }
     let popped = false;
@@ -63,12 +71,25 @@ export function useOverlayBack(open: boolean, close: () => void) {
     window.addEventListener('popstate', onPopState);
     return () => {
       window.removeEventListener('popstate', onPopState);
-      // Closed from inside the overlay: take back the entry it added.
       if (popped || depth() < level.current) return;
+      if (adopted.current) {
+        const leave = () => window.history.replaceState({ ...(window.history.state ?? {}), [MARK]: level.current - 1 }, '');
+        // One opened from it closes at the same time: its entry goes first.
+        if (depth() > level.current) window.addEventListener('popstate', leave, { once: true });
+        else leave();
+        return;
+      }
+      // Closed from inside the overlay: take back the entry it added.
       pendingBack.current = setTimeout(() => {
         pendingBack.current = null;
         if (depth() >= level.current) window.history.back();
       }, 0);
     };
   }, [open]);
+
+  useEffect(() => {
+    if (!open || depth() >= level.current) return;
+    adopted.current = true;
+    window.history.replaceState({ ...(window.history.state ?? {}), [MARK]: level.current }, '');
+  }, [open, page]);
 }
