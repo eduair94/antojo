@@ -17,6 +17,11 @@ export const ALL_CARD_DISCOUNTS = `${CAMBIO_URUGUAY}/descuentos-con-tarjeta-urug
 /** Where a place's page lists its discounts. */
 export const CARD_DISCOUNTS_ID = 'tarjetas';
 
+/** Every issuer the API knows; it answers nothing without a choice. */
+const BANKS = ['itau', 'bbva', 'santander', 'scotiabank', 'brou', 'oca', 'clubelpais', 'mercadopago', 'prex', 'anda'];
+/** The request for the discounts of every bank; `base` is CARD_DISCOUNTS_URL. */
+export const discountsUrl = (base: string): string => `${base}?banks=${BANKS.join(',')}`;
+
 type Kind = 'credit' | 'debit' | 'unknown';
 
 /** What is read of Cambio Uruguay's answer (/api/bankos/discounts). */

@@ -121,6 +121,14 @@ export function kindPages(places: Pick<Place, 'city' | 'kind'>[]): string[] {
   return [...counts].filter(([, total]) => total >= MIN_KIND_PLACES).map(([path]) => path);
 }
 
+/**
+ * Whether the page of a place has prices: its own menu's or the delivery app's.
+ * Without them it has an address, hours and a phone, often less: it stays open,
+ * linked and indexable, but out of the sitemap and without ads (owner, 2027-01-01,
+ * after AdSense found the site of little value). 14,747 of 17,491 places that day.
+ */
+export const hasPrices = ({ menuItems, vendorIds }: Pick<Place, 'menuItems' | 'vendorIds'>): boolean => (menuItems ?? 0) > 0 || vendorIds.length > 0;
+
 /** "/restaurante/tsubo-cafe-y-bar-asiatico-1234567890": a readable name, then the Google id. */
 export function placePath(place: Pick<Place, 'id' | 'name'>): string {
   return `/restaurante/${slugify(place.name) || 'lugar'}-${place.id}`;

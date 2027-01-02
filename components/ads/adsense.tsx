@@ -2,8 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
-import { ADMIN_PATH } from '@/lib/admin/path';
-import { SHARED_TOPS_PATH } from '@/lib/own-tops';
+import { AD_FREE_ATTRIBUTE, NO_ADS_ATTRIBUTE, adsAllowed } from '@/lib/ads';
 import { SITE } from '@/lib/site';
 
 const SRC = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE.adsenseClient}`;
@@ -19,10 +18,14 @@ const SRC = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?clie
  * wait in `window.adsbygoogle` until the tag runs.
  */
 export function AdSense() {
-  // Tops written by visitors carry no ads: nobody checked their words before they were up. Nor does the owner's panel.
   const pathname = usePathname();
-  const allowed = !pathname?.startsWith(SHARED_TOPS_PATH) && !pathname?.startsWith(ADMIN_PATH);
   useEffect(() => {
+    const allowed = adsAllowed(pathname, document.querySelector(`[${NO_ADS_ATTRIBUTE}]`) !== null);
+    // The tag stays once a page loaded it: on a page without ads it must also stop asking for them.
+    const queue: unknown[] & { pauseAdRequests?: 0 | 1 } = (window.adsbygoogle ??= []);
+    queue.pauseAdRequests = allowed ? 0 : 1;
+    // An ad already on the screen (an anchor at the bottom) outlives the page it came with: globals.css takes it off.
+    document.documentElement.toggleAttribute(AD_FREE_ATTRIBUTE, !allowed);
     if (!allowed) return;
     if (document.querySelector(`script[src="${SRC}"]`)) return;
     const tag = document.createElement('script');
@@ -30,6 +33,6 @@ export function AdSense() {
     tag.crossOrigin = 'anonymous';
     tag.src = SRC;
     document.head.appendChild(tag);
-  }, [allowed]);
+  }, [pathname]);
   return null;
 }

@@ -266,6 +266,11 @@
 .google-auto-placed:has(ins[data-ad-status='unfilled']) {
   display: none;
 }
+/* A page without ads (lib/ads.ts), reached from one that had them: what Auto ads left on the screen goes away. */
+[data-ad-free] .google-auto-placed,
+[data-ad-free] ins.adsbygoogle {
+  display: none !important;
+}
 /* An ad keeps the pixel width it was loaded with: in a window made narrower (or zoomed in) it widened the page. */
 .ad-slot,
 .google-auto-placed {

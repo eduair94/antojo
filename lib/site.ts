@@ -10,6 +10,9 @@ export const SITE = {
   locale: 'es_UY',
   apiDocs: 'https://menuapi.digitalshopuy.com/docs',
   repo: 'https://github.com/eduair94/antojo',
+  /** Who makes the site and answers for it, and where to write (Cloudflare Email Routing takes it to the owner's inbox). */
+  owner: 'Eduardo Airaudo',
+  email: 'admin@antojate.uy',
   /** The site's own Instagram; @antojatetops, the first one, was lost on 2026-12-27. */
   instagram: 'https://www.instagram.com/antojate_uy/',
   /**

@@ -44,6 +44,7 @@ export function SiteFooter() {
           <p className="mb-2 font-semibold">Más</p>
           <ul className="space-y-1.5 text-sm">
             {[
+              { href: '/novedades', label: 'Novedades de la semana' },
               { href: '/tops', label: 'Tops de comida según la gente' },
               { href: '/videos', label: 'Videos de influencers' },
               { href: OPEN_PATH, label: 'Restaurantes abiertos ahora' },
@@ -56,6 +57,9 @@ export function SiteFooter() {
               { href: '/analiticas', label: 'Datos y tendencias' },
               { href: '/negocios', label: 'Para negocios' },
               { href: '/desarrolladores', label: 'API, MCP y skill para IA' },
+              { href: '/acerca', label: 'Quiénes somos' },
+              { href: '/contacto', label: 'Contacto' },
+              { href: '/terminos', label: 'Términos de uso' },
               { href: '/privacidad', label: 'Privacidad y anuncios' },
             ].map((item) => (
               <li key={item.href}>

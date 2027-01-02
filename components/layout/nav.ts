@@ -5,6 +5,7 @@ export const NAV = [
   { href: '/restaurantes', label: 'Restaurantes' },
   { href: '/tops', label: 'Tops' },
   { href: '/videos', label: 'Videos' },
+  { href: '/novedades', label: 'Novedades' },
   { href: '/mapa', label: 'Mapa' },
   { href: '/exoticos', label: 'Exóticos' },
   { href: '/barrios', label: 'Barrios' },
