@@ -15,6 +15,7 @@ class FakeHistory extends EventTarget {
       this.entries[this.at] = { state, url: url ?? this.url };
     },
     back: () => this.go(-1),
+    forward: () => this.go(1),
   };
   constructor() {
     super();
@@ -25,7 +26,9 @@ class FakeHistory extends EventTarget {
   }
   go(by: number) {
     setTimeout(() => {
-      if (!this.entries[this.at + by]) throw new Error('left the site');
+      if (this.at + by < 0) throw new Error('left the site');
+      // Forward from the last entry does nothing, as in a browser.
+      if (!this.entries[this.at + by]) return;
       this.at += by;
       this.dispatchEvent(new Event('popstate'));
     }, 5);
@@ -62,6 +65,10 @@ function overlay() {
 const settled = () => vi.runAllTimersAsync();
 async function back() {
   page.history.back();
+  await settled();
+}
+async function forward() {
+  page.history.forward();
   await settled();
 }
 /** The router writes its own state, without ours. */
@@ -128,6 +135,64 @@ describe('overlays and the Back button', () => {
   });
 });
 
+describe('entries of overlays that already closed', () => {
+  it('lets Forward reach the page opened from a photo, and Back return to the list at once', async () => {
+    const [gallery, photo] = [overlay(), overlay()];
+    gallery.open();
+    photo.open();
+    routerReplaces('/plato/milanesa');
+    photo.close();
+    gallery.close();
+    await settled();
+    expect(page.url).toBe('/plato/milanesa');
+    for (let times = 0; times < 2; times++) {
+      await back();
+      expect(page.at).toBe(0);
+      await forward();
+      expect(page.url).toBe('/plato/milanesa');
+    }
+  });
+
+  it('stays put when Forward finds nothing after them, and the next overlay works', async () => {
+    const view = overlay();
+    view.open();
+    await back();
+    await forward();
+    expect([page.at, view.shown]).toEqual([1, false]);
+    const other = overlay();
+    other.open();
+    other.close();
+    await settled();
+    expect([page.at, overlays.overlayOpen()]).toEqual([1, false]);
+    await back();
+    expect(page.at).toBe(0);
+  });
+
+  it('goes back once, not twice, when one was left from before a reload', async () => {
+    overlay().open();
+    vi.resetModules();
+    overlays = await import('@/lib/overlay-history');
+    const cards = overlay();
+    cards.open();
+    let pops = 0;
+    page.addEventListener('popstate', () => pops++);
+    cards.close();
+    await settled();
+    expect([pops, page.at, overlays.overlayOpen()]).toEqual([1, 1, false]);
+  });
+
+  it('leaves both entries with one Back when one closed as the other opened', async () => {
+    const [first, second] = [overlay(), overlay()];
+    first.open();
+    first.close();
+    second.open();
+    await settled();
+    expect(second.shown).toBe(true);
+    await back();
+    expect([second.shown, page.at]).toEqual([false, 0]);
+  });
+});
+
 describe('an overlay over a page that changes its URL', () => {
   /** The full-screen map of the search, and a filter applied from its sheet: still loading. */
   async function applying() {
@@ -149,6 +214,16 @@ describe('an overlay over a page that changes its URL', () => {
     expect([full.shown, page.url]).toEqual([true, '/']);
     await back();
     expect([full.shown, page.at]).toEqual([false, 0]);
+  });
+
+  it('reaches the filtered page again with Forward', async () => {
+    const full = await applying();
+    routerReplaces('/?max=300');
+    full.adopt();
+    await back();
+    await back();
+    await forward();
+    expect([page.url, overlays.overlayOpen()]).toEqual(['/?max=300', false]);
   });
 
   it('keeps the filter when a pin was tapped before the answer arrived', async () => {
