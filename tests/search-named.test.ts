@@ -147,6 +147,11 @@ describe('nothingFound', () => {
       '«almuerzo» aparece en las cartas para delivery de Montevideo, pero no como un plato.',
     );
   });
+  it('does not say that there is none when it did not read every line', () => {
+    expect(nothingFound({ q: 'pizza', place: montevideo, filtered: true, listed: false, partial: true })).toBe(
+      'En lo que leímos no hay nada de «pizza» en las cartas para delivery de Montevideo con esos filtros.',
+    );
+  });
   it('reads well for an address and for a point', () => {
     expect(nothingFound({ q: 'x', place: { label: 'tu dirección', delivery: true }, filtered: true, listed: false })).toBe(
       'Con esos filtros no hay nada de «x» en las cartas para delivery cerca de tu dirección.',

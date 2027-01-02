@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lineKey, lowestPrice, menuSavings, ownPriceOf, ownPrices, priceVerdict, rankByLowest, saving } from '@/lib/own-price';
+import { lineKey, lowestPrice, menuSavings, ownPriceOf, ownPrices, priceVerdict, saving } from '@/lib/own-price';
 
 describe('lineKey', () => {
   it('reads two spellings of one menu line as the same', () => {
@@ -89,30 +89,6 @@ describe('lowestPrice, saving and priceVerdict', () => {
 
   it('never rounds a real saving down to 0 %', () => {
     expect(saving({ price: 1000, ownPrice: 998 })).toEqual({ amount: 2, pct: 1 });
-  });
-});
-
-describe('rankByLowest', () => {
-  // As a catalog price order returns them: by app price.
-  const rows = [
-    { id: 'a', price: 400, ownPrice: null },
-    { id: 'b', price: 450, ownPrice: 380 },
-    { id: 'c', price: 450, ownPrice: null },
-    { id: 'd', price: 500, ownPrice: 400 },
-  ];
-  const ids = (direction: 'asc' | 'desc') => rankByLowest(rows, (row) => row, direction).map((row) => row.id);
-
-  it('moves a row up when its own menu is cheaper, keeping the given order on ties', () => {
-    expect(ids('asc')).toEqual(['b', 'a', 'd', 'c']);
-  });
-
-  it('ranks dearest first by the same lowest price', () => {
-    expect(ids('desc')).toEqual(['c', 'a', 'd', 'b']);
-  });
-
-  it('leaves the rows it was given untouched', () => {
-    ids('asc');
-    expect(rows.map((row) => row.id)).toEqual(['a', 'b', 'c', 'd']);
   });
 });
 

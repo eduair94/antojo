@@ -2,13 +2,15 @@ import { MapPin } from 'lucide-react';
 import { PreviewLink } from '@/components/preview/preview-link';
 import { OfferPreviews } from '@/components/preview/previews';
 import type { Place, PlaceProduct, PlaceProductHit } from '@/lib/catalog';
-import type { CardSummary, DiscountFinder } from '@/lib/card-discounts';
+import type { DiscountFinder } from '@/lib/card-discounts';
+import type { CardSummary } from '@/lib/card-offers';
 import { cartaRows } from '@/lib/data';
 import { withDoubts } from '@/lib/diet-fit';
 import type { KitchenOf } from '@/lib/diet-lines';
 import { lineId } from '@/lib/favorites';
 import { amount, cityName, distance, thumbnail } from '@/lib/format';
 import { placePath } from '@/lib/places';
+import { PriceWithCards } from '@/components/cards/price-with-cards';
 import { CardBadge } from '@/components/dish/card-badge';
 import { DietTags } from '@/components/dish/diet-tags';
 import { lineDiets, type LineDiets } from '@/lib/taxonomy/diets';
@@ -19,6 +21,26 @@ interface Row {
   branches: number;
   diets: LineDiets;
   cards?: CardSummary | null;
+}
+
+/** A card's discount is worked out on pesos only: its limit is in pesos. */
+const inPesos = ({ price, currency }: PlaceProduct) => (currency === 'USD' ? undefined : { price });
+
+/** Its price, with the visitor's cards when they have a discount there. */
+function Cost({ row: { product, cards }, className }: { row: Row; className: string }) {
+  const plain = <span className="tabular text-lg font-bold">{amount(product.price, product.currency)}</span>;
+  const line = inPesos(product);
+  return (
+    <div className={className}>
+      {cards && line ? (
+        <PriceWithCards line={line} place={cards} lead>
+          {plain}
+        </PriceWithCards>
+      ) : (
+        plain
+      )}
+    </div>
+  );
 }
 
 function where(place: Place, branches: number): string | null {
@@ -41,7 +63,7 @@ function PlaceLine({ row }: { row: Row }) {
 function Notes({ row }: { row: Row }) {
   return row.diets.diets || row.cards ? (
     <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs">
-      {row.cards ? <CardBadge summary={row.cards} small /> : null}
+      {row.cards ? <CardBadge summary={row.cards} line={inPesos(row.product)} lead small /> : null}
       <DietTags line={row.diets} />
     </p>
   ) : null;
@@ -90,7 +112,7 @@ function ProductCard({ row }: { row: Row }) {
         </p>
         <Location row={row} />
         <Notes row={row} />
-        <p className="tabular mt-auto pt-1 text-lg font-bold">{amount(product.price, product.currency)}</p>
+        <Cost row={row} className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-1" />
       </div>
     </li>
   );
@@ -114,7 +136,7 @@ function ProductRow({ row }: { row: Row }) {
           <Location row={row} />
           <Notes row={row} />
         </div>
-        <span className="tabular shrink-0 font-bold">{amount(product.price, product.currency)}</span>
+        <Cost row={row} className="shrink-0 text-right" />
       </PreviewLink>
     </li>
   );

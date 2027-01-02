@@ -4,10 +4,11 @@ import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useAddressBook } from '@/components/address/address-store';
+import { useMyCards } from '@/components/cards/cards-store';
 import type { DishCardData } from '@/components/dish/dish-card';
 import { dietParam } from '@/lib/diet-pages';
 import { dishPath } from '@/lib/dish-path';
-import { measureFrom, offerPlace, type OfferRow } from '@/lib/offer-table';
+import { measureFrom, offerPlace, withCardPrices, type OfferRow } from '@/lib/offer-table';
 import { dishCard, offerCard, placeCard, toPreviewDish, type PreviewCard, type PreviewDish, type PreviewPlace } from '@/lib/preview';
 import type { DietSlug } from '@/lib/taxonomy/schema';
 import { offerDeck } from './deck-button';
@@ -86,10 +87,14 @@ export function PlacePreviews({ places, ...props }: Props & { places: readonly P
   return <Previews {...props} list={list} cards={cards} />;
 }
 
-/** Lines of menus. With an address, distances are measured from it, as on a dish's own page. */
+/** Lines of menus. With an address, distances are measured from it, and with the visitor's cards they say that price, as on a dish's own page. */
 export function OfferPreviews({ rows, ...props }: Props & { rows: readonly OfferRow[] }) {
   const { selected } = useAddressBook();
-  const list = useMemo(() => ({ kind: 'linea' as const, items: selected ? measureFrom([...rows], selected) : rows, from: selected?.label }), [rows, selected]);
+  const ids = useMyCards();
+  const list = useMemo(() => {
+    const mine = withCardPrices([...rows], ids);
+    return { kind: 'linea' as const, items: selected ? measureFrom(mine, selected) : mine, from: selected?.label };
+  }, [rows, selected, ids]);
   const cards = useMemo(() => list.items.map((row) => offerCard(row, offerPlace(row, { from: list.from }))), [list]);
   return <Previews {...props} list={list} cards={cards} />;
 }

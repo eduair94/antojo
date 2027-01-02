@@ -3,6 +3,7 @@
 import { ArrowRight, Clock, CreditCard, Eye, PhoneOff, Truck } from 'lucide-react';
 import { FavoriteButton } from '@/components/favorites/favorite-button';
 import { AskAddress } from '@/components/address/ask-address';
+import { MyDealsNote } from '@/components/cards/my-deals-note';
 import { HolidayNote } from '@/components/order/holiday-note';
 import { OpenLine, useOpenNow } from '@/components/order/open-line';
 import { OrderButtons } from '@/components/order/order-buttons';
@@ -13,7 +14,7 @@ import { RateLine } from '@/components/ratings/rate-line';
 import { ReportButton } from '@/components/report/report-button';
 import { Button } from '@/components/ui/button';
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { bankList, CARD_DISCOUNTS_ID } from '@/lib/card-discounts';
+import { CARD_DISCOUNTS_ID } from '@/lib/card-offers';
 import { hardlyServes } from '@/lib/delivery';
 import { contactId, rowFavorite } from '@/lib/favorites';
 import { seen } from '@/lib/format';
@@ -140,12 +141,7 @@ export function OfferPage({
           {row.cards ? (
             <li className="flex items-start gap-1.5">
               <CreditCard className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              <span>
-                El descuento con tarjeta es de {bankList(row.cards.banks)} y suele valer al pagar en el local.{' '}
-                <GoLink href={`${row.href.split('#')[0]}#${CARD_DISCOUNTS_ID}`} onGo={onGo} className="py-3 font-medium text-foreground underline underline-offset-2">
-                  Ver con qué tarjetas
-                </GoLink>
-              </span>
+              <MyDealsNote summary={row.cards} href={`${row.href.split('#')[0]}#${CARD_DISCOUNTS_ID}`} onGo={onGo} />
             </li>
           ) : null}
           {row.noPhone ? (

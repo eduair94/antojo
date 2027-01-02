@@ -17,7 +17,11 @@ const answer = (size: number): DiscountsAnswer => ({
     banks: [{ bankId: 'oca', bankName: 'OCA', creditDescription: '20%', debitDescription: null, availableDays: null }],
   })),
 });
-const stored = (size: number): CardDiscounts => ({ readAt: null, places: answer(size).items.map(({ lat, lng }) => ({ name: 'Freddo', lat, lng, page: null, banks: [] })) });
+const stored = (size: number): CardDiscounts => ({
+  readAt: null,
+  brands: {},
+  places: answer(size).items.map(({ lat, lng }) => ({ name: 'Freddo', lat, lng, page: null, banks: [] })),
+});
 const answers = (size: number) => vi.fn(async () => Response.json(answer(size)));
 /** A process that just started. */
 const started = async () => {

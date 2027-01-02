@@ -3,7 +3,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { SectionHeading } from '@/components/layout/page-header';
 import { Badge } from '@/components/ui/badge';
-import { ALL_CARD_DISCOUNTS } from '@/lib/card-discounts';
+import { ALL_CARD_DISCOUNTS } from '@/lib/card-offers';
 import { cityName, count, percent, price, shortDate, thumbnail } from '@/lib/format';
 import { SITE } from '@/lib/site';
 import { cn } from '@/lib/utils';

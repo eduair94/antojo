@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { JsonLd } from '@/components/layout/json-ld';
 import { PageHeader, SectionHeading, Stat } from '@/components/layout/page-header';
-import { ALL_CARD_DISCOUNTS } from '@/lib/card-discounts';
+import { ALL_CARD_DISCOUNTS } from '@/lib/card-offers';
 import { overview, placeFacets } from '@/lib/catalog';
 import { attempt } from '@/lib/data';
 import { count, shortDate } from '@/lib/format';

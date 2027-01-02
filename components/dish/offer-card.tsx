@@ -56,7 +56,7 @@ export function OfferCard({ row, rank, best, place, onOpen }: { row: OfferRow; r
             <OfferPrice row={row} best={best} size="lg" className="shrink-0 text-right" />
           </span>
           <OfferTwoPrices row={row} />
-          <OfferMeta row={row} place={place} className="text-sm" />
+          <OfferMeta row={row} place={place} inList className="text-sm" />
           <RatingResult line={favorite.id} />
           {row.observedAt ? (
             <span className="mt-auto block text-xs text-muted-foreground" suppressHydrationWarning>

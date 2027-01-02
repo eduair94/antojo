@@ -1,15 +1,17 @@
 'use client';
 
 import type { FirebaseServices } from '@/components/auth/firebase';
+import { cardStore } from '@/components/cards/cards-store';
 import { favoriteStore } from '@/components/favorites/favorite-store';
 import { ownTopList } from '@/components/my-tops/own-top-store';
 import { triedStore } from '@/components/my-tops/tried-store';
 import { MAX_FAVORITES } from '@/lib/favorites';
+import { MAX_CARDS } from '@/lib/my-cards';
 import { MAX_TRIED } from '@/lib/tried';
 import { startSavedSync, type SavedSync } from './saved-sync';
 
 /** Every list the account keeps. A new one: its store, a line in each function here and its document in firestore.rules. */
-const stores = [favoriteStore, triedStore, ownTopList.store];
+const stores = [favoriteStore, triedStore, ownTopList.store, cardStore];
 
 export interface SavedLists {
   stop: () => void;
@@ -28,6 +30,7 @@ export function startSavedLists(services: FirebaseServices, uid: string, onResul
     startSavedSync(services, uid, { store: favoriteStore, max: MAX_FAVORITES }, report('favorites')),
     startSavedSync(services, uid, { store: triedStore, max: MAX_TRIED }, report('tried')),
     startSavedSync(services, uid, ownTopList, report('tops')),
+    startSavedSync(services, uid, { store: cardStore, max: MAX_CARDS }, report('cards')),
   ];
   return {
     stop: () => syncs.forEach((sync) => sync.stop()),

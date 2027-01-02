@@ -3,6 +3,7 @@
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { isUnrecorded } from '@/lib/tracking-url';
+import { RECORDING_EVENT, recordingHeld } from './recording';
 
 declare global {
   interface Window {
@@ -48,7 +49,8 @@ function loadClarity(id: string): void {
  * it never starts on a URL with coordinates (`lat`/`lng` of a delivery
  * address). Stop it before changing history, with the tag's own redaction
  * for batches sent during navigation. The tops visitors share are not
- * recorded either: their text is a stranger's.
+ * recorded either: their text is a stranger's. It also stops while
+ * `holdRecording` is on (the cards picker).
  */
 export function ClarityRecorder({ id }: { id: string }) {
   const pathname = usePathname();
@@ -82,11 +84,21 @@ export function ClarityRecorder({ id }: { id: string }) {
   }, []);
 
   useEffect(() => {
-    // The tag sends document.referrer verbatim, even with URL redaction on.
-    if (isUnrecorded(window.location.href) || isUnrecorded(document.referrer) || running.current) return;
-    if (window.clarity) window.clarity('start');
-    else loadClarity(id);
-    running.current = true;
+    const start = () => {
+      // The tag sends document.referrer verbatim, even with URL redaction on.
+      if (recordingHeld() || isUnrecorded(window.location.href) || isUnrecorded(document.referrer) || running.current) return;
+      if (window.clarity) window.clarity('start');
+      else loadClarity(id);
+      running.current = true;
+    };
+    const onHold = () => {
+      if (!recordingHeld()) return start();
+      if (running.current) window.clarity?.('stop');
+      running.current = false;
+    };
+    start();
+    window.addEventListener(RECORDING_EVENT, onHold);
+    return () => window.removeEventListener(RECORDING_EVENT, onHold);
   }, [id, pathname, search]);
 
   return null;
