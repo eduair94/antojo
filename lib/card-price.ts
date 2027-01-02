@@ -89,6 +89,9 @@ export function cardPriceNote({ price, deal, ask }: CardPrice): string {
   return `${deal.sure ? '' : 'Desde '}${pesos(price)} con ${deal.bankName}${when ? ` · ${when}` : ''}`;
 }
 
+/** The words beside a price: where the price with the card is the big number (`lead`) and counts today, whose card it is; else what the card would make it. */
+export const cardPriceWords = (card: CardPrice, lead = true): string => (card.counts && lead ? cardPriceSource(card) : cardPriceNote(card));
+
 /** The most any of these cards takes off somewhere today, percent: how far past a price limit a line may still fit in it. */
 export function bestPct(deals: readonly CardDeal[], ids: ReadonlySet<string>, weekday = weekdayInUruguay()): number {
   return Math.max(

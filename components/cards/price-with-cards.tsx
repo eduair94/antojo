@@ -1,11 +1,12 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { cardPrice, cardPriceNote, cardPriceSource, type PlaceDeals, type PriceLine } from '@/lib/card-price';
+import { cardPrice, cardPriceWords, type PlaceDeals, type PriceLine } from '@/lib/card-price';
 import { perUnit, price } from '@/lib/format';
 import { lowestPrice } from '@/lib/own-price';
 import { cn } from '@/lib/utils';
 import { useMyCards } from './cards-store';
+import { PRICE_NOTE } from './price-note';
 
 /**
  * The price block of a row drawn on the server (`children`), with the
@@ -35,8 +36,11 @@ export function PriceWithCards({
     return (
       <>
         {children}
-        <span data-clarity-mask="true" className="tabular block max-w-36 text-xs text-muted-foreground view-cards:order-2 view-cards:w-full view-cards:max-w-none">
-          {cardPriceNote(card)}
+        <span
+          data-clarity-mask="true"
+          className={cn('tabular block max-w-36 text-xs text-muted-foreground view-cards:order-2 view-cards:w-full view-cards:max-w-none', PRICE_NOTE)}
+        >
+          {cardPriceWords(card, lead)}
         </span>
       </>
     );
@@ -49,8 +53,8 @@ export function PriceWithCards({
         <s>{price(lowestPrice(line))}</s>
       </span>
       <span className={cn('tabular text-lg font-bold sm:text-xl', best ? 'text-ember' : 'text-foreground')}>{price(card.price)}</span>
-      <span data-clarity-mask="true" className="block max-w-36 text-xs font-semibold text-primary view-cards:order-2 view-cards:max-w-none">
-        {cardPriceSource(card)}
+      <span data-clarity-mask="true" className={cn('block max-w-36 text-xs font-semibold text-primary view-cards:order-2 view-cards:max-w-none', PRICE_NOTE)}>
+        {cardPriceWords(card)}
       </span>
       {each ? <span className="tabular block text-xs text-muted-foreground view-cards:order-2">{each}</span> : null}
     </>

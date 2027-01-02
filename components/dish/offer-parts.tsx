@@ -1,5 +1,6 @@
 import { Bike, MapPin, Phone, PhoneOff, ShoppingBag, Star, Store, UtensilsCrossed } from 'lucide-react';
-import { cardPriceNote, cardPriceSource } from '@/lib/card-price';
+import { PRICE_NOTE } from '@/components/cards/price-note';
+import { cardPriceWords } from '@/lib/card-price';
 import { price, thumbnail } from '@/lib/format';
 import { discountPct, lowestUnitPrice, rowPrice, type OfferRow } from '@/lib/offer-table';
 import { lowestPrice, priceVerdict, saving } from '@/lib/own-price';
@@ -61,8 +62,11 @@ export function OfferPrice({ row, best = false, size = 'md', className }: { row:
         {price(rowPrice(row))}
       </span>
       {card ? (
-        <span data-clarity-mask="true" className={cn('block text-xs', card.counts ? 'font-semibold text-primary' : 'text-muted-foreground', size !== 'xl' && 'max-w-36')}>
-          {card.counts ? cardPriceSource(card) : cardPriceNote(card)}
+        <span
+          data-clarity-mask="true"
+          className={cn('block text-xs', card.counts ? 'font-semibold text-primary' : 'text-muted-foreground', size !== 'xl' && cn('max-w-36', PRICE_NOTE))}
+        >
+          {cardPriceWords(card)}
         </span>
       ) : null}
       {source ? <span className="block text-xs text-muted-foreground">{source}</span> : null}
@@ -114,7 +118,7 @@ function handover(row: Pick<OfferRow, 'delivers' | 'source' | 'onApp'>): { icon:
 }
 
 /** Where it is, its rating, whether it delivers, "Pedido directo" or that Google Maps has no phone for it, the best card discount, and the diets its menu states, on this line or on others, in one wrapping row. */
-export function OfferMeta({ row, place, className }: { row: OfferRow; place: string | null; className?: string }) {
+export function OfferMeta({ row, place, inList, className }: { row: OfferRow; place: string | null; inList?: boolean; className?: string }) {
   const { icon: HandoverIcon, label: handoverLabel } = handover(row);
   return (
     <span className={cn('flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground', className)}>
@@ -146,7 +150,7 @@ export function OfferMeta({ row, place, className }: { row: OfferRow; place: str
           {NO_PHONE_LABEL}
         </span>
       ) : null}
-      {row.cards ? <CardBadge summary={row.cards} line={row} /> : null}
+      {row.cards ? <CardBadge summary={row.cards} line={row} lead={inList || undefined} /> : null}
       <DietTags line={row} />
       {row.menuDiets?.length ? (
         <span className="flex items-center gap-1.5 font-medium text-foreground">

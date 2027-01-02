@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CardDeal } from '@/lib/card-offers';
-import { bestPct, cardPrice, cardPriceNote, cardPriceSource, cardSaving, payPrice, weekdayInUruguay, type PriceLine } from '@/lib/card-price';
+import { bestPct, cardPrice, cardPriceNote, cardPriceSource, cardPriceWords, cardSaving, payPrice, weekdayInUruguay, type PriceLine } from '@/lib/card-price';
 
 const deal = (extra: Partial<CardDeal> = {}): CardDeal => ({
   bank: 'itau',
@@ -107,4 +107,13 @@ it("knows Uruguay's day, whatever the server's", () => {
   // Friday 2027-01-01 at 23:30 in Montevideo is Saturday in UTC.
   expect(weekdayInUruguay(Date.parse('2027-01-02T02:30:00Z'))).toBe(5);
   expect(weekdayInUruguay(Date.parse('2027-01-03T12:00:00Z'))).toBe(7);
+});
+
+describe('cardPriceWords', () => {
+  const words = (days: number[] | null, lead?: boolean) => cardPriceWords(cardPrice({ price: 500 }, { deals: [deal({ days })] }, PLATINUM, FRIDAY)!, lead);
+  it('repeats no figure that the big number already says, and gives it everywhere else', () => {
+    expect(words(null)).not.toContain('$375');
+    expect(words(null, false)).toContain('$375');
+    expect(words([4])).toContain('$375');
+  });
 });

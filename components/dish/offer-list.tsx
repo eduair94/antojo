@@ -228,7 +228,7 @@ export function OfferList({
                         {NO_PHONE_LABEL}
                       </span>
                     ) : null}
-                    {cards ? <CardBadge summary={cards} line={line} small /> : null}
+                    {cards ? <CardBadge summary={cards} line={line} lead={withCards} small /> : null}
                     <DietTags line={diets} />
                   </p>
                 ) : null}

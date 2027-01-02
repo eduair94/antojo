@@ -63,7 +63,7 @@ function PlaceLine({ row }: { row: Row }) {
 function Notes({ row }: { row: Row }) {
   return row.diets.diets || row.cards ? (
     <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs">
-      {row.cards ? <CardBadge summary={row.cards} line={inPesos(row.product)} small /> : null}
+      {row.cards ? <CardBadge summary={row.cards} line={inPesos(row.product)} lead small /> : null}
       <DietTags line={row.diets} />
     </p>
   ) : null;
