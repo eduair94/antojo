@@ -152,7 +152,7 @@ export const chosenBanks = (ids: ReadonlySet<string>): CardBank[] => CARD_BANKS.
 
 /** What /buscar reads to list the places of these cards (components/cards/cards-store.ts writes it): the ids, in one order. */
 export const CARDS_COOKIE = 'antojo-tarjetas';
-export const cardsCookie = (ids: Iterable<string>): string => [...ids].sort().join('.');
+export const cardsCookie = (ids: Iterable<string>): string => [...ids].sort((a, b) => (a < b ? -1 : 1)).join('.');
 export const readCardsCookie = (value: string | undefined): ReadonlySet<string> =>
   new Set(
     (value ?? '')

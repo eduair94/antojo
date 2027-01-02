@@ -194,7 +194,7 @@ const apart = new Set(TWO_BUSINESSES.map((names) => names.map((name) => nameWord
 const opens = (words: readonly string[], longer: readonly string[]) => words.length <= longer.length && words.every((word, index) => longer[index] === word);
 
 /** "El Asador (José Ignacio)" → "El Asador": what is in brackets says where. */
-const withoutBrackets = (name: string) => name.replace(/\([^)]*\)/g, ' ');
+const withoutBrackets = (name: string) => name.replace(/\([^()]*\)/g, ' ');
 
 /** The words that say which business it is. The city is left out when it is named whole: "Rincón del Este" is not in Punta del Este. */
 function ownWords(name: string, city: readonly string[]): string[] {

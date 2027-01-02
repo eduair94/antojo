@@ -99,7 +99,10 @@ describe('discountFinder', () => {
   it('finds a place by name and distance', () => {
     const found = finder([item()]);
     expect(found.at({ name: 'Freddo - Portones', ...at })?.name).toBe('Freddo');
-    expect(found.at({ name: 'Freddo', lat: -34.91, lng: -56.15 })).toBeNull();
+    // Not a chain: a place of the same name over a kilometre away is another one.
+    const alone = finder([item({ brandName: 'Tito' })]);
+    expect(alone.at({ name: 'Tito', ...at })?.name).toBe('Tito');
+    expect(alone.at({ name: 'Tito', lat: -34.91, lng: -56.15 })).toBeNull();
     expect(found.at({ name: null, ...at })).toBeNull();
     expect(found.at({ name: 'Freddo', lat: null, lng: null })).toBeNull();
   });
