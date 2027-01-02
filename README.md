@@ -38,7 +38,7 @@ Delivery apps are organised by restaurant and promotion. Antojo is organised by 
 - **A page per dish and drink**: every place that sells it, its typical price per city and barrio, and photos from the menus. See [chivito al pan](https://antojate.uy/plato/chivito-al-pan).
 - **Two prices when there are two**: the delivery app's and the one on the restaurant's own menu, with what you save by ordering direct.
 - **Ordering in a tap or two**: call, WhatsApp, the place's website or the delivery app. With your address set, it says whether the place is near before you call.
-- **Card discounts**: which bank takes something off at each place, with which cards, on which days and up to how much. They come from [Cambio Uruguay](https://cambio-uruguay.com/descuentos-con-tarjeta-uruguay), and the search and the dish pages can list only the places that have one.
+- **Card discounts**: which bank takes something off at each place, with which cards, on which days and up to how much. They come from [Cambio Uruguay](https://cambio-uruguay.com/descuentos-con-tarjeta-uruguay), and the search and the dish pages can list only the places that have one. Choose your cards once to see what you pay with them; the lists by price count it.
 - **Ratings in one tap**: three faces on each dish of a menu, without an account. A result shows from five ratings on.
 - **[Map](https://antojate.uy/mapa)**: each place around you with its cheapest price on the pin; filter by open now, price, delivery or pickup.
 - **[Restaurants](https://antojate.uy/restaurantes)**: places on Google Maps by city, kind and cuisine ([Chinese food in Montevideo](https://antojate.uy/cocina/china/montevideo)), including the ones on no delivery app.
@@ -189,7 +189,7 @@ The build has to pass without `CATALOG_API_KEY`; CI has none. Never put a key in
 
 - **Prices** come from menus that restaurants publish online. They can be out of date, so each one shows when it was seen.
 - **Places, ratings and hours** come from Google Maps. **Phones, WhatsApp and websites** come from [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL) first, then Google Maps.
-- **Card discounts** come from [Cambio Uruguay](https://cambio-uruguay.com/descuentos-con-tarjeta-uruguay), matched to each place by name and distance. They usually hold when paying at the place, so they are never taken off a price.
+- **Card discounts** come from [Cambio Uruguay](https://cambio-uruguay.com/descuentos-con-tarjeta-uruguay), matched to each place by name and distance. They usually hold when paying at the place. Only people who choose their cards see prices with them, and each one says so.
 - **Street search** uses [IDE Uruguay](https://direcciones.ide.uy) and OpenStreetMap's Nominatim. **Map tiles** are from [OpenFreeMap](https://openfreemap.org), © OpenMapTiles, data © OpenStreetMap contributors.
 - **Delivery areas are estimates**: hardly any place publishes one, so Antojo draws 3 km around the address and says so. The restaurant confirms.
 - **Rankings** publish counts, a sentence in our words and links to the sources, never who said what.
