@@ -16,11 +16,11 @@
 
 ## Tareas
 
-- [ ] 1. Reglas puras con pruebas. `lib/map.ts`: `pinsFromRows`, `pinsFrame`. `lib/offer-table.ts`: `mapa` en los filtros y `offerChips`. `lib/search.ts`: `vista`.
-- [ ] 2. `lib/use-overlay-back.ts`: una capa sigue abierta cuando la página cambia de filtros debajo.
-- [ ] 3. `ViewToggle` con el tercer botón, y los eventos en `lib/analytics.ts`.
-- [ ] 4. `MapCanvas`: encuadre por locales, dos dedos, puntos chicos, un toque con margen.
-- [ ] 5. `ResultsMap`: marco, pantalla completa, barra, tarjeta, lista al lado.
-- [ ] 6. Platos: `OfferTable` con el mapa y «Buscar en esta zona».
-- [ ] 7. `/buscar`: hasta 100 lugares y el mapa en lugar de la lista.
-- [ ] 8. Documentos, medición con datos reales, revisión visual a 360, 390 y 1280 px, revisor independiente.
+- [x] 1. Reglas puras con pruebas. `lib/map.ts`: `pinsFromRows`, `pinsFrame`. `lib/offer-table.ts`: `mapa` en los filtros y `offerChips`. `lib/search.ts`: `vista`.
+- [x] 2. `lib/use-overlay-back.ts`: una capa sigue abierta cuando la página cambia de filtros debajo.
+- [x] 3. `ViewToggle` con el tercer botón, y los eventos en `lib/analytics.ts`.
+- [x] 4. `MapCanvas`: encuadre por locales, dos dedos, puntos chicos, un toque con margen.
+- [x] 5. `ResultsMap`: marco, pantalla completa, barra, tarjeta, lista al lado.
+- [x] 6. Platos: `OfferTable` con el mapa y «Buscar en esta zona».
+- [x] 7. `/buscar`: hasta 100 lugares y el mapa en lugar de la lista.
+- [x] 8. Documentos, medición con datos reales, revisión visual a 360, 390 y 1280 px, revisor independiente.

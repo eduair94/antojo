@@ -13,11 +13,11 @@ Pedido del dueño (2027-01-02): una tercera opción «Mapa» junto a «Tarjetas 
 
 ## Opciones
 
-| Opción                                         | A favor                                                   | En contra                                                   |
-| ---------------------------------------------- | --------------------------------------------------------- | ----------------------------------------------------------- |
+| Opción                                                    | A favor                                      | En contra                                                   |
+| --------------------------------------------------------- | -------------------------------------------- | ----------------------------------------------------------- |
 | Mapa dentro de la página, con pantalla completa (elegida) | Conserva los filtros y el lugar en la página | El mapa tiene que pasar de un tamaño al otro sin recargarse |
-| Enlace a `/mapa`                               | Ya existe                                                 | Pierde los filtros de la lista                              |
-| Siempre a pantalla completa                    | Un solo tamaño                                            | Saca a la persona de la página sin aviso                    |
+| Enlace a `/mapa`                                          | Ya existe                                    | Pierde los filtros de la lista                              |
+| Siempre a pantalla completa                               | Un solo tamaño                               | Saca a la persona de la página sin aviso                    |
 
 ## Decisiones
 
