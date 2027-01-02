@@ -11,6 +11,8 @@ export const MIN_SPREAD_PLACES = 12;
 /** More bars than this are too thin to read on a phone. */
 const MOST_BARS = 18;
 const FEWEST_BARS = 5;
+/** The bars may leave at most one place in ten above them, counted in the last bar. */
+const USUAL_SHARE = 0.9;
 /** Widths a bar can have, in pesos: round numbers, because both ends of the range snap to them. */
 const STEPS = [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000];
 
@@ -49,7 +51,9 @@ export function priceSpread(prices: readonly number[]): PriceSpread | null {
   const high = quantile(sorted, 0.75);
   // A few trays for twenty would press all the others into two bars: the bars stop at the dearest usual price. Quartiles, because the trays do not move them.
   const limit = Math.max(high + 3 * (high - low), high * 2);
-  const top = sorted.findLast((price) => price <= limit) ?? high;
+  const usual = sorted.filter((price) => price <= limit);
+  // More than a few up there are a group of their own (the dozen beside the unit), and it gets its bars.
+  const top = usual.length >= sorted.length * USUAL_SHARE ? usual[usual.length - 1] : sorted[sorted.length - 1];
   const step = STEPS.find((size) => Math.ceil(top / size) - Math.floor(min / size) <= MOST_BARS);
   if (!step) return null;
   const from = Math.floor(min / step) * step;

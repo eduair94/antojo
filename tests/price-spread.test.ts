@@ -37,6 +37,14 @@ describe('priceSpread', () => {
     expect(tray.bars.reduce((sum, bar) => sum + bar.places, 0)).toBe(prices.length);
   });
 
+  it('draws a second group of prices where it is, not in the last usual bar', () => {
+    const units = Array.from({ length: 20 }, (_, index) => 80 + index * 2.5);
+    const dozens = [880, 900, 920, 950, 990];
+    const both = priceSpread([...units, ...dozens])!;
+    expect(both.to).toBeGreaterThanOrEqual(990);
+    expect(both.bars.filter((bar) => bar.start >= 800).reduce((sum, bar) => sum + bar.places, 0)).toBe(dozens.length);
+  });
+
   it('marks the bar of a price that half of the places share', () => {
     const brand = priceSpread([60, 75, 90, ...Array.from({ length: 14 }, () => 120), 150, 180, 210])!;
     expect(brand.low).toBe(brand.high);
