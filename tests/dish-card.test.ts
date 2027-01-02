@@ -32,3 +32,11 @@ describe('DishCard', () => {
     expect(card).not.toContain('790');
   });
 });
+
+describe('DishCard link', () => {
+  it('goes to the page when its list has no quick view', () => {
+    const html = renderToStaticMarkup(createElement(DishCard, { dish }));
+    expect(html).toContain('href="/plato/milanesa-napolitana"');
+    expect(html).not.toContain('data-preview');
+  });
+});

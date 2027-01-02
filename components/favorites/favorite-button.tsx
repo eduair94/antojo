@@ -4,10 +4,10 @@ import { Heart } from 'lucide-react';
 import { useState } from 'react';
 import { offerSignIn } from '@/components/auth/ask-sign-in';
 import { offerFollow } from '@/components/follow/follow-notice-bus';
-import { track } from '@/lib/analytics';
-import { addFavorite, isFavorite, removeFavorite, type NewFavorite } from '@/lib/favorites';
+import { isFavorite, type NewFavorite } from '@/lib/favorites';
 import { cn } from '@/lib/utils';
-import { favoriteStore, useFavorites } from './favorite-store';
+import { useFavorites } from './favorite-store';
+import { keepFavorite } from './keep-favorite';
 
 /**
  * The heart that saves a place, a menu line or a dish, as on the delivery
@@ -32,15 +32,13 @@ export function FavoriteButton({
   const [tapped, setTapped] = useState(false);
   const toggle = () => {
     setTapped(true);
-    const book = favoriteStore.get();
-    favoriteStore.set(saved ? removeFavorite(book, favorite.id) : addFavorite(book, { ...favorite, savedAt: Date.now() }));
+    keepFavorite(favorite, !saved);
     if (saved) onRemove?.();
     else {
       // Without an account the first asks for one; with one the second offers the notices. Never both.
       void offerSignIn('favorite');
       void offerFollow(favorite);
     }
-    track({ name: 'favorite', params: { kind: favorite.kind, action: saved ? 'remove' : 'add' } });
   };
   const title = favorite.kind === 'linea' && favorite.detail ? `${favorite.name} de ${favorite.detail}` : favorite.name;
   return (

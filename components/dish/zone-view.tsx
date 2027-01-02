@@ -1,11 +1,13 @@
 import { ChipList } from '@/components/layout/chip-list';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { PageHeader, SectionHeading } from '@/components/layout/page-header';
+import { DishPreviews } from '@/components/preview/previews';
 import { ZonePlacesView } from '@/components/place/zone-places';
 import { SearchBox } from '@/components/search/search-box';
 import type { Zone } from '@/lib/catalog';
 import { curatedDishes } from '@/lib/dish';
 import { zoneLabel, zonePath, zoneSlug } from '@/lib/location';
+import { toPreviewDish } from '@/lib/preview';
 import type { ZonePlaces } from '@/lib/zone-places';
 import { DishCard } from './dish-card';
 
@@ -42,13 +44,15 @@ export function ZoneView({ zone, parent, places }: { zone: Zone; parent?: { name
 
       <section aria-labelledby="destacados" className="mb-10">
         <SectionHeading id="destacados" title={`Los clásicos ${scope}`} />
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-          {featured.map((dish) => (
-            <li key={dish.slug}>
-              <DishCard dish={dish} href={`/plato/${dish.slug}/${slug}`} zone={zone.name} />
-            </li>
-          ))}
-        </ul>
+        <DishPreviews dishes={featured.map((dish) => toPreviewDish(dish, `/plato/${dish.slug}/${slug}`))}>
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+            {featured.map((dish) => (
+              <li key={dish.slug}>
+                <DishCard dish={dish} href={`/plato/${dish.slug}/${slug}`} zone={zone.name} />
+              </li>
+            ))}
+          </ul>
+        </DishPreviews>
       </section>
 
       {places ? <ZonePlacesView name={zone.name} city={zone.city} places={places} /> : null}

@@ -431,12 +431,12 @@ export async function dishCartaLines(dish: Dish, location: Location): Promise<Pl
   return (await readOwnMenus(dish, location)).items;
 }
 
-const readOwnMenus = cache(async (dish: Dish, location: Location): Promise<OwnMenuLines> => {
+const readOwnMenus = cache(async (dish: Dish, location: Location): Promise<OwnMenuLines & { failed?: true }> => {
   const area = await areaOfRareDish(dish, location);
   if (area) {
     const country = await askCarta(dish, NATIONWIDE);
     // The catalog is not answering: asking it again for the area would only make the visitor wait twice.
-    if (country.complete || country.failed) return { items: placeHitsIn(area, country.items), complete: country.complete };
+    if (country.complete || country.failed) return { ...country, items: placeHitsIn(area, country.items) };
   }
   return askCarta(dish, location);
 });
@@ -511,20 +511,21 @@ const dishTable = cache(async (dish: Dish, location: Location): Promise<{ rows: 
 });
 
 /**
- * The same rows for the daily reading of followed dishes (lib/follow/read.ts),
- * and whether they are every place that sells it. Null when the app side could
- * not be read. It asks once for each side: outside a page's render React keeps
+ * The same rows for what is not a page: the daily reading of followed dishes
+ * (lib/follow/read.ts) and the quick view (lib/preview-data.ts). `whole`: they
+ * are every place that sells it; `failed`: the own menus could not be read.
+ * Null when the app side could not. It asks once for each side: outside a page's render React keeps
  * no answer, and dishTable would ask twice.
  */
-export async function dishSellers(dish: Dish, location: Location): Promise<{ rows: OfferRow[]; whole: boolean } | null> {
+export async function dishSellers(dish: Dish, location: Location, { kitchens = true } = {}): Promise<{ rows: OfferRow[]; whole: boolean; failed: boolean } | null> {
   const [reading, own, carta] = await Promise.all([readDish(dish, location), ownMenus(), readOwnMenus(dish, location)]);
   if (!reading.ok) return null;
   const { lines, complete } = reading.value;
   const sellers = new Set(lines.map((hit) => hit.vendor.id));
   const ownLines = linesOffApp(carta.items, sellers, complete);
-  // Nobody waits for this reading, so it takes the whole answer, however slow.
-  const kitchenOf = [...lines, ...ownLines].some(maybeGlutenFree) ? await kitchensRead() : UNREAD;
-  return { rows: [...offerRows(lines, own, kitchenOf), ...cartaRows(ownLines, kitchenOf)], whole: complete && carta.complete };
+  // Nobody waits for the daily reading, so it takes the whole answer, however slow; the quick view asks for none, and says of a gluten-free line that the place has to be asked.
+  const kitchenOf = kitchens && [...lines, ...ownLines].some(maybeGlutenFree) ? await kitchensRead() : UNREAD;
+  return { rows: [...offerRows(lines, own, kitchenOf), ...cartaRows(ownLines, kitchenOf)], whole: complete && carta.complete, failed: carta.failed === true || own.size === 0 };
 }
 
 /** Dishes without a price one search answers: a place that names eight pizzas does not hide the other places. */
