@@ -5,7 +5,7 @@ import { adsAllowed } from '@/lib/ads';
 import type { PriceChange } from '@/lib/catalog';
 import type { CreatorsData } from '@/lib/creators/schema';
 import { problems } from '@/lib/weekly/check';
-import { cardPicks, joined, newLines, priceMoves, shownBranches, topPicks, videoPicks, type DiscountedPlace, type Ranking } from '@/lib/weekly/pick';
+import { addedLines, cardPicks, joined, joinedSince, neverSeen, priceMoves, shownBranches, topPicks, videoPicks, type DiscountedPlace, type Ranking } from '@/lib/weekly/pick';
 import { partsOf, type WeeklyFacts, type WeeklyNote } from '@/lib/weekly/schema';
 
 const change = (over: Partial<PriceChange> & { place?: string; line?: string }): PriceChange => ({
@@ -31,8 +31,13 @@ describe('branches that joined the app', () => {
   it('are none without a list of the known ones, or every branch would be new', () => {
     expect(joined([{ id: '2000' }], [])).toEqual([]);
   });
+  it('have no line seen before the week, even when the list of known ids lacks them', () => {
+    expect(joinedSince([{ firstSeenAt: '2026-12-22T12:55:18Z' }, { firstSeenAt: '2026-12-29T03:00:00Z' }], '2026-12-25')).toBe(false);
+    expect(joinedSince([{ firstSeenAt: '2026-12-25T00:10:00Z' }], '2026-12-25')).toBe(true);
+    expect(joinedSince([], '2026-12-25')).toBe(false);
+  });
   it('show one of each brand, the chains last', () => {
-    const branch = (name: string, menuProducts: number) => ({ name, menuProducts });
+    const branch = (name: string, menuProducts: number, street: string | null = null) => ({ id: name, name, menuProducts, address: { street } });
     const shown = shownBranches([
       branch('KFC - Montevideo Shopping', 92),
       branch('KFC - Aventura', 92),
@@ -41,6 +46,7 @@ describe('branches that joined the app', () => {
       branch('Otro', 10),
     ]);
     expect(shown.map(({ name }) => name)).toEqual(['Bar Uno - Prado', 'Otro', 'KFC - Montevideo Shopping']);
+    expect(shownBranches([branch('A', 20, 'Valdenegro 3409'), branch('B', 30, 'Valdenegro 3409')]).map(({ name }) => name)).toEqual(['B']);
   });
 });
 
@@ -52,6 +58,10 @@ describe('price moves', () => {
   });
   it('compare the list prices when an offer runs over a new one', () => {
     expect(priceMoves([change({ price: 300, originalPrice: 440, previousPrice: 400 })])).toMatchObject({ ups: [{ before: 400, price: 440, pct: 10 }], downs: [], offers: [] });
+  });
+  it('come biggest first, also when a brand repeats', () => {
+    const up = (place: string, price: number) => change({ place, line: place, price });
+    expect(priceMoves([up('A - Centro', 330), up('B', 360), up('A - Prado', 420), up('C', 390)]).ups.map(({ pct }) => pct)).toEqual([40, 30, 20]);
   });
   it('leave out bundles, jumps, pennies and what the source cannot tell', () => {
     const out = [
@@ -72,15 +82,27 @@ describe('price moves', () => {
 });
 
 describe('new lines', () => {
-  it('are one per place, newest first, and never the first reading of a menu', () => {
-    const added = (over: Parameters<typeof change>[0]) => change({ kind: 'added', previousPrice: null, ...over });
-    const lines = newLines([
+  const added = (over: Parameters<typeof change>[0]) => change({ kind: 'added', previousPrice: null, ...over });
+  it('are read newest first, two of a place at most, never from the first reading of a menu', () => {
+    const lines = addedLines([
       added({ line: 'Viejo', at: '2026-12-30T10:00:00Z' }),
       added({ line: 'Nuevo' }),
+      added({ line: 'Más viejo', at: '2026-12-29T10:00:00Z' }),
       added({ place: 'B', line: 'Salsa', price: 40 }),
       added({ place: 'C', previousObservedAt: null }),
+      added({ place: 'D', line: 'Promo 3x2' }),
     ]);
-    expect(lines.map(({ product }) => product)).toEqual(['Nuevo']);
+    expect(lines.map(({ product }) => product)).toEqual(['Nuevo', 'Viejo']);
+  });
+  it('are the ones never seen: a line that comes back after some days off is no news', () => {
+    const [back, fresh] = addedLines([added({ place: 'A', line: 'Yogur' }), added({ place: 'B', line: 'Flan' })]);
+    const found = (firstSeenAt: string) => ({ firstSeenAt, image: null });
+    const lines = neverSeen([
+      { ...back, found: found('2026-12-19T07:19:00Z') },
+      { ...fresh, found: found(fresh.at) },
+      { ...fresh, place: 'C', found: null },
+    ]);
+    expect(lines.map(({ product }) => product)).toEqual(['Flan']);
   });
 });
 
@@ -93,9 +115,12 @@ describe('card discounts', () => {
     kinds,
     discount: { name, lat: 0, lng: 0, page: null, banks: [{ bank, offers: [{ pct, label: `${pct} %`, text: 'Visa', days: [1], daysKnown: true, cap: null, until }] }] },
   });
-  it('put first what ends soon, then the biggest', () => {
-    const picks = cardPicks([place('A', 'Itaú', 50, '2027-06-30'), place('B', 'BROU', 20, '2027-01-05'), place('C', 'OCA', 60, '2026-12-31')], '2027-01-01');
-    expect(picks.map((pick) => pick.place)).toEqual(['B', 'C', 'A']);
+  it('put first what ends soon, then the biggest, and leave out what ends in two days', () => {
+    const picks = cardPicks(
+      [place('A', 'Itaú', 50, '2027-06-30'), place('B', 'BROU', 20, '2027-01-05'), place('C', 'OCA', 60, '2027-01-02'), place('D', 'BBVA', 10)],
+      '2027-01-01',
+    );
+    expect(picks.map((pick) => pick.place)).toEqual(['B', 'A', 'D']);
     expect(picks[0]).toMatchObject({ days: 'lunes', label: '20 %' });
   });
   it('name a bank and a kind of place twice at most, and a brand once', () => {
@@ -150,7 +175,7 @@ describe('videos and picks', () => {
 });
 
 const facts: WeeklyFacts = {
-  branches: [{ href: '/local/1', name: 'Bar Uno', city: 'montevideo', street: null, lines: 72, sells: [{ name: 'Pizza', price: 1290 }] }],
+  branches: [{ href: '/local/1', name: 'Bar Uno', city: 'montevideo', street: null, lines: 72, sells: [{ name: 'Pizza', price: 1290 }], photo: null }],
   branchesTotal: 51,
   ups: [],
   downs: [],
@@ -178,8 +203,27 @@ describe('the check before a note is published', () => {
   it('stops a figure the facts do not hold', () => {
     expect(problems({ ...words, intro: words.intro.replace('$1.290', '$1.190') }, facts)).toEqual(['intro: la cifra 1190 no está en los hechos']);
   });
+  it('stops a price or a percentage that belongs to another place', () => {
+    const move = { href: '/local/2', city: null, pct: 35 };
+    const two = {
+      ...facts,
+      ups: [
+        { ...move, place: 'Barra Vip', product: 'Flan', before: 260, price: 350 },
+        { ...move, place: 'Porto Vanila', product: 'Pan dulce', before: 250, price: 390 },
+      ],
+    };
+    const say = (prices: string) => problems({ ...words, words: { ...words.words, prices } }, two);
+    expect(say('El flan de Barra Vip pasó de $260 a $350 en la lista.')).toEqual([]);
+    expect(say('El flan de Barra Vip está en la lista a $390.')).toEqual(['prices: «$390» no está junto al nombre de su local o su banco']);
+  });
+  it('does not take the digits of an address for a fact', () => {
+    const branches = [{ ...facts.branches[0], href: '/local/658816' }];
+    const said = { ...words, words: { ...words.words, branches: 'Bar Uno se sumó con 658816 productos en su carta.' } };
+    expect(problems(said, { ...facts, branches })).toHaveLength(1);
+  });
   it('stops what nobody knows or did, and a part left empty', () => {
     expect(problems({ ...words, title: 'Bar Uno abrió en Montevideo' }, facts).join()).toContain('abrió');
+    expect(problems({ ...words, title: 'Abren 51 locales en Montevideo' }, facts).join()).toContain('Abren');
     expect(problems({ ...words, words: { ...words.words, branches: 'Fuimos a Bar Uno y tiene 72 productos en su carta.' } }, facts).join()).toContain('Fuimos');
     expect(problems({ ...words, words: { ...words.words, branches: '' } }, facts)).toHaveLength(1);
   });

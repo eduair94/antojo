@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
-import { NO_ADS_ATTRIBUTE, adsAllowed } from '@/lib/ads';
+import { AD_FREE_ATTRIBUTE, NO_ADS_ATTRIBUTE, adsAllowed } from '@/lib/ads';
 import { SITE } from '@/lib/site';
 
 const SRC = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE.adsenseClient}`;
@@ -24,6 +24,8 @@ export function AdSense() {
     // The tag stays once a page loaded it: on a page without ads it must also stop asking for them.
     const queue: unknown[] & { pauseAdRequests?: 0 | 1 } = (window.adsbygoogle ??= []);
     queue.pauseAdRequests = allowed ? 0 : 1;
+    // An ad already on the screen (an anchor at the bottom) outlives the page it came with: globals.css takes it off.
+    document.documentElement.toggleAttribute(AD_FREE_ATTRIBUTE, !allowed);
     if (!allowed) return;
     if (document.querySelector(`script[src="${SRC}"]`)) return;
     const tag = document.createElement('script');

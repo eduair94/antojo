@@ -1,10 +1,10 @@
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, UtensilsCrossed } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { SectionHeading } from '@/components/layout/page-header';
 import { Badge } from '@/components/ui/badge';
 import { ALL_CARD_DISCOUNTS } from '@/lib/card-discounts';
-import { cityName, count, percent, price, shortDate } from '@/lib/format';
+import { cityName, count, percent, price, shortDate, thumbnail } from '@/lib/format';
 import { SITE } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import { partsOf, type CardPick, type NewBranch, type NewLine, type PriceMove, type TopPickEntry, type VideoPick, type WeeklyNote, type WeeklyPart } from '@/lib/weekly/schema';
@@ -30,6 +30,18 @@ function PlaceTitle({ href, children, city }: { href: string; children: ReactNod
   );
 }
 
+/** Where a line is sold: the place as a 40 px link and, after it or under it, its city. */
+function PlaceLine({ href, place, note }: { href: string; place: string; note: string | null }) {
+  return (
+    <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+      <Link href={href} className="inline-flex min-h-10 min-w-0 items-center break-words underline underline-offset-4 hover:text-foreground">
+        {place}
+      </Link>
+      {note ? <span>{note}</span> : null}
+    </p>
+  );
+}
+
 function Grid({ children, label, columns = 3 }: { children: ReactNode; label: string; columns?: 3 | 4 }) {
   return (
     <ul aria-label={label} className={cn('grid gap-4 sm:grid-cols-2', columns === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3')}>
@@ -41,23 +53,58 @@ function Grid({ children, label, columns = 3 }: { children: ReactNode; label: st
 function BranchCards({ branches }: { branches: readonly NewBranch[] }) {
   return (
     <Grid label="Locales que se sumaron a PedidosYa" columns={4}>
-      {branches.map(({ href, name, city, street, lines, sells }) => (
-        <li key={href} className={CARD}>
-          <PlaceTitle href={href} city={[street, cityName(city)].filter(Boolean).join(', ')}>
-            {name}
-          </PlaceTitle>
-          <ul className="space-y-1 text-sm">
-            {sells.map((line) => (
-              <li key={line.name} className="flex justify-between gap-3">
-                <span className="min-w-0 break-words">{line.name}</span>
-                <span className="tabular font-bold">{price(line.price)}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-auto pt-1 text-sm text-muted-foreground">{count(lines)} productos en su carta</p>
+      {branches.map(({ href, name, city, street, lines, sells, photo }) => (
+        <li key={href} className="flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card">
+          {photo ? (
+            // eslint-disable-next-line @next/next/no-img-element -- the app's own photo server resizes it (thumbnail)
+            <img src={thumbnail(photo.url, 320)} alt={photo.name} loading="lazy" decoding="async" className="aspect-[16/10] w-full bg-muted object-cover" />
+          ) : (
+            <span className="flex aspect-[16/10] w-full items-center justify-center bg-muted text-muted-foreground" aria-hidden="true">
+              <UtensilsCrossed className="size-8" />
+            </span>
+          )}
+          <div className="flex flex-1 flex-col gap-2 p-4">
+            <PlaceTitle href={href} city={[street, cityName(city)].filter(Boolean).join(', ')}>
+              {name}
+            </PlaceTitle>
+            <ul className="space-y-1 text-sm">
+              {sells.map((line) => (
+                <li key={line.name} className="flex justify-between gap-3">
+                  <span className="min-w-0 break-words">{line.name}</span>
+                  <span className="tabular font-bold">{price(line.price)}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-auto pt-1 text-sm text-muted-foreground">{count(lines)} productos en su carta</p>
+          </div>
         </li>
       ))}
     </Grid>
+  );
+}
+
+/** Four dishes of the places a note names, beside its summary. Each photo leads to its place. */
+export function NotePhotos({ branches }: { branches: readonly NewBranch[] }) {
+  const pictured = branches.flatMap(({ href, name, photo }) => (photo ? [{ href, name, photo }] : [])).slice(0, 4);
+  if (pictured.length < 4) return null;
+  return (
+    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2">
+      {pictured.map(({ href, name, photo }) => (
+        <li key={href} className="min-w-0">
+          <Link href={href} className="group block">
+            {/* eslint-disable-next-line @next/next/no-img-element -- the app's own photo server resizes it (thumbnail) */}
+            <img
+              src={thumbnail(photo.url, 280)}
+              alt={photo.name}
+              loading="lazy"
+              decoding="async"
+              className="aspect-[16/10] w-full rounded-lg bg-primary-foreground/10 object-cover"
+            />
+            <span className="mt-1 block truncate text-sm text-primary-foreground/85 underline-offset-4 group-hover:underline">{name}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -83,12 +130,7 @@ export function PriceColumns(moves: Record<keyof typeof MOVES, readonly PriceMov
               <li key={`${href}-${product}`} className="flex items-start justify-between gap-3 py-2">
                 <div className="min-w-0">
                   <p className="font-medium break-words">{product}</p>
-                  <p className="text-sm text-muted-foreground">
-                    <Link href={href} className="inline-flex min-h-10 items-center break-words underline underline-offset-4 hover:text-foreground">
-                      {place}
-                    </Link>
-                    {city ? `, ${cityName(city)}` : ''}
-                  </p>
+                  <PlaceLine href={href} place={place} note={cityName(city)} />
                 </div>
                 <div className="tabular shrink-0 text-right">
                   <p className={cn('text-lg font-bold', MOVES[key].tone)}>{percent(pct)}</p>
@@ -190,18 +232,23 @@ function PickCards({ picks }: { picks: readonly TopPickEntry[] }) {
 export function NewLines({ lines }: { lines: readonly NewLine[] }) {
   return (
     <Grid label="Platos nuevos en las cartas">
-      {lines.map(({ href, place, city, product, price: value, at }) => (
-        <li key={`${href}-${product}`} className={CARD}>
-          <div className="flex items-start justify-between gap-3">
-            <h3 className="min-w-0 font-heading text-lg leading-tight font-bold break-words">{product}</h3>
-            <p className="tabular text-lg font-bold text-primary">{price(value)}</p>
+      {lines.map(({ href, place, city, product, price: value, at, image }) => (
+        <li key={`${href}-${product}`} className="flex h-full min-w-0 gap-4 rounded-xl border border-border bg-card p-3">
+          {image ? (
+            // eslint-disable-next-line @next/next/no-img-element -- the app's own photo server resizes it (thumbnail)
+            <img src={thumbnail(image, 112)} alt="" loading="lazy" decoding="async" className="size-28 shrink-0 rounded-lg bg-muted object-cover" />
+          ) : (
+            <span className="flex size-28 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground" aria-hidden="true">
+              <UtensilsCrossed className="size-7" />
+            </span>
+          )}
+          <div className="flex min-w-0 flex-1 flex-col">
+            <h3 className="font-heading text-lg leading-tight font-bold break-words">{product}</h3>
+            <p className="tabular mt-1 text-lg font-bold text-primary">{price(value)}</p>
+            <div className="mt-auto">
+              <PlaceLine href={href} place={place} note={[cityName(city), `visto el ${shortDate(at)}`].filter(Boolean).join(', ')} />
+            </div>
           </div>
-          <p className="mt-auto text-sm text-muted-foreground">
-            <Link href={href} className="inline-flex min-h-10 items-center break-words underline underline-offset-4 hover:text-foreground">
-              {place}
-            </Link>
-            {city ? `, ${cityName(city)}` : ''}. Visto el {shortDate(at)}
-          </p>
         </li>
       ))}
     </Grid>

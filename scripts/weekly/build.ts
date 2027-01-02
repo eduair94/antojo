@@ -7,7 +7,7 @@
  *
  *   npx tsx scripts/weekly/build.ts [--facts]     --facts: print the facts and stop, without Claude
  */
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod';
@@ -19,8 +19,8 @@ import { placePath } from '../../lib/places';
 import { TOP_FOODS } from '../../lib/tops/foods';
 import type { TopsData } from '../../lib/tops/schema';
 import { problems } from '../../lib/weekly/check';
-import { cardPicks, isBundle, joined, priceMoves, shownBranches, tidy, topPicks, videoPicks, weekNumber } from '../../lib/weekly/pick';
-import { partsOf, type NewBranch, type SeenBranches, type WeeklyFacts, type WeeklyNote, type WeeklyWords } from '../../lib/weekly/schema';
+import { cardPicks, isBundle, joined, joinedSince, priceMoves, shownBranches, tidy, topPicks, videoPicks, weekNumber } from '../../lib/weekly/pick';
+import { VIDEO_DAYS, partsOf, type NewBranch, type SeenBranches, type WeeklyFacts, type WeeklyNote, type WeeklyWords } from '../../lib/weekly/schema';
 import { mapLimit } from '../taxonomy/claude';
 import { ROOT, env, readJson } from '../taxonomy/common';
 import { ask } from '../tops/ask';
@@ -30,8 +30,6 @@ const SEEN = join(FOLDER, 'seen.json');
 const DAY_MS = 86_400_000;
 const PARALLEL = 4;
 const MAX_CHANGE_PAGES = 60;
-/** Creators publish a few videos a week and we read them once a week: the last one may miss what came just after. */
-const VIDEO_DAYS = 14;
 /** A place a note named may come back after this many notes. */
 const REMEMBERED_NOTES = 12;
 
@@ -57,10 +55,14 @@ async function everyPage<T>(path: string, maxPages = 200): Promise<T[]> {
 }
 
 /** What a menu sells, in three lines: its most ordered, then the first ones, never an extra of a few pesos. */
-async function branchOf(vendor: Vendor): Promise<NewBranch> {
+/** A branch as the note shows it, or null when its menu was already there before `from`. */
+async function branchOf(vendor: Vendor, from: string): Promise<NewBranch | null> {
   const { items } = await read<{ items: Product[] }>(`/v1/vendors/${vendor.id}/menu?limit=100`);
+  if (!joinedSince(items, from)) return null;
   const priced = items.filter((item) => (item.price ?? 0) >= 120 && !isBundle(item.name));
-  const sells = [...priced].sort((a, b) => Number(b.mostOrdered === true) - Number(a.mostOrdered === true)).slice(0, 3);
+  const rank = (item: Product) => 2 * Number(item.mostOrdered === true) + Number(Boolean(item.image));
+  const sells = [...priced].sort((a, b) => rank(b) - rank(a)).slice(0, 3);
+  const pictured = sells.find((item) => item.image);
   return {
     href: `/local/${vendor.id}`,
     name: vendor.name!,
@@ -69,6 +71,7 @@ async function branchOf(vendor: Vendor): Promise<NewBranch> {
     street: vendor.address?.street?.replace(/^y\s.*/i, '') || null,
     lines: vendor.menuProducts,
     sells: sells.map(({ name, price }) => ({ name: tidy(name), price: price! })),
+    photo: pictured ? { url: pictured.image!, name: tidy(pictured.name) } : null,
   };
 }
 
@@ -83,7 +86,9 @@ async function collect(date: string, from: string, earlier: readonly WeeklyNote[
   const seen = readJson<SeenBranches>(SEEN, { date: from, ids: [] });
   if (vendors.length < seen.ids.length * 0.8) throw new Error(`only ${vendors.length} branches (before ${seen.ids.length})`);
 
-  const fresh = joined(vendors, seen.ids).filter((vendor) => vendor.name && vendor.menuProducts >= 8);
+  const candidates = joined(vendors, seen.ids).filter((vendor) => vendor.name && vendor.menuProducts >= 8);
+  const shown = new Map((await mapLimit(candidates, PARALLEL, async (vendor) => [vendor.id, await branchOf(vendor, from)] as const)).filter(([, branch]) => branch !== null));
+  const fresh = candidates.filter(({ id }) => shown.has(id));
 
   const discounts = discountFinder(readDiscounts(answer), () => date);
   const shownCards = new Set(earlier.slice(0, 4).flatMap((note) => note.facts.cards.map(({ href }) => href)));
@@ -105,7 +110,7 @@ async function collect(date: string, from: string, earlier: readonly WeeklyNote[
   return {
     ids: [...new Set([...seen.ids, ...vendors.map(({ id }) => id)])].sort((a, b) => Number(a) - Number(b)),
     facts: {
-      branches: await mapLimit(shownBranches(fresh), PARALLEL, branchOf),
+      branches: shownBranches(fresh).map(({ id }) => shown.get(id)!),
       branchesTotal: fresh.length,
       ...priceMoves(changes),
       cards: cardPicks(discounted, date),
@@ -127,15 +132,16 @@ const Review = z.object({ why: z.string(), unsupported: z.array(z.string()) });
 const WRITER = `Escribís la nota semanal de Antojo, un sitio que junta cartas y precios de restaurantes de Uruguay. La lee gente que decide dónde comer. Te damos los hechos de la semana en JSON. La página ya muestra cada hecho en una lista debajo de tu texto: no la repitas entera, decí qué vale la pena mirar y por qué.
 
 Devolvé:
-- title: de 35 a 65 caracteres, concreto, con uno o dos hechos de la semana. Sin fecha.
+- title: de 30 a 50 caracteres, concreto, con uno o dos hechos de la semana y al menos una cifra. Así: «Chivito a $350 y 18 locales más en PedidosYa». Sin fecha.
 - intro: dos a cuatro oraciones con lo más útil de la semana.
 - words: una o dos oraciones por parte: branches (locales que se sumaron a PedidosYa), prices (precios), cards (descuentos con tarjeta), videos (videos de influencers), picks (tres lugares que la gente recomienda). Una parte sin hechos lleva "".
 
 Reglas:
 - Español rioplatense simple, con voseo. Una idea por oración, 25 palabras como máximo. Sin exclamaciones, sin signos de pregunta, sin adjetivos de publicidad.
 - Sólo lo que dicen los hechos. Ninguna cifra que no esté ahí, tampoco una suma o un promedio tuyo.
+- Cada precio o porcentaje va en la misma oración que el nombre de su local o de su banco. En el título alcanza con el producto.
 - Precios con "$" y punto de miles: $1.290. Porcentajes con espacio: 25 %.
-- branches: se sumaron a PedidosYa. No digas que abrieron ni que son nuevos en la ciudad: no lo sabemos.
+- branches: se sumaron a PedidosYa. No digas que abren, que abrieron, que son nuevos ni "locales nuevos": no lo sabemos.
 - prices: "ups" y "downs" son precios de lista. "offers" son descuentos de la app, que pueden terminar en cualquier momento. No los mezcles ni digas que una oferta es una baja de precio.
 - cards: los descuentos suelen valer al pagar en el local. No prometas que valen para pedir por la app.
 - videos: la opinión es del creador, no de Antojo. Si "ad" es true, decí que es publicidad.
@@ -149,7 +155,7 @@ async function write(facts: WeeklyFacts): Promise<WeeklyWords> {
     items.map((item) => ({ ...item, city: item.city ? cityName(item.city) : undefined, href: undefined, url: undefined }));
   const told = {
     ...facts,
-    branches: named(facts.branches),
+    branches: named(facts.branches.map((branch) => ({ ...branch, photo: undefined }))),
     ups: named(facts.ups),
     downs: named(facts.downs),
     offers: named(facts.offers),
@@ -206,8 +212,12 @@ async function main() {
   if (partsOf(facts).length < 3) throw new Error('too little news for a note');
   const { title, intro, words } = await write(facts);
   const note: WeeklyNote = { date, from, title, intro, words, facts };
-  writeFileSync(join(FOLDER, `${date}.json`), `${JSON.stringify(note, null, 1)}\n`);
-  writeFileSync(SEEN, `${JSON.stringify({ date, ids } satisfies SeenBranches)}\n`);
+  // Both aside first, then the known branches before the note: cut between the two, next week's note must not repeat them.
+  const file = join(FOLDER, `${date}.json`);
+  writeFileSync(`${file}.tmp`, `${JSON.stringify(note, null, 1)}\n`);
+  writeFileSync(`${SEEN}.tmp`, `${JSON.stringify({ date, ids } satisfies SeenBranches)}\n`);
+  renameSync(`${SEEN}.tmp`, SEEN);
+  renameSync(`${file}.tmp`, file);
   console.log(`note of ${date}: ${title}`);
 }
 

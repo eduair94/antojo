@@ -13,5 +13,8 @@ const WITHOUT_ADS = [SHARED_TOPS_PATH, ADMIN_PATH, WEEKLY_PATH, '/acerca', '/con
 /** The attribute of `<NoAds />`: a page that decides by its data, such as a place without prices. */
 export const NO_ADS_ATTRIBUTE = 'data-no-ads';
 
+/** On <html> while the page in view has no ads (app/globals.css). */
+export const AD_FREE_ATTRIBUTE = 'data-ad-free';
+
 export const adsAllowed = (pathname: string | null, marked: boolean): boolean =>
   !marked && !WITHOUT_ADS.some((path) => pathname === path || pathname?.startsWith(path.endsWith('/') ? path : `${path}/`));

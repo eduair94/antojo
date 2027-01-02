@@ -4,16 +4,15 @@ import Link from 'next/link';
 import { Breadcrumbs } from '@/components/layout/breadcrumbs';
 import { Notice, PageHeader, SectionHeading } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
-import { NewLines, PriceColumns, VideoCards } from '@/components/weekly/weekly-sections';
-import { priceChanges } from '@/lib/catalog';
+import { NewLines, NotePhotos, PriceColumns, VideoCards } from '@/components/weekly/weekly-sections';
 import { creatorsData } from '@/lib/creators';
-import { attempt } from '@/lib/data';
 import { shortDate } from '@/lib/format';
 import { keepLastGood } from '@/lib/keep-last-good';
 import { placePath } from '@/lib/places';
 import { pageMetadata } from '@/lib/seo';
 import { weeklyNotes } from '@/lib/weekly';
-import { newLines, priceMoves, videoPicks } from '@/lib/weekly/pick';
+import { newestLines, newestMoves } from '@/lib/weekly/news';
+import { priceMoves, videoPicks } from '@/lib/weekly/pick';
 import { WEEKLY_PATH, weeklyPath } from '@/lib/weekly/schema';
 
 export const revalidate = 1800;
@@ -24,21 +23,12 @@ export const metadata: Metadata = pageMetadata({
   path: WEEKLY_PATH,
 });
 
-/** The newest changes, in a few pages: one or two days of them. */
-const PAGES = [1, 2, 3];
 const VIDEO_DAYS = 30;
 
 export default async function NewsPage() {
-  const [prices, added] = await Promise.all([
-    Promise.all(PAGES.map((page) => attempt(() => priceChanges({ kind: 'price', sort: 'newest', limit: 100, page })))),
-    Promise.all(PAGES.map((page) => attempt(() => priceChanges({ kind: 'added', sort: 'newest', limit: 100, page })))),
-  ]);
-  keepLastGood(...prices, ...added);
-  const moves = priceMoves(
-    prices.flatMap((result) => (result.ok ? result.value.items : [])),
-    5,
-  );
-  const lines = newLines(added.flatMap((result) => (result.ok ? result.value.items : [])));
+  const [changes, lines] = await Promise.all([newestMoves(), newestLines()]);
+  keepLastGood(changes, lines);
+  const moves = priceMoves(changes.ok ? changes.value : [], 5);
   const since = new Date(Date.now() - VIDEO_DAYS * 86_400_000).toISOString().slice(0, 10);
   const videos = videoPicks(creatorsData(), ({ id, branch, name }) => (branch ? `/local/${id}` : placePath({ id, name })), since);
   const [latest, ...earlier] = weeklyNotes();
@@ -57,23 +47,32 @@ export default async function NewsPage() {
       />
 
       {latest ? (
-        <section aria-labelledby="semana" className="mb-10 rounded-2xl bg-primary p-6 text-primary-foreground sm:p-8">
-          <p className="text-sm text-primary-foreground/85">La nota de la semana, {shortDate(`${latest.date}T12:00:00Z`)}</p>
-          <h2 id="semana" className="mt-1 text-2xl font-bold text-balance sm:text-3xl">
-            {latest.title}
-          </h2>
-          <p className="mt-3 max-w-3xl text-pretty text-primary-foreground/85">{latest.intro}</p>
-          <Button variant="secondary" className="mt-4 h-10" asChild>
-            <Link href={weeklyPath(latest.date)}>
-              Leer la nota <ArrowRight />
-            </Link>
-          </Button>
+        <section aria-labelledby="semana" className="mb-10 grid items-center gap-6 rounded-2xl bg-primary p-6 text-primary-foreground sm:p-8 lg:gap-8 lg:has-[ul]:grid-cols-2">
+          <div>
+            <p className="text-sm text-primary-foreground/85">La nota de la semana, {shortDate(`${latest.date}T12:00:00Z`)}</p>
+            <h2 id="semana" className="mt-1 text-2xl font-bold text-balance sm:text-3xl">
+              {latest.title}
+            </h2>
+            <p className="mt-3 text-pretty text-primary-foreground/85">{latest.intro}</p>
+            <Button variant="secondary" className="mt-4 h-10" asChild>
+              <Link href={weeklyPath(latest.date)}>
+                Leer la nota <ArrowRight />
+              </Link>
+            </Button>
+          </div>
+          <NotePhotos branches={latest.facts.branches} />
         </section>
       ) : null}
 
       <section aria-labelledby="platos-nuevos" className="mb-10">
-        <SectionHeading id="platos-nuevos" title="Platos nuevos en las cartas" lede="Lo último que sumaron los locales, uno por lugar." />
-        {lines.length > 0 ? <NewLines lines={lines} /> : <Notice>Todavía no hay platos nuevos para mostrar.</Notice>}
+        <SectionHeading id="platos-nuevos" title="Platos nuevos en las cartas" lede="Lo último que vimos por primera vez en una carta, uno por lugar." />
+        {!lines.ok ? (
+          <Notice report>{lines.error}</Notice>
+        ) : lines.value.length > 0 ? (
+          <NewLines lines={lines.value} />
+        ) : (
+          <Notice>Todavía no hay platos nuevos para mostrar.</Notice>
+        )}
       </section>
 
       <section aria-labelledby="precios" className="mb-10">
@@ -89,7 +88,13 @@ export default async function NewsPage() {
             </Button>
           }
         />
-        {moves.ups.length + moves.downs.length + moves.offers.length > 0 ? <PriceColumns {...moves} /> : <Notice>Todavía no hay cambios de precio para mostrar.</Notice>}
+        {!changes.ok ? (
+          <Notice report>{changes.error}</Notice>
+        ) : moves.ups.length + moves.downs.length + moves.offers.length > 0 ? (
+          <PriceColumns {...moves} />
+        ) : (
+          <Notice>Todavía no hay cambios de precio para mostrar.</Notice>
+        )}
       </section>
 
       {videos.length > 0 ? (

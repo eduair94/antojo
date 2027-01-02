@@ -8,6 +8,9 @@
 export const WEEKLY_PATH = '/novedades';
 
 /** A branch that joined the delivery app since the last note. Not "just opened": no source says that. */
+/** A note takes videos of two weeks: we read them once a week, and a creator may publish just after. */
+export const VIDEO_DAYS = 14;
+
 export interface NewBranch {
   href: string;
   name: string;
@@ -15,8 +18,10 @@ export interface NewBranch {
   street: string | null;
   /** Lines of its menu with a price. */
   lines: number;
-  /** A few things it sells, the app's most ordered first. */
+  /** A few things it sells, the app's most ordered first, then the ones with a photo. */
   sells: { name: string; price: number }[];
+  /** The first of them with a photo, as the place published it on the app. */
+  photo: { url: string; name: string } | null;
 }
 
 /** A menu line whose price moved. `before` and `price` are both list prices, or the list price and the offer. */
@@ -34,6 +39,7 @@ export interface PriceMove {
 export interface NewLine extends Pick<PriceMove, 'href' | 'place' | 'city' | 'product' | 'price'> {
   /** When it was first read. */
   at: string;
+  image: string | null;
 }
 
 export interface CardPick {

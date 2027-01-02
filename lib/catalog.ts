@@ -27,6 +27,8 @@ export interface Product {
   hasOptions: boolean | null;
   mostOrdered: boolean | null;
   image: string | null;
+  /** When the catalog first saw the line in this menu: it stays when the line leaves and comes back. */
+  firstSeenAt?: string;
   observedAt: string;
   /** Pieces the line sells ("x6", "docena" → 6); null when the name does not say. */
   units?: number | null;

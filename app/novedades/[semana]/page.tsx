@@ -66,8 +66,9 @@ export default async function WeeklyNotePage({ params }: { params: Params }) {
       </PageHeader>
       <WeeklySections note={note} />
       <p className="mb-6 max-w-3xl text-sm text-muted-foreground">
-        Los datos son del {shortDate(`${note.from}T12:00:00Z`)} al {shortDate(`${note.date}T12:00:00Z`)} y pueden haber cambiado. La página de cada local muestra el precio de hoy.
-        Que un local se sume a PedidosYa no quiere decir que haya abierto esa semana.
+        Los precios y los locales son del {shortDate(`${note.from}T12:00:00Z`)} al {shortDate(`${note.date}T12:00:00Z`)}. Los videos son de las dos semanas anteriores a la nota.
+        Todo puede haber cambiado: la página de cada local muestra el último precio que leímos y su fecha. Que un local se sume a PedidosYa no quiere decir que haya abierto esa
+        semana.
       </p>
       <Button variant="outline" className="h-10" asChild>
         <Link href={WEEKLY_PATH}>

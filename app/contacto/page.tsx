@@ -8,7 +8,7 @@ import { SITE } from '@/lib/site';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Contacto',
-  description: `Cómo escribirle a ${SITE.name}: avisar de un precio o un dato mal, corregir la página de tu local o proponer una mejora. Responde ${SITE.owner}.`,
+  description: `Cómo escribirle a ${SITE.name}: avisar de un precio o un dato mal, corregir la página de tu local o proponer una mejora. Responsable: ${SITE.owner}.`,
   path: '/contacto',
 });
 
@@ -23,7 +23,7 @@ export default function ContactPage() {
           { name: 'Contacto', href: '/contacto' },
         ]}
       />
-      <PageHeader title="Contacto" lede={`Lee los mensajes ${SITE.owner}, que hace ${SITE.name}.`} />
+      <PageHeader title="Contacto" lede={`El responsable de ${SITE.name} es ${SITE.owner}. Elegí el camino que va con tu mensaje.`} />
       <p className="mb-6 rounded-xl bg-secondary p-4 text-secondary-foreground">
         {SITE.name} no toma pedidos. Si tenés un problema con una compra, hablá con el local o con la app donde pediste.
       </p>

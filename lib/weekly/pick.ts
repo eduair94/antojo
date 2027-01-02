@@ -1,5 +1,5 @@
 import { daysText, type CardOffer, type DiscountPlace } from '../card-discounts';
-import type { PriceChange, Vendor } from '../catalog';
+import type { PriceChange, Product, Vendor } from '../catalog';
 import { chainOf } from '../chains';
 import { videoUrl } from '../creators/player';
 import { PLATFORMS, VERDICTS, type CreatorsData } from '../creators/schema';
@@ -11,7 +11,14 @@ import type { CardPick, NewLine, PriceMove, TopPickEntry, VideoPick } from './sc
  */
 
 const DAY_MS = 86_400_000;
-const firstOfEach = <T>(items: readonly T[], keyOf: (item: T) => string): T[] => [...new Map([...items].reverse().map((item) => [keyOf(item), item] as const)).values()].reverse();
+/** The first item of each key, in the order given. */
+function firstOfEach<T>(items: readonly T[], keyOf: (item: T) => string): T[] {
+  const taken = new Set<string>();
+  return items.filter((item) => {
+    const key = keyOf(item);
+    return !taken.has(key) && Boolean(taken.add(key));
+  });
+}
 
 /** The brand of a branch: "KFC - Montevideo Shopping" and "KFC - Aventura Shopping" are one line of a note. */
 const brandOf = (name: string): string =>
@@ -40,13 +47,12 @@ export function joined<T extends { id: string }>(branches: readonly T[], known: 
   return branches.filter(({ id }) => !seen.has(id) && Number(id) > recent);
 }
 
-/** The new branches a note shows, one per brand: the places of their own before the chains, then the longest menus. */
-export function shownBranches<T extends Pick<Vendor, 'name' | 'menuProducts'>>(branches: readonly T[], shown = 8): T[] {
+/** The new branches a note shows, one per brand and per door (one kitchen may sell under three names): the places of their own before the chains, then the longest menus. */
+export function shownBranches<T extends Pick<Vendor, 'id' | 'name' | 'menuProducts' | 'address'>>(branches: readonly T[], shown = 8): T[] {
   const isChain = ({ name }: T) => Number(Boolean(chainOf(name)));
-  return firstOfEach(
-    [...branches].sort((a, b) => isChain(a) - isChain(b) || b.menuProducts - a.menuProducts),
-    ({ name }) => brandOf(name ?? ''),
-  ).slice(0, shown);
+  const sorted = [...branches].sort((a, b) => isChain(a) - isChain(b) || b.menuProducts - a.menuProducts);
+  const brands = firstOfEach(sorted, ({ name }) => brandOf(name ?? ''));
+  return firstOfEach(brands, ({ id, address }) => address?.street?.trim().toLowerCase() || id).slice(0, shown);
 }
 
 /** "Promo 3x2", "2 x 1 pan de campo": what such a line holds changes with its price. */
@@ -100,18 +106,45 @@ export function priceMoves(changes: readonly Priced[], shown = 4): { ups: PriceM
   return { ups: best(ups), downs: best(downs), offers: best(offers) };
 }
 
-/** What the menus added, newest first and one of each place: no bundles and no extras of a few pesos. */
-export function newLines(changes: readonly Pick<PriceChange, 'kind' | 'at' | 'product' | 'vendor' | 'price' | 'previousObservedAt'>[], shown = 9): NewLine[] {
-  const lines = [...changes]
-    .sort((a, b) => b.at.localeCompare(a.at))
-    .flatMap(({ kind, at, product, vendor, price, previousObservedAt }): NewLine[] =>
-      // Without a reading before, the whole menu is new to us, not to the place.
-      kind === 'added' && previousObservedAt && vendor.name && price && price >= MIN_PRICE && !isBundle(product.name)
-        ? [{ href: `/local/${vendor.id}`, place: vendor.name, city: vendor.city, product: tidy(product.name), price, at }]
-        : [],
-    );
-  return firstOfEach(lines, ({ place }) => brandOf(place)).slice(0, shown);
+/** A line that a menu gained, before we know whether it is new or came back. */
+export interface AddedLine extends Omit<NewLine, 'image'> {
+  vendorId: string;
+  productId: string;
 }
+
+/** Lines the menus gained, newest first and two of each place: no bundles and no extras of a few pesos. */
+export function addedLines(changes: readonly Pick<PriceChange, 'kind' | 'at' | 'product' | 'vendor' | 'price' | 'previousObservedAt'>[], shown = 45): AddedLine[] {
+  const perPlace = new Map<string, number>();
+  return [...changes]
+    .sort((a, b) => b.at.localeCompare(a.at))
+    .flatMap(({ kind, at, product, vendor, price, previousObservedAt }): AddedLine[] => {
+      // Without a reading before, the whole menu is new to us, not to the place.
+      if (kind !== 'added' || !previousObservedAt || !vendor.name || !price || price < MIN_PRICE || isBundle(product.name)) return [];
+      const taken = perPlace.get(vendor.id) ?? 0;
+      if (taken >= 2) return [];
+      perPlace.set(vendor.id, taken + 1);
+      return [{ vendorId: vendor.id, productId: product.id, href: `/local/${vendor.id}`, place: vendor.name, city: vendor.city, product: tidy(product.name), price, at }];
+    })
+    .slice(0, shown);
+}
+
+const HOUR_MS = 3_600_000;
+
+/**
+ * Of the lines a menu gained, the ones it never had. Two of three came back
+ * after some days off (sold out, or out of season): `found` is the line as the
+ * menu has it, with the day we first saw it. One line of each brand.
+ */
+export function neverSeen(lines: readonly (AddedLine & { found: Pick<Product, 'firstSeenAt' | 'image'> | null })[], shown = 9): NewLine[] {
+  const fresh = lines.filter(({ at, found }) => found?.firstSeenAt && Date.parse(found.firstSeenAt) >= Date.parse(at) - HOUR_MS);
+  return firstOfEach(fresh, ({ place }) => brandOf(place))
+    .slice(0, shown)
+    .map(({ href, place, city, product, price, at, found }) => ({ href, place, city, product, price, at, image: found!.image }));
+}
+
+/** A branch joined in these days when no line of its menu was seen before them: the list of known ids may lack one. */
+export const joinedSince = (menu: readonly Pick<Product, 'firstSeenAt'>[], from: string): boolean =>
+  menu.length > 0 && menu.every(({ firstSeenAt }) => firstSeenAt !== undefined && firstSeenAt >= from);
 
 /** A place of the site with the discounts in force there. */
 export interface DiscountedPlace {
@@ -127,11 +160,15 @@ export interface DiscountedPlace {
 
 /** Discounts of one brand once, the ones that end soon first, then the biggest. Only those with a number, the cards and the days. */
 export function cardPicks(places: readonly DiscountedPlace[], today: string, shown = 6): CardPick[] {
-  const soon = new Date(Date.parse(today) + 10 * DAY_MS).toISOString().slice(0, 10);
-  const endsSoon = ({ until }: CardOffer) => until !== null && until >= today && until <= soon;
+  const inDays = (days: number) => new Date(Date.parse(today) + days * DAY_MS).toISOString().slice(0, 10);
+  // One that ends before the reader can go is no help.
+  const [inTime, soon] = [inDays(3), inDays(10)];
+  const endsSoon = ({ until }: CardOffer) => until !== null && until <= soon;
   const all = places.flatMap(({ href, name, city, known, kinds, discount }) =>
     discount.banks.flatMap(({ bank, offers }) =>
-      offers.filter((offer) => offer.label && offer.pct && offer.daysKnown).map((offer) => ({ href, place: name, city, known, kinds, brand: brandOf(name), bank, offer })),
+      offers
+        .filter((offer) => offer.label && offer.pct && offer.daysKnown && (!offer.until || offer.until >= inTime))
+        .map((offer) => ({ href, place: name, city, known, kinds, brand: brandOf(name), bank, offer })),
     ),
   );
   all.sort((a, b) => Number(endsSoon(b.offer)) - Number(endsSoon(a.offer)) || b.offer.pct! - a.offer.pct! || b.known - a.known || a.place.localeCompare(b.place, 'es'));
