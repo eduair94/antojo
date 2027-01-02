@@ -62,6 +62,55 @@ describe('lineMatchesRule', () => {
   });
 });
 
+describe('lineMatchesRule (asado)', () => {
+  const asado = CURATED.find((dish) => dish.slug === 'asado')!.only!;
+
+  // Names the catalog returned for "asado" on 2027-01-01.
+  it.each([
+    'Asado',
+    'Medio asado',
+    '1/2 porción de asado de tira',
+    '½ porción de asado',
+    '250g asado de tira',
+    'Tira de asado (+ guarnición)',
+    'Promo 4 - Asado con guarnición',
+    'Asado Banderita',
+    'PORC. ASADO+CHORIZO+FRITAS',
+    '2 tiras de asado con papas',
+    'Tablón de asado',
+    'Asado con boniatos asados',
+    'Parrilla asado',
+    'Plato de asado',
+  ])('%s is asado', (name) => expect(lineMatchesRule(asado, { name })).toBe(true));
+
+  it.each([
+    'Salsa de morrón asado',
+    '34 - vegetales asados',
+    'Boniato asado',
+    'Pollo asado con guarni',
+    'Arepa de asado negro y queso',
+    'Plato de asado negro venezolano',
+    'Asado negro',
+    'Focaccia chorizo asado',
+    'Empanadas de asado vacio cortada al cuchillo',
+    'Asado de tira vegano para navidad',
+    'Asado de cordero',
+    'Asado de cerdo',
+    '1 k lechón asado',
+    'Maní Tipo Japonés Asado',
+  ])('%s is not', (name) => expect(lineMatchesRule(asado, { name })).toBe(false));
+
+  it('reads the name only: a menu section called "Asado" proves nothing', () => {
+    expect(lineMatchesRule(asado, { name: 'Morrón', section: 'Asado', description: 'Asado de tira' })).toBe(false);
+  });
+
+  it('answers a long name at once', () => {
+    const started = performance.now();
+    lineMatchesRule(asado, { name: `${'1 porcion de 250 g '.repeat(400)}pollo` });
+    expect(performance.now() - started).toBeLessThan(200);
+  });
+});
+
 describe('the bread or dough of a dish, sold alone', () => {
   it.each([
     'Pan casero para hamburguesa',

@@ -37,7 +37,7 @@ const page = (complete: boolean, unpriced: UnpricedRow[] = []) =>
 
 describe("a dish's page in a city", () => {
   it('shows the median of a list read whole', () => {
-    expect(page(true)).toMatch(/Mediana<\/dt><dd[^>]*>\$110</);
+    expect(page(true)).toMatch(/Mediana<\/dt><dd[^>]*><a href="#lugares"[^>]*>\$110</);
   });
 
   it('shows no median, and says the list goes on, when only the cheap end was read', () => {
@@ -76,7 +76,7 @@ describe("a dish's page in a city", () => {
     expect(html).toContain('Sin precio publicado');
     expect(html).toContain('href="https://www.instagram.com/p/x/"');
     // It counts for nothing: three places have a price.
-    expect(html).toMatch(/Lugares<\/dt><dd[^>]*>3</);
+    expect(html).toMatch(/Lugares<\/dt><dd[^>]*><a href="#lugares"[^>]*>3</);
     expect(page(true)).not.toContain('Sin precio publicado');
   });
 
