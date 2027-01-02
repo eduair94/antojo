@@ -162,7 +162,7 @@ const facts: WeeklyFacts = {
 const words = {
   title: 'Bar Uno y muchos más se suman a la app',
   intro: 'Esta semana 51 locales se sumaron a PedidosYa. Entre ellos está Bar Uno, que vende una pizza a $1.290. Mirá la carta antes de pedir.',
-  words: { branches: 'Bar Uno tiene 72 productos en su carta.', prices: '', cards: '', videos: '', picks: '' },
+  words: { branches: 'Bar Uno se sumó con 72 productos en su carta.', prices: '', cards: '', videos: '', picks: '' },
 };
 
 describe('the check before a note is published', () => {

@@ -8,9 +8,9 @@ import { partsOf, type WeeklyFacts, type WeeklyWords } from './schema';
 
 const LIMITS = { title: [20, 70], intro: [120, 700], words: [40, 420] } as const;
 
-/** Words that promise, guess or claim a visit nobody made. */
+/** Words that promise, guess or claim a visit nobody made. Letters by \p{L}: for \b an "ó" is no letter, so "abrió" would pass. */
 const BANNED =
-  /\b(imperdibles?|incre[ií]bles?|espectacular(es)?|el mejor de|los mejores de|garantiza\w*|probamos|fuimos|visitamos|recorrimos|comimos|reci[eé]n abiert[oa]s?|abri[oó]|abrieron|inaugur\w*|apertura\w*|higiene|intoxic\w*)\b/i;
+  /(?<!\p{L})(imperdibles?|incre[ií]bles?|espectacular(es)?|el mejor de|los mejores de|garantiza\p{L}*|probamos|fuimos|visitamos|recorrimos|comimos|reci[eé]n abiert[oa]s?|abri[oó]|abrieron|inaugur\p{L}*|apertura\p{L}*|higiene|intoxic\p{L}*)(?!\p{L})/iu;
 
 /** "1.290" and "25,5" as numbers. */
 const numbersIn = (text: string): number[] => [...text.matchAll(/\d+(?:\.\d{3})*(?:,\d+)?/g)].map(([raw]) => Number(raw.replace(/\.(?=\d{3})/g, '').replace(',', '.')));
