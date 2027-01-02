@@ -26,15 +26,31 @@ export interface MenuLine {
  */
 export interface DishRule {
   /** Lower-case, accent-free words or phrases, matched as whole words; a trailing * also matches longer words ("sushi*": "Sushiapp"). */
-  words: readonly string[];
+  words?: readonly string[];
+  /**
+   * For a word that is also an adjective or a filling ("asado": the cut, but
+   * also "boniato asado", "vegetales asados"): what the line's own name must
+   * look like, read lower-case and without accents. See `leadsName`.
+   */
+  name?: RegExp;
 }
+
+/** Words a menu writes before the dish: sizes, portions, offers. */
+const BEFORE_DISH = [
+  'x|de|a|al|la|el|los|un|una|con|y|o|p',
+  'medi[oa]|mitad|porcion(?:es)?|porc|platos?|tablas?|tablon|parrilla|combos?|promo(?:cion)?|menu|super|gran|mini|petit|especial|clasico|tradicional|criollo|premium',
+  'tiras?|costillas?|cortes?|piezas?|trozos?|kilos?|kgs?|grs?|g|gramos|para|dos|personas?',
+].join('|');
+
+/** A name whose first food is `dish`: "1/2 porción de asado", "250g asado de tira", never "pollo asado". `but`: what may not follow. */
+export const leadsName = (dish: string, but?: string): RegExp => new RegExp(`^(?:[^a-z]|(?:${BEFORE_DISH})\\b)*${dish}\\b${but ? `(?! (?:${but})\\b)` : ''}`);
 
 const patterns = new WeakMap<DishRule, RegExp>();
 
 function pattern(rule: DishRule): RegExp {
   let compiled = patterns.get(rule);
   if (!compiled) {
-    const words = rule.words.map((word) => {
+    const words = (rule.words ?? []).map((word) => {
       const prefix = word.endsWith('*');
       const literal = (prefix ? word.slice(0, -1) : word).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+');
       return prefix ? `${literal}[a-z0-9ñ]*` : literal;
@@ -47,7 +63,8 @@ function pattern(rule: DishRule): RegExp {
 
 /** True when the line's text says it is the dish. */
 export function lineMatchesRule(rule: DishRule, line: MenuLine): boolean {
-  if (rule.words.length === 0) return false;
+  if (rule.name && !rule.name.test(normalize(line.name))) return false;
+  if (!rule.words?.length) return Boolean(rule.name);
   const text = normalize([line.name, line.section, line.description, line.place].filter(Boolean).join(' \n '));
   return pattern(rule).test(text);
 }

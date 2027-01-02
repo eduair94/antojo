@@ -1,4 +1,4 @@
-import type { DishRule } from './dish-rule';
+import { leadsName, type DishRule } from './dish-rule';
 import type { CategorySlug, CuisineSlug } from './taxonomy/schema';
 
 /**
@@ -126,9 +126,48 @@ export const CURATED: CuratedDish[] = [
   { slug: 'tallarines', name: 'Tallarines', query: 'tallarines', category: 'pastas', cuisine: 'italiana', summary: 'Pasta larga con salsa a elección.' },
   { slug: 'canelones', name: 'Canelones', query: 'canelones', category: 'pastas', cuisine: 'italiana', summary: 'Pasta enrollada rellena y gratinada con salsa.' },
   { slug: 'lasana', name: 'Lasaña', query: 'lasaña', category: 'pastas', cuisine: 'italiana', summary: 'Capas de pasta, relleno y salsa, gratinadas.' },
-  { slug: 'asado', name: 'Asado', query: 'asado', category: 'carnes-y-parrilla', cuisine: 'uruguaya', summary: 'Tira de asado a la parrilla.' },
+  {
+    slug: 'asado',
+    name: 'Asado',
+    query: 'asado',
+    category: 'carnes-y-parrilla',
+    cuisine: 'uruguaya',
+    summary: 'Tira de asado a la parrilla.',
+    // "asado" is also how things are cooked. Measured 2027-01-01 over its 339 lines: 134 are something else ("Salsa de
+    // morrón asado", $75, was the "Desde" of the page). "Asado negro" is a Venezuelan stew with its own page.
+    only: { name: leadsName('asado', 'negro|(?:de tira )?vegano|de (?:cordero|cerdo|pollo|verduras?|vegetales)') },
+  },
   { slug: 'entrecot', name: 'Entrecot', query: 'entrecot', category: 'carnes-y-parrilla', cuisine: 'uruguaya', summary: 'Corte de vaca a la parrilla o a la plancha.' },
-  { slug: 'bondiola', name: 'Bondiola', query: 'bondiola', category: 'carnes-y-parrilla', cuisine: 'uruguaya', summary: 'Bondiola de cerdo, al plato o en pan.' },
+  {
+    slug: 'bondiola',
+    name: 'Bondiola',
+    query: 'bondiola',
+    category: 'carnes-y-parrilla',
+    cuisine: 'uruguaya',
+    summary: 'Bondiola de cerdo, al plato o en pan.',
+    // Food filled with it. A raviolón at $29 was the "Desde" of the page (2027-01-01).
+    exclude: [
+      'sorrentino',
+      'sorrentinos',
+      'raviol',
+      'ravioles',
+      'raviolon',
+      'raviolones',
+      'empanada',
+      'empanadas',
+      'croqueta',
+      'croquetas',
+      'scon',
+      'scones',
+      'tarta',
+      'chipa',
+      'croissant',
+      'medialuna',
+      'medialunas',
+      'pizzeta',
+      'tortilla',
+    ],
+  },
   { slug: 'hamburguesa', name: 'Hamburguesa', query: 'hamburguesa', category: 'hamburguesas', cuisine: 'estadounidense', summary: 'Hamburguesa en pan con sus agregados.' },
   { slug: 'lomito', name: 'Lomito', query: 'lomito', category: 'sandwiches', cuisine: 'uruguaya', summary: 'Sándwich de lomo con agregados.' },
   { slug: 'pancho', name: 'Pancho', query: 'pancho', category: 'sandwiches', cuisine: 'uruguaya', summary: 'Salchicha en pan con aderezos.' },

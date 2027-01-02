@@ -117,6 +117,8 @@ export function DishView({ dish, place, scope, zona, path, crumbs, offers, rows,
   const related = relatedDishes(dish, 8);
   // Drinks come with a meal or on their own: "pedir" fits both.
   const verb = dish.drinkType ? 'pedir' : 'comer';
+  // The numbers are tapped like buttons (Clarity, 2027-01-01: three dead clicks on "Desde" in one visit): they go to the places they count.
+  const toPlaces = rows.length > 0 ? { href: '#lugares', label: 'Ver los lugares' } : undefined;
   const caption = `Dónde ${verb} ${dish.name.toLowerCase()} ${scope}, del más barato al más caro`;
   const top = dish.drinkType ? undefined : topOfDish(dish);
   const hero = dish.illustration ?? photos[0]?.src ?? null;
@@ -176,9 +178,9 @@ export function DishView({ dish, place, scope, zona, path, crumbs, offers, rows,
           />
           {places > 0 ? (
             <dl className={cn('grid max-w-xl gap-2 sm:gap-3', median == null ? 'grid-cols-2' : 'grid-cols-3')}>
-              <Stat label={atLeast ? 'Lugares, al menos' : places === 1 ? 'Lugar' : 'Lugares'} value={count(places)} />
-              <Stat label="Desde" value={price(from)} accent />
-              {median == null ? null : <Stat label="Mediana" value={price(median)} />}
+              <Stat label={atLeast ? 'Lugares, al menos' : places === 1 ? 'Lugar' : 'Lugares'} value={count(places)} link={toPlaces} />
+              <Stat label="Desde" value={price(from)} accent link={toPlaces} />
+              {median == null ? null : <Stat label="Mediana" value={price(median)} link={toPlaces} />}
             </dl>
           ) : null}
           {/* On a phone the places start under the photo, a screen and a half down. */}
