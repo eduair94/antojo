@@ -119,6 +119,39 @@ interface DishReading {
 const RARE_PLACES = 80;
 
 /**
+ * Metadata, the menu and thinAreas can ask for the same catalog page.
+ * Share that page within the render, before a failure becomes an empty
+ * table or a failed summary. Another reader can then recover just the
+ * missing page. Readers already waiting together share a single timeout.
+ */
+function shareDishRead<Q, T>(read: (query: Q) => Promise<T>) {
+  const pages = cache(() => new Map<string, Promise<T>>());
+  return (query: Q): Promise<T> => {
+    const answers = pages();
+    // These queries contain only the catalog's filters, sort and pagination.
+    const key = JSON.stringify(query);
+    const start = () => {
+      const answer = read(query).catch((error) => {
+        answers.delete(key);
+        throw error;
+      });
+      answers.set(key, answer);
+      return answer;
+    };
+    const pending = answers.get(key);
+    if (!pending) return start();
+    return pending.catch((error) => {
+      if (error instanceof Error && error.name === 'TimeoutError') throw error;
+      return answers.get(key) ?? start();
+    });
+  };
+}
+
+const dishProducts = shareDishRead((query: ProductQuery) => searchProducts(query));
+const dishStats = shareDishRead((query: ProductQuery) => priceStats(query));
+const ownProducts = shareDishRead((query: PlaceProductQuery) => searchPlaceProducts(query));
+
+/**
  * The area to cut out of the country's answer instead of asking the catalog,
  * for a dish few places sell. There are 80 barrio and city pages per dish and
  * crawlers open them one by one: asking for each one was most of the errors
@@ -145,14 +178,6 @@ const readDish = cache(async (dish: Dish, location: Location): Promise<Result<Di
   return askDish(dish, location);
 });
 
-// The table and the check for thin areas have different page budgets but
-// can share every page both actually ask for within the same render.
-const dishPage = cache((dish: Dish, location: Location, q: string, page: number) => {
-  // Around a point the pages that do not fit are the furthest places, not the dearest.
-  const sort = location.lat != null ? 'distance' : dish.byUnit ? 'unit_price_asc' : 'price_asc';
-  return searchProducts({ ...dishFilters(dish, location, q), perVendor: LINES_PER_VENDOR, sort, limit: OFFER_POOL, page });
-});
-
 /**
  * Every line of a dish in a location: up to five per place (sizes and
  * variants), from each of the dish's searches, without repeats, cheapest
@@ -163,7 +188,9 @@ const dishPage = cache((dish: Dish, location: Location, q: string, page: number)
 const askDish = cache(async (dish: Dish, location: Location, wholeOnly = false): Promise<Result<DishReading>> =>
   attempt(async () => {
     const near = location.lat != null;
-    const read = (q: string, page: number) => dishPage(dish, location, q, page);
+    // Around a point the pages that do not fit are the furthest places, not the dearest.
+    const sort = near ? 'distance' : dish.byUnit ? 'unit_price_asc' : 'price_asc';
+    const read = (q: string, page: number) => dishProducts({ ...dishFilters(dish, location, q), perVendor: LINES_PER_VENDOR, sort, limit: OFFER_POOL, page });
     const firsts = await Promise.all(dish.queries.map((q) => read(q, 1)));
     const needed = firsts.reduce((pages, { total }) => pages + Math.max(1, Math.ceil(total / OFFER_POOL)), 0);
     if (wholeOnly && needed > MAX_LINE_PAGES) return { lines: [], complete: false };
@@ -213,7 +240,7 @@ export async function dishLines(dish: Dish, location: Location): Promise<Result<
  */
 export async function burgerOffers(dish: Dish, location: Location, maxPages = MAX_NEAR_PAGES) {
   const filters = { ...dishFilters(dish, location, dish.query), sort: 'price_asc' as const, limit: OFFER_POOL };
-  const read = (page: number) => searchProducts({ ...filters, perVendor: 1, page });
+  const read = (page: number) => dishProducts({ ...filters, perVendor: 1, page });
   const first = await read(1);
   const pages = Math.min(maxPages, Math.ceil(first.total / OFFER_POOL));
   const batch = Math.floor(OFFER_POOL / LINES_PER_VENDOR);
@@ -232,7 +259,7 @@ export async function burgerOffers(dish: Dish, location: Location, maxPages = MA
     const more = [];
     for (let start = 0; start < ids.length && budget > 0; start += batch, budget--) {
       const vendorId = ids.slice(start, start + batch).join(',');
-      more.push(searchProducts({ ...filters, vendorId, perVendor: LINES_PER_VENDOR }));
+      more.push(dishProducts({ ...filters, vendorId, perVendor: LINES_PER_VENDOR }));
     }
     const extra = await Promise.all(more);
     const candidates = extra.flatMap((page) => page.items);
@@ -274,7 +301,7 @@ export const dishOffers = cache(async (dish: Dish, location: Location, sort: Off
   return attempt(async () => {
     const filters = dishFilters(dish, location, dish.query);
     const order = sort === 'price_asc' && dish.byUnit ? 'unit_price_asc' : sort;
-    const [search, stats] = await Promise.all([searchProducts({ ...filters, perVendor: 1, sort: order, limit: OFFER_POOL }), priceStats(filters)]);
+    const [search, stats] = await Promise.all([dishProducts({ ...filters, perVendor: 1, sort: order, limit: OFFER_POOL }), dishStats(filters)]);
     return { hits: dishHits(dish, search.items), summary: stats.overall, complete: true };
   });
 });
@@ -422,9 +449,9 @@ export async function cartaLines(query: Omit<PlaceProductQuery, 'page' | 'limit'
 
 /** The same, and whether those pages were all there is. */
 async function readCarta(query: Omit<PlaceProductQuery, 'page' | 'limit'>, pages: number): Promise<OwnMenuLines> {
-  const first = await searchPlaceProducts({ ...query, limit: CARTA_PAGE, page: 1 });
+  const first = await ownProducts({ ...query, limit: CARTA_PAGE, page: 1 });
   const last = Math.min(pages, Math.ceil(first.total / CARTA_PAGE));
-  const rest = await Promise.all(Array.from({ length: Math.max(0, last - 1) }, (_, index) => searchPlaceProducts({ ...query, limit: CARTA_PAGE, page: index + 2 })));
+  const rest = await Promise.all(Array.from({ length: Math.max(0, last - 1) }, (_, index) => ownProducts({ ...query, limit: CARTA_PAGE, page: index + 2 })));
   return { items: [first, ...rest].flatMap((answer) => answer.items), complete: first.total <= pages * CARTA_PAGE };
 }
 

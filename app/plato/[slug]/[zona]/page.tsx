@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { cache } from 'react';
 import { DishView, dishSearchHref } from '@/components/dish/dish-view';
 import { ChipList } from '@/components/layout/chip-list';
 import { SectionHeading } from '@/components/layout/page-header';
@@ -22,20 +21,18 @@ export function generateStaticParams() {
 
 type Params = Promise<{ slug: string; zona: string }>;
 
-// Metadata and page share one reading per request. The two strings are stable
-// cache keys even when Next gives each caller a different params object.
-const resolve = cache(async (slug: string, zona: string) => {
+async function resolve(params: Params) {
+  const { slug, zona } = await params;
   const dish = getDish(slug);
   const zone = dish ? await zoneBySlug(zona) : undefined;
   if (!dish || !zone) return null;
   const location = zoneLocation(zone);
   const [offers, rows] = await Promise.all([dishOffers(dish, location), dishRows(dish, location)]);
   return { dish, zone, location, offers, rows };
-});
+}
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { slug, zona } = await params;
-  const found = await resolve(slug, zona);
+  const found = await resolve(params);
   if (!found) return {};
   const { dish, zone, offers, rows } = found;
   const numbers = dishNumbers(offers.ok ? offers.value : null, rows);
@@ -43,9 +40,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 export default async function DishInZonePage({ params }: { params: Params }) {
-  const { slug, zona } = await params;
-  const found = await resolve(slug, zona);
+  const found = await resolve(params);
   if (!found) {
+    const { slug, zona } = await params;
     const moved = movedDishPath(slug, zona);
     if (moved) permanentRedirect(moved);
     notFound();
