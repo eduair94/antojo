@@ -51,6 +51,8 @@ export async function loadMapLibre(): Promise<MapLibre> {
 
 /** Spanish labels for the map's own controls. */
 export const MAP_LOCALE = {
+  'Map.Title': 'Mapa',
+  'AttributionControl.ToggleAttribution': 'Mostrar de quién es el mapa',
   'CooperativeGesturesHandler.WindowsHelpText': 'Usá Ctrl + rueda para acercar el mapa',
   'CooperativeGesturesHandler.MacHelpText': 'Usá ⌘ + rueda para acercar el mapa',
   'CooperativeGesturesHandler.MobileHelpText': 'Usá dos dedos para mover el mapa',

@@ -413,7 +413,7 @@ export async function searchSpellings(
   const page = query.page ?? 1;
   const start = (page - 1) * query.limit;
   const plain = others.length === 0 && !keep && !branches;
-  if (plain && !cards) return attempt(() => searchProducts(query));
+  if (plain && !cards && query.limit <= SPELLING_PAGE) return attempt(() => searchProducts(query));
   if (branches?.length === 0) return { ok: true, value: { items: [], total: 0, page, limit: query.limit, stats: summarize([]) } };
   const readList = async (q: string | undefined, prices: Partial<ProductQuery>, vendorId?: string, perVendor: number | null = readPerVendor) => {
     const read = (page: number) => searchProducts({ ...query, ...prices, q, vendorId, page, perVendor: perVendor ?? undefined, limit: SPELLING_PAGE });
@@ -478,7 +478,8 @@ export async function searchSpellings(
   const stats = added > 0 && typed.value.complete && read === listed ? summarize(onlyPriced(items)) : whole;
   const counted = { total: listed + added, page, limit: query.limit, stats, ...least };
   const want = Math.min(query.limit - shown.length, listed - read);
-  if (want <= 0) return { ok: true, value: { ...counted, items: shown } };
+  // More than the catalog gives in one answer (the map) is what the pages read hold, no more.
+  if (want <= 0 || query.limit > SPELLING_PAGE) return { ok: true, value: { ...counted, items: shown } };
   // Past the lines read, the catalog's own order goes on where they ended.
   const from = read + Math.max(0, start - items.length);
   const first = Math.floor(from / query.limit);

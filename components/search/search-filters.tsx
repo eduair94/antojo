@@ -68,6 +68,7 @@ export function SearchFilters({ state, hasPoint, zoneGroups, idPrefix, autoApply
     <TrackedFilterForm key={searchHref(state)} action="/buscar" method="get" aria-label="Filtros de búsqueda" className="space-y-7" autoApply={autoApply}>
       {state.q ? <input type="hidden" name="q" value={state.q} /> : null}
       {state.orden ? <input type="hidden" name="orden" value={state.orden} /> : null}
+      {state.vista ? <input type="hidden" name="vista" value={state.vista} /> : null}
       {state.lat && state.lng ? (
         <>
           <input type="hidden" name="lat" value={state.lat} />
@@ -208,7 +209,7 @@ export function SearchFilters({ state, hasPoint, zoneGroups, idPrefix, autoApply
         </Button>
         <Button variant={autoApply ? 'outline' : 'ghost'} asChild className={autoApply ? 'w-full' : undefined}>
           {/* In the sheet, in place of the entry it added: Back finds the page, not a closed sheet. */}
-          <Link href={searchHref({ q: state.q, orden: state.orden })} replace={!autoApply}>
+          <Link href={searchHref({ q: state.q, orden: state.orden, vista: state.vista })} replace={!autoApply}>
             Limpiar filtros
           </Link>
         </Button>

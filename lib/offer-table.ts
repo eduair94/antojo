@@ -9,13 +9,14 @@ import { DELIVERY_RADIUS_KM } from './addresses';
 import type { CardSummary } from './card-offers';
 import { cardPrice, payPrice, type CardPrice } from './card-price';
 import { distanceMeters } from './contact-match';
-import { cityName, distance } from './format';
+import { cityName, distance, price } from './format';
 import { myDeals } from './my-cards';
 import { lowestPrice } from './own-price';
 import type { OrderChannels } from './order-channels';
 import type { OfferLook } from './photo-insight';
-import { aptoOf, manyOf } from './search';
+import { aptoOf, manyOf, tapDiet } from './search';
 import { fitsDiets, isApto, withDoubts } from './diet-fit';
+import { APTO_LABEL } from './diet-pages';
 import type { LineDiets } from './taxonomy/diets';
 import { DIET_SLUGS, DIETS, type DietSlug } from './taxonomy/schema';
 
@@ -121,6 +122,8 @@ export interface OfferFilters {
   dieta: DietSlug[];
   /** With gluten free: only what is fit for people with coeliac disease (isApto in lib/diet-fit.ts). */
   apto: boolean;
+  /** The list shown as a map. A view, not a filter: it never counts as one, and "Quitar filtros" keeps it. */
+  mapa: boolean;
 }
 
 export const EMPTY_OFFER_FILTERS: OfferFilters = {
@@ -134,9 +137,18 @@ export const EMPTY_OFFER_FILTERS: OfferFilters = {
   con: [],
   dieta: [],
   apto: false,
+  mapa: false,
 };
 
 const FLAGS = ['variantes', 'foto', 'directo', 'oferta', 'tarjeta', 'compartir'] as const;
+/** The switches as chips. "Every line of each place" is not a filter. */
+const FLAG_CHIPS = {
+  foto: 'Con foto',
+  directo: 'Pedido directo',
+  oferta: 'Con descuento',
+  tarjeta: 'Descuento con tarjeta',
+  compartir: 'Para compartir',
+} as const satisfies Partial<Record<(typeof FLAGS)[number], string>>;
 
 function plain(value: string): string {
   return value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -168,6 +180,7 @@ export function parseOfferFilters(params: URLSearchParams): OfferFilters {
     con: [...new Set((params.get('con') ?? '').split(',').map(plain).filter(Boolean))].slice(0, 6),
     dieta,
     apto: aptoOf(dieta, params.get('apto')),
+    mapa: params.get('vista') === 'mapa',
   };
 }
 
@@ -185,6 +198,7 @@ export function offerQuery(filters: OfferFilters): string {
   if (filters.con.length > 0) params.set('con', filters.con.join(','));
   if (filters.dieta.length > 0) params.set('dieta', filters.dieta.join(','));
   if (filters.apto) params.set('apto', '1');
+  if (filters.mapa) params.set('vista', 'mapa');
   return params.toString();
 }
 
@@ -211,11 +225,36 @@ export function activeOfferCount(filters: OfferFilters): number {
 
 /** Names of the parameters in use, for analytics (never the words typed). */
 export function offerFilterNames(filters: OfferFilters): string {
-  return offerQuery({ ...filters, texto: filters.texto.trim() ? 'x' : '' })
+  return offerQuery({ ...filters, mapa: false, texto: filters.texto.trim() ? 'x' : '' })
     .split('&')
     .filter(Boolean)
     .map((pair) => pair.split('=')[0])
     .join(',');
+}
+
+export interface OfferChip {
+  key: string;
+  label: string;
+  /** What takes the filter off. */
+  patch: Partial<OfferFilters>;
+}
+
+/** Each filter in use as a chip that takes it off, for where the panel is out of sight (the map in full screen). As many as `activeOfferCount`. */
+export function offerChips(filters: OfferFilters): OfferChip[] {
+  const { texto, ciudad, min, max, entrega, con, dieta, apto } = filters;
+  const words = texto.trim();
+  return [
+    ...(words ? [{ key: 'texto', label: `«${words}»`, patch: { texto: '' } }] : []),
+    ...(ciudad ? [{ key: 'ciudad', label: cityName(ciudad), patch: { ciudad: undefined } }] : []),
+    ...(min ? [{ key: 'min', label: `Desde ${price(min)}`, patch: { min: undefined } }] : []),
+    ...(max ? [{ key: 'max', label: `Hasta ${price(max)}`, patch: { max: undefined } }] : []),
+    ...(entrega ? [{ key: 'entrega', label: OFFER_DELIVERY[entrega], patch: { entrega: undefined } }] : []),
+    ...(Object.keys(FLAG_CHIPS) as (keyof typeof FLAG_CHIPS)[]).filter((flag) => filters[flag]).map((flag) => ({ key: flag, label: FLAG_CHIPS[flag], patch: { [flag]: false } })),
+    ...con.map((value) => ({ key: `con-${value}`, label: `Con ${value}`, patch: { con: con.filter((other) => other !== value) } })),
+    // "Apto celíacos" is a choice inside "Sin gluten": they go together.
+    ...dieta.map((diet) => ({ key: `dieta-${diet}`, label: DIETS[diet], patch: tapDiet({ dieta, apto }, diet) })),
+    ...(apto ? [{ key: 'apto', label: APTO_LABEL, patch: { apto: false } }] : []),
+  ];
 }
 
 /**

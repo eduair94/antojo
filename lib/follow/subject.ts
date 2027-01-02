@@ -48,6 +48,7 @@ export function searchSubject(state: SearchState, near?: string): string | null 
     lng: undefined,
     envio: undefined,
     orden: undefined,
+    vista: undefined,
     pagina: undefined,
     // No place and Montevideo are one search, so they are one thing to follow.
     zona: zona === DEFAULT_ZONE && !radio ? undefined : zona,

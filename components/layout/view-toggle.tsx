@@ -1,6 +1,6 @@
 'use client';
 
-import { LayoutGrid, List } from 'lucide-react';
+import { LayoutGrid, List, MapPinned } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 import { track } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
@@ -39,25 +39,31 @@ export function useViewMode(): [ViewMode, (mode: ViewMode) => void] {
   return [mode, set];
 }
 
-const ICONS = { tarjetas: LayoutGrid, lista: List } as const;
+const ICONS = { tarjetas: LayoutGrid, lista: List, mapa: MapPinned } as const;
 
 /**
  * "Tarjetas | Lista": switches every list of places on the site at once and
  * remembers it. Words from `sm`, icons with an accessible name on phones.
  * `context` says where it was used, for analytics.
+ * `map`: this list can also be seen as a map, a third button. That one belongs
+ * to the list and its link, not to the site: a map is heavy, and nobody who
+ * used it once asked for one on every page.
  */
-export function ViewToggle({ context, className }: { context: string; className?: string }) {
+export function ViewToggle({ context, map, className }: { context: string; map?: { on: boolean; onChange: (on: boolean) => void }; className?: string }) {
   const [mode, setMode] = useViewMode();
-  const choose = (next: ViewMode) => {
-    if (next === mode) return;
-    setMode(next);
+  const shown = map?.on ? 'mapa' : mode;
+  const choose = (next: ViewMode | 'mapa') => {
+    if (next === shown) return;
+    if (next !== 'mapa' && next !== mode) setMode(next);
+    if (map && (next === 'mapa') !== map.on) map.onChange(next === 'mapa');
     track({ name: 'view_mode', params: { mode: next, context } });
   };
+  const options = [...(Object.keys(VIEW_LABELS) as ViewMode[]), ...(map ? (['mapa'] as const) : [])];
   return (
     <div role="group" aria-label="Vista de la lista" className={cn('inline-flex shrink-0 rounded-lg border border-border bg-background p-0.5', className)}>
-      {(Object.keys(VIEW_LABELS) as ViewMode[]).map((key) => {
+      {options.map((key) => {
         const Icon = ICONS[key];
-        const on = key === mode;
+        const on = key === shown;
         return (
           <button
             key={key}
@@ -70,7 +76,7 @@ export function ViewToggle({ context, className }: { context: string; className?
             )}
           >
             <Icon className="size-4" aria-hidden="true" />
-            <span className="sr-only sm:not-sr-only">{VIEW_LABELS[key]}</span>
+            <span className="sr-only sm:not-sr-only">{key === 'mapa' ? 'Mapa' : VIEW_LABELS[key]}</span>
           </button>
         );
       })}

@@ -1,10 +1,10 @@
 'use client';
 
-import type { GeoJSONSource, Map as MapLibreMap, MapLayerMouseEvent, Marker } from 'maplibre-gl';
+import type { GeoJSONSource, Map as MapLibreMap, MapGeoJSONFeature, Marker, Point } from 'maplibre-gl';
 import { useEffect, useRef, useState } from 'react';
 import { circleRing } from '@/lib/delivery';
 import { price } from '@/lib/format';
-import { pinLabel, radiusForView, type MapPin, type Radius } from '@/lib/map';
+import { pinLabel, pinsFrame, radiusForView, type MapPin, type Radius } from '@/lib/map';
 import { cn } from '@/lib/utils';
 import { MAP_FONT_BOLD, MAP_LOCALE, STYLE_URL, loadMapLibre, pin as roundPin, themeColor } from './maplibre';
 
@@ -64,13 +64,45 @@ function circleFeature(center: LatLng, radiusKm: number) {
   return { type: 'FeatureCollection' as const, features: [{ type: 'Feature' as const, properties: {}, geometry: { type: 'Polygon' as const, coordinates: [ring] } }] };
 }
 
+/** Closer than this every place has its own pin. */
+const CLUSTER_MAX_ZOOM = 14;
+/** Pins this near on screen share a group, in pixels. */
+const CLUSTER_RADIUS = 30;
+/** What answers a tap, the top one first. */
+const TAPPABLE = ['pin-selected', 'pin-hover', 'pins', 'pin-dots', 'clusters'];
+/** A finger is wider than a dot: a tap this close to one counts. */
+const TAP_MARGIN = 12;
+/** With fewer of the pins than this in view, a map nobody moved frames them again. */
+const ENOUGH_IN_VIEW = 0.6;
+
+/** What is drawn at a point of the map or, with nothing right there, the nearest thing a finger could have meant. */
+function tapped(map: MapLibreMap, point: Point): MapGeoJSONFeature[] {
+  const exact = map.queryRenderedFeatures(point, { layers: TAPPABLE });
+  if (exact.length > 0) return exact;
+  const around = map.queryRenderedFeatures(
+    [
+      [point.x - TAP_MARGIN, point.y - TAP_MARGIN],
+      [point.x + TAP_MARGIN, point.y + TAP_MARGIN],
+    ],
+    { layers: TAPPABLE },
+  );
+  const away = ({ geometry }: MapGeoJSONFeature) => (geometry.type === 'Point' ? map.project(geometry.coordinates as [number, number]).dist(point) : Infinity);
+  return around.sort((a, b) => away(a) - away(b));
+}
+
 /**
- * The map of /mapa: one OpenStreetMap base (OpenFreeMap), every pin with its
+ * The map of /mapa and of the lists seen as a map (results-map.tsx): one
+ * OpenStreetMap base (OpenFreeMap), every pin with its
  * price, nearby pins grouped with a count (tap to zoom in), the searched
- * circle and the visitor's point. It reports pin taps and, after the visitor
+ * circle and the visitor's point. A price that does not fit leaves a dot, so
+ * the place still shows. It reports pin taps and, after the visitor
  * moves or zooms it, the view to search again; it never searches by itself.
- * `fitKey` changes when a new search arrives: the map then frames its circle.
+ * `fitKey` changes when a new search arrives: the map then frames its circle
+ * or, without one (`radiusKm` null), the pins.
  * `padding` keeps the circle clear of what covers the map (the phone sheet).
+ * `inPage`: part of a page that scrolls, so one finger moves the page and two
+ * the map. When it changes the map has another size: it frames itself again,
+ * unless the visitor had moved it.
  */
 export function MapCanvas({
   pins,
@@ -81,18 +113,20 @@ export function MapCanvas({
   hoveredId,
   fitKey,
   padding,
+  inPage = false,
   onSelect,
   onMoved,
   className,
 }: {
   pins: MapPin[];
   center: LatLng;
-  radiusKm: number;
+  radiusKm: number | null;
   user: LatLng | null;
   selectedId: string | null;
   hoveredId: string | null;
   fitKey: string;
   padding: { top: number; bottom: number; left: number; right: number };
+  inPage?: boolean;
   onSelect: (id: string | null) => void;
   onMoved: (view: MapView) => void;
   className?: string;
@@ -102,8 +136,10 @@ export function MapCanvas({
   const userMarker = useRef<Marker | null>(null);
   const colors = useRef<Colors | null>(null);
   const centered = useRef<string | null>(null);
-  const callbacks = useRef({ onSelect, onMoved });
-  callbacks.current = { onSelect, onMoved };
+  /** The visitor moved the map since it was last framed: their view stays. */
+  const moved = useRef(false);
+  const latest = useRef({ onSelect, onMoved, selectedId });
+  latest.current = { onSelect, onMoved, selectedId };
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -132,6 +168,7 @@ export function MapCanvas({
           zoom: 13,
           attributionControl: { compact: true },
           locale: MAP_LOCALE,
+          cooperativeGestures: inPage,
           dragRotate: false,
           pitchWithRotate: false,
           touchPitch: false,
@@ -145,7 +182,7 @@ export function MapCanvas({
           instance.addSource('radius', { type: 'geojson', data: EMPTY });
           instance.addLayer({ id: 'radius-fill', type: 'fill', source: 'radius', paint: { 'fill-color': palette.primary, 'fill-opacity': 0.06 } });
           instance.addLayer({ id: 'radius-line', type: 'line', source: 'radius', paint: { 'line-color': palette.primary, 'line-width': 1.5, 'line-dasharray': [2, 1.5] } });
-          instance.addSource('pins', { type: 'geojson', data: EMPTY, cluster: true, clusterRadius: 30, clusterMaxZoom: 14 });
+          instance.addSource('pins', { type: 'geojson', data: EMPTY, cluster: true, clusterRadius: CLUSTER_RADIUS, clusterMaxZoom: CLUSTER_MAX_ZOOM });
           instance.addLayer({
             id: 'clusters',
             type: 'circle',
@@ -186,40 +223,46 @@ export function MapCanvas({
               },
               paint: { 'icon-color': fill, 'icon-halo-color': palette.border, 'icon-halo-width': 1, 'text-color': text },
             });
+          // Under the tags: seen only where a price did not fit.
+          instance.addLayer({
+            id: 'pin-dots',
+            type: 'circle',
+            source: 'pins',
+            filter: ['!', ['has', 'point_count']],
+            paint: { 'circle-color': palette.primary, 'circle-radius': 5, 'circle-stroke-width': 2, 'circle-stroke-color': palette.card },
+          });
           tag('pins', palette.card, palette.foreground, ['!', ['has', 'point_count']], false);
           const nothing = ['all', ['!', ['has', 'point_count']], ['==', ['get', 'id'], '']];
           tag('pin-hover', palette.primary, palette.onPrimary, nothing, true);
           tag('pin-selected', palette.ember, palette.onPrimary, nothing, true);
 
-          const pick = (event: MapLayerMouseEvent) => {
-            const id = event.features?.[0]?.properties?.id;
-            if (typeof id === 'string') callbacks.current.onSelect(id);
-          };
-          for (const layer of ['pins', 'pin-hover', 'pin-selected']) {
-            instance.on('click', layer, pick);
+          for (const layer of TAPPABLE) {
             instance.on('mouseenter', layer, () => (instance!.getCanvas().style.cursor = 'pointer'));
             instance.on('mouseleave', layer, () => (instance!.getCanvas().style.cursor = ''));
           }
-          instance.on('click', 'clusters', async (event) => {
-            const feature = event.features?.[0];
-            const clusterId = feature?.properties?.cluster_id;
-            if (feature?.geometry.type !== 'Point' || clusterId == null) return;
-            const zoom = await instance!.getSource<GeoJSONSource>('pins')!.getClusterExpansionZoom(clusterId);
-            instance!.easeTo({ center: feature.geometry.coordinates as [number, number], zoom: zoom + 0.5 });
-          });
-          instance.on('mouseenter', 'clusters', () => (instance!.getCanvas().style.cursor = 'pointer'));
-          instance.on('mouseleave', 'clusters', () => (instance!.getCanvas().style.cursor = ''));
-          instance.on('click', (event) => {
-            const hit = instance!.queryRenderedFeatures(event.point, { layers: ['pins', 'pin-hover', 'pin-selected', 'clusters'] });
-            if (hit.length === 0) callbacks.current.onSelect(null);
+          instance.on('click', async (event) => {
+            const hits = tapped(instance!, event.point);
+            const ids = [...new Set(hits.flatMap(({ properties }) => (typeof properties.id === 'string' ? [properties.id] : [])))];
+            if (ids.length > 0) {
+              // Places at one point (a food court) lie under each other: each tap goes on to the next.
+              const next = ids[(ids.indexOf(latest.current.selectedId ?? '') + 1) % ids.length];
+              latest.current.onSelect(next);
+              return;
+            }
+            const cluster = hits[0];
+            if (cluster?.geometry.type !== 'Point') return latest.current.onSelect(null);
+            const zoom = await instance!.getSource<GeoJSONSource>('pins')!.getClusterExpansionZoom(cluster.properties.cluster_id);
+            // A tap on a group is a move of the visitor's: with its event, the new view offers to search there.
+            instance!.easeTo({ center: cluster.geometry.coordinates as [number, number], zoom: zoom + 0.5 }, { originalEvent: event.originalEvent });
           });
           // Only the visitor's own moves count: framing a new search is not a reason to search again.
           instance.on('moveend', (event) => {
             if (!('originalEvent' in event) || !event.originalEvent) return;
+            moved.current = true;
             const middle = instance!.getCenter();
             const bounds = instance!.getBounds();
             const corner = bounds.getNorthEast();
-            callbacks.current.onMoved({
+            latest.current.onMoved({
               center: { lat: middle.lat, lng: middle.lng },
               radius: radiusForView({ lat: middle.lat, lng: middle.lng }, { lat: corner.lat, lng: corner.lng }),
             });
@@ -245,11 +288,43 @@ export function MapCanvas({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /** Frames what was searched: its circle or, without one, the pins and the visitor's point. */
+  const frame = () => {
+    const instance = map.current;
+    if (!instance) return;
+    const around = radiusKm == null ? null : circleRing({ lat: center.lat, lng: center.lng, radiusMeters: radiusKm * 1000 }).map(([lng, lat]) => ({ lat, lng }));
+    const box = pinsFrame(around ?? [...pins, ...(user ? [user] : [])]);
+    if (!box) return;
+    instance.fitBounds([box.west, box.south, box.east, box.north], { padding, maxZoom: 16, duration: 0 });
+  };
+
   // Pins.
   useEffect(() => {
-    if (!ready) return;
-    map.current?.getSource<GeoJSONSource>('pins')?.setData(toFeatures(pins));
+    const instance = map.current;
+    if (!ready || !instance) return;
+    instance.getSource<GeoJSONSource>('pins')?.setData(toFeatures(pins));
+    if (radiusKm != null || pins.length === 0) return;
+    // A filter keeps the view, unless what is left is mostly out of it.
+    const bounds = instance.getBounds();
+    const inView = pins.filter((item) => bounds.contains([item.lng, item.lat])).length;
+    if (inView === 0 || (!moved.current && inView < pins.length * ENOUGH_IN_VIEW)) frame();
+    // Framing reads the rest as it is when the pins change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, pins]);
+
+  // From the page to the whole screen and back.
+  const wasInPage = useRef(inPage);
+  useEffect(() => {
+    const instance = map.current;
+    if (!ready || !instance) return;
+    if (inPage) instance.cooperativeGestures.enable();
+    else instance.cooperativeGestures.disable();
+    if (wasInPage.current === inPage) return;
+    wasInPage.current = inPage;
+    instance.resize();
+    if (!moved.current) frame();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, inPage]);
 
   // Hover and selection draw the same tag on top, in their colors.
   useEffect(() => {
@@ -271,7 +346,24 @@ export function MapCanvas({
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     const inside = point.x > padding.left && point.x < width - padding.right && point.y > padding.top && point.y < height - padding.bottom;
-    if (!inside) instance.easeTo({ center: [chosen.lng, chosen.lat], padding, duration: 300 });
+    // Chosen in the list while its pin is inside a group: closer, until it stands alone.
+    const alone = instance.queryRenderedFeatures({ layers: ['pin-dots'], filter: ['==', ['get', 'id'], chosen.id] }).length > 0;
+    if (inside && alone) return;
+    // Out of view nothing is drawn, so its neighbours say whether it is in a group (they group by whole zooms: up to twice the radius on screen).
+    const grouped =
+      inside ||
+      pins.some((pin) => {
+        if (pin.id === chosen.id) return false;
+        const other = instance.project([pin.lng, pin.lat]);
+        return Math.hypot(other.x - point.x, other.y - point.y) < CLUSTER_RADIUS * 2;
+      });
+    instance.easeTo({
+      center: [chosen.lng, chosen.lat],
+      // Not `padding`: the map would keep it, and the next framing would add its own.
+      offset: [(padding.left - padding.right) / 2, (padding.top - padding.bottom) / 2],
+      ...(grouped ? { zoom: Math.max(instance.getZoom(), CLUSTER_MAX_ZOOM + 1) } : {}),
+      duration: 300,
+    });
     // Only a new selection moves the map, not new padding.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, selectedId, pins]);
@@ -284,17 +376,9 @@ export function MapCanvas({
   useEffect(() => {
     const instance = map.current;
     if (!ready || !instance) return;
-    instance.getSource<GeoJSONSource>('radius')?.setData(circleFeature(center, radiusKm));
-    const ring = circleRing({ lat: center.lat, lng: center.lng, radiusMeters: radiusKm * 1000 });
-    const lngs = ring.map(([lng]) => lng);
-    const lats = ring.map(([, lat]) => lat);
-    instance.fitBounds(
-      [
-        [Math.min(...lngs), Math.min(...lats)],
-        [Math.max(...lngs), Math.max(...lats)],
-      ],
-      { padding, maxZoom: 16, duration: 0 },
-    );
+    instance.getSource<GeoJSONSource>('radius')?.setData(radiusKm == null ? EMPTY : circleFeature(center, radiusKm));
+    moved.current = false;
+    frame();
     // Framing follows a new search only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, fitKey]);

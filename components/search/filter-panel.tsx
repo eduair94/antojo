@@ -13,7 +13,21 @@ import { useOverlayBack } from '@/lib/use-overlay-back';
  * below it. Each choice applies at once to the list behind; the button at the
  * foot says how many are left and closes the panel, as Back does.
  */
-export function FilterPanel({ active, total, clear, children }: { active: number; /** How many pass the filters now. */ total: number; clear: () => void; children: ReactNode }) {
+export function FilterPanel({
+  active,
+  total,
+  clear,
+  noun = 'La lista',
+  children,
+}: {
+  active: number;
+  /** How many pass the filters now. */
+  total: number;
+  clear: () => void;
+  /** What changes behind it. */
+  noun?: 'La lista' | 'El mapa';
+  children: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   useOverlayBack(open, () => setOpen(false));
 
@@ -26,10 +40,18 @@ export function FilterPanel({ active, total, clear, children }: { active: number
           {active > 0 ? <span className="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">{active}</span> : null}
         </Button>
       </SheetTrigger>
-      <SheetContent side="right" className="gap-0 data-[side=right]:w-full sm:data-[side=right]:w-3/4">
+      <SheetContent
+        side="right"
+        className="gap-0 data-[side=right]:w-full sm:data-[side=right]:w-3/4"
+        onOpenAutoFocus={(event) => {
+          // On a phone, a text box that opens with the focus brings the keyboard over the filters.
+          event.preventDefault();
+          if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus();
+        }}
+      >
         <SheetHeader className="border-b border-border">
           <SheetTitle>Filtros</SheetTitle>
-          <SheetDescription>La lista cambia mientras elegís.</SheetDescription>
+          <SheetDescription>{noun} cambia mientras elegís.</SheetDescription>
         </SheetHeader>
         <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain p-4">{children}</div>
         <div className="flex gap-2 border-t border-border p-4">
