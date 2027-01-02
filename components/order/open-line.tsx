@@ -2,7 +2,8 @@
 
 import { Clock } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { openStatus, type Interval } from '@/lib/opening';
+import { openStatus, openWords, type Interval } from '@/lib/opening';
+import { useNow } from '@/lib/use-now';
 import { cn } from '@/lib/utils';
 
 /** Hours already asked in this visit, by place id. */
@@ -25,12 +26,7 @@ function hoursOf(id: string): Promise<Interval[] | null> {
   return hours;
 }
 
-function words(intervals: Interval[] | null): OpenNow {
-  const status = openStatus(intervals ? { intervals, source: 'app' } : null, new Date());
-  if (status.state === 'open') return { text: status.always ? 'Abierto las 24 horas' : `Abierto según su horario, hasta las ${status.closes}`, open: true };
-  if (status.state === 'closed') return { text: status.opens ? `Cerrado ahora, abre ${status.opens.when} a las ${status.opens.time}` : 'Cerrado ahora', open: false };
-  return { text: 'No sabemos si está abierto ahora', open: null };
-}
+const words = (intervals: Interval[] | null): OpenNow => openWords(openStatus(intervals ? { intervals, source: 'app' } : null, new Date()));
 
 interface OpenNow {
   text: string;
@@ -55,17 +51,27 @@ export function useOpenNow(id: string | null): OpenNow | null {
 }
 
 /** Open or closed, above the order buttons: nobody should call a closed place. The line is there from the start, so the button under it does not move when the answer comes. */
-export function OpenLine({ now }: { now: OpenNow | null }) {
+export function OpenLine({ now, live = true }: { now: OpenNow | null; live?: boolean }) {
   return (
     <p
       className={cn(
         'tabular flex min-h-6 items-center gap-1.5 text-sm font-semibold',
         now?.open === true ? 'text-primary' : now?.open === false ? 'text-ember' : 'font-normal text-muted-foreground',
       )}
-      aria-live="polite"
+      aria-live={live ? 'polite' : undefined}
     >
       <Clock className="size-4 shrink-0" aria-hidden="true" />
       {now?.text ?? 'Viendo si está abierto…'}
     </p>
   );
+}
+
+/**
+ * The same line for a place of a list of open ones, whose hours the page already has: "Hasta las 23:00", short enough
+ * for a phone. `at`: when the server answered, so the first render says the same on both sides.
+ */
+export function OpenUntil({ intervals, at }: { intervals: Interval[]; at: number }) {
+  const now = useNow(new Date(at)) ?? new Date(at);
+  const status = openStatus({ intervals, source: 'google' }, now);
+  return <OpenLine now={status.state === 'open' && !status.always ? { text: `Hasta las ${status.closes}`, open: true } : openWords(status)} live={false} />;
 }

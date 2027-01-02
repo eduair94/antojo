@@ -10,6 +10,7 @@ import { dietPlaceLists } from '@/lib/diet-reads';
 import { allDishPages, allDrinkPages, countPagesBy, curatedDishes } from '@/lib/dish';
 import { keepLastGood } from '@/lib/keep-last-good';
 import { allZones, montevideoBarrios, zoneSlug } from '@/lib/location';
+import { OPEN_PATH } from '@/lib/open-kinds';
 import { kindPages, PLACE_LISTINGS, placePath } from '@/lib/places';
 import { absolute } from '@/lib/site';
 import { NON_DISH_CATEGORIES } from '@/lib/taxonomy/schema';
@@ -89,6 +90,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry('/restaurantes', 0.8),
     ...(chains.length ? [entry('/cadenas', 0.7, 'weekly'), ...chains.map((chain) => entry(chainPath(chain), 0.7, 'weekly'))] : []),
     entry('/mapa', 0.8),
+    entry(OPEN_PATH, 0.8),
     ...placeCities.map((city) => entry(`/restaurantes/${city}`, 0.7, 'weekly')),
     ...(places.ok ? kindPages(places.value).map((path) => entry(path, 0.7, 'weekly')) : []),
     ...(places.ok ? cuisinePages(places.value).map((path) => entry(path, 0.7, 'weekly')) : []),

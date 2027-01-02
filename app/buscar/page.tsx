@@ -52,7 +52,7 @@ import {
 import { kindSample } from '@/lib/line-order';
 import { lineSearches, linesReadPerPlace, matchesDeliveryFilters, matchesDishFilters, matchesLineFilters, matchesPostFilters } from '@/lib/search-lines';
 import { directoryHref } from '@/lib/places';
-import { mayNamePlace, dishOfChain, namedLinks, nothingFound, placesNamed, searchCity, typedZone } from '@/lib/search-named';
+import { mayNamePlace, dishOfChain, namedLinks, nothingFound, openAsked, openNowLinks, placesNamed, searchCity, typedZone } from '@/lib/search-named';
 import { dishPath } from '@/lib/dish-path';
 import { commonDishNames, dietsOfLine, findDishes, menuSpellings, nearDishes, spellingSuggestion } from '@/lib/taxonomy';
 import { statesDiets } from '@/lib/taxonomy/diets';
@@ -277,12 +277,19 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const restaurants = byWholeName.length > 0 ? byWholeName : state.q && named.length === 0 ? placesNamed(state.q, (await nameSearch) ?? [], dishNames, city) : [];
   // Words that found nothing at all (no dish, no menu line): offer the closest dish words ("chivto" → "chivito"), else the closest dishes.
   const found = dishes.length + hits.length + askHits.length + placeHits.length + unpriced.length;
-  const missing = state.q && result.ok && found === 0 && named.length === 0 && restaurants.length === 0 ? state.q : null;
+  // "Pizza abierta ahora": the hours answer it, not the menus. With no food in it ("abierto ahora en Pocitos"), only the hours do.
+  const open = openAsked(state.said ?? state.q, state.q, zones);
+  const onlyOpen = Boolean(open && (!open.q || open.zone));
+  const missing = state.q && result.ok && found === 0 && named.length === 0 && restaurants.length === 0 && !onlyOpen ? state.q : null;
   // The strict diet filter disables dish suggestions, not the address dialog.
   const address = missing && looksLikeAddress(missing) ? missing : null;
   const lost = state.apto ? null : missing;
   const suggestion = lost && !address ? spellingSuggestion(lost) : null;
   const near = lost && !suggestion && !address ? toDishes(nearDishes(lost)) : [];
+  // Montevideo has a list of its own; elsewhere, the map around that place.
+  const at = open?.zone ?? zones.find(({ id }) => id === place.zoneId);
+  const centre = !open?.zone && place.location.lat != null ? place.location : at?.id !== DEFAULT_ZONE ? at : undefined;
+  const openNow = open ? openNowLinks({ q: open.q, isFood: found > 0, point: centre?.lat != null && centre.lng != null ? { lat: centre.lat, lng: centre.lng } : null }) : [];
   const suggestedDishes = suggestion ? toDishes(findDishes({ q: suggestion, minVendors: 1 }, 40).filter(hasPage).slice(0, 4)) : [];
   const suggestionHref = suggestion ? searchHref(state, { q: suggestion }) : '';
   // The default zone is no filter: removing its chip would change nothing.
@@ -295,7 +302,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       !(filter.key === 'max' && (QUICK_MAX_PRICES as readonly number[]).includes(state.max ?? -1)),
   );
   // What the page offers instead of a dead end, for the search_results event.
-  const offered = found > 0 ? '' : address ? '(dirección)' : (suggestion ?? named[0]?.label ?? restaurants[0]?.name ?? near[0]?.name ?? '');
+  const offered = found > 0 ? '' : address ? '(dirección)' : (suggestion ?? named[0]?.label ?? openNow[0]?.label ?? restaurants[0]?.name ?? near[0]?.name ?? '');
   // "Seguir" this search. A point is somebody's address: the barrio or city around it stands for it, and without one near there is nothing to store.
   const around = (state.q || byDiet) && state.lat && state.lng ? nearestZone({ lat: Number(state.lat), lng: Number(state.lng) }, zones, NEAR_ZONE_KM) : undefined;
   const followId = state.lat && !around ? null : searchSubject(state, around && zoneSlug(around));
@@ -342,6 +349,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             </>
           ) : restaurants.length > 0 && !filtered ? (
             'Arriba están los lugares con ese nombre.'
+          ) : onlyOpen ? (
+            'Arriba está lo que abre ahora.'
           ) : state.q && filters.length > 0 ? (
             <>
               Probá{' '}
@@ -466,7 +475,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
         {/* Every block below keeps its distance with a margin under it, never over it: the order changes, and two rules left some touching. */}
         {/* A misspelled word or a restaurant is not a dish to wait for: the page offers the right one. */}
-        {followId && result.ok && page === 1 && !suggestion && !address && (found > 0 || restaurants.length === 0) ? (
+        {followId && result.ok && page === 1 && !suggestion && !address && !onlyOpen && (found > 0 || restaurants.length === 0) ? (
           <FollowRow
             id={followId}
             source={found > 0 ? 'page' : 'empty'}
@@ -481,6 +490,17 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           <AskAddress title="¿Es tu dirección?" line={address} className="mb-8">
             Acá se buscan platos y locales. Guardala como dirección y te mostramos los lugares que te quedan cerca.
           </AskAddress>
+        ) : null}
+
+        {openNow.length > 0 ? (
+          <section aria-labelledby="abierto" className="mb-8">
+            <SectionHeading
+              id="abierto"
+              title="Abierto ahora"
+              lede="Las cartas de abajo no miran el horario. Acá, solo lo que está abierto, según el horario que publica cada lugar."
+            />
+            <ChipList items={openNow} />
+          </section>
         ) : null}
 
         {placeLinks.length + restaurants.length > 0 ? (

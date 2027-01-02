@@ -185,6 +185,13 @@ export function openStatus(hours: WeeklyHours | null, now: Date): OpenStatus {
   return { state: 'closed', opens: { when: when(minute, ahead), time: clock(next.start), minutesUntil: ahead } };
 }
 
+/** A status in a line: until when it is open, or when it opens. `open` is null when nobody publishes the hours. */
+export function openWords(status: OpenStatus): { text: string; open: boolean | null } {
+  if (status.state === 'open') return { text: status.always ? 'Abierto las 24 horas' : `Abierto según su horario, hasta las ${status.closes}`, open: true };
+  if (status.state === 'closed') return { text: status.opens ? `Cerrado ahora, abre ${status.opens.when} a las ${status.opens.time}` : 'Cerrado ahora', open: false };
+  return { text: 'No sabemos si está abierto ahora', open: null };
+}
+
 /** Week spans as schema.org hours, one row per day and span; {} when there are none. A span past midnight belongs to the day it opens. */
 export function openingSpec(intervals: readonly Interval[]): { openingHoursSpecification?: { '@type': string; dayOfWeek: string; opens: string; closes: string }[] } {
   const rows = intervals.flatMap(({ start, end }) => {

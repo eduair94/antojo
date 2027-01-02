@@ -3,7 +3,7 @@ import type { Zone } from '@/lib/catalog';
 import { hasPage } from '@/lib/dish';
 import { inTypedZone, parseSearch, searchBoxFields, searchHref, typedName } from '@/lib/search';
 import { placesNamed, typedZone } from '@/lib/search-named';
-import { askedFood } from '@/lib/search-phrase';
+import { askedFood, asksOpenNow } from '@/lib/search-phrase';
 import { findDishes, taxonomyDishes } from '@/lib/taxonomy';
 
 /** Read here: the first read of the index takes seconds on a busy machine, more than a test's time. */
@@ -31,17 +31,60 @@ describe('askedFood', () => {
     ['precios de la pasiva', 'la pasiva'],
     ['mostaza precios uruguay', 'mostaza'],
     ['donde comer en Pocitos', 'Pocitos'],
+    ['pizza abierto ahora', 'pizza'],
+    ['Pizzerías abiertas ahora', 'Pizzerías'],
+    ['panaderías abiertas hoy', 'panaderías'],
+    ['sushi que esté abierto ahora pocitos', 'sushi pocitos'],
+    ['¿dónde comer pizza abierta ahora?', 'pizza'],
+    ['abierto ahora pizza', 'pizza'],
+    ['abierto ahora en Pocitos', 'Pocitos'],
+    ['abiertos hoy en Punta del Este', 'Punta del Este'],
+    ['restaurantes abiertos ahora en pocitos', 'restaurantes en pocitos'],
+    ['delivery abierto ahora pocitos', 'pocitos'],
+    ['lugares abiertos ahora en pocitos', 'pocitos'],
+    ['comida china abierta ahora', 'comida china'],
+    ['¿ pizza abierto ahora ?', 'pizza'],
+    ['pizza , abierto ahora', 'pizza'],
+    ['restaurantes abiertos 24 horas', 'restaurantes'],
   ])('%s → %s', (typed, food) => {
     expect(askedFood(typed)).toBe(food);
   });
 
   it('leaves a search that is no question, or says nothing else', () => {
-    for (const q of ['chivito', 'cerco de pan', 'precio', 'donde comer', 'cerca de mi', 'delivery', 'carta', 'menú del día', 'pizza para compartir', 'la pasiva'])
+    for (const q of [
+      'chivito',
+      'cerco de pan',
+      'precio',
+      'donde comer',
+      'cerca de mi',
+      'delivery',
+      'abierto ahora',
+      'Abierto hoy',
+      'lugares abiertos ahora',
+      'qué hay abierto ahora',
+      'sandwich abierto',
+      'carta',
+      'menú del día',
+      'pizza para compartir',
+      'la pasiva',
+    ])
       expect(askedFood(q), q).toBeNull();
   });
 
   it('changes the name of no dish or drink', () => {
     for (const name of PAGE_NAMES) expect(askedFood(name), name).toBeNull();
+  });
+});
+
+describe('asksOpenNow', () => {
+  it('needs the moment, not only the word', () => {
+    for (const q of ['abierto ahora', 'pizza abierta ahora', 'panaderías abiertas hoy', 'delivery abierto ahora pocitos', '¿Qué está abierto ahora?'])
+      expect(asksOpenNow(q), q).toBe(true);
+    for (const q of ['sandwich abierto', 'ahora', 'tarta abierta de manzana', 'pizza', 'abiertos']) expect(asksOpenNow(q), q).toBe(false);
+  });
+
+  it('is the name of no dish or drink', () => {
+    for (const name of PAGE_NAMES) expect(asksOpenNow(name), name).toBe(false);
   });
 });
 

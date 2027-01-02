@@ -2,9 +2,12 @@ import type { Place as EatingPlace, Zone } from './catalog';
 import { branchLabel, chainOf, chainPath, type Chain } from './chains';
 import { cityName } from './format';
 import { nearestZone } from './insights';
+import { mapHref } from './map';
+import { OPEN_PATH, openHeading, openPath } from './open-kinds';
 import { DEFAULT_ZONE, zoneLabel, zonePath, zoneSlug, type Place } from './location';
-import { directoryHref, KINDS, kindPath } from './places';
+import { directoryHref, KINDS, kindPath, type KindInfo } from './places';
 import { searchMeaning } from './search-meaning';
+import { asksOpenNow } from './search-phrase';
 import { IGNORED_WORDS, normalize } from './text';
 
 /**
@@ -23,9 +26,14 @@ const MOST_ZONES = 3;
 
 const plain = (word: string) => normalize(word).replace(/s$/, '');
 
-function kindLinks(q: string, city: string): NamedLink[] {
+/** The kind of place some words name: "heladerías", "casas de comida". */
+function kindNamed(q: string): KindInfo | undefined {
   const word = plain(q);
-  const info = KINDS.find(({ slug, label, one, heading, also }) => [slug.replaceAll('-', ' '), label, one, heading, also].some((name) => name && plain(name) === word));
+  return KINDS.find(({ slug, label, one, heading, also }) => [slug.replaceAll('-', ' '), label, one, heading, also].some((name) => name && plain(name) === word));
+}
+
+function kindLinks(q: string, city: string): NamedLink[] {
+  const info = kindNamed(q);
   // Montevideo has a page of every kind of place to eat; elsewhere, and for shops, the directory filters by it.
   const href = info && (city === DEFAULT_ZONE && !info.shop ? kindPath(city, info.kind) : directoryHref({ city, kind: info }));
   return info && href ? [{ href, label: `${info.heading ?? info.label} en ${cityName(city)}` }] : [];
@@ -65,11 +73,37 @@ export function dishOfChain(q: string, dishes: (words: string) => number): Named
   return null;
 }
 
+/** "Cerca de mí" with no food: the map, which starts from where the visitor is. */
+const NEAR_ME = /^(?:(?:comida|comer|lugares|locales|restaurantes) )?cerca(?: (?:de (?:mi|aca|aqui|casa|mi casa|mi ubicacion)|mio))?$/;
+
+const nearLinks = (q: string): NamedLink[] => (NEAR_ME.test(normalize(q)) ? [{ href: mapHref({ lugares: true }), label: 'Lugares cerca tuyo, en el mapa' }] : []);
+
+/**
+ * Where "pizza abierta ahora", "panaderías abiertas hoy" or "abierto ahora"
+ * are answered: no menu says it, the hours do. The food, on the map with only
+ * the open places; then the list of what is open, or the map around `point`
+ * when the visitor looks somewhere else. `q`: the search without those words, `isFood`: some dish has them.
+ */
+export function openNowLinks({ q, isFood, point }: { q?: string; isFood: boolean; point: { lat: number; lng: number } | null }): NamedLink[] {
+  const kind = q ? kindNamed(q)?.kind : undefined;
+  const at = point ? { ...point, located: true } : {};
+  const path = openPath(kind);
+  const listed = path !== OPEN_PATH;
+  // "Sushi" is a kind of place with no list of its own, and a food: the map has it. A chain ("La Pasiva") is no food, its page is among the places.
+  const food = q && isFood && !listed && !chainOf(q) && !asksOpenNow(q) ? q : null;
+  return [
+    ...(food ? [{ href: mapHref({ q: food, abierto: true, ...at }), label: `Lugares abiertos ahora con ${food.toLowerCase()}, en el mapa` }] : []),
+    point
+      ? { href: mapHref({ lugares: true, abierto: true, ...at }), label: 'Todo lo abierto ahora en esa zona, en el mapa' }
+      : { href: path, label: `${kind && listed ? openHeading(kind) : 'Todo lo abierto ahora'} en Montevideo` },
+  ];
+}
+
 /** The pages of the city, barrio, kind of place or chain a search names; empty when it names none. `city`: where the visitor is looking. */
 export function namedLinks(q: string, zones: readonly Zone[], city: string): NamedLink[] {
   const chain = chainOf(q.trim());
   const itself = chain && branchLabel(chain, q.trim()) === null;
-  return [...zoneLinks(q, zones), ...kindLinks(q, city), ...(itself ? [chainLink(chain)] : [])];
+  return [...nearLinks(q), ...zoneLinks(q, zones), ...kindLinks(q, city), ...(itself ? [chainLink(chain)] : [])];
 }
 
 /** Dishes that say the name of a place in their own ("torta de durazno", "caramelo" for Melo): from here on, the word alone is food and the place needs "en" before it. */
@@ -78,23 +112,47 @@ const ALSO_FOOD = 10;
 /** Words that make one name with the next: "café del" prado, "brazo de" mercedes. */
 const JOINS_NAME = /(?:^| )(?:del?|la|las|el|los|y|con|a)$/;
 
+/** The zone whose name ends these words, in `most` words at most: the longest name, Montevideo's first among those of one name, as in zoneLinks. */
+function zoneAtEnd(words: readonly string[], zones: readonly Zone[], most = words.length): { zone: Zone; size: number } | undefined {
+  return zones
+    .flatMap((zone) => {
+      const size = normalize(zone.name).split(' ').length;
+      return size <= most && words.slice(-size).join(' ') === normalize(zone.name) ? [{ zone, size }] : [];
+    })
+    .sort((a, b) => b.size - a.size || Number(b.zone.city === DEFAULT_ZONE) - Number(a.zone.city === DEFAULT_ZONE))[0];
+}
+
+/**
+ * What a search for what is open says besides that: `q`, a food or a kind of
+ * place, and the `zone` typed when it names no food ("restaurantes abiertos
+ * ahora en Pocitos", "abierto ahora pocitos"; typedZone splits it from a food).
+ * `q`: the search without the words of the hours; null when it does not ask for them.
+ */
+export function openAsked(typed: string | undefined, q: string | undefined, zones: readonly Zone[]): { q?: string; zone?: Zone } | null {
+  if (!typed || !asksOpenNow(typed)) return null;
+  if (!q || asksOpenNow(q)) return {};
+  const words = q.trim().split(/\s+/).map(normalize);
+  const end = zoneAtEnd(words, zones);
+  if (!end) return { q };
+  const rest = words
+    .slice(0, -end.size)
+    .join(' ')
+    .replace(/(?:^| )en(?: el| la)?$/, '');
+  if (!rest) return { zone: end.zone };
+  return kindNamed(rest) ? { q: rest, zone: end.zone } : { q };
+}
+
 /**
  * "Sushi pocitos", "milanesa en Punta del Este": the food and the zone typed
  * together, which no menu writes in a name. Null when the words are a dish
  * ("chivito prado"), when no zone ends them or when what is before it is no
  * food; "café del prado" is one name, so "de" and "del" keep the zone with
- * what they follow. `dishes`: how many dishes some words find. Montevideo's zone first
- * among those of one name, as in zoneLinks.
+ * what they follow. `dishes`: how many dishes some words find.
  */
 export function typedZone(q: string, zones: readonly Zone[], dishes: (words: string) => number): { q: string; zona: string } | null {
   const typed = q.trim().split(/\s+/);
   const plainWords = typed.map(normalize);
-  const [zone] = zones
-    .flatMap((zone) => {
-      const size = normalize(zone.name).split(' ').length;
-      return size < typed.length && plainWords.slice(-size).join(' ') === normalize(zone.name) ? [{ zone, size }] : [];
-    })
-    .sort((a, b) => b.size - a.size || Number(b.zone.city === DEFAULT_ZONE) - Number(a.zone.city === DEFAULT_ZONE));
+  const zone = zoneAtEnd(plainWords, zones, typed.length - 1);
   if (!zone) return null;
   const before = plainWords.slice(0, -zone.size).join(' ');
   const food = before.replace(/ en(?: el| la)?$/, '');

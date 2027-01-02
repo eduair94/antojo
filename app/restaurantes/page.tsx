@@ -1,4 +1,4 @@
-import { Play, Store } from 'lucide-react';
+import { Clock, Play, Store } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -14,6 +14,7 @@ import { attempt } from '@/lib/data';
 import { DIET_PAGES, DIET_PAGE_SLUGS, dietPath } from '@/lib/diet-pages';
 import { dietHref } from '@/lib/diet-places';
 import { cityName, count } from '@/lib/format';
+import { OPEN_PATH } from '@/lib/open-kinds';
 import { directoryHref, directoryQuery, kindInfo, parseDirectorySearch, type DirectorySearch } from '@/lib/places';
 import { manyOf } from '@/lib/search';
 import { pageMetadata } from '@/lib/seo';
@@ -125,6 +126,11 @@ export default async function PlacesPage({ searchParams }: { searchParams: Promi
       </section>
 
       <div className="mt-8 flex flex-wrap gap-2">
+        <Button variant="outline" asChild>
+          <Link href={OPEN_PATH}>
+            <Clock aria-hidden="true" /> Abierto ahora
+          </Link>
+        </Button>
         <Button variant="outline" asChild>
           <Link href="/videos">
             <Play aria-hidden="true" /> Lugares con videos de influencers

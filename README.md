@@ -42,6 +42,7 @@ Delivery apps are organised by restaurant and promotion. Antojo is organised by 
 - **Ratings in one tap**: three faces on each dish of a menu, without an account. A result shows from five ratings on.
 - **[Map](https://antojate.uy/mapa)**: each place around you with its cheapest price on the pin; filter by open now, price, delivery or pickup.
 - **[Restaurants](https://antojate.uy/restaurantes)**: places on Google Maps by city, kind and cuisine ([Chinese food in Montevideo](https://antojate.uy/cocina/china/montevideo)), including the ones on no delivery app.
+- **[Open now](https://antojate.uy/abierto-ahora)**: the best rated restaurants, pizzerias, bakeries and bars of Montevideo that are open this minute, by the hours they publish.
 - **[Alerts](https://antojate.uy/avisos)**: follow a place, a dish or a search and get one email or push notice a day, at most, when a price changes, a menu gains dishes or another place sells it. Needs a free account.
 - **[Tops](https://antojate.uy/tops)**: tier lists built by counting public opinions, with links to the conversations, and the best [gluten-free](https://antojate.uy/tops/sin-gluten), vegetarian and vegan places and dishes by what menus state. Mark the places you tried, make [your own top](https://antojate.uy/mis-tops) and share it with a link.
 - **[Creator videos](https://antojate.uy/videos)**: what food creators said about each place.

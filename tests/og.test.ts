@@ -115,6 +115,7 @@ describe('cards', () => {
     'vegano',
     'barrios',
     'mapa',
+    'abierto-ahora',
     'buscar',
     'restaurantes',
     'cadenas',

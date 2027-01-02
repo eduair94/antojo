@@ -347,6 +347,12 @@ const PAGES: Record<string, () => Promise<Card> | Card> = {
     detail: 'Los lugares cerca tuyo, con el precio en cada punto',
     visual: { type: 'cutout', image: illustration('mapa') },
   }),
+  'abierto-ahora': () => ({
+    lead: 'Restaurantes, pizzerías, panaderías y bares',
+    title: 'Abierto ahora',
+    detail: 'En Montevideo y en el mapa, hasta qué hora',
+    visual: { type: 'cutout', image: illustration('mapa') },
+  }),
   buscar: () => ({
     lead: '¿Qué tenés ganas de comer?',
     title: 'Buscá tu plato',

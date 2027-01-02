@@ -1,5 +1,6 @@
 import { MapPin, Phone, PhoneOff, SearchX, Star, UtensilsCrossed } from 'lucide-react';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import type { Place } from '@/lib/catalog';
 import { cityName, distance } from '@/lib/format';
 import { PlaceLogo } from './place-logo';
@@ -18,9 +19,10 @@ function where(place: Place): string | null {
  * Places to eat as Google Maps lists them, each linking to its own page.
  * Says when the place also has a menu with prices here (or that we looked
  * for one and it publishes none), and whether it has a
- * phone to order from or Google Maps lists none for it.
+ * phone to order from or Google Maps lists none for it. `notes`: a line of
+ * the page's own under what the place is, by place id.
  */
-export function PlaceList({ places, caption }: { places: Place[]; caption: string }) {
+export function PlaceList({ places, caption, notes }: { places: Place[]; caption: string; notes?: Readonly<Record<string, ReactNode>> }) {
   if (places.length === 0) return null;
   return (
     <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card" aria-label={caption}>
@@ -37,6 +39,7 @@ export function PlaceList({ places, caption }: { places: Place[]; caption: strin
               <div className="min-w-0 flex-1 space-y-1">
                 <p className="leading-snug font-bold break-words">{place.name}</p>
                 <p className="text-sm text-muted-foreground">{placeCategory(place)}</p>
+                {notes?.[place.id]}
                 {location ? (
                   <p className="flex items-center gap-1 text-sm text-muted-foreground">
                     <MapPin className="size-3.5 shrink-0" aria-hidden="true" />

@@ -1,20 +1,9 @@
 'use client';
 
 import { ChevronRight, Clock } from 'lucide-react';
-import { useEffect, useState } from 'react';
 import { openStatus, type WeeklyHours } from '@/lib/opening';
+import { useNow } from '@/lib/use-now';
 import { cn } from '@/lib/utils';
-
-/** The current time, refreshed every minute; null on the server and the first render so cached pages never show a stale answer. */
-function useNow(): Date | null {
-  const [now, setNow] = useState<Date | null>(null);
-  useEffect(() => {
-    setNow(new Date());
-    const timer = window.setInterval(() => setNow(new Date()), 60_000);
-    return () => window.clearInterval(timer);
-  }, []);
-  return now;
-}
 
 const SOURCE = { app: 'según su horario en la app de delivery', google: 'según su horario en Google Maps' } as const;
 

@@ -11,6 +11,7 @@ import { ALL_CARD_DISCOUNTS } from './card-discounts';
 import { count, price } from './format';
 import { DIET_PAGES } from './diet-pages';
 import { DIETS } from './taxonomy/schema';
+import { OPEN_PATH } from './open-kinds';
 import { RARITIES, SORTS } from './search';
 import { SITE, absolute } from './site';
 
@@ -158,6 +159,7 @@ const HUBS = `## Páginas principales
 - Por cocina del mundo (\`/cocina/<cocina>\`), por ejemplo ${link('uruguaya', '/cocina/uruguaya')}, ${link('peruana', '/cocina/peruana')} o ${link('japonesa', '/cocina/japonesa')}. Los restaurantes de una cocina en una ciudad: \`/cocina/<cocina>/<ciudad>\`, por ejemplo ${link('comida china en Montevideo', '/cocina/china/montevideo')}.
 - ${link('Barrios y ciudades', '/barrios')}: qué cuesta cada plato en un barrio de Montevideo (\`/barrio/<barrio>\`) o en una ciudad (\`/ciudad/<ciudad>\`).
 - ${link('Restaurantes', '/restaurantes')}: todos los lugares para comer de Uruguay, con o sin delivery, por ciudad (\`/restaurantes/<ciudad>\`) y tipo (\`/restaurantes/<ciudad>/<tipo>\`), por ejemplo ${link('parrillas en Montevideo', '/restaurantes/montevideo/parrillas')}. Cada lugar (\`/restaurante/<nombre>-<id>\`) tiene dirección, teléfono, horario, puntaje de Google y cómo pedir; cada local de delivery (\`/local/<id>\`) tiene su carta con precios y fotos.
+- ${link('Abierto ahora', OPEN_PATH)}: los lugares mejor puntuados de Montevideo que están abiertos en este momento, por tipo, y hasta qué hora, según su horario en Google Maps.
 - ${link('Cadenas', '/cadenas')}: Grido, McDonald's, Mostaza, La Pasiva y otras (\`/cadena/<nombre>\`): el precio de cada producto, cuánto cambia de un local a otro y todos sus locales.
 - ${link('Subas de precio', '/subas')}: qué platos subieron o bajaron, con el precio anterior, el nuevo y las fechas.
 - ${link('Avisos', '/avisos')}: con una cuenta gratis (Google o un enlace al correo) se puede seguir un local, un plato, una bebida o una búsqueda con el botón «Seguir» de su página. Antojo avisa por correo o con una notificación, una vez por día como máximo, cuando cambia un precio, un local suma platos o aparece otro lugar que lo vende.
