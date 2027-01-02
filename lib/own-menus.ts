@@ -1,8 +1,8 @@
 import 'server-only';
 import { catalogAsPage, place as readPlace, searchPlaces, type Place } from './catalog';
+import { keptRead } from './kept-read';
 import { ownPrices, type OwnPrices } from './own-price';
 import { placePath } from './places';
-import { within } from './within';
 
 /**
  * The own menus (their websites) of the places that are also on the delivery
@@ -33,7 +33,6 @@ export type OwnMenus = ReadonlyMap<string, OwnMenu>;
 const NONE: OwnMenus = new Map();
 const FRESH_MS = 30 * 60 * 1000;
 const FIRST_READ_MS = 2500;
-const BUILDING = process.env.NEXT_PHASE === 'phase-production-build';
 const PAGE = 100;
 /** 1,000 places: far past today's 59; a read that reaches it is logged. */
 const MAX_PAGES = 10;
@@ -69,32 +68,5 @@ async function read(): Promise<OwnMenus> {
   return byBranch;
 }
 
-let kept: { menus: OwnMenus; at: number } | null = null;
-let reading: Promise<OwnMenus> | null = null;
-
-function refresh(): Promise<OwnMenus> {
-  // Every page gets this copy, also when a job asked for it.
-  reading ??= catalogAsPage(read)
-    .then((menus) => {
-      kept = { menus, at: Date.now() };
-      return menus;
-    })
-    .catch((error) => {
-      console.error('[own-menus]', error instanceof Error ? error.message : error);
-      return kept?.menus ?? NONE;
-    })
-    .finally(() => {
-      reading = null;
-    });
-  return reading;
-}
-
-/** Own menus by app branch. Never throws and never holds a page for long: an empty map means "no own prices this time". */
-export async function ownMenus(): Promise<OwnMenus> {
-  if (kept) {
-    if (Date.now() - kept.at > FRESH_MS) void refresh();
-    return kept.menus;
-  }
-  if (BUILDING) return refresh();
-  return within(FIRST_READ_MS, refresh(), NONE);
-}
+/** Own menus by app branch. Never throws and never holds a page for long: an empty map means "no own prices this time". Every page gets this copy, also when a job asked for it. */
+export const ownMenus = keptRead<OwnMenus, OwnMenus>({ name: 'own-menus', read: () => catalogAsPage(read), none: NONE, freshMs: FRESH_MS, firstReadMs: FIRST_READ_MS });

@@ -1,5 +1,6 @@
 import { Check } from 'lucide-react';
 import Link from 'next/link';
+import { CardsPill } from '@/components/cards/cards-pill';
 import { DeliveryPill } from '@/components/address/delivery-pill';
 import { CollapsibleRow } from '@/components/layout/collapsible-row';
 import { QUICK_MAX_PRICES, searchHref, tapDiet, type SearchState } from '@/lib/search';
@@ -37,7 +38,6 @@ export function QuickFilters({ state }: { state: SearchState }) {
     { label: 'Con foto', href: searchHref(state, { foto: !state.foto }), active: state.foto },
     { label: 'Con delivery', href: searchHref(state, { entrega: !state.entrega }), active: state.entrega },
     { label: 'Pedido directo', href: searchHref(state, { directo: !state.directo }), active: state.directo },
-    { label: 'Descuento con tarjeta', href: searchHref(state, { tarjeta: !state.tarjeta }), active: state.tarjeta },
   ];
   const item = (pill: Pill) => (
     <li key={pill.label}>
@@ -52,6 +52,9 @@ export function QuickFilters({ state }: { state: SearchState }) {
       {byDiet ? diets.map(item) : null}
       <li>
         <DeliveryPill state={state} />
+      </li>
+      <li>
+        <CardsPill state={state} />
       </li>
       {pills.map(item)}
     </CollapsibleRow>

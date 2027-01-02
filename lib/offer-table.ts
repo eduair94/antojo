@@ -6,11 +6,13 @@
  */
 
 import { DELIVERY_RADIUS_KM } from './addresses';
-import type { CardSummary } from './card-discounts';
+import type { CardSummary } from './card-offers';
+import { cardPrice, payPrice, type CardPrice } from './card-price';
 import { distanceMeters } from './contact-match';
 import { cityName, distance } from './format';
-import type { OrderChannels } from './order-channels';
+import { myDeals } from './my-cards';
 import { lowestPrice } from './own-price';
+import type { OrderChannels } from './order-channels';
 import type { OfferLook } from './photo-insight';
 import { aptoOf, manyOf } from './search';
 import { fitsDiets, isApto, withDoubts } from './diet-fit';
@@ -66,6 +68,9 @@ export interface OfferRow extends LineDiets {
   noPhone?: true;
   /** What paying with a card takes off at the place (lib/card-discounts.ts), never off `price`; absent when none is known. */
   cards?: CardSummary;
+  /** Added in the browser when the visitor chose their cards: whether one of them has a discount here, and the price it makes. */
+  mine?: boolean;
+  card?: CardPrice;
   /** Added in the browser when the visitor chose a diet: of those to ask about (`ask`), the ones the place's menu states on other lines. */
   menuDiets?: DietSlug[];
   /** What the photo model saw in `image`; null when it has not looked at it yet (or there is no photo). */
@@ -104,7 +109,7 @@ export interface OfferFilters {
   foto: boolean;
   directo: boolean;
   oferta: boolean;
-  /** Only places where some bank's card has a discount. */
+  /** Only places where a card has a discount: the visitor's, once they chose theirs. */
   tarjeta: boolean;
   /** Only places within DELIVERY_RADIUS_KM of the visitor's address that are not pickup only. Unset: the page decides (yes, on a dish's own page). */
   cerca?: boolean;
@@ -271,16 +276,19 @@ export function discountPct(row: Pick<OfferRow, 'price' | 'originalPrice'>): num
   return row.originalPrice ? Math.round((1 - row.price / row.originalPrice) * 100) : 0;
 }
 
-/**
- * What the line costs at its cheapest per piece: the lower of the app's price
- * and the place's own, by the piece when the line sells several.
- */
-export function lowestUnitPrice(row: Pick<OfferRow, 'price' | 'ownPrice' | 'units'>): number {
-  return row.units ? lowestPrice(row) / row.units : lowestPrice(row);
+/** What the visitor pays for the line at its cheapest: the app, the place's own menu, or their card when it is for sure and today. */
+export const rowPrice = (row: Pick<OfferRow, 'price' | 'ownPrice' | 'card'>): number => payPrice(row, row.card);
+
+/** The same per piece, when the line sells several. */
+export function lowestUnitPrice(row: Pick<OfferRow, 'price' | 'ownPrice' | 'units' | 'card'>): number {
+  return rowPrice(row) / (row.units ?? 1);
 }
 
-/** Every price order ranks a line by its lowest price (app or own menu): the visitor can pay that one. */
-const cheaper = (a: OfferRow, b: OfferRow) => lowestPrice(a) - lowestPrice(b);
+/** Percent off the list price: the app's promotion, or the visitor's card when it takes more. */
+const bestDiscount = (row: OfferRow): number => Math.max(discountPct(row), row.card?.counts ? Math.round((1 - row.card.price / (row.originalPrice ?? row.price)) * 100) : 0);
+
+/** Every price order ranks a line by the least the visitor can pay for it. */
+const cheaper = (a: OfferRow, b: OfferRow) => rowPrice(a) - rowPrice(b);
 const byName = (a: OfferRow, b: OfferRow) => (a.vendor ?? '').localeCompare(b.vendor ?? '', 'es') || cheaper(a, b);
 
 /**
@@ -297,7 +305,7 @@ const ORDERS: Record<OfferSort, (a: OfferRow, b: OfferRow, wanted: readonly Diet
   precio: cheaper,
   'precio-desc': (a, b) => cheaper(b, a),
   unidad: (a, b) => lowestUnitPrice(a) - lowestUnitPrice(b),
-  descuento: (a, b) => discountPct(b) - discountPct(a) || cheaper(a, b),
+  descuento: (a, b) => bestDiscount(b) - bestDiscount(a) || cheaper(a, b),
   cerca: (a, b) => (a.distanceMeters ?? Infinity) - (b.distanceMeters ?? Infinity) || cheaper(a, b),
   puntaje: (a, b) => (b.rating ?? -1) - (a.rating ?? -1) || cheaper(a, b),
   foto: (a, b) => photoScore(b) - photoScore(a) || cheaper(a, b),
@@ -310,7 +318,7 @@ export function offerSorts(rows: OfferRow[], dieta: readonly DietSlug[] = []): O
   return (Object.keys(OFFER_SORTS) as OfferSort[]).filter((sort) => {
     if (sort === 'dieta') return dieta.length > 0;
     if (sort === 'unidad') return rows.some((row) => row.unitPrice != null);
-    if (sort === 'descuento') return rows.some((row) => row.originalPrice != null);
+    if (sort === 'descuento') return rows.some((row) => row.originalPrice != null || row.card?.counts);
     if (sort === 'cerca') return rows.some((row) => row.distanceMeters != null);
     if (sort === 'puntaje') return rows.some((row) => row.rating != null);
     if (sort === 'foto') return rows.some((row) => row.look != null);
@@ -326,6 +334,15 @@ export function offerSorts(rows: OfferRow[], dieta: readonly DietSlug[] = []): O
  */
 export function measureFrom(rows: OfferRow[], point: { lat: number; lng: number }): OfferRow[] {
   return rows.map((row) => ({ ...row, distanceMeters: row.lat != null && row.lng != null ? Math.round(distanceMeters(point, { lat: row.lat, lng: row.lng })) : null }));
+}
+
+/** The rows with the price the visitor's cards make (worked out in the browser: which cards they have never reaches a cached page). */
+export function withCardPrices(rows: OfferRow[], ids: ReadonlySet<string>, weekday?: number): OfferRow[] {
+  if (ids.size === 0) return rows;
+  return rows.map((row) => {
+    const card = cardPrice(row, row.cards, ids, weekday);
+    return { ...row, mine: myDeals(row.cards?.deals ?? [], ids).length > 0, ...(card ? { card } : {}) };
+  });
 }
 
 /** The ids of the places whose menu states each diet somewhere (`/api/dietas`). */
@@ -393,9 +410,10 @@ export function offerTest(filters: OfferFilters): (row: OfferRow) => boolean {
   const words = plain(filters.texto).split(/\s+/).filter(Boolean);
   return (row) => {
     if (filters.ciudad && row.city !== filters.ciudad) return false;
-    // The price range reads the lowest price too: a line at $520 on the app and $480 on its own menu is "hasta $500".
+    // The price range reads what is paid too: a line at $520 on the app and $480 on its own menu is "hasta $500".
+    // A card only adds lines under the most they want to pay: "desde $300" is about what the dish costs, not about the discount.
     if (filters.min && lowestPrice(row) < filters.min) return false;
-    if (filters.max && lowestPrice(row) > filters.max) return false;
+    if (filters.max && rowPrice(row) > filters.max) return false;
     if (filters.entrega === 'delivery' && row.delivers !== true) return false;
     if (filters.entrega === 'sin' && row.delivers === true) return false;
     if (filters.foto && !realPhoto(row)) return false;
@@ -404,7 +422,7 @@ export function offerTest(filters: OfferFilters): (row: OfferRow) => boolean {
     if (!fitsDiets(row, filters.dieta) || (filters.apto && !isApto(row))) return false;
     if (filters.directo && !row.direct) return false;
     if (filters.oferta && !row.originalPrice) return false;
-    if (filters.tarjeta && !row.cards) return false;
+    if (filters.tarjeta && !(row.mine ?? row.cards)) return false;
     if (filters.cerca && !nearEnough(row)) return false;
     if (words.length > 0) {
       const text = plain(`${row.vendor ?? ''} ${row.product} ${row.street ?? ''}`);

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { parseMapState } from '@/lib/map';
+import { parseMapRequest } from '@/lib/map';
 import { mapPins } from '@/lib/map-data';
 import { clientIp, createRateLimiter } from '@/lib/rate-limit';
 
@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
   if (!limiter.take(clientIp(request.headers))) {
     return NextResponse.json({ error: 'Demasiadas búsquedas seguidas. Esperá un minuto y probá de nuevo.' }, { status: 429, headers: { 'Retry-After': '60' } });
   }
-  const state = parseMapState(Object.fromEntries(request.nextUrl.searchParams));
+  const state = parseMapRequest(request.nextUrl.searchParams);
   const result = await mapPins(state);
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: 502 });
   return NextResponse.json(result.value, { headers: { 'Cache-Control': 'public, s-maxage=600, stale-while-revalidate=1200' } });

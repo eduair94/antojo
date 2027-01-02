@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { AddressButton } from '@/components/address/address-button';
+import { MyCardsButton } from '@/components/cards/my-cards-line';
 import { AccountPanel } from '@/components/auth/account';
 import { FeedbackEntries } from '@/components/feedback/feedback-entries';
 import { Button } from '@/components/ui/button';
@@ -61,6 +62,14 @@ export function MobileNav() {
             <AddressButton
               variant="bar"
               className="h-11 rounded-lg border border-border bg-card px-3"
+              openVia={(openDialog) => {
+                afterClose.current = openDialog;
+                setOpen(false);
+              }}
+            />
+            <MyCardsButton
+              source="menu"
+              className="mt-2 h-11 px-3"
               openVia={(openDialog) => {
                 afterClose.current = openDialog;
                 setOpen(false);

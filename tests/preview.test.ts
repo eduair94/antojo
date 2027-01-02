@@ -123,6 +123,12 @@ describe('offerCard', () => {
     expect(offerCard(row(), null).priceNote).toBeNull();
   });
 
+  it('shows what the visitor pays with their card, marked as theirs, only when it counts', () => {
+    const deal = { bank: 'itau', bankName: 'Itaú', pct: 25, label: '25\u00a0%', kind: 'credit' as const, cards: [], days: null, daysKnown: true, cap: null, sure: true };
+    expect(offerCard(row({ card: { price: 300, deal, counts: true } }), null)).toMatchObject({ price: '$300', priceNote: 'con Itaú · 25\u00a0%', ofMyCard: true });
+    expect(offerCard(row({ card: { price: 300, deal, counts: false } }), null)).toMatchObject({ price: '$400', priceNote: null });
+  });
+
   it('keeps every warning for people with coeliac disease', () => {
     const warned = row({ diets: ['sin-tacc'], coeliac: 'trazas', kitchen: 'warns', ask: ['vegano'] });
     expect(offerCard(warned, null).diets).toEqual({ diets: ['sin-tacc'], coeliac: 'trazas', kitchen: 'warns', ask: ['vegano'] });

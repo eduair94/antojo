@@ -1,4 +1,4 @@
-import { MapPinned, SlidersHorizontal } from 'lucide-react';
+import { SlidersHorizontal } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Fragment, type ReactNode } from 'react';
@@ -16,6 +16,7 @@ import { UnpricedPlaces } from '@/components/place/unpriced-list';
 import { relatedDishes, type Dish } from '@/lib/dish';
 import { dishNumbers, indexNumbers, listGap } from '@/lib/dish-places';
 import { count, price, seen, thumbnail } from '@/lib/format';
+import { mapHref } from '@/lib/map';
 import { placePrices, type OfferRow } from '@/lib/offer-table';
 import { priceSpread } from '@/lib/price-spread';
 import { absolute } from '@/lib/site';
@@ -28,7 +29,7 @@ import { CATEGORIES, DRINK_TYPES } from '@/lib/taxonomy/schema';
 import { DishBadges } from './dish-badges';
 import { DishGrid } from './dish-card';
 import { DishVariants } from './dish-variants';
-import { OfferFiltersProvider } from './offer-filters';
+import { OfferFiltersProvider, OfferMapLink } from './offer-filters';
 import { OfferTable } from './offer-table';
 import { PhotoStrip } from './photo-strip';
 import { PriceChart } from './price-chart';
@@ -57,6 +58,8 @@ interface Props {
   unpriced?: UnpricedRow[];
   /** Opens the same search on /buscar with filters. */
   searchHref: string;
+  /** On an area page, open the map there as well. */
+  mapLink?: string;
   /** Places named in the page's structured data. */
   shown?: number;
   /** The list is the whole country's: when it is too long to read whole, the header takes the index's numbers. */
@@ -142,7 +145,7 @@ function Fact({ label, to, accent = false, children }: { label: string; to?: str
 }
 
 /** A dish in one place: what it is, its numbers, real photos, and the places ranked by price. */
-export function DishView({ dish, place, scope, zona, path, crumbs, offers, rows, unpriced = [], searchHref, shown = 12, inCountry = false, children }: Props) {
+export function DishView({ dish, place, scope, zona, path, crumbs, offers, rows, unpriced = [], searchHref, mapLink, shown = 12, inCountry = false, children }: Props) {
   const hits = offers.ok ? offers.value.hits : [];
   const photos = galleryPhotos(dish, hits, rows);
   const listed = listedPlaces(hits, rows, shown);
@@ -290,15 +293,7 @@ export function DishView({ dish, place, scope, zona, path, crumbs, offers, rows,
             </p>
           </div>
           <div className="flex shrink-0 gap-2">
-            <Button variant="outline" asChild>
-              <Link href={`/mapa?plato=${dish.slug}`}>
-                <MapPinned />
-                <span>
-                  <span className="max-md:sr-only">Ver en el </span>
-                  <span className="max-md:capitalize">mapa</span>
-                </span>
-              </Link>
-            </Button>
+            <OfferMapLink href={mapLink ?? mapHref({ plato: dish.slug })} />
             <Button variant="outline" className="max-md:hidden" asChild>
               <Link href={searchHref}>
                 <SlidersHorizontal />

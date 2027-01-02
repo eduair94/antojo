@@ -1,6 +1,9 @@
 import { MapPinned } from 'lucide-react';
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import Link from 'next/link';
+import { WithCards } from '@/components/cards/cards-store';
+import { MyCardsLine } from '@/components/cards/my-cards-line';
 import { TrackView } from '@/components/analytics/track-view';
 import { DishCollection } from '@/components/dish/dish-collection';
 import { DishGrid } from '@/components/dish/dish-card';
@@ -22,18 +25,20 @@ import { SearchFilters } from '@/components/search/search-filters';
 import { SearchSort } from '@/components/search/search-sort';
 import type { Spot } from '@/lib/card-discounts';
 import { cardDiscounts } from '@/lib/card-discounts-data';
-import { searchProducts, type ProductHit } from '@/lib/catalog';
-import { attempt, coversApp, kindLines, onlyPriced, searchOwnMenus, searchPlaceNames, searchSpellings, searchUnpriced } from '@/lib/data';
+import { CARDS_COOKIE, cardsCookie, readCardsCookie } from '@/lib/my-cards';
+import { coversApp, KIND_POOL, kindLines, onlyPriced, searchOwnMenus, searchPlaceNames, searchSpellings, searchUnpriced } from '@/lib/data';
 import { hasPage, rareDishes, toDishes, toExplorer } from '@/lib/dish';
+import { appBranches } from '@/lib/app-branches';
+import { branchesIn, idBatches, searchesThatFit } from '@/lib/branch-search';
 import { rareBatch, seedAt } from '@/lib/rare-rail';
 import { ownMenus } from '@/lib/own-menus';
 import { NEAR_POINT } from '@/lib/addresses';
-import { ownPriceOf, rankByLowest } from '@/lib/own-price';
+import { searchPrices } from '@/lib/search-prices';
 import { count, price } from '@/lib/format';
 import { searchSubject } from '@/lib/follow/subject';
 import { nearestZone } from '@/lib/insights';
 import { allZones, DEFAULT_ZONE, placeFromParams, zoneLabel, zoneOptions, zoneSlug } from '@/lib/location';
-import { mapHref } from '@/lib/map';
+import { searchMapHref } from '@/lib/map';
 import {
   activeFilters,
   effectiveSort,
@@ -72,6 +77,10 @@ import { MIN_DECK } from '@/lib/preview';
 const PAGE_SIZE = 20;
 /** Rows read when the dish filters run after the search (they cannot be paged by the catalog). */
 const FILTER_POOL = 100;
+/** Rows read when the visitor's cards filter or order them: the cheapest 300, or the first 300 of the order asked. */
+const CARD_PAGES = 3;
+/** Lines read of each place with a discount, to show two: the first ones may be drinks or extras, which are left out. */
+const DISCOUNT_LINES = 3;
 /** Dishes read for a search by type with no words: one catalog search each. */
 const KIND_DISHES = 8;
 /** Lines listed for a search by type: twelve rows of cards on a wide screen. */
@@ -115,23 +124,36 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const inZone = asked.q ? typedZone(asked.q, zones, (words) => findDishes({ q: words }, 400).length) : null;
   const nearPoint = Boolean(asked.lat && asked.lng) && params[NEAR_POINT] === '1';
   const state = inZone ? inTypedZone(asked, inZone, nearPoint) : asked;
-  const [place, zoneGroups, rule, discounts] = await Promise.all([
+  const [place, zoneGroups, rule, discounts, branches] = await Promise.all([
     placeFromParams(inZone && !nearPoint ? { zona: inZone.zona } : params),
     zoneOptions(),
     menusFor(state),
     cardDiscounts(),
+    state.tarjeta ? appBranches() : null,
   ]);
   // "Apto celíacos" when nobody knows which menus warn: none at all.
   const { isShown, kitchenOf } = rule.ok ? rule.value : { isShown: () => false, kitchenOf: undefined };
-  const fitsCards = (at: Spot | null) => !state.tarjeta || (at != null && discounts.summary(at) != null);
   const sort = effectiveSort(state, place.hasPoint);
+  // The visitor's cards ("Mis tarjetas") come in a cookie only this page gets: the orders and the highest price count them.
+  const cards = readCardsCookie((await cookies()).get(CARDS_COOKIE)?.value);
+  const hasCards = cards.size > 0;
+  const menus = ownMenus();
+  // With cards the lines are checked as they are read, so the own menus have to be here first; they are kept in memory.
+  const asRead = searchPrices({ own: hasCards ? await menus : new Map(), discounts, cards });
+  const fitsCards = (at: Spot | null) => !state.tarjeta || (at != null && asRead.hasDiscount(at));
+  const band = asRead.band(state.max);
   const spellings = state.q ? menuSpellings(state.q) : [];
   const { searches, match, isAbout } = lineSearches(state, spellings);
   const [firstSearch, ...otherSearches] = searches;
   // A diet is looked for in the menus' own words and every filter is checked before the lines are paged.
   const byDiet = state.dieta.length > 0;
-  const postFilter = !byDiet && hasPostFilters(state);
   const byKind = searchesByKind(state);
+  // So is a discount of a card. Few places may have one, so the catalog is asked for their lines alone when they fit in a few requests.
+  const checksAll = byDiet || state.tarjeta;
+  const inPlace = branches && discounts.size > 0 ? branchesIn(branches, place.location, await allZones()) : null;
+  const discounted = inPlace && idBatches(inPlace.filter(asRead.hasDiscount).map(({ id }) => id));
+  const room = discounted ? Math.floor(searchesThatFit(discounted) / (band ? 2 : 1)) : 0;
+  const postFilter = (byKind || !checksAll) && hasPostFilters(state);
   const page = postFilter ? 1 : state.pagina;
   const units = state.unidades ? UNITS[state.unidades] : undefined;
 
@@ -167,16 +189,26 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const placeSearch =
     firstSearch && !state.entrega
       ? searchOwnMenus(
-          { q: firstSearch, match, ...place.location, minPrice: state.min, maxPrice: state.max, sort: place.hasPoint ? 'distance' : 'price_asc', limit: PLACE_PRODUCTS },
+          {
+            q: firstSearch,
+            match,
+            ...place.location,
+            minPrice: state.min,
+            maxPrice: state.max,
+            sort: place.hasPoint ? 'distance' : 'price_asc',
+            limit: PLACE_PRODUCTS,
+          },
           otherSearches,
           hasDishFilters(state) || state.tarjeta
             ? (hit) =>
                 fitsCards(hit.place) && statesDiets(hit.product, state.dieta) && isAbout(hit.product) && isShown(hit) && matchesDishFilters(placeRef(hit.product, hit.place), state)
             : undefined,
+          hasCards && !place.hasPoint ? asRead.placeOrder : undefined,
+          band,
         )
       : null;
   // Who makes it without saying what it costs: only when no filter asks for something nobody knows of them.
-  const asksMore = Boolean(state.min || state.max || state.unidades || state.oferta || state.foto || state.entrega || byDiet || postFilter);
+  const asksMore = Boolean(state.min || state.max || state.unidades || state.oferta || state.foto || state.entrega || state.tarjeta || byDiet || postFilter);
   const unpricedSearch = state.q && page === 1 && !asksMore ? searchUnpriced([state.q, ...spellings], place.location) : null;
   // "Sui Yuan" is no product of any menu: a restaurant is found by its own name.
   // Every dish of those words counts, also the ones a filter leaves out: "pizza" with "Exóticos" on names no restaurant.
@@ -186,7 +218,6 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const wholeName = page === 1 ? typedName(state) : undefined;
   const wholeNameDishes = wholeName ? commonDishNames(wholeName) : [];
   const wholeNameSearch = wholeName && mayNamePlace(wholeName, wholeNameDishes) ? searchPlaceNames(wholeName) : null;
-  const menus = ownMenus();
   const lineFilters = {
     ...place.location,
     minPrice: state.min,
@@ -202,24 +233,28 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const narrowed = Boolean(state.cat.length || state.bebida.length || state.cocina.length || state.rareza);
   // Lines whose menu does not say it and whose recipe suggests it, of the dishes above: after the ones that state it, on the first page. Read beside them.
   const doubtful = byDiet && page === 1 ? dishes.filter((dish) => toAsk(dish, state.dieta).length > 0) : [];
-  const doubtsRead = doubtful.length > 0 ? kindLines(kindSample(doubtful, [...state.cat, ...state.bebida], KIND_DISHES), lineFilters, 2) : null;
+  const doubtsRead = doubtful.length > 0 ? kindLines(kindSample(doubtful, [...state.cat, ...state.bebida], KIND_DISHES), lineFilters, 2, band) : null;
+  // With a discount asked for, fewer dishes at every place that has one find more than all of them in the first lines.
+  const kinds = byKind ? kindSample(dishes, [...state.cat, ...state.bebida], room > 0 ? Math.min(KIND_DISHES, room) : KIND_DISHES) : [];
+  const onlyAt = discounted && room >= (byKind ? 1 : Math.max(1, searches.length)) ? discounted : undefined;
   // A type of food or drink with no words: the lines of its most sold dishes (from each chosen type).
   // Otherwise the same search with or without words; without, it lists every menu line, newest first by default.
   const result = !rule.ok
     ? rule
     : state.tarjeta && discounts.size === 0
       ? { ok: false as const, error: 'No pudimos leer los descuentos con tarjeta en este momento. Probá de nuevo en un rato.' }
-      : byDiet
-        ? await searchSpellings({ ...lineFilters, q: firstSearch, match, perVendor: 2, page, limit: PAGE_SIZE }, otherSearches, {
-            keep: (hit) => matchesPostFilters(hit, state) && fitsCards(hit.vendor) && isAbout(hit.product) && isShown(hit) && onlyPriced([hit], { drinks }).length > 0,
-            readPerVendor: linesReadPerPlace(state),
-            pages: state.q || narrowed || state.apto ? undefined : 1,
-          })
-        : byKind
-          ? await kindLines(kindSample(dishes, [...state.cat, ...state.bebida], KIND_DISHES), lineFilters, 2)
-          : state.q
-            ? await searchSpellings({ ...lineFilters, q: state.q, match: 'name', perVendor: 2, page, limit: postFilter ? FILTER_POOL : PAGE_SIZE }, spellings)
-            : await attempt(() => searchProducts({ ...lineFilters, match: 'name', perVendor: 2, page, limit: postFilter ? FILTER_POOL : PAGE_SIZE }));
+      : byKind
+        ? await kindLines(kinds, lineFilters, 2, band, onlyAt)
+        : await searchSpellings({ ...lineFilters, q: firstSearch, match, perVendor: 2, page, limit: postFilter ? FILTER_POOL : PAGE_SIZE }, otherSearches, {
+            keep: checksAll
+              ? (hit) => matchesPostFilters(hit, state) && fitsCards(hit.vendor) && isAbout(hit.product) && isShown(hit) && onlyPriced([hit], { drinks }).length > 0
+              : undefined,
+            cards: hasCards ? { rank: (lines) => asRead.rank(lines, sort), pay: asRead.pay, band } : undefined,
+            branches: onlyAt,
+            ...(byDiet
+              ? { readPerVendor: linesReadPerPlace(state), pages: state.q || narrowed || state.apto ? undefined : 1 }
+              : { pages: CARD_PAGES, readPerVendor: onlyAt ? DISCOUNT_LINES : undefined }),
+          });
   const doubts = await doubtsRead;
   const askHits = doubts?.ok
     ? doubts.value.items
@@ -234,34 +269,27 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         .slice(0, ASK_LINES)
     : [];
   const { items: placeHits, complete: ownMenusComplete } = (await placeSearch) ?? { items: [], complete: false };
-  const own = await menus;
+  const prices = hasCards ? asRead : searchPrices({ own: await menus, discounts, cards });
   const kept = !result.ok
     ? []
     : byKind
-      ? result.value.items.filter((hit) => matchesLineFilters(hit, state) && fitsCards(hit.vendor)).slice(0, KIND_LINES)
+      ? prices
+          .rank(result.value.items, sort)
+          .filter((hit) => matchesLineFilters(hit, state) && fitsCards(hit.vendor))
+          .slice(0, KIND_LINES)
       : onlyPriced(result.value.items, { drinks }).filter((hit) => matchesPostFilters(hit, state) && fitsCards(hit.vendor));
   // Both prices of a row whose place also publishes its own menu (lib/own-price.ts), by row key.
   const ownPrices: OwnPriceByRow = {};
-  for (const { product, vendor } of kept) {
-    const menu = own.get(vendor.id);
-    const price = ownPriceOf(menu?.prices, product);
-    if (menu && price != null) ownPrices[`${vendor.id}-${product.id}`] = { price, href: menu.href };
+  for (const hit of kept) {
+    const price = prices.ownPrice(hit);
+    if (price) ownPrices[`${hit.vendor.id}-${hit.product.id}`] = price;
   }
-  // A price order ranks by the lowest price of each row (by the piece for the unit orders), within the page the catalog returned.
-  const byUnit = sort === 'unit_price_asc' || sort === 'unit_price_desc';
-  const twoPrices = ({ product, vendor }: ProductHit) => {
-    const pieces = byUnit && product.units && product.units > 1 ? product.units : 1;
-    const ownPrice = ownPrices[`${vendor.id}-${product.id}`]?.price;
-    return { price: product.price! / pieces, ownPrice: ownPrice != null ? ownPrice / pieces : null };
-  };
-  const hits =
-    sort === 'price_asc' || sort === 'unit_price_asc'
-      ? rankByLowest(kept, twoPrices, 'asc')
-      : sort === 'price_desc' || sort === 'unit_price_desc'
-        ? rankByLowest(kept, twoPrices, 'desc')
-        : kept;
+  // A price order ranks by the least the visitor can pay for each row: within the page the catalog returned or, with cards, within the lines read.
+  const hits = prices.rank(kept, sort);
   const total = result.ok ? result.value.total : 0;
   const stats = result.ok ? result.value.stats : undefined;
+  // The cheapest line may be so because of the visitor's card, which the catalog knows nothing of.
+  const from = Math.min(stats?.min ?? Infinity, (result.ok ? result.value.least : undefined) ?? Infinity);
   const pages = postFilter ? 1 : Math.min(50, Math.ceil(total / PAGE_SIZE));
   // A search in several spellings has statistics only when each one was read whole.
   const appComplete = result.ok && total <= PAGE_SIZE && (spellings.length === 0 || stats !== undefined) && coversApp(place.location);
@@ -312,27 +340,33 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   // Why there is nothing: the words are nowhere here, or the filters left them out.
   // The place is named in the sentence itself, so it is not one of "those filters".
   const filtered = filters.some(({ key }) => !['zona', 'lat', 'radio'].includes(key));
-  const nothing = nothingFound({ q: state.q, place, filtered, listed: total > 0 });
-  const formProps = { state, hasPoint: place.hasPoint, zoneValue: state.zona ?? (state.lat ? undefined : DEFAULT_ZONE), zoneGroups };
-  // An order the visitor chose is about these lines: they come right under the controls, so the change is in view.
-  const linesFirst = Boolean(state.orden);
+  // Filters checked on part of the lines (a type of food reads its most sold dishes only): the page says so, also beside what it found.
+  const partial = result.ok && (byKind ? state.tarjeta : checksAll && !stats);
+  const nothing = nothingFound({ q: state.q, place, filtered, listed: total > 0, partial });
+  const formProps = { state, hasPoint: place.hasPoint, zoneGroups };
+  // An order the visitor chose, or a discount, is about these lines: they come right under the controls, so the change is in view.
+  const byDiscount = state.oferta || state.tarjeta;
+  const noDiscounts = discounted?.length === 0;
+  const linesFirst = Boolean(state.orden) || byDiscount;
+  const ofCards = hasCards ? 'Con descuento de tus tarjetas' : 'Con descuento de tarjeta';
+  const lede = byDiet
+    ? `Hasta dos por local en ${place.label}, de las cartas que lo dicen. No lo deducimos de los ingredientes: ${state.dieta.includes('sin-tacc') ? `si tenés celiaquía, confirmá con el local cómo lo preparan. ${coeliacRule(state.apto)}` : 'ante la duda, preguntá al pedir.'}`
+    : byKind
+      ? `Hasta dos por local en ${place.label}, de los platos que más locales venden entre los que cumplen estos filtros.`
+      : postFilter
+        ? `De los primeros ${FILTER_POOL} resultados, los que cumplen estos filtros.`
+        : state.q
+          ? undefined
+          : sort === 'newest'
+            ? `Hasta dos por local en ${place.label}, de las cartas que leímos más recientemente.`
+            : `Hasta dos por local en ${place.label}.`;
   const cartas = (
     <section aria-labelledby="resultados" className="mb-10 last:mb-0">
       <SectionHeading
         id="resultados"
-        title={state.q ? 'En las cartas' : sort === 'newest' ? 'Lo último en las cartas' : 'En las cartas'}
+        title={state.tarjeta ? ofCards : state.q ? 'En las cartas' : sort === 'newest' ? 'Lo último en las cartas' : 'En las cartas'}
         lede={
-          byDiet
-            ? `Hasta dos por local en ${place.label}, de las cartas que lo dicen. No lo deducimos de los ingredientes: ${state.dieta.includes('sin-tacc') ? `si tenés celiaquía, confirmá con el local cómo lo preparan. ${coeliacRule(state.apto)}` : 'ante la duda, preguntá al pedir.'}`
-            : byKind
-              ? `Hasta dos por local en ${place.label}, de los platos que más locales venden entre los que cumplen estos filtros.`
-              : postFilter
-                ? `De los primeros ${FILTER_POOL} resultados, los que cumplen estos filtros.`
-                : state.q
-                  ? undefined
-                  : sort === 'newest'
-                    ? `Hasta dos por local en ${place.label}, de las cartas que leímos más recientemente.`
-                    : `Hasta dos por local en ${place.label}.`
+          [lede, partial && state.tarjeta && hits.length > 0 ? 'Puede haber más lugares con descuento: no leímos todas las cartas.' : null].filter(Boolean).join(' ') || undefined
         }
         action={
           hits.length > 0 ? (
@@ -343,11 +377,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           ) : undefined
         }
       />
+      {hasCards || state.tarjeta || hits.some((hit) => discounts.summary(hit.vendor)) ? <MyCardsLine source="search" className="mb-4" /> : null}
       {!result.ok ? (
         <Notice report>{result.error}</Notice>
       ) : hits.length === 0 ? (
         <Notice>
-          {nothing}{' '}
+          {noDiscounts ? `Ningún local para delivery ${place.zoneId ? `de ${place.label}` : 'de esa zona'} tiene descuento con ${hasCards ? 'tus tarjetas' : 'tarjeta'}.` : nothing}{' '}
           {suggestion ? (
             <>
               Probá con{' '}
@@ -381,6 +416,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           own={ownPrices}
           kitchenOf={kitchenOf}
           discounts={discounts}
+          withCards
           context="search"
           ranked={sort !== 'newest'}
           name="resultados"
@@ -405,6 +441,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           asked={state.dieta}
           kitchenOf={kitchenOf}
           discounts={discounts}
+          withCards
           caption={`Platos para preguntar en ${place.label}`}
           highlightFirst={false}
           context="search"
@@ -424,221 +461,220 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const title = `${heading[0].toUpperCase()}${heading.slice(1)}`;
 
   return (
-    <div className="lg:grid lg:grid-cols-[17rem_1fr] lg:gap-10">
-      <aside className="hidden lg:block" aria-label="Filtros">
-        <div className="sticky top-[calc(var(--header-h)+1.5rem)] max-h-[calc(100dvh-var(--header-h)-3rem)] overflow-y-auto pr-1 pb-6">
-          <SearchFilters {...formProps} idPrefix="f-" autoApply />
-        </div>
-      </aside>
-
-      <div className="min-w-0">
-        {typed && result.ok ? <TrackView event={{ name: 'search_results', params: { search_term: typed.slice(0, 80), results: found, suggestion: offered } }} /> : null}
-        <header className="mb-6 space-y-4">
-          <h1 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">{title}</h1>
-          <SearchBox size="lg" defaultValue={typed} autoFocus={!typed} deliverToAddress={false} hidden={searchBoxFields(state)} />
-          {state.q || byDiet ? (
-            <p>
-              <Link
-                href={mapHref({ q: state.q, dieta: state.dieta, apto: state.apto })}
-                className="inline-flex h-10 items-center gap-1.5 text-sm font-medium underline underline-offset-2"
-              >
-                <MapPinned className="size-4" aria-hidden="true" />
-                Ver {state.q ?? 'los lugares'} en el mapa
-              </Link>
-            </p>
-          ) : null}
-          {/* Phones: filters and order share a line and the quick filters get the next one whole; from lg (filters in the sidebar) all on one. */}
-          <div className="flex flex-wrap items-start gap-2">
-            <FilterSheet active={filters.length}>
-              <SearchFilters {...formProps} idPrefix="m-" />
-            </FilterSheet>
-            <SearchSort state={state} hasPoint={place.hasPoint} className="min-w-0 flex-1 sm:flex-none lg:order-last" />
-            <div className="w-full min-w-0 lg:w-auto lg:flex-1">
-              <QuickFilters state={state} />
-            </div>
+    <WithCards cards={cardsCookie(cards)}>
+      <div className="lg:grid lg:grid-cols-[17rem_1fr] lg:gap-10">
+        <aside className="hidden lg:block" aria-label="Filtros">
+          <div className="sticky top-[calc(var(--header-h)+1.5rem)] max-h-[calc(100dvh-var(--header-h)-3rem)] overflow-y-auto pr-1 pb-6">
+            <SearchFilters {...formProps} idPrefix="f-" autoApply />
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {place.delivery ? (
-              <p className="text-sm text-muted-foreground">
-                A menos de <strong className="text-foreground">{place.location.radiusKm} km de tu dirección</strong>, la distancia a la que suelen enviar. Cada local confirma el
-                envío al pedir.
-              </p>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                En <strong className="text-foreground">{place.label}</strong>
-              </p>
-            )}
-            <AppliedFilters filters={chips} />
-          </div>
-          {byDiet && (!state.q || state.apto) ? (
-            <ChipList
-              label="Lugares por dieta"
-              items={state.dieta.map((diet) => ({ href: dietPlacesHref([diet], { apto: state.apto })!, label: `Lugares con ${dietOptions([diet], state.apto)}` }))}
-            />
-          ) : null}
-          {state.q && stats && stats.products > 0 && !postFilter ? (
-            <p className="tabular text-muted-foreground" role="status">
-              {count(stats.vendors)} {stats.vendors === 1 ? 'lugar' : 'lugares'} · desde {price(stats.min)} · mediana {price(stats.median)}
-            </p>
-          ) : null}
-        </header>
+        </aside>
 
-        {/* Every block below keeps its distance with a margin under it, never over it: the order changes, and two rules left some touching. */}
-        {/* A misspelled word or a restaurant is not a dish to wait for: the page offers the right one. */}
-        {followId && result.ok && page === 1 && !suggestion && !address && !onlyOpen && (found > 0 || restaurants.length === 0) ? (
-          <FollowRow
-            id={followId}
-            source={found > 0 ? 'page' : 'empty'}
-            {...(found > 0
-              ? { gives: `Te avisamos si aparece otro lugar o baja el precio ${followPlace}.` }
-              : { label: 'Avisame cuando aparezca', gives: `Buscamos todos los días ${followPlace} y te escribimos si alguien lo suma.`, strong: true })}
-            className="mb-6"
-          />
-        ) : null}
-
-        {address ? (
-          <AskAddress title="¿Es tu dirección?" line={address} className="mb-8">
-            Acá se buscan platos y locales. Guardala como dirección y te mostramos los lugares que te quedan cerca.
-          </AskAddress>
-        ) : null}
-
-        {openNow.length > 0 ? (
-          <section aria-labelledby="abierto" className="mb-8">
-            <SectionHeading
-              id="abierto"
-              title="Abierto ahora"
-              lede="Las cartas de abajo no miran el horario. Acá, solo lo que está abierto, según el horario que publica cada lugar."
-            />
-            <ChipList items={openNow} />
-          </section>
-        ) : null}
-
-        {placeLinks.length + restaurants.length > 0 ? (
-          <section aria-labelledby="lugares" className="mb-8">
-            <SectionHeading id="lugares" title="¿Buscabas un lugar?" />
-            {placeLinks.length > 0 ? <ChipList items={placeLinks} /> : null}
-            {restaurants.length > 0 ? (
-              <div className={placeLinks.length > 0 ? 'mt-4' : undefined}>
-                <PlaceList places={restaurants.slice(0, NAMED_PLACES)} caption={`Lugares llamados ${placeName}`} />
-              </div>
-            ) : null}
-            {restaurants.length > NAMED_PLACES ? (
-              <p className="mt-2">
-                <Link href={directoryHref({ q: placeName })} className="inline-flex h-10 items-center text-sm font-medium underline underline-offset-2">
-                  Ver todos los lugares con ese nombre
+        <div className="min-w-0">
+          {typed && result.ok ? <TrackView event={{ name: 'search_results', params: { search_term: typed.slice(0, 80), results: found, suggestion: offered } }} /> : null}
+          <header className="mb-6 space-y-4">
+            <h1 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">{title}</h1>
+            <SearchBox size="lg" defaultValue={typed} autoFocus={!typed} deliverToAddress={false} hidden={searchBoxFields(state)} />
+            {state.q || byDiet ? (
+              <p>
+                <Link href={searchMapHref(state, place)} className="inline-flex h-10 items-center gap-1.5 text-sm font-medium underline underline-offset-2">
+                  <MapPinned className="size-4" aria-hidden="true" />
+                  Ver {state.q ?? 'los lugares'} en el mapa
                 </Link>
               </p>
             ) : null}
-          </section>
-        ) : null}
-
-        {typed && found > 0 && !state.lat && !state.zona ? <SearchNear state={state} /> : null}
-
-        {linesFirst ? cartas : null}
-        {linesFirst ? preguntar : null}
-
-        {state.q && dishes.length > 0 ? (
-          <section aria-labelledby="platos" className="mb-10">
-            <SectionHeading
-              id="platos"
-              title={dishes.every((dish) => dish.drinkType) ? 'Bebidas' : dishes.some((dish) => dish.drinkType) ? 'Platos y bebidas' : 'Platos'}
-              lede="Cada uno con todos los lugares que lo venden, sus fotos y precios."
-            />
-            <DishGrid dishes={dishes.slice(0, 4)} diets={state.dieta} />
-            {dishes.length > 4 ? (
+            {/* Phones: filters and order share a line and the quick filters get the next one whole; from lg (filters in the sidebar) all on one. */}
+            <div className="flex flex-wrap items-start gap-2">
+              <FilterSheet active={filters.length}>
+                <SearchFilters {...formProps} idPrefix="m-" />
+              </FilterSheet>
+              <SearchSort state={state} hasPoint={place.hasPoint} className="min-w-0 flex-1 sm:flex-none lg:order-last" />
+              <div className="w-full min-w-0 lg:w-auto lg:flex-1">
+                <QuickFilters state={state} />
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {place.delivery ? (
+                <p className="text-sm text-muted-foreground">
+                  A menos de <strong className="text-foreground">{place.location.radiusKm} km de tu dirección</strong>, la distancia a la que suelen enviar. Cada local confirma el
+                  envío al pedir.
+                </p>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  En <strong className="text-foreground">{place.label}</strong>
+                </p>
+              )}
+              <AppliedFilters filters={chips} />
+            </div>
+            {byDiet && (!state.q || state.apto) ? (
               <ChipList
-                className="mt-3"
-                label="Más platos de esta búsqueda"
-                items={dishes.slice(4).map((dish) => ({ href: `${dishPath(dish)}${dietParam(state.dieta)}`, label: dish.name }))}
+                label="Lugares por dieta"
+                items={state.dieta.map((diet) => ({ href: dietPlacesHref([diet], { apto: state.apto })!, label: `Lugares con ${dietOptions([diet], state.apto)}` }))}
               />
             ) : null}
-          </section>
-        ) : null}
+            {state.q && stats && stats.products > 0 && !postFilter ? (
+              <p className="tabular text-muted-foreground" role="status">
+                {count(stats.vendors)} {stats.vendors === 1 ? 'lugar' : 'lugares'} · desde {price(from)} · mediana {price(stats.median)}
+              </p>
+            ) : null}
+          </header>
 
-        {suggestion ? (
-          <section aria-labelledby="sugerencia" className="mb-10">
-            <SectionHeading
-              id="sugerencia"
-              title={
-                <>
-                  ¿Quisiste decir{' '}
-                  <Link href={suggestionHref} className="text-primary underline underline-offset-4">
-                    {suggestion}
+          {/* Every block below keeps its distance with a margin under it, never over it: the order changes, and two rules left some touching. */}
+          {/* A misspelled word or a restaurant is not a dish to wait for: the page offers the right one. */}
+          {followId && result.ok && page === 1 && !suggestion && !address && !onlyOpen && (found > 0 || restaurants.length === 0) ? (
+            <FollowRow
+              id={followId}
+              source={found > 0 ? 'page' : 'empty'}
+              {...(found > 0
+                ? { gives: `Te avisamos si aparece otro lugar o baja el precio ${followPlace}.` }
+                : { label: 'Avisame cuando aparezca', gives: `Buscamos todos los días ${followPlace} y te escribimos si alguien lo suma.`, strong: true })}
+              className="mb-6"
+            />
+          ) : null}
+
+          {address ? (
+            <AskAddress title="¿Es tu dirección?" line={address} className="mb-8">
+              Acá se buscan platos y locales. Guardala como dirección y te mostramos los lugares que te quedan cerca.
+            </AskAddress>
+          ) : null}
+
+          {openNow.length > 0 ? (
+            <section aria-labelledby="abierto" className="mb-8">
+              <SectionHeading
+                id="abierto"
+                title="Abierto ahora"
+                lede="Las cartas de abajo no miran el horario. Acá, solo lo que está abierto, según el horario que publica cada lugar."
+              />
+              <ChipList items={openNow} />
+            </section>
+          ) : null}
+
+          {placeLinks.length + restaurants.length > 0 ? (
+            <section aria-labelledby="lugares" className="mb-8">
+              <SectionHeading id="lugares" title="¿Buscabas un lugar?" />
+              {placeLinks.length > 0 ? <ChipList items={placeLinks} /> : null}
+              {restaurants.length > 0 ? (
+                <div className={placeLinks.length > 0 ? 'mt-4' : undefined}>
+                  <PlaceList places={restaurants.slice(0, NAMED_PLACES)} caption={`Lugares llamados ${placeName}`} />
+                </div>
+              ) : null}
+              {restaurants.length > NAMED_PLACES ? (
+                <p className="mt-2">
+                  <Link href={directoryHref({ q: placeName })} className="inline-flex h-10 items-center text-sm font-medium underline underline-offset-2">
+                    Ver todos los lugares con ese nombre
                   </Link>
-                  ?
+                </p>
+              ) : null}
+            </section>
+          ) : null}
+
+          {typed && found > 0 && !state.lat && !state.zona ? <SearchNear state={state} /> : null}
+
+          {linesFirst ? cartas : null}
+          {linesFirst ? preguntar : null}
+
+          {state.q && dishes.length > 0 ? (
+            <section aria-labelledby="platos" className="mb-10">
+              <SectionHeading
+                id="platos"
+                title={dishes.every((dish) => dish.drinkType) ? 'Bebidas' : dishes.some((dish) => dish.drinkType) ? 'Platos y bebidas' : 'Platos'}
+                lede="Cada uno con todos los lugares que lo venden, sus fotos y precios."
+              />
+              <DishGrid dishes={dishes.slice(0, 4)} diets={state.dieta} />
+              {dishes.length > 4 ? (
+                <ChipList
+                  className="mt-3"
+                  label="Más platos de esta búsqueda"
+                  items={dishes.slice(4).map((dish) => ({ href: `${dishPath(dish)}${dietParam(state.dieta)}`, label: dish.name }))}
+                />
+              ) : null}
+            </section>
+          ) : null}
+
+          {suggestion ? (
+            <section aria-labelledby="sugerencia" className="mb-10">
+              <SectionHeading
+                id="sugerencia"
+                title={
+                  <>
+                    ¿Quisiste decir{' '}
+                    <Link href={suggestionHref} className="text-primary underline underline-offset-4">
+                      {suggestion}
+                    </Link>
+                    ?
+                  </>
+                }
+                lede={`No encontramos «${state.q}», pero sí estos platos.`}
+              />
+              {suggestedDishes.length > 0 ? <DishGrid dishes={suggestedDishes} /> : null}
+            </section>
+          ) : null}
+
+          {lost && !suggestion ? (
+            <section aria-labelledby="parecidos" className="mb-10">
+              {near.length > 0 ? (
+                <>
+                  <SectionHeading id="parecidos" title="Lo más parecido" lede={`${nothing} Estos platos se le parecen.`} />
+                  <DishGrid dishes={near} />
                 </>
-              }
-              lede={`No encontramos «${state.q}», pero sí estos platos.`}
-            />
-            {suggestedDishes.length > 0 ? <DishGrid dishes={suggestedDishes} /> : null}
-          </section>
-        ) : null}
+              ) : (
+                <>
+                  <SectionHeading id="parecidos" title="Mirá por tipo de comida" lede={nothing} />
+                  <ChipList items={CATEGORY_SLUGS.filter((slug) => !NON_DISH_CATEGORIES.has(slug)).map((slug) => ({ href: `/categoria/${slug}`, label: CATEGORIES[slug] }))} />
+                </>
+              )}
+            </section>
+          ) : null}
 
-        {lost && !suggestion ? (
-          <section aria-labelledby="parecidos" className="mb-10">
-            {near.length > 0 ? (
-              <>
-                <SectionHeading id="parecidos" title="Lo más parecido" lede={`${nothing} Estos platos se le parecen.`} />
-                <DishGrid dishes={near} />
-              </>
-            ) : (
-              <>
-                <SectionHeading id="parecidos" title="Mirá por tipo de comida" lede={nothing} />
-                <ChipList items={CATEGORY_SLUGS.filter((slug) => !NON_DISH_CATEGORIES.has(slug)).map((slug) => ({ href: `/categoria/${slug}`, label: CATEGORIES[slug] }))} />
-              </>
-            )}
-          </section>
-        ) : null}
+          <AdSlot kind="display" className="mt-0 mb-6 sm:mb-10" />
 
-        <AdSlot kind="display" className="mt-0 mb-6 sm:mb-10" />
+          {state.q && !linesFirst ? cartas : null}
+          {state.q && !linesFirst ? preguntar : null}
 
-        {state.q && !linesFirst ? cartas : null}
-        {state.q && !linesFirst ? preguntar : null}
+          {(state.q || byDiet) && page === 1 && placeHits.length > 0 ? (
+            <section aria-labelledby="locales" className="mb-10 last:mb-0">
+              <SectionHeading
+                id="locales"
+                title="En la carta de otros locales"
+                lede="Restaurantes que no están en PedidosYa, con la carta de su propio sitio. Son precios para comer ahí; no sabemos si hacen envíos."
+              />
+              <PlaceProductList hits={placeHits} kitchenOf={kitchenOf} discounts={discounts} caption={`${heading} en cartas de restaurantes`} />
+            </section>
+          ) : null}
 
-        {(state.q || byDiet) && page === 1 && placeHits.length > 0 ? (
-          <section aria-labelledby="locales" className="mb-10 last:mb-0">
-            <SectionHeading
-              id="locales"
-              title="En la carta de otros locales"
-              lede="Restaurantes que no están en PedidosYa, con la carta de su propio sitio. Son precios para comer ahí; no sabemos si hacen envíos."
-            />
-            <PlaceProductList hits={placeHits} kitchenOf={kitchenOf} discounts={discounts} caption={`${heading} en cartas de restaurantes`} />
-          </section>
-        ) : null}
+          {unpriced.length > 0 ? (
+            <div className="mb-10 last:mb-0">
+              <UnpricedPlaces
+                rows={unpriced}
+                title="Lo hacen, sin precio publicado"
+                lede="Locales que lo nombran en su web o su Instagram y no dicen cuánto cuesta. Preguntales antes de ir."
+              />
+            </div>
+          ) : null}
 
-        {unpriced.length > 0 ? (
-          <div className="mb-10 last:mb-0">
-            <UnpricedPlaces
-              rows={unpriced}
-              title="Lo hacen, sin precio publicado"
-              lede="Locales que lo nombran en su web o su Instagram y no dicen cuánto cuesta. Preguntales antes de ir."
-            />
-          </div>
-        ) : null}
+          {state.q || state.apto ? null : hasDishFilters(state) ? (
+            <section aria-labelledby="platos" className="mb-10">
+              <SectionHeading
+                id="platos"
+                title={`${count(dishes.length)}${dishes.length >= (byDiet ? DIET_DISHES : DISHES) ? '+' : ''} ${dishes.every((dish) => dish.drinkType) ? 'bebidas' : dishes.some((dish) => dish.drinkType) ? 'platos y bebidas' : 'platos'}`}
+                lede={
+                  doubtful.length > 0
+                    ? 'Primero los que las cartas confirman. «Preguntar»: la carta no lo aclara, pero por la receta podría servir.'
+                    : 'Cada uno con todos los lugares que lo venden. Abajo, las cartas que los tienen.'
+                }
+              />
+              {dishes.length > 0 ? <DishCollection dishes={dishes.map(toExplorer)} diets={state.dieta} /> : <Notice>Nada con esos filtros todavía.</Notice>}
+            </section>
+          ) : page === 1 && !byDiscount ? (
+            <section aria-labelledby="ideas" className="mb-10">
+              <SectionHeading id="ideas" title="Para descubrir" lede="Platos que casi nadie vende en Uruguay, con dónde los encontrás." />
+              <DishGrid dishes={rareBatch(rareDishes(), seedAt(Date.now())).dishes} />
+            </section>
+          ) : null}
 
-        {state.q || state.apto ? null : hasDishFilters(state) ? (
-          <section aria-labelledby="platos" className="mb-10">
-            <SectionHeading
-              id="platos"
-              title={`${count(dishes.length)}${dishes.length >= (byDiet ? DIET_DISHES : DISHES) ? '+' : ''} ${dishes.every((dish) => dish.drinkType) ? 'bebidas' : dishes.some((dish) => dish.drinkType) ? 'platos y bebidas' : 'platos'}`}
-              lede={
-                doubtful.length > 0
-                  ? 'Primero los que las cartas confirman. «Preguntar»: la carta no lo aclara, pero por la receta podría servir.'
-                  : 'Cada uno con todos los lugares que lo venden. Abajo, las cartas que los tienen.'
-              }
-            />
-            {dishes.length > 0 ? <DishCollection dishes={dishes.map(toExplorer)} diets={state.dieta} /> : <Notice>Nada con esos filtros todavía.</Notice>}
-          </section>
-        ) : page === 1 ? (
-          <section aria-labelledby="ideas" className="mb-10">
-            <SectionHeading id="ideas" title="Para descubrir" lede="Platos que casi nadie vende en Uruguay, con dónde los encontrás." />
-            <DishGrid dishes={rareBatch(rareDishes(), seedAt(Date.now())).dishes} />
-          </section>
-        ) : null}
-
-        {state.q || linesFirst ? null : cartas}
-        {state.q || linesFirst ? null : preguntar}
+          {state.q || linesFirst ? null : cartas}
+          {state.q || linesFirst ? null : preguntar}
+        </div>
       </div>
-    </div>
+    </WithCards>
   );
 }

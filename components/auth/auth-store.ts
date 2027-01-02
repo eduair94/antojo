@@ -109,7 +109,7 @@ async function startSync(services: FirebaseServices, user: AccountUser) {
     const remote = snapshot.exists() ? parseBook(snapshot.data()) : null;
     const book = resolveSync(addressStore.get(), remote, !syncedHere(user.uid));
     applying = true;
-    addressStore.set(book);
+    addressStore.set(book, 'account');
     applying = false;
     if (!remote || remote !== book) await write(book);
     markSynced(user.uid);

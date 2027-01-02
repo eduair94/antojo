@@ -8,7 +8,7 @@ import { isPageChange } from '@/lib/navigation';
 /** `replace`: in place of the current history entry, not after it. */
 type Navigate = (href: string, options?: { scroll?: boolean; replace?: boolean }) => void;
 
-const NavigationContext = createContext<{ navigate: Navigate; pending: boolean } | null>(null);
+const NavigationContext = createContext<{ navigate: Navigate; refresh: () => void; pending: boolean } | null>(null);
 
 /** How long a navigation may run before the loading veil gives up: the page stays usable even if a request never answers. */
 const GIVE_UP_MS = 20_000;
@@ -17,6 +17,7 @@ const GIVE_UP_MS = 20_000;
  * `navigate(href)` moves to another page in place and keeps `pending` true
  * until the new page has rendered. Use it instead of `router.push` so the
  * visitor sees that something is happening (search results can take seconds).
+ * `refresh()` reads the same page again, with the same feedback.
  */
 export function useNavigation() {
   const value = useContext(NavigationContext);
@@ -47,6 +48,7 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
   const pending = transitionPending || linkPending;
 
   const navigate = useCallback<Navigate>((href, { replace = false, ...options } = {}) => startTransition(() => router[replace ? 'replace' : 'push'](href, options)), [router]);
+  const refresh = useCallback(() => startTransition(() => router.refresh()), [router]);
   const settle = useCallback(() => setLinkPending(false), []);
 
   useEffect(() => {
@@ -86,7 +88,7 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(timer);
   }, [pending]);
 
-  const value = useMemo(() => ({ navigate, pending }), [navigate, pending]);
+  const value = useMemo(() => ({ navigate, refresh, pending }), [navigate, refresh, pending]);
 
   return (
     <NavigationContext.Provider value={value}>

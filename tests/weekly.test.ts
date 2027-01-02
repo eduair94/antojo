@@ -113,7 +113,13 @@ describe('card discounts', () => {
     city: 'montevideo',
     known: 0,
     kinds,
-    discount: { name, lat: 0, lng: 0, page: null, banks: [{ bank, offers: [{ pct, label: `${pct} %`, text: 'Visa', days: [1], daysKnown: true, cap: null, until }] }] },
+    discount: {
+      name,
+      lat: 0,
+      lng: 0,
+      page: null,
+      banks: [{ id: bank, bank, offers: [{ pct, label: `${pct} %`, text: 'Visa', days: [1], daysKnown: true, cap: null, until, kind: 'credit', cards: [] }] }],
+    },
   });
   it('put first what ends soon, then the biggest, and leave out what ends in two days', () => {
     const picks = cardPicks(
@@ -122,6 +128,10 @@ describe('card discounts', () => {
     );
     expect(picks.map((pick) => pick.place)).toEqual(['B', 'A', 'D']);
     expect(picks[0]).toMatchObject({ days: 'lunes', label: '20 %' });
+  });
+  it('leave out one only published for other branches of the chain', () => {
+    const [sure, maybe] = [place('A', 'Itaú', 10), place('B', 'BROU', 50)];
+    expect(cardPicks([sure, { ...maybe, discount: { ...maybe.discount, otherBranches: true } }], '2027-01-01').map((pick) => pick.place)).toEqual(['A']);
   });
   it('name a bank and a kind of place twice at most, and a brand once', () => {
     expect(cardPicks([place('A', 'Itaú', 50), place('A', 'Itaú', 50), place('B', 'Itaú', 40), place('C', 'Itaú', 30)], '2027-01-01').map((pick) => pick.place)).toEqual(['A', 'B']);

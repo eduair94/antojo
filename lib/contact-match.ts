@@ -53,8 +53,22 @@ const GENERIC = new Set([
 /** Letters that Unicode does not split into a base letter and an accent ("Grøt" is searched as "Grot"). */
 const WHOLE_LETTERS: Record<string, string> = { ø: 'o', æ: 'ae', œ: 'oe', ß: 'ss', ł: 'l', đ: 'd' };
 
+/** Names already read: matching compares each one with its many neighbours. Emptied when full. */
+const readNames = new Map<string, string[]>();
+const MAX_READ_NAMES = 30_000;
+
 /** Lowercase words without accents or punctuation; "McDonald's" → ["mcdonalds"]. */
 export function nameWords(name: string): string[] {
+  let words = readNames.get(name);
+  if (!words) {
+    if (readNames.size >= MAX_READ_NAMES) readNames.clear();
+    words = wordsOf(name);
+    readNames.set(name, words);
+  }
+  return [...words];
+}
+
+function wordsOf(name: string): string[] {
   return fixMojibake(name)
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')

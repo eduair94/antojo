@@ -60,6 +60,8 @@ export interface Place {
   /** True when distances are meaningful (a point or a barrio). */
   hasPoint: boolean;
   zoneId?: string;
+  /** Only a zone requested by the visitor, never the implicit Montevideo fallback. */
+  zone?: Zone;
   /** The point is the visitor's delivery address (?envio=1). */
   delivery?: boolean;
 }
@@ -80,8 +82,8 @@ export async function placeFromParams(params: Record<string, string | string[] |
   if (zoneParam) {
     const zone = await zoneBySlug(zoneParam);
     if (zone) {
-      if (zone.kind === 'city' && !radiusKm) return { location: { city: zone.city }, label: zone.name, hasPoint: false, zoneId: zone.id };
-      return { location: { zone: zone.id, radiusKm: radiusKm ?? 2 }, label: zoneLabel(zone), hasPoint: true, zoneId: zone.id };
+      if (zone.kind === 'city' && !radiusKm) return { location: { city: zone.city }, label: zone.name, hasPoint: false, zoneId: zone.id, zone };
+      return { location: { zone: zone.id, radiusKm: radiusKm ?? 2 }, label: zoneLabel(zone), hasPoint: true, zoneId: zone.id, zone };
     }
   }
   const lat = Number(one('lat'));
@@ -91,6 +93,10 @@ export async function placeFromParams(params: Record<string, string | string[] |
     return { location: { lat, lng, radiusKm: radiusKm ?? DELIVERY_RADIUS_KM }, label: delivery ? 'tu dirección' : 'cerca tuyo', hasPoint: true, delivery };
   }
 
+  // With an implicit city, the list can still use the chosen radius. The map can use a saved point instead.
+  if (radiusKm && !zoneParam && !one('lat') && !one('lng')) {
+    return { location: { zone: DEFAULT_ZONE, radiusKm }, label: 'Montevideo', hasPoint: true, zoneId: DEFAULT_ZONE };
+  }
   return { location: { city: DEFAULT_ZONE }, label: 'Montevideo', hasPoint: false, zoneId: DEFAULT_ZONE };
 }
 

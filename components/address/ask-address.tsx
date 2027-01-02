@@ -1,6 +1,7 @@
 'use client';
 
-import { ChevronRight, MapPin } from 'lucide-react';
+import { MapPin } from 'lucide-react';
+import { AskLine } from '@/components/layout/ask-line';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useAddressUi } from './address-provider';
@@ -11,6 +12,7 @@ export function AskAddress({
   children,
   line,
   compact = false,
+  half = false,
   className,
 }: {
   title: string;
@@ -19,27 +21,17 @@ export function AskAddress({
   line?: string;
   /** One line that is the button itself, above a list that should start on the first screen. */
   compact?: boolean;
+  /** Compact, and beside another question. */
+  half?: boolean;
   className?: string;
 }) {
   const { openAddresses } = useAddressUi();
   const ask = () => openAddresses({ adding: true, line });
   if (compact) {
     return (
-      <button
-        type="button"
-        onClick={ask}
-        aria-haspopup="dialog"
-        className={cn(
-          'flex min-h-11 w-full items-center gap-2 rounded-xl border border-gilt/60 bg-gilt/10 px-3 py-2 text-left text-sm transition-colors outline-none hover:bg-gilt/20 focus-visible:ring-3 focus-visible:ring-ring/50 sm:text-base',
-          className,
-        )}
-      >
-        <MapPin className="size-5 shrink-0 text-ember" aria-hidden="true" />
-        <span className="min-w-0 flex-1">
-          <span className="font-semibold">{title}</span> {children}
-        </span>
-        <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-      </button>
+      <AskLine icon={<MapPin className="text-ember" aria-hidden="true" />} title={title} half={half} onClick={ask} className={className}>
+        {children}
+      </AskLine>
     );
   }
   return (

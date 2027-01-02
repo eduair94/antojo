@@ -18,9 +18,10 @@ const line = (vendor: string, name: string, price: number) =>
 
 /** Answers like the catalog: name search, the cheapest `perVendor` lines of each place, in pages. */
 function catalogOf(lines: ProductHit[]) {
-  searchProducts.mockImplementation(async ({ q, perVendor = Infinity, page = 1, limit = 24 }: ProductQuery) => {
+  searchProducts.mockImplementation(async ({ q, onSale, perVendor = Infinity, page = 1, limit = 24 }: ProductQuery) => {
     const taken = new Map<string, number>();
     const found = lines
+      .filter(({ product }) => !onSale || product.discountPct)
       .filter(({ product }) => product.name.toLowerCase().includes(q!.replace(/s$/, '')))
       .sort((a, b) => a.product.price! - b.product.price!)
       .filter(({ vendor }) => {
@@ -46,6 +47,16 @@ describe('the map of a dish', () => {
     catalogOf([line('a', 'Empanada de chivito', 90), line('a', 'Chivito', 450)]);
     const { pins } = await pinsOf('chivito');
     expect(pins.map(({ id, price }) => [id, price])).toEqual([['app:a', 450]]);
+  });
+
+  it('finds the discounted item even when the cheapest line at that place has no discount', async () => {
+    const deal = line('a', 'Sushi especial', 420);
+    deal.product.discountPct = 20;
+    catalogOf([line('a', 'Sushi', 310), deal, line('b', 'Sushi', 250)]);
+    const offers = await mapPins(parseMapState({ q: 'sushi', oferta: '1' }));
+    const all = await mapPins(parseMapState({ q: 'sushi' }));
+    expect(offers.ok && offers.value.pins.map((pin) => [pin.price, pin.discount])).toEqual([[420, 20]]);
+    expect(all.ok && all.value.pins.map((pin) => pin.price)).toEqual([250, 310]);
   });
 
   it('counts the variants of a base dish, with the line on the pin', async () => {

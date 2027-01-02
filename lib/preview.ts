@@ -4,7 +4,8 @@ import { toAsk } from './diet-fit';
 import { dishPath } from './dish-path';
 import { dishId, placeId, rowFavorite, type NewFavorite } from './favorites';
 import { cityName, count, distance, price } from './format';
-import type { OfferRow } from './offer-table';
+import { cardPriceSource } from './card-price';
+import { rowPrice, type OfferRow } from './offer-table';
 import type { OrderChannels } from './order-channels';
 import { lowestPrice } from './own-price';
 import { placeCategory, placePath, ratingText } from './places';
@@ -28,8 +29,10 @@ export interface PreviewCard {
   title: string;
   subtitle: string | null;
   price: string | null;
-  /** What the price is of ("precio mediano"). */
+  /** What the price is of ("precio mediano", "con Itaú · 25 %"). */
   priceNote: string | null;
+  /** The note names a card of the visitor: recordings never hold it. */
+  ofMyCard?: true;
   /** At most three short facts, in one line. */
   facts: string[];
   /** Diets, doubts and what the menu warns people with coeliac disease: as on the card of the list, never left out. */
@@ -175,8 +178,8 @@ export function offerCard(row: OfferRow, where: string | null): PreviewCard {
     favorite,
     title: row.product,
     subtitle: row.vendor,
-    price: price(lowestPrice(row)),
-    priceNote: pricedByPlace(row) ? 'en su carta' : null,
+    price: price(rowPrice(row)),
+    ...(row.card?.counts ? { priceNote: cardPriceSource(row.card), ofMyCard: true as const } : { priceNote: pricedByPlace(row) ? 'en su carta' : null }),
     facts: [
       where,
       row.rating ? `★ ${row.rating.toLocaleString('es-UY', { maximumFractionDigits: 1 })}` : null,

@@ -1,7 +1,7 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
-import { useEffect } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { useLayoutEffect } from 'react';
 import { AD_FREE_ATTRIBUTE, NO_ADS_ATTRIBUTE, adsAllowed } from '@/lib/ads';
 import { SITE } from '@/lib/site';
 
@@ -19,8 +19,10 @@ const SRC = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?clie
  */
 export function AdSense() {
   const pathname = usePathname();
-  useEffect(() => {
-    const allowed = adsAllowed(pathname, document.querySelector(`[${NO_ADS_ATTRIBUTE}]`) !== null);
+  const search = useSearchParams();
+  // Pause before a manual unit can request an ad, including a move within /buscar or /mapa.
+  useLayoutEffect(() => {
+    const allowed = adsAllowed(pathname, document.querySelector(`[${NO_ADS_ATTRIBUTE}]`) !== null, window.location.href, document.referrer);
     // The tag stays once a page loaded it: on a page without ads it must also stop asking for them.
     const queue: unknown[] & { pauseAdRequests?: 0 | 1 } = (window.adsbygoogle ??= []);
     queue.pauseAdRequests = allowed ? 0 : 1;
@@ -33,6 +35,6 @@ export function AdSense() {
     tag.crossOrigin = 'anonymous';
     tag.src = SRC;
     document.head.appendChild(tag);
-  }, [pathname]);
+  }, [pathname, search]);
   return null;
 }

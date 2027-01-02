@@ -7,7 +7,7 @@ import { withoutCoordinates } from './tracking-url';
  */
 
 /** What the visitor was doing when an account became useful. */
-export type SignInReason = 'favorite' | 'follow' | 'tried' | 'share';
+export type SignInReason = 'favorite' | 'follow' | 'tried' | 'share' | 'cards';
 
 /** Each reason says what the account gives for THAT action, nothing else. */
 export const SIGN_IN_COPY: Record<SignInReason, { title: string; text: string }> = {
@@ -26,6 +26,10 @@ export const SIGN_IN_COPY: Record<SignInReason, { title: string; text: string }>
   share: {
     title: 'Ingresá para compartir tu top',
     text: 'Con tu cuenta sólo vos podés cambiarlo o dejar de compartirlo. Tu correo no se muestra nunca.',
+  },
+  cards: {
+    title: 'Tus tarjetas en todos tus dispositivos',
+    text: 'Las que marcaste quedan en tu cuenta y ves los precios con descuento también en el celular o en la compu. Nunca guardamos números.',
   },
 };
 

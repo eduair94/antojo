@@ -57,7 +57,11 @@ function Face({ card, photo, photos }: { card: PreviewCard; photo: number; photo
           {card.price ? (
             <p className="tabular shrink-0 text-right">
               <span className="block text-2xl leading-tight font-bold text-foreground">{card.price}</span>
-              {card.priceNote ? <span className="block text-xs text-muted-foreground">{card.priceNote}</span> : null}
+              {card.priceNote ? (
+                <span data-clarity-mask={card.ofMyCard} className="block text-xs text-muted-foreground">
+                  {card.priceNote}
+                </span>
+              ) : null}
             </p>
           ) : null}
         </div>

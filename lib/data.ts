@@ -21,6 +21,7 @@ import {
 import { DELIVERY_RADIUS_KM } from './addresses';
 import type { MenuOwner } from './coeliac-menus';
 import { attempt, type Result } from './attempt';
+import { DEEPER, deeperBatches } from './branch-search';
 import type { DiscountFinder, Spot } from './card-discounts';
 import { cardDiscounts } from './card-discounts-data';
 import { acceptsDirectOrders, directOrder, orderChannels, phoneSearch, placeDirectOrder } from './contacts';
@@ -31,7 +32,8 @@ import { productIsDish, type Dish } from './dish';
 import { dishNumbers, linesOffApp, MIN_INDEXED_PLACES, onlyShopsSell } from './dish-places';
 import type { MenuLine } from './dish-rule';
 import { DEFAULT_ZONE, allZones } from './location';
-import { lineOrder as catalogOrder, mergeLines, ownMenuOrder } from './line-order';
+import { addLines, lineOrder as catalogOrder, mergeLines, ownMenuOrder } from './line-order';
+import type { CardBand } from './search-prices';
 import type { OfferRow } from './offer-table';
 import { ownMenus, type OwnMenus } from './own-menus';
 import { ownPriceOf } from './own-price';
@@ -118,6 +120,64 @@ interface DishReading {
 /** A dish sold in at most this many places fits whole in the country's answer (8,225 of 8,421 pages, 2026-12-23). */
 const RARE_PLACES = 80;
 
+// Give a saved answer the same head start as the catalog's recent answers.
+// Two readers used to wait in parallel. Retrying only after a slow failure
+// made two 6.8 s errors take 13.6 s during a simulated outage.
+const SHARE_WAIT_MS = 50;
+
+/** A second reader can use the first answer, or make its own request if the first stalls or fails early. */
+async function secondRead<T>(first: Promise<T>, read: () => Promise<T>): Promise<T> {
+  try {
+    const answer = await within(SHARE_WAIT_MS, first, null);
+    if (answer !== null) return answer;
+  } catch (error) {
+    if (error instanceof Error && error.name === 'TimeoutError') throw error;
+  }
+  return read();
+}
+
+/** Share a catalog page across the metadata, menu and thinAreas of this render. Never keep a failed read. */
+function shareDishRead<Q, T>(read: (query: Q) => Promise<T>) {
+  const pages = cache(() => new Map<string, () => Promise<T>>());
+  return (query: Q): Promise<T> => {
+    const answers = pages();
+    // These queries contain only the catalog's filters, sort and pagination.
+    const key = JSON.stringify(query);
+    const pending = answers.get(key);
+    if (pending) return pending();
+
+    const first = read(query);
+    const result = Promise.withResolvers<T>();
+    let joined = false;
+    const fail = (error: unknown) => {
+      answers.delete(key);
+      result.reject(error);
+    };
+    const reuse = () => result.promise;
+    first.then(
+      (value) => {
+        answers.set(key, reuse);
+        result.resolve(value);
+      },
+      (error) => {
+        if (!joined) fail(error);
+      },
+    );
+    answers.set(key, () => {
+      joined = true;
+      answers.set(key, reuse);
+      // Whichever reader arrived first, both need the same successful answer.
+      Promise.any([first, secondRead(first, () => read(query))]).then(result.resolve, (failure: AggregateError) => fail(failure.errors[0]));
+      return result.promise;
+    });
+    return result.promise;
+  };
+}
+
+const dishProducts = shareDishRead((query: ProductQuery) => searchProducts(query));
+const dishStats = shareDishRead((query: ProductQuery) => priceStats(query));
+const ownProducts = shareDishRead((query: PlaceProductQuery) => searchPlaceProducts(query));
+
 /**
  * The area to cut out of the country's answer instead of asking the catalog,
  * for a dish few places sell. There are 80 barrio and city pages per dish and
@@ -157,7 +217,7 @@ const askDish = cache(async (dish: Dish, location: Location, wholeOnly = false):
     const near = location.lat != null;
     // Around a point the pages that do not fit are the furthest places, not the dearest.
     const sort = near ? 'distance' : dish.byUnit ? 'unit_price_asc' : 'price_asc';
-    const read = (q: string, page: number) => searchProducts({ ...dishFilters(dish, location, q), perVendor: LINES_PER_VENDOR, sort, limit: OFFER_POOL, page });
+    const read = (q: string, page: number) => dishProducts({ ...dishFilters(dish, location, q), perVendor: LINES_PER_VENDOR, sort, limit: OFFER_POOL, page });
     const firsts = await Promise.all(dish.queries.map((q) => read(q, 1)));
     const needed = firsts.reduce((pages, { total }) => pages + Math.max(1, Math.ceil(total / OFFER_POOL)), 0);
     if (wholeOnly && needed > MAX_LINE_PAGES) return { lines: [], complete: false };
@@ -207,7 +267,7 @@ export async function dishLines(dish: Dish, location: Location): Promise<Result<
  */
 export async function burgerOffers(dish: Dish, location: Location, maxPages = MAX_NEAR_PAGES) {
   const filters = { ...dishFilters(dish, location, dish.query), sort: 'price_asc' as const, limit: OFFER_POOL };
-  const read = (page: number) => searchProducts({ ...filters, perVendor: 1, page });
+  const read = (page: number) => dishProducts({ ...filters, perVendor: 1, page });
   const first = await read(1);
   const pages = Math.min(maxPages, Math.ceil(first.total / OFFER_POOL));
   const batch = Math.floor(OFFER_POOL / LINES_PER_VENDOR);
@@ -226,7 +286,7 @@ export async function burgerOffers(dish: Dish, location: Location, maxPages = MA
     const more = [];
     for (let start = 0; start < ids.length && budget > 0; start += batch, budget--) {
       const vendorId = ids.slice(start, start + batch).join(',');
-      more.push(searchProducts({ ...filters, vendorId, perVendor: LINES_PER_VENDOR }));
+      more.push(dishProducts({ ...filters, vendorId, perVendor: LINES_PER_VENDOR }));
     }
     const extra = await Promise.all(more);
     const candidates = extra.flatMap((page) => page.items);
@@ -268,32 +328,49 @@ export const dishOffers = cache(async (dish: Dish, location: Location, sort: Off
   return attempt(async () => {
     const filters = dishFilters(dish, location, dish.query);
     const order = sort === 'price_asc' && dish.byUnit ? 'unit_price_asc' : sort;
-    const [search, stats] = await Promise.all([searchProducts({ ...filters, perVendor: 1, sort: order, limit: OFFER_POOL }), priceStats(filters)]);
+    const [search, stats] = await Promise.all([dishProducts({ ...filters, perVendor: 1, sort: order, limit: OFFER_POOL }), dishStats(filters)]);
     return { hits: dishHits(dish, search.items), summary: stats.overall, complete: true };
   });
 });
 
+/** What a read brought, or nothing when it failed. */
+const answered = <T>(read: PromiseSettledResult<T>): T[] => (read.status === 'fulfilled' ? [read.value] : []);
+
 /** Lines each dish adds to a search by type: one catalog page. */
-const KIND_POOL = 40;
+export const KIND_POOL = 40;
 
 /**
  * Menu lines of several dishes as one search: each dish's main search with
  * the same filters, only the rows that are that dish, merged in the order
  * asked, at most `perVendor` per place. What /buscar lists for a type of food
  * or drink with no words, where the catalog's own search has nothing to look
- * for. One failed search leaves the others; all failing is an error.
+ * for. One failed search leaves the others; all failing is an error. `band`:
+ * the dearer lines that the visitor's cards bring under the highest price asked for.
+ * `branches`: only these, in the lists the catalog takes (lib/branch-search.ts).
  */
 export async function kindLines(
   dishes: readonly Dish[],
   query: Omit<ProductQuery, 'q' | 'match' | 'exclude' | 'perVendor' | 'limit' | 'page'>,
   perVendor: number,
-): Promise<Result<ProductSearch>> {
-  const reads = await Promise.allSettled(
-    dishes.map(async (dish) => dishHits(dish, (await searchProducts({ ...query, q: dish.query, match: 'name', exclude: dish.exclude, perVendor, limit: KIND_POOL })).items)),
-  );
-  const lists = reads.flatMap((read) => (read.status === 'fulfilled' ? [read.value] : []));
-  if (dishes.length > 0 && lists.length === 0) return attempt(() => Promise.reject((reads[0] as PromiseRejectedResult).reason));
-  const items = mergeLines(lists, query.sort ?? 'price_asc', perVendor);
+  band: CardBand | null = null,
+  branches?: readonly string[],
+): Promise<Result<SpellingSearch>> {
+  const searches = dishes.flatMap((dish) => (branches ?? [undefined]).map((vendorId) => ({ dish, vendorId })));
+  const limit = branches ? SPELLING_PAGE : KIND_POOL;
+  const readAll = (prices: Partial<ProductQuery> = {}) =>
+    Promise.allSettled(
+      searches.map(async ({ dish, vendorId }) =>
+        dishHits(dish, (await searchProducts({ ...query, ...prices, q: dish.query, match: 'name', exclude: dish.exclude, vendorId, perVendor, limit })).items),
+      ),
+    );
+  const reading = readAll();
+  const dearer = band ? await readAll({ ...band.prices, sort: 'price_asc' }) : [];
+  const reads = await reading;
+  const lists = reads.flatMap(answered);
+  if (searches.length > 0 && lists.length === 0) return attempt(() => Promise.reject((reads[0] as PromiseRejectedResult).reason));
+  const sort = query.sort ?? 'price_asc';
+  const lines = mergeLines(lists, sort, perVendor);
+  const items = band ? addLines(lines, dearer.flatMap(answered).flat().filter(band.has), sort, perVendor) : lines;
   return { ok: true, value: { items, total: items.length, page: 1, limit: items.length } };
 }
 
@@ -306,9 +383,22 @@ interface SpellingRules {
   keep?: (hit: ProductHit) => boolean;
   /** Lines read of each place when `keep` drops some of them (the catalog takes 20 at most). */
   readPerVendor?: number;
+  /** Only these branches, in the lists the catalog takes (lib/branch-search.ts): each list is a read of its own, and none is an empty answer. */
+  branches?: readonly string[];
   /** Catalog pages read of each spelling. One is enough for the first 100 lines in the asked order. */
   pages?: number;
+  /** The visitor chose their cards: the lines read are put in the order of what they pay; past them, the catalog's own goes on. */
+  cards?: {
+    rank: (hits: readonly ProductHit[]) => ProductHit[];
+    /** What they pay for a line. */
+    pay: (hit: ProductHit) => number;
+    /** The dearer lines that their cards bring under the highest price asked for. */
+    band: CardBand | null;
+  };
 }
+
+/** `least`: with the visitor's cards, the lowest price they pay among the lines read. */
+type SpellingSearch = ProductSearch & { least?: number };
 
 /**
  * A search by words that also reads the other spellings of a dish ("burek" →
@@ -316,34 +406,87 @@ interface SpellingRules {
  * order, counted together and with its own pages.
  */
 export async function searchSpellings(
-  query: ProductQuery & { q: string; perVendor: number; limit: number },
+  query: ProductQuery & { perVendor: number; limit: number },
   others: readonly string[],
-  { keep, readPerVendor = query.perVendor, pages: most = SPELLING_PAGES }: SpellingRules = {},
-): Promise<Result<ProductSearch>> {
-  if (others.length === 0 && !keep) return attempt(() => searchProducts(query));
-  const read = (q: string, page: number) => searchProducts({ ...query, q, page, perVendor: readPerVendor, limit: SPELLING_PAGE });
-  const readAll = async (q: string) => {
-    const first = await read(q, 1);
+  { keep, readPerVendor = query.perVendor, pages: most = SPELLING_PAGES, cards, branches }: SpellingRules = {},
+): Promise<Result<SpellingSearch>> {
+  const page = query.page ?? 1;
+  const start = (page - 1) * query.limit;
+  const plain = others.length === 0 && !keep && !branches;
+  if (plain && !cards) return attempt(() => searchProducts(query));
+  if (branches?.length === 0) return { ok: true, value: { items: [], total: 0, page, limit: query.limit, stats: summarize([]) } };
+  const readList = async (q: string | undefined, prices: Partial<ProductQuery>, vendorId?: string, perVendor: number | null = readPerVendor) => {
+    const read = (page: number) => searchProducts({ ...query, ...prices, q, vendorId, page, perVendor: perVendor ?? undefined, limit: SPELLING_PAGE });
+    const first = await read(1);
     const pages = Math.max(1, Math.ceil(first.total / SPELLING_PAGE));
-    const later = await Promise.allSettled(Array.from({ length: Math.min(pages, most) - 1 }, (_, index) => read(q, index + 2)));
-    const rest = later.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : []));
-    return { items: [first, ...rest].flatMap((page) => page.items), complete: rest.length + 1 === pages };
+    const later = await Promise.allSettled(Array.from({ length: Math.min(pages, most) - 1 }, (_, index) => read(index + 2)));
+    const rest = later.flatMap(answered);
+    return { first, items: [first, ...rest].flatMap((page) => page.items), complete: rest.length + 1 === pages };
   };
-  const [typed, ...reads] = await Promise.allSettled([query.q, ...others].map(readAll));
+  const readAll = async (q: string | undefined, prices: Partial<ProductQuery> = {}) => {
+    if (!branches) return readList(q, prices);
+    const reads = await Promise.allSettled(branches.map((ids) => readList(q, prices, ids)));
+    const lists = reads.flatMap(answered);
+    // One list that fails leaves the others; all of them is an error, as with a single read.
+    if (lists.length === 0) throw (reads[0] as PromiseRejectedResult).reason;
+    let complete = lists.length === reads.length;
+    let asked = readPerVendor;
+    let last = lists;
+    for (const { lines, branches: size } of keep ? DEEPER : []) {
+      if (lines !== null && lines <= asked) continue;
+      const deeper = deeperBatches(
+        last.flatMap(({ items }) => items),
+        keep!,
+        asked,
+        size,
+      );
+      const again = await Promise.allSettled(deeper.batches.map((ids) => readList(q, prices, ids, lines)));
+      last = again.flatMap(answered);
+      lists.push(...last);
+      complete &&= deeper.all && last.length === again.length;
+      asked = lines ?? asked;
+    }
+    return { first: lists[0].first, items: lists.flatMap(({ items }) => items), complete: complete && lists.every((list) => list.complete) };
+  };
+  const words = [query.q, ...others];
+  const band = cards?.band;
+  const reading = Promise.allSettled(words.map((q) => readAll(q)));
+  const dearer = band ? await Promise.allSettled(words.map((q) => readAll(q, { ...band.prices, sort: 'price_asc' }))) : [];
+  const [typed, ...reads] = await reading;
   if (typed.status === 'rejected') return attempt(() => Promise.reject(typed.reason));
-  const lists = [typed.value, ...reads.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : []))];
-  const items = mergeLines(
+  const lists = [typed.value, ...reads.flatMap(answered)];
+  const sort = query.sort ?? 'price_asc';
+  const inPrice = mergeLines(
     lists.map((list) => (keep ? list.items.filter(keep) : list.items)),
-    query.sort ?? 'price_asc',
+    sort,
     query.perVendor,
   );
-  const page = query.page ?? 1;
-  const complete = lists.length === others.length + 1 && lists.every((list) => list.complete);
-  const start = (page - 1) * query.limit;
-  return {
-    ok: true,
-    value: { items: items.slice(start, start + query.limit), total: items.length, page, limit: query.limit, stats: complete ? summarize(onlyPriced(items)) : undefined },
-  };
+  const extra = band ? dearer.flatMap(answered).flatMap(({ items }) => items.filter((hit) => band.has(hit) && (!keep || keep(hit)))) : [];
+  const merged = extra.length > 0 ? addLines(inPrice, extra, sort, query.perVendor) : inPrice;
+  const items = cards ? cards.rank(merged) : merged;
+  const shown = items.slice(start, start + query.limit);
+  const least = cards && items.length > 0 ? { least: Math.min(...items.map(cards.pay)) } : {};
+  if (!plain) {
+    const complete = lists.length === words.length && lists.every((list) => list.complete);
+    return { ok: true, value: { items: shown, total: items.length, page, limit: query.limit, stats: complete ? summarize(onlyPriced(items)) : undefined, ...least } };
+  }
+  // One search with nothing left out: the catalog counted it whole, also what was not read.
+  const { total: listed, stats: whole } = typed.value.first;
+  const added = items.length - inPrice.length;
+  const read = Math.min(listed, most * SPELLING_PAGE);
+  // The catalog's numbers leave out what the cards bring: with every line at hand, count them here.
+  const stats = added > 0 && typed.value.complete && read === listed ? summarize(onlyPriced(items)) : whole;
+  const counted = { total: listed + added, page, limit: query.limit, stats, ...least };
+  const want = Math.min(query.limit - shown.length, listed - read);
+  if (want <= 0) return { ok: true, value: { ...counted, items: shown } };
+  // Past the lines read, the catalog's own order goes on where they ended.
+  const from = read + Math.max(0, start - items.length);
+  const first = Math.floor(from / query.limit);
+  const last = Math.floor((from + want - 1) / query.limit);
+  const tail = await attempt(() => Promise.all(Array.from({ length: last - first + 1 }, (_, index) => searchProducts({ ...query, page: first + index + 1 }))));
+  if (!tail.ok) return tail;
+  const at = from - first * query.limit;
+  return { ok: true, value: { ...counted, items: [...shown, ...tail.value.flatMap(({ items }) => items).slice(at, at + want)] } };
 }
 
 interface OwnMenuLines {
@@ -356,26 +499,35 @@ interface OwnMenuLines {
  * The lines of places' own menus for a search by words: those of the words as
  * typed and, when they leave room, of the dish's other spellings, in one
  * order. `keep` says which lines count (a diet, a type of food): more are
- * read then, since the catalog cannot tell them apart. An extra of the page: a
- * search that fails adds nothing.
+ * read then, since the catalog cannot tell them apart. `order` takes the place
+ * of the catalog's (prices with the visitor's cards) and reads as many; `band`
+ * adds the dearer lines those cards bring under the highest price asked for. An
+ * extra of the page: a search that fails adds nothing.
  */
 export async function searchOwnMenus(
   query: PlaceProductQuery & { q: string; sort: 'distance' | 'price_asc'; limit: number },
   others: readonly string[],
   keep?: (hit: PlaceProductHit) => boolean,
+  order?: (a: PlaceProductHit, b: PlaceProductHit) => number,
+  band: CardBand | null = null,
 ): Promise<OwnMenuLines> {
-  const read = async (q: string): Promise<OwnMenuLines> => {
-    const answer = await attempt(() => searchPlaceProducts({ match: 'name', ...query, q, limit: keep ? CARTA_PAGE : query.limit }));
+  const readOne = async (q: string, prices: Partial<PlaceProductQuery> = {}): Promise<OwnMenuLines> => {
+    const answer = await attempt(() => searchPlaceProducts({ match: 'name', ...query, ...prices, q, limit: keep || order || band ? CARTA_PAGE : query.limit }));
     if (!answer.ok) return { items: [], complete: false };
     const { items, total } = answer.value;
     return { items: keep ? items.filter(keep) : items, complete: total <= items.length };
+  };
+  const read = async (q: string): Promise<OwnMenuLines> => {
+    const [inPrice, dearer] = await Promise.all([readOne(q), band ? readOne(q, band.prices) : null]);
+    const items = dearer && band ? [...inPrice.items, ...dearer.items.filter(band.hasAtPlace)].sort(ownMenuOrder(query.sort)) : inPrice.items;
+    return { items: order ? [...items].sort(order) : items, complete: inPrice.complete && dearer?.complete !== false };
   };
   const typed = await read(query.q);
   if (typed.items.length >= query.limit) return { items: typed.items.slice(0, query.limit), complete: typed.complete && others.length === 0 && typed.items.length === query.limit };
   if (others.length === 0) return typed;
   const reads = [typed, ...(await Promise.all(others.map(read)))];
   const all = new Map(reads.flatMap(({ items }) => items).map((hit) => [hit.product.id, hit]));
-  return { items: [...all.values()].sort(ownMenuOrder(query.sort)).slice(0, query.limit), complete: all.size <= query.limit && reads.every(({ complete }) => complete) };
+  return { items: [...all.values()].sort(order ?? ownMenuOrder(query.sort)).slice(0, query.limit), complete: all.size <= query.limit && reads.every(({ complete }) => complete) };
 }
 
 /** The catalog's statistics over the query would count rows that are not the dish: summarize the dish's own rows. */
@@ -416,9 +568,9 @@ export async function cartaLines(query: Omit<PlaceProductQuery, 'page' | 'limit'
 
 /** The same, and whether those pages were all there is. */
 async function readCarta(query: Omit<PlaceProductQuery, 'page' | 'limit'>, pages: number): Promise<OwnMenuLines> {
-  const first = await searchPlaceProducts({ ...query, limit: CARTA_PAGE, page: 1 });
+  const first = await ownProducts({ ...query, limit: CARTA_PAGE, page: 1 });
   const last = Math.min(pages, Math.ceil(first.total / CARTA_PAGE));
-  const rest = await Promise.all(Array.from({ length: Math.max(0, last - 1) }, (_, index) => searchPlaceProducts({ ...query, limit: CARTA_PAGE, page: index + 2 })));
+  const rest = await Promise.all(Array.from({ length: Math.max(0, last - 1) }, (_, index) => ownProducts({ ...query, limit: CARTA_PAGE, page: index + 2 })));
   return { items: [first, ...rest].flatMap((answer) => answer.items), complete: first.total <= pages * CARTA_PAGE };
 }
 

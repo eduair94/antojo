@@ -1,6 +1,7 @@
 import { ChevronDown } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { MyCardsButton } from '@/components/cards/my-cards-line';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -26,8 +27,6 @@ import { TrackedFilterForm } from './tracked-form';
 interface Props {
   state: SearchState;
   hasPoint: boolean;
-  /** Zone currently searched, preselected in the picker. */
-  zoneValue?: string;
   zoneGroups: { label: string; options: { value: string; label: string }[] }[];
   /** Makes ids unique when the form is rendered twice (sidebar and phone sheet). */
   idPrefix: string;
@@ -60,7 +59,7 @@ const DRINK_ORDER: readonly DrinkTypeSlug[] = [...TOP_DRINKS, ...DRINK_TYPE_SLUG
  * Dish filters come from the AI classification of the menus.
  * `autoApply` (the sidebar) applies each pill, switch or select at once.
  */
-export function SearchFilters({ state, hasPoint, zoneValue, zoneGroups, idPrefix, autoApply = false }: Props) {
+export function SearchFilters({ state, hasPoint, zoneGroups, idPrefix, autoApply = false }: Props) {
   const id = (name: string) => `${idPrefix}${name}`;
   const advanced = advancedCount(state);
   const categories = CATEGORY_SLUGS.filter((slug) => !NON_DISH_CATEGORIES.has(slug));
@@ -131,8 +130,9 @@ export function SearchFilters({ state, hasPoint, zoneValue, zoneGroups, idPrefix
 
       <Group title="Dónde">
         <Field id={id('zona')} label="Barrio o ciudad">
-          <NativeSelect id={id('zona')} name="zona" defaultValue={state.lat ? '' : (zoneValue ?? '')}>
-            {state.lat ? <option value="">{state.envio ? 'Tu dirección' : 'Cerca tuyo'}</option> : null}
+          <NativeSelect id={id('zona')} name="zona" defaultValue={state.zona ?? ''}>
+            {/* A price change must not turn the default into an explicit choice of city. */}
+            <option value="">{state.lat ? (state.envio ? 'Tu dirección' : 'Cerca tuyo') : 'Montevideo (por defecto)'}</option>
             {zoneGroups.map((group) => (
               <optgroup key={group.label} label={group.label}>
                 {group.options.map((option) => (
@@ -147,13 +147,25 @@ export function SearchFilters({ state, hasPoint, zoneValue, zoneGroups, idPrefix
         <LocateButton />
       </Group>
 
+      <Group title="Descuentos">
+        <div className="-my-1">
+          <Toggle
+            id={id('tarjeta')}
+            name="tarjeta"
+            label="Con descuento de tarjeta"
+            hint="De las tuyas, si las elegiste. Suele valer al pagar en el local"
+            checked={state.tarjeta}
+          />
+          <Toggle id={id('oferta')} name="oferta" label="Con descuento en la app" hint="El local rebajó el precio en PedidosYa" checked={state.oferta} />
+        </div>
+        <MyCardsButton source="filters" />
+      </Group>
+
       <Group title="Opciones">
         <div className="-my-1">
-          <Toggle id={id('oferta')} name="oferta" label="Con descuento" checked={state.oferta} />
           <Toggle id={id('foto')} name="foto" label="Con foto" checked={state.foto} />
           <Toggle id={id('entrega')} name="entrega" label="Con delivery" hint="Solo los que confirman envíos" checked={state.entrega} />
           <Toggle id={id('directo')} name="directo" label="Pedido directo al local" hint="Con teléfono o WhatsApp" checked={state.directo} />
-          <Toggle id={id('tarjeta')} name="tarjeta" label="Descuento con tarjeta" hint="Suele valer al pagar en el local" checked={state.tarjeta} />
         </div>
       </Group>
 

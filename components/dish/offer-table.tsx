@@ -9,6 +9,8 @@ import { Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode }
 import { useAddressUi } from '@/components/address/address-provider';
 import { AskAddress } from '@/components/address/ask-address';
 import { useAddressBook } from '@/components/address/address-store';
+import { useMyCards } from '@/components/cards/cards-store';
+import { AskCards, MyCardsLine } from '@/components/cards/my-cards-line';
 import { LoadMore } from '@/components/layout/load-more';
 import { ViewToggle } from '@/components/layout/view-toggle';
 import { DIET_ASK_HINT } from '@/components/search/form-fields';
@@ -46,6 +48,7 @@ import {
   offerTest,
   parseOfferFilters,
   placePrices,
+  withCardPrices,
   withMenus,
   type OfferDelivery,
   type OfferFilters,
@@ -107,6 +110,8 @@ function CountBadge({ className, children }: { className?: string; children: Rea
  * With a diet chosen most lines are only worth asking about, so what a menu
  * states goes first, then the places whose menu states it on other lines
  * (`useDietPlaces`), and a link leads to all of those.
+ * With the visitor's cards ("Mis tarjetas") each line says its price with them,
+ * and the orders and the price range count it (lib/card-price.ts).
  * Tapping a line opens it in the quick view, which steps through the same
  * filtered list. The server renders the first rows in price order
  * (indexable, works without JavaScript); the rest load as the visitor scrolls.
@@ -143,6 +148,7 @@ export function OfferTable({
   const id = useId();
   const { selected } = useAddressBook();
   const { openAddresses } = useAddressUi();
+  const cards = useMyCards();
 
   // A shared link that filters by what is in the panel opens it.
   useEffect(() => {
@@ -174,7 +180,10 @@ export function OfferTable({
   // "cerca" means nothing without an address. While its places are read, a line says so; if they cannot be, the page's own rows are cut to it.
   const near = selected != null && (filters.cerca ?? nearFirst);
   const nearby = useNearRows(slug, near ? selected : null);
-  const nearRows = (near && nearby.rows) || pageRows;
+  // With the visitor's cards every row says what they pay with them, and the orders and the price range read that.
+  const own = useMemo(() => withCardPrices(pageRows, cards), [pageRows, cards]);
+  const closeRows = useMemo(() => nearby.rows && withCardPrices(nearby.rows, cards), [nearby.rows, cards]);
+  const nearRows = (near && closeRows) || own;
   // Places within the delivery distance that pass the filters, whatever words are typed or not.
   const someNear = useMemo(() => {
     if (!near) return { any: true, typed: true };
@@ -187,7 +196,8 @@ export function OfferTable({
   const reading = nearby.reading || wide.reading;
   const fits = useMemo(() => offerTest({ ...filters, cerca: false }), [filters]);
   // Past that, the page's own rows.
-  const rows = reading || someNear.typed ? nearRows : wide.rows?.some(fits) ? wide.rows : pageRows;
+  const wideRows = useMemo(() => wide.rows && withCardPrices(wide.rows, cards), [wide.rows, cards]);
+  const rows = reading || someNear.typed ? nearRows : wideRows?.some(fits) ? wideRows : own;
   const dietPlaces = useDietPlaces(filters, selected);
   // Distances from the visitor's address replace the page's own.
   const measured = useMemo(() => {
@@ -205,6 +215,8 @@ export function OfferTable({
   const anyDirect = rows.some((row) => row.direct);
   const anyDiscount = rows.some((row) => row.originalPrice != null);
   const anyCards = rows.some((row) => row.cards);
+  const chosen = cards.size > 0;
+  const askCards = anyCards && !chosen;
   const anyPhoto = rows.some((row) => row.image);
   // What the photo model saw (scripts/taxonomy/photos.ts): only offered when some photo says it.
   const anyLook = rows.some((row) => row.look);
@@ -347,10 +359,15 @@ export function OfferTable({
           </div>
         </div>
       ) : (
-        <AskAddress compact title="¿Te lo envían?" className="mb-3">
-          Poné tu dirección
-        </AskAddress>
+        <div className={cn('mb-3 grid gap-2', askCards && 'grid-cols-2')}>
+          <AskAddress compact half={askCards} title="¿Te lo envían?">
+            Poné tu dirección
+          </AskAddress>
+          {askCards ? <AskCards half source="dish" /> : null}
+        </div>
       )}
+      {selected && askCards ? <AskCards source="dish" className="mb-3" /> : null}
+      {anyCards && chosen ? <MyCardsLine source="dish" className="mb-3" /> : null}
       <div role="search" aria-label="Filtrar lugares" className="mb-4 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-0 flex-1 max-md:basis-full md:basis-56">
@@ -502,12 +519,12 @@ export function OfferTable({
                   ) : null}
                   {anyDiscount ? (
                     <Check id={`${id}-oferta`} checked={filters.oferta} onChange={(checked) => update({ oferta: checked })}>
-                      Solo con descuento
+                      Solo con descuento en la app
                     </Check>
                   ) : null}
                   {anyCards ? (
                     <Check id={`${id}-tarjeta`} checked={filters.tarjeta} onChange={(checked) => update({ tarjeta: checked })}>
-                      Solo con descuento de tarjeta (suele valer al pagar en el local)
+                      {chosen ? 'Solo con descuento de mis tarjetas' : 'Solo con descuento de tarjeta'} (suele valer al pagar en el local)
                     </Check>
                   ) : null}
                 </div>

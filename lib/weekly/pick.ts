@@ -1,4 +1,4 @@
-import { daysText, type CardOffer, type DiscountPlace } from '../card-discounts';
+import { daysText, type CardOffer, type DiscountPlace } from '../card-offers';
 import type { PriceChange, Product, Vendor } from '../catalog';
 import { chainOf } from '../chains';
 import { videoUrl } from '../creators/player';
@@ -158,14 +158,14 @@ export interface DiscountedPlace {
   discount: DiscountPlace;
 }
 
-/** Discounts of one brand once, the ones that end soon first, then the biggest. Only those with a number, the cards and the days. */
+/** Discounts of one brand once, the ones that end soon first, then the biggest. Only those with a number, the cards and the days, and published for that very branch. */
 export function cardPicks(places: readonly DiscountedPlace[], today: string, shown = 6): CardPick[] {
   const inDays = (days: number) => new Date(Date.parse(today) + days * DAY_MS).toISOString().slice(0, 10);
   // One that ends before the reader can go is no help.
   const [inTime, soon] = [inDays(3), inDays(10)];
   const endsSoon = ({ until }: CardOffer) => until !== null && until <= soon;
   const all = places.flatMap(({ href, name, city, known, kinds, discount }) =>
-    discount.banks.flatMap(({ bank, offers }) =>
+    (discount.otherBranches ? [] : discount.banks).flatMap(({ bank, offers }) =>
       offers
         .filter((offer) => offer.label && offer.pct && offer.daysKnown && (!offer.until || offer.until >= inTime))
         .map((offer) => ({ href, place: name, city, known, kinds, brand: brandOf(name), bank, offer })),

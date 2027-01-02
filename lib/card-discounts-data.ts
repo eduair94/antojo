@@ -1,6 +1,7 @@
 import 'server-only';
 import { sharedAnswerStore } from './answer-store';
 import { discountFinder, discountsUrl, readDiscounts, type CardDiscounts, type DiscountFinder, type DiscountsAnswer } from './card-discounts';
+import { unknownCards } from './my-cards';
 import { USER_AGENT } from './site';
 import { within } from './within';
 
@@ -27,10 +28,10 @@ const MIN_PLACES = 500;
 /** Without its second source, BROU, Itaú or Scotiabank it keeps 72 to 83 % of the places: then the answer before is better. */
 const WHOLE_SHARE = 0.85;
 /** Part of the name on disk: raise it when CardDiscounts changes its shape. */
-const SHAPE = 1;
+const SHAPE = 3;
 const BUILDING = process.env.NEXT_PHASE === 'phase-production-build';
 
-const NONE: DiscountFinder = discountFinder({ readAt: null, places: [] });
+const NONE: DiscountFinder = discountFinder({ readAt: null, places: [], brands: {} });
 
 let kept: { finder: DiscountFinder; at: number } | null = null;
 let triedAt = 0;
@@ -61,6 +62,9 @@ async function read(url: string, request: string): Promise<void> {
     if (size < Math.max(MIN_PLACES, current().size * WHOLE_SHARE)) throw new Error(`only ${size} places`);
     kept = { finder: discountFinder(discounts), at: Date.now() };
     console.info(`[card-discounts] ${size} food places read in ${Date.now() - triedAt} ms`);
+    // A card the picker does not offer: whoever has it only gets "Hasta", so add it to lib/my-cards.ts.
+    const unknown = unknownCards(discounts.places.flatMap(({ banks }) => banks));
+    if (unknown.length > 0) console.warn(`[card-discounts] cards missing in the picker: ${unknown.join(', ')}`);
     void sharedAnswerStore()?.keep(request, discounts, { always: true });
   } catch (error) {
     warn(error);

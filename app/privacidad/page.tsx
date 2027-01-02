@@ -31,13 +31,14 @@ export default function PrivacyPage() {
         <section aria-labelledby="datos" className="space-y-3">
           <SectionHeading id="datos" title="Lo que queda en tu navegador" />
           <p>
-            Las direcciones de entrega que agregás, tus favoritos, lo que marcaste como probado, tus calificaciones, los tops que armás, tus búsquedas recientes y qué platos
-            exóticos ya te mostramos se guardan en este navegador (almacenamiento local). No salen de tu equipo salvo que inicies sesión, con estas excepciones: tus calificaciones
-            viajan sin tu nombre (más abajo decimos cómo); al abrir tus favoritos le preguntamos a nuestro servidor el precio y los contactos de hoy de esos locales y platos, sin
-            decirle quién sos y sin guardar la lista. Si pusiste tu dirección, para buscar qué locales te quedan cerca le mandamos sólo el punto del mapa, redondeado (a unos 100
-            metros en la página de un plato, a unos 10 en el buscador), sin la calle ni quién sos. Para ubicar una calle, tu búsqueda pasa por el servicio de direcciones del Estado
-            (IDE Uruguay) o por OpenStreetMap, también sin decirles quién sos. Si tocás «Usar mi ubicación» o movés el punto en el mapa, esos servicios reciben el punto exacto para
-            decirnos qué calle es. Las coordenadas se borran de toda dirección web que se mide.
+            Las direcciones de entrega que agregás, tus favoritos, lo que marcaste como probado, tus calificaciones, los tops que armás, tus búsquedas recientes, los bancos y
+            tarjetas que elegiste y qué platos exóticos ya te mostramos se guardan en este navegador (almacenamiento local). No salen de tu equipo salvo que inicies sesión, con
+            estas excepciones: tus calificaciones viajan sin tu nombre (más abajo decimos cómo); al abrir tus favoritos le preguntamos a nuestro servidor el precio y los contactos
+            de hoy de esos locales y platos, sin decirle quién sos y sin guardar la lista. Si elegiste tus tarjetas, el buscador recibe cuáles son para ordenar los precios y no las
+            guarda. Nunca te pedimos el número de una tarjeta. Si pusiste tu dirección, para buscar qué locales te quedan cerca le mandamos sólo el punto del mapa, redondeado (a
+            unos 100 metros en la página de un plato, a unos 10 en el buscador), sin la calle ni quién sos. Para ubicar una calle, tu búsqueda pasa por el servicio de direcciones
+            del Estado (IDE Uruguay) o por OpenStreetMap, también sin decirles quién sos. Si tocás «Usar mi ubicación» o movés el punto en el mapa, esos servicios reciben el punto
+            exacto para decirnos qué calle es. Las coordenadas se borran de toda dirección web que se mide.
           </p>
         </section>
 
@@ -45,8 +46,8 @@ export default function PrivacyPage() {
           <SectionHeading id="cuenta" title="Si iniciás sesión" />
           <p>
             Podés entrar con Google o con un enlace que te mandamos por correo; en los dos casos la cuenta la maneja Google Firebase, que guarda tu correo (y tu nombre y foto, si
-            entrás con Google). Ahí guardamos tu libreta de direcciones, tus favoritos, lo que probaste y tus tops, para verlos en otros dispositivos. Sólo vos podés leerlos. Tu
-            correo lo usamos sólo para que entres y, si seguís algo, para los avisos. Para borrar todo, cerrá sesión y{' '}
+            entrás con Google). Ahí guardamos tu libreta de direcciones, tus favoritos, lo que probaste, tus tops y qué tarjetas elegiste, para verlos en otros dispositivos. Sólo
+            vos podés leerlos. Tu correo lo usamos sólo para que entres y, si seguís algo, para los avisos. Para borrar todo, cerrá sesión y{' '}
             <a href={FEEDBACK_HASH.suggestion} className={LINK}>
               escribinos
             </a>

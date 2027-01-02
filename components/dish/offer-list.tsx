@@ -1,5 +1,6 @@
 import { MapPin, Phone, PhoneOff, UtensilsCrossed } from 'lucide-react';
 import Image from 'next/image';
+import { PriceWithCards } from '@/components/cards/price-with-cards';
 import { FavoriteButton } from '@/components/favorites/favorite-button';
 import { PreviewLink } from '@/components/preview/preview-link';
 import { OfferPreviews } from '@/components/preview/previews';
@@ -30,6 +31,8 @@ interface Props {
   kitchenOf?: KitchenOf;
   /** Card discounts by place: the rows of those places say the best one. */
   discounts?: DiscountFinder;
+  /** The hits are ordered with the visitor's cards (/buscar): their price is the big number. Elsewhere it is a line under it. */
+  withCards?: boolean;
   /** Own-menu prices of the rows that have one: those rows show both prices and what ordering from the place saves. */
   own?: OwnPriceByRow;
   /** Accessible name of the list ("Dónde comer ramen en Montevideo…"). */
@@ -65,7 +68,21 @@ function where(hit: ProductHit): string | null {
  * Each class says which view it belongs to, so the two never fight over a
  * property.
  */
-export function OfferList({ hits, asked = [], kitchenOf, discounts, own, caption, startRank = 1, highlightFirst = true, context, ranked = true, name, dish }: Props) {
+export function OfferList({
+  hits,
+  asked = [],
+  kitchenOf,
+  discounts,
+  withCards = false,
+  own,
+  caption,
+  startRank = 1,
+  highlightFirst = true,
+  context,
+  ranked = true,
+  name,
+  dish,
+}: Props) {
   if (hits.length === 0) return null;
   // What the quick view shows of each line; one without a price has none, and its card goes to the place.
   const rows = offerRows(
@@ -101,6 +118,15 @@ export function OfferList({ hits, asked = [], kitchenOf, discounts, own, caption
           const picture = !image && dish?.illustration && isPlainLine(hit.product.name, dish.name) ? dish.illustration : null;
           const diets = withDoubts({ ...dietsOfLine(hit.product), kitchen: kitchenOf?.(hit) }, asked);
           const cards = discounts?.summary(hit.vendor);
+          const line = { ...twoPrices, originalPrice: hit.product.originalPrice };
+          const cost = (
+            <>
+              {discounted ? <s className="tabular block text-xs text-muted-foreground view-cards:order-1">{price(hit.product.originalPrice)}</s> : null}
+              <span className={cn('tabular text-lg font-bold sm:text-xl', best ? 'text-ember' : 'text-foreground')}>{price(lowestPrice(twoPrices))}</span>
+              {saved ? <span className="block text-xs text-muted-foreground view-cards:order-2">en su carta</span> : null}
+              {unit ? <span className="tabular block text-xs text-muted-foreground view-cards:order-2">{unit}</span> : null}
+            </>
+          );
           return (
             <li
               key={key}
@@ -202,7 +228,7 @@ export function OfferList({ hits, asked = [], kitchenOf, discounts, own, caption
                         {NO_PHONE_LABEL}
                       </span>
                     ) : null}
-                    {cards ? <CardBadge summary={cards} small /> : null}
+                    {cards ? <CardBadge summary={cards} line={line} lead={withCards} small /> : null}
                     <DietTags line={diets} />
                   </p>
                 ) : null}
@@ -217,10 +243,13 @@ export function OfferList({ hits, asked = [], kitchenOf, discounts, own, caption
                 ) : null}
               </div>
               <div className="shrink-0 view-list:text-right view-cards:flex view-cards:flex-wrap view-cards:items-baseline view-cards:gap-x-2 view-cards:px-3 view-cards:pt-2 view-cards:pb-3">
-                {discounted ? <s className="tabular block text-xs text-muted-foreground view-cards:order-1">{price(hit.product.originalPrice)}</s> : null}
-                <span className={cn('tabular text-lg font-bold sm:text-xl', best ? 'text-ember' : 'text-foreground')}>{price(lowestPrice(twoPrices))}</span>
-                {saved ? <span className="block text-xs text-muted-foreground view-cards:order-2">en su carta</span> : null}
-                {unit ? <span className="tabular block text-xs text-muted-foreground view-cards:order-2">{unit}</span> : null}
+                {cards ? (
+                  <PriceWithCards line={line} place={cards} units={hit.product.units} lead={withCards} best={best}>
+                    {cost}
+                  </PriceWithCards>
+                ) : (
+                  cost
+                )}
                 <span className="hidden text-xs text-muted-foreground view-cards:order-3 view-cards:ml-auto view-cards:inline">{seen(hit.product.observedAt)}</span>
               </div>
             </li>

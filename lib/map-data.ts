@@ -123,21 +123,23 @@ export async function mapPins(state: MapState): Promise<Result<MapResult>> {
   }
   if (words.length === 0) return { ok: true, value: { pins: [], total: 0, truncated: false, dish: null } };
   return attempt(async () => {
+    // Apply discounts before the catalog picks the cheapest line per place.
+    const filters = { ...location, onSale: state.oferta || undefined };
     const queries: ProductQuery[] = words.map((q) => ({
       q,
       match,
       exclude: dish?.exclude,
-      ...location,
+      ...filters,
       perVendor: !shared ? 1 : state.dieta.length > 0 && first ? DIET_LINES : DISH_LINES,
       sort: 'price_asc',
       limit: PAGE_SIZE,
     }));
     const [rule, lines, own, carta] = await Promise.all([
       menusFor(state),
-      dish?.slug === 'hamburguesa' && !shared ? burgerOffers(dish, location, MAX_PAGES) : readLines(queries, shared ? MAX_DISH_PAGES : MAX_PAGES),
+      dish?.slug === 'hamburguesa' && !shared ? burgerOffers(dish, filters, MAX_PAGES) : readLines(queries, shared ? MAX_DISH_PAGES : MAX_PAGES),
       ownMenus(),
       // The first page of each search of own menus: far fewer lines than the app's (69 of milanesa in 3 km).
-      Promise.all(words.map((q) => cartaLines({ q, match, exclude: dish?.exclude, ...location, sort: 'price_asc' }))).catch(() => []),
+      state.oferta ? [] : Promise.all(words.map((q) => cartaLines({ q, match, exclude: dish?.exclude, ...location, sort: 'price_asc' }))).catch(() => []),
     ]);
     if (!rule.ok) throw new Error(rule.error);
     const { isShown, kitchenOf } = rule.value;
