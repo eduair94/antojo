@@ -11,6 +11,7 @@ import { appHandover } from './delivery';
 import { isApto } from './diet-fit';
 import type { KitchenOf } from './diet-lines';
 import type { Place as SearchPlace } from './location';
+import type { OfferFilters } from './offer-table';
 import { aptoOf, manyOf, readableQuery, type SearchState } from './search';
 import { lineDiets, type LineDiets } from './taxonomy/diets';
 import { DIETS, type DietSlug } from './taxonomy/schema';
@@ -115,22 +116,23 @@ export function parseMapState(params: Params): MapState {
   const radio = Number(one(params, 'radio'));
   const orden = one(params, 'orden');
   const modo = one(params, 'modo');
+  // A dish or a diet asked for wins. Places alone have no price or handover controls.
+  const lugares = !words && !dish && dieta.length === 0 && one(params, 'lugares') === '1';
   return {
     q: words,
     plato: dish,
     dieta,
     apto: aptoOf(dieta, one(params, 'apto')),
-    // A dish or a diet asked for wins: the map shows what sells it.
-    lugares: !words && !dish && dieta.length === 0 && one(params, 'lugares') === '1',
+    lugares,
     // About 10 m: nearby searches share the catalog cache, and the link stays short.
     lat: located ? round4(lat) : MONTEVIDEO_POINT.lat,
     lng: located ? round4(lng) : MONTEVIDEO_POINT.lng,
     located,
     radio: isRadius(radio) ? radio : (DELIVERY_RADIUS_KM as Radius),
     orden: orden && orden in MAP_ORDERS ? (orden as MapOrder) : 'cerca',
-    max: priceFilter(one(params, 'max')),
-    modo: modo && modo in MAP_MODES ? (modo as MapMode) : undefined,
-    oferta: one(params, 'oferta') === '1',
+    max: lugares ? undefined : priceFilter(one(params, 'max')),
+    modo: !lugares && modo && modo in MAP_MODES ? (modo as MapMode) : undefined,
+    oferta: !lugares && one(params, 'oferta') === '1',
     directo: one(params, 'directo') === '1',
     abierto: one(params, 'abierto') === '1',
   };
@@ -159,6 +161,15 @@ export function mapHref(state: Partial<MapState>, base = '/mapa'): string {
   return query ? `${base}?${query}` : base;
 }
 
+/** Old tabs send oferta but need all the pins to turn it off locally. Only new tabs request sale lines specifically. */
+export function mapApiHref(state: MapState): string {
+  return mapHref(state, '/api/mapa') + (state.oferta ? '&soloOfertas=1' : '');
+}
+
+export function parseMapRequest(params: URLSearchParams): MapState {
+  return parseMapState({ ...Object.fromEntries(params), oferta: params.get('soloOfertas') ?? undefined });
+}
+
 /** A chosen area wins over a saved address. A search without a point or explicit zone leaves the map free to use it. */
 export function areaMapHref(state: Partial<MapState>, location: Location, zone?: Zone): string {
   const { lat, lng } = zone ?? location;
@@ -170,6 +181,14 @@ export function areaMapHref(state: Partial<MapState>, location: Location, zone?:
 export function searchMapHref(state: SearchState, { location, zone }: SearchPlace): string {
   const { q, dieta, apto, max, oferta, directo, entrega, orden } = state;
   return areaMapHref({ q, dieta, apto, max, oferta, directo, modo: entrega ? 'delivery' : undefined, orden: orden === 'price_asc' ? 'barato' : 'cerca' }, location, zone);
+}
+
+/** The table can switch from a barrio to the visitor's address. Let the map read that address locally. */
+export function offerMapHref(href: string, filters: OfferFilters, hasAddress: boolean): string {
+  const { plato, lat, lng, located, radio } = parseMapState(Object.fromEntries(new URLSearchParams(href.split('?')[1])));
+  const { dieta, apto, max, oferta, directo, entrega, orden } = filters;
+  const area = filters.cerca && hasAddress ? {} : { lat, lng, located, radio };
+  return mapHref({ plato, ...area, dieta, apto, max, oferta, directo, modo: entrega === 'delivery' ? 'delivery' : undefined, orden: orden === 'precio' ? 'barato' : 'cerca' });
 }
 
 /** Whether there is something to look for: a dish, a diet, or every place around. */
@@ -370,13 +389,19 @@ export const HOURS_BATCH = 30;
 /**
  * Whether the selected delivery address should move the map. `seen` is the
  * address id the map last saw (undefined before the first look). At first the
- * saved address wins unless the link names a point; later, any other address
- * chosen moves the map; clearing it moves nothing.
+ * saved address wins unless the link names a point. Later, an explicit choice
+ * can recenter even on the same address. A background sync must respect a
+ * point chosen on the link or on the map itself.
  */
-export function addressMove(seen: string | null | undefined, address: { id: string } | null, linkHasPoint: boolean): { move: boolean; seen: string | null } {
+export function addressMove(
+  seen: string | null | undefined,
+  address: { id: string } | null,
+  linkHasPoint: boolean,
+  { restored, moved, chosen }: { restored?: boolean; moved?: boolean; chosen?: boolean } = {},
+): { move: boolean; seen: string | null } {
   const id = address?.id ?? null;
-  if (!address || id === seen) return { move: false, seen: id };
-  if (seen === undefined) return { move: !linkHasPoint, seen: id };
+  if (!address || (id === seen && !chosen)) return { move: false, seen: id };
+  if (seen === undefined || restored) return { move: !linkHasPoint && !moved, seen: id };
   return { move: true, seen: id };
 }
 

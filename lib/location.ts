@@ -93,6 +93,10 @@ export async function placeFromParams(params: Record<string, string | string[] |
     return { location: { lat, lng, radiusKm: radiusKm ?? DELIVERY_RADIUS_KM }, label: delivery ? 'tu dirección' : 'cerca tuyo', hasPoint: true, delivery };
   }
 
+  // With an implicit city, the list can still use the chosen radius. The map can use a saved point instead.
+  if (radiusKm && !zoneParam && !one('lat') && !one('lng')) {
+    return { location: { zone: DEFAULT_ZONE, radiusKm }, label: 'Montevideo', hasPoint: true, zoneId: DEFAULT_ZONE };
+  }
   return { location: { city: DEFAULT_ZONE }, label: 'Montevideo', hasPoint: false, zoneId: DEFAULT_ZONE };
 }
 

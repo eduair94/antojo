@@ -1,11 +1,11 @@
 'use client';
 
-import { Bike, LoaderCircle, MapPin, Search, SlidersHorizontal, X } from 'lucide-react';
+import { Bike, LoaderCircle, MapPin, MapPinned, Search, SlidersHorizontal, X } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, Fragment, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useAddressUi } from '@/components/address/address-provider';
 import { AskAddress } from '@/components/address/ask-address';
 import { useAddressBook } from '@/components/address/address-store';
@@ -27,6 +27,7 @@ import { DELIVERY_RADIUS_KM, WIDE_RADIUS_KM } from '@/lib/addresses';
 import { track } from '@/lib/analytics';
 import { APTO_LABEL, coeliacRule, dietOptions, dietPlacesHref } from '@/lib/diet-pages';
 import { cityName, count } from '@/lib/format';
+import { offerMapHref } from '@/lib/map';
 import {
   EMPTY_OFFER_FILTERS,
   OFFER_DELIVERY,
@@ -69,6 +70,27 @@ import type { NewTried } from '@/lib/tried';
 import { OfferPage } from './offer-page';
 
 const PAGE = 25;
+
+// One state for the table and its header link. Only the table owns the URL, never an empty page.
+const OfferContext = createContext<ReturnType<typeof useUrlFilters<OfferFilters>> | null>(null);
+
+export function OfferFiltersProvider({ children }: { children: ReactNode }) {
+  const value = useUrlFilters(EMPTY_OFFER_FILTERS, parseOfferFilters, offerQuery);
+  return <OfferContext value={value}>{children}</OfferContext>;
+}
+
+export function OfferMapLink({ href }: { href: string }) {
+  const values = useContext(OfferContext);
+  const { selected } = useAddressBook();
+  return (
+    <Button variant="outline" asChild>
+      <Link href={values ? offerMapHref(href, values[0], Boolean(selected)) : href}>
+        <MapPinned />
+        Ver en el mapa
+      </Link>
+    </Button>
+  );
+}
 
 /** Only downloaded by who needs it: a list by diet with nothing near. */
 const DietSuggestions = dynamic(() => import('@/components/diet/diet-suggestions').then((module) => module.DietSuggestions));
@@ -130,7 +152,7 @@ export function OfferTable({
   /** The dish as "Lo probé" keeps it, for who rates a line of the list. */
   tried?: NewTried;
 }) {
-  const [filters, setFilters] = useUrlFilters(EMPTY_OFFER_FILTERS, parseOfferFilters, offerQuery);
+  const [filters, setFilters] = useContext(OfferContext)!;
   const [panelOpen, setPanelOpen] = useState(false);
   const reported = useRef('');
   const id = useId();

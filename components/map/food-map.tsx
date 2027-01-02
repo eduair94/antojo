@@ -12,7 +12,7 @@ import { track } from '@/lib/analytics';
 import { count } from '@/lib/format';
 import { holidayNote } from '@/lib/holidays';
 import { inUruguay, selectedAddress } from '@/lib/addresses';
-import { HOURS_BATCH, activeFilters, addressMove, filterPins, hasMapSearch, mapHref, sortPins, submitSearch, type MapPin, type MapState } from '@/lib/map';
+import { HOURS_BATCH, activeFilters, addressMove, filterPins, hasMapSearch, mapApiHref, mapHref, sortPins, submitSearch, type MapPin, type MapState } from '@/lib/map';
 import type { MapResult } from '@/lib/map-data';
 import { openStatus, type Interval } from '@/lib/opening';
 import { coeliacRule, dietWords } from '@/lib/diet-pages';
@@ -58,11 +58,6 @@ export interface Suggestion {
   name: string;
 }
 
-function apiQuery(state: MapState): string {
-  const href = mapHref(state);
-  return href.includes('?') ? href.slice(href.indexOf('?')) : '';
-}
-
 function useDesktop(): boolean {
   const [desktop, setDesktop] = useState(false);
   useEffect(() => {
@@ -96,8 +91,8 @@ function useMinute(): Date {
  * or without one), the filters, the map and the list
  * (a sheet on phones, a column on desktop). The page renders the first
  * search; later ones go through /api/mapa without leaving the page, and the
- * URL follows (history.replaceState). Filters other than the dish, the point
- * and the radius apply to the pins already loaded, at once.
+ * URL follows (history.replaceState). A diet or discount can change which
+ * line a pin represents. Other filters apply to the pins already loaded.
  */
 export function FoodMap({
   initialState,
@@ -135,7 +130,9 @@ export function FoodMap({
   const controls = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const request = useRef<AbortController | null>(null);
-  const { selected: address } = useAddressBook();
+  const { book } = useAddressBook();
+  const lastBook = useRef<typeof book | null>(null);
+  const moved = useRef(false);
   const lastAddress = useRef<string | null | undefined>(undefined);
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -143,7 +140,8 @@ export function FoodMap({
   const [top, setTop] = useState<number | null>(null);
 
   const writeUrl = useCallback((next: MapState) => {
-    window.history.replaceState(window.history.state, '', mapHref(next));
+    // Let Next update useSearchParams as well, so ad requests stop when the URL gains a point.
+    window.history.replaceState(null, '', mapHref(next));
   }, []);
 
   const search = useCallback(
@@ -170,9 +168,10 @@ export function FoodMap({
       request.current = controller;
       setLoading(true);
       try {
-        const response = await fetch(`/api/mapa${apiQuery(next)}`, { signal: controller.signal });
+        const response = await fetch(mapApiHref(next), { signal: controller.signal });
         // A proxy's error page is HTML: never show its text.
         const body = (await response.json().catch(() => null)) as (MapResult & { error?: string }) | null;
+        if (controller.signal.aborted) return;
         if (!response.ok || !body?.pins) throw new Error(body?.error ?? SEARCH_FAILED);
         setResult(body);
         setError(null);
@@ -195,13 +194,22 @@ export function FoodMap({
   // The selected delivery address (the bar under the header) moves the map there: at first, unless the link names a point, and whenever another one is chosen.
   // The store is read directly: on the first render the hook still holds the server's empty book.
   useEffect(() => {
-    const current = selectedAddress(addressStore.get());
-    const decision = addressMove(lastAddress.current, current, initialState.located);
+    const latest = addressStore.get();
+    if (latest === lastBook.current) return;
+    lastBook.current = latest;
+    const current = selectedAddress(latest);
+    const source = addressStore.source();
+    const decision = addressMove(lastAddress.current, current, initialState.located, {
+      restored: source === 'account' || source === 'storage',
+      chosen: source === 'choice',
+      moved: moved.current,
+    });
+    if (lastAddress.current !== undefined && source === 'choice') moved.current = true;
     lastAddress.current = decision.seen;
     if (!decision.move || !current) return;
     setUser({ lat: current.lat, lng: current.lng });
     search({ ...stateRef.current, lat: current.lat, lng: current.lng, located: true });
-  }, [address, initialState.located, search]);
+  }, [book, initialState.located, search]);
 
   // The map fills the screen below whatever sits above it (header, address bar), on every width.
   useEffect(() => {
@@ -248,8 +256,9 @@ export function FoodMap({
         setLocate('idle');
         track({ name: 'locate', params: { result: 'granted' } });
         const point = { lat: position.coords.latitude, lng: position.coords.longitude };
+        moved.current = true;
         setUser(point);
-        search({ ...state, ...point, located: true });
+        search({ ...stateRef.current, ...point, located: true });
       },
       () => {
         setLocate('denied');
@@ -263,8 +272,8 @@ export function FoodMap({
     // A diet picks what is sold: it takes the place of the list of every place around.
     const next = { ...state, ...change, lugares: state.lugares && !change.dieta?.length };
     track({ name: 'map_filter', params: { filters: activeFilters(next).join(',') || 'ninguno' } });
-    // The pins on screen are one line per place, the cheapest: another diet is another search.
-    if (change.dieta || change.apto !== undefined || (change.radio !== undefined && change.radio !== state.radio)) {
+    // The cheapest line on sale or on another diet can be different from the one on screen.
+    if (change.dieta || change.apto !== undefined || change.oferta !== undefined || (change.radio !== undefined && change.radio !== state.radio)) {
       search(next);
       return;
     }
@@ -492,7 +501,10 @@ export function FoodMap({
           <div className="pointer-events-none absolute inset-x-0 z-10 flex justify-center" style={{ top: desktop ? 16 : controlsHeight + 8 }}>
             <Button
               type="button"
-              onClick={() => search({ ...state, lat: pending.center.lat, lng: pending.center.lng, located: true, radio: pending.radius })}
+              onClick={() => {
+                moved.current = true;
+                search({ ...state, lat: pending.center.lat, lng: pending.center.lng, located: true, radio: pending.radius });
+              }}
               className="pointer-events-auto h-10 rounded-full shadow-md"
             >
               <RotateCw aria-hidden="true" />
@@ -524,7 +536,7 @@ export function FoodMap({
               variant="outline"
               onClick={() => {
                 setText('');
-                search({ ...state, lugares: true, q: undefined, plato: undefined });
+                search({ ...state, lugares: true, q: undefined, plato: undefined, max: undefined, oferta: false, modo: undefined });
               }}
               className="mb-3 h-10 w-full justify-start"
             >

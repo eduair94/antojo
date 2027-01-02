@@ -343,7 +343,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   // Filters checked on part of the lines (a type of food reads its most sold dishes only): the page says so, also beside what it found.
   const partial = result.ok && (byKind ? state.tarjeta : checksAll && !stats);
   const nothing = nothingFound({ q: state.q, place, filtered, listed: total > 0, partial });
-  const formProps = { state, hasPoint: place.hasPoint, zoneValue: state.zona ?? (state.lat ? undefined : DEFAULT_ZONE), zoneGroups };
+  const formProps = { state, hasPoint: place.hasPoint, zoneGroups };
   // An order the visitor chose, or a discount, is about these lines: they come right under the controls, so the change is in view.
   const byDiscount = state.oferta || state.tarjeta;
   const noDiscounts = discounted?.length === 0;

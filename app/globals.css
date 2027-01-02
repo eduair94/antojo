@@ -267,6 +267,7 @@
   display: none;
 }
 /* A page without ads (lib/ads.ts), reached from one that had them: what Auto ads left on the screen goes away. */
+[data-ad-free] .ad-slot,
 [data-ad-free] .google-auto-placed,
 [data-ad-free] ins.adsbygoogle {
   display: none !important;

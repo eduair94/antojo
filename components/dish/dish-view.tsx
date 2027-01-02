@@ -1,7 +1,7 @@
-import { ArrowDown, MapPinned, SlidersHorizontal } from 'lucide-react';
+import { ArrowDown, SlidersHorizontal } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { FavoriteButton } from '@/components/favorites/favorite-button';
 import { FollowRow } from '@/components/follow/follow-row';
 import { TriedButton } from '@/components/my-tops/tried-button';
@@ -28,7 +28,7 @@ import { CATEGORIES, DRINK_TYPES } from '@/lib/taxonomy/schema';
 import { DishBadges } from './dish-badges';
 import { DishGrid } from './dish-card';
 import { DishVariants } from './dish-variants';
-import { OfferTable } from './offer-table';
+import { OfferFiltersProvider, OfferMapLink, OfferTable } from './offer-table';
 import { PhotoStrip } from './photo-strip';
 import { ReportButton } from '@/components/report/report-button';
 import { AdSlot } from '@/components/ads/ad-slot';
@@ -122,6 +122,7 @@ export function DishView({ dish, place, scope, zona, path, crumbs, offers, rows,
   const verb = dish.drinkType ? 'pedir' : 'comer';
   // The numbers are tapped like buttons (Clarity, 2027-01-01: three dead clicks on "Desde" in one visit): they go to the places they count.
   const toPlaces = rows.length > 0 ? { href: '#lugares', label: 'Ver los lugares' } : undefined;
+  const Filters = rows.length > 0 ? OfferFiltersProvider : Fragment;
   const caption = `Dónde ${verb} ${dish.name.toLowerCase()} ${scope}, del más barato al más caro`;
   const top = dish.drinkType ? undefined : topOfDish(dish);
   const hero = dish.illustration ?? photos[0]?.src ?? null;
@@ -222,44 +223,40 @@ export function DishView({ dish, place, scope, zona, path, crumbs, offers, rows,
       {/* A base dish is a choice first ("Empanadas": of what?); on a variant's page the others come after its places. */}
       {!place && !dish.family ? <DishVariants dish={dish} /> : null}
 
-      <section aria-labelledby="lugares" className="mb-10">
-        <SectionHeading
-          id="lugares"
-          title={`Dónde ${verb} ${scope}`}
-          lede={`${dish.byUnit ? 'Ordenado por precio por unidad' : 'Del más barato al más caro'}, por el precio más bajo de cada lugar: el de PedidosYa o el de su propia carta. Ordená y filtrá la lista a tu gusto; los precios pueden cambiar.${gap ? ` ${gap}` : ''}`}
-          action={
-            <div className="flex flex-wrap gap-2">
-              <Button variant="outline" asChild>
-                <Link href={mapLink ?? mapHref({ plato: dish.slug })}>
-                  <MapPinned />
-                  Ver en el mapa
-                </Link>
-              </Button>
-              <Button variant="outline" asChild>
-                <Link href={searchHref}>
-                  <SlidersHorizontal />
-                  Ver en el buscador
-                </Link>
-              </Button>
-            </div>
-          }
-        />
-        {rows.length > 0 ? (
-          <OfferTable
-            rows={rows}
-            slug={dish.slug}
-            name={dish.name.toLowerCase()}
-            nearFirst={!place}
-            caption={caption}
-            fallbackSort={dish.byUnit ? 'unidad' : 'precio'}
-            context={`dish:${dish.slug}`}
-            tried={tried}
+      <Filters>
+        <section aria-labelledby="lugares" className="mb-10">
+          <SectionHeading
+            id="lugares"
+            title={`Dónde ${verb} ${scope}`}
+            lede={`${dish.byUnit ? 'Ordenado por precio por unidad' : 'Del más barato al más caro'}, por el precio más bajo de cada lugar: el de PedidosYa o el de su propia carta. Ordená y filtrá la lista a tu gusto; los precios pueden cambiar.${gap ? ` ${gap}` : ''}`}
+            action={
+              <div className="flex flex-wrap gap-2">
+                <OfferMapLink href={mapLink ?? mapHref({ plato: dish.slug })} />
+                <Button variant="outline" asChild>
+                  <Link href={searchHref}>
+                    <SlidersHorizontal />
+                    Ver en el buscador
+                  </Link>
+                </Button>
+              </div>
+            }
           />
-        ) : (
-          <Notice report={!offers.ok}>{offers.ok ? `Todavía no vimos ${dish.name.toLowerCase()} con precio ${scope}.` : offers.error}</Notice>
-        )}
-      </section>
-
+          {rows.length > 0 ? (
+            <OfferTable
+              rows={rows}
+              slug={dish.slug}
+              name={dish.name.toLowerCase()}
+              nearFirst={!place}
+              caption={caption}
+              fallbackSort={dish.byUnit ? 'unidad' : 'precio'}
+              context={`dish:${dish.slug}`}
+              tried={tried}
+            />
+          ) : (
+            <Notice report={!offers.ok}>{offers.ok ? `Todavía no vimos ${dish.name.toLowerCase()} con precio ${scope}.` : offers.error}</Notice>
+          )}
+        </section>
+      </Filters>
       <UnpricedPlaces
         rows={unpriced.slice(0, UNPRICED_SHOWN)}
         title="También lo hacen, sin precio publicado"

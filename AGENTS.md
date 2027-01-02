@@ -83,6 +83,8 @@ Read `README.md` for what the site is and how it runs. This file is the short li
 - **A star on GitHub**: the footer asks for it once, in `StarOnGithub` (`components/layout/star-on-github.tsx`, event `github_star`), which is also the footer's link to the code. Never a popup, nor beside an order button. `README.md` is the page people land on: it is for visitors (what it does, how to use the data, how to run it) and the conventions stay here. Its pictures are screenshots of the live site in `docs/readme` (webp, 1400 px wide).
 - **Client components** only when the browser is needed (gallery, search box, filters sheet, menu filter, dish explorer, navigation state, analytics). Keep them small and pass serializable props; never pass functions from server components.
 
+- **Links to the map** use `searchMapHref` from search and `offerMapHref` from the dish table. An explicit zone or point wins over an address restored in the background. Keep the implicit city out of the form submission. The table and its map link share `OfferFiltersProvider`. For a discount, ask the catalog for sale lines before picking the cheapest one per place. Only clients that request `soloOfertas=1` can reload the full set when the visitor clears that filter. Pause ads if the URL or referrer contains coordinates.
+
 ## Styling
 
 - Tailwind utilities with the theme tokens in `app/globals.css` (`bg-primary`, `text-muted-foreground`, `text-ember`, `bg-gilt`, `font-display`, `font-heading`). No hex colors in components, no new CSS files.

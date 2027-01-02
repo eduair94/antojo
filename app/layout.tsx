@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Alegreya, Alegreya_Sans, Berkshire_Swash } from 'next/font/google';
+import { Suspense } from 'react';
 import { AdSense } from '@/components/ads/adsense';
 import { Analytics } from '@/components/analytics/analytics';
 import { BottomNav } from '@/components/layout/bottom-nav';
@@ -97,7 +98,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </NavigationProvider>
         </MotionProvider>
         <Analytics />
-        <AdSense />
+        <Suspense fallback={null}>
+          <AdSense />
+        </Suspense>
       </body>
     </html>
   );

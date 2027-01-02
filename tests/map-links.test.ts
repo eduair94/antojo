@@ -5,7 +5,11 @@ import SearchPage from '@/app/buscar/page';
 import DishInZonePage from '@/app/plato/[slug]/[zona]/page';
 import { DishView } from '@/components/dish/dish-view';
 import { MapFilters } from '@/components/map/map-filters';
-import { addressMove, parseMapState } from '@/lib/map';
+import { SearchFilters } from '@/components/search/search-filters';
+import { adsAllowed } from '@/lib/ads';
+import { parseOfferFilters } from '@/lib/offer-table';
+import { addressMove, mapApiHref, offerMapHref, parseMapRequest, parseMapState } from '@/lib/map';
+import { parseSearch } from '@/lib/search';
 import { scrubBreadcrumb } from '@/lib/sentry-scrub';
 import { isUnrecorded, pageFields } from '@/lib/tracking-url';
 
@@ -15,6 +19,7 @@ vi.mock('@/lib/catalog', async (original) => ({
     items: [
       { id: 'punta-del-este', name: 'Punta del Este', kind: 'city', city: 'punta-del-este', lat: -34.96, lng: -54.94 },
       { id: 'montevideo/pocitos', name: 'Pocitos', kind: 'suburb', city: 'montevideo', lat: -34.91, lng: -56.15 },
+      { id: 'montevideo', name: 'Montevideo', kind: 'city', city: 'montevideo', lat: -34.9059, lng: -56.1913 },
     ],
   }),
 }));
@@ -31,6 +36,7 @@ vi.mock('@/lib/data', async (original) => ({
   kindLines: async () => ({ ok: true, value: { items: [], total: 0 } }),
 }));
 vi.mock('@/lib/own-menus', () => ({ ownMenus: async () => new Map() }));
+vi.mock('@/components/layout/navigation-progress', () => ({ useNavigation: () => ({ navigate: vi.fn() }) }));
 
 function mapLink(node: ReactNode): string | undefined {
   for (const child of Children.toArray(node)) {
@@ -89,4 +95,84 @@ it('keeps a point out of telemetry and discards it when a city takes its place',
 it('opens the same dish in its barrio with the default barrio radius', async () => {
   const page = await DishInZonePage({ params: Promise.resolve({ slug: 'helado', zona: 'pocitos' }) });
   expect(destination(DishView(page.props))).toMatchObject({ plato: 'helado', located: true, lat: -34.91, lng: -56.15, radio: 2 });
+});
+
+it('keeps the default city implicit on a price-only form submission but lets the visitor choose Montevideo', async () => {
+  const html = renderToStaticMarkup(
+    createElement(SearchFilters, {
+      state: parseSearch({ q: 'helado', max: '450' }),
+      hasPoint: false,
+      idPrefix: 'f-',
+      zoneGroups: [{ label: 'Ciudades', options: [{ value: 'montevideo', label: 'Montevideo' }] }],
+    }),
+  );
+  const picker = html.match(/<select[^>]*name="zona"[^>]*>([\s\S]*?)<\/select>/)?.[1];
+  expect(picker).toContain('value="montevideo"');
+  expect(picker).toMatch(/<option value="" selected=""/);
+  expect(await search({ q: 'helado', zona: '', max: '450' })).toMatchObject({ located: false, max: 450 });
+  expect(await search({ q: 'helado', zona: 'montevideo' })).toMatchObject({ located: true, lng: -56.1913 });
+});
+
+it('keeps the radius chosen without a city and leaves the center available to a saved address', async () => {
+  expect(await search({ q: 'sushi', radio: '1' })).toMatchObject({ located: false, radio: 1 });
+});
+
+it('carries the current table filters and lets an explicit nearby choice use the saved address', async () => {
+  const page = await DishInZonePage({ params: Promise.resolve({ slug: 'helado', zona: 'pocitos' }) });
+  const href = mapLink(DishView(page.props))!;
+  const filters = parseOfferFilters(new URLSearchParams('max=450&dieta=sin-tacc&apto=1&directo=1&oferta=1&entrega=delivery&orden=precio&texto=privado'));
+  const link = offerMapHref(href, filters, true);
+  expect(link).not.toContain('privado');
+  expect(parseMapState(Object.fromEntries(new URL(link, 'https://antojate.uy').searchParams))).toMatchObject({
+    plato: 'helado',
+    lat: -34.91,
+    lng: -56.15,
+    radio: 2,
+    max: 450,
+    dieta: ['sin-tacc'],
+    apto: true,
+    directo: true,
+    oferta: true,
+    modo: 'delivery',
+    orden: 'barato',
+  });
+  const nearby = { ...filters, cerca: true };
+  expect(offerMapHref(href, nearby, false)).toBe(link);
+  expect(offerMapHref(href, nearby, true)).toBe('/mapa?plato=helado&dieta=sin-tacc&apto=1&orden=barato&max=450&modo=delivery&oferta=1&directo=1');
+});
+
+it('distinguishes a late account restore from a person choosing a new address', () => {
+  const saved = { id: 'trabajo' };
+  expect(addressMove(null, saved, true, { restored: true })).toEqual({ move: false, seen: 'trabajo' });
+  expect(addressMove(null, saved, false, { restored: true }).move).toBe(true);
+  expect(addressMove(null, saved, true, { restored: false }).move).toBe(true);
+});
+
+it('protects a newly chosen center from a late restore and accepts reselecting the same address', () => {
+  const home = { id: 'casa' };
+  expect(addressMove(null, home, false, { restored: true, moved: true }).move).toBe(false);
+  expect(addressMove('casa', home, true, { chosen: true }).move).toBe(true);
+  expect(addressMove(undefined, home, true, { chosen: true }).move).toBe(false);
+});
+
+it('keeps a location out of ad requests on arrival and when it is in the referrer', () => {
+  const point = '/mapa?q=sushi&lat=-34.91&lng=-56.15';
+  expect(adsAllowed('/mapa', false, point, '')).toBe(false);
+  expect(adsAllowed('/mapa', false, '/mapa?q=sushi', point)).toBe(false);
+  expect(adsAllowed('/mapa', false, '/mapa?q=sushi', '')).toBe(true);
+});
+
+it('keeps the full set for an older client that toggles offers without another request', () => {
+  const old = new URLSearchParams('q=sushi&oferta=1');
+  expect(parseMapRequest(old)).toMatchObject({ q: 'sushi', oferta: false });
+  const current = parseMapState(Object.fromEntries(old));
+  const request = new URL(mapApiHref(current), 'https://antojate.uy');
+  expect(request.pathname).toBe('/api/mapa');
+  expect(parseMapRequest(request.searchParams)).toEqual(current);
+  expect(mapApiHref({ ...current, oferta: false })).toBe('/api/mapa?q=sushi');
+});
+
+it('drops invisible price and delivery filters when switching from a diet to every place', () => {
+  const state = parseMapState({ lugares: '1', oferta: '1', modo: 'delivery', max: '450', directo: '1' });
+  expect(state).toMatchObject({ lugares: true, oferta: false, modo: undefined, max: undefined, directo: true });
 });

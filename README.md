@@ -40,7 +40,7 @@ Delivery apps are organised by restaurant and promotion. Antojo is organised by 
 - **Ordering in a tap or two**: call, WhatsApp, the place's website or the delivery app. With your address set, it says whether the place is near before you call.
 - **Card discounts**: which bank takes something off at each place, with which cards, on which days and up to how much. They come from [Cambio Uruguay](https://cambio-uruguay.com/descuentos-con-tarjeta-uruguay), and the search and the dish pages can list only the places that have one. Choose your cards once to see what you pay with them; the lists by price count it.
 - **Ratings in one tap**: three faces on each dish of a menu, without an account. A result shows from five ratings on.
-- **[Map](https://antojate.uy/mapa)**: each place around you with its cheapest price on the pin; filter by open now, price, delivery or pickup.
+- **[Map](https://antojate.uy/mapa)** shows the lowest matching price at each place. Open it from a search or dish to keep the chosen area and shared filters. You can also filter by opening hours, delivery or pickup.
 - **[Restaurants](https://antojate.uy/restaurantes)**: places on Google Maps by city, kind and cuisine ([Chinese food in Montevideo](https://antojate.uy/cocina/china/montevideo)), including the ones on no delivery app.
 - **[Open now](https://antojate.uy/abierto-ahora)**: the best rated restaurants, pizzerias, bakeries and bars of Montevideo that are open this minute, by the hours they publish.
 - **[Alerts](https://antojate.uy/avisos)**: follow a place, a dish or a search and get one email or push notice a day, at most, when a price changes, a menu gains dishes or another place sells it. Needs a free account.

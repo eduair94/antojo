@@ -13,6 +13,8 @@ import { EMPTY_BOOK, parseBook, removeAddress, saveAddress, selectAddress, selec
 const KEY = 'antojo:direcciones';
 const listeners = new Set<() => void>();
 let current: AddressBook | null = null;
+// Never stored. A late restore or another tab updating the book is not a new choice in this tab.
+let source: 'choice' | 'edit' | 'account' | 'storage' = 'storage';
 
 function load(): AddressBook {
   try {
@@ -31,7 +33,9 @@ export const addressStore = {
     current ??= load();
     return current;
   },
-  set(book: AddressBook) {
+  source: () => source,
+  set(book: AddressBook, from: typeof source = 'edit') {
+    source = from;
     current = book;
     try {
       localStorage.setItem(KEY, JSON.stringify(book));
@@ -52,6 +56,7 @@ export const addressStore = {
 
 function onStorage(event: StorageEvent) {
   if (event.key !== KEY) return;
+  source = 'storage';
   current = load();
   notify();
 }
@@ -64,9 +69,9 @@ export function useAddressBook() {
   return {
     book,
     selected: selectedAddress(book),
-    save: useCallback((address: Address) => addressStore.set(saveAddress(addressStore.get(), address)), []),
+    save: useCallback((address: Address) => addressStore.set(saveAddress(addressStore.get(), address), 'choice'), []),
     remove: useCallback((id: string) => addressStore.set(removeAddress(addressStore.get(), id)), []),
     update: useCallback((address: Address) => addressStore.set(updateAddress(addressStore.get(), address)), []),
-    select: useCallback((id: string | null) => addressStore.set(selectAddress(addressStore.get(), id)), []),
+    select: useCallback((id: string | null) => addressStore.set(selectAddress(addressStore.get(), id), 'choice'), []),
   };
 }

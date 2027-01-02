@@ -7,7 +7,7 @@ import { allDishPages, getDish } from '@/lib/dish';
 import type { UnpricedRow } from '@/lib/unpriced';
 
 // The table filters in the browser; what surrounds it is what is tested.
-vi.mock('@/components/dish/offer-table', () => ({ OfferTable: () => null }));
+vi.mock('@/components/dish/offer-table', async (original) => ({ ...(await original<object>()), OfferTable: () => null }));
 const { DishView } = await import('@/components/dish/dish-view');
 const { offerRows } = await import('@/lib/data');
 
@@ -20,7 +20,7 @@ const hit = (vendor: string, price: number) =>
   }) as unknown as ProductHit;
 const hits = [hit('1', 90), hit('2', 110), hit('3', 120)];
 const summary = { products: 3, vendors: 3, min: 90, max: 120, avg: 107, median: 110 };
-const page = (complete: boolean, unpriced: UnpricedRow[] = []) =>
+const page = (complete: boolean, unpriced: UnpricedRow[] = [], mapLink?: string) =>
   renderToStaticMarkup(
     createElement(DishView, {
       dish,
@@ -30,12 +30,19 @@ const page = (complete: boolean, unpriced: UnpricedRow[] = []) =>
       crumbs: [],
       offers: { ok: true, value: { hits, summary, complete } },
       rows: offerRows(hits),
+      mapLink,
       unpriced,
       searchHref: '/buscar',
     }),
   );
 
 describe("a dish's page in a city", () => {
+  it('renders the actual map link with the chosen center before hydration', () => {
+    const link = `/mapa?plato=${dish.slug}&lat=-34.9059&lng=-56.1913`;
+    expect(page(true, [], link)).toContain(`href="${link.replaceAll('&', '&amp;')}"`);
+    expect(page(true)).toContain(`href="/mapa?plato=${dish.slug}"`);
+  });
+
   it('shows the median of a list read whole', () => {
     expect(page(true)).toMatch(/Mediana<\/dt><dd[^>]*><a href="#lugares"[^>]*>\$110</);
   });
