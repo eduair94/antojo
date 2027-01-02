@@ -22,7 +22,8 @@ export interface OverlayEntry {
   level: number;
 }
 
-const open = new Set<string>();
+/** The open overlays and the level of each. */
+const open = new Map<string, number>();
 let opened = 0;
 let listening = false;
 /** The closed overlay whose entry is being taken back: going back takes a moment, and asking twice would leave the page. */
@@ -54,6 +55,13 @@ export function releaseOverlay(): void {
 function closedOwner(): string | null {
   const { [OWNER]: owner } = state();
   return typeof owner === 'string' && !open.has(owner) && owner !== leaving ? owner : null;
+}
+
+/** Gives the current entry to the last overlay still open, or to the page when there is none. */
+function handOver(): void {
+  const top = [...open].sort(([, a], [, b]) => b - a)[0];
+  if (!top) return releaseOverlay();
+  window.history.replaceState({ ...state(), [MARK]: top[1], [OWNER]: top[0], [KEPT]: undefined }, '');
 }
 
 /** Leaves the current entry when its overlay is closed, the way the visitor was going. */
@@ -91,16 +99,16 @@ const nextStep = () => (lastStep = Math.max(lastStep + 1, Date.now()));
 export function enterOverlay(before: OverlayEntry | null): OverlayEntry {
   listen();
   if (before && before.id !== leaving && state()[OWNER] === before.id) {
-    open.add(before.id);
+    open.set(before.id, before.level);
     return before;
   }
-  // An entry left from before a reload: nobody is going to close it, and leaving it later would cancel a navigation.
-  if (!closing && closedOwner()) releaseOverlay();
+  // An entry left from before a reload, or where Forward ended: nobody is going to close it, and leaving it later would cancel a navigation.
+  if (!closing && closedOwner()) handOver();
   // Nothing comes after the current entry once this one is added, so both numbers are the largest.
   if (typeof state()[STEP] !== 'number') window.history.replaceState({ ...state(), [STEP]: nextStep() }, '');
   step = nextStep();
   const entry = { id: `${Date.now().toString(36)}-${++opened}`, level: overlayDepth() + 1 };
-  open.add(entry.id);
+  open.set(entry.id, entry.level);
   window.history.pushState({ ...state(), [MARK]: entry.level, [OWNER]: entry.id, [KEPT]: undefined, [STEP]: step }, '');
   return entry;
 }

@@ -168,6 +168,20 @@ describe('entries of overlays that already closed', () => {
     expect(page.at).toBe(0);
   });
 
+  it('closes only what opened last, also where Forward ended over an open overlay', async () => {
+    const [full, card, panel] = [overlay(), overlay(), overlay()];
+    full.open();
+    card.open();
+    await back();
+    await forward();
+    panel.open();
+    await back();
+    expect([full.shown, panel.shown]).toEqual([true, false]);
+    full.close();
+    await settled();
+    expect([page.at, overlays.overlayOpen()]).toEqual([0, false]);
+  });
+
   it('goes back once, not twice, when one was left from before a reload', async () => {
     overlay().open();
     vi.resetModules();
