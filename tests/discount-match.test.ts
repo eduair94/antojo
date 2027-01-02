@@ -94,4 +94,9 @@ describe('brandEverywhere', () => {
   ])('%s (%s) gets nobody else’s', (name, city) => {
     expect(brandEverywhere({ name, city })).toBeNull();
   });
+
+  it('tells the bakery called like a pizza chain from the chain', () => {
+    expect(brandEverywhere({ name: 'Rodelu', city: 'jose-batlle-y-ordonez' })).toBeNull();
+    expect(brandEverywhere({ name: 'Pizzería Rodelu Salto', city: 'salto' })).toBe('rodelu');
+  });
 });

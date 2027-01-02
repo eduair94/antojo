@@ -16,7 +16,7 @@ const deal = (extra: Partial<CardDeal> = {}): CardDeal => ({
 const PLATINUM = new Set(['itau-platinum']);
 const FRIDAY = 5;
 const at = (line: PriceLine, deals: CardDeal[], ids: ReadonlySet<string> = PLATINUM) => {
-  const found = cardPrice(line, deals, ids, FRIDAY);
+  const found = cardPrice(line, { deals }, ids, FRIDAY);
   return found && [found.price, found.counts];
 };
 
@@ -43,6 +43,12 @@ describe('cardPrice', () => {
     expect(at({ price: 500 }, [deal()], new Set(['itau']))).toEqual([375, false]);
   });
 
+  it('never counts what the chain gives at other branches, and says to ask', () => {
+    const found = cardPrice({ price: 500 }, { deals: [deal()], ask: true }, PLATINUM, FRIDAY)!;
+    expect([found.price, found.counts, payPrice({ price: 500 }, found)]).toEqual([375, false, 500]);
+    expect(cardPriceNote(found)).toBe('$375 con Itaú · preguntá si vale acá');
+  });
+
   it('prefers a smaller discount that holds today', () => {
     expect(at({ price: 500 }, [deal({ days: [4] }), deal({ pct: 10, label: '10\u00a0%' })])).toEqual([450, true]);
   });
@@ -56,7 +62,7 @@ describe('cardPrice', () => {
 });
 
 describe('the words of a card price', () => {
-  const found = (extra: Partial<CardDeal>, ids: ReadonlySet<string> = PLATINUM) => cardPrice({ price: 500 }, [deal(extra)], ids, FRIDAY)!;
+  const found = (extra: Partial<CardDeal>, ids: ReadonlySet<string> = PLATINUM) => cardPrice({ price: 500 }, { deals: [deal(extra)] }, ids, FRIDAY)!;
 
   it('names the bank and the discount under a price that counts it', () => {
     expect(cardPriceSource(found({}))).toBe('con Itaú · 25\u00a0%');

@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { GoLink } from '@/components/preview/go-link';
 import { bankList, daysText, type CardSummary } from '@/lib/card-offers';
 import { dealNumber, myDeals } from '@/lib/my-cards';
 import { useMyCards } from './cards-store';
@@ -9,7 +9,7 @@ import { openCards } from './open';
 const LINK = 'inline-flex min-h-10 items-center font-medium text-foreground underline underline-offset-2';
 
 /** In the quick view: what the visitor's cards get at the place, with its days and limit; without cards, whose discounts there are and the way to choose. */
-export function MyDealsNote({ summary, href }: { summary: CardSummary; href: string }) {
+export function MyDealsNote({ summary, href, onGo }: { summary: CardSummary; href: string; onGo: (leaves: boolean) => void }) {
   const ids = useMyCards();
   const mine = myDeals(summary.deals, ids).slice(0, 3);
   return (
@@ -37,9 +37,9 @@ export function MyDealsNote({ summary, href }: { summary: CardSummary; href: str
             Elegir mis tarjetas
           </button>
         ) : null}
-        <Link href={href} className={LINK}>
+        <GoLink href={href} onGo={onGo} className={LINK}>
           Ver con qué tarjetas
-        </Link>
+        </GoLink>
       </div>
     </div>
   );

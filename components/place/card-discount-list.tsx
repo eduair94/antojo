@@ -11,7 +11,7 @@ const PANEL = 'flex flex-col rounded-2xl border border-border bg-card p-5';
 
 /** "25 % con Itaú" when one of the visitor's cards has a discount there, else the best of any. */
 export function CardWords({ summary }: { summary: CardSummary }) {
-  return <span data-clarity-mask="true">{myLabel(summary.deals, useMyCards()) ?? cardLabel(summary)}</span>;
+  return <span data-clarity-mask="true">{myLabel(summary, useMyCards()) ?? cardLabel(summary)}</span>;
 }
 
 function BankPanel({ discounts: { bank, offers }, mine = false }: { discounts: BankDiscounts; mine?: boolean }) {

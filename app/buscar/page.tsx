@@ -31,7 +31,7 @@ import { hasPage, rareDishes, toDishes, toExplorer } from '@/lib/dish';
 import { rareBatch, seedAt } from '@/lib/rare-rail';
 import { ownMenus } from '@/lib/own-menus';
 import { NEAR_POINT } from '@/lib/addresses';
-import { cardsReorder, searchPrices } from '@/lib/search-prices';
+import { searchPrices } from '@/lib/search-prices';
 import { count, price } from '@/lib/format';
 import { searchSubject } from '@/lib/follow/subject';
 import { nearestZone } from '@/lib/insights';
@@ -63,12 +63,14 @@ import { CATEGORIES, CATEGORY_SLUGS, CUISINES, NON_DISH_CATEGORIES, type Rarity 
 import { unpricedRows } from '@/lib/unpriced';
 import { AdSlot } from '@/components/ads/ad-slot';
 import { AskAddress } from '@/components/address/ask-address';
+import { DeckButton } from '@/components/preview/deck-button';
 import { looksLikeAddress } from '@/lib/typed-address';
 import { firstByDiet, fitsDiets, toAsk } from '@/lib/diet-fit';
 import { menusFor } from '@/lib/diet-lines';
 import { placeRef } from '@/lib/taxonomy/line-labels';
 import { coeliacRule, dietOptions, dietParam, dietPlacesHref, dietWords } from '@/lib/diet-pages';
 import { pageMetadata } from '@/lib/seo';
+import { MIN_DECK } from '@/lib/preview';
 
 const PAGE_SIZE = 20;
 /** Rows read when the dish filters run after the search (they cannot be paged by the catalog). */
@@ -127,23 +129,22 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   // "Apto celíacos" when nobody knows which menus warn: none at all.
   const { isShown, kitchenOf } = rule.ok ? rule.value : { isShown: () => false, kitchenOf: undefined };
   const sort = effectiveSort(state, place.hasPoint);
-  // The visitor's cards ("Mis tarjetas") come in a cookie only this page gets: their prices count in the orders and in the price range.
+  // The visitor's cards ("Mis tarjetas") come in a cookie only this page gets: the orders and the highest price count them.
   const cards = readCardsCookie((await cookies()).get(CARDS_COOKIE)?.value);
   const hasCards = cards.size > 0;
   const menus = ownMenus();
   // With cards the lines are checked as they are read, so the own menus have to be here first; they are kept in memory.
   const asRead = searchPrices({ own: hasCards ? await menus : new Map(), discounts, cards });
   const fitsCards = (at: Spot | null) => !state.tarjeta || (at != null && asRead.hasDiscount(at));
-  const range = { min: state.min, max: state.max };
-  const byCardPrice = hasCards && Boolean(state.min || state.max);
+  const band = asRead.band(state.max);
   const spellings = state.q ? menuSpellings(state.q) : [];
   const { searches, match, isAbout } = lineSearches(state, spellings);
   const [firstSearch, ...otherSearches] = searches;
   // A diet is looked for in the menus' own words and every filter is checked before the lines are paged.
   const byDiet = state.dieta.length > 0;
   const byKind = searchesByKind(state);
-  // So is a discount of a card, and a price range that counts it.
-  const checksAll = byDiet || state.tarjeta || byCardPrice;
+  // So is a discount of a card.
+  const checksAll = byDiet || state.tarjeta;
   const postFilter = (byKind || !checksAll) && hasPostFilters(state);
   const page = postFilter ? 1 : state.pagina;
   const units = state.unidades ? UNITS[state.unidades] : undefined;
@@ -185,21 +186,17 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             match,
             ...place.location,
             minPrice: state.min,
-            maxPrice: asRead.askUpTo(state.max),
+            maxPrice: state.max,
             sort: place.hasPoint ? 'distance' : 'price_asc',
             limit: PLACE_PRODUCTS,
           },
           otherSearches,
-          hasDishFilters(state) || state.tarjeta || byCardPrice
+          hasDishFilters(state) || state.tarjeta
             ? (hit) =>
-                fitsCards(hit.place) &&
-                (!byCardPrice || asRead.placeInRange(hit, range)) &&
-                statesDiets(hit.product, state.dieta) &&
-                isAbout(hit.product) &&
-                isShown(hit) &&
-                matchesDishFilters(placeRef(hit.product, hit.place), state)
+                fitsCards(hit.place) && statesDiets(hit.product, state.dieta) && isAbout(hit.product) && isShown(hit) && matchesDishFilters(placeRef(hit.product, hit.place), state)
             : undefined,
           hasCards && !place.hasPoint ? asRead.placeOrder : undefined,
+          band,
         )
       : null;
   // Who makes it without saying what it costs: only when no filter asks for something nobody knows of them.
@@ -216,7 +213,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const lineFilters = {
     ...place.location,
     minPrice: state.min,
-    maxPrice: asRead.askUpTo(state.max),
+    maxPrice: state.max,
     minUnits: units?.min,
     maxUnits: units?.max,
     onSale: state.oferta || undefined,
@@ -228,7 +225,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const narrowed = Boolean(state.cat.length || state.bebida.length || state.cocina.length || state.rareza);
   // Lines whose menu does not say it and whose recipe suggests it, of the dishes above: after the ones that state it, on the first page. Read beside them.
   const doubtful = byDiet && page === 1 ? dishes.filter((dish) => toAsk(dish, state.dieta).length > 0) : [];
-  const doubtsRead = doubtful.length > 0 ? kindLines(kindSample(doubtful, [...state.cat, ...state.bebida], KIND_DISHES), lineFilters, 2) : null;
+  const doubtsRead = doubtful.length > 0 ? kindLines(kindSample(doubtful, [...state.cat, ...state.bebida], KIND_DISHES), lineFilters, 2, band) : null;
   // A type of food or drink with no words: the lines of its most sold dishes (from each chosen type).
   // Otherwise the same search with or without words; without, it lists every menu line, newest first by default.
   const result = !rule.ok
@@ -236,18 +233,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     : state.tarjeta && discounts.size === 0
       ? { ok: false as const, error: 'No pudimos leer los descuentos con tarjeta en este momento. Probá de nuevo en un rato.' }
       : byKind
-        ? await kindLines(kindSample(dishes, [...state.cat, ...state.bebida], KIND_DISHES), lineFilters, 2)
+        ? await kindLines(kindSample(dishes, [...state.cat, ...state.bebida], KIND_DISHES), lineFilters, 2, band)
         : await searchSpellings({ ...lineFilters, q: firstSearch, match, perVendor: 2, page, limit: postFilter ? FILTER_POOL : PAGE_SIZE }, otherSearches, {
             keep: checksAll
-              ? (hit) =>
-                  matchesPostFilters(hit, state) &&
-                  fitsCards(hit.vendor) &&
-                  (!byCardPrice || asRead.inRange(hit, range)) &&
-                  isAbout(hit.product) &&
-                  isShown(hit) &&
-                  onlyPriced([hit], { drinks }).length > 0
+              ? (hit) => matchesPostFilters(hit, state) && fitsCards(hit.vendor) && isAbout(hit.product) && isShown(hit) && onlyPriced([hit], { drinks }).length > 0
               : undefined,
-            rank: hasCards && cardsReorder(sort) ? (lines) => asRead.rank(lines, sort) : undefined,
+            cards: hasCards ? { rank: (lines) => asRead.rank(lines, sort), pay: asRead.pay, band } : undefined,
             ...(byDiet ? { readPerVendor: linesReadPerPlace(state), pages: state.q || narrowed || state.apto ? undefined : 1 } : { pages: CARD_PAGES }),
           });
   const doubts = await doubtsRead;
@@ -257,7 +248,6 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           (hit) =>
             matchesDeliveryFilters(hit, state) &&
             fitsCards(hit.vendor) &&
-            (!byCardPrice || asRead.inRange(hit, range)) &&
             !statesDiets(hit.product, state.dieta) &&
             fitsDiets(dietsOfLine(hit.product), state.dieta) &&
             isShown(hit),
@@ -271,7 +261,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     : byKind
       ? prices
           .rank(result.value.items, sort)
-          .filter((hit) => matchesLineFilters(hit, state) && fitsCards(hit.vendor) && (!byCardPrice || prices.inRange(hit, range)))
+          .filter((hit) => matchesLineFilters(hit, state) && fitsCards(hit.vendor))
           .slice(0, KIND_LINES)
       : onlyPriced(result.value.items, { drinks }).filter((hit) => matchesPostFilters(hit, state) && fitsCards(hit.vendor));
   // Both prices of a row whose place also publishes its own menu (lib/own-price.ts), by row key.
@@ -285,7 +275,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const total = result.ok ? result.value.total : 0;
   const stats = result.ok ? result.value.stats : undefined;
   // The cheapest line may be so because of the visitor's card, which the catalog knows nothing of.
-  const from = Math.min(stats?.min ?? Infinity, ...(hasCards && page === 1 && sort === 'price_asc' ? hits.slice(0, 1).map(prices.pay) : []));
+  const from = Math.min(stats?.min ?? Infinity, (result.ok ? result.value.least : undefined) ?? Infinity);
   const pages = postFilter ? 1 : Math.min(50, Math.ceil(total / PAGE_SIZE));
   // A search in several spellings has statistics only when each one was read whole.
   const appComplete = result.ok && total <= PAGE_SIZE && (spellings.length === 0 || stats !== undefined) && coversApp(place.location);
@@ -362,7 +352,14 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                       ? `Hasta dos por local en ${place.label}, de las cartas que leímos más recientemente.`
                       : `Hasta dos por local en ${place.label}.`
         }
-        action={hits.length > 0 ? <ViewToggle context="search" /> : undefined}
+        action={
+          hits.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {hits.length >= MIN_DECK ? <DeckButton list="resultados" /> : null}
+              <ViewToggle context="search" />
+            </div>
+          ) : undefined
+        }
       />
       {hasCards || state.tarjeta || hits.some((hit) => discounts.summary(hit.vendor)) ? <MyCardsLine source="search" className="mb-4" /> : null}
       {!result.ok ? (
@@ -406,6 +403,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           withCards
           context="search"
           ranked={sort !== 'newest'}
+          name="resultados"
         />
       )}
       {hits.length > 0 ? (

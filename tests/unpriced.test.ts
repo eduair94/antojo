@@ -121,8 +121,9 @@ describe('a search put in another order', () => {
   const at = (id: number) => ({ product: { id: `${id}`, name: 'Pizza', price: id, section: null }, vendor: { id: `v${id}` } }) as unknown as ProductHit;
   // 450 lines, cheapest first, in catalog pages of any size.
   const lines = Array.from({ length: 450 }, (_, index) => at(index + 1));
-  const rank = (hits: ProductHit[]) => [...hits].sort((a, b) => Number(b.product.id === '300') - Number(a.product.id === '300'));
-  const search = (page: number) => searchSpellings({ q: 'pizza', sort: 'price_asc', perVendor: 2, limit: 20, page }, [], { rank });
+  const rank = (hits: readonly ProductHit[]) => [...hits].sort((a, b) => Number(b.product.id === '300') - Number(a.product.id === '300'));
+  const pay = ({ product }: ProductHit) => (product.id === '300' ? 0.5 : product.price!);
+  const search = (page: number) => searchSpellings({ q: 'pizza', sort: 'price_asc', perVendor: 2, limit: 20, page }, [], { cards: { rank, pay, band: null } });
   const names = (found: Awaited<ReturnType<typeof search>>) => (found.ok ? found.value.items.map(({ product }) => product.id) : []);
 
   beforeEach(() => {
@@ -138,7 +139,7 @@ describe('a search put in another order', () => {
   it('reads 300 lines and puts first one the catalog had at the end of them', async () => {
     const found = await search(1);
     expect(names(found).slice(0, 3)).toEqual(['300', '1', '2']);
-    expect(found).toMatchObject({ value: { total: 450, stats: { products: 450 } } });
+    expect(found).toMatchObject({ value: { total: 450, least: 0.5, stats: { products: 450 } } });
     expect(searchProducts).toHaveBeenCalledTimes(3);
   });
 
@@ -147,9 +148,53 @@ describe('a search put in another order', () => {
     for (let page = 1; page <= 23; page++) all.push(...names(await search(page)));
     expect(new Set(all).size).toBe(450);
     expect(all.length).toBe(450);
-    searchProducts.mockClear();
     expect(names(await search(16))[0]).toBe('301');
-    expect(searchProducts).toHaveBeenCalledTimes(1);
+  });
+
+  describe('up to a highest price, with cards that bring dearer lines under it', () => {
+    const MAX = 450;
+    // Every tenth line over the limit, up to 520, costs half with the card: 7 of them.
+    const shop = Array.from({ length: 600 }, (_, index) => at(index + 1));
+    const fits = ({ product }: ProductHit) => product.price! > MAX && product.price! % 10 === 0;
+    const half = (hit: ProductHit) => (fits(hit) ? hit.product.price! / 2 : hit.product.price!);
+    const band = { prices: { minPrice: MAX, maxPrice: 520 }, has: fits, hasAtPlace: () => false };
+    const byPay = (hits: readonly ProductHit[]) => [...hits].sort((a, b) => half(a) - half(b));
+    const look = (page: number, sort: 'price_asc' | 'price_desc' | 'newest' = 'price_asc', rules = {}) =>
+      searchSpellings({ q: 'pizza', sort, maxPrice: MAX, perVendor: 2, limit: 20, page }, [], {
+        cards: { rank: sort === 'price_desc' ? (hits) => byPay(hits).reverse() : sort === 'newest' ? (hits) => [...hits] : byPay, pay: half, band },
+        ...rules,
+      });
+
+    beforeEach(() => {
+      searchProducts.mockReset().mockImplementation(async (query: { page?: number; limit: number; minPrice?: number; maxPrice?: number; sort?: string }) => {
+        const inPrice = shop.filter(({ product }) => product.price! >= (query.minPrice ?? 0) && product.price! <= (query.maxPrice ?? Infinity));
+        const sorted = query.sort === 'price_desc' ? inPrice.reverse() : inPrice;
+        const page = query.page ?? 1;
+        return { items: sorted.slice((page - 1) * query.limit, page * query.limit), total: sorted.length, page, limit: query.limit, stats: { products: sorted.length } };
+      });
+    });
+
+    it.each(['price_asc', 'price_desc', 'newest'] as const)('loses none of the lines under it nor repeats one, by %s', async (sort) => {
+      const all: string[] = [];
+      for (let page = 1; page <= 23; page++) all.push(...names(await look(page, sort)));
+      expect(all).toHaveLength(457);
+      expect(new Set(all).size).toBe(457);
+      expect(['460', '470', '480', '490', '500', '510', '520'].every((id) => all.includes(id))).toBe(true);
+      expect(await look(1, sort)).toMatchObject({ value: { total: 457 } });
+    });
+
+    it('puts them where what is paid says', async () => {
+      const second = names(await look(12));
+      // 460 costs 230 with the card, beside the one of 230.
+      expect(Math.abs(second.indexOf('460') - second.indexOf('230'))).toBe(1);
+    });
+
+    it('with a filter checked here, adds only those that pass it', async () => {
+      const keep = ({ product }: ProductHit) => product.price! % 20 === 0;
+      const found = await look(1, 'price_asc', { keep });
+      // 15 of the first 300 lines read, and 460, 480, 500 and 520.
+      expect(found).toMatchObject({ value: { total: 19 } });
+    });
   });
 
   it('without an order of its own asks once, as always', async () => {

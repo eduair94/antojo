@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ClarityRecorder } from '@/components/analytics/clarity';
+import { holdRecording } from '@/components/analytics/recording';
 
 vi.mock('next/navigation', () => ({ usePathname: () => window.location.pathname, useSearchParams: () => new URLSearchParams() }));
 vi.mock('react', () => ({ useEffect: (run: () => void) => run(), useRef: (current: boolean) => ({ current }) }));
@@ -46,6 +47,17 @@ describe('ClarityRecorder', () => {
     expect(window.clarity).toBeUndefined();
     visit(dish, new URL(point, dish).href);
     expect(window.clarity).toBeUndefined();
+  });
+
+  it('stops while the cards picker is open and goes on after it', () => {
+    visit(dish);
+    const heard = vi.mocked(window.addEventListener).mock.calls.find(([name]) => name === 'antojo:grabacion')![1] as () => void;
+    vi.stubGlobal('window', Object.assign(window, { dispatchEvent: () => heard() }));
+    window.clarity!.q!.length = 0;
+    holdRecording(true);
+    expect(window.clarity!.q).toEqual([['stop']]);
+    holdRecording(false);
+    expect(window.clarity!.q).toEqual([['stop'], ['start']]);
   });
 
   it('masks links to the delivery point in snapshots of an ordinary page', () => {

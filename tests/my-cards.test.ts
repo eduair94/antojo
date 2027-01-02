@@ -112,11 +112,12 @@ describe('the discounts of my cards', () => {
 
   it('says it in one line, with the days', () => {
     const thursdays = deal({ days: [4] });
-    expect(myLabel([thursdays], new Set(['itau-visa-infinite']))).toBe('25\u00a0% con Itaú · jue');
-    expect(myLabel([thursdays], new Set(['itau']))).toBe('Hasta 25\u00a0% con Itaú · jue');
-    expect(myLabel([deal({ daysKnown: false })], new Set(['itau-visa-infinite']))).toBe('25\u00a0% con Itaú');
-    expect(myLabel([deal({ label: '2x1', pct: 50 })], new Set(['itau']))).toBe('2x1 con Itaú');
-    expect(myLabel([thursdays], new Set(['oca']))).toBeNull();
+    expect(myLabel({ deals: [thursdays] }, new Set(['itau-visa-infinite']))).toBe('25\u00a0% con Itaú · jue');
+    expect(myLabel({ deals: [thursdays] }, new Set(['itau']))).toBe('Hasta 25\u00a0% con Itaú · jue');
+    expect(myLabel({ deals: [deal({ daysKnown: false })] }, new Set(['itau-visa-infinite']))).toBe('25\u00a0% con Itaú');
+    expect(myLabel({ deals: [deal({ label: '2x1', pct: 50 })] }, new Set(['itau']))).toBe('2x1 con Itaú');
+    expect(myLabel({ deals: [thursdays] }, new Set(['oca']))).toBeNull();
+    expect(myLabel({ deals: [thursdays], ask: true }, new Set(['itau-visa-infinite']))).toBe('25\u00a0% con Itaú · preguntá si vale acá');
   });
 
   it("splits a place's offers between mine and the rest, losing none", () => {

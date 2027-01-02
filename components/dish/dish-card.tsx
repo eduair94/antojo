@@ -1,5 +1,4 @@
 import Image from 'next/image';
-import Link from 'next/link';
 import type { Dish } from '@/lib/dish';
 import { count, price, thumbnail } from '@/lib/format';
 import { dishPath } from '@/lib/dish-path';
@@ -8,7 +7,10 @@ import { dietParam } from '@/lib/diet-pages';
 import { CUISINES, DRINK_TYPES, type DietSlug } from '@/lib/taxonomy/schema';
 import { FavoriteButton } from '@/components/favorites/favorite-button';
 import { dishId } from '@/lib/favorites';
+import { toPreviewDish } from '@/lib/preview';
 import { RevealItem } from '@/components/motion/reveal';
+import { PreviewLink } from '@/components/preview/preview-link';
+import { DishPreviews } from '@/components/preview/previews';
 import { cn } from '@/lib/utils';
 import { RarityBadge } from './dish-badges';
 import { AskChip } from './diet-tags';
@@ -26,7 +28,8 @@ export type DishCardData = Pick<
  * cuisine (kind of drink, for a drink) and nationwide numbers from the last
  * catalog read. On a page about one place pass `zone`: the card then points to
  * the prices there, because a nationwide count under "a 2 km de Pocitos" reads
- * as the count of Pocitos.
+ * as the count of Pocitos. Inside <DishPreviews> a tap opens the quick view
+ * first (components/preview).
  */
 export function DishCard({
   dish,
@@ -87,13 +90,14 @@ export function DishCard({
       />
       <div className="flex flex-1 flex-col gap-1 p-3">
         <Heading className="text-base leading-snug font-bold">
-          <Link
+          <PreviewLink
+            previewId={dishId(path)}
             href={href ?? `${path}${dietParam(diets)}`}
             prefetch={prefetch}
             className="after:absolute after:inset-0 focus-visible:underline focus-visible:decoration-2 focus-visible:underline-offset-4 focus-visible:outline-none"
           >
             {dish.name}
-          </Link>
+          </PreviewLink>
         </Heading>
         {dish.drinkType ? (
           <p className="text-xs text-muted-foreground">{DRINK_TYPES[dish.drinkType]}</p>
@@ -148,12 +152,14 @@ export function DishGrid({
   diets?: readonly DietSlug[];
 }) {
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-      {dishes.map((dish, index) => (
-        <RevealItem key={dish.slug} index={index} still={index < priorityCount}>
-          <DishCard dish={dish} diets={diets} headingLevel={headingLevel} priority={index < priorityCount} />
-        </RevealItem>
-      ))}
-    </ul>
+    <DishPreviews dishes={dishes.map((dish) => toPreviewDish(dish))} diets={diets}>
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+        {dishes.map((dish, index) => (
+          <RevealItem key={dish.slug} index={index} still={index < priorityCount}>
+            <DishCard dish={dish} diets={diets} headingLevel={headingLevel} priority={index < priorityCount} />
+          </RevealItem>
+        ))}
+      </ul>
+    </DishPreviews>
   );
 }

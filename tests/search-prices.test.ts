@@ -3,7 +3,7 @@ import type { CardDeal, CardSummary } from '@/lib/card-offers';
 import type { PlaceProductHit, ProductHit, ProductSort } from '@/lib/catalog';
 import type { OwnMenu } from '@/lib/own-menus';
 import { ownPrices } from '@/lib/own-price';
-import { cardsReorder, searchPrices } from '@/lib/search-prices';
+import { searchPrices } from '@/lib/search-prices';
 
 const FRIDAY = 5;
 const deal = (extra: Partial<CardDeal> = {}): CardDeal => ({
@@ -82,7 +82,6 @@ describe('searchPrices', () => {
   it('puts the biggest discount first, and leaves the nearest first alone', () => {
     expect(order('discount')[0]).toBe('Con');
     expect(order('distance')).toEqual(['Sola', 'Propia', 'Jueves', 'Con', 'Otra']);
-    expect([cardsReorder('price_asc'), cardsReorder('discount'), cardsReorder('distance'), cardsReorder('newest')]).toEqual([true, true, false, false]);
   });
 
   it('by the piece, divides the price with the card too', () => {
@@ -95,13 +94,21 @@ describe('searchPrices', () => {
     ).toEqual(['Con', 'Sola']);
   });
 
-  it('a price range counts the card, and asks the catalog for what may fit in it', () => {
-    expect(of().inRange(line('Con', 450), { max: 300 })).toBe(true);
-    expect(of().inRange(line('Jueves', 450), { max: 300 })).toBe(false);
-    expect(of().inRange(line('Con', 450), { min: 300 })).toBe(false);
-    expect(of().askUpTo(300)).toBe(500);
-    expect(of([]).askUpTo(300)).toBe(300);
-    expect(of().askUpTo(undefined)).toBeUndefined();
+  it('a highest price also takes the dearer lines that the card brings under it', () => {
+    const band = of().band(300)!;
+    // 40 % at most: nothing over $500 can end up at $300.
+    expect(band.prices).toEqual({ minPrice: 300, maxPrice: 500 });
+    expect([line('Con', 450), line('Con', 520), line('Con', 290), line('Jueves', 450), line('Sola', 320)].map(band.has)).toEqual([true, false, false, false, false]);
+  });
+
+  it('asks for nothing more without a highest price or without cards that take something off today', () => {
+    expect([of().band(undefined), of([]).band(300), of(['itau']).band(300), of(['scotia-clasica']).band(300)]).toEqual([null, null, null, null]);
+  });
+
+  it("a chain's discount known for other branches moves nothing", () => {
+    const asked = { summary: () => ({ ...summary(deal()), ask: true as const }), deals: () => [deal()] };
+    const prices = searchPrices({ own: new Map(), discounts: asked, cards: new Set(['itau-platinum']), weekday: FRIDAY });
+    expect([prices.pay(line('Con', 450)), prices.band(300)!.has(line('Con', 450))]).toEqual([450, false]);
   });
 
   it('a place has a discount for me only when my cards get it; with none chosen, when any does', () => {
@@ -114,6 +121,6 @@ describe('searchPrices', () => {
     const hit = (name: string, price: number, currency = 'UYU') => ({ product: { id: name, price, currency }, place: { name } }) as unknown as PlaceProductHit;
     const hits = [hit('Con', 20, 'USD'), hit('Sola', 300), hit('Con', 450)];
     expect([...hits].sort(of().placeOrder).map(({ product }) => product.price)).toEqual([450, 300, 20]);
-    expect(of().placeInRange(hits[2], { max: 300 })).toBe(true);
+    expect(hits.map(of().band(300)!.hasAtPlace)).toEqual([false, false, true]);
   });
 });

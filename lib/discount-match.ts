@@ -186,6 +186,8 @@ const MOVED: readonly (readonly [brand: string, place: string, city: string])[] 
   ['Bar el Famoso', 'El Famoso', 'montevideo'],
   ['Club de Pesca en La Coronilla', 'Club de Pesca', 'la-coronilla'],
 ];
+/** Places that open with a chain's name and are another business: chain, town. "Rodelu" there is a bakery, and the chain sells pizza. */
+const OTHER_BUSINESS: readonly (readonly [chain: string, city: string])[] = [['Rodelú', 'jose-batlle-y-ordonez']];
 const keyOf = (name: string) => nameWords(name).join(' ');
 const moved = MOVED.map(([brand, place, city]) => ({ key: keyOf(brand), words: nameWords(place), city }));
 const chains = WHOLE_CHAINS.map((name) => nameWords(name));
@@ -347,7 +349,8 @@ export function brandEverywhere({ name, city }: { name: string | null; city?: st
   if (!name) return null;
   const words = nameWords(name);
   const business = moved.find((one) => one.city === city && opens(one.words, words) && (one.words.length > 1 || words.length === 1));
-  return business?.key ?? chainOf(words)?.join(' ') ?? null;
+  const chain = chainOf(words)?.join(' ');
+  return business?.key ?? (chain && !OTHER_BUSINESS.some(([other, town]) => town === city && keyOf(other) === chain) ? chain : null);
 }
 
 const movedBrands = new Set(moved.map(({ key }) => key));

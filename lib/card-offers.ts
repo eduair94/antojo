@@ -71,8 +71,12 @@ export interface CardSummary {
   ask?: true;
 }
 
+/** Said of a discount that the source gives for other branches of the chain. */
+export const ASK_HERE = 'preguntá si vale acá';
+
 /** "Hasta 25 % con Santander". With several banks, "Hasta 30 % con tarjeta": the best one is not all of theirs. */
-export const cardLabel = ({ best, banks }: Pick<CardSummary, 'best' | 'banks'>): string => `${best} con ${banks.length === 1 ? banks[0] : 'tarjeta'}`;
+export const cardLabel = ({ best, banks, ask }: Pick<CardSummary, 'best' | 'banks' | 'ask'>): string =>
+  `${best} con ${banks.length === 1 ? banks[0] : 'tarjeta'}${ask ? ` · ${ASK_HERE}` : ''}`;
 
 /** "Itaú", "Itaú y OCA", "Itaú, OCA y 2 más". */
 export function bankList(banks: readonly string[]): string {

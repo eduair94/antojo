@@ -184,6 +184,7 @@ describe('the words', () => {
   it('names the bank only when the discount is its own', () => {
     expect(cardLabel({ best: 'Hasta 25\u00a0%', banks: ['Santander'] })).toBe('Hasta 25\u00a0% con Santander');
     expect(cardLabel({ best: 'Hasta 30\u00a0%', banks: ['Itaú', 'OCA'] })).toBe('Hasta 30\u00a0% con tarjeta');
+    expect(cardLabel({ best: '25\u00a0%', banks: ['OCA'], ask: true })).toBe('25\u00a0% con OCA · preguntá si vale acá');
   });
 
   it('lists banks and days', () => {

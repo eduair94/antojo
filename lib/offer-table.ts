@@ -11,6 +11,7 @@ import { cardPrice, payPrice, type CardPrice } from './card-price';
 import { distanceMeters } from './contact-match';
 import { cityName, distance } from './format';
 import { myDeals } from './my-cards';
+import { lowestPrice } from './own-price';
 import type { OrderChannels } from './order-channels';
 import type { OfferLook } from './photo-insight';
 import { aptoOf, manyOf } from './search';
@@ -339,9 +340,8 @@ export function measureFrom(rows: OfferRow[], point: { lat: number; lng: number 
 export function withCardPrices(rows: OfferRow[], ids: ReadonlySet<string>, weekday?: number): OfferRow[] {
   if (ids.size === 0) return rows;
   return rows.map((row) => {
-    const deals = row.cards?.deals ?? [];
-    const card = cardPrice(row, deals, ids, weekday);
-    return { ...row, mine: myDeals(deals, ids).length > 0, ...(card ? { card } : {}) };
+    const card = cardPrice(row, row.cards, ids, weekday);
+    return { ...row, mine: myDeals(row.cards?.deals ?? [], ids).length > 0, ...(card ? { card } : {}) };
   });
 }
 
@@ -404,7 +404,8 @@ export function offerTest(filters: OfferFilters): (row: OfferRow) => boolean {
   return (row) => {
     if (filters.ciudad && row.city !== filters.ciudad) return false;
     // The price range reads what is paid too: a line at $520 on the app and $480 on its own menu is "hasta $500".
-    if (filters.min && rowPrice(row) < filters.min) return false;
+    // A card only adds lines under the most they want to pay: "desde $300" is about what the dish costs, not about the discount.
+    if (filters.min && lowestPrice(row) < filters.min) return false;
     if (filters.max && rowPrice(row) > filters.max) return false;
     if (filters.entrega === 'delivery' && row.delivers !== true) return false;
     if (filters.entrega === 'sin' && row.delivers === true) return false;

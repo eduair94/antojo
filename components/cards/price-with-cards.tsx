@@ -1,8 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import type { CardDeal } from '@/lib/card-offers';
-import { cardPrice, cardPriceNote, cardPriceSource, type PriceLine } from '@/lib/card-price';
+import { cardPrice, cardPriceNote, cardPriceSource, type PlaceDeals, type PriceLine } from '@/lib/card-price';
 import { perUnit, price } from '@/lib/format';
 import { lowestPrice } from '@/lib/own-price';
 import { cn } from '@/lib/utils';
@@ -17,20 +16,20 @@ import { useMyCards } from './cards-store';
  */
 export function PriceWithCards({
   line,
-  deals,
+  place,
   units,
   lead = false,
   best = false,
   children,
 }: {
   line: PriceLine;
-  deals: readonly CardDeal[];
+  place: PlaceDeals;
   units?: number | null;
   lead?: boolean;
   best?: boolean;
   children: ReactNode;
 }) {
-  const card = cardPrice(line, deals, useMyCards());
+  const card = cardPrice(line, place, useMyCards());
   if (!card) return children;
   if (!card.counts || !lead) {
     return (

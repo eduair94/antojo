@@ -1,4 +1,4 @@
-import { shortDays, type BankDiscounts, type CardDeal, type CardType } from './card-offers';
+import { ASK_HERE, shortDays, type BankDiscounts, type CardDeal, type CardSummary, type CardType } from './card-offers';
 import { dropItem, hasItem, parseItems, parsePending, putItem, storedText, storedTime, type SavedBook, type SavedItem } from './saved-list';
 
 /**
@@ -195,11 +195,11 @@ export function myDeals(deals: readonly CardDeal[], ids: ReadonlySet<string>): M
 export const dealNumber = ({ label, sure }: MyDeal): string => (sure || label === '2x1' ? label : `Hasta ${label}`);
 
 /** "25 % con Itaú · jue": the best one, for a list. Null when these cards get nothing there. */
-export function myLabel(deals: readonly CardDeal[], ids: ReadonlySet<string>): string | null {
+export function myLabel({ deals, ask }: Pick<CardSummary, 'deals' | 'ask'>, ids: ReadonlySet<string>): string | null {
   const [best] = myDeals(deals, ids);
   if (!best) return null;
-  const days = best.daysKnown ? shortDays(best.days) : null;
-  return `${dealNumber(best)} con ${best.bankName}${days ? ` · ${days}` : ''}`;
+  const when = ask ? ASK_HERE : best.daysKnown ? shortDays(best.days) : null;
+  return `${dealNumber(best)} con ${best.bankName}${when ? ` · ${when}` : ''}`;
 }
 
 /** The offers of a place's banks that these cards get, and the rest, each under its bank. */

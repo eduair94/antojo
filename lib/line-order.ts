@@ -53,6 +53,18 @@ export function mergeLines(lists: readonly ProductHit[][], sort: ProductSort, pe
   });
 }
 
+/** `lines` with those of `extra` that fit beside them, at most `perVendor` per place: an extra line never takes the room of one already there. */
+export function addLines(lines: readonly ProductHit[], extra: readonly ProductHit[], sort: ProductSort, perVendor: number): ProductHit[] {
+  const perPlace = new Map<string, number>();
+  for (const { vendor } of lines) perPlace.set(vendor.id, (perPlace.get(vendor.id) ?? 0) + 1);
+  const added = mergeLines([[...extra]], 'price_asc', perVendor).filter(({ vendor }) => {
+    const count = perPlace.get(vendor.id) ?? 0;
+    perPlace.set(vendor.id, count + 1);
+    return count < perVendor;
+  });
+  return mergeLines([[...lines], added], sort, Infinity);
+}
+
 interface KindOf {
   category: string;
   drinkType: string | null;

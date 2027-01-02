@@ -1,6 +1,8 @@
 'use client';
 
+import type { DeckChoice } from './deck';
 import type { FeedbackKind, FeedbackSource } from './feedback';
+import type { PreviewKind } from './preview';
 import type { ReportProblem } from './reports';
 import type { FollowKind } from './follow/subject';
 import type { SignInReason } from './sign-in';
@@ -12,6 +14,9 @@ import { looksLikeAddress } from './typed-address';
  * Microsoft Clarity (as Clarity custom events, so recordings can be filtered by them). Names are snake_case GA4-style; parameters are
  * flat strings or numbers and never carry personal data (no coordinates).
  */
+/** How a quick view is looked at: one page at a time, or as a deck of cards. */
+export type PreviewLayout = 'ficha' | 'cartas';
+
 /** Only the kind of address ever leaves the browser, never its name or place. */
 export type AddressKind = 'Casa' | 'Trabajo' | 'Otra';
 
@@ -48,9 +53,21 @@ export type AnalyticsEvent =
   | { name: 'dish_compare'; params: { context: string; from: 'line' | 'photo' } }
   /** From the page of a place without a menu here to a similar one with prices; `place_id` is the page's own. */
   | { name: 'similar_place'; params: { place_id: string } }
-  /** A place's line opened in the quick view of a dish page (`index` = its position in the filtered list). */
-  | { name: 'quick_view_open'; params: { context: string; index: number; total: number } }
-  | { name: 'quick_view_navigate'; params: { context: string; direction: 'prev' | 'next' } }
+  /**
+   * The quick view of a list, before the page of what was tapped: a dish, a place or a line of a place's menu.
+   * `index` = its position in the list; `layout` = opened as a page or as the card deck.
+   */
+  | { name: 'quick_view_open'; params: { context: string; kind: PreviewKind; layout: PreviewLayout; index: number; total: number } }
+  | { name: 'quick_view_navigate'; params: { context: string; kind: PreviewKind; direction: 'prev' | 'next' } }
+  /** From the quick view on to a page (`page` = of what it shows, `place` = of one of its cheapest places, `chosen` = of a card chosen in the deck). Opened minus this = who found enough in it, or left. */
+  | { name: 'quick_view_go'; params: { context: string; kind: PreviewKind; to: 'page' | 'place' | 'chosen' } }
+  /** The switch between the page and the deck, inside the quick view. */
+  | { name: 'quick_view_layout'; params: { context: string; kind: PreviewKind; layout: PreviewLayout } }
+  /** One card of the deck decided: to the right (saved) or to the left, and with what. */
+  | { name: 'deck_swipe'; params: { context: string; kind: PreviewKind; choice: DeckChoice; method: 'gesture' | 'button' | 'key'; index: number } }
+  | { name: 'deck_undo'; params: { context: string; kind: PreviewKind; choice: DeckChoice } }
+  /** The deck left after deciding something in it; `left` = cards without a decision (0 = went through them all). */
+  | { name: 'deck_close'; params: { context: string; kind: PreviewKind; liked: number; passed: number; left: number } }
   /** The cards / list switch of place lists (one preference for the whole site); `context` = the list it was used on. */
   | { name: 'view_mode'; params: { mode: 'tarjetas' | 'lista'; context: string } }
   | { name: 'error_retry'; params: { mode: 'auto' | 'manual' } }

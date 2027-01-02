@@ -182,7 +182,7 @@ export interface DiscountFinder {
    */
   at(spot: Spot): DiscountPlace | null;
   summary(spot: Spot): CardSummary | null;
-  /** Every distinct discount in force somewhere, to know the most some cards can take off (`bestPct`). */
+  /** Every distinct discount in force at an address of the source, to know the most some cards can take off (`bestPct`). */
   deals(): readonly CardDeal[];
 }
 
@@ -265,9 +265,7 @@ export function discountFinder({ readAt, places, brands }: CardDiscounts, today:
     deals() {
       const day = today();
       if (all?.day !== day) {
-        const banks = [...places, ...Object.values(brands)].flatMap((place) =>
-          place.banks.map((bank) => ({ ...bank, offers: bank.offers.filter(({ until }) => !until || until >= day) })),
-        );
+        const banks = places.flatMap((place) => place.banks.map((bank) => ({ ...bank, offers: bank.offers.filter(({ until }) => !until || until >= day) })));
         all = { day, deals: dealsOf(banks) };
       }
       return all.deals;

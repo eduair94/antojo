@@ -122,9 +122,18 @@ describe("the visitor's cards", () => {
     expect(mine.map((r) => r.card && [r.card.price, r.card.counts])).toEqual([undefined, [240, true], [175, false], undefined, undefined]);
   });
 
+  it('of a chain that gives it at other branches, order nothing', () => {
+    const asked = withCardPrices([row('a', 300), row('b', 400, { cards: { ...off(40), ask: true } })], new Set(['itau-platinum']), 5);
+    expect(keys(asked)).toEqual(['a', 'b']);
+    expect(keys(asked, { max: 250 })).toEqual([]);
+    expect(asked[1].card).toMatchObject({ price: 240, counts: false, ask: true });
+  });
+
   it('count in the price range and in the biggest discount', () => {
     expect(keys(mine, { max: 250 })).toEqual(['b']);
-    expect(keys(mine, { min: 250 })).toEqual(['a', 'c', 'd', 'e']);
+    // "Desde $250" is about what the dish costs: a card never takes a line away.
+    expect(keys(mine, { min: 250 })).toEqual(['b', 'a', 'c', 'd', 'e']);
+    expect(keys(mine, { min: 250, max: 250 })).toEqual(['b']);
     expect(keys(mine, { orden: 'descuento' }).slice(0, 2)).toEqual(['b', 'd']);
   });
 

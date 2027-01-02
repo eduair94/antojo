@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Product, ProductHit, Vendor } from '@/lib/catalog';
-import { kindSample, lineOrder, mergeLines } from '@/lib/line-order';
+import { addLines, kindSample, lineOrder, mergeLines } from '@/lib/line-order';
 
 const vendor = (id: string, distanceMeters: number | null = 500): Vendor => ({
   id,
@@ -75,6 +75,17 @@ describe('mergeLines', () => {
   it('gives nothing for no searches', () => {
     expect(mergeLines([], 'newest', 2)).toEqual([]);
     expect(mergeLines([[], []], 'newest', 2)).toEqual([]);
+  });
+});
+
+describe('addLines', () => {
+  it('puts the extra lines in order without taking the room of those already there', () => {
+    const lines = [line('a', '1', { price: 100 }), line('a', '2', { price: 200 }), line('b', '3', { price: 300 })];
+    const extra = [line('a', '4', { price: 400 }), line('b', '5', { price: 600 }), line('b', '6', { price: 500 }), line('c', '7', { price: 700 })];
+    const ids = (sort: 'price_asc' | 'price_desc') => addLines(lines, extra, sort, 2).map(({ product }) => product.id);
+    // a is full; b has room for one, the cheapest of its two.
+    expect(ids('price_asc')).toEqual(['1', '2', '3', '6', '7']);
+    expect(ids('price_desc')).toEqual(['7', '6', '3', '2', '1']);
   });
 });
 

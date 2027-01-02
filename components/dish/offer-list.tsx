@@ -1,13 +1,13 @@
 import { MapPin, Phone, PhoneOff, UtensilsCrossed } from 'lucide-react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { PriceWithCards } from '@/components/cards/price-with-cards';
 import { FavoriteButton } from '@/components/favorites/favorite-button';
-import { GalleryRoot, GalleryThumb, type GalleryPhoto } from '@/components/gallery/photo-gallery';
+import { PreviewLink } from '@/components/preview/preview-link';
+import { OfferPreviews } from '@/components/preview/previews';
 import type { DiscountFinder } from '@/lib/card-discounts';
 import type { ProductHit } from '@/lib/catalog';
-import { acceptsDirectOrders, directOrder, orderChannels, phoneSearch } from '@/lib/contacts';
-import { lineId } from '@/lib/favorites';
+import { offerRows } from '@/lib/data';
+import { rowFavorite } from '@/lib/favorites';
 import { distance, perUnit, price, seen, thumbnail } from '@/lib/format';
 import { lowestPrice, saving } from '@/lib/own-price';
 import { isPlainLine } from '@/lib/plain-line';
@@ -41,10 +41,12 @@ interface Props {
   startRank?: number;
   /** Mark the first row as the best price: only when it really is the best of the whole answer. */
   highlightFirst?: boolean;
-  /** Gallery context reported to analytics. */
+  /** Where the list is, for analytics. */
   context: string;
   /** Show each row's position: only when the order means something (cheapest, nearest), not for the newest lines. */
   ranked?: boolean;
+  /** For a <DeckButton> in the heading above the list. */
+  name?: string;
   /** The one dish of the list: a card without a photo shows its painted picture, labelled, when the line is plainly that dish. */
   dish?: { name: string; illustration: string | null };
 }
@@ -54,36 +56,45 @@ function where(hit: ProductHit): string | null {
 }
 
 /**
- * Places for a dish, ranked as the query ranked them. Every product photo
- * opens the gallery, which then pages through all the photos of the list.
+ * Places for a dish, ranked as the query ranked them. A tap anywhere on a
+ * line opens it in the quick view, which goes through the whole list
+ * (components/preview); the place's page is one tap further.
  * Places with a phone or WhatsApp to order from say "Pedido directo"; the ones Google Maps was searched for without
  * finding a phone say so.
  *
  * One markup, two views, picked by the site-wide switch (`ViewToggle`,
  * `lib/view-mode.ts`): `view-cards:` (the default) is a grid of cards with
- * the photo on top and the dish as the title, the whole card leading to the
- * place; `view-list:` is compact rows. Put a `ViewToggle` above the list.
+ * the photo on top and the dish as the title; `view-list:` is compact rows. Put a `ViewToggle` above the list.
  * Each class says which view it belongs to, so the two never fight over a
  * property.
  */
-export function OfferList({ hits, asked = [], kitchenOf, discounts, withCards = false, own, caption, startRank = 1, highlightFirst = true, context, ranked = true, dish }: Props) {
+export function OfferList({
+  hits,
+  asked = [],
+  kitchenOf,
+  discounts,
+  withCards = false,
+  own,
+  caption,
+  startRank = 1,
+  highlightFirst = true,
+  context,
+  ranked = true,
+  name,
+  dish,
+}: Props) {
   if (hits.length === 0) return null;
-  const photos: GalleryPhoto[] = [];
-  const photoIndex = new Map<string, number>();
-  for (const hit of hits) {
-    if (!hit.product.image) continue;
-    photoIndex.set(`${hit.vendor.id}-${hit.product.id}`, photos.length);
-    photos.push({
-      src: hit.product.image,
-      alt: `${hit.product.name}, foto publicada por ${hit.vendor.name ?? 'el local'}`,
-      title: hit.product.name,
-      detail: [hit.vendor.name, price(hit.product.price), seen(hit.product.observedAt)].filter(Boolean).join(' · '),
-      place: { href: `/local/${hit.vendor.id}`, label: 'Ver el local y su carta' },
-    });
-  }
+  // What the quick view shows of each line; one without a price has none, and its card goes to the place.
+  const rows = offerRows(
+    hits.filter((hit) => hit.product.price != null),
+    undefined,
+    kitchenOf,
+    discounts,
+  ).map((row) => withDoubts(own?.[row.key] ? { ...row, ownPrice: own[row.key].price, ownHref: own[row.key].href } : row, asked));
+  const rowOf = new Map(rows.map((row) => [row.key, row]));
 
   return (
-    <GalleryRoot photos={photos} label="Fotos de los locales" context={context}>
+    <OfferPreviews rows={rows} context={context} name={name}>
       <ol
         className={cn(
           'view-list:divide-y view-list:divide-border view-list:overflow-hidden view-list:rounded-xl view-list:border view-list:border-border view-list:bg-card',
@@ -95,10 +106,10 @@ export function OfferList({ hits, asked = [], kitchenOf, discounts, withCards = 
           const rank = startRank + index;
           const best = highlightFirst && index === 0 && startRank === 1;
           const key = `${hit.vendor.id}-${hit.product.id}`;
-          const photo = photoIndex.get(key);
+          const row = rowOf.get(key);
           const place = where(hit);
-          const direct = acceptsDirectOrders(hit.vendor);
-          const noPhone = !direct && Boolean(phoneSearch(hit.vendor));
+          const direct = row?.direct ?? false;
+          const noPhone = !direct && Boolean(row?.noPhone);
           const discounted = hit.product.originalPrice != null && hit.product.originalPrice > (hit.product.price ?? 0);
           const twoPrices = { price: hit.product.price ?? 0, ownPrice: own?.[key]?.price ?? null };
           const saved = saving(twoPrices);
@@ -120,10 +131,10 @@ export function OfferList({ hits, asked = [], kitchenOf, discounts, withCards = 
             <li
               key={key}
               className={cn(
-                'flex',
+                'relative flex',
                 'view-list:items-center view-list:gap-3 view-list:px-3 view-list:py-3 view-list:sm:gap-4 view-list:sm:px-4',
                 best && 'view-list:bg-gilt/15',
-                'view-cards:relative view-cards:flex-col view-cards:items-stretch view-cards:overflow-hidden view-cards:rounded-xl view-cards:border view-cards:transition-[box-shadow,translate] view-cards:duration-200 view-cards:focus-within:ring-3 view-cards:focus-within:ring-ring/50 view-cards:hover:-translate-y-0.5 view-cards:hover:shadow-md view-cards:active:translate-y-0',
+                'view-cards:flex-col view-cards:items-stretch view-cards:overflow-hidden view-cards:rounded-xl view-cards:border view-cards:transition-[box-shadow,translate] view-cards:duration-200 view-cards:focus-within:ring-3 view-cards:focus-within:ring-ring/50 view-cards:hover:-translate-y-0.5 view-cards:hover:shadow-md view-cards:active:translate-y-0',
                 best ? 'view-cards:border-gilt view-cards:bg-gilt/15' : 'view-cards:border-border view-cards:bg-card',
               )}
             >
@@ -140,29 +151,16 @@ export function OfferList({ hits, asked = [], kitchenOf, discounts, withCards = 
                   {rank}
                 </span>
               ) : null}
-              <FavoriteButton
-                variant="photo"
-                // A phone's row has no room for it; the card does.
-                className="view-cards:absolute view-cards:top-2 view-cards:right-2 view-cards:z-20 view-list:order-last view-list:max-sm:hidden"
-                favorite={{
-                  id: lineId(`app:${hit.vendor.id}`, hit.product.id),
-                  kind: 'linea',
-                  name: hit.product.name,
-                  ...(hit.vendor.name ? { detail: hit.vendor.name } : {}),
-                  href: `/local/${hit.vendor.id}`,
-                  ...(image ? { image } : {}),
-                  price: lowestPrice(twoPrices),
-                  seenAt: hit.product.observedAt,
-                  order: orderChannels(directOrder(hit.vendor), hit.vendor.url),
-                }}
-              />
-              {photo != null && image ? (
-                <GalleryThumb
-                  index={photo}
-                  label={`Ver foto de ${hit.product.name} en ${hit.vendor.name ?? 'el local'}`}
-                  // Above the card's stretched link, so a tap on the photo opens the gallery.
-                  className="shrink-0 view-list:size-14 view-list:sm:size-16 view-cards:z-10 view-cards:aspect-[16/10] view-cards:w-full view-cards:rounded-none view-cards:sm:aspect-[4/3]"
-                >
+              {row ? (
+                <FavoriteButton
+                  variant="photo"
+                  // Above the stretched link. A phone's row has no room for it; the card does.
+                  className="z-20 view-list:relative view-list:order-last view-list:max-sm:hidden view-cards:absolute view-cards:top-2 view-cards:right-2"
+                  favorite={rowFavorite(row)}
+                />
+              ) : null}
+              {image ? (
+                <span className="block shrink-0 overflow-hidden bg-muted view-list:size-14 view-list:rounded-lg view-list:sm:size-16 view-cards:aspect-[16/10] view-cards:w-full view-cards:sm:aspect-[4/3]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={thumbnail(image, 64)}
@@ -175,7 +173,7 @@ export function OfferList({ hits, asked = [], kitchenOf, discounts, withCards = 
                     loading="lazy"
                     className="size-full object-cover"
                   />
-                </GalleryThumb>
+                </span>
               ) : (
                 <span className="relative flex shrink-0 items-center justify-center bg-muted text-muted-foreground/50 view-list:size-14 view-list:rounded-lg view-list:sm:size-16 view-cards:aspect-[16/7] view-cards:w-full view-cards:sm:aspect-[4/3]">
                   <UtensilsCrossed className={cn('view-list:size-6', picture ? 'view-cards:hidden' : 'view-cards:size-10')} aria-hidden="true" />
@@ -190,16 +188,17 @@ export function OfferList({ hits, asked = [], kitchenOf, discounts, withCards = 
                 </span>
               )}
               <div className="min-w-0 flex-1 view-cards:flex view-cards:flex-col view-cards:gap-1 view-cards:px-3 view-cards:pt-3">
-                <Link
+                <PreviewLink
+                  previewId={row ? rowFavorite(row).id : key}
                   href={`/local/${hit.vendor.id}`}
                   className={cn(
-                    'block truncate text-foreground underline-offset-4 hover:underline view-list:font-semibold',
-                    // The whole card leads to the place, as the dish cards do.
-                    'view-cards:text-sm view-cards:font-medium view-cards:after:absolute view-cards:after:inset-0 view-cards:focus-visible:outline-none',
+                    // The whole card answers the tap, photo included, as the dish cards do.
+                    'block truncate text-foreground underline-offset-4 after:absolute after:inset-0 hover:underline focus-visible:outline-none view-list:font-semibold view-list:focus-visible:underline',
+                    'view-cards:text-sm view-cards:font-medium',
                   )}
                 >
                   {hit.vendor.name ?? 'Local sin nombre'}
-                </Link>
+                </PreviewLink>
                 <p
                   className={cn(
                     'line-clamp-2 view-list:text-sm view-list:text-muted-foreground view-list:sm:line-clamp-1',
@@ -245,7 +244,7 @@ export function OfferList({ hits, asked = [], kitchenOf, discounts, withCards = 
               </div>
               <div className="shrink-0 view-list:text-right view-cards:flex view-cards:flex-wrap view-cards:items-baseline view-cards:gap-x-2 view-cards:px-3 view-cards:pt-2 view-cards:pb-3">
                 {cards ? (
-                  <PriceWithCards line={line} deals={cards.deals} units={hit.product.units} lead={withCards} best={best}>
+                  <PriceWithCards line={line} place={cards} units={hit.product.units} lead={withCards} best={best}>
                     {cost}
                   </PriceWithCards>
                 ) : (
@@ -257,6 +256,6 @@ export function OfferList({ hits, asked = [], kitchenOf, discounts, withCards = 
           );
         })}
       </ol>
-    </GalleryRoot>
+    </OfferPreviews>
   );
 }

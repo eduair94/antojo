@@ -15,8 +15,8 @@ import { cn } from '@/lib/utils';
 export function CardBadge({ summary, line, small = false }: { summary: CardSummary; line?: PriceLine; small?: boolean }) {
   const ids = useMyCards();
   const mine = ids.size > 0;
-  if (mine && line && cardPrice(line, summary.deals, ids)) return null;
-  const label = mine ? myLabel(summary.deals, ids) : cardLabel(summary);
+  if (mine && line && cardPrice(line, summary, ids)) return null;
+  const label = mine ? myLabel(summary, ids) : cardLabel(summary);
   if (!label) return null;
   return (
     <span className={cn('flex items-center font-medium text-foreground', small ? 'gap-1' : 'gap-1.5')} data-clarity-mask={mine ? 'true' : undefined}>
