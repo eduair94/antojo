@@ -1,4 +1,5 @@
 import { ADMIN_PATH } from './admin/path';
+import { CARD_PLACES_PATH } from './card-places-path';
 import { FOLLOWS_PATH } from './follow/ids';
 import { looksLikeAddress, STREET_AND_NUMBER } from './typed-address';
 
@@ -56,12 +57,12 @@ export function isSharedTop(href: string): boolean {
   return SHARED_TOP.test(href);
 }
 
-/** Pages session recording stays away from: the visitor's point in the URL, a stranger's text, what an account follows (names in labels and links, which masking does not cover), or the owner's panel. */
+/** Pages session recording stays away from: the visitor's point in the URL, a stranger's text, what an account follows (names in labels and links, which masking does not cover), which cards somebody has (the bank they tap and the places left say it, masked or not), or the owner's panel. */
 export function isUnrecorded(url: string | URL | null | undefined): boolean {
   if (!url) return false;
   try {
     const { href, pathname } = new URL(String(url), 'https://x.invalid');
-    return hasCoordinates(url) || isSharedTop(href) || pathname === FOLLOWS_PATH || pathname === ADMIN_PATH;
+    return hasCoordinates(url) || isSharedTop(href) || [FOLLOWS_PATH, CARD_PLACES_PATH, ADMIN_PATH].includes(pathname);
   } catch {
     return false;
   }

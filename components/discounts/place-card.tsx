@@ -51,7 +51,8 @@ export function PlaceCard({
   dishes: readonly OfferRow[] | undefined;
   ids: ReadonlySet<string>;
   day?: number;
-  today?: number;
+  /** Until the browser says which day it is, a price that depends on it is not counted. */
+  today: number;
   /** The name of the address distances are from. */
   label?: string;
   selected?: boolean;

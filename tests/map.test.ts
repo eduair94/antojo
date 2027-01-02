@@ -7,6 +7,7 @@ import {
   filterPins,
   hasMapSearch,
   mapHref,
+  paddingWithin,
   parseMapState,
   pinLabel,
   pinsFrame,
@@ -449,6 +450,16 @@ describe('pinsFromRows', () => {
     const { pins, unplaced } = pinsFromRows([line('a', 1, nowhere), line('a', 2, nowhere), line('b', 1, nowhere), line('b', 2)]);
     expect(pins.map(({ id }) => id)).toEqual(['b']);
     expect(unplaced).toBe(1);
+  });
+});
+
+describe('paddingWithin', () => {
+  const padding = { top: 40, bottom: 430, left: 40, right: 40 };
+  it('leaves a tall map as it is', () => expect(paddingWithin(padding, 700)).toEqual(padding));
+  it('keeps the chosen pin inside a short one', () => {
+    const { top, bottom } = paddingWithin(padding, 384);
+    // Where the map puts the pin: the middle of what is not covered.
+    expect((top + 384 - bottom) / 2).toBe(60);
   });
 });
 

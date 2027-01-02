@@ -4,6 +4,7 @@ import { DISHES_SHOWN, packRows, showcase, type CardPlace, type PackedRows } fro
 import { cardPlaces } from './card-places-data';
 import { searchPlaceProducts, searchProducts, type PlaceProductHit, type ProductHit } from './catalog';
 import { cartaIsDish, cartaRows, kitchensOf, offerRows, onlyPriced } from './data';
+import { limitConcurrency } from './limit';
 import type { OfferRow } from './offer-table';
 import { ownMenus } from './own-menus';
 import { isDishProduct } from './taxonomy';
@@ -16,7 +17,8 @@ import { normalize } from './text';
  * the places nobody looks at: 28 branches are 4 requests, about half a second.
  * A dish searched is asked of every branch with a discount, 28 a request:
  * "milanesa" was 24 requests, 2.4 s and 469 lines of 189 branches (2027-01-02);
- * the answer is the same for everybody, so it is kept too.
+ * the answer is the same for everybody, so it is kept too. Two searches run at
+ * once at most: every page of the site shares the catalog client's slots.
  */
 
 const FRESH_MS = 6 * 3_600_000;
@@ -30,6 +32,15 @@ const OWN_LINES = 60;
 /** Words searched whose answer is kept. */
 const MAX_SEARCHES = 80;
 const SEARCH_FRESH_MS = 30 * 60_000;
+const searchTurns = limitConcurrency(2);
+/** Searches that may wait for their turn: about 10 s for the last one. */
+const MAX_WAITING = 6;
+/** Dishes this old still serve while the catalog does not answer, and how soon they are asked for again. */
+const STALE_MS = 24 * 3_600_000;
+const RETRY_MS = 5 * 60_000;
+
+/** More new searches at once than the catalog should take. */
+export class SearchesBusy extends Error {}
 
 const OWN = 'carta:';
 const isOwn = (id: string) => id.startsWith(OWN);
@@ -74,28 +85,56 @@ async function ownDishes(id: string): Promise<[string, OfferRow[]]> {
   return [id, showcase(cartaRows(shown, await kitchensOf(shown)))];
 }
 
-const kept = new Map<string, { at: number; rows: Promise<OfferRow[]> }>();
+/** `due`: when to read them again. */
+interface KeptDishes {
+  readAt: number;
+  due: number;
+  rows: Promise<OfferRow[]>;
+}
+const kept = new Map<string, KeptDishes>();
 
-/** The dishes to show of some places of the page; an id that is not one of them is left out. Throws when the catalog does not answer. */
+/** The dishes of a place from a read on its way; if it fails, the ones before it. */
+function keep(id: string, read: Promise<[string, OfferRow[]][]>, now: number): void {
+  const before = kept.get(id);
+  const entry: KeptDishes = {
+    readAt: now,
+    due: now + FRESH_MS,
+    rows: read.then(
+      (dishes) => dishes.find(([of]) => of === id)?.[1] ?? [],
+      (error: unknown) => {
+        if (!before || now - before.readAt >= STALE_MS) {
+          // Not kept: the next visitor asks again.
+          if (kept.get(id) === entry) kept.delete(id);
+          throw error;
+        }
+        entry.readAt = before.readAt;
+        entry.due = Date.now() + RETRY_MS;
+        return before.rows;
+      },
+    ),
+  };
+  kept.set(id, entry);
+}
+
+/** The dishes to show of some places of the page; an id that is not one of them, or whose read failed, is left out. Throws when none could be read. */
 export async function dishesOf(ids: readonly string[]): Promise<PackedRows> {
   const known = new Set((await cardPlaces())?.flatMap((place) => (place.menu ? [place.id] : [])));
   const wanted = [...new Set(ids)].filter((id) => known.has(id));
   const now = Date.now();
-  const missing = wanted.filter((id) => now - (kept.get(id)?.at ?? 0) >= FRESH_MS);
+  const missing = wanted.filter((id) => now >= (kept.get(id)?.due ?? 0));
   const app = missing.filter((id) => !isOwn(id));
   const reads = [
     ...(app.length > 0 ? [{ ids: app, read: appDishes(app) }] : []),
     ...missing.filter(isOwn).map((id) => ({ ids: [id], read: ownDishes(id).then((entry) => [entry]) })),
   ];
   for (const { ids: asked, read } of reads) {
-    for (const id of asked) {
-      const entry = { at: now, rows: read.then((dishes) => dishes.find(([of]) => of === id)?.[1] ?? []) };
-      kept.set(id, entry);
-      // A read that failed is not kept: the next visitor asks again.
-      entry.rows.catch(() => kept.get(id) === entry && kept.delete(id));
-    }
+    for (const id of asked) keep(id, read, now);
   }
-  return packRows((await Promise.all(wanted.map((id) => kept.get(id)!.rows))).flat());
+  const answers = await Promise.allSettled(wanted.map((id) => kept.get(id)!.rows));
+  const read = answers.filter((answer) => answer.status === 'fulfilled');
+  const failure = answers.find((answer) => answer.status === 'rejected');
+  if (failure && read.length === 0) throw failure.reason;
+  return packRows(read.flatMap(({ value }) => value));
 }
 
 const searches = new Map<string, { at: number; rows: Promise<PackedRows> }>();
@@ -122,14 +161,15 @@ async function search(q: string, places: readonly CardPlace[]): Promise<PackedRo
   return packRows([...offerRows(lines, await ownMenus(), kitchens), ...cartaRows(ownLines, kitchens)]);
 }
 
-/** The lines with these words (`searchWords`) at every place of the page, cheapest first. Throws when the catalog does not answer. */
+/** The lines with these words (`searchWords`) at every place of the page, cheapest first. Throws when the catalog does not answer, and `SearchesBusy` when too many wait. */
 export async function dishesNamed(q: string): Promise<PackedRows> {
   const words = normalize(q);
   const before = searches.get(words);
   if (before && Date.now() - before.at < SEARCH_FRESH_MS) return before.rows;
   const places = await cardPlaces();
   if (!places) throw new Error('the places with a discount are not known');
-  const entry = { at: Date.now(), rows: search(words, places) };
+  if (searchTurns.waiting() >= MAX_WAITING) throw new SearchesBusy('too many searches at once');
+  const entry = { at: Date.now(), rows: searchTurns(() => search(words, places)) };
   searches.delete(words);
   searches.set(words, entry);
   if (searches.size > MAX_SEARCHES) searches.delete(searches.keys().next().value!);

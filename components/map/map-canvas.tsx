@@ -4,7 +4,7 @@ import type { GeoJSONSource, Map as MapLibreMap, MapGeoJSONFeature, Marker, Poin
 import { useEffect, useRef, useState } from 'react';
 import { circleRing } from '@/lib/delivery';
 import { price } from '@/lib/format';
-import { pinLabel, pinsFrame, radiusForView, type Bounds, type MapPin, type Radius } from '@/lib/map';
+import { paddingWithin, pinLabel, pinsFrame, radiusForView, type Bounds, type MapPin, type Radius } from '@/lib/map';
 import { cn } from '@/lib/utils';
 import { MAP_FONT_BOLD, MAP_LOCALE, STYLE_URL, loadMapLibre, pin as roundPin, themeColor } from './maplibre';
 
@@ -310,7 +310,7 @@ export function MapCanvas({
     const around = radiusKm == null ? null : circleRing({ lat: center.lat, lng: center.lng, radiusMeters: radiusKm * 1000 }).map(([lng, lat]) => ({ lat, lng }));
     const box = around ? pinsFrame(around) : (area ?? pinsFrame([...pins, ...(user ? [user] : [])]));
     if (!box) return;
-    instance.fitBounds([box.west, box.south, box.east, box.north], { padding, maxZoom: 16, duration: 0 });
+    instance.fitBounds([box.west, box.south, box.east, box.north], { padding: paddingWithin(padding, instance.getCanvas().clientHeight), maxZoom: 16, duration: 0 });
   };
 
   // Pins.
@@ -360,7 +360,8 @@ export function MapCanvas({
     const canvas = instance.getCanvas();
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
-    const inside = point.x > padding.left && point.x < width - padding.right && point.y > padding.top && point.y < height - padding.bottom;
+    const { top, bottom, left, right } = paddingWithin(padding, height);
+    const inside = point.x > left && point.x < width - right && point.y > top && point.y < height - bottom;
     // Chosen in the list while its pin is inside a group: closer, until it stands alone.
     const alone = instance.queryRenderedFeatures({ layers: ['pin-dots'], filter: ['==', ['get', 'id'], chosen.id] }).length > 0;
     if (inside && alone) return;
@@ -375,7 +376,7 @@ export function MapCanvas({
     instance.easeTo({
       center: [chosen.lng, chosen.lat],
       // Not `padding`: the map would keep it, and the next framing would add its own.
-      offset: [(padding.left - padding.right) / 2, (padding.top - padding.bottom) / 2],
+      offset: [(left - right) / 2, (top - bottom) / 2],
       ...(grouped ? { zoom: Math.max(instance.getZoom(), CLUSTER_MAX_ZOOM + 1) } : {}),
       duration: 300,
     });

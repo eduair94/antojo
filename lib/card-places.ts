@@ -20,7 +20,7 @@ import { normalize, searchWords } from './text';
  * Pure, tested in tests/card-places.test.ts; lib/card-places-data.ts reads the places.
  */
 
-export const CARD_PLACES_PATH = '/descuentos-con-tarjeta';
+export { CARD_PLACES_PATH } from './card-places-path';
 
 /** A place to eat with a discount. */
 export interface CardPlace {

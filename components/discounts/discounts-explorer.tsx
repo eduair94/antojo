@@ -86,13 +86,15 @@ export function DiscountsExplorer({ first, dishes: firstDishes, total, byDay }: 
   const from = useMemo(() => (address ? { lat: address.lat, lng: address.lng } : null), [address]);
   // The page is cached: only the browser knows which day it is.
   const [today, setToday] = useState<number | null>(null);
+  // No day at all meanwhile, or the server's clock and the browser's could draw two prices.
+  const weekday = today ?? 0;
   useEffect(() => setToday(weekdayInUruguay()), []);
 
   const { q, dia, ciudad, tipo, mapa } = filters;
   const words = searchWords(q);
   const search = useDishSearch(q, board);
   const sort = effectiveCardSort(filters, from !== null);
-  const priceOf = useMemo(() => (row: OfferRow) => dishPrice(row, ids, dia, today ?? undefined).price, [ids, dia, today]);
+  const priceOf = useMemo(() => (row: OfferRow) => dishPrice(row, ids, dia, weekday).price, [ids, dia, weekday]);
 
   const options = useMemo(() => ({ ids, ciudad, tipo, q, from, found: search.rows }), [ids, ciudad, tipo, q, from, search.rows]);
   const counts = useMemo(() => placesByDay(board, options), [board, options]);
@@ -108,6 +110,12 @@ export function DiscountsExplorer({ first, dishes: firstDishes, total, byDay }: 
   const area = useMemo(() => (mapa && !ciudad ? aroundHome(results, from) : null), [mapa, results, ciudad, from]);
   // Framed again when what is looked for changes, not when a place moves in the list.
   const fitKey = JSON.stringify([cardQuery({ ...filters, orden: undefined }), [...ids], from, whole, search.loading]);
+  // Another search: the place open belongs to the one before. During the render, so the map frames the new one with its whole height.
+  const [framed, setFramed] = useState(fitKey);
+  if (framed !== fitKey) {
+    setFramed(fitKey);
+    setSelectedId(null);
+  }
   const selected = results.find((place) => place.id === selectedId) ?? null;
   const inView = useMemo(() => (mapa && bounds ? results.filter((place) => inBounds(place, bounds)) : results), [mapa, bounds, results]);
   // The place tapped on the map opens the list beside it.
@@ -115,7 +123,7 @@ export function DiscountsExplorer({ first, dishes: firstDishes, total, byDay }: 
 
   const { shown, more, sentinelRef } = useProgressiveList(listed.length, { page: PAGE, view: cardQuery(filters) });
   const visible = listed.slice(0, shown);
-  const waiting = (!whole && mine.size > 0) || search.loading;
+  const waiting = (!whole && !failed && mine.size > 0) || search.loading;
 
   /* ---------- The dishes ---------- */
   const ofView = usePlaceDishes(
@@ -190,7 +198,7 @@ export function DiscountsExplorer({ first, dishes: firstDishes, total, byDay }: 
     </span>
   ) : (
     <>
-      <strong className="font-semibold text-foreground">{places(whole ? listed.length : total)}</strong>
+      <strong className="font-semibold text-foreground">{places(whole || failed ? listed.length : total)}</strong>
       {mapa && inView.length < results.length ? ' en esta parte del mapa' : ''}
       {dia ? ` el ${WEEK[dia - 1]}` : ''}
       {banks.length > 0 ? <span data-clarity-mask="true"> con {bankList(banks)}</span> : ' con alguna tarjeta'}
@@ -203,7 +211,7 @@ export function DiscountsExplorer({ first, dishes: firstDishes, total, byDay }: 
       dishes={dishesOf(place)}
       ids={ids}
       day={dia}
-      today={today ?? undefined}
+      today={weekday}
       label={address?.label}
       selected={mapa && place.id === selectedId}
       onHover={mapa ? setHoveredId : undefined}
@@ -214,14 +222,8 @@ export function DiscountsExplorer({ first, dishes: firstDishes, total, byDay }: 
   const withMenu = visible.filter(({ menu }) => menu);
   const without = visible.filter(({ menu }) => !menu);
 
-  const list = waiting ? (
-    <div className={grid} aria-hidden="true">
-      {Array.from({ length: 4 }, (_, index) => (
-        <PlaceCardSkeleton key={index} />
-      ))}
-    </div>
-  ) : visible.length === 0 ? (
-    <div className="rounded-xl border border-dashed border-border bg-muted/50 px-4 py-8 text-center">
+  const nothing = (
+    <>
       <p className="font-semibold">{results.length > 0 ? 'Nada en esta parte del mapa' : words ? `Ningún lugar con descuento tiene «${words}»` : 'Ningún lugar cumple todo eso'}</p>
       <p className="mt-1 text-sm text-muted-foreground">
         {results.length > 0
@@ -233,7 +235,16 @@ export function DiscountsExplorer({ first, dishes: firstDishes, total, byDay }: 
       <Button variant="outline" className="mt-3" onClick={() => (results.length > 0 ? changeView('lista') : dia && chips.length === 0 ? update({ dia: undefined }) : clear())}>
         {results.length > 0 ? 'Ver la lista' : dia && chips.length === 0 ? 'Ver todos los días' : 'Quitar filtros'}
       </Button>
+    </>
+  );
+  const list = waiting ? (
+    <div className={grid} aria-hidden="true">
+      {Array.from({ length: 4 }, (_, index) => (
+        <PlaceCardSkeleton key={index} />
+      ))}
     </div>
+  ) : visible.length === 0 ? (
+    <div className="rounded-xl border border-dashed border-border bg-muted/50 px-4 py-8 text-center">{nothing}</div>
   ) : (
     <>
       <ul className={grid}>
@@ -385,7 +396,7 @@ export function DiscountsExplorer({ first, dishes: firstDishes, total, byDay }: 
                 className="h-[calc(100dvh-var(--header-h)-12.75rem)] min-h-96 rounded-2xl border border-border md:h-[calc(100dvh-var(--header-h)-9.5rem)] lg:h-[calc(100dvh-var(--header-h)-5rem)]"
               />
               {selected ? (
-                <div className="pointer-events-none absolute inset-x-2 top-2 bottom-2 z-10 flex flex-col items-end justify-end gap-2 lg:hidden">
+                <div className="pointer-events-none absolute inset-x-2 top-20 bottom-2 z-10 flex flex-col items-end justify-end gap-2 lg:hidden">
                   <Button
                     variant="outline"
                     size="icon"
@@ -396,6 +407,12 @@ export function DiscountsExplorer({ first, dishes: firstDishes, total, byDay }: 
                     <X aria-hidden="true" />
                   </Button>
                   <div className="pointer-events-auto min-h-0 w-full overflow-y-auto overscroll-contain rounded-2xl shadow-lg">{card(selected, 'shadow-none')}</div>
+                </div>
+              ) : null}
+              {/* From lg the list beside it says so. */}
+              {results.length === 0 && !waiting ? (
+                <div className="pointer-events-none absolute inset-0 grid place-items-center p-6 lg:hidden">
+                  <div className="pointer-events-auto max-w-sm rounded-2xl bg-card p-5 text-center shadow-md">{nothing}</div>
                 </div>
               ) : null}
             </div>
