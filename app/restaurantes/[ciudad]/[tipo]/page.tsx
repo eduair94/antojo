@@ -15,6 +15,8 @@ import { count } from '@/lib/format';
 import { keepLastGood } from '@/lib/keep-last-good';
 import { directoryHref, kindChipHref, kindInfo, kindPath, MIN_KIND_PLACES, placePath } from '@/lib/places';
 import { describe, fitTitle, pageMetadata } from '@/lib/seo';
+import { MIN_DECK } from '@/lib/preview';
+import { DeckButton } from '@/components/preview/deck-button';
 import { ItemListLd } from '@/components/layout/item-list-ld';
 
 export const revalidate = 1800;
@@ -95,9 +97,14 @@ export default async function CityKindPage({ params }: { params: Params }) {
       </PageHeader>
 
       <section aria-labelledby="mejores" className="mb-12">
-        <SectionHeading id="mejores" title="De mejor a peor puntaje" lede="Puntaje y opiniones de Google Maps. El orden pesa el puntaje por la cantidad de opiniones." />
+        <SectionHeading
+          id="mejores"
+          title="De mejor a peor puntaje"
+          lede="Puntaje y opiniones de Google Maps. El orden pesa el puntaje por la cantidad de opiniones."
+          action={best.ok && places.length >= MIN_DECK ? <DeckButton list="mejores" /> : undefined}
+        />
         {best.ok ? (
-          <PlaceList places={places} caption={`${heading} en ${city.name}`} />
+          <PlaceList places={places} caption={`${heading} en ${city.name}`} name="mejores" />
         ) : (
           <Notice report>No pudimos leer los lugares en este momento. Probá de nuevo en un rato.</Notice>
         )}

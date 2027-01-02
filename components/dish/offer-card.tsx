@@ -17,14 +17,14 @@ import { OfferMeta, OfferPhoto, OfferPrice, OfferTwoPrices, PhotoNote } from './
  * cards sit side by side (from md). The whole card is one button
  * that opens the quick view (the place's page is one tap further, from there).
  */
-export function OfferCard({ row, rank, best, place, onOpen }: { row: OfferRow; rank: number; best: boolean; place: string | null; onOpen: () => void }) {
+export function OfferCard({ row, rank, best, place, onOpen }: { row: OfferRow; rank: number; best: boolean; place: string | null; onOpen: (element: HTMLElement) => void }) {
   const favorite = rowFavorite(row);
   return (
     <article className={cn('relative flex w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs', best && 'border-gilt bg-gilt/10')}>
       <button
         type="button"
-        data-offer-key={row.key}
-        onClick={onOpen}
+        data-preview-id={favorite.id}
+        onClick={(event) => onOpen(event.currentTarget)}
         aria-haspopup="dialog"
         className="flex w-full flex-1 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:ring-inset view-list:items-center view-list:gap-4 view-list:p-3 view-list:sm:p-4 view-cards:flex-col"
       >

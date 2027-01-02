@@ -1,9 +1,12 @@
 import { MapPin } from 'lucide-react';
-import Link from 'next/link';
-import { GalleryRoot, GalleryThumb, type GalleryPhoto } from '@/components/gallery/photo-gallery';
+import { PreviewLink } from '@/components/preview/preview-link';
+import { OfferPreviews } from '@/components/preview/previews';
 import type { Place, PlaceProduct, PlaceProductHit } from '@/lib/catalog';
 import type { CardSummary, DiscountFinder } from '@/lib/card-discounts';
+import { cartaRows } from '@/lib/data';
+import { withDoubts } from '@/lib/diet-fit';
 import type { KitchenOf } from '@/lib/diet-lines';
+import { lineId } from '@/lib/favorites';
 import { amount, cityName, distance, thumbnail } from '@/lib/format';
 import { placePath } from '@/lib/places';
 import { CardBadge } from '@/components/dish/card-badge';
@@ -55,17 +58,18 @@ function Location({ row }: { row: Row }) {
   );
 }
 
-/** A dish as a card: its own photo from the restaurant's site (opens the gallery), or its initial. */
-function ProductCard({ row, photo }: { row: Row; photo: number | undefined }) {
+const previewId = ({ place, product }: Row) => lineId(`carta:${place.id}`, product.id);
+
+/** A dish as a card: its own photo from the restaurant's site, or its initial. */
+function ProductCard({ row }: { row: Row }) {
   const { product, place } = row;
   return (
     <li className="group/card relative flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-[box-shadow,translate] duration-200 focus-within:ring-3 focus-within:ring-ring/50 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0">
-      {photo !== undefined && product.image ? (
-        // Above the card's stretched link, so a tap on the photo opens the gallery.
-        <GalleryThumb index={photo} label={`Ver foto de ${product.name} en ${place.name}`} className="relative z-10 aspect-[4/3] w-full rounded-none">
+      {product.image ? (
+        <span className="aspect-[4/3] w-full overflow-hidden bg-muted">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={thumbnail(product.image, 320)} alt="" loading="lazy" referrerPolicy="no-referrer" className="size-full object-cover" />
-        </GalleryThumb>
+        </span>
       ) : (
         <span className="flex aspect-[4/3] items-center justify-center bg-muted font-display text-3xl text-muted-foreground/60" aria-hidden="true">
           {product.name.slice(0, 1)}
@@ -73,12 +77,13 @@ function ProductCard({ row, photo }: { row: Row; photo: number | undefined }) {
       )}
       <div className="flex flex-1 flex-col gap-1 p-3">
         <h3 className="line-clamp-2 leading-snug font-bold break-words">
-          <Link
+          <PreviewLink
+            previewId={previewId(row)}
             href={`${placePath(place)}#carta`}
             className="after:absolute after:inset-0 focus-visible:underline focus-visible:decoration-2 focus-visible:underline-offset-4 focus-visible:outline-none"
           >
             {product.name}
-          </Link>
+          </PreviewLink>
         </h3>
         <p className="line-clamp-2 text-sm text-muted-foreground">
           <PlaceLine row={row} />
@@ -96,7 +101,8 @@ function ProductRow({ row }: { row: Row }) {
   const { product, place } = row;
   return (
     <li>
-      <Link
+      <PreviewLink
+        previewId={previewId(row)}
         href={`${placePath(place)}#carta`}
         className="flex items-start justify-between gap-4 px-4 py-3.5 transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none sm:px-5"
       >
@@ -109,7 +115,7 @@ function ProductRow({ row }: { row: Row }) {
           <Notes row={row} />
         </div>
         <span className="tabular shrink-0 font-bold">{amount(product.price, product.currency)}</span>
-      </Link>
+      </PreviewLink>
     </li>
   );
 }
@@ -118,7 +124,7 @@ function ProductRow({ row }: { row: Row }) {
  * Dishes read from restaurants' own menus (places not on PedidosYa), each
  * linking to the place's page. Prices are what the place charges to eat
  * there, so they sit apart from the delivery offers. When any dish has its
- * own photo the answer is a card grid and the photos open one gallery.
+ * own photo the answer is a card grid. A tap opens the quick view first.
  * `kitchenOf`: on a gluten-free list, what each business warns. `discounts`: card discounts by place.
  */
 export function PlaceProductList({ hits, caption, kitchenOf, discounts }: { hits: PlaceProductHit[]; caption: string; kitchenOf?: KitchenOf; discounts?: DiscountFinder }) {
@@ -128,36 +134,29 @@ export function PlaceProductList({ hits, caption, kitchenOf, discounts }: { hits
   });
   if (rows.length === 0) return null;
 
-  const photos: GalleryPhoto[] = [];
-  const photoIndex = new Map<string, number>();
-  for (const { product, place } of rows) {
-    if (!product.image) continue;
-    photoIndex.set(product.id, photos.length);
-    photos.push({
-      src: product.image,
-      alt: `${product.name}, foto publicada por ${place.name}`,
-      title: product.name,
-      detail: [place.name, amount(product.price, product.currency)].join(' · '),
-      place: { href: `${placePath(place)}#carta`, label: 'Ver el local y su carta' },
-    });
-  }
-
-  if (photos.length === 0) {
-    return (
-      <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card" aria-label={caption}>
-        {rows.map((row) => (
-          <ProductRow key={row.product.id} row={row} />
-        ))}
-      </ul>
-    );
-  }
+  // A price in dollars stays out of the quick view, whose prices are all in pesos: its card goes to the place.
+  const previews = cartaRows(
+    hits.filter(({ product }) => product.currency === 'UYU'),
+    kitchenOf,
+    discounts,
+    // Its cards tell no doubts, and neither does their quick view.
+  ).map((row) => withDoubts(row, []));
+  const pictured = rows.some(({ product }) => product.image);
   return (
-    <GalleryRoot photos={photos} label="Fotos de las cartas de los restaurantes" context="place-products">
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" aria-label={caption}>
-        {rows.map((row) => (
-          <ProductCard key={row.product.id} row={row} photo={photoIndex.get(row.product.id)} />
-        ))}
-      </ul>
-    </GalleryRoot>
+    <OfferPreviews rows={previews} context="place-products">
+      {pictured ? (
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" aria-label={caption}>
+          {rows.map((row) => (
+            <ProductCard key={row.product.id} row={row} />
+          ))}
+        </ul>
+      ) : (
+        <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card" aria-label={caption}>
+          {rows.map((row) => (
+            <ProductRow key={row.product.id} row={row} />
+          ))}
+        </ul>
+      )}
+    </OfferPreviews>
   );
 }

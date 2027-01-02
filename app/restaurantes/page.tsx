@@ -9,6 +9,7 @@ import { Pager } from '@/components/layout/pager';
 import { PlaceFilters } from '@/components/place/place-filters';
 import { PlaceList } from '@/components/place/place-list';
 import { Button } from '@/components/ui/button';
+import { DeckButton } from '@/components/preview/deck-button';
 import { placeFacets, searchPlaces } from '@/lib/catalog';
 import { attempt } from '@/lib/data';
 import { DIET_PAGES, DIET_PAGE_SLUGS, dietPath } from '@/lib/diet-pages';
@@ -19,6 +20,7 @@ import { directoryHref, directoryQuery, kindInfo, parseDirectorySearch, type Dir
 import { manyOf } from '@/lib/search';
 import { pageMetadata } from '@/lib/seo';
 import { DIETS } from '@/lib/taxonomy/schema';
+import { MIN_DECK } from '@/lib/preview';
 
 const PAGE_SIZE = 30;
 
@@ -106,6 +108,7 @@ export default async function PlacesPage({ searchParams }: { searchParams: Promi
               ? `Puntaje y opiniones de Google Maps.${search.sort === 'score' ? ' El orden pesa el puntaje por la cantidad de opiniones.' : ''}`
               : undefined
           }
+          action={results.ok && results.value.items.length >= MIN_DECK ? <DeckButton list="lugares" /> : undefined}
         />
         {!results.ok ? (
           <Notice report>No pudimos leer los lugares en este momento. Probá de nuevo en un rato.</Notice>
@@ -113,7 +116,7 @@ export default async function PlacesPage({ searchParams }: { searchParams: Promi
           <Notice>No encontramos lugares con esos filtros. Probá con otra ciudad o sin filtrar por tipo.</Notice>
         ) : (
           <>
-            <PlaceList places={results.value.items} caption={title(search)} />
+            <PlaceList places={results.value.items} caption={title(search)} name="lugares" />
             <Pager
               page={search.page}
               pages={pages}

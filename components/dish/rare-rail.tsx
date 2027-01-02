@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from '@/components/ui/carousel';
+import { DeckButton } from '@/components/preview/deck-button';
+import { DishPreviews } from '@/components/preview/previews';
 import { Skeleton } from '@/components/ui/skeleton';
 import { track } from '@/lib/analytics';
 import { RARE_BATCH, addSeen, parseSeen, rareHref, unseenFirst, type RareBatch } from '@/lib/rare-rail';
@@ -15,6 +17,9 @@ const CARD = 'w-[44vw] max-w-60 basis-auto pl-3 last:mr-5 sm:w-56 sm:last:mr-0 s
 const AHEAD_PX = 4000;
 /** With only this much of the row peeking in at the bottom of the screen, its cards can still change places unnoticed. */
 const PEEK_PX = 96;
+/** In the quick view or the deck, the next batch is asked for when this many dishes are left. */
+const AHEAD_CARDS = 5;
+const DECK = 'platos-exoticos';
 
 /**
  * From `sm` the row turns by screens, with arrows. On phones Embla is off and
@@ -202,30 +207,39 @@ export function RareRail({ first, seed, label }: { first: RareBatch<DishCardData
 
   return (
     <div ref={row}>
-      <Carousel opts={OPTIONS} setApi={setApi} aria-label={label} className="-mx-4 sm:mx-0">
-        <CarouselContent
-          viewportClassName="pt-1 pb-2 max-sm:no-scrollbar max-sm:overflow-x-auto max-sm:overscroll-x-contain"
-          // On phones the row bleeds to both edges, and its first and last cards stop at the page's 16 px.
-          className="ml-1 sm:-ml-3"
-        >
-          {dishes.map((dish, index) => (
-            <CarouselItem key={dish.slug} data-dish={dish.slug} aria-label={dish.name} className={CARD}>
-              <div className={index >= RARE_BATCH ? 'h-full animate-in duration-300 fade-in-0' : 'h-full'}>
-                <DishCard dish={dish} priority={index < 2} prefetch={false} />
-              </div>
-            </CarouselItem>
-          ))}
-          {ended ? null : (
-            <CarouselItem key="tail" ref={tail} className={CARD}>
-              <RowTail failed={failed} onRetry={() => void more()} />
-            </CarouselItem>
-          )}
-        </CarouselContent>
-        <div className="mt-3 hidden justify-end gap-2 sm:flex">
-          <CarouselPrevious size="icon" className="static my-0 size-10" aria-label="Platos anteriores" />
-          <CarouselNext size="icon" className="static my-0 size-10" aria-label="Más platos exóticos" />
-        </div>
-      </Carousel>
+      <DishPreviews
+        dishes={dishes}
+        name={DECK}
+        onStep={(index) => {
+          if (index >= dishes.length - AHEAD_CARDS) void more();
+        }}
+      >
+        <Carousel opts={OPTIONS} setApi={setApi} aria-label={label} className="-mx-4 sm:mx-0">
+          <CarouselContent
+            viewportClassName="pt-1 pb-2 max-sm:no-scrollbar max-sm:overflow-x-auto max-sm:overscroll-x-contain"
+            // On phones the row bleeds to both edges, and its first and last cards stop at the page's 16 px.
+            className="ml-1 sm:-ml-3"
+          >
+            {dishes.map((dish, index) => (
+              <CarouselItem key={dish.slug} data-dish={dish.slug} aria-label={dish.name} className={CARD}>
+                <div className={index >= RARE_BATCH ? 'h-full animate-in duration-300 fade-in-0' : 'h-full'}>
+                  <DishCard dish={dish} priority={index < 2} prefetch={false} />
+                </div>
+              </CarouselItem>
+            ))}
+            {ended ? null : (
+              <CarouselItem key="tail" ref={tail} className={CARD}>
+                <RowTail failed={failed} onRetry={() => void more()} />
+              </CarouselItem>
+            )}
+          </CarouselContent>
+          <div className="mt-3 flex items-center gap-2 max-sm:px-4">
+            <DeckButton list={DECK} className="mr-auto max-sm:w-full" />
+            <CarouselPrevious size="icon" className="static my-0 size-10 max-sm:hidden" aria-label="Platos anteriores" />
+            <CarouselNext size="icon" className="static my-0 size-10 max-sm:hidden" aria-label="Más platos exóticos" />
+          </div>
+        </Carousel>
+      </DishPreviews>
     </div>
   );
 }

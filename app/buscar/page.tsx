@@ -60,12 +60,14 @@ import { CATEGORIES, CATEGORY_SLUGS, CUISINES, NON_DISH_CATEGORIES, type Rarity 
 import { unpricedRows } from '@/lib/unpriced';
 import { AdSlot } from '@/components/ads/ad-slot';
 import { AskAddress } from '@/components/address/ask-address';
+import { DeckButton } from '@/components/preview/deck-button';
 import { looksLikeAddress } from '@/lib/typed-address';
 import { firstByDiet, fitsDiets, toAsk } from '@/lib/diet-fit';
 import { menusFor } from '@/lib/diet-lines';
 import { placeRef } from '@/lib/taxonomy/line-labels';
 import { coeliacRule, dietOptions, dietParam, dietPlacesHref, dietWords } from '@/lib/diet-pages';
 import { pageMetadata } from '@/lib/seo';
+import { MIN_DECK } from '@/lib/preview';
 
 const PAGE_SIZE = 20;
 /** Rows read when the dish filters run after the search (they cannot be paged by the catalog). */
@@ -332,7 +334,14 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                     ? `Hasta dos por local en ${place.label}, de las cartas que leímos más recientemente.`
                     : `Hasta dos por local en ${place.label}.`
         }
-        action={hits.length > 0 ? <ViewToggle context="search" /> : undefined}
+        action={
+          hits.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {hits.length >= MIN_DECK ? <DeckButton list="resultados" /> : null}
+              <ViewToggle context="search" />
+            </div>
+          ) : undefined
+        }
       />
       {!result.ok ? (
         <Notice report>{result.error}</Notice>
@@ -374,6 +383,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           discounts={discounts}
           context="search"
           ranked={sort !== 'newest'}
+          name="resultados"
         />
       )}
       {hits.length > 0 ? (

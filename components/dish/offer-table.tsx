@@ -15,6 +15,9 @@ import { DIET_ASK_HINT } from '@/components/search/form-fields';
 import { MultiSelect } from '@/components/search/multi-select';
 import { SortSelect } from '@/components/search/sort-select';
 import { EASE_OUT } from '@/components/motion/reveal';
+import { DeckButton } from '@/components/preview/deck-button';
+import { QuickView } from '@/components/preview/quick-view';
+import { useQuickView } from '@/components/preview/use-quick-view';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -48,6 +51,8 @@ import {
   type OfferRow,
   type OfferSort,
 } from '@/lib/offer-table';
+import { rowFavorite } from '@/lib/favorites';
+import { MIN_DECK, offerCard } from '@/lib/preview';
 import { tapDiet } from '@/lib/search';
 import { DIETS } from '@/lib/taxonomy/schema';
 import { looksLikeAddress } from '@/lib/typed-address';
@@ -58,7 +63,7 @@ import { useUrlFilters } from '@/lib/use-url-filters';
 import { DietIcon } from './diet-tags';
 import { OfferCard } from './offer-card';
 import type { NewTried } from '@/lib/tried';
-import { OfferQuickView } from './offer-quick-view';
+import { OfferPage } from './offer-page';
 
 const PAGE = 25;
 
@@ -210,22 +215,28 @@ export function OfferTable({
   const { shown, more, sentinelRef } = useProgressiveList(results.length, { page: PAGE, view: offerQuery(filters) });
   const visible = results.slice(0, shown);
 
-  // The quick view keeps its last line while it fades out: `index` stays, `open` goes false. It also keeps the list it was opened
-  // from: an address added inside it changes the page's list, not the place the visitor is looking at.
-  const [quick, setQuick] = useState<{ index: number | null; open: boolean; rows: OfferRow[] }>({ index: null, open: false, rows: [] });
-  const quickRows = useMemo(() => (selected ? measureFrom(quick.rows, selected) : quick.rows), [quick.rows, selected]);
-  const openQuick = (index: number) => {
-    setQuick({ index, open: true, rows: results });
-    track({ name: 'quick_view_open', params: { context, index, total: results.length } });
-  };
-  const stepQuick = (index: number, direction: 'prev' | 'next') => {
-    setQuick((current) => ({ ...current, index, open: true }));
-    // Stepping past the cards in view shows the next batch, so closing lands on the card of the line last seen.
-    if (index >= shown) more();
-    track({ name: 'quick_view_navigate', params: { context, direction } });
-  };
   const withCity = cities.length > 1;
   const placeOf = (row: OfferRow) => offerPlace(row, { from: selected?.label, withCity });
+
+  // The quick view keeps the list it was opened from: an address added inside it changes the page's list, not the place the visitor is looking at.
+  const [opened, setOpened] = useState<OfferRow[]>([]);
+  const quickRows = useMemo(() => (selected ? measureFrom(opened, selected) : opened), [opened, selected]);
+  const cardsOf = (list: OfferRow[]) => list.map((row) => offerCard(row, placeOf(row)));
+  const quickCards = cardsOf(quickRows);
+  const quick = useQuickView({
+    cards: quickCards,
+    kind: 'linea',
+    context,
+    // Stepping past the cards in view shows the next batch, so closing lands on the card of the line last seen.
+    onStep: (index) => {
+      if (index >= shown) more();
+    },
+  });
+  const openQuick = (row: OfferRow, element: HTMLElement) => {
+    setOpened(results);
+    quick.openCard(cardsOf(results), rowFavorite(row).id, element);
+  };
+  const quickRow = quickRows[quick.index];
 
   const update = (patch: Partial<OfferFilters>) => setFilters((current) => ({ ...current, ...patch }));
   // On a dish that is always without gluten there is no "Sin gluten" to tap first: "Apto celíacos" brings it along, and takes it away.
@@ -497,19 +508,29 @@ export function OfferTable({
           </div>
         ) : null}
 
-        <p className="tabular text-sm text-muted-foreground" aria-live="polite">
-          {reading
-            ? `Buscando ${waiting ? 'los' : 'más lugares'} que te quedan cerca de ${selected?.label}…`
-            : farLine
-              ? `${nearby.failed ? 'No pudimos leer los de tu zona.' : nearUnchecked ? 'No pudimos revisar las cartas de tu zona.' : `No encontramos ninguno que envíe a menos de ${DELIVERY_RADIUS_KM} km de ${selected?.label}.`} Estos son los más cercanos: puede que tengas que ir a buscarlo.`
-              : near
-                ? `${count(results.length)} ${results.length === 1 ? (filters.variantes ? 'opción' : 'lugar') : noun} a menos de ${DELIVERY_RADIUS_KM} km de ${selected.label}, la distancia a la que suelen enviar. Cada local elige su zona: confirmalo al pedir.`
-                : results.length === total
-                  ? `${count(total)} ${noun}`
-                  : `${count(results.length)} de ${count(total)} ${noun}`}
-          {near && !far && nearby.failed ? ' No pudimos traer todos los de tu zona: puede haber más.' : ''}
-          {near && !nearby.complete ? (farLine ? ' Puede haber otros.' : ' Son los más cercanos: puede haber más.') : ''}
-        </p>
+        <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <p className="tabular min-w-0 flex-1 basis-40 text-sm text-muted-foreground" aria-live="polite">
+            {reading
+              ? `Buscando ${waiting ? 'los' : 'más lugares'} que te quedan cerca de ${selected?.label}…`
+              : farLine
+                ? `${nearby.failed ? 'No pudimos leer los de tu zona.' : nearUnchecked ? 'No pudimos revisar las cartas de tu zona.' : `No encontramos ninguno que envíe a menos de ${DELIVERY_RADIUS_KM} km de ${selected?.label}.`} Estos son los más cercanos: puede que tengas que ir a buscarlo.`
+                : near
+                  ? `${count(results.length)} ${results.length === 1 ? (filters.variantes ? 'opción' : 'lugar') : noun} a menos de ${DELIVERY_RADIUS_KM} km de ${selected.label}, la distancia a la que suelen enviar. Cada local elige su zona: confirmalo al pedir.`
+                  : results.length === total
+                    ? `${count(total)} ${noun}`
+                    : `${count(results.length)} de ${count(total)} ${noun}`}
+            {near && !far && nearby.failed ? ' No pudimos traer todos los de tu zona: puede haber más.' : ''}
+            {near && !nearby.complete ? (farLine ? ' Puede haber otros.' : ' Son los más cercanos: puede haber más.') : ''}
+          </p>
+          {results.length >= MIN_DECK ? (
+            <DeckButton
+              onOpen={(element) => {
+                setOpened(results);
+                quick.openDeck(cardsOf(results), element);
+              }}
+            />
+          ) : null}
+        </div>
       </div>
 
       {waiting ? (
@@ -554,7 +575,7 @@ export function OfferTable({
             {visible.map((row, index) => (
               // The cell stretches to its row and the card fills it, so every card of a row is as tall as the tallest; min-w-0 keeps a long line from widening the column.
               <li key={row.key} className="flex min-w-0">
-                <OfferCard row={row} rank={index + 1} best={cheapestFirst && index === 0} place={placeOf(row)} onOpen={() => openQuick(index)} />
+                <OfferCard row={row} rank={index + 1} best={cheapestFirst && index === 0} place={placeOf(row)} onOpen={(element) => openQuick(row, element)} />
               </li>
             ))}
           </ol>
@@ -562,29 +583,35 @@ export function OfferTable({
       )}
 
       {/* Outside the list: it stays open while the list behind it is read again for a new address. */}
-      <OfferQuickView
-        rows={quickRows}
-        dish={slug}
-        tried={tried}
-        index={quick.index}
-        open={quick.open}
-        onIndexChange={stepQuick}
-        onClose={() => setQuick((current) => ({ ...current, open: false }))}
-        // With none near, the button would lead back to this same list.
-        onNear={
-          far
-            ? undefined
-            : () => {
-                // Closing takes back the history entry the view added, and the address bar with it: the filter changes after that, or its URL would be lost.
-                window.addEventListener('popstate', () => update({ cerca: true }), { once: true });
-                setQuick((current) => ({ ...current, open: false }));
+      {quickRow ? (
+        <QuickView
+          view={quick}
+          cards={quickCards}
+          noun={filters.variantes ? 'Opción' : 'Lugar'}
+          page={
+            <OfferPage
+              key={quickRow.key}
+              row={quickRow}
+              best={cheapestFirst && quick.index === 0}
+              place={placeOf(quickRow)}
+              from={selected?.label}
+              dish={slug}
+              tried={tried}
+              onGo={(leaves) => quick.go('page', leaves)}
+              // With none near, the button would lead back to this same list.
+              onNear={
+                far
+                  ? undefined
+                  : () => {
+                      // Closing takes back the history entry the view added, and the address bar with it: the filter changes after that, or its URL would be lost.
+                      window.addEventListener('popstate', () => update({ cerca: true }), { once: true });
+                      quick.close();
+                    }
               }
-        }
-        from={selected?.label}
-        withCity={withCity}
-        noun={filters.variantes ? 'opción' : 'lugar'}
-        cheapestFirst={cheapestFirst}
-      />
+            />
+          }
+        />
+      ) : null}
 
       {reading ? null : <LoadMore sentinelRef={sentinelRef} shown={shown} total={results.length} batch={PAGE} onMore={more} noun={noun} />}
     </div>

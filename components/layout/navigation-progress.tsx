@@ -56,6 +56,8 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
       const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null;
       if (!(anchor instanceof HTMLAnchorElement)) return;
       if ((anchor.target && anchor.target !== '_self') || anchor.hasAttribute('download')) return;
+      // A card that opens its quick view: the page stays.
+      if (anchor.dataset.preview !== undefined) return;
       if (isPageChange(window.location.href, anchor.href)) setLinkPending(true);
     };
     document.addEventListener('click', onClick, true);

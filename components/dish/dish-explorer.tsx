@@ -7,6 +7,8 @@ import { useId, useMemo } from 'react';
 import { CollapsibleRow } from '@/components/layout/collapsible-row';
 import { LoadMore } from '@/components/layout/load-more';
 import { EASE_OUT } from '@/components/motion/reveal';
+import { DeckButton } from '@/components/preview/deck-button';
+import { DishPreviews } from '@/components/preview/previews';
 import { pillClass } from '@/components/search/pill';
 import { SortSelect } from '@/components/search/sort-select';
 import { Button } from '@/components/ui/button';
@@ -28,6 +30,7 @@ import {
   type ExplorerSort,
 } from '@/lib/dish-filter';
 import { count } from '@/lib/format';
+import { MIN_DECK } from '@/lib/preview';
 import { toggled } from '@/lib/search';
 import { DIETS } from '@/lib/taxonomy/schema';
 import { useProgressiveList } from '@/lib/use-progressive-list';
@@ -151,9 +154,12 @@ export function DishExplorer({
           </CollapsibleRow>
         ) : null}
 
-        <p className="tabular text-sm text-muted-foreground" aria-live="polite">
-          {results.length === dishes.length ? `${count(dishes.length)} ${noun}` : `${count(results.length)} de ${count(dishes.length)} ${noun}`}
-        </p>
+        <div className="flex min-h-10 items-center justify-between gap-3">
+          <p className="tabular text-sm text-muted-foreground" aria-live="polite">
+            {results.length === dishes.length ? `${count(dishes.length)} ${noun}` : `${count(results.length)} de ${count(dishes.length)} ${noun}`}
+          </p>
+          {results.length >= MIN_DECK ? <DeckButton list={id} /> : null}
+        </div>
       </div>
 
       {results.length === 0 ? (
@@ -164,22 +170,32 @@ export function DishExplorer({
           </Button>
         </div>
       ) : (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-          <AnimatePresence initial={false} mode="popLayout">
-            {cards.map((dish, index) => (
-              <m.li
-                key={dish.slug}
-                layout="position"
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.22, ease: EASE_OUT }}
-              >
-                <DishCard dish={dish} diets={filters.dieta} headingLevel={headingLevel} priority={index < priorityCount} />
-              </m.li>
-            ))}
-          </AnimatePresence>
-        </ul>
+        <DishPreviews
+          dishes={results}
+          diets={filters.dieta}
+          name={id}
+          // Stepping past the cards in view shows the next batch, so closing lands on the card last seen.
+          onStep={(index) => {
+            if (index >= shown) more();
+          }}
+        >
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+            <AnimatePresence initial={false} mode="popLayout">
+              {cards.map((dish, index) => (
+                <m.li
+                  key={dish.slug}
+                  layout="position"
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{ duration: 0.22, ease: EASE_OUT }}
+                >
+                  <DishCard dish={dish} diets={filters.dieta} headingLevel={headingLevel} priority={index < priorityCount} />
+                </m.li>
+              ))}
+            </AnimatePresence>
+          </ul>
+        </DishPreviews>
       )}
 
       <LoadMore sentinelRef={sentinelRef} shown={shown} total={results.length} batch={PAGE} onMore={more} noun={noun} />

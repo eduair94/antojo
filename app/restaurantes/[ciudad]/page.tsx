@@ -13,6 +13,8 @@ import { count } from '@/lib/format';
 import { keepLastGood } from '@/lib/keep-last-good';
 import { directoryHref, kindChipHref, kindInfo, placePath } from '@/lib/places';
 import { describe, fitTitle, pageMetadata } from '@/lib/seo';
+import { MIN_DECK } from '@/lib/preview';
+import { DeckButton } from '@/components/preview/deck-button';
 import { ItemListLd } from '@/components/layout/item-list-ld';
 
 export const revalidate = 1800;
@@ -91,9 +93,14 @@ export default async function CityPlacesPage({ params }: { params: Params }) {
       ) : null}
 
       <section aria-labelledby="mejores" className="mb-12">
-        <SectionHeading id="mejores" title={`Los mejor puntuados de ${name}`} lede="Puntaje de Google Maps, pesado por la cantidad de opiniones." />
+        <SectionHeading
+          id="mejores"
+          title={`Los mejor puntuados de ${name}`}
+          lede="Puntaje de Google Maps, pesado por la cantidad de opiniones."
+          action={best.ok && best.value.items.length >= MIN_DECK ? <DeckButton list="mejores" /> : undefined}
+        />
         {best.ok ? (
-          <PlaceList places={best.value.items} caption={`Mejor puntuados en ${name}`} />
+          <PlaceList places={best.value.items} caption={`Mejor puntuados en ${name}`} name="mejores" />
         ) : (
           <Notice report>No pudimos leer los lugares en este momento. Probá de nuevo en un rato.</Notice>
         )}
