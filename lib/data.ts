@@ -21,6 +21,7 @@ import {
 import { DELIVERY_RADIUS_KM } from './addresses';
 import type { MenuOwner } from './coeliac-menus';
 import { attempt, type Result } from './attempt';
+import { DEEP_LINES, deeperBatches } from './branch-search';
 import type { DiscountFinder, Spot } from './card-discounts';
 import { cardDiscounts } from './card-discounts-data';
 import { acceptsDirectOrders, directOrder, orderChannels, phoneSearch, placeDirectOrder } from './contacts';
@@ -278,7 +279,7 @@ export const dishOffers = cache(async (dish: Dish, location: Location, sort: Off
 const answered = <T>(read: PromiseSettledResult<T>): T[] => (read.status === 'fulfilled' ? [read.value] : []);
 
 /** Lines each dish adds to a search by type: one catalog page. */
-const KIND_POOL = 40;
+export const KIND_POOL = 40;
 
 /**
  * Menu lines of several dishes as one search: each dish's main search with
@@ -287,24 +288,28 @@ const KIND_POOL = 40;
  * or drink with no words, where the catalog's own search has nothing to look
  * for. One failed search leaves the others; all failing is an error. `band`:
  * the dearer lines that the visitor's cards bring under the highest price asked for.
+ * `branches`: only these, in the lists the catalog takes (lib/branch-search.ts).
  */
 export async function kindLines(
   dishes: readonly Dish[],
   query: Omit<ProductQuery, 'q' | 'match' | 'exclude' | 'perVendor' | 'limit' | 'page'>,
   perVendor: number,
   band: CardBand | null = null,
+  branches?: readonly string[],
 ): Promise<Result<SpellingSearch>> {
+  const searches = dishes.flatMap((dish) => (branches ?? [undefined]).map((vendorId) => ({ dish, vendorId })));
+  const limit = branches ? SPELLING_PAGE : KIND_POOL;
   const readAll = (prices: Partial<ProductQuery> = {}) =>
     Promise.allSettled(
-      dishes.map(async (dish) =>
-        dishHits(dish, (await searchProducts({ ...query, ...prices, q: dish.query, match: 'name', exclude: dish.exclude, perVendor, limit: KIND_POOL })).items),
+      searches.map(async ({ dish, vendorId }) =>
+        dishHits(dish, (await searchProducts({ ...query, ...prices, q: dish.query, match: 'name', exclude: dish.exclude, vendorId, perVendor, limit })).items),
       ),
     );
   const reading = readAll();
   const dearer = band ? await readAll({ ...band.prices, sort: 'price_asc' }) : [];
   const reads = await reading;
   const lists = reads.flatMap(answered);
-  if (dishes.length > 0 && lists.length === 0) return attempt(() => Promise.reject((reads[0] as PromiseRejectedResult).reason));
+  if (searches.length > 0 && lists.length === 0) return attempt(() => Promise.reject((reads[0] as PromiseRejectedResult).reason));
   const sort = query.sort ?? 'price_asc';
   const lines = mergeLines(lists, sort, perVendor);
   const items = band ? addLines(lines, dearer.flatMap(answered).flat().filter(band.has), sort, perVendor) : lines;
@@ -320,6 +325,8 @@ interface SpellingRules {
   keep?: (hit: ProductHit) => boolean;
   /** Lines read of each place when `keep` drops some of them (the catalog takes 20 at most). */
   readPerVendor?: number;
+  /** Only these branches, in the lists the catalog takes (lib/branch-search.ts): each list is a read of its own, and none is an empty answer. */
+  branches?: readonly string[];
   /** Catalog pages read of each spelling. One is enough for the first 100 lines in the asked order. */
   pages?: number;
   /** The visitor chose their cards: the lines read are put in the order of what they pay; past them, the catalog's own goes on. */
@@ -343,19 +350,33 @@ type SpellingSearch = ProductSearch & { least?: number };
 export async function searchSpellings(
   query: ProductQuery & { perVendor: number; limit: number },
   others: readonly string[],
-  { keep, readPerVendor = query.perVendor, pages: most = SPELLING_PAGES, cards }: SpellingRules = {},
+  { keep, readPerVendor = query.perVendor, pages: most = SPELLING_PAGES, cards, branches }: SpellingRules = {},
 ): Promise<Result<SpellingSearch>> {
   const page = query.page ?? 1;
   const start = (page - 1) * query.limit;
-  const plain = others.length === 0 && !keep;
+  const plain = others.length === 0 && !keep && !branches;
   if (plain && !cards) return attempt(() => searchProducts(query));
-  const readAll = async (q: string | undefined, prices: Partial<ProductQuery> = {}) => {
-    const read = (page: number) => searchProducts({ ...query, ...prices, q, page, perVendor: readPerVendor, limit: SPELLING_PAGE });
+  if (branches?.length === 0) return { ok: true, value: { items: [], total: 0, page, limit: query.limit, stats: summarize([]) } };
+  const readList = async (q: string | undefined, prices: Partial<ProductQuery>, vendorId?: string, perVendor = readPerVendor) => {
+    const read = (page: number) => searchProducts({ ...query, ...prices, q, vendorId, page, perVendor, limit: SPELLING_PAGE });
     const first = await read(1);
     const pages = Math.max(1, Math.ceil(first.total / SPELLING_PAGE));
     const later = await Promise.allSettled(Array.from({ length: Math.min(pages, most) - 1 }, (_, index) => read(index + 2)));
     const rest = later.flatMap(answered);
     return { first, items: [first, ...rest].flatMap((page) => page.items), complete: rest.length + 1 === pages };
+  };
+  const readAll = async (q: string | undefined, prices: Partial<ProductQuery> = {}) => {
+    if (!branches) return readList(q, prices);
+    const reads = await Promise.allSettled(branches.map((ids) => readList(q, prices, ids)));
+    const lists = reads.flatMap(answered);
+    // One list that fails leaves the others; all of them is an error, as with a single read.
+    if (lists.length === 0) throw (reads[0] as PromiseRejectedResult).reason;
+    const items = lists.flatMap((list) => list.items);
+    const deeper = keep ? deeperBatches(items, keep, readPerVendor) : { batches: [], all: true };
+    const again = await Promise.allSettled(deeper.batches.map((ids) => readList(q, prices, ids, DEEP_LINES)));
+    const more = again.flatMap(answered);
+    const whole = deeper.all && lists.length === reads.length && more.length === again.length;
+    return { first: lists[0].first, items: [...items, ...more.flatMap((list) => list.items)], complete: whole && [...lists, ...more].every(({ complete }) => complete) };
   };
   const words = [query.q, ...others];
   const band = cards?.band;

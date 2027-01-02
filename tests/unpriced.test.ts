@@ -8,7 +8,7 @@ const searchPlaceDishes = vi.fn();
 vi.mock('@/lib/catalog', async (original) => ({ ...(await original<object>()), searchProducts, searchPlaceProducts, searchPlaceDishes }));
 vi.mock('@/lib/own-menus', () => ({ ownMenus: async () => new Map() }));
 
-const { NATIONWIDE, searchOwnMenus, searchSpellings, unpricedPlaces } = await import('@/lib/data');
+const { kindLines, NATIONWIDE, searchOwnMenus, searchSpellings, unpricedPlaces } = await import('@/lib/data');
 const { allDishPages, getDish } = await import('@/lib/dish');
 
 const hit = (id: string, name: string, vendorIds: string[] = [], menuItems = 0) =>
@@ -114,6 +114,63 @@ describe("a dish's places without a price", () => {
     expect(await search()).toMatchObject({ complete: false });
     searchPlaceProducts.mockResolvedValueOnce(page([own('1')])).mockRejectedValueOnce(new Error('timeout'));
     expect(await search()).toMatchObject({ complete: false, items: [{ product: { id: '1' } }] });
+  });
+});
+
+describe('a search at some branches only', () => {
+  const at = (vendor: string, id: string, price: number) => ({ product: { id, name: 'Pizza', price, section: null }, vendor: { id: vendor } }) as unknown as ProductHit;
+  const page = (items: ProductHit[]) => ({ items, total: items.length, page: 1, limit: 100 });
+  const lines: Record<string, ProductHit[]> = { '1,2': [at('1', 'a', 300), at('2', 'b', 100)], '3': [at('3', 'c', 200)] };
+  const search = (branches: string[], page = 1) => searchSpellings({ sort: 'price_asc', perVendor: 2, limit: 2, page }, [], { branches, keep: () => true });
+
+  beforeEach(() => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    searchProducts.mockReset().mockImplementation(async ({ vendorId }: { vendorId: string }) => page(lines[vendorId]));
+  });
+
+  it('reads each list of branches and shows them as one, counted whole', async () => {
+    const first = await search(['1,2', '3']);
+    expect(first).toMatchObject({ ok: true, value: { total: 3, stats: { vendors: 3, min: 100 } } });
+    expect(first.ok && first.value.items.map(({ product }) => product.id)).toEqual(['b', 'c']);
+    const second = await search(['1,2', '3'], 2);
+    expect(second.ok && second.value.items.map(({ product }) => product.id)).toEqual(['a']);
+  });
+
+  it('with no branch asks for nothing: it would search everywhere', async () => {
+    expect(await search([])).toMatchObject({ ok: true, value: { total: 0, items: [] } });
+    expect(searchProducts).not.toHaveBeenCalled();
+  });
+
+  it('shows what it read when a list fails, without saying that it is all', async () => {
+    searchProducts.mockImplementation(async ({ vendorId }: { vendorId: string }) => {
+      if (vendorId === '3') throw new Error('timeout');
+      return page(lines[vendorId]);
+    });
+    const some = await search(['1,2', '3']);
+    expect(some).toMatchObject({ ok: true, value: { total: 2 } });
+    expect(some.ok && some.value.stats).toBeUndefined();
+    expect(await search(['3'])).toMatchObject({ ok: false });
+  });
+
+  it('reads deeper a branch whose first lines do not count', async () => {
+    const water = at('1', 'agua', 50);
+    searchProducts.mockImplementation(async ({ perVendor }: { perVendor: number }) => page(perVendor === 20 ? [water, lines['1,2'][0]] : [water, lines['1,2'][1]]));
+    const found = await searchSpellings({ sort: 'price_asc', perVendor: 2, limit: 9 }, [], { branches: ['1,2'], readPerVendor: 1, keep: ({ product }) => product.id !== 'agua' });
+    expect(found.ok && found.value.items.map(({ product }) => product.id)).toEqual(['b', 'a']);
+    expect(searchProducts.mock.calls.map(([query]) => [query.vendorId, query.perVendor])).toEqual([
+      ['1,2', 1],
+      ['1', 20],
+    ]);
+  });
+
+  it('a type of food asks for each dish at each list', async () => {
+    const dish = getDish('pizza')!;
+    searchProducts.mockResolvedValue(page([]));
+    expect(await kindLines([dish], { sort: 'price_asc' }, 2, null, ['1,2', '3'])).toMatchObject({ ok: true, value: { items: [] } });
+    expect(searchProducts.mock.calls.map(([query]) => query.vendorId)).toEqual(['1,2', '3']);
+    searchProducts.mockClear();
+    await kindLines([dish], { sort: 'price_asc' }, 2, null, []);
+    expect(searchProducts).not.toHaveBeenCalled();
   });
 });
 

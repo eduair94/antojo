@@ -19,7 +19,7 @@ export function MyCardsLine({ source, className, children }: { source: CardsSour
   const any = banks.length > 0;
   return (
     <div className={cn('flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-border bg-card px-4 py-2', className)}>
-      <p className="flex min-w-0 flex-1 basis-56 items-start gap-2 text-sm">
+      <p className={cn('flex min-w-0 flex-1 items-start gap-2 text-sm', any ? 'basis-44' : 'basis-56')}>
         <CreditCard className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
         {any ? (
           <span>

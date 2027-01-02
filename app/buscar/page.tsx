@@ -26,8 +26,10 @@ import { SearchSort } from '@/components/search/search-sort';
 import type { Spot } from '@/lib/card-discounts';
 import { cardDiscounts } from '@/lib/card-discounts-data';
 import { CARDS_COOKIE, cardsCookie, readCardsCookie } from '@/lib/my-cards';
-import { coversApp, kindLines, onlyPriced, searchOwnMenus, searchPlaceNames, searchSpellings, searchUnpriced } from '@/lib/data';
+import { coversApp, KIND_POOL, kindLines, onlyPriced, searchOwnMenus, searchPlaceNames, searchSpellings, searchUnpriced } from '@/lib/data';
 import { hasPage, rareDishes, toDishes, toExplorer } from '@/lib/dish';
+import { appBranches } from '@/lib/app-branches';
+import { branchesIn, fitsBatches, idBatches } from '@/lib/branch-search';
 import { rareBatch, seedAt } from '@/lib/rare-rail';
 import { ownMenus } from '@/lib/own-menus';
 import { NEAR_POINT } from '@/lib/addresses';
@@ -77,6 +79,8 @@ const PAGE_SIZE = 20;
 const FILTER_POOL = 100;
 /** Rows read when the visitor's cards filter or order them: the cheapest 300, or the first 300 of the order asked. */
 const CARD_PAGES = 3;
+/** Lines read of each place with a discount, to show two: the first ones may be drinks or extras, which are left out. */
+const DISCOUNT_LINES = 3;
 /** Dishes read for a search by type with no words: one catalog search each. */
 const KIND_DISHES = 8;
 /** Lines listed for a search by type: twelve rows of cards on a wide screen. */
@@ -120,11 +124,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const inZone = asked.q ? typedZone(asked.q, zones, (words) => findDishes({ q: words }, 400).length) : null;
   const nearPoint = Boolean(asked.lat && asked.lng) && params[NEAR_POINT] === '1';
   const state = inZone ? inTypedZone(asked, inZone, nearPoint) : asked;
-  const [place, zoneGroups, rule, discounts] = await Promise.all([
+  const [place, zoneGroups, rule, discounts, branches] = await Promise.all([
     placeFromParams(inZone && !nearPoint ? { zona: inZone.zona } : params),
     zoneOptions(),
     menusFor(state),
     cardDiscounts(),
+    state.tarjeta ? appBranches() : null,
   ]);
   // "Apto celíacos" when nobody knows which menus warn: none at all.
   const { isShown, kitchenOf } = rule.ok ? rule.value : { isShown: () => false, kitchenOf: undefined };
@@ -143,8 +148,11 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   // A diet is looked for in the menus' own words and every filter is checked before the lines are paged.
   const byDiet = state.dieta.length > 0;
   const byKind = searchesByKind(state);
-  // So is a discount of a card.
+  // So is a discount of a card. Few places may have one, so the catalog is asked for their lines alone when they fit in a few requests.
   const checksAll = byDiet || state.tarjeta;
+  const inPlace = branches && discounts.size > 0 ? branchesIn(branches, place.location, await allZones()) : null;
+  const discounted = inPlace && idBatches(inPlace.filter(asRead.hasDiscount).map(({ id }) => id));
+  const discountedFor = (reads: number) => (discounted && fitsBatches(discounted, reads * (band ? 2 : 1)) ? discounted : undefined);
   const postFilter = (byKind || !checksAll) && hasPostFilters(state);
   const page = postFilter ? 1 : state.pagina;
   const units = state.unidades ? UNITS[state.unidades] : undefined;
@@ -226,6 +234,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   // Lines whose menu does not say it and whose recipe suggests it, of the dishes above: after the ones that state it, on the first page. Read beside them.
   const doubtful = byDiet && page === 1 ? dishes.filter((dish) => toAsk(dish, state.dieta).length > 0) : [];
   const doubtsRead = doubtful.length > 0 ? kindLines(kindSample(doubtful, [...state.cat, ...state.bebida], KIND_DISHES), lineFilters, 2, band) : null;
+  const kinds = byKind ? kindSample(dishes, [...state.cat, ...state.bebida], KIND_DISHES) : [];
+  const onlyAt = discountedFor(byKind ? kinds.length : Math.max(1, searches.length));
   // A type of food or drink with no words: the lines of its most sold dishes (from each chosen type).
   // Otherwise the same search with or without words; without, it lists every menu line, newest first by default.
   const result = !rule.ok
@@ -233,13 +243,16 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     : state.tarjeta && discounts.size === 0
       ? { ok: false as const, error: 'No pudimos leer los descuentos con tarjeta en este momento. Probá de nuevo en un rato.' }
       : byKind
-        ? await kindLines(kindSample(dishes, [...state.cat, ...state.bebida], KIND_DISHES), lineFilters, 2, band)
+        ? await kindLines(kinds, lineFilters, 2, band, onlyAt)
         : await searchSpellings({ ...lineFilters, q: firstSearch, match, perVendor: 2, page, limit: postFilter ? FILTER_POOL : PAGE_SIZE }, otherSearches, {
             keep: checksAll
               ? (hit) => matchesPostFilters(hit, state) && fitsCards(hit.vendor) && isAbout(hit.product) && isShown(hit) && onlyPriced([hit], { drinks }).length > 0
               : undefined,
             cards: hasCards ? { rank: (lines) => asRead.rank(lines, sort), pay: asRead.pay, band } : undefined,
-            ...(byDiet ? { readPerVendor: linesReadPerPlace(state), pages: state.q || narrowed || state.apto ? undefined : 1 } : { pages: CARD_PAGES }),
+            branches: onlyAt,
+            ...(byDiet
+              ? { readPerVendor: linesReadPerPlace(state), pages: state.q || narrowed || state.apto ? undefined : 1 }
+              : { pages: CARD_PAGES, readPerVendor: onlyAt ? DISCOUNT_LINES : undefined }),
           });
   const doubts = await doubtsRead;
   const askHits = doubts?.ok
@@ -326,10 +339,14 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   // Why there is nothing: the words are nowhere here, or the filters left them out.
   // The place is named in the sentence itself, so it is not one of "those filters".
   const filtered = filters.some(({ key }) => !['zona', 'lat', 'radio'].includes(key));
-  const nothing = nothingFound({ q: state.q, place, filtered, listed: total > 0 });
+  // Filters checked on part of the lines: the page says so instead of "there is nothing".
+  const linesChecked = byKind ? (state.tarjeta ? kinds.length * KIND_POOL : 0) : checksAll && !stats ? CARD_PAGES * 100 : 0;
+  const onlyFirst = onlyAt || !linesChecked ? undefined : linesChecked;
+  const nothing = nothingFound({ q: state.q, place, filtered, listed: total > 0, onlyFirst });
   const formProps = { state, hasPoint: place.hasPoint, zoneValue: state.zona ?? (state.lat ? undefined : DEFAULT_ZONE), zoneGroups };
   // An order the visitor chose, or a discount, is about these lines: they come right under the controls, so the change is in view.
   const byDiscount = state.oferta || state.tarjeta;
+  const noDiscounts = discounted?.length === 0;
   const linesFirst = Boolean(state.orden) || byDiscount;
   const ofCards = hasCards ? 'Con descuento de tus tarjetas' : 'Con descuento de tarjeta';
   const cartas = (
@@ -344,8 +361,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               ? `Hasta dos por local en ${place.label}, de los platos que más locales venden entre los que cumplen estos filtros.`
               : postFilter
                 ? `De los primeros ${FILTER_POOL} resultados, los que cumplen estos filtros.`
-                : checksAll && !stats
-                  ? `De los primeros ${CARD_PAGES * 100} resultados, los que cumplen estos filtros.`
+                : onlyFirst
+                  ? `De los primeros ${onlyFirst} resultados, los que cumplen estos filtros.`
                   : state.q
                     ? undefined
                     : sort === 'newest'
@@ -366,7 +383,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         <Notice report>{result.error}</Notice>
       ) : hits.length === 0 ? (
         <Notice>
-          {nothing}{' '}
+          {noDiscounts ? `Ningún local para delivery ${place.zoneId ? `de ${place.label}` : 'de esa zona'} tiene descuento con ${hasCards ? 'tus tarjetas' : 'tarjeta'}.` : nothing}{' '}
           {suggestion ? (
             <>
               Probá con{' '}

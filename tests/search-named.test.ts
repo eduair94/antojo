@@ -147,6 +147,11 @@ describe('nothingFound', () => {
       '«almuerzo» aparece en las cartas para delivery de Montevideo, pero no como un plato.',
     );
   });
+  it('says how far it looked when the filters were not checked on every line', () => {
+    expect(nothingFound({ q: 'pizza', place: montevideo, filtered: true, listed: false, onlyFirst: 300 })).toBe(
+      'Entre los primeros 300 resultados de «pizza» en las cartas para delivery de Montevideo no hay nada con esos filtros.',
+    );
+  });
   it('reads well for an address and for a point', () => {
     expect(nothingFound({ q: 'x', place: { label: 'tu dirección', delivery: true }, filtered: true, listed: false })).toBe(
       'Con esos filtros no hay nada de «x» en las cartas para delivery cerca de tu dirección.',
