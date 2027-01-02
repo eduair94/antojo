@@ -210,7 +210,8 @@ async function main() {
   );
   if (process.argv.includes('--facts')) return console.log(JSON.stringify(facts, null, 1));
   if (partsOf(facts).length < 3) throw new Error('too little news for a note');
-  const { title, intro, words } = await write(facts);
+  // "58 %" never breaks in two lines.
+  const { title, intro, words } = JSON.parse(JSON.stringify(await write(facts)).replace(/(\d) %/g, '$1\u00a0%')) as WeeklyWords;
   const note: WeeklyNote = { date, from, title, intro, words, facts };
   // Both aside first, then the known branches before the note: cut between the two, next week's note must not repeat them.
   const file = join(FOLDER, `${date}.json`);

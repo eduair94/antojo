@@ -63,7 +63,11 @@ function strayFigures(text: string, facts: WeeklyFacts, inTitle: boolean): strin
       .map(([raw]) => raw)
       .filter((raw) => {
         const [figure] = numbersIn(raw);
-        return !all.some(({ names, products, numbers }) => numbers.has(figure) && (names.some(isNamed) || (inTitle && products.some(isNamed))));
+        // One that no fact holds is reported as such already.
+        return (
+          all.some(({ numbers }) => numbers.has(figure)) &&
+          !all.some(({ names, products, numbers }) => numbers.has(figure) && (names.some(isNamed) || (inTitle && products.some(isNamed))))
+        );
       });
   });
 }
