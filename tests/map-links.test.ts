@@ -9,10 +9,13 @@ import { SearchFilters } from '@/components/search/search-filters';
 import { adsAllowed } from '@/lib/ads';
 import { parseOfferFilters } from '@/lib/offer-table';
 import { addressMove, mapApiHref, offerMapHref, parseMapRequest, parseMapState } from '@/lib/map';
+import { CARDS_COOKIE } from '@/lib/my-cards';
 import { parseSearch } from '@/lib/search';
 import { scrubBreadcrumb } from '@/lib/sentry-scrub';
 import { isUnrecorded, pageFields } from '@/lib/tracking-url';
 
+const requestCookies = vi.hoisted(() => vi.fn(() => new Map<string, { value: string }>()));
+vi.mock('next/headers', () => ({ cookies: async () => requestCookies() }));
 vi.mock('@/lib/catalog', async (original) => ({
   ...(await original<object>()),
   zones: async () => ({
@@ -66,6 +69,12 @@ it('opens a typed city even with a saved address, and leaves an unlocated search
 it('keeps the resolved barrio, its radius and the filters the map supports', async () => {
   const state = await search({ q: 'sushi', zona: 'pocitos', radio: '1', max: '500', oferta: '1', directo: '1', entrega: '1', orden: 'price_asc' });
   expect(state).toMatchObject({ q: 'sushi', lat: -34.91, lng: -56.15, radio: 1, max: 500, oferta: true, directo: true, modo: 'delivery', orden: 'barato' });
+});
+
+it('keeps card choices private when opening the map from a search with saved cards', async () => {
+  requestCookies.mockReturnValueOnce(new Map([[CARDS_COOKIE, { value: 'oca-visa' }]]));
+  const page = await SearchPage({ searchParams: Promise.resolve({ q: 'sushi', zona: 'pocitos', radio: '1', oferta: '1' }) });
+  expect(mapLink(page)).toBe('/mapa?q=sushi&lat=-34.91&lng=-56.15&radio=1&oferta=1');
 });
 
 it.each([450, 500])('shows the price ceiling of $%i from search as a single selected map control', async (max) => {
